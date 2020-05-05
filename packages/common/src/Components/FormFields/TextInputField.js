@@ -74,9 +74,11 @@ class TextInputField extends React.Component {
 
     let styleTextfield = styles.textfield;
 
-    const {formStore, name} = this.props.validation;
-    if (formStore.form.fields[name].error) {
-      styleTextfield = {...styles.textfield, ...styles.textfieldError};
+    if (validation) {
+      const {formStore, name} = validation;
+      if (formStore.form.fields[name].error) {
+        styleTextfield = {...styles.textfield, ...styles.textfieldError};
+      }
     }
     if (this.state?.onFocus) {
       styleTextfield = {...styles.textfield, ...styles.textfieldFocus};
