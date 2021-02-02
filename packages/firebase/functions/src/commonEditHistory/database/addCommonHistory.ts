@@ -1,4 +1,5 @@
 import { commonHistoryCollection } from './index';
+import { ICommonUpdate } from '../../common/types';
 import { ICommonEditHistory } from '../types';
 
 /**

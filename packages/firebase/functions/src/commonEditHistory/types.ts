@@ -1,3 +1,5 @@
+import { ICommonEntity } from '@common/types';
+
 import { IBaseEntity } from '../util/types';
 import { IUpdatableCommonEntity } from '../common/database/updateCommon';
 
