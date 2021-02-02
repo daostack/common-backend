@@ -2,7 +2,7 @@ import { firestore } from 'firebase-admin';
 import { v4 } from 'uuid';
 import { commonEditHistoryDb } from '../database';
 import { ICommonEditHistory } from '../types';
-import { ICommonEntity, ICommonUpdate } from '../../common/types';
+import { ICommonEntity, ICommonUpdate } from '@common/types';
 
 export const createCommonHistory = async (payload: ICommonUpdate, originalCommon: ICommonEntity): Promise<ICommonEditHistory> => {
 

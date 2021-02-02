@@ -1,14 +1,13 @@
 import * as yup from 'yup';
 
-import { ICommonEntity } from '@common/types';
-
+import { ICommonUpdate } from '@common/types';
+import { IUpdatableCommonEntity } from '../database/updateCommon';
 import { commonDb } from '../database';
-import { ICommonUpdate } from '../types';
 import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../event/event';
 import { commonRuleValidationSchema } from '../../util/schemas';
+import { createCommonHistory } from '../../commonEditHistory/business';
 import {validate} from '../../util/validate';
-import { ICommonUpdate } from '../types'
 
 
 
