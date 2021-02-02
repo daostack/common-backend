@@ -1,7 +1,7 @@
 import { firestore } from 'firebase-admin';
 import { commonHistoryCollection } from './index';
 import { ICommonEditHistory } from '../types';
-import { ICommonEntity } from '../../common/types';
+import { ICommonEntity } from '@common/types';
 import { IUpdatableCommonEntity } from '../../common/database/updateCommon';
 import { v4 } from 'uuid';
 
