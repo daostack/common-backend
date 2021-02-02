@@ -339,9 +339,9 @@ export const notifyData: Record<string, IEventData> = {
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
     data: async (discussionId: string) => {
       const discussion = (await discussionDb.getDiscussion(discussionId));
-      const commonId = discussion.commonId
+      const commonId = discussion.commonId;
 
-      const path = `Discussions/${commonId}/${discussionId}`
+      const path = `Discussions/${commonId}/${discussionId}`;
 
       return {
         discussion,
