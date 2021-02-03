@@ -9,7 +9,9 @@ export const onCommonCreated = functions.firestore
   .document(`/${Collections.Events}/{id}`)
   .onCreate(async (eventSnap) => {
     const event = eventSnap.data() as IEventEntity;
+    
     if (event.type === EVENT_TYPES.COMMON_CREATED) {
+      
       await addPermission({
          commonId: event.objectId,
          userId: event.userId,
