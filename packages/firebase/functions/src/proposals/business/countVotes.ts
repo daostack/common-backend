@@ -1,8 +1,6 @@
-import { IProposalEntity } from '@common/types';
+import { IProposalEntity, VoteOutcome } from '@common/types';
 
 import { ArgumentError } from '../../util/errors';
-
-import { VoteOutcome } from '../voteTypes';
 
 export interface ICalculatedVotes {
   votesFor: number;

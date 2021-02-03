@@ -1,4 +1,5 @@
-import { IProposalEntity } from '@common/types';
+import { IProposalEntity, IVoteEntity } from '@common/types';
+
 import { Collections } from '../../constants';
 import { db } from '../../util';
 
@@ -15,7 +16,15 @@ import { deleteVoteFromDatabase } from './votes/deleteVote';
 import { getAllProposalVotes } from './votes/getAllProposalVotes';
 import { getVote } from './votes/getVote';
 
-export const VotesCollection = db.collection(Collections.Votes);
+export const VotesCollection = db.collection(Collections.Votes)
+  .withConverter<IVoteEntity>({
+    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IVoteEntity {
+      return snapshot.data() as IVoteEntity;
+    },
+    toFirestore(object: IVoteEntity | Partial<IVoteEntity>): FirebaseFirestore.DocumentData {
+      return object;
+    }
+  });
 
 export const ProposalsCollection = db.collection(Collections.Proposals)
   .withConverter<IProposalEntity>({

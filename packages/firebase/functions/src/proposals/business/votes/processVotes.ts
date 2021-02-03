@@ -1,9 +1,8 @@
-import { IProposalEntity } from '@common/types';
+import { IProposalEntity, IVoteEntity } from '@common/types';
 
 import { commonDb } from '../../../common/database';
 import { db } from '../../../util';
 import { proposalDb } from '../../database';
-import { IVoteEntity } from '../../voteTypes';
 import { countVotes } from '../countVotes';
 import { finalizeProposal } from '../finalizeProposal';
 import { hasAbsoluteMajority } from '../hasAbsoluteMajority';
