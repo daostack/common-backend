@@ -1,20 +1,19 @@
-import { db } from '../../util';
+import { IProposalEntity } from '@common/types';
 import { Collections } from '../../constants';
+import { db } from '../../util';
 
 import { addProposal } from './addProposal';
+import { deleteProposalFromDatabase } from './deleteProposal';
+import { getFundingRequest } from './getFundingRequest';
+import { getJoinRequest } from './getJoinRequest';
 import { getProposal, getProposalTransactional } from './getProposal';
 import { getProposals } from './getProposals';
 import { updateProposal, updateProposalTransactional } from './updateProposal';
-import { deleteProposalFromDatabase } from './deleteProposal';
 
 import { addVote } from './votes/addVote';
-import { getVote } from './votes/getVote';
-import { getAllProposalVotes } from './votes/getAllProposalVotes';
-import { getFundingRequest } from './getFundingRequest';
-import { getJoinRequest } from './getJoinRequest';
 import { deleteVoteFromDatabase } from './votes/deleteVote';
-
-import { IProposalEntity } from '../proposalTypes';
+import { getAllProposalVotes } from './votes/getAllProposalVotes';
+import { getVote } from './votes/getVote';
 
 export const VotesCollection = db.collection(Collections.Votes);
 
