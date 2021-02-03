@@ -9,9 +9,8 @@ import { getPayout } from './getPayout';
 import { getPayin } from './getPayin';
 import { addCircleBalance } from './addCircleBalance';
 import { IPayoutEntity } from '../../circlepay/payouts/types';
-import { ISubscriptionEntity } from '../../subscriptions/types';
 import { ICircleBalanceBase } from '../types';
-import { ICommonEntity, IProposalEntity } from '@common/types';
+import { ICommonEntity, IProposalEntity, ISubscriptionEntity } from '@common/types';
 
 
 export const SubscriptionsCollection = db.collection(Collections.Subscriptions)

@@ -1,20 +1,21 @@
+import { ISubscriptionEntity } from '@common/types';
 import admin from 'firebase-admin';
-import { EVENT_TYPES } from '../event/event';
-import { env } from '../constants';
-import { getUserById } from '../util/db/userDbService';
-import { Utils } from '../util/util';
-import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
-import { proposalDb } from '../proposals/database';
-import { commonDb } from '../common/database';
-import { subscriptionDb } from '../subscriptions/database';
-import { ISendTemplatedEmailData } from './email';
-import { ISubscriptionEntity } from '../subscriptions/types';
-import { IUserEntity } from '../users/types';
-import { userDb } from '../users/database';
-import { paymentDb } from '../circlepay/payments/database';
+import moment from 'moment';
+
 import { cardDb } from '../circlepay/cards/database';
 import { ICardEntity } from '../circlepay/cards/types';
-import moment from 'moment';
+import { paymentDb } from '../circlepay/payments/database';
+import { commonDb } from '../common/database';
+import { env } from '../constants';
+import { EVENT_TYPES } from '../event/event';
+import { proposalDb } from '../proposals/database';
+import { subscriptionDb } from '../subscriptions/database';
+import { userDb } from '../users/database';
+import { IUserEntity } from '../users/types';
+import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
+import { getUserById } from '../util/db/userDbService';
+import { Utils } from '../util/util';
+import { ISendTemplatedEmailData } from './email';
 import { getFundingRequestAcceptedTemplate } from './helpers';
 
 const messaging = admin.messaging();

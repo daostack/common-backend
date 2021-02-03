@@ -1,4 +1,4 @@
-import { IProposalEntity } from '@common/types';
+import { IProposalEntity, ISubscriptionEntity } from '@common/types';
 import { firestore } from 'firebase-admin';
 import { v4 } from 'uuid';
 
@@ -11,8 +11,6 @@ import { EVENT_TYPES } from '../../event/event';
 import { createEvent } from '../../util/db/eventDbService';
 import { CommonError } from '../../util/errors';
 import { subscriptionDb } from '../database';
-import { ISubscriptionEntity } from '../types';
-
 
 /**
  * Creates subscription based on proposal

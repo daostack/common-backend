@@ -1,10 +1,9 @@
-import { SharedOmit } from '@common/types';
+import { ISubscriptionEntity, SharedOmit } from '@common/types';
 import { firestore } from 'firebase-admin';
 import { v4 } from 'uuid';
 
 import { BaseEntityType } from '../../util/types';
 
-import { ISubscriptionEntity } from '../types';
 import { SubscriptionsCollection } from './index';
 
 
