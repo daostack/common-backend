@@ -5,6 +5,8 @@ import firebaseFunctionsTests from 'firebase-functions-test';
 import { getTestAuthToken } from '../helpers/auth';
 import { commonApp } from '../helpers/supertests';
 
+import './../../src/util/test/helpers/mockers/getUser.mocker';
+
 const test = firebaseFunctionsTests({
   projectId: 'common-tests'
 });
