@@ -5,6 +5,7 @@ import * as event from './event';
 import * as notification from './notification';
 import * as messageTriggers from './discussionMessage/triggers';
 import * as commonTriggers from './common/triggers';
+import * as permissionTriggers from './permissions/triggers';
 
 import { circlePayApp, circlePayCrons } from './circlepay';
 import { commonsApp } from './common';
@@ -32,6 +33,7 @@ exports.messageTriggers = messageTriggers;
 exports.proposalTriggers = proposalTriggers;
 exports.payoutTriggers = payoutTriggers;
 exports.commonTriggers = commonTriggers;
+exports.permissionTriggers = permissionTriggers;
 
 exports.cronJobs = cron;
 exports.circlePayCrons = circlePayCrons;

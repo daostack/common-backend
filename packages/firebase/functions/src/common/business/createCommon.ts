@@ -11,7 +11,6 @@ import {commonDb} from '../database';
 import {createEvent} from '../../util/db/eventDbService';
 import {EVENT_TYPES} from '../../event/event';
 import { ICommonEntity, ICommonLink, ICommonRule } from '@common/types';
-import {addPermission} from '../../permissions/business';
 import Timestamp = firestore.Timestamp;
 
 // The validation schema for creating commons (and creating typings by inferring them)
@@ -103,13 +102,6 @@ export const createCommon = async (
 
     register: 'na',
   });
-
-  await addPermission({
-     commonId: common.id,
-     userId,
-     role: 'founder',
-     requestByUserId: userId
-   });
 
   // Broadcast the common created event
   await createEvent({
