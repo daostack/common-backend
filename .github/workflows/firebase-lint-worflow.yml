@@ -2,11 +2,21 @@ name: Lint
 
 on:
   push:
+    paths:
+      - 'packages/firebase/**'
+      - 'packages/types/**'
     branches:
-      - dev
+      - main
+      - main/firebase
+      - main/app
   pull_request:
+    paths:
+      - 'packages/firebase/**'
+      - 'packages/types/**'
     branches:
-      - dev
+      - main
+      - main/firebase
+      - main/app
 
 jobs:
   eslint:
@@ -25,10 +35,14 @@ jobs:
           path: '**/node_modules'
           key: ${{ runner.os }}-modules-${{ hashFiles('**/yarn.lock') }}
 
-      - name: Install dependencies
-        run: yarn
+      - name: Install packages and bootstrap project
+        run: yarn bootstrap
+
+      - name: Compile the types project
+        run: yarn types:compile
 
       - name: Lint
         uses: bradennapier/eslint-plus-action@v3.4.2
         with:
+          includeGlob: "packages/firebase/**/*"
           github-token: ${{ secrets.GITHUB_TOKEN }}
