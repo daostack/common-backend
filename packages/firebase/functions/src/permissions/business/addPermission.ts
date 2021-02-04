@@ -27,7 +27,7 @@ type AddPermissionPayload = yup.InferType<typeof addPermissionDataValidationSche
  * we check that requestByUserId has sufficient permission to grant permission (getting this requestByUserId from the http request)
  * and if that user has permission (right now, meaning being founder) then userId will get the permission
  * 
- * @return               [description]
+ * @return The userDoc who had his permission updated, or null, if there was an error
  * @param  commonId - The commonId of the common that we need to grand permission for
  * @param  userId - The id of the user who needs the permission
  * @param  role - The role we want to grand the user with userId
