@@ -20,7 +20,7 @@ export interface IPermissionPayload {
 	requestByUserId?: string;
 }
 
-export interface IPermission {
+export type IPermission = {
 	/**
 	 * The role of the user
 	 */
