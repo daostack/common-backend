@@ -4,9 +4,10 @@ import {validate} from '../../util/validate';
 
 import { userDb } from '../../users/database';
 import { Role } from '@common/types';
+import { IUserEntity } from '../../users/types';
 import { CommonError } from '../../util/errors';
 
-const setPermission = async (commonId: string, role: Role, userId: string) => {
+const setPermission = async (commonId: string, role: Role, userId: string): Promise<IUserEntity> => {
   try {
     const userDoc = await userDb.get(userId);
     const userRoles = userDoc?.roles || [];
@@ -36,6 +37,7 @@ type AddPermissionPayload = yup.InferType<typeof addPermissionDataValidationSche
  * we check that requestByUserId has sufficient permission to grant permission (getting this requestByUserId from the http request)
  * and if that user has permission (right now, meaning being founder) then userId will get the permission
  * 
+ * @return The userDoc of the user who had his permission updated, or null, if there was an error
  * @param  commonId - The commonId of the common that we need to grand permission for
  * @param  userId - The id of the user who needs the permission
  * @param  role - The role we want to grand the user with userId
@@ -43,7 +45,7 @@ type AddPermissionPayload = yup.InferType<typeof addPermissionDataValidationSche
  *                           * for common creation, it will be null, the userId will get the founder role
  *                           * for other operations, it will be id of the user who sent the http request
  */
-export const addPermission = async (permissionPayload: AddPermissionPayload): Promise<void> => {
+export const addPermission = async (permissionPayload: AddPermissionPayload): Promise<IUserEntity> => {
   await validate<AddPermissionPayload>(
     permissionPayload,
     addPermissionDataValidationScheme
@@ -51,7 +53,7 @@ export const addPermission = async (permissionPayload: AddPermissionPayload): Pr
   const {commonId, role, userId, requestByUserId} = permissionPayload;
   if (requestByUserId === userId) {
     // for when a common is being created
-    await setPermission(commonId, role as Role, userId);
+    return await setPermission(commonId, role as Role, userId);
   } else {
     const requestByUser = await userDb.get(requestByUserId);
     const roles = requestByUser.roles || [];
@@ -63,7 +65,8 @@ export const addPermission = async (permissionPayload: AddPermissionPayload): Pr
       }
     });
     if (canGrantPermission) {
-      await setPermission(commonId, role as Role, userId);
+      return await setPermission(commonId, role as Role, userId);
     }
   }
+  return null;
 }
