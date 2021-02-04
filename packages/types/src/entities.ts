@@ -5,4 +5,5 @@ export * from './entities/IPayoutEntity';
 export * from './entities/IProposalEntity';
 export * from './entities/ISubscriptionEntity';
 export * from './entities/IVoteEntity';
+export * from './entities/IPermission';
 

@@ -1,5 +1,5 @@
 import { IBaseEntity } from '../util/types';
-import { IPermission } from '../permissions/types';
+import { IPermission } from '@common/types';
 
 export interface IUserEntity extends IBaseEntity {
    uid: string;
