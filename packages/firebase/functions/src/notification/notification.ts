@@ -9,7 +9,7 @@ import { commonDb } from '../common/database';
 import { subscriptionDb } from '../subscriptions/database';
 import { ISendTemplatedEmailData } from './email';
 import { ISubscriptionEntity } from '../subscriptions/types';
-import { IUserEntity } from '../users/types';
+import { IUserEntity } from '@common/types';
 import { userDb } from '../users/database';
 import { paymentDb } from '../circlepay/payments/database';
 import { cardDb } from '../circlepay/cards/database';

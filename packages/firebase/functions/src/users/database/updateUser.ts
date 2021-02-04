@@ -1,6 +1,6 @@
 import { ArgumentError } from '../../util/errors';
 
-import { IUserEntity } from '../types';
+import { IUserEntity } from '@common/types';
 import { UserCollection } from './index';
 
 /**

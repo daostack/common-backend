@@ -2,7 +2,7 @@ import { firestore } from 'firebase-admin/lib/firestore';
 import { Collections } from '../../constants';
 import { db } from '../../util';
 
-import { IUserEntity } from '../types';
+import { IUserEntity } from '@common/types';
 import { getUser } from './getUser';
 
 import { getUserByEmail } from './getUserByEmail';

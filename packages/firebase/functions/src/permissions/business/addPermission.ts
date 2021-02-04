@@ -4,7 +4,7 @@ import {validate} from '../../util/validate';
 
 import { userDb } from '../../users/database';
 import { Role } from '@common/types';
-import { IUserEntity } from '../../users/types';
+import { IUserEntity } from '@common/types';
 import { CommonError } from '../../util/errors';
 
 const setPermission = async (commonId: string, role: Role, userId: string): Promise<IUserEntity> => {
