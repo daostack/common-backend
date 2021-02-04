@@ -19,6 +19,19 @@ const addPermissionDataValidationScheme = yup.object({
 
 type AddPermissionPayload = yup.InferType<typeof addPermissionDataValidationScheme>
 
+const setPermission = async (commonId: string, role: Role, userId: string) => {
+  try {
+    const userDoc = await userDb.get(userId);
+    const userRoles = userDoc?.roles || [];
+    userRoles.push({role, data: {commonId}})
+    userDoc.roles = userRoles;
+    await userDb.update(userId, userDoc);
+    return userDoc;
+  } catch (error) {
+    logger.error(error)
+    throw new CommonError(`Could not set permission ${role} to user ${userId}`)
+  }
+}
 
 /**
  * Updating permission of a user to make changes in a common
@@ -35,7 +48,7 @@ type AddPermissionPayload = yup.InferType<typeof addPermissionDataValidationSche
  *                           * for common creation, it will be null, the userId will get the founder role
  *                           * for other operations, it will be id of the user who sent the http request
  */
-export const addPermission = async (permissionPayload: AddPermissionPayload) : Promise<IUserEntity> => {
+export const addPermission = async (permissionPayload: AddPermissionPayload): Promise<IUserEntity> => {
   await validate<AddPermissionPayload>(
     permissionPayload,
     addPermissionDataValidationScheme
@@ -59,19 +72,4 @@ export const addPermission = async (permissionPayload: AddPermissionPayload) : P
     }
   }
   return null;
-}
-
-const setPermission = async (commonId: string, role: Role, userId: string) => {
-  try {
-    const userDoc = await userDb.get(userId);
-    const userRoles = userDoc?.roles || [];
-    userRoles.push({role, data: {commonId}})
-    userDoc.roles = userRoles;
-    await userDb.update(userId, userDoc);
-    return userDoc;
-  } catch (error) {
-    logger.error(error)
-    throw new CommonError(`Could not set permission ${role} to user ${userId}`)
-  }
-
 }
