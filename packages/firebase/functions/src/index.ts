@@ -15,6 +15,7 @@ import { subscriptionsApp } from './subscriptions';
 import { payoutTriggers } from './circlepay/payouts/triggers';
 import { backofficeApp, circleBalanceCrons } from './backoffice';
 import { metadataApp } from './metadata';
+import { discussionApp } from './discussion';
 import { permissionApp } from './permissions';
 
 // --- Express apps
@@ -24,6 +25,7 @@ export const circlepay = circlePayApp;
 export const proposals = proposalsApp;
 export const subscriptions = subscriptionsApp;
 export const backoffice = backofficeApp;
+export const discussions = discussionApp;
 export const permissions = permissionApp;
 
 // --- Triggers and Subscriptions
