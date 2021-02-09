@@ -6,10 +6,10 @@ import {proposalDb} from '../proposals/database';
 
 
 export interface IEventModel {
-    id: string,
-    objectId: string,
-    type: string,
-    createdAt: string,
+    id: string;
+    objectId: string;
+    type: string;
+    createdAt: string;
 }
 
 /**
@@ -27,16 +27,14 @@ const addMemberNotification = async (event) => {
       })
      return requestToJoinArr[0].id;
     }
-    return event.objectId
-  
-
+    return event.objectId;
 }
 
 const processEvent = async (event: IEventModel) => {
   // Create Notification object based on event
   if (event.type in notifyData) {
     
-    const objectId = await addMemberNotification(event)
+    const objectId = await addMemberNotification(event);
     
     if (objectId) {
       const currNotifyObj = eventData[event.type];
