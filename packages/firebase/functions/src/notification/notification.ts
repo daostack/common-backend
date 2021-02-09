@@ -14,6 +14,7 @@ import { userDb } from '../users/database';
 import { IUserEntity } from '../users/types';
 import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
 import { getUserById } from '../util/db/userDbService';
+import { discussionDb } from '../discussion/database';
 import { Utils } from '../util/util';
 import { ISendTemplatedEmailData } from './email';
 import { getFundingRequestAcceptedTemplate } from './helpers';
