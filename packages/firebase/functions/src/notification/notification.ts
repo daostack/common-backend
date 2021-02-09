@@ -1,5 +1,5 @@
 /*global logger*/
-import { ISubscriptionEntity, IUserEntity, IEventData, INotification } from '@common/types';
+import { ISubscriptionEntity, IUserEntity, IEventObject, INotification } from '@common/types';
 import admin from 'firebase-admin';
 import moment from 'moment';
 
@@ -35,7 +35,7 @@ const memberAddedNotification = (commonData): Record<string, string> => ({
   path: `CommonProfile/${commonData.id}`
 });
 
-export const notifyData: Record<string, IEventData> = {
+export const notifyData: Record<string, IEventObject> = {
   [EVENT_TYPES.COMMON_CREATED]: {
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
     data: async (objectId: string): Promise<Record<string, any>> => {
@@ -326,7 +326,7 @@ export const notifyData: Record<string, IEventData> = {
   },
   [EVENT_TYPES.DISCUSSION_CREATED]: {
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    data: async (discussionId: string) => {
+    data: async (discussionId: string): Promise<Record<string, any>> => {
       const discussion = (await discussionDb.getDiscussion(discussionId));
       const commonId = discussion.commonId;
 
@@ -340,7 +340,7 @@ export const notifyData: Record<string, IEventData> = {
       };
     },
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    notification: async ({ discussion, creator, commonData, path }) => (
+    notification: async ({ discussion, creator, commonData, path }): Promise<Record<string, string>> => (
       {
         title: `New post in ${commonData.name}`,
         body: `By ${getNameString(creator)}: "${discussion.title}"`,

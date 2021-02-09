@@ -1,0 +1,10 @@
+export interface IEventObject {
+  data: (eventObj: string) => any;
+  email?: (notifyData: any) => any;
+  notification?: (notifyData: any) => any;
+}
+
+export interface IEventData {
+  eventObject: (eventObjId: string) => any;
+  notifyUserFilter: (eventObj: any) => string[] | Promise<string[]>;
+}

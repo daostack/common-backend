@@ -17,7 +17,7 @@ export interface IEventModel {
  * need to extract it fro, the common and use its id for the notification object
  * @param objectId of the event
  */
-const addMemberNotification = async (event) => {
+const addMemberNotification = async (event): Promise<string> => {
    
    if (event.type === EVENT_TYPES.COMMON_MEMBER_ADDED) {
       const requestToJoinArr = await proposalDb.getProposals({
@@ -30,7 +30,7 @@ const addMemberNotification = async (event) => {
     return event.objectId;
 }
 
-const processEvent = async (event: IEventModel) => {
+const processEvent = async (event: IEventModel): Promise<void> => {
   // Create Notification object based on event
   if (event.type in notifyData) {
     

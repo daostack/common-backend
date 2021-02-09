@@ -1,3 +1,4 @@
+import { IEventData } from '@common/types';
 import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
 import { proposalDb } from '../proposals/database';
 import { commonDb } from '../common/database';
@@ -9,12 +10,6 @@ import { discussionMessageDb } from '../discussionMessage/database';
 import { IDiscussionMessage } from '../discussionMessage/types';
 import { Notifications } from '../constants';
 import { IPaymentEntity } from '../circlepay/payments/types';
-
-interface IEventData {
-  eventObject: (eventObjId: string) => any;
-  notifyUserFilter: (eventObj: any) => string[] | Promise<string[]>;
-}
-
 
 /**
  * [handleUserFilter description]
