@@ -8,3 +8,10 @@ export interface IEventData {
   eventObject: (eventObjId: string) => any;
   notifyUserFilter: (eventObj: any) => string[] | Promise<string[]>;
 }
+
+export interface IEventModel {
+  id: string;
+  objectId: string;
+  type: string;
+  createdAt: string;
+}

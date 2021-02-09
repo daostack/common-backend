@@ -1,16 +1,9 @@
+import { IEventModel } from '@common/types';
 import * as functions from 'firebase-functions';
 import { notifyData } from '../notification/notification'
 import { createNotification } from '../util/db/notificationDbService';
 import { eventData, EVENT_TYPES } from './event'
 import {proposalDb} from '../proposals/database';
-
-
-export interface IEventModel {
-    id: string;
-    objectId: string;
-    type: string;
-    createdAt: string;
-}
 
 /**
  * COMMON_MEMBER_ADDED contains the common data and not the requestToJoin, so we
