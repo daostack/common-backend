@@ -17,6 +17,7 @@ import { getUserById } from '../util/db/userDbService';
 import { Utils } from '../util/util';
 import { ISendTemplatedEmailData } from './email';
 import { getFundingRequestAcceptedTemplate } from './helpers';
+import { discussionDb } from '../discussion/database';
 
 const messaging = admin.messaging();
 
@@ -265,9 +266,8 @@ export const notifyData: Record<string, IEventData> = {
       }
     })
   },
-  [EVENT_TYPES.REQUEST_TO_JOIN_EXECUTED]: {
-    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    data: async (proposalId: string) => {
+  [EVENT_TYPES.COMMON_MEMBER_ADDED]: {
+    data: async (proposalId: string): Promise<any> => {
       const proposalData = (await proposalDb.getProposal(proposalId));
       return {
         commonData: (await commonDb.get(proposalData.commonId)),
@@ -330,6 +330,31 @@ export const notifyData: Record<string, IEventData> = {
       {
         title: `New comment!`,
         body: `The member ${getNameString(sender)} commented in "${commonData.name}"`,
+        image: commonData.image || '',
+        path
+      }
+    )
+  },
+  [EVENT_TYPES.DISCUSSION_CREATED]: {
+    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
+    data: async (discussionId: string) => {
+      const discussion = (await discussionDb.getDiscussion(discussionId));
+      const commonId = discussion.commonId;
+
+      const path = `Discussions/${commonId}/${discussionId}`;
+
+      return {
+        discussion,
+        creator: (await getUserById(discussion.ownerId)).data(),
+        commonData: (await commonDb.get(commonId)),
+        path
+      };
+    },
+    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
+    notification: async ({ discussion, creator, commonData, path }) => (
+      {
+        title: `New post in ${commonData.name}`,
+        body: `By ${getNameString(creator)}: "${discussion.title}"`,
         image: commonData.image || '',
         path
       }

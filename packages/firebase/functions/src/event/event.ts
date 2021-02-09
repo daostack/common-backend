@@ -275,5 +275,12 @@ export const eventData: Record<string, IEventData> = {
       return [proposal.proposerId];
     }
   },
+  [EVENT_TYPES.COMMON_MEMBER_ADDED]: {
+    eventObject: async (proposalId: string): Promise<any> => (await proposalDb.getProposal(proposalId)),
+    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
+    notifyUserFilter: async (proposal: any): Promise<string[]> => {
+      return [proposal.proposerId];
+    }
+  },
 
 };
