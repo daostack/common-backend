@@ -1,4 +1,5 @@
-import { ISubscriptionEntity } from '@common/types';
+/* global logger */
+import { ISubscriptionEntity, IUserEntity, IEventData } from '@common/types';
 import admin from 'firebase-admin';
 import moment from 'moment';
 
@@ -11,7 +12,6 @@ import { EVENT_TYPES } from '../event/event';
 import { proposalDb } from '../proposals/database';
 import { subscriptionDb } from '../subscriptions/database';
 import { userDb } from '../users/database';
-import { IUserEntity } from '../users/types';
 import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
 import { getUserById } from '../util/db/userDbService';
 import { discussionDb } from '../discussion/database';
@@ -38,13 +38,6 @@ const memberAddedNotification = (commonData): Record<string, string> => ({
   image: commonData.image || '',
   path: `CommonProfile/${commonData.id}`
 });
-
-
-interface IEventData {
-  data: (eventObj: string) => any;
-  email?: (notifyData: any) => any;
-  notification?: (notifyData: any) => any;
-}
 
 export const notifyData: Record<string, IEventData> = {
   [EVENT_TYPES.COMMON_CREATED]: {
@@ -477,7 +470,7 @@ export const notifyData: Record<string, IEventData> = {
 export default new class Notification implements INotification {
   send = async (tokens = [], title, body, image = '', path, options = {
     contentAvailable: true,
-    mutable_content: true,
+    mutableContent: true,
     priority: 'high'
   }): Promise<void> => {
     const payload = {
