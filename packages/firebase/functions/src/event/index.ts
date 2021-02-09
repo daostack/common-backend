@@ -13,8 +13,8 @@ export interface IEventModel {
 }
 
 /**
- * In case we have COMMON_MEMBER_ADDED event, when it's not a subscription
- * we don't have an event of REQUEST_TO_JOIN_EXECUTED, so notifications need to be handled
+ * COMMON_MEMBER_ADDED contains the common data and not the requestToJoin, so we
+ * need to extract it fro, the common and use its id for the notification object
  * @param objectId of the event
  */
 const addMemberNotification = async (event) => {
