@@ -1,5 +1,5 @@
 /* global logger */
-import { ISubscriptionEntity, IUserEntity, IEventData } from '@common/types';
+import { ISubscriptionEntity, IUserEntity, IEventData, INotification } from '@common/types';
 import admin from 'firebase-admin';
 import moment from 'moment';
 
@@ -27,10 +27,6 @@ const getNameString = (userData): string => {
   }
   return `${userData.firstName || ''} ${userData.lastName || ''}`;
 };
-
-export interface INotification {
-  send: any;
-}
 
 const memberAddedNotification = (commonData): Record<string, string> => ({
   title: 'Congrats!',
