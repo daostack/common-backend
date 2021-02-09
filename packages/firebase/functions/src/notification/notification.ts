@@ -1,5 +1,5 @@
 /*global logger*/
-import { ISubscriptionEntity } from '@common/types';
+import { ISubscriptionEntity, IUserEntity, IEventData, INotification } from '@common/types';
 import admin from 'firebase-admin';
 import moment from 'moment';
 
@@ -12,7 +12,6 @@ import { EVENT_TYPES } from '../event/event';
 import { proposalDb } from '../proposals/database';
 import { subscriptionDb } from '../subscriptions/database';
 import { userDb } from '../users/database';
-import { IUserEntity } from '../users/types';
 import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
 import { getUserById } from '../util/db/userDbService';
 import { Utils } from '../util/util';
@@ -29,23 +28,12 @@ const getNameString = (userData): string => {
   return `${userData.firstName || ''} ${userData.lastName || ''}`;
 };
 
-export interface INotification {
-  send: any
-}
-
 const memberAddedNotification = (commonData): Record<string, string> => ({
   title: 'Congrats!',
   body: `Your request to join "${commonData.name}" was accepted, you are now a member!`,
   image: commonData.image || '',
   path: `CommonProfile/${commonData.id}`
 });
-
-
-interface IEventData {
-  data: (eventObj: string) => any;
-  email?: (notifyData: any) => any;
-  notification?: (notifyData: any) => any;
-}
 
 export const notifyData: Record<string, IEventData> = {
   [EVENT_TYPES.COMMON_CREATED]: {
