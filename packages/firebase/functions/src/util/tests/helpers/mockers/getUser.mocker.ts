@@ -1,5 +1,5 @@
-/*global firestore jest*/
-import { IUserEntity } from '@common/type';
+/*global firestore, jest*/
+import { IUserEntity } from '@common/types';
 import { NotFoundError } from '../../../errors';
 import firebase from 'firebase';
 import Timestamp = firebase.firestore.Timestamp;
