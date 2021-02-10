@@ -1,3 +1,4 @@
+/*global firestore jest*/
 import { IUserEntity } from '@common/type';
 import { NotFoundError } from '../../../errors';
 import firebase from 'firebase';
