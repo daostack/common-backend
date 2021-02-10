@@ -12,7 +12,7 @@ import { Notifications } from '../constants';
 import { IPaymentEntity } from '../circlepay/payments/types';
 
 /**
- * [handleUserFilter description]
+ * [handleUserFilter      - handles adding users to the userFilter of the notification]
  * @param userIDs         - IDs of the owners of the last X messages
  * @param userFilter      - the array of userId of the users that need to recieve the notification
  * @return                - true: the loop got to break; in this scenario we want to stop the loop in 'limitRecipients' as well
