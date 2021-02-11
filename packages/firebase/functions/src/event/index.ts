@@ -3,7 +3,7 @@ import * as functions from 'firebase-functions';
 import { notifyData } from '../notification/notification'
 import { createNotification } from '../util/db/notificationDbService';
 import { eventData, EVENT_TYPES } from './event'
-import {proposalDb} from '../proposals/database';
+import { proposalDb } from '../proposals/database';
 
 /**
  * COMMON_MEMBER_ADDED contains the common data and not the requestToJoin, so we
@@ -13,7 +13,8 @@ import {proposalDb} from '../proposals/database';
 const addMemberNotification = async (event): Promise<string> => {
    
    if (event.type === EVENT_TYPES.COMMON_MEMBER_ADDED) {
-      const requestToJoinArr = await proposalDb.getProposals({
+     // using getMany, but actually there will only be one join request from that user to this common
+      const requestToJoinArr = await proposalDb.getMany({
         commonId: event.objectId,
         proposerId: event.userId,
         type: 'join',
