@@ -1,4 +1,3 @@
-/*global logger*/
 import { ISubscriptionEntity, IUserEntity, IEventObject, INotification } from '@common/types';
 import admin from 'firebase-admin';
 import moment from 'moment';
