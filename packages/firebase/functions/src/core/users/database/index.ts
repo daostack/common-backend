@@ -9,10 +9,10 @@ import { updateUser } from './updateUser';
 
 export const UserCollection = db.collection(Collections.Users)
   .withConverter<IUserEntity>({
-    fromFirestore(snapshot: firestore.QueryDocumentSnapshot): IUserEntity {
+    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IUserEntity {
       return snapshot.data() as IUserEntity;
     },
-    toFirestore(object: IUserEntity | Partial<IUserEntity>): firestore.DocumentData {
+    toFirestore(object: IUserEntity | Partial<IUserEntity>): FirebaseFirestore.DocumentData {
       return object;
     }
   });

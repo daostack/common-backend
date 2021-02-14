@@ -2,7 +2,7 @@ import * as yup from 'yup';
 
 import {validate} from '../../util/validate';
 
-import { userDb } from '../../users/database';
+import { userDb } from '../../core/users/database';
 import { Role } from '@common/types';
 import { IUserEntity } from '@common/types';
 import { CommonError } from '../../util/errors';
