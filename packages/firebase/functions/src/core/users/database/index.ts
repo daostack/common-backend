@@ -1,3 +1,4 @@
+/*global FirebaseFirestore*/
 import { db } from '../../../util';
 import { Collections } from '../../../constants';
 
