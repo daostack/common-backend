@@ -1,6 +1,5 @@
-import { firestore } from 'firebase-admin/lib/firestore';
-import { Collections } from '../../constants';
-import { db } from '../../util';
+import { db } from '../../../util';
+import { Collections } from '../../../constants';
 
 import { IUserEntity } from '@common/types';
 import { getUser } from './getUser';

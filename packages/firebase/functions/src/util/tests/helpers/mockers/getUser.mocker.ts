@@ -4,8 +4,7 @@ import { NotFoundError } from '../../../errors';
 import firebase from 'firebase';
 import Timestamp = firebase.firestore.Timestamp;
 
-
-jest.mock('../../../../users/database/getUser', () => ({
+jest.mock('../../../../core/users/database/getUser', () => ({
   getUser: jest.fn()
     .mockImplementation(async (userId: string): Promise<IUserEntity> => {
       if (userId === '404') {
