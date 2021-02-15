@@ -13,6 +13,7 @@ import { subscriptionDb } from '../subscriptions/database';
 import { userDb } from '../core/domain/users/database';
 import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
 import { getUserById } from '../util/db/userDbService';
+import { discussionDb } from '../discussion/database';
 import { Utils } from '../util/util';
 import { ISendTemplatedEmailData } from './email';
 import { getFundingRequestAcceptedTemplate } from './helpers';
@@ -34,7 +35,7 @@ const memberAddedNotification = (commonData): Record<string, string> => ({
   path: `CommonProfile/${commonData.id}`
 });
 
-export const notifyData: Record<string, IEventObject> = {
+
   [EVENT_TYPES.COMMON_CREATED]: {
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
     data: async (objectId: string): Promise<Record<string, any>> => {
@@ -462,7 +463,7 @@ export const notifyData: Record<string, IEventObject> = {
 };
 
 export default new class Notification implements INotification {
-  async send(tokens = [], title, body, image = '', path, options = {
+  send = async (tokens = [], title, body, image = '', path, options = {
     contentAvailable: true,
     mutableContent: true,
     priority: 'high'
