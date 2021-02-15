@@ -5,7 +5,7 @@ export interface IEventObject {
 }
 
 export interface IEventData {
-  eventObject: (eventObjId: string) => any;
+  eventObject: (eventObjId: string) => Promise<any>;
   notifyUserFilter: (eventObj: any) => string[] | Promise<string[]>;
 }
 

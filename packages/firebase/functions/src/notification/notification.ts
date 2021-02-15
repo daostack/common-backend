@@ -17,7 +17,6 @@ import { discussionDb } from '../discussion/database';
 import { Utils } from '../util/util';
 import { ISendTemplatedEmailData } from './email';
 import { getFundingRequestAcceptedTemplate } from './helpers';
-import { discussionDb } from '../discussion/database';
 
 const messaging = admin.messaging();
 
@@ -35,7 +34,7 @@ const memberAddedNotification = (commonData): Record<string, string> => ({
   path: `CommonProfile/${commonData.id}`
 });
 
-
+export const notifyData: Record<string, IEventObject> = {
   [EVENT_TYPES.COMMON_CREATED]: {
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
     data: async (objectId: string): Promise<Record<string, any>> => {
@@ -467,7 +466,7 @@ export default new class Notification implements INotification {
     contentAvailable: true,
     mutableContent: true,
     priority: 'high'
-  }): Promise<void> {
+  }): Promise<void> => {
     const payload = {
       data: {
         path
