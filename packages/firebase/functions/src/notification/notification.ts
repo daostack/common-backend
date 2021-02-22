@@ -92,7 +92,8 @@ export const notifyData: Record<string, IEventObject> = {
       const proposalData = (await proposalDb.getProposal(proposalId));
       return {
         commonData: (await commonDb.get(proposalData.commonId)),
-        userData: (await getUserById(proposalData.proposerId)).data()
+        userData: (await getUserById(proposalData.proposerId)).data(),
+        proposalData
       };
     },
     notification: async ({commonData, proposalData }: {
