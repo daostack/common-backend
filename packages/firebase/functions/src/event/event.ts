@@ -1,3 +1,4 @@
+import { IEventData } from '@common/types';
 import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
 import { proposalDb } from '../proposals/database';
 import { commonDb } from '../common/database';
@@ -9,11 +10,6 @@ import { discussionMessageDb } from '../discussionMessage/database';
 import { IDiscussionMessage } from '../discussionMessage/types';
 import { Notifications } from '../constants';
 import { IPaymentEntity } from '../circlepay/payments/types';
-
-interface IEventData {
-  eventObject: (eventObjId: string) => any;
-  notifyUserFilter: (eventObj: any) => string[] | Promise<string[]>;
-}
 
 /**
  * @discuss - I don't think this is event related and I think this
@@ -51,13 +47,13 @@ const limitRecipients = async (discussionOwner: string, discussionId: string, di
 }
 
 /**
- * [handleUserFilter description]
+ * [handleUserFilter      - handles adding users to the userFilter of the notification]
  * @param userIDs         - IDs of the owners of the last X messages
  * @param userFilter      - the array of userId of the users that need to recieve the notification
  * @return                - true: the loop got to break; in this scenario we want to stop the loop in 'limitRecipients' as well
  *                          false: when we didn't hit 'break' and we need 'limitRecipients' to keep running
  */
-const handleUserFilter = (userIDs: string[], userFilter: string[]) : boolean => {
+const handleUserFilter = (userIDs: string[], userFilter: string[]): boolean => {
     const discussionMessageOwner = userIDs[0];
     for (let i = 1, limitCounter = userFilter.length; i < userIDs.length && limitCounter <= Notifications.maxNotifications; i++) {
       if (discussionMessageOwner === userIDs[1] && limitCounter === 0) {
@@ -176,9 +172,8 @@ export const eventData: Record<string, IEventData> = {
     eventObject: async (proposalId: string): Promise<any> => (await proposalDb.getProposal(proposalId)),
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
     notifyUserFilter: async (proposal: any): Promise<string[]> => {
-      return [
-        proposal.proposerId
-      ];
+      const common = (await commonDb.get(proposal.commonId));
+      return [common.metadata.founderId]; //will be an array of moderators later
     }
   },
   [EVENT_TYPES.MESSAGE_CREATED]: {
@@ -275,5 +270,11 @@ export const eventData: Record<string, IEventData> = {
       return [proposal.proposerId];
     }
   },
-
+  [EVENT_TYPES.COMMON_MEMBER_ADDED]: {
+     eventObject: async (proposalId: string): Promise<any> => (await proposalDb.getProposal(proposalId)),
+     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
+     notifyUserFilter: async (proposal: any): Promise<string[]> => {
+       return [proposal.proposerId];
+     }
+   },
 };
