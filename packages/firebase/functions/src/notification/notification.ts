@@ -36,10 +36,13 @@ const memberAddedNotification = (commonData) => ({
   path: `CommonProfile/${commonData.id}`
 });
 
+type NotificationReturnType = Promise<Record<string, string>>;
+type DataReturnType = Promise<Record<string, any>>;
+
 export const notifyData: Record<string, IEventObject> = {
   [EVENT_TYPES.COMMON_CREATED]: {
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    data: async (objectId: string): Promise<Record<string, any>> => {
+    data: async (objectId: string): DataReturnType => {
       const commonData = (await commonDb.get(objectId));
       return {
         commonData,
@@ -85,7 +88,7 @@ export const notifyData: Record<string, IEventObject> = {
   },
   [EVENT_TYPES.REQUEST_TO_JOIN_CREATED]: {
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    data: async (proposalId: string): Promise<Record<string, any>> => {
+    data: async (proposalId: string): DataReturnType => {
       const proposalData = (await proposalDb.getProposal(proposalId));
       return {
         commonData: (await commonDb.get(proposalData.commonId)),
@@ -95,7 +98,7 @@ export const notifyData: Record<string, IEventObject> = {
     notification: async ({commonData, proposalData }: {
       commonData: ICommonEntity;
       proposalData: IProposalEntity;
-    }): Promise<Record<string, string>> => {
+    }): NotificationReturnType => {
       return {
         title: `New members want to join ${commonData.name}`,
         body: 'Your Common has new pending members, view their requests and vote',
@@ -118,7 +121,7 @@ export const notifyData: Record<string, IEventObject> = {
   },
   [EVENT_TYPES.FUNDING_REQUEST_CREATED]: {
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    data: async (objectId: string): Promise<Record<string, any>> => {
+    data: async (objectId: string): DataReturnType => {
       const proposalData = (await proposalDb.getProposal(objectId));
       return {
         proposalData,
@@ -127,7 +130,7 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    notification: async ({ proposalData, commonData, userData }): Promise<Record<string, string>> => {
+    notification: async ({ proposalData, commonData, userData }): NotificationReturnType => {
       return {
         title: 'A new funding proposal in your Common!',
         body: `Your fellow member ${getNameString(userData)} is asking for $${proposalData.fundingRequest.amount / 100} for their proposal in "${commonData.name}". See the proposal and vote.`,
@@ -139,7 +142,7 @@ export const notifyData: Record<string, IEventObject> = {
   },
   [EVENT_TYPES.COMMON_WHITELISTED]: {
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    data: async (commonId: string): Promise<Record<string, any>> => {
+    data: async (commonId: string): DataReturnType => {
       const commonData = (await commonDb.get(commonId));
       return {
         commonData,
@@ -147,7 +150,7 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    notification: async ({ commonData }): Promise<Record<string, string>> => {
+    notification: async ({ commonData }): NotificationReturnType => {
       return {
         title: 'A new Common was just featured!',
         body: `A new Common was just featured: "${commonData.name}". You might want to check it out.`,
@@ -170,7 +173,7 @@ export const notifyData: Record<string, IEventObject> = {
   },
   [EVENT_TYPES.FUNDING_REQUEST_ACCEPTED]: {
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    data: async (objectId: string): Promise<Record<string, any>> => {
+    data: async (objectId: string): DataReturnType => {
       const proposalData = (await proposalDb.getProposal(objectId));
       const cards = await cardDb.getMany({
         ownerId: proposalData.proposerId,
@@ -189,7 +192,7 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    notification: async ({ proposalData, commonData }): Promise<Record<string, string>> => {
+    notification: async ({ proposalData, commonData }): NotificationReturnType => {
       return {
         title: 'Your funding proposal was approved!',
         body: `A funding proposal for $${proposalData.fundingRequest.amount / 100} was approved by "${commonData.name}".`,
@@ -269,7 +272,7 @@ export const notifyData: Record<string, IEventObject> = {
   },
   [EVENT_TYPES.COMMON_MEMBER_ADDED]: {
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    data: async (proposalId: string): Promise<Record<string, any>> => {
+    data: async (proposalId: string): DataReturnType => {
       const proposalData = (await proposalDb.getProposal(proposalId));
       return {
         commonData: (await commonDb.get(proposalData.commonId)),
@@ -277,7 +280,7 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    notification: async ({ commonData }): Promise<Record<string, string>> => memberAddedNotification(commonData),
+    notification: async ({ commonData }): NotificationReturnType => memberAddedNotification(commonData),
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
     email: ({ commonData, userData }): ISendTemplatedEmailData => {
       return {
@@ -294,14 +297,14 @@ export const notifyData: Record<string, IEventObject> = {
 
   [EVENT_TYPES.REQUEST_TO_JOIN_REJECTED]: {
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    data: async (objectId: string): Promise<Record<string, any>> => {
+    data: async (objectId: string): DataReturnType => {
       const proposalData = (await proposalDb.getProposal(objectId));
       return {
         commonData: (await commonDb.get(proposalData.commonId))
       };
     },
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    notification: async ({ commonData }): Promise<Record<string, string>> => {
+    notification: async ({ commonData }): NotificationReturnType => {
       return {
         title: `Bad news, your request to join "${commonData.name}" was rejected.`,
         body: `Don't give up, there are plenty of other Commons you can join.`,
@@ -312,7 +315,7 @@ export const notifyData: Record<string, IEventObject> = {
   },
   [EVENT_TYPES.MESSAGE_CREATED]: {
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    data: async (messageId: string): Promise<Record<string, any>> => {
+    data: async (messageId: string): DataReturnType => {
       const discussionMessage = (await getDiscussionMessageById(messageId)).data();
       const commonId = discussionMessage.commonId
         || (await proposalDb.getProposal(discussionMessage.discussionId))?.commonId;
@@ -328,7 +331,7 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    notification: async ({ sender, commonData, path }): Promise<Record<string, string>> => (
+    notification: async ({ sender, commonData, path }): NotificationReturnType => (
       {
         title: `New comment!`,
         body: `The member ${getNameString(sender)} commented in "${commonData.name}"`,
@@ -339,7 +342,7 @@ export const notifyData: Record<string, IEventObject> = {
   },
   [EVENT_TYPES.DISCUSSION_CREATED]: {
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    data: async (discussionId: string): Promise<Record<string, any>> => {
+    data: async (discussionId: string): DataReturnType => {
       const discussion = (await discussionDb.getDiscussion(discussionId));
       const commonId = discussion.commonId;
 
@@ -353,7 +356,7 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    notification: async ({ discussion, creator, commonData, path }): Promise<Record<string, string>> => (
+    notification: async ({ discussion, creator, commonData, path }): NotificationReturnType => (
       {
         title: `New post in ${commonData.name}`,
         body: `By ${getNameString(creator)}: "${discussion.title}"`,
@@ -364,7 +367,7 @@ export const notifyData: Record<string, IEventObject> = {
   },
   [EVENT_TYPES.PAYMENT_FAILED]: {
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    data: async (proposalId: string): Promise<Record<string, any>> => {
+    data: async (proposalId: string): DataReturnType => {
       const proposalData = (await proposalDb.getProposal(proposalId));
       return {
         commonData: (await commonDb.get(proposalData.commonId)),
@@ -386,7 +389,7 @@ export const notifyData: Record<string, IEventObject> = {
   },
   [EVENT_TYPES.SUBSCRIPTION_CANCELED_BY_PAYMENT_FAILURE]: {
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    data: async (subscriptionId): Promise<Record<string, any>> => {
+    data: async (subscriptionId): DataReturnType => {
       const subscription = await subscriptionDb.get(subscriptionId);
       const user = await userDb.get(subscription.userId);
 
@@ -412,7 +415,7 @@ export const notifyData: Record<string, IEventObject> = {
   },
   [EVENT_TYPES.SUBSCRIPTION_CANCELED_BY_USER]: {
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    data: async (subscriptionId): Promise<Record<string, any>> => {
+    data: async (subscriptionId): DataReturnType => {
       const subscription = await subscriptionDb.get(subscriptionId);
       const user = await userDb.get(subscription.userId);
 
@@ -439,7 +442,7 @@ export const notifyData: Record<string, IEventObject> = {
   },
   [EVENT_TYPES.SUBSCRIPTION_PAYMENT_CONFIRMED]: {
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    data: async (paymentId): Promise<Record<string, any>> => {
+    data: async (paymentId): DataReturnType => {
       const payment = await paymentDb.get(paymentId);
       const card = await cardDb.get(payment.source.id);
       const subscription = await subscriptionDb.get(payment.subscriptionId);
