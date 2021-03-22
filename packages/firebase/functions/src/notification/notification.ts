@@ -35,21 +35,6 @@ const getNameString = (userData): string =>
     ? 'A Common member'
     : `${userData.firstName || ''} ${userData.lastName || ''}`;
 
-/**
- * Should handle notifying moderators about items being reported
- * 
- * @param  reporter   - the userEntity of the reported
- * @param  commonData - the common data of the reported item's common
- * @param  path       - the path for the notification navigation
- * @param  type       - the type of the item -> discussion, comment, proposals
- */
-const notifyModerators = (reporter: IUserEntity, commonData: ICommonEntity, path: string, type: string): Record<string, string> => ({
-    title: `A ${type} was reported`,
-    body: `The member ${getNameString(reporter)} reported a ${type} in "${commonData.name}"`,
-    image: commonData.image || '',
-    path
-  })
-
 export const notifyData: Record<string, IEventObject> = {
   [EVENT_TYPES.COMMON_CREATED]: {
     data: async (objectId: string): Promise<Record<string, any>> => {
@@ -205,7 +190,6 @@ export const notifyData: Record<string, IEventObject> = {
         path
       };
     },
-    notification: async ({ reporter, commonData, path }): Promise<Record<string, string>> => notifyModerators(reporter, commonData, path, 'comment'),
     email: ({ commonData, reporter }: {
       commonData: ICommonEntity;
       reporter: IUserEntity;
@@ -235,7 +219,6 @@ export const notifyData: Record<string, IEventObject> = {
         path: `ProposalScreen/${commonData.id}/${proposalData.id}`
       };
     },
-    notification: async ({ reporter, commonData, path }): Promise<Record<string, string>> => notifyModerators(reporter, commonData, path, 'proposal'),
     email: ({ commonData, reporter }: {
       commonData: ICommonEntity;
       reporter: IUserEntity;
@@ -269,7 +252,6 @@ export const notifyData: Record<string, IEventObject> = {
         path
       };
     },
-    notification: async ({reporter, commonData, path }): Promise<Record<string, string>> => notifyModerators(reporter, commonData, path, 'post'),
     email: ({ commonData, reporter }: {
       commonData: ICommonEntity;
       reporter: IUserEntity;
