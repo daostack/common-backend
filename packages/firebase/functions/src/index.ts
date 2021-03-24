@@ -1,6 +1,6 @@
 import './util/logger';
 import * as functions from 'firebase-functions';
-import { runtimeOptions } from './constants';
+import { runtimeOptions, env } from './constants';
 
 import * as cron from './crons';
 import * as event from './event';
@@ -24,6 +24,8 @@ import { permissionApp } from './permissions';
 import { dailySubscriptionCron } from './subscriptions/cron/dailySubscriptionCron';
 import { moderationApp } from './moderation';
 import { payoutStatusCron } from './circlepay/payouts/crons';
+import { updateTablesCron } from './core/sheets';
+
 
 // --- Express apps
 export const commons = commonsApp;
@@ -53,6 +55,7 @@ exports.permissionTriggers = permissionTriggers;
 exports.dailySubscriptionsCron = dailySubscriptionCron;
 
 exports.cronJobs = cron;
+exports.updateTablesCron = updateTablesCron;
 exports.circlePayCrons = circlePayCrons;
 exports.circleBalanceCrons = circleBalanceCrons;
 exports.payoutsStatusCron = payoutStatusCron;

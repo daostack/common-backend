@@ -6,6 +6,7 @@ import { ApolloServer } from 'apollo-server-express';
 
 import { schema } from './graph';
 import { sessions, ipMiddleware } from '../util/middleware';
+import { updateTables } from './sheets/sheet';
 
 
 export interface IRequestContext {
@@ -39,5 +40,15 @@ app.use(sessions);
 app.use(ipMiddleware);
 
 apollo.applyMiddleware({ app });
+
+app.get('/reports/generate', async (req, res) => {
+  logger.info('Generating payment report for all commons');
+
+  await updateTables();
+
+  logger.info('Payment report generated');
+
+  res.send('Done!');
+});
 
 export const graphApp = app;

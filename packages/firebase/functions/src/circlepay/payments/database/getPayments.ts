@@ -12,6 +12,12 @@ export interface IGetPaymentsOptions {
   id?: string;
 
   /**
+   * Filter the payments by the ID of the proposal
+   * for witch they were created
+   */
+  proposalId?: string;
+
+  /**
    * Filter so only payments for subscription
    * fill be returned
    */
@@ -60,6 +66,10 @@ export const getPayments = async (options: IGetPaymentsOptions): Promise<IPaymen
 
   if (options.id) {
     paymentsQuery = paymentsQuery.where('id', '==', options.id);
+  }
+
+  if (options.proposalId) {
+    paymentsQuery = paymentsQuery.where('proposalId', '==', options.proposalId);
   }
 
   if (options.subscriptionId) {

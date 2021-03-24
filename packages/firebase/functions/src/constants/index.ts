@@ -57,6 +57,16 @@ interface Env {
     url: string
   }
 
+  airtable: {
+    apiKey: string;
+    base: string;
+    tables: {
+      payments: string;
+      payouts: string;
+      commons: string;
+    }
+  }
+
   payouts: {
     approvers: string[];
     neededApprovals: number;

@@ -1,4 +1,6 @@
 import admin from 'firebase-admin';
+import Airtable from 'airtable';
+
 
 import { adminKeys, env } from './constants';
 
@@ -35,6 +37,12 @@ if(process.env.NODE_ENV === 'test') {
     return secretResult.payload.data.toString();
   };
 }
+
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore
+Airtable.configure({
+  apiKey: env.airtable.apiKey
+});
 
 export const db = admin.firestore();
 export const getSecret = getSecretFn;
