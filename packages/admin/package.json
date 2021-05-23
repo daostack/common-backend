@@ -1,6 +1,6 @@
 {
   "name": "admin",
-  "version": "1.9.10-rc.0",
+  "version": "1.9.11",
   "private": true,
   "scripts": {
     "dev": "next dev",

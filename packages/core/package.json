@@ -1,0 +1,39 @@
+{
+  "name": "@common/core",
+  "version": "1.9.11",
+  "author": "Alexander Ivanov @alexander2001i",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "yarn compile:watch",
+    "compile": "tsc -p tsconfig.json && yarn fix:paths",
+    "compile:watch": "tsc-watch --onSuccess \"yarn fix:paths\"",
+    "fix:paths": "tscpaths -p tsconfig.json -s ./src -o ./dist",
+    "seed": "ts-node -r dotenv/config  prisma/seed.ts",
+    "db:sync": "prisma migrate deploy",
+    "create:schema": "find prisma -name '*.prisma' -not -name \"schema.prisma\" -exec cat {} + > prisma/schema.prisma  && prisma format",
+    "create:migration": "yarn create:schema && prisma migrate dev"
+  },
+  "devDependencies": {
+    "@types/request-ip": "^0.0.35",
+    "@types/uuid": "^8.3.0",
+    "prisma": "^2.21.1",
+    "ts-node-dev": "^1.1.6",
+    "tsc-watch": "^4.2.9",
+    "tscpaths": "^0.0.9",
+    "typescript": "^4.2.3"
+  },
+  "dependencies": {
+    "@common/queues": "^1.9.11",
+    "@prisma/client": "^2.20.1",
+    "@sendgrid/mail": "^7.4.2",
+    "axios": "^0.21.1",
+    "date-fns": "^2.19.0",
+    "dotenv": "^8.2.0",
+    "firebase-admin": "9.5.0",
+    "lodash": "^4.17.21",
+    "tsconfig-paths": "^3.9.0",
+    "winston": "^3.3.3",
+    "winston-slack-webhook-transport": "^2.0.1",
+    "zod": "^1.11.13"
+  }
+}
