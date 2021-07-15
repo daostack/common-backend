@@ -58,6 +58,11 @@
 }
 
 @media only screen and (max-width: $mobile-breakpoint) {
+  .modal-wrapper {
+    &.mobile-full-screen {
+      padding: unset;
+    }
+  }
   .modal {
     top: 50%;
     transform: translateY(-50%);
@@ -69,6 +74,14 @@
     .close-wrapper {
       right: 15px;
       top: 15px;
+    }
+
+    &.mobile-full-screen {
+      border-radius: unset;
+      margin: unset;
+      top: unset;
+      transform: unset;
+      height: 100%;
     }
   }
 }

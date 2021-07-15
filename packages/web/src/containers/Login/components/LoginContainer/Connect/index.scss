@@ -1,0 +1,49 @@
+@import "../../../../../constants.scss";
+
+.connect-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  .title {
+    font-family: NotoSerifSC-Bold;
+    font-size: $moderate-med;
+    margin: 1rem 0;
+  }
+  .connect-button {
+    width: 380px;
+    height: 56px;
+    background: transparent;
+    border-radius: 28px;
+    border-color: $blue;
+    font-family: NunitoSans-Regular;
+    display: flex;
+    align-items: center;
+    font-size: $small;
+    cursor: pointer;
+    > img {
+      margin-right: auto;
+    }
+    > span {
+      margin-right: auto;
+    }
+    &:hover {
+      background-color: $light-gray-1;
+    }
+  }
+
+  .sub-text {
+    color: $light-gray-2;
+  }
+  .terms-of-use {
+    color: $purple;
+  }
+}
+
+@media only screen and (max-width: $mobile-breakpoint) {
+  .connect-wrapper {
+    .connect-button {
+      width: 100%;
+    }
+  }
+}

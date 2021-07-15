@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useSelector } from "react-redux";
 import { NavLink, Link, useLocation, useHistory } from "react-router-dom";
-import { Colors, ROUTE_PATHS, ScreenSize } from "../../constants";
+import { Colors, CONTACT_EMAIL, ROUTE_PATHS, ScreenSize } from "../../constants";
 import CloseIcon from "../../icons/close.icon";
 import HamburgerIcon from "../../icons/hamburger.icon";
 import { getScreenSize } from "../../store/selectors";
@@ -9,6 +9,9 @@ import DownloadCommonApp from "../DownloadCommonApp/DownloadCommonApp";
 import MobileLinks from "../MobileLinks/MobileLinks";
 import "./index.scss";
 import classNames from "classnames";
+import { Modal } from "../Modal";
+import { LoginContainer } from "../../../containers/Login/containers/LoginContainer";
+import { useModal } from "../../hooks";
 
 const Header = () => {
   const location = useLocation();
@@ -16,6 +19,7 @@ const Header = () => {
   const screenSize = useSelector(getScreenSize());
   const [showMenu, setShowMenu] = useState(false);
   const [isTop, setIsTop] = useState<boolean | undefined>(undefined);
+  const { isShowing, onOpen, onClose } = useModal(false);
 
   React.useEffect(() => {
     window.addEventListener("scroll", () => {
@@ -46,7 +50,10 @@ const Header = () => {
       <NavLink to={ROUTE_PATHS.COMMON_LIST} activeClassName="active">
         Explore Commons
       </NavLink>
-      <a href="mailto:hi@common.io">Contact</a>
+      <a href={`mailto:${CONTACT_EMAIL}`}>Contact</a>
+
+      {/* temporaray button for developing */}
+      <button onClick={() => onOpen()}>Login</button>
     </div>
   );
 
@@ -82,6 +89,9 @@ const Header = () => {
           )}
         </>
       )}
+      <Modal isShowing={isShowing} onClose={onClose} className="mobile-full-screen" mobileFullScreen>
+        <LoginContainer />
+      </Modal>
     </section>
   );
 };
