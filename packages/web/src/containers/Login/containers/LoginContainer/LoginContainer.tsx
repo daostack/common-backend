@@ -1,15 +1,14 @@
-import React, { useState } from "react";
+import React from "react";
+import { useSelector } from "react-redux";
+import { authentificated } from "../../../Auth/store/selectors";
 import { Connect } from "../../components/LoginContainer/Connect";
+import { Details } from "../../components/LoginContainer/Details";
 import "./index.scss";
 
 const LoginContainer = () => {
-  const [signed, setSigned] = useState(false); // TODO: needs to be from local storage?
+  const isAuthorized = useSelector(authentificated());
 
-  return (
-    <div className="login-wrapper">
-      <Connect />
-    </div>
-  );
+  return <div className="login-wrapper">{isAuthorized ? <Details /> : <Connect />}</div>;
 };
 
 export default LoginContainer;

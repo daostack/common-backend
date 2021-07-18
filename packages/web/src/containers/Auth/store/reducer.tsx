@@ -8,7 +8,7 @@ import { ActionType, createReducer } from "typesafe-actions";
 type Action = ActionType<typeof actions>;
 
 const initialState: AuthStateType = {
-  authentificated: true,
+  authentificated: false, // TODO: need to fetch from local storage
   user: null,
 };
 

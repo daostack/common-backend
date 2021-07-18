@@ -28,7 +28,6 @@ const AuthContainer = () => {
       <div className="inner-wrapper">
         <div className="button-wrapper">
           <SocialLoginButton provider="google" text="Continue with Google" loginHandler={socialLoginHandler} />
-
           <SocialLoginButton provider="apple" text="Continue with Apple" loginHandler={socialLoginHandler} />
         </div>
       </div>

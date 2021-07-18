@@ -9,6 +9,8 @@ import DownloadCommonApp from "../DownloadCommonApp/DownloadCommonApp";
 import MobileLinks from "../MobileLinks/MobileLinks";
 import "./index.scss";
 import classNames from "classnames";
+import { Account } from "../Account";
+import { authentificated } from "../../../containers/Auth/store/selectors";
 import { Modal } from "../Modal";
 import { LoginContainer } from "../../../containers/Login/containers/LoginContainer";
 import { useModal } from "../../hooks";
@@ -20,6 +22,7 @@ const Header = () => {
   const [showMenu, setShowMenu] = useState(false);
   const [isTop, setIsTop] = useState<boolean | undefined>(undefined);
   const { isShowing, onOpen, onClose } = useModal(false);
+  const isAuthorized = useSelector(authentificated());
 
   React.useEffect(() => {
     window.addEventListener("scroll", () => {
@@ -51,9 +54,7 @@ const Header = () => {
         Explore Commons
       </NavLink>
       <a href={`mailto:${CONTACT_EMAIL}`}>Contact</a>
-
-      {/* temporaray button for developing */}
-      <button onClick={() => onOpen()}>Login</button>
+      {isAuthorized ? <button>Log out</button> : <button onClick={() => onOpen()}>Login / Sign up</button>}
     </div>
   );
 
@@ -72,6 +73,7 @@ const Header = () => {
       {screenSize === ScreenSize.Desktop ? (
         <>
           {links}
+          {isAuthorized && <Account />}
           <div className="mobile-links-container">
             <MobileLinks color={Colors.black} />
           </div>
