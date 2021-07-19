@@ -4,10 +4,10 @@ import { logger } from '@logger';
 
 export const InitializeFirebase = () => {
   if (!admin.apps.length) {
-    logger.info('⚙️ Initializing Firebase Admin');
+    logger.info('⚙️ Core: Initializing Firebase Admin');
 
     if (!process.env['FIREBASE_PRIVATE_KEY']) {
-      logger.error('Cannot find firebase private key');
+      logger.error('Core: Cannot find firebase private key Core');
     }
 
     // @ts-ignore
@@ -28,7 +28,7 @@ export const InitializeFirebase = () => {
       credential
     });
 
-    logger.info('✨  Initialized Firebase Admin');
+    logger.info('✨  Core: Initialized Firebase Admin');
   }
 };
 
@@ -37,10 +37,3 @@ export const messaging = (() => {
 
   return admin.messaging();
 })();
-
-/**
- * @deprecated
- *
- * @todo Delete this :(
- */
-export const getDb = () => admin.firestore();
