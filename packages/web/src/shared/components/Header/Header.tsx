@@ -14,6 +14,7 @@ import { authentificated } from "../../../containers/Auth/store/selectors";
 import { Modal } from "../Modal";
 import { LoginContainer } from "../../../containers/Login/containers/LoginContainer";
 import { useModal } from "../../hooks";
+import { isMobile } from "../../utils";
 
 const Header = () => {
   const location = useLocation();
@@ -54,7 +55,12 @@ const Header = () => {
         Explore Commons
       </NavLink>
       <a href={`mailto:${CONTACT_EMAIL}`}>Contact</a>
-      {isAuthorized ? <button>Log out</button> : <button onClick={() => onOpen()}>Login / Sign up</button>}
+      {isAuthorized && isMobile() && <button>Log out</button>}
+      {!isAuthorized && (
+        <button className="login-button" onClick={() => onOpen()}>
+          Login / Sign up
+        </button>
+      )}
     </div>
   );
 

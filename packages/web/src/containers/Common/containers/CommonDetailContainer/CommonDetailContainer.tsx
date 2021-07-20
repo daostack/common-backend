@@ -16,7 +16,6 @@ import {
   ProposalsComponent,
   ProposalsHistory,
   AboutSidebarComponent,
-  JoinTheEffortModal,
 } from "../../components/CommonDetailContainer";
 import { ProposalDetailModal } from "../../components/CommonDetailContainer/ProposalDetailModal";
 import {
@@ -41,6 +40,7 @@ import {
 import "./index.scss";
 import { Colors, ScreenSize } from "../../../../shared/constants";
 import { MobileLinks } from "../../../../shared/components/MobileLinks";
+import { MembershipRequestModal } from "../../components/CommonDetailContainer/MembershipRequestModal";
 interface CommonDetailRouterParams {
   id: string;
 }
@@ -283,8 +283,8 @@ export default function CommonDetail() {
             </div>
           )}
         </Modal>
-        <Modal isShowing={showJoinModal} onClose={closeJoinModal} closeColor={Colors.white} className="join-effort">
-          <JoinTheEffortModal />
+        <Modal isShowing={showJoinModal} onClose={closeJoinModal} className="mobile-full-screen" mobileFullScreen>
+          <MembershipRequestModal />
         </Modal>
         <div className="common-detail-wrapper">
           <div className="main-information-block">

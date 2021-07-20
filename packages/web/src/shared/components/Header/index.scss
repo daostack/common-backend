@@ -18,8 +18,13 @@
   }
 
   .navigation-wrapper {
+    width: 100%;
     margin-left: 7.5rem;
     display: flex;
+    .login-button {
+      margin-left: auto;
+      margin-right: 1.5rem;
+    }
     button,
     a {
       text-decoration: none;
@@ -37,6 +42,7 @@
   }
   .mobile-links-container {
     margin-left: auto;
+    white-space: nowrap;
   }
   &.init {
     top: -$header-height;

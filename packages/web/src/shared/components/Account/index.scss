@@ -1,4 +1,15 @@
-
 .account-wrapper {
-  
+  margin: 0px 1.5rem;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  .avatar {
+    border-radius: 50px;
+    width: 2.5rem;
+    margin-right: 0.6rem;
+  }
+  &:hover {
+    opacity: 0.9;
+  }
 }
