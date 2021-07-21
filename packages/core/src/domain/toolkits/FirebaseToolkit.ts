@@ -40,7 +40,7 @@ export const messaging = (() => {
   return admin.messaging();
 })();
 
-export const verifyIdToken = (token: string) =>
+export const verifyIdToken = (token: string): Promise<admin.auth.DecodedIdToken> =>
   admin.auth().verifyIdToken(token);
 
 /**
