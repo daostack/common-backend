@@ -1,0 +1,140 @@
+@import "../../../../../constants.scss";
+
+.membership-request-wrapper {
+  display: flex;
+  flex-direction: column;
+  .top {
+    display: flex;
+    align-items: center;
+    .arrow-back {
+      margin-right: auto;
+      cursor: pointer;
+      &:hover {
+        opacity: 0.9;
+      }
+    }
+    .title {
+      text-align: center;
+      font-family: NotoSerifSC-Bold;
+      font-size: $moderate-med;
+      margin-right: auto;
+    }
+  }
+  .membership-request-progress-bar {
+    display: flex;
+    justify-content: space-between;
+    margin: 1.5rem 0;
+    align-self: center;
+    align-items: center;
+    .line {
+      width: 10px;
+      background-color: $purple;
+      height: 1px;
+    }
+  }
+  .sub-title {
+    font-weight: bold;
+    margin-bottom: 0.2rem;
+  }
+  .sub-text {
+    color: $light-gray-2;
+    text-align: center;
+  }
+}
+
+.membership-request-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 6rem;
+}
+
+.membership-request-welcome-wrapper {
+  .illustrations-container {
+    display: flex;
+    margin-bottom: 5rem;
+    figure {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      figcaption {
+        text-align: center;
+      }
+      figcaption:nth-child(2) {
+        font-family: NotoSerifSC-Bold;
+        font-size: $moderate-small;
+        margin-bottom: 0.5rem;
+      }
+    }
+  }
+}
+
+.membership-request-introduce {
+  label {
+    align-self: self-start;
+    margin-top: 1.3rem;
+    margin-bottom: 0.5rem;
+  }
+  textarea {
+    width: 100%;
+    height: 7rem;
+    resize: none;
+    border-color: $light-gray-1;
+    padding: 0.7rem;
+    box-sizing: border-box;
+  }
+  textarea:nth-child(6) {
+    margin-bottom: 4.5rem;
+  }
+}
+
+.membership-request-rules {
+  ol {
+    padding-left: 10px;
+    li {
+      font-weight: bold;
+      margin-top: 1.5rem;
+      margin-bottom: 0.3rem;
+    }
+  }
+}
+
+@media only screen and (max-width: $mobile-breakpoint) {
+  .membership-request-wrapper {
+    .top {
+      .title {
+        font-size: $small;
+      }
+    }
+  }
+
+  .membership-request-content {
+    padding: unset;
+  }
+
+  .membership-request-welcome-wrapper {
+    align-items: unset;
+    .illustrations-container {
+      margin-bottom: 1rem;
+      figure {
+        > img {
+          width: 300px;
+        }
+        figcaption:nth-child(2) {
+          font-family: NotoSerifSC-Bold;
+          font-size: $moderate;
+        }
+        figcaption:nth-child(3) {
+          font-size: $xsmall;
+          margin-bottom: 2rem;
+        }
+      }
+    }
+  }
+
+  .membership-request-introduce {
+    textarea:nth-child(6) {
+      margin-bottom: 1.7rem;
+    }
+  }
+}
