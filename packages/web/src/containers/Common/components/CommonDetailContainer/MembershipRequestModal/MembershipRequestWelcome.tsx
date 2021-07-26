@@ -39,7 +39,9 @@ export default function MembershipRequestWelcome(props: IStageProps) {
         {screenSize === ScreenSize.Desktop ? (
           <>
             {introduce}
+            <img className="arrow" src="/icons/membership-request/arrow.svg" alt="arrow" />
             {vote}
+            <img className="arrow" src="/icons/membership-request/arrow.svg" alt="arrow" />
             {membership}
           </>
         ) : (

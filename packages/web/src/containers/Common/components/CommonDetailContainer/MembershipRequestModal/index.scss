@@ -73,7 +73,7 @@
 .membership-request-welcome-wrapper {
   .illustrations-container {
     display: flex;
-    margin-bottom: 5rem;
+    margin: 5rem 0;
     figure {
       display: flex;
       flex-direction: column;
@@ -86,6 +86,9 @@
         font-size: $moderate-small;
         margin-bottom: 0.5rem;
       }
+    }
+    .arrow {
+      align-self: flex-start;
     }
   }
 }
@@ -189,7 +192,7 @@
   .membership-request-welcome-wrapper {
     align-items: unset;
     .illustrations-container {
-      margin-bottom: 1rem;
+      margin: 1rem 0;
       figure {
         > img {
           width: 300px;
