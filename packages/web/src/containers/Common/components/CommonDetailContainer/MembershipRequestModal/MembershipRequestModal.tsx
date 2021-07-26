@@ -1,6 +1,9 @@
 import React, { useState } from "react";
 import "./index.scss";
+import MembershipRequestBilling from "./MembershipRequestBilling";
+import MembershipRequestContribution from "./MembershipRequestContribution";
 import MembershipRequestIntroduce from "./MembershipRequestIntroduce";
+import MembershipRequestPayment from "./MembershipRequestPayment";
 import MembershipRequestProgressBar from "./MembershipRequestProgressBar";
 import MembershipRequestRules from "./MembershipRequestRules";
 import MembershipRequestWelcome from "./MembershipRequestWelcome";
@@ -20,6 +23,12 @@ export default function MembershipRequestModal() {
         return <MembershipRequestIntroduce setStage={setStage} />;
       case 2:
         return <MembershipRequestRules setStage={setStage} />;
+      case 3:
+        return <MembershipRequestContribution setStage={setStage} />;
+      case 4:
+        return <MembershipRequestBilling setStage={setStage} />;
+      case 5:
+        return <MembershipRequestPayment setStage={setStage} />;
     }
   };
 

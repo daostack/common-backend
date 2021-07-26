@@ -30,6 +30,9 @@
       width: 10px;
       background-color: $purple;
       height: 1px;
+      &.gray {
+        background-color: $light-gray-1;
+      }
     }
   }
   .sub-title {
@@ -39,6 +42,10 @@
   .sub-text {
     color: $light-gray-2;
     text-align: center;
+    width: 100%;
+    border-bottom: 1px solid $light-gray-1;
+    padding-bottom: 1.5rem;
+    margin-bottom: 1.5rem;
   }
 }
 
@@ -47,6 +54,20 @@
   flex-direction: column;
   align-items: center;
   padding: 0 6rem;
+
+  label {
+    margin-bottom: 0.6rem;
+    align-self: flex-start;
+  }
+  select,
+  input {
+    height: 40px;
+    padding: 0 0.7rem;
+    border-radius: 3px;
+    border: 1px solid $light-gray-1;
+    margin-bottom: 1.3rem;
+    box-sizing: border-box;
+  }
 }
 
 .membership-request-welcome-wrapper {
@@ -99,6 +120,54 @@
   }
 }
 
+.membership-request-billing {
+  .inputs-wrapper {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    margin-bottom: 7rem;
+    .inputs-group {
+      display: flex;
+      flex-direction: column;
+      
+      select,
+      input {
+        width: 280px;
+      }
+    }
+  }
+}
+
+.membership-request-payment {
+  input {
+    width: 100%;
+  }
+
+  .expiration-cvv-wrapper {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .membership-rejected-text {
+    color: $light-gray-2;
+    margin: 1.5rem 0;
+    text-align: center;
+  }
+
+  .circle-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 1rem;
+    span {
+      font-size: $xxsmall;
+      color: $light-gray-2;
+      margin-bottom: 0.2rem;
+    }
+  }
+}
+
 @media only screen and (max-width: $mobile-breakpoint) {
   .membership-request-wrapper {
     .top {
@@ -110,6 +179,11 @@
 
   .membership-request-content {
     padding: unset;
+
+    select,
+    input {
+      width: 100%;
+    }
   }
 
   .membership-request-welcome-wrapper {
@@ -135,6 +209,13 @@
   .membership-request-introduce {
     textarea:nth-child(6) {
       margin-bottom: 1.7rem;
+    }
+  }
+
+  .membership-request-billing {
+    .inputs-wrapper {
+      flex-direction: column;
+      margin-bottom: 1rem;
     }
   }
 }
