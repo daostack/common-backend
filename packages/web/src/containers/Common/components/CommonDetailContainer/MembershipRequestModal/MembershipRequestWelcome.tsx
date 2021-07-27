@@ -8,6 +8,7 @@ import { IStageProps } from "./MembershipRequestModal";
 
 export default function MembershipRequestWelcome(props: IStageProps) {
   const screenSize = useSelector(getScreenSize());
+  const { userData, setUserData } = props;
 
   const introduce = (
     <figure>
@@ -52,7 +53,7 @@ export default function MembershipRequestWelcome(props: IStageProps) {
           </Swiper>
         )}
       </div>
-      <button onClick={() => props.setStage(1)} className="button-blue">
+      <button onClick={() => setUserData({ ...userData, stage: 1 })} className="button-blue">
         Request to join
       </button>
     </div>

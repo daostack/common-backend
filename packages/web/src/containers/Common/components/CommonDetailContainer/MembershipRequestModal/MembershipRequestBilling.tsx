@@ -1,15 +1,10 @@
-import React, { useState } from "react";
+import React from "react";
 import { COUNTRIES } from "../../../../../shared/assets/countries";
 import "./index.scss";
 import { IStageProps } from "./MembershipRequestModal";
 
 export default function MembershipRequestBilling(props: IStageProps) {
-  const [fullname, setFullname] = useState("");
-  const [city, setCity] = useState("");
-  const [country, setCountry] = useState("");
-  const [district, setDistrict] = useState("");
-  const [adderss, setAddress] = useState("");
-  const [postal, setPostal] = useState("");
+  const { userData, setUserData } = props;
 
   const countries = COUNTRIES.map((country) => (
     <option key={country.code}>{`${country.name} ${country.emoji}`}</option>
@@ -22,28 +17,57 @@ export default function MembershipRequestBilling(props: IStageProps) {
       <div className="inputs-wrapper">
         <div className="inputs-group">
           <label>Fullname</label>
-          <input type="text" value={fullname} onChange={(e) => setFullname(e.target.value)} />
+          <input
+            type="text"
+            value={userData.fullname}
+            onChange={(e) => setUserData({ ...userData, fullname: e.target.value })}
+          />
           <label>Country</label>
-          <select value={country} onChange={(e) => setCountry(e.target.value)}>
-            <option disabled>--- select country ---</option>
+          <select value={userData.country} onChange={(e) => setUserData({ ...userData, country: e.target.value })}>
+            <option value="" disabled>
+              --- select country ---
+            </option>
             {countries}
           </select>
           <label>Adderss</label>
-          <input type="text" value={adderss} onChange={(e) => setAddress(e.target.value)} />
+          <input
+            type="text"
+            value={userData.address}
+            onChange={(e) => setUserData({ ...userData, address: e.target.value })}
+          />
         </div>
         <div className="inputs-group">
           <label>City</label>
-          <input type="text" value={city} onChange={(e) => setCity(e.target.value)} />
+          <input
+            type="text"
+            value={userData.city}
+            onChange={(e) => setUserData({ ...userData, city: e.target.value })}
+          />
           <label>District</label>
-          <input type="text" value={district} onChange={(e) => setDistrict(e.target.value)} />
+          <input
+            type="text"
+            value={userData.district}
+            onChange={(e) => setUserData({ ...userData, district: e.target.value })}
+          />
           <label>Postal Code</label>
-          <input type="text" value={postal} onChange={(e) => setPostal(e.target.value)} />
+          <input
+            type="text"
+            value={userData.postal}
+            onChange={(e) => setUserData({ ...userData, postal: e.target.value })}
+          />
         </div>
       </div>
       <button
-        disabled={!fullname || !city || !country || !district || !adderss || !postal}
+        disabled={
+          !userData.fullname ||
+          !userData.city ||
+          !userData.country ||
+          !userData.district ||
+          !userData.address ||
+          !userData.postal
+        }
         className="button-blue"
-        onClick={() => props.setStage(5)}
+        onClick={() => setUserData({ ...userData, stage: 5 })}
       >
         Continue to payment
       </button>

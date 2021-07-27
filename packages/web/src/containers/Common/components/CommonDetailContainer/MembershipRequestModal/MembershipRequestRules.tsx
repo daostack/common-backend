@@ -3,6 +3,8 @@ import "./index.scss";
 import { IStageProps } from "./MembershipRequestModal";
 
 export default function MembershipRequestRules(props: IStageProps) {
+  const { userData, setUserData } = props;
+
   return (
     <div className="membership-request-content membership-request-rules">
       <div className="sub-title">Accept Common Rules</div>
@@ -21,7 +23,7 @@ export default function MembershipRequestRules(props: IStageProps) {
           are natural, but kindness is required.
         </span>
       </ol>
-      <button onClick={() => props.setStage(3)} className="button-blue">
+      <button onClick={() => setUserData({ ...userData, stage: 3 })} className="button-blue">
         Accept Rules
       </button>
     </div>

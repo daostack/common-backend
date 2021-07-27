@@ -9,39 +9,74 @@ import MembershipRequestRules from "./MembershipRequestRules";
 import MembershipRequestWelcome from "./MembershipRequestWelcome";
 
 export interface IStageProps {
-  setStage: Function;
+  setUserData: Function;
+  userData: IMembershipRequestData;
 }
 
+export interface IMembershipRequestData {
+  stage: number;
+  intro: string;
+  notes: string;
+  contributionAmount: number;
+  contributionId: number | undefined;
+  fullname: string;
+  city: string;
+  country: string;
+  district: string;
+  address: string;
+  postal: string;
+}
+
+const initData: IMembershipRequestData = {
+  stage: 0,
+  intro: "",
+  notes: "",
+  contributionAmount: 0,
+  contributionId: undefined,
+  fullname: "",
+  city: "",
+  country: "",
+  district: "",
+  address: "",
+  postal: "",
+};
+
 export default function MembershipRequestModal() {
-  const [stage, setStage] = useState(0); // TODO: should be saved in the localstorage for saving the progress?
+  // TODO: should be saved in the localstorage for saving the progress?
+  const [userData, setUserData] = useState(initData);
 
   const renderCurrentStage = (stage: number) => {
     switch (stage) {
       case 0:
-        return <MembershipRequestWelcome setStage={setStage} />;
+        return <MembershipRequestWelcome userData={userData} setUserData={setUserData} />;
       case 1:
-        return <MembershipRequestIntroduce setStage={setStage} />;
+        return <MembershipRequestIntroduce userData={userData} setUserData={setUserData} />;
       case 2:
-        return <MembershipRequestRules setStage={setStage} />;
+        return <MembershipRequestRules userData={userData} setUserData={setUserData} />;
       case 3:
-        return <MembershipRequestContribution setStage={setStage} />;
+        return <MembershipRequestContribution userData={userData} setUserData={setUserData} />;
       case 4:
-        return <MembershipRequestBilling setStage={setStage} />;
+        return <MembershipRequestBilling userData={userData} setUserData={setUserData} />;
       case 5:
-        return <MembershipRequestPayment setStage={setStage} />;
+        return <MembershipRequestPayment userData={userData} setUserData={setUserData} />;
     }
   };
 
   return (
     <div className="membership-request-wrapper">
       <div className="top">
-        {stage > 0 && (
-          <img src="/icons/left-arrow.svg" alt="back" className="arrow-back" onClick={() => setStage(stage - 1)} />
+        {userData.stage > 0 && (
+          <img
+            src="/icons/left-arrow.svg"
+            alt="back"
+            className="arrow-back"
+            onClick={() => setUserData({ ...userData, stage: userData.stage - 1 })}
+          />
         )}
         <div className="title">Membership Request</div>
       </div>
-      {stage > 0 && <MembershipRequestProgressBar currentStage={stage} />}
-      {renderCurrentStage(stage)}
+      {userData.stage > 0 && <MembershipRequestProgressBar currentStage={userData.stage} />}
+      {renderCurrentStage(userData.stage)}
     </div>
   );
 }

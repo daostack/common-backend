@@ -123,6 +123,32 @@
   }
 }
 
+.membership-request-contribution {
+  .options-wrapper {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    align-items: center;
+    button {
+      font-family: NunitoSans-Regular;
+      border: 1px solid $light-gray-1;
+      width: 350px;
+      height: 60px;
+      color: $purple;
+      border-radius: 8px;
+      background-color: transparent;
+      margin-bottom: 1.5rem;
+      cursor: pointer;
+      &.selected {
+        border: 2px solid $purple;
+      }
+      &:hover {
+        opacity: 0.9;
+      }
+    }
+  }
+}
+
 .membership-request-billing {
   .inputs-wrapper {
     display: flex;
@@ -212,6 +238,14 @@
   .membership-request-introduce {
     textarea:nth-child(6) {
       margin-bottom: 1.7rem;
+    }
+  }
+
+  .membership-request-contribution {
+    .options-wrapper {
+      button {
+        width: 100%;
+      }
     }
   }
 

@@ -1,10 +1,9 @@
-import React, { useState } from "react";
+import React from "react";
 import "./index.scss";
 import { IStageProps } from "./MembershipRequestModal";
 
 export default function MembershipRequestIntroduce(props: IStageProps) {
-  const [intro, setIntro] = useState("");
-  const [notes, setNotes] = useState("");
+  const { userData, setUserData } = props;
 
   return (
     <div className="membership-request-content membership-request-introduce">
@@ -12,17 +11,21 @@ export default function MembershipRequestIntroduce(props: IStageProps) {
       <div className="sub-text">Let the Common members learn more about you and how you relate to the cause.</div>
       <label>Intro</label>
       <textarea
-        value={intro}
-        onChange={(e) => setIntro(e.target.value)}
+        value={userData.intro}
+        onChange={(e) => setUserData({ ...userData, intro: e.target.value })}
         placeholder="Let the Common members learn more about you and how you relate to the cause."
       />
       <label>Notes</label>
       <textarea
-        value={notes}
-        onChange={(e) => setNotes(e.target.value)}
+        value={userData.notes}
+        onChange={(e) => setUserData({ ...userData, notes: e.target.value })}
         placeholder="Why do you want to join this Common?"
       />
-      <button onClick={() => props.setStage(2)} className="button-blue" disabled={!intro || !notes}>
+      <button
+        onClick={() => setUserData({ ...userData, stage: 2 })}
+        className="button-blue"
+        disabled={!userData.intro || !userData.notes}
+      >
         Continue
       </button>
     </div>
