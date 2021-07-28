@@ -7,18 +7,17 @@
     display: flex;
     align-items: center;
     .arrow-back {
-      margin-right: auto;
       cursor: pointer;
       &:hover {
         opacity: 0.9;
       }
     }
-    .title {
-      text-align: center;
-      font-family: NotoSerifSC-Bold;
-      font-size: $moderate-med;
-      margin-right: auto;
-    }
+  }
+  .title {
+    text-align: center;
+    font-family: NotoSerifSC-Bold;
+    font-size: $moderate-med;
+    margin: auto;
   }
   .membership-request-progress-bar {
     display: flex;
@@ -140,7 +139,8 @@
       margin-bottom: 1.5rem;
       cursor: pointer;
       &.selected {
-        border: 2px solid $purple;
+        background-color: $purple;
+        color: $white;
       }
       &:hover {
         opacity: 0.9;
@@ -158,7 +158,7 @@
     .inputs-group {
       display: flex;
       flex-direction: column;
-      
+
       select,
       input {
         width: 280px;
@@ -197,12 +197,36 @@
   }
 }
 
+.membership-request-creating {
+  .loader-container {
+    margin: 3rem 0;
+  }
+}
+
+.membership-request-created {
+  span {
+    text-align: center;
+    margin-top: 1rem;
+    margin-bottom: 3.5rem;
+  }
+  button {
+    font-family: NunitoSans-Regular;
+    width: 180px;
+    height: 48px;
+    border-radius: 32px;
+    border: solid 1px $light-gray-1;
+    background-color: transparent;
+    cursor: pointer;
+    &:hover {
+      opacity: 0.9;
+    }
+  }
+}
+
 @media only screen and (max-width: $mobile-breakpoint) {
   .membership-request-wrapper {
-    .top {
-      .title {
-        font-size: $small;
-      }
+    .title {
+      font-size: $small;
     }
   }
 
@@ -253,6 +277,12 @@
     .inputs-wrapper {
       flex-direction: column;
       margin-bottom: 1rem;
+    }
+  }
+
+  .membership-request-created {
+    button {
+      width: 100%;
     }
   }
 }

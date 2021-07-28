@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import "./index.scss";
 import MembershipRequestBilling from "./MembershipRequestBilling";
 import MembershipRequestContribution from "./MembershipRequestContribution";
+import MembershipRequestCreated from "./MembershipRequestCreated";
+import MembershipRequestCreating from "./MembershipRequestCreating";
 import MembershipRequestIntroduce from "./MembershipRequestIntroduce";
 import MembershipRequestPayment from "./MembershipRequestPayment";
 import MembershipRequestProgressBar from "./MembershipRequestProgressBar";
@@ -44,6 +46,7 @@ const initData: IMembershipRequestData = {
 export default function MembershipRequestModal() {
   // TODO: should be saved in the localstorage for saving the progress?
   const [userData, setUserData] = useState(initData);
+  const { stage } = userData;
 
   const renderCurrentStage = (stage: number) => {
     switch (stage) {
@@ -59,24 +62,30 @@ export default function MembershipRequestModal() {
         return <MembershipRequestBilling userData={userData} setUserData={setUserData} />;
       case 5:
         return <MembershipRequestPayment userData={userData} setUserData={setUserData} />;
+      case 6:
+        return <MembershipRequestCreating userData={userData} setUserData={setUserData} />;
+      case 7:
+        return <MembershipRequestCreated userData={userData} setUserData={setUserData} />;
     }
   };
 
   return (
     <div className="membership-request-wrapper">
-      <div className="top">
-        {userData.stage > 0 && (
-          <img
-            src="/icons/left-arrow.svg"
-            alt="back"
-            className="arrow-back"
-            onClick={() => setUserData({ ...userData, stage: userData.stage - 1 })}
-          />
-        )}
-        <div className="title">Membership Request</div>
-      </div>
-      {userData.stage > 0 && <MembershipRequestProgressBar currentStage={userData.stage} />}
-      {renderCurrentStage(userData.stage)}
+      {stage !== 6 && stage !== 7 && (
+        <div className="top">
+          {stage > 0 && (
+            <img
+              src="/icons/left-arrow.svg"
+              alt="back"
+              className="arrow-back"
+              onClick={() => setUserData({ ...userData, stage: stage - 1 })}
+            />
+          )}
+          <div className="title">Membership Request</div>
+        </div>
+      )}
+      {stage > 0 && stage !== 6 && stage !== 7 && <MembershipRequestProgressBar currentStage={stage} />}
+      {renderCurrentStage(stage)}
     </div>
   );
 }
