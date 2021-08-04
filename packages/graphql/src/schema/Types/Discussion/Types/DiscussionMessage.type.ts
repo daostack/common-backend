@@ -16,5 +16,7 @@ export const DiscussionMessageType = objectType({
     });
 
     t.nonNull.string('userId');
+
+    t.nonNull.string('discussionId');
   }
 });
