@@ -20,7 +20,6 @@ export const CreateUserInput = inputObjectType({
 export const CreateUserMutation = extendType({
   type: 'Mutation',
   definition(t) {
-    // @ts-ignore
     t.nonNull.field('createUser', {
       description: 'Creates new user in the settings',
       type: 'User',

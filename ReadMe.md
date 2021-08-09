@@ -25,7 +25,7 @@ The backend consist of multiple parts:
 ### Setting up the project
 
 
-* Node - v14.17.0
+* Node - v12.*.*
 * Postgres - PostgreSQL 13.2
 * Redis - Redis server v=6.2.3
 

@@ -16,7 +16,7 @@ export interface IRequestContext {
    * Get the authenticated user decoded token payload
    * or throw an error if no user is authenticated
    */
-  getUserDecodedToken: () => Promise<string>;
+  getUserDecodedToken: () => Promise<any>;// FIXME
 
   /**
    * The prisma client
@@ -55,7 +55,7 @@ export const createRequestContext = ({ req, res, connection }: ExpressContext): 
 
     getUserDecodedToken: async () => {
       // @todo Use custom method for that
-      return (await FirebaseToolkit.verifyIdToken(req.headers.authorization as string));
+      return (await FirebaseToolkit.verifyIdToken(req.headers.authorization as string)); // FIXME
     }
   };
 };
