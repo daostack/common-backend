@@ -22,7 +22,7 @@ export const ChangeDiscussionMessageVisibilityMutation = extendType({
       authorize: async (root, args, ctx) => {
         const userId = await ctx.getUserId();
 
-        return authorizationService.discussions.canChangeMessageVibility(
+        return authorizationService.discussions.canChangeMessageVisibility(
           args.id,
           userId
         );

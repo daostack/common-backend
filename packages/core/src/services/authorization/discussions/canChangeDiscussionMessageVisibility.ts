@@ -2,7 +2,7 @@ import { prisma } from '@toolkits';
 import { CommonMemberRole } from '@prisma/client';
 import { logger } from '@logger';
 
-export const canChangeDiscussionMessageVibility = async (
+export const canChangeDiscussionMessageVisibility = async (
     discussionMessageId: string,
     userId: string
 ): Promise<boolean> => {

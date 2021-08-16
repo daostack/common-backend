@@ -1,5 +1,5 @@
 import { canChangeDiscussionSubscription } from './discussions/canChangeDiscussionSubscription';
-import { canChangeDiscussionMessageVibility } from './discussions/canChangeDiscussionMessageVibility';
+import { canChangeDiscussionMessageVisibility } from './discussions/canChangeDiscussionMessageVisibility';
 import { canSeeCommonReports } from './reports/canSeeCommonReports';
 import { canSeeMessageReports } from './reports/canSeeMessageReports';
 import { canActOnReport } from './reports/canActOnReport';
@@ -10,7 +10,7 @@ import { canUpdateCommon } from './common/canUpdateCommon';
 export const authorizationService = {
   discussions: {
     canChangeSubscription: canChangeDiscussionSubscription,
-    canChangeMessageVibility: canChangeDiscussionMessageVibility
+    canChangeMessageVisibility: canChangeDiscussionMessageVisibility
   },
   reports: {
     canActOnReport: canActOnReport,
