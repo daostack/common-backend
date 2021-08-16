@@ -44,6 +44,6 @@ export const changeProposalVisibilityCommand = async (payload: z.infer<typeof sc
     proposalId: id
   });
 
-  // Return the updated discussion message
+  // Return the updated proposal
   return proposalAfter;
 };
