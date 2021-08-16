@@ -5,6 +5,7 @@ import { canActOnReport } from './reports/canActOnReport';
 
 import { userCan } from './userCan';
 import { canUpdateCommon } from './common/canUpdateCommon';
+import { canChangeProposalVisibility } from './proposal/canChangeProposalVisibility';
 
 export const authorizationService = {
   discussions: {
@@ -17,6 +18,9 @@ export const authorizationService = {
   },
   common: {
     canUpdate: canUpdateCommon
+  },
+  proposals: {
+    canChangeVisibility: canChangeProposalVisibility
   },
 
   can: userCan
