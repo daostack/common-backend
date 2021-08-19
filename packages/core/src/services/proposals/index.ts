@@ -9,6 +9,7 @@ import { processRejectedFundingRequest } from './commands/funding/process/proces
 import { finalizeProposalCommand } from './shared/command/finalizeProposalCommand';
 import { proposalHasMajorityQuery } from './shared/queries/proposalHasMajorityQuery';
 import { updateProposalVoteCountsCommand } from './shared/command/updateProposalVoteCountsCommand';
+import { changeProposalVisibilityCommand } from './commands/changeProposalVisibilityCommand';
 
 export const joinProposalService = {
   create: createJoinProposalCommand,
@@ -36,5 +37,7 @@ export const proposalService = {
   updateVoteCount: updateProposalVoteCountsCommand,
   finalize: finalizeProposalCommand,
 
-  hasMajority: proposalHasMajorityQuery
+  hasMajority: proposalHasMajorityQuery,
+
+  changeVisibility: changeProposalVisibilityCommand
 };
