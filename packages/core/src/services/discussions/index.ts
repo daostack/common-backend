@@ -5,6 +5,8 @@ import { changeDiscussionSubscriptionTypeCommand } from './subscriptions/changeD
 
 import { createDiscussionMessageCommand } from './messages/createDiscussionMessageCommand';
 
+import { changeDiscussionMessageVisibilityCommand } from './messages/changeDiscussionMessageVisibilityCommand';
+
 export const discussionService = {
   /**
    * Create new discussion for the common,
@@ -30,6 +32,10 @@ export const discussionService = {
     /**
      * Create new message in discussion
      */
-    create: createDiscussionMessageCommand
+    create: createDiscussionMessageCommand,
+    /**
+     * Change discussion message visibility
+     */
+    changeVisibility: changeDiscussionMessageVisibilityCommand
   }
 };
