@@ -1,34 +1,32 @@
 version: '3'
 services:
   worker:
-    image: common-backend-alpine
+    image: common-backend
     container_name: common-worker
+    network_mode: bridge
     ports:
      - "4001:4001"
     depends_on:
-      - postgres
-      - redis
       - init-db
     command: worker
     env_file: [".env"]
   graphql:
-    image: common-backend-alpine
+    image: common-backend
     container_name: common-graphql
+    network_mode: bridge
     ports:
      - "4000:4000"
     depends_on:
-      - postgres
-      - redis
       - init-db
     command: graphql
     env_file: [".env"]
   init-db:
-    image: common-backend-alpine
+    image: common-backend
     restart: "no"
     working_dir: /app/packages/core
     env_file: [".env"]
     command: init-db
+    network_mode: bridge
 networks:
- default:
-  external: true
-  name: bridge
+  default:
+    external: true
