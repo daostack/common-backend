@@ -11,6 +11,7 @@ jobs:
       - uses: actions/checkout@v1
       - name: Push to server
         uses: appleboy/ssh-action@master
+        timeout-minutes: 30
         with:
           host: ${{ secrets.INSTANCE_IP_BACKEND }}
           username: ${{ secrets.INSTANCE_USERNAME }}
