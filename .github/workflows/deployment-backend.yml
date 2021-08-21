@@ -1,4 +1,4 @@
-name: continuous delivery
+name: backend continuous delivery
 
 on:
   push:
