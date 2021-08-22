@@ -3,16 +3,16 @@ import { firestore } from 'firebase-admin';
 
 import { Collections } from '../../util/constants';
 
-import { CancellationReason } from './cancelSubscription';
-import { revokeMembership } from './revokeMembership';
+//import { CancellationReason } from './cancelSubscription';
+//import { revokeMembership } from './revokeMembership';
 
-const db = firestore();
+//const db = firestore();
 
 /**
  * Revokes all membership that are expired, but not yet revoked
  */
 export const revokeMemberships = async (): Promise<void> => {
-  logger.info(`Beginning membership revoking for ${ new Date().toDateString() }`);
+  /*logger.info(`Beginning membership revoking for ${ new Date().toDateString() }`);
 
   // Only get the subscription cancelled by user, because the subscriptions
   // canceled by payment failure should already be revoked
@@ -54,5 +54,5 @@ export const revokeMemberships = async (): Promise<void> => {
     }
   }
 
-  logger.info(`Memberships revoked successfully`);
+  logger.info(`Memberships revoked successfully`);*/
 };
