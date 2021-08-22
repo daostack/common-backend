@@ -4,41 +4,33 @@ import { Text } from '@geist-ui/react';
 import { useRouter } from 'next/router';
 import firebase from 'firebase/app';
 import React from 'react';
-import { gql } from '@apollo/client';
-import { useCreateIntentionMutation, IntentionType } from '@graphql';
-
-const CreateIntentionMutation = gql`
-  mutation createIntention($type: IntentionType!, $intention: String!) {
-    createIntention(
-      input: {
-        type: $type,
-        intention: $intention
-      }
-    ) {
-      id
-    }
-  }
-`;
 
 const UnauthorizedPage: NextPage = () => {
   const router = useRouter();
-  const [createIntention] = useCreateIntentionMutation();
+  // const [createIntention] = useCreateIntentionMutation();
 
   React.useEffect(() => {
     (async () => {
       if (router.query.failedPermission) {
-        const { data } = await createIntention({
-          variables: {
-            type: IntentionType.Access,
-            intention: router.query.failedPermission as string
-          }
-        });
+        // const { data } = await createIntention({
+        //   variables: {
+        //     type: IntentionType.Access,
+        //     intention: router.query.failedPermission as string
+        //   }
+        // });
 
         console.error(
           `The permission you are lacking is [${router.query.failedPermission}].` +
-          `You can request it by asking to look up intention with ID ${data.createIntention.id}`
+          `You can request it by asking to look up intention with ID `
         );
       }
+
+      const { data } = await createIntention({
+        variables: {
+          type: IntentionType.Access,
+          intention: JSON.stringify({ permissionsContext, authContext })
+        }
+      });
     })();
   }, [router.query]);
 
