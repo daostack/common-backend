@@ -163,11 +163,12 @@ model Discussion {
 
   messages      DiscussionMessage[]
   subscriptions DiscussionSubscription[]
-  Event         Event[]
-  Notification  Notification[]
-  userId        String
-  commonId      String
-  proposalId    String?
+
+  commonId     String
+  Event        Event[]
+  Notification Notification[]
+  userId       String
+  proposalId   String?
 }
 
 enum DiscussionMessageType {
@@ -1226,7 +1227,7 @@ model Report {
   status ReportStatus @default(Active)
   type   ReportType
 
-  for  ReportFor
+  for  ReportFor[]
   note String
 
   common Common @relation(fields: [commonId], references: [id])
