@@ -22,6 +22,7 @@ import { DiscussionMessageOwnerExtension } from './Extensions/DiscussionMessages
 import { DiscussionMessageCreatedSubscription } from './Subscriptions/DiscussionMessageCreated.subscription';
 
 import { ChangeDiscussionSubscriptionTypeMutation } from './Mutations/ChangeDiscussionSubscriptionType.mutation';
+import { ChangeDiscussionVisibilityMutation } from './Mutations/ChangeDiscussionVisibility.mutation';
 import { CreateDiscussionInput, CreateDiscussionMutation } from './Mutations/CreateDiscussion.mutation';
 
 import {
@@ -59,6 +60,7 @@ export const DiscussionTypes = [
   CreateDiscussionMessageMutation,
 
   ChangeDiscussionSubscriptionTypeMutation,
+  ChangeDiscussionVisibilityMutation,
 
   DiscussionMessageCreatedSubscription
 ];

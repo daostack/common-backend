@@ -39,6 +39,7 @@ enum EventType {
   DiscussionSubscriptionCreated
 
   DiscussionSubscriptionTypeChanged
+  DiscussionVisibilityChanged
 
   NotificationTemplateCreated
   NotificationTemplateUpdated

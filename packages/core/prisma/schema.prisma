@@ -152,6 +152,8 @@ model Discussion {
 
   type DiscussionType
 
+  flag ReportFlag @default(Clear)
+
   topic       String
   description String
 
@@ -163,11 +165,13 @@ model Discussion {
 
   messages      DiscussionMessage[]
   subscriptions DiscussionSubscription[]
-  Event         Event[]
-  Notification  Notification[]
-  userId        String
-  commonId      String
-  proposalId    String?
+
+  commonId     String
+  Event        Event[]
+  Notification Notification[]
+  Report       Report[]
+  userId       String
+  proposalId   String?
 }
 
 enum DiscussionMessageType {
@@ -762,6 +766,7 @@ enum EventType {
   DiscussionSubscriptionCreated
 
   DiscussionSubscriptionTypeChanged
+  DiscussionVisibilityChanged
 
   NotificationTemplateCreated
   NotificationTemplateUpdated
@@ -1183,6 +1188,7 @@ model JoinProposal {
 enum ReportType {
   ProposalReport
   MessageReport
+  DiscussionReport
 }
 
 enum ReportStatus {
@@ -1233,8 +1239,9 @@ model Report {
 
   reporter User @relation(name: "CreatedReports", fields: [reporterId], references: [id])
 
-  message  DiscussionMessage? @relation(fields: [messageId], references: [id])
-  proposal Proposal?          @relation(fields: [proposalId], references: [id])
+  message    DiscussionMessage? @relation(fields: [messageId], references: [id])
+  proposal   Proposal?          @relation(fields: [proposalId], references: [id])
+  discussion Discussion?        @relation(fields: [discussionId], references: [id])
 
   reviewAuthority ReportAuditor?
 
@@ -1244,8 +1251,9 @@ model Report {
 
   reviewedBy User? @relation(name: "ReviewedReports", fields: [reviewerId], references: [id])
 
-  messageId  String?
-  proposalId String?
+  messageId    String?
+  proposalId   String?
+  discussionId String?
 
   reporterId String
   reviewerId String?

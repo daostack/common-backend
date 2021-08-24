@@ -1,3 +1,4 @@
+import { ReportFlag } from '@prisma/client';
 import { prisma } from '@common/core';
 import { arg, list, queryField } from 'nexus';
 
@@ -13,8 +14,15 @@ export const GetDiscussionsQuery = queryField('discussions', {
   },
   resolve: (root, args) => {
     return prisma.discussion.findMany({
-        where: args.where as any,
-          ...args.paginate as any
+        where: {
+          flag: {
+            notIn: [
+              ReportFlag.Hidden
+            ]
+          },
+          ...args.where
+        },
+        ...args.paginate as any
     });
   }
 });
