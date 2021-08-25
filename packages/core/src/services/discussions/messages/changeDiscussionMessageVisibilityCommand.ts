@@ -40,7 +40,7 @@ export const changeDiscussionMessageVisibilityCommand = async (payload: z.infer<
 
   // Create event about updating of discussion message visibility
   eventService.create({
-    type: 'DiscussionMessageVisibilityChanged', // TODO: revise creating/using of new event types
+    type: EventType.DiscussionMessageVisibilityChanged,
     discussionId: id
   });
 

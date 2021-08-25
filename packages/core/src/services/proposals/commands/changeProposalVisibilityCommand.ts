@@ -40,7 +40,7 @@ export const changeProposalVisibilityCommand = async (payload: z.infer<typeof sc
 
   // Create event about updating of the proposal visibility
   eventService.create({
-    type: 'ProposalVisibilityChanged', // TODO: revise creating/using of new event types
+    type: EventType.ProposalVisibilityChanged,
     proposalId: id
   });
 
