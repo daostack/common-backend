@@ -24,6 +24,7 @@ import { DiscussionMessageCreatedSubscription } from './Subscriptions/Discussion
 import { ChangeDiscussionSubscriptionTypeMutation } from './Mutations/ChangeDiscussionSubscriptionType.mutation';
 import { ChangeDiscussionVisibilityMutation } from './Mutations/ChangeDiscussionVisibility.mutation';
 import { CreateDiscussionInput, CreateDiscussionMutation } from './Mutations/CreateDiscussion.mutation';
+import { ChangeDiscussionMessageVisibilityMutation } from './Mutations/ChangeDiscussionMessageVisibility.mutation';
 
 import {
   CreateDiscussionMessageInput,
@@ -61,6 +62,7 @@ export const DiscussionTypes = [
 
   ChangeDiscussionSubscriptionTypeMutation,
   ChangeDiscussionVisibilityMutation,
+  ChangeDiscussionMessageVisibilityMutation,
 
   DiscussionMessageCreatedSubscription
 ];

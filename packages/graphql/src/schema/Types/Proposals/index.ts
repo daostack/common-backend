@@ -32,6 +32,8 @@ import { ProposalProposerExtension } from './Enums/ProposalProposer.extension';
 import { ProposalVotesExtension } from './Enums/ProposalVotes.extension';
 import { FundingProposalWhereInput } from './Inputs/FundingProposalWhere.input';
 
+import { ChangeProposalVisibilityMutation } from './Mutations/ChangeProposalVisibility.mutation';
+
 export const ProposalTypes = [
   ProposalType,
 
@@ -45,6 +47,8 @@ export const ProposalTypes = [
   CreateFundingProposalInput,
   FinalizeProposalMutation,
   CreateJoinProposalMutation,
+
+  ChangeProposalVisibilityMutation,
 
   CreateFundingProposalMutation,
   ProposalLinkInput,

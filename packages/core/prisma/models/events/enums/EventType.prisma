@@ -77,4 +77,7 @@ enum EventType {
 
   HourlyStatisticCreated
   DailyStatisticCreated
+
+  DiscussionMessageVisibilityChanged
+  ProposalVisibilityChanged
 }
