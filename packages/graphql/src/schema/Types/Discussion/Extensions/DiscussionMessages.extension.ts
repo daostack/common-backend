@@ -30,11 +30,6 @@ export const DiscussionMessagesExtension = extendType({
           .findMany({
             where: {
               discussionId: root.id,
-              flag: {
-                notIn: [
-                  ReportFlag.Hidden
-                ]
-              }
             },
             take: args.take || 10,
             skip: args.skip || undefined,
