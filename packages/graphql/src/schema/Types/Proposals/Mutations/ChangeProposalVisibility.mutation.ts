@@ -27,9 +27,11 @@ export const ChangeProposalVisibilityMutation = extendType({
           userId
         );
       },
-      resolve: async (root, args) => {
-        return proposalService.changeVisibility(args);
+      resolve: async (root, args, ctx) => {
+        const userId = await ctx.getUserId();
+
+        return proposalService.changeVisibility(args, userId);
       }
     });
   }
-}); 
+});
