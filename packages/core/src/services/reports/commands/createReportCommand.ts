@@ -21,7 +21,8 @@ const schema = z.object({
   note: z.string()
     .nonempty(),
 
-  for: z.enum(Object.keys(ReportFor) as [(keyof typeof ReportFor)]),
+  for: z.array(z.enum(Object.keys(ReportFor) as [(keyof typeof ReportFor)])).nonempty(),
+
   type: z.enum(Object.keys(ReportType) as [(keyof typeof ReportType)])
 });
 

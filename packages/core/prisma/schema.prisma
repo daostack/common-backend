@@ -170,6 +170,7 @@ model Discussion {
   Event        Event[]
   Notification Notification[]
   Report       Report[]
+
   userId       String
   proposalId   String?
 }
@@ -1235,7 +1236,7 @@ model Report {
   status ReportStatus @default(Active)
   type   ReportType
 
-  for  ReportFor
+  for  ReportFor[]
   note String
 
   common Common @relation(fields: [commonId], references: [id])
