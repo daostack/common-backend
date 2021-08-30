@@ -7,7 +7,7 @@ model Report {
   status ReportStatus @default(Active)
   type   ReportType
 
-  for  ReportFor
+  for  ReportFor[]
   note String
 
   common Common

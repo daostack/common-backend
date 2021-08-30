@@ -15,7 +15,7 @@ export const CreateReportInput = inputObjectType({
       type: 'ReportType'
     });
 
-    t.nonNull.field('for', {
+    t.nonNull.list.nonNull.field('for', {
       type: 'ReportFor'
     });
   }
