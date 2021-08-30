@@ -18,7 +18,7 @@ export const GetReportsQuery = queryField('reports', {
     return prisma.report
       .findMany({
         ...pagination,
-        where: where as any
+        where: { status: where.status, for: { has: where.for } }
       });
   }
 });

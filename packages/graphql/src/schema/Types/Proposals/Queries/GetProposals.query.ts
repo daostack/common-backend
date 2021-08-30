@@ -20,12 +20,6 @@ export const GetProposalsQuery = queryField('proposals', {
     return prisma.proposal
       .findMany({
         where: {
-          flag: {
-            notIn: [
-              ReportFlag.Hidden
-            ]
-          },
-
           ...args.where,
 
           ...(args.fundingWhere && ({

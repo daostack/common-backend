@@ -6,6 +6,8 @@ model Discussion {
 
   type DiscussionType
 
+  flag ReportFlag @default(Clear)
+
   topic       String
   description String
 
