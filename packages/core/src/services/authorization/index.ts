@@ -6,11 +6,13 @@ import { canActOnReport } from './reports/canActOnReport';
 
 import { userCan } from './userCan';
 import { canUpdateCommon } from './common/canUpdateCommon';
+import { canChangeDiscussionVisibility } from './discussions/canChangeDiscussionVisibility';
 import { canChangeProposalVisibility } from './proposals/canChangeProposalVisibility';
 
 export const authorizationService = {
   discussions: {
     canChangeSubscription: canChangeDiscussionSubscription,
+    canChangeVisibility: canChangeDiscussionVisibility,
     canChangeMessageVisibility: canChangeDiscussionMessageVisibility
   },
   reports: {

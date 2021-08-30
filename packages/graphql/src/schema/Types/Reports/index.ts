@@ -14,6 +14,7 @@ import { ReportTypeEnum } from './Enums/ReportType.enum';
 
 import { ReportReportedMessageExtension } from './Extensions/ReportReportedMessage.extension';
 import { ReportReportedProposalExtension } from './Extensions/ReportReportedProposal.extension';
+import { ReportReportedDiscussionExtension } from './Extensions/ReportReportedDiscussion.extension';
 
 import { CreateReportMutation } from './Mutations/CreateReport.mutation';
 
@@ -39,6 +40,7 @@ export const ReportTypes = [
   ReportReporterExtension,
   ReportReportedMessageExtension,
   ReportReportedProposalExtension,
+  ReportReportedDiscussionExtension,
 
   ActOnReportInput,
   ActOnReportMutation,

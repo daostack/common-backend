@@ -8,6 +8,7 @@ export const CreateReportInput = inputObjectType({
   definition(t) {
     t.uuid('messageId');
     t.uuid('proposalId');
+    t.uuid('discussionId');
 
     t.nonNull.string('note');
 
@@ -34,8 +35,8 @@ export const CreateReportMutation = mutationField('createReport', {
         throw new CommonError('Cannot create message report without message ID!');
       }
 
-      if (args.input.proposalId) {
-        throw new CommonError('Cannot create message report when there is proposal ID present!');
+      if (args.input.proposalId || args.input.discussionId) {
+        throw new CommonError('Cannot create message report when there are some other IDs present!');
       }
     }
 
@@ -44,8 +45,18 @@ export const CreateReportMutation = mutationField('createReport', {
         throw new CommonError('Cannot create proposal report without proposal ID!');
       }
 
-      if (args.input.messageId) {
-        throw new CommonError('Cannot create proposal report when there is message ID present!');
+      if (args.input.messageId || args.input.discussionId) {
+        throw new CommonError('Cannot create proposal report when there are some other IDs present!');
+      }
+    }
+
+    if (args.input.type === ReportType.DiscussionReport) {
+      if (!args.input.discussionId) {
+        throw new CommonError('Cannot create discussion report without discussion ID!');
+      }
+
+      if (args.input.messageId || args.input.proposalId) {
+        throw new CommonError('Cannot create discussion report when there are some other IDs present!');
       }
     }
 
