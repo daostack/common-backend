@@ -12,7 +12,7 @@ export const ReportType = objectType({
 
     t.nonNull.list.nonNull.field('for', {
       type: 'ReportFor',
-      description: 'The Types of violation that this report is for'
+      description: 'The list of violations that this report is for'
     });
 
     t.field('action', {

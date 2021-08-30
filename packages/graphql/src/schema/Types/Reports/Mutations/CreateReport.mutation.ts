@@ -27,6 +27,7 @@ export const CreateReportMutation = mutationField('createReport', {
   args: {
     input: nonNull(CreateReportInput)
   },
+  // @ts-ignore
   resolve: async (root, args, ctx) => {
     const userId = await ctx.getUserId();
 
