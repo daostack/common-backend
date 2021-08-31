@@ -170,7 +170,6 @@ model Discussion {
   Event        Event[]
   Notification Notification[]
   Report       Report[]
-
   userId       String
   proposalId   String?
 }
@@ -1202,7 +1201,7 @@ enum ReportStatus {
 
 enum ReportFor {
   Nudity
-  Violance
+  Violence
   Harassment
   FalseNews
   Spam

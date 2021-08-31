@@ -1,6 +1,6 @@
 enum ReportFor {
   Nudity
-  Violance
+  Violence
   Harassment
   FalseNews
   Spam
