@@ -1,5 +1,5 @@
 import * as z from 'zod';
-import { ReportFlag, DiscussionMessage, EventType } from '@prisma/client';
+import { ReportFlag, ReportFor, ReportType, DiscussionMessage, EventType } from '@prisma/client';
 
 import { prisma } from '@toolkits';
 import { NotFoundError } from '@errors';
@@ -11,7 +11,7 @@ const schema = z.object({
     flag: z.enum(Object.keys(ReportFlag) as [(keyof typeof ReportFlag)]),
 });
 
-export const changeDiscussionMessageVisibilityCommand = async (payload: z.infer<typeof schema>): Promise<DiscussionMessage> => {
+export const changeDiscussionMessageVisibilityCommand = async (payload: z.infer<typeof schema>, userId: string): Promise<DiscussionMessage> => {
   // Validate the payload
   schema.parse(payload);
 
@@ -36,6 +36,31 @@ export const changeDiscussionMessageVisibilityCommand = async (payload: z.infer<
     data: {
       flag
     },
+  });
+
+  const commonWithId = await prisma.discussionMessage
+    .findUnique({
+      where: {
+        id: discussionMessageAfter.id
+      }
+    })
+    .discussion()
+    .common({
+      select: {
+        id: true
+      }
+    });
+
+  // Save a record about who is changing the discussion message visibility
+  await prisma.report.create({
+    data: {
+      messageId: discussionMessageAfter.id,
+      for: [ReportFor.Spam],
+      type: ReportType.MessageReport,
+      commonId: (commonWithId as any).id,
+      reporterId: userId,
+      note: 'The report is auto-created to save who\'s changed the discussion message visibility.'
+    }
   });
 
   // Create event about updating of discussion message visibility

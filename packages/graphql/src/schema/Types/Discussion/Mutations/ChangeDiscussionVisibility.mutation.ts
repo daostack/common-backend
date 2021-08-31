@@ -27,8 +27,10 @@ export const ChangeDiscussionVisibilityMutation = extendType({
           userId
         );
       },
-      resolve: async (root, args) => {
-        return discussionService.changeVisibility(args);
+      resolve: async (root, args, ctx) => {
+        const userId = await ctx.getUserId();
+
+        return discussionService.changeVisibility(args, userId);
       }
     });
   }

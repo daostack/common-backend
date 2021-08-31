@@ -28,7 +28,7 @@ export const changeProposalVisibilityCommand = async (payload: z.infer<typeof sc
     throw new NotFoundError('Cannot find the proposal for update!', id);
   }
 
-  // Update the proposal visibility flag
+  // Update the proposal's visibility flag
   const proposalAfter = await prisma.proposal.update({
     where: {
       id
@@ -38,19 +38,19 @@ export const changeProposalVisibilityCommand = async (payload: z.infer<typeof sc
     }
   });
 
-  // Save a record about who is changing the visibility
+  // Save a record about who is changing the proposal's visibility
   await prisma.report.create({
     data: {
-      proposalId: id,
-      for: ReportFor.Spam,
+      proposalId: proposalAfter.id,
+      for: [ReportFor.Spam],
       type: ReportType.ProposalReport,
       commonId: proposalAfter.commonId,
       reporterId: userId,
-      note: ''
+      note: 'The report is auto-created to save who\'s changed the proposal\'s visibility.'
     }
   });
 
-  // Create event about updating of the proposal visibility
+  // Create event about updating of the proposal's visibility
   eventService.create({
     type: EventType.ProposalVisibilityChanged,
     proposalId: id
