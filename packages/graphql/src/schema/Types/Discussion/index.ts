@@ -18,6 +18,7 @@ import { DiscussionMessageReportsExtension } from './Extensions/DiscussionMessag
 import { DiscussionSubscriptionDiscussionExtension } from './Extensions/DiscussionSubscriptionDiscussion.extension';
 import { DiscussionOwnerExtension } from './Extensions/DiscussionOwner.extension';
 import { DiscussionMessageOwnerExtension } from './Extensions/DiscussionMessagesOwner.extension';
+import {DiscussionReportExtension} from './Extensions/DiscussionReports.extension';
 
 import { DiscussionMessageCreatedSubscription } from './Subscriptions/DiscussionMessageCreated.subscription';
 
@@ -53,6 +54,7 @@ export const DiscussionTypes = [
   DiscussionSubscriptionDiscussionExtension,
   DiscussionOwnerExtension,
   DiscussionMessageOwnerExtension,
+  DiscussionReportExtension,
 
   CreateDiscussionInput,
   CreateDiscussionMutation,
