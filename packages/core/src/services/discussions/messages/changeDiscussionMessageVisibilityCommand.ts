@@ -51,13 +51,17 @@ export const changeDiscussionMessageVisibilityCommand = async (payload: z.infer<
       }
     });
 
+  if (!commonWithId) {
+    throw new NotFoundError('Cannot find the common which the discussion message is related to. messageId: ', discussionMessageAfter.id);
+  }
+
   // Save a record about who is changing the discussion message visibility
   await prisma.report.create({
     data: {
       messageId: discussionMessageAfter.id,
       for: [ReportFor.Spam],
       type: ReportType.MessageReport,
-      commonId: (commonWithId as any).id,
+      commonId: commonWithId.id,
       reporterId: userId,
       note: 'The report is auto-created to save who\'s changed the discussion message visibility.'
     }
