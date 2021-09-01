@@ -10,7 +10,7 @@ import { User } from "../../../shared/models";
 import { GoogleAuthResultInterface } from "../interface";
 import { UpdateUserDocument, CreateUserDocument } from "../../../graphql";
 
-const apollo = createApolloClient("https://api.staging.common.io/graphql" || "", localStorage.token || "");
+const apollo = createApolloClient("https://api-test.staging.common.io/graphql" || "", localStorage.token || "");
 
 export const uploadImage = async (imageUri: any) => {
   const ext = imageUri.split(";")[0].split("/")[1];
@@ -49,30 +49,42 @@ const createUser = async (profile: any) => {
 };
 
 const authorizeUser = async (payload: string) => {
-  const provider =
-    payload === "google" ? new firebase.auth.GoogleAuthProvider() : new firebase.auth.OAuthProvider("apple.com");
+  if (payload === "google") {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    return await firebase
+      .auth()
+      .signInWithPopup(provider)
+      .then(async (result) => {
+        const credentials = result.credential?.toJSON() as GoogleAuthResultInterface;
+        const user = result.user?.toJSON() as User;
+        const currentUser = (await firebase.auth().currentUser) as any;
+        if (credentials && user) {
+          const tk = await currentUser?.getIdToken(true);
+          if (tk) {
+            tokenHandler.set(tk);
+            tokenHandler.setUser(currentUser);
+          }
+        }
+        if (result.additionalUserInfo?.isNewUser) {
+          await createUser(result.additionalUserInfo?.profile);
+
+          store.dispatch(actions.setIsUserNew(true));
+        }
+        return currentUser;
+      })
+      .catch((e) => console.log(e));
+  }
+  const provider = new firebase.auth.OAuthProvider("apple.com");
+  provider.addScope("email");
+  provider.addScope("name");
 
   return await firebase
     .auth()
     .signInWithPopup(provider)
     .then(async (result) => {
-      const credentials = result.credential?.toJSON() as GoogleAuthResultInterface;
-      const user = result.user?.toJSON() as User;
-      const currentUser = (await firebase.auth().currentUser) as any;
-      if (credentials && user) {
-        const tk = await currentUser?.getIdToken(true);
-        if (tk) {
-          tokenHandler.set(tk);
-          tokenHandler.setUser(currentUser);
-        }
-      }
-      if (result.additionalUserInfo?.isNewUser) {
-        await createUser(result.additionalUserInfo?.profile);
-
-        store.dispatch(actions.setIsUserNew(true));
-      }
-      return currentUser;
-    });
+      console.log(result);
+    })
+    .catch((e) => console.log(e));
 };
 
 const updateUserData = async (user: any) => {
