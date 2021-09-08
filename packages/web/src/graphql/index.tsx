@@ -219,6 +219,29 @@ export function useGetCommonDiscussions(
   );
 }
 
+export const CreateUserDocument = gql`
+  mutation CreateUser($user: CreateUserInput!) {
+    createUser(input: $user) {
+      id
+    }
+  }
+`;
+
+export const UpdateUserDocument = gql`
+  mutation UpdateUser($user: UpdateUserInput!) {
+    updateUser(input: $user) {
+      uid: id
+      firstName
+      lastName
+      email
+      photoURL: photo
+      country
+      intro
+      joinedAt: createdAt
+    }
+  }
+`;
+
 export const GetDiscussionById = gql`
   query getDiscussionById($id: ID!) {
     discussion(id: $id) {
@@ -291,6 +314,7 @@ export const GetCommonById = gql`
       members {
         id
         user {
+          id
           firstName
           lastName
           displayName
@@ -374,7 +398,7 @@ export const LoadUserContextDocument = gql`
 `;
 
 export type LoadUserContextQuery = {
-  user?: Pick<User, "id" | "firstName" | "lastName" | "displayName" | "email" | "photo" | "permissions">;
+  user?: Pick<User, "uid" | "firstName" | "lastName" | "displayName" | "email" | "photo" | "permissions">;
 };
 
 export type LoadUserContextQueryVariables = Exact<{ [key: string]: never }>;
