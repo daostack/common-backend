@@ -20,6 +20,7 @@ import { CreateNotificationEventSettingsMutation } from './Mutations/CreateNotif
 
 import { GetNotificationEventSettingsQuery } from './Queries/GetNotificationEventSettings.query';
 import { GetNotificationsQuery } from './Queries/GetNotifications.query';
+import { GetNotificationQuery } from './Queries/GetNotification.query';
 import { NotificationLanguageEnum } from './Enums/NotificationLanguage.enum';
 import { NotificationTemplateType } from './Types/NotificationTemplate.type';
 import { NotificationTemplateTypeEnum } from './Enums/NotificationTemplateType.enum';
@@ -75,5 +76,6 @@ export const NotificationTypes = [
   GetNotificationEventSettingsQuery,
   GetNotificationTemplatesQuery,
   GetNotificationSettingsQuery,
-  GetNotificationsQuery
+  GetNotificationsQuery,
+  GetNotificationQuery
 ];
