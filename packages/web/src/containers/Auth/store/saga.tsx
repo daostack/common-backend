@@ -49,40 +49,34 @@ const createUser = async (profile: any) => {
 };
 
 const authorizeUser = async (payload: string) => {
-  if (payload === "google") {
-    const provider = new firebase.auth.GoogleAuthProvider();
-    return await firebase
-      .auth()
-      .signInWithPopup(provider)
-      .then(async (result) => {
-        const credentials = result.credential?.toJSON() as GoogleAuthResultInterface;
-        const user = result.user?.toJSON() as User;
-        const currentUser = (await firebase.auth().currentUser) as any;
-        if (credentials && user) {
-          const tk = await currentUser?.getIdToken(true);
-          if (tk) {
-            tokenHandler.set(tk);
-            tokenHandler.setUser(currentUser);
-          }
-        }
-        if (result.additionalUserInfo?.isNewUser) {
-          await createUser(result.additionalUserInfo?.profile);
+  const provider =
+    payload === "google" ? new firebase.auth.GoogleAuthProvider() : new firebase.auth.OAuthProvider("apple.com");
 
-          store.dispatch(actions.setIsUserNew(true));
-        }
-        return currentUser;
-      })
-      .catch((e) => console.log(e));
+  if (payload !== "google") {
+    provider.addScope("email");
+    provider.addScope("name");
   }
-  const provider = new firebase.auth.OAuthProvider("apple.com");
-  provider.addScope("email");
-  provider.addScope("name");
 
   return await firebase
     .auth()
     .signInWithPopup(provider)
     .then(async (result) => {
-      console.log(result);
+      const credentials = result.credential?.toJSON() as GoogleAuthResultInterface;
+      const user = result.user?.toJSON() as User;
+      const currentUser = (await firebase.auth().currentUser) as any;
+      if (credentials && user) {
+        const tk = await currentUser?.getIdToken(true);
+        if (tk) {
+          tokenHandler.set(tk);
+          tokenHandler.setUser(currentUser);
+        }
+      }
+      if (result.additionalUserInfo?.isNewUser) {
+        await createUser(result.additionalUserInfo?.profile);
+
+        store.dispatch(actions.setIsUserNew(true));
+      }
+      return currentUser;
     })
     .catch((e) => console.log(e));
 };
