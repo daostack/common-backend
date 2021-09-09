@@ -9,7 +9,8 @@ import { startLoading, stopLoading } from "../../../shared/store/actions";
 import { User } from "../../../shared/models";
 import { GoogleAuthResultInterface } from "../interface";
 import { UpdateUserDocument, CreateUserDocument } from "../../../graphql";
-import { GRAPH_QL_URL } from "../../../shared/constants";
+import { ROUTE_PATHS, GRAPH_QL_URL } from "../../../shared/constants";
+import history from "../../../shared/history";
 
 const apollo = createApolloClient(GRAPH_QL_URL || "", localStorage.token || "");
 
@@ -120,8 +121,11 @@ function* socialLoginSaga({ payload }: AnyAction & { payload: string }) {
 
 function* logOut() {
   yield firebase.auth().signOut();
-
   localStorage.clear();
+
+  if (window.location.pathname === ROUTE_PATHS.MY_COMMONS) {
+    history.push("/");
+  }
 }
 
 function* updateUserDetails({ payload }: ReturnType<typeof actions.updateUserDetails.request>) {
