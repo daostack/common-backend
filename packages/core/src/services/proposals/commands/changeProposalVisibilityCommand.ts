@@ -1,5 +1,5 @@
 import * as z from 'zod';
-import { ReportFlag, Proposal, EventType } from '@prisma/client';
+import { ReportFlag, Proposal, ReportType, ReportFor, EventType } from '@prisma/client';
 
 import { prisma } from '@toolkits';
 import { NotFoundError } from '@errors';
@@ -11,7 +11,7 @@ const schema = z.object({
     flag: z.enum(Object.keys(ReportFlag) as [(keyof typeof ReportFlag)]),
 });
 
-export const changeProposalVisibilityCommand = async (payload: z.infer<typeof schema>): Promise<Proposal> => {
+export const changeProposalVisibilityCommand = async (payload: z.infer<typeof schema>, userId: string): Promise<Proposal> => {
   // Validate the payload
   schema.parse(payload);
 
@@ -28,17 +28,29 @@ export const changeProposalVisibilityCommand = async (payload: z.infer<typeof sc
     throw new NotFoundError('Cannot find the proposal for update!', id);
   }
 
-  // Update the proposal visibility flag
+  // Update the proposal's visibility flag
   const proposalAfter = await prisma.proposal.update({
     where: {
       id
     },
     data: {
       flag
-    },
+    }
   });
 
-  // Create event about updating of the proposal visibility
+  // Save a record about who is changing the proposal's visibility
+  await prisma.report.create({
+    data: {
+      proposalId: proposalAfter.id,
+      for: [ReportFor.Spam],
+      type: ReportType.ProposalReport,
+      commonId: proposalAfter.commonId,
+      reporterId: userId,
+      note: 'The report is auto-created to save who\'s changed the proposal\'s visibility.'
+    }
+  });
+
+  // Create event about updating of the proposal's visibility
   eventService.create({
     type: EventType.ProposalVisibilityChanged,
     proposalId: id

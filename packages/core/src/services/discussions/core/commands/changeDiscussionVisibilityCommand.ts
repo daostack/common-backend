@@ -1,5 +1,5 @@
 import * as z from 'zod';
-import { ReportFlag, Discussion, EventType } from '@prisma/client';
+import { ReportFlag, Discussion, ReportType, ReportFor, EventType } from '@prisma/client';
 
 import { prisma } from '@toolkits';
 import { NotFoundError } from '@errors';
@@ -11,7 +11,7 @@ const schema = z.object({
     flag: z.enum(Object.keys(ReportFlag) as [(keyof typeof ReportFlag)]),
 });
 
-export const changeDiscussionVisibilityCommand = async (payload: z.infer<typeof schema>): Promise<Discussion> => {
+export const changeDiscussionVisibilityCommand = async (payload: z.infer<typeof schema>, userId: string): Promise<Discussion> => {
   // Validate the payload
   schema.parse(payload);
 
@@ -36,6 +36,18 @@ export const changeDiscussionVisibilityCommand = async (payload: z.infer<typeof 
     data: {
       flag
     },
+  });
+
+  // Save a record about who is changing the discussion's visibility
+  await prisma.report.create({
+    data: {
+      discussionId: discussionAfter.id,
+      for: [ReportFor.Spam],
+      type: ReportType.DiscussionReport,
+      commonId: discussionAfter.commonId,
+      reporterId: userId,
+      note: 'The report is auto-created to save who\'s changed the discussion\'s visibility.'
+    }
   });
 
   // Create event about an updating of the discussion's visibility
