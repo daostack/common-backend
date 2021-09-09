@@ -9,8 +9,9 @@ import { startLoading, stopLoading } from "../../../shared/store/actions";
 import { User } from "../../../shared/models";
 import { GoogleAuthResultInterface } from "../interface";
 import { UpdateUserDocument, CreateUserDocument } from "../../../graphql";
+import { GRAPH_QL_URL } from "../../../shared/constants";
 
-const apollo = createApolloClient("https://api-test.staging.common.io/graphql" || "", localStorage.token || "");
+const apollo = createApolloClient(GRAPH_QL_URL || "", localStorage.token || "");
 
 export const uploadImage = async (imageUri: any) => {
   const ext = imageUri.split(";")[0].split("/")[1];
