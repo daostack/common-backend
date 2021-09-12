@@ -197,9 +197,11 @@ model DiscussionMessage {
   message String
 
   discussion Discussion @relation(fields: [discussionId], references: [id])
+  proposal   Proposal?  @relation(fields: [proposalId], references: [id])
   user       User       @relation(fields: [userId], references: [id])
 
   discussionId String
+  proposalId   String?
   userId       String
 
   reports Report[]
@@ -1140,6 +1142,7 @@ model Proposal {
   votesAgainst Int @default(0)
 
   discussions Discussion[]
+  messages    DiscussionMessage[]
 
   join    JoinProposal?    @relation(fields: [joinId], references: [id])
   funding FundingProposal? @relation(fields: [fundingId], references: [id])

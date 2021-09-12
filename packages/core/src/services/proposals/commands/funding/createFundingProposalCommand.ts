@@ -1,5 +1,5 @@
 import * as z from 'zod';
-import { EventType, Proposal, ProposalType } from '@prisma/client';
+import { EventType, Proposal, ProposalType, DiscussionType } from '@prisma/client';
 
 import { worker } from '@jobs';
 
@@ -124,6 +124,20 @@ export const createFundingProposalCommand = async (command: z.infer<typeof schem
           amount: command.amount
         }
       }
+    }
+  });
+
+  // Create the associated discussion
+  await prisma.discussion.create({
+    data: {
+      userId: command.proposerId,
+      commonId: command.commonId,
+      proposalId: proposal.id,
+
+      topic: '',
+      description: '',
+
+      type: DiscussionType.ProposalDiscussion
     }
   });
 

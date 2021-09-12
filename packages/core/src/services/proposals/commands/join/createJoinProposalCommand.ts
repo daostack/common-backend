@@ -1,5 +1,5 @@
 import * as z from 'zod';
-import { EventType, ProposalState, ProposalType, Proposal } from '@prisma/client';
+import { EventType, ProposalState, ProposalType, DiscussionType, Proposal } from '@prisma/client';
 
 import { generateProposalExpiresAtDate } from '../../helpers';
 import { CommonError, NotFoundError } from '@errors';
@@ -138,6 +138,20 @@ export const createJoinProposalCommand = async (command: z.infer<typeof schema>)
           }
         }
       }
+    }
+  });
+
+  // Create the associated discussion
+  await prisma.discussion.create({
+    data: {
+      userId: command.userId,
+      commonId: command.commonId,
+      proposalId: proposal.id,
+
+      topic: '',
+      description: '',
+
+      type: DiscussionType.ProposalDiscussion
     }
   });
 

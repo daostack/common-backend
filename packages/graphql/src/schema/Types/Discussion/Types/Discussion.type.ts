@@ -32,6 +32,10 @@ export const DiscussionType = objectType({
       description: 'The parent common of the discussion'
     });
 
+    t.string('proposalId', {
+      description: 'The proposal associated with the discussion'
+    });
+
     t.nonNull.int('messageCount', {
       complexity: 20,
       resolve: (root) => {

@@ -49,10 +49,20 @@ export const createDiscussionMessageCommand = async (payload: z.infer<typeof sch
     );
   }
 
+  const discussionWithProposalId = await prisma.discussion.findFirst({
+    where: {
+      id: payload.discussionId
+    },
+    select: {
+      proposalId: true
+    }
+  });
+
   // Create the message
   const message = await prisma.discussionMessage.create({
     data: {
       discussionId: payload.discussionId,
+      proposalId: discussionWithProposalId?.proposalId,
       userId: payload.userId,
 
       message: payload.message,
