@@ -21,6 +21,7 @@ import { PaymentStateEnum } from './Enums/PaymentState.enum';
 import { GetProposalQuery } from './Queries/GetProposal.query';
 
 import { ProposalDiscussionsExtension } from './Extensions/ProposalDiscussions.extension';
+import { ProposalDiscussionMessages } from './Extensions/ProposalDiscussionMessages.extension';
 import { ProposalFundingExtension } from './Extensions/ProposalFunding.extension';
 import { ProposalCommonExtension } from './Extensions/ProposalCommon.extension';
 import { ProposalJoinExtension } from './Extensions/ProposalJoin.extension';
@@ -61,6 +62,7 @@ export const ProposalTypes = [
   ProposalWhereUniqueInput,
 
   ProposalDiscussionsExtension,
+  ProposalDiscussionMessages,
   ProposalProposerExtension,
   ProposalFundingExtension,
   ProposalCommonExtension,
