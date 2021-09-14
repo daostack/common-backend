@@ -37,6 +37,8 @@ import { UpdateNotificationSettingsMutation } from './Mutations/UpdateNotificati
 import { NotificationSettingsWhereInput } from './Inputs/NotificationSettingsWhere.input';
 import { UpdateNotificationTemplateMutation } from './Mutations/UpdateNotificationTemplate.mutation';
 import { DeleteEventNotificationSettingMutation } from './Mutations/DeleteEventNotificationSetting.mutation';
+import {ChangeOpenedNotificationStatusMutation, UpdateOpenedNotificationStatusInput } from './Mutations/ChangeOpenedNotificationStatus.mutation';
+import { MarkAsSeenNotificationsMutation } from './Mutations/MarkAsSeenNotifications.mutation';
 
 export const NotificationTypes = [
   NotificationTypeEnum,
@@ -64,12 +66,15 @@ export const NotificationTypes = [
   DeleteEventNotificationSettingMutation,
 
   NotificationOrderByInput,
+  UpdateOpenedNotificationStatusInput,
 
   NotificationCreatedSubscription,
 
   CreateNotificationEventSettingsMutation,
   UpdateNotificationSettingsMutation,
   CreateNotificationTemplateMutation,
+  ChangeOpenedNotificationStatusMutation,
+  MarkAsSeenNotificationsMutation,
 
   GetNotificationTemplateOptionsQuery,
   GetNotificationEventOptionsQuery,

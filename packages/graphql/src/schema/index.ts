@@ -33,6 +33,7 @@ import { BaseEntityInterface } from './Shared/Interfaces/BaseEntity.interface';
 import { PaginateInput } from './Shared/Inputs/Paginate.input';
 import { StringFilterInput } from './Shared/Inputs/StringFilter.input';
 import { BillingDetailsInput } from './Shared/Inputs/BillingDetails.input';
+import { EntitiesIdsInput } from './Shared/Inputs/EntitiesIds.input';
 
 import { SortOrder } from './Shared/Enums/SortBy.enum';
 import { CountryEnum } from './Shared/Enums/Country.enum';
@@ -78,7 +79,8 @@ const types = [
   PaginateInput,
   LinkInputType,
   StringFilterInput,
-  BillingDetailsInput
+  BillingDetailsInput,
+  EntitiesIdsInput
 ];
 
 export const schema = makeSchema({

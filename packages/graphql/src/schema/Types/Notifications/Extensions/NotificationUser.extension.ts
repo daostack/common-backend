@@ -4,7 +4,7 @@ import { prisma } from '@common/core';
 export const NotificationUserExtension = extendType({
   type: 'Notification',
   definition(t) {
-    t.nonNull.uuid('userId', {
+    t.nonNull.id('userId', {
       description: 'The ID of the linked user'
     });
 

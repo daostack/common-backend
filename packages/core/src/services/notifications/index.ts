@@ -1,5 +1,7 @@
 import { createNotificationCommand } from './command/createNotificationCommand';
 import { processNotificationCommand } from './command/processNotificationCommand';
+import { changeOpenedNotificationStatusCommand } from './command/changeOpenedNotificatioStatusCommand';
+import { markAsSeenNotificationsCommand } from './command/markAsSeenNotificationsCommand';
 
 import { createNotificationTemplateCommand } from './command/createNotificationTemplateCommand';
 import { createNotificationEventSettings } from './command/createNotificationEventSettings';
@@ -11,6 +13,8 @@ import { deleteNotificationEventSettingsCommand } from './command/deleteNotifica
 export const notificationService = {
   create: createNotificationCommand,
   process: processNotificationCommand,
+  changeOpenedStatus: changeOpenedNotificationStatusCommand,
+  markAsSeen: markAsSeenNotificationsCommand,
 
   template: {
     create: createNotificationTemplateCommand,
