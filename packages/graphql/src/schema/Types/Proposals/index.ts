@@ -25,6 +25,7 @@ import { ProposalDiscussionMessages } from './Extensions/ProposalDiscussionMessa
 import { ProposalFundingExtension } from './Extensions/ProposalFunding.extension';
 import { ProposalCommonExtension } from './Extensions/ProposalCommon.extension';
 import { ProposalJoinExtension } from './Extensions/ProposalJoin.extension';
+import { ProposalReportExtension } from './Extensions/ProposalReports.extension';
 
 import { ProposalChangeSubscription } from './Subscriptions/ProposalChange.subscription';
 import { GetProposalsQuery } from './Queries/GetProposals.query';
@@ -67,6 +68,7 @@ export const ProposalTypes = [
   ProposalFundingExtension,
   ProposalCommonExtension,
   ProposalVotesExtension,
+  ProposalReportExtension,
   ProposalJoinExtension,
 
   ProposalChangeSubscription
