@@ -8,7 +8,7 @@ import firebase from "../../../shared/utils/firebase";
 import { startLoading, stopLoading } from "../../../shared/store/actions";
 import { User } from "../../../shared/models";
 import { GoogleAuthResultInterface } from "../interface";
-import { UpdateUserDocument, CreateUserDocument } from "../../../graphql";
+import { UpdateUserDocument, CreateUserDocument, LoadUserContextDocument } from "../../../graphql";
 import { ROUTE_PATHS, GRAPH_QL_URL } from "../../../shared/constants";
 import history from "../../../shared/history";
 
@@ -61,24 +61,29 @@ const authorizeUser = async (payload: string) => {
 
   return await firebase
     .auth()
-    .signInWithPopup(provider)
-    .then(async (result) => {
-      const credentials = result.credential?.toJSON() as GoogleAuthResultInterface;
-      const user = result.user?.toJSON() as User;
-      const currentUser = (await firebase.auth().currentUser) as any;
-      if (credentials && user) {
-        const tk = await currentUser?.getIdToken(true);
-        if (tk) {
-          tokenHandler.set(tk);
-          tokenHandler.setUser(currentUser);
-        }
-      }
-      if (result.additionalUserInfo?.isNewUser) {
-        await createUser(result.additionalUserInfo?.profile);
+    .setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+    .then(async () => {
+      return await firebase
+        .auth()
+        .signInWithPopup(provider)
+        .then(async (result) => {
+          const credentials = result.credential?.toJSON() as GoogleAuthResultInterface;
+          const user = result.user?.toJSON() as User;
+          const currentUser = (await firebase.auth().currentUser) as any;
+          if (credentials && user) {
+            const tk = await currentUser?.getIdToken(true);
+            if (tk) {
+              tokenHandler.set(tk);
+              tokenHandler.setUser(currentUser);
+            }
+          }
+          if (result.additionalUserInfo?.isNewUser) {
+            await createUser(result.additionalUserInfo?.profile);
 
-        store.dispatch(actions.setIsUserNew(true));
-      }
-      return currentUser;
+            store.dispatch(actions.setIsUserNew(true));
+          }
+          return currentUser;
+        });
     })
     .catch((e) => console.log(e));
 };
@@ -89,11 +94,13 @@ const updateUserData = async (user: any) => {
 
   const updatedCurrentUser = await firebase.auth().currentUser;
 
+  console.log(updatedCurrentUser);
+
   const { data } = await apollo.mutate({
     mutation: UpdateUserDocument,
     variables: {
       user: {
-        id: currentUser?.uid,
+        id: updatedCurrentUser?.uid,
         firstName: user.firstName,
         lastName: user.lastName,
         photo: updatedCurrentUser?.photoURL,
@@ -120,12 +127,13 @@ function* socialLoginSaga({ payload }: AnyAction & { payload: string }) {
 }
 
 function* logOut() {
-  yield firebase.auth().signOut();
   localStorage.clear();
+  firebase.auth().signOut();
 
   if (window.location.pathname === ROUTE_PATHS.MY_COMMONS) {
     history.push("/");
   }
+  yield true;
 }
 
 function* updateUserDetails({ payload }: ReturnType<typeof actions.updateUserDetails.request>) {
@@ -150,5 +158,36 @@ function* authSagas() {
   yield takeLatest(actions.logOut, logOut);
   yield takeLatest(actions.updateUserDetails.request, updateUserDetails);
 }
+
+(async () => {
+  firebase.auth().onAuthStateChanged(async (data) => {
+    const newToken = await data?.getIdToken();
+    const currentToken = tokenHandler.get();
+    if (newToken !== currentToken && currentToken) {
+      if (newToken) {
+        tokenHandler.set(newToken);
+      } else {
+        logOut().next();
+      }
+    }
+  });
+  // todo find in app and fetch current user by token
+  firebase.auth().onAuthStateChanged(async (res) => {
+    try {
+      if (tokenHandler.get()) {
+        const { data } = await apollo.query({
+          query: LoadUserContextDocument,
+        });
+        if (data.user) {
+          store.dispatch(actions.updateUserDetails.success(data.user));
+          tokenHandler.setUser(data.user);
+        }
+        console.log(data);
+      }
+    } catch (e) {
+      //  logOut().next();
+    }
+  });
+})();
 
 export default authSagas;
