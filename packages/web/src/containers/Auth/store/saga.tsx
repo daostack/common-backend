@@ -50,6 +50,16 @@ const createUser = async (profile: any) => {
   }
 };
 
+const fetchCurrentUser = async () => {
+  const token = localStorage.getItem("token");
+  const updatedApollo = createApolloClient(GRAPH_QL_URL, token || "");
+  const { data } = await updatedApollo.query({
+    query: LoadUserContextDocument,
+  });
+
+  return data?.user;
+};
+
 const authorizeUser = async (payload: string) => {
   const provider =
     payload === "google" ? new firebase.auth.GoogleAuthProvider() : new firebase.auth.OAuthProvider("apple.com");
@@ -70,19 +80,28 @@ const authorizeUser = async (payload: string) => {
           const credentials = result.credential?.toJSON() as GoogleAuthResultInterface;
           const user = result.user?.toJSON() as User;
           const currentUser = (await firebase.auth().currentUser) as any;
-          if (credentials && user) {
+          let loginedUser: any;
+          if (credentials && user && !result.additionalUserInfo?.isNewUser) {
             const tk = await currentUser?.getIdToken(true);
             if (tk) {
               tokenHandler.set(tk);
-              tokenHandler.setUser(currentUser);
+              const currentUser = await fetchCurrentUser();
+
+              if (currentUser) {
+                loginedUser = currentUser;
+                store.dispatch(actions.socialLogin.success(currentUser));
+                tokenHandler.setUser(currentUser);
+              }
             }
           }
           if (result.additionalUserInfo?.isNewUser) {
-            await createUser(result.additionalUserInfo?.profile);
-
+            const createdUser = await createUser(result.additionalUserInfo?.profile);
+            if (createdUser) {
+              loginedUser = createdUser;
+            }
             store.dispatch(actions.setIsUserNew(true));
           }
-          return currentUser;
+          return loginedUser;
         });
     })
     .catch((e) => console.log(e));
@@ -93,8 +112,6 @@ const updateUserData = async (user: any) => {
   await currentUser?.updateProfile({ displayName: `${user.firstName} ${user.lastName}`, photoURL: user.photo });
 
   const updatedCurrentUser = await firebase.auth().currentUser;
-
-  console.log(updatedCurrentUser);
 
   const { data } = await apollo.mutate({
     mutation: UpdateUserDocument,
@@ -117,8 +134,9 @@ function* socialLoginSaga({ payload }: AnyAction & { payload: string }) {
     yield put(startLoading());
 
     const user: User = yield call(authorizeUser, payload);
-
-    yield put(actions.socialLogin.success(user));
+    if (user) {
+      yield put(actions.socialLogin.success(user));
+    }
   } catch (error) {
     yield put(actions.socialLogin.failure(error));
   } finally {
@@ -171,21 +189,18 @@ function* authSagas() {
       }
     }
   });
-  // todo find in app and fetch current user by token
+
   firebase.auth().onAuthStateChanged(async (res) => {
     try {
       if (tokenHandler.get()) {
-        const { data } = await apollo.query({
-          query: LoadUserContextDocument,
-        });
-        if (data.user) {
-          store.dispatch(actions.updateUserDetails.success(data.user));
-          tokenHandler.setUser(data.user);
+        const currentUser = await fetchCurrentUser();
+        if (currentUser) {
+          store.dispatch(actions.updateUserDetails.success(currentUser));
+          tokenHandler.setUser(currentUser);
         }
-        console.log(data);
       }
     } catch (e) {
-      //  logOut().next();
+      // logOut().next();
     }
   });
 })();
