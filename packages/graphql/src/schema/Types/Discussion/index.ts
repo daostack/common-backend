@@ -8,6 +8,7 @@ import { DiscussionSubscriptionTypeEnum } from './Enums/DiscussionSubscriptionTy
 
 import { GetDiscussionQuery } from './Queries/GetDiscussion.query';
 import { GetDiscussionsQuery } from './Queries/GetDiscussions.query';
+import { GetDiscussionMessageQuery } from './Queries/GetDiscussionMessage.query';
 
 import { DiscussionMessagesOrderByInput } from './Inputs/DiscussionMessagesOrderBy.input';
 import { DiscussionSubscriptionOrderByInput } from './Inputs/DiscussionSubscriptionOrderBy.input';
@@ -41,6 +42,7 @@ export const DiscussionTypes = [
 
   GetDiscussionQuery,
   GetDiscussionsQuery,
+  GetDiscussionMessageQuery,
 
   DiscussionMessagesOrderByInput,
   DiscussionSubscriptionOrderByInput,
