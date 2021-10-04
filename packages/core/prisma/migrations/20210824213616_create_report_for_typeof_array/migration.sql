@@ -1,0 +1,1 @@
+ALTER TABLE "Report" ALTER COLUMN "for" TYPE "ReportFor" ARRAY USING array["for"]::"ReportFor"[];

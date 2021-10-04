@@ -18,11 +18,14 @@ import { DiscussionMessageReportsExtension } from './Extensions/DiscussionMessag
 import { DiscussionSubscriptionDiscussionExtension } from './Extensions/DiscussionSubscriptionDiscussion.extension';
 import { DiscussionOwnerExtension } from './Extensions/DiscussionOwner.extension';
 import { DiscussionMessageOwnerExtension } from './Extensions/DiscussionMessagesOwner.extension';
+import {DiscussionReportExtension} from './Extensions/DiscussionReports.extension';
 
 import { DiscussionMessageCreatedSubscription } from './Subscriptions/DiscussionMessageCreated.subscription';
 
 import { ChangeDiscussionSubscriptionTypeMutation } from './Mutations/ChangeDiscussionSubscriptionType.mutation';
+import { ChangeDiscussionVisibilityMutation } from './Mutations/ChangeDiscussionVisibility.mutation';
 import { CreateDiscussionInput, CreateDiscussionMutation } from './Mutations/CreateDiscussion.mutation';
+import { ChangeDiscussionMessageVisibilityMutation } from './Mutations/ChangeDiscussionMessageVisibility.mutation';
 
 import {
   CreateDiscussionMessageInput,
@@ -51,6 +54,7 @@ export const DiscussionTypes = [
   DiscussionSubscriptionDiscussionExtension,
   DiscussionOwnerExtension,
   DiscussionMessageOwnerExtension,
+  DiscussionReportExtension,
 
   CreateDiscussionInput,
   CreateDiscussionMutation,
@@ -59,6 +63,8 @@ export const DiscussionTypes = [
   CreateDiscussionMessageMutation,
 
   ChangeDiscussionSubscriptionTypeMutation,
+  ChangeDiscussionVisibilityMutation,
+  ChangeDiscussionMessageVisibilityMutation,
 
   DiscussionMessageCreatedSubscription
 ];

@@ -2,8 +2,11 @@ import { createDiscussionCommand } from './core/commands/createDiscussionCommand
 
 import { createDiscussionSubscriptionCommand } from './subscriptions/createDiscussionSubscriptionCommand';
 import { changeDiscussionSubscriptionTypeCommand } from './subscriptions/changeDiscussionSubscriptionTypeCommand';
+import { changeDiscussionVisibilityCommand } from './core/commands/changeDiscussionVisibilityCommand';
 
 import { createDiscussionMessageCommand } from './messages/createDiscussionMessageCommand';
+
+import { changeDiscussionMessageVisibilityCommand } from './messages/changeDiscussionMessageVisibilityCommand';
 
 export const discussionService = {
   /**
@@ -11,6 +14,8 @@ export const discussionService = {
    * or for proposal
    */
   create: createDiscussionCommand,
+
+  changeVisibility: changeDiscussionVisibilityCommand,
 
   subscription: {
     /**
@@ -30,6 +35,10 @@ export const discussionService = {
     /**
      * Create new message in discussion
      */
-    create: createDiscussionMessageCommand
+    create: createDiscussionMessageCommand,
+    /**
+     * Change discussion message visibility
+     */
+    changeVisibility: changeDiscussionMessageVisibilityCommand
   }
 };

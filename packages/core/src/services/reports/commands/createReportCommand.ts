@@ -15,10 +15,16 @@ const schema = z.object({
   proposalId: z.string()
     .optional(),
 
+  discussionId: z.string()
+    .optional(),
+
   note: z.string()
     .nonempty(),
 
-  for: z.enum(Object.keys(ReportFor) as [(keyof typeof ReportFor)]),
+  for: z.array(z.enum(
+    Object.keys(ReportFor) as [(keyof typeof ReportFor)]
+  )),
+
   type: z.enum(Object.keys(ReportType) as [(keyof typeof ReportType)])
 });
 
@@ -45,7 +51,14 @@ export const createReportCommand = async (payload: z.infer<typeof schema>) => {
             id: payload.proposalId
           }
         }
-      }]
+      }, {
+        discussions: {
+          some: {
+            id: payload.discussionId
+          }
+        }
+      }
+    ]
     },
     select: {
       id: true
@@ -55,14 +68,14 @@ export const createReportCommand = async (payload: z.infer<typeof schema>) => {
   if (!commonWithId) {
     throw new CommonError(
       'Cannot create the report because we are having ' +
-      'trouble locating the common of the message or proposal'
+      'trouble locating the common of the discussion or message or proposal'
     );
   }
 
 
   // Create the report and mark the message as reported in transaction
   const [report] = await prisma.$transaction([
-    // Crate the report
+    // Create the report
     prisma.report.create({
       data: {
         ...payload,
@@ -80,32 +93,49 @@ export const createReportCommand = async (payload: z.infer<typeof schema>) => {
         }
       }
     }),
-
-    payload.type === ReportType.ProposalReport
-      // Mark the proposal as reported
-      ? prisma.proposal.update({
-        where: {
-          id: payload.proposalId
-        },
-        data: {
-          flag: ReportFlag.Reported
-        },
-        select: {
-          id: true
-        }
-      })
-      // Mark the message as reported
-      : prisma.discussionMessage.update({
-        where: {
-          id: payload.messageId
-        },
-        data: {
-          flag: ReportFlag.Reported
-        },
-        select: {
-          id: true
-        }
-      })
+    (() => {
+      switch(payload.type) {
+        case ReportType.ProposalReport:
+          // Mark the proposal as reported
+          return prisma.proposal.update({
+            where: {
+              id: payload.proposalId
+            },
+            data: {
+              flag: ReportFlag.Reported
+            },
+            select: {
+              id: true
+            }
+          });
+        case ReportType.MessageReport:
+          // Mark the message as reported
+          return prisma.discussionMessage.update({
+            where: {
+              id: payload.messageId
+            },
+            data: {
+              flag: ReportFlag.Reported
+            },
+            select: {
+              id: true
+            }
+          });
+        case ReportType.DiscussionReport:
+          // Mark the discussion as reported
+          return prisma.discussion.update({
+            where: {
+              id: payload.discussionId
+            },
+            data: {
+              flag: ReportFlag.Reported
+            },
+            select: {
+              id: true
+            }
+          });
+      }
+    })()
   ]);
 
   // Create the event about the report being created
@@ -116,6 +146,7 @@ export const createReportCommand = async (payload: z.infer<typeof schema>) => {
     payload: {
       reportedMessageId: payload.messageId,
       reportedProposalId: payload.proposalId,
+      reportedDiscussionId: payload.discussionId,
       reportId: report.id
     }
   });

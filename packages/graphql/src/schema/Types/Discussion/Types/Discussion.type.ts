@@ -22,6 +22,10 @@ export const DiscussionType = objectType({
       type: 'DiscussionType'
     });
 
+    t.nonNull.field('flag', {
+      type: 'ReportFlag'
+    });
+
     t.nonNull.string('userId');
 
     t.nonNull.field('owner', {

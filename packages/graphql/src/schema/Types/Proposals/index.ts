@@ -25,12 +25,15 @@ import { ProposalDiscussionMessages } from './Extensions/ProposalDiscussionMessa
 import { ProposalFundingExtension } from './Extensions/ProposalFunding.extension';
 import { ProposalCommonExtension } from './Extensions/ProposalCommon.extension';
 import { ProposalJoinExtension } from './Extensions/ProposalJoin.extension';
+import { ProposalReportExtension } from './Extensions/ProposalReports.extension';
 
 import { ProposalChangeSubscription } from './Subscriptions/ProposalChange.subscription';
 import { GetProposalsQuery } from './Queries/GetProposals.query';
 import { ProposalProposerExtension } from './Enums/ProposalProposer.extension';
 import { ProposalVotesExtension } from './Enums/ProposalVotes.extension';
 import { FundingProposalWhereInput } from './Inputs/FundingProposalWhere.input';
+
+import { ChangeProposalVisibilityMutation } from './Mutations/ChangeProposalVisibility.mutation';
 
 export const ProposalTypes = [
   ProposalType,
@@ -45,6 +48,8 @@ export const ProposalTypes = [
   CreateFundingProposalInput,
   FinalizeProposalMutation,
   CreateJoinProposalMutation,
+
+  ChangeProposalVisibilityMutation,
 
   CreateFundingProposalMutation,
   ProposalLinkInput,
@@ -68,6 +73,7 @@ export const ProposalTypes = [
   ProposalCommonExtension,
   ProposalVotesExtension,
   ProposalJoinExtension,
+  ProposalReportExtension,
 
   ProposalChangeSubscription
 ];

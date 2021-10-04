@@ -424,6 +424,7 @@ enum ReportAuditor {
 enum ReportType {
   ProposalReport
   MessageReport
+  DiscussionReport
 }
 
 input ReportWhereInput {
@@ -746,6 +747,7 @@ type Discussion implements BaseEntity {
   """The date at which the last message on the discussion was added"""
   latestMessage: DateTime!
   type: DiscussionType!
+  flag: ReportFlag!
   userId: String!
   """The discussion creator"""
   owner: User
@@ -1425,6 +1427,7 @@ input UpdateCommonInput {
 }
 
 input CreateReportInput {
+  discussionId: UUID
   messageId: UUID
   proposalId: UUID
   note: String!

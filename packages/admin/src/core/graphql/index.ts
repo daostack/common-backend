@@ -503,7 +503,8 @@ export enum ReportAuditor {
 
 export enum ReportType {
   ProposalReport = 'ProposalReport',
-  MessageReport = 'MessageReport'
+  MessageReport = 'MessageReport',
+  DiscussionReport = 'DiscussionReport'
 }
 
 export type ReportWhereInput = {
@@ -842,6 +843,7 @@ export type Discussion = BaseEntity & {
   /** The date at which the last message on the discussion was added */
   latestMessage: Scalars['DateTime'];
   type: DiscussionType;
+  flag: ReportFlag;
   userId: Scalars['String'];
   /** The discussion creator */
   owner?: Maybe<User>;
@@ -1547,6 +1549,7 @@ export type UpdateCommonInput = {
 };
 
 export type CreateReportInput = {
+  discussionId?: Maybe<Scalars['UUID']>;
   messageId?: Maybe<Scalars['UUID']>;
   proposalId?: Maybe<Scalars['UUID']>;
   note: Scalars['String'];
