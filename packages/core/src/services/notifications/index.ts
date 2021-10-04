@@ -1,6 +1,6 @@
 import { createNotificationCommand } from './command/createNotificationCommand';
 import { processNotificationCommand } from './command/processNotificationCommand';
-import { changeOpenedNotificationStatusCommand } from './command/changeOpenedNotificatioStatusCommand';
+import { changeOpenedNotificationStatusCommand } from './command/changeOpenedNotificationStatusCommand';
 import { markAsSeenNotificationsCommand } from './command/markAsSeenNotificationsCommand';
 
 import { createNotificationTemplateCommand } from './command/createNotificationTemplateCommand';
