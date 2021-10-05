@@ -7,7 +7,7 @@ model Report {
   status ReportStatus @default(Active)
   type   ReportType
 
-  for  ReportFor
+  for  ReportFor[]
   note String
 
   common Common
@@ -17,6 +17,7 @@ model Report {
 
   message    DiscussionMessage?  @relation(fields: [messageId], references: [id])
   proposal   Proposal?  @relation(fields: [proposalId], references: [id])
+  discussion Discussion? @relation(fields: [discussionId], references: [id])
 
   reviewAuthority ReportAuditor?
 
@@ -26,6 +27,7 @@ model Report {
 
   messageId  String?
   proposalId String?
+  discussionId String?
 
   reporterId String
   reviewerId String?

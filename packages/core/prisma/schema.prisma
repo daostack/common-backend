@@ -152,6 +152,8 @@ model Discussion {
 
   type DiscussionType
 
+  flag ReportFlag @default(Clear)
+
   topic       String
   description String
 
@@ -167,6 +169,7 @@ model Discussion {
   commonId     String
   Event        Event[]
   Notification Notification[]
+  Report       Report[]
   userId       String
   proposalId   String?
 }
@@ -765,6 +768,7 @@ enum EventType {
   DiscussionSubscriptionCreated
 
   DiscussionSubscriptionTypeChanged
+  DiscussionVisibilityChanged
 
   NotificationTemplateCreated
   NotificationTemplateUpdated
@@ -802,6 +806,9 @@ enum EventType {
 
   HourlyStatisticCreated
   DailyStatisticCreated
+
+  DiscussionMessageVisibilityChanged
+  ProposalVisibilityChanged
 }
 
 model Event {
@@ -1187,6 +1194,7 @@ model JoinProposal {
 enum ReportType {
   ProposalReport
   MessageReport
+  DiscussionReport
 }
 
 enum ReportStatus {
@@ -1196,12 +1204,12 @@ enum ReportStatus {
 
 enum ReportFor {
   Nudity
-  Violance
+  Violence
   Harassment
   FalseNews
   Spam
-  Hate
-  Other
+  HateSpeech
+  SomethingElse
 }
 
 enum ReportAction {
@@ -1230,7 +1238,7 @@ model Report {
   status ReportStatus @default(Active)
   type   ReportType
 
-  for  ReportFor
+  for  ReportFor[]
   note String
 
   common Common @relation(fields: [commonId], references: [id])
@@ -1238,8 +1246,9 @@ model Report {
   reporter User  @relation(name: "CreatedReports", fields: [reporterId], references: [id])
   reviewer User? @relation(name: "ReviewedReports", fields: [reviewerId], references: [id])
 
-  message  DiscussionMessage? @relation(fields: [messageId], references: [id])
-  proposal Proposal?          @relation(fields: [proposalId], references: [id])
+  message    DiscussionMessage? @relation(fields: [messageId], references: [id])
+  proposal   Proposal?          @relation(fields: [proposalId], references: [id])
+  discussion Discussion?        @relation(fields: [discussionId], references: [id])
 
   reviewAuthority ReportAuditor?
 
@@ -1247,8 +1256,11 @@ model Report {
 
   reviewedOn DateTime?
 
-  messageId  String?
-  proposalId String?
+  reviewedBy User? @relation(name: "ReviewedReports", fields: [reviewerId], references: [id])
+
+  messageId    String?
+  proposalId   String?
+  discussionId String?
 
   reporterId String
   reviewerId String?

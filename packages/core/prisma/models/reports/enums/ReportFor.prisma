@@ -1,9 +1,9 @@
 enum ReportFor {
   Nudity
-  Violance
+  Violence
   Harassment
   FalseNews
   Spam
-  Hate
-  Other
+  HateSpeech
+  SomethingElse
 }
