@@ -16,4 +16,5 @@ enum NotificationType {
   DiscussionReported
   DiscussionMessageReported
   WelcomeNotification
+  JoinRequestAccepted
 }

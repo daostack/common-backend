@@ -907,6 +907,7 @@ enum NotificationType {
   DiscussionReported
   DiscussionMessageReported
   WelcomeNotification
+  JoinRequestAccepted
 }
 
 enum NotificationSeenStatus {
@@ -1255,8 +1256,6 @@ model Report {
   action ReportAction?
 
   reviewedOn DateTime?
-
-  reviewedBy User? @relation(name: "ReviewedReports", fields: [reviewerId], references: [id])
 
   messageId    String?
   proposalId   String?
