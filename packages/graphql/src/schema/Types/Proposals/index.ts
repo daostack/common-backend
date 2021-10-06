@@ -72,6 +72,7 @@ export const ProposalTypes = [
   ProposalFundingExtension,
   ProposalCommonExtension,
   ProposalVotesExtension,
+  ProposalReportExtension,
   ProposalJoinExtension,
   ProposalReportExtension,
 

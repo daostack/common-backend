@@ -1140,8 +1140,8 @@ model Proposal {
 
   ipAddress String?
 
-  votes  Vote[]
-  report Report[]
+  votes   Vote[]
+  reports Report[]
 
   type  ProposalType
   state ProposalState @default(Countdown)
@@ -1243,7 +1243,8 @@ model Report {
 
   common Common @relation(fields: [commonId], references: [id])
 
-  reporter User @relation(name: "CreatedReports", fields: [reporterId], references: [id])
+  reporter User  @relation(name: "CreatedReports", fields: [reporterId], references: [id])
+  reviewer User? @relation(name: "ReviewedReports", fields: [reviewerId], references: [id])
 
   message    DiscussionMessage? @relation(fields: [messageId], references: [id])
   proposal   Proposal?          @relation(fields: [proposalId], references: [id])

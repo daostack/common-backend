@@ -13,6 +13,7 @@ model Report {
   common Common
 
   reporter User @relation(name: "CreatedReports", fields: [reporterId], references: [id])
+  reviewer User? @relation(name: "ReviewedReports", fields: [reviewerId], references: [id])
 
   message    DiscussionMessage?  @relation(fields: [messageId], references: [id])
   proposal   Proposal?  @relation(fields: [proposalId], references: [id])
@@ -23,8 +24,6 @@ model Report {
   action ReportAction?
 
   reviewedOn DateTime?
-
-  reviewedBy User?     @relation(name: "ReviewedReports", fields: [reviewerId], references: [id])
 
   messageId  String?
   proposalId String?
