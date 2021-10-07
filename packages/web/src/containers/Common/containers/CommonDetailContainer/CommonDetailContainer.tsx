@@ -346,6 +346,7 @@ export default function CommonDetail() {
                       &nbsp;You are a member
                     </div>
                   )}
+
                   {!isCommonMember && isPending && screenSize === ScreenSize.Desktop && (
                     <div className="member-label">
                       <CheckIcon />
