@@ -1,4 +1,3 @@
-import bodyParser from 'body-parser';
 import cors from 'cors';
 import express from 'express';
 
@@ -14,31 +13,38 @@ import {
 export const commonRouter = express.Router;
 
 interface ICommonAppOptions {
-  unauthenticatedRoutes: string[]
+  unauthenticatedRoutes: string[];
 }
 
-export const commonApp = (router?: express.Router, options?: ICommonAppOptions): express.Application => {
+export const commonApp = (
+  router?: express.Router,
+  options?: ICommonAppOptions
+): express.Application => {
   const app = express();
 
   app.use(sessions);
   app.use(ipMiddleware);
-
-  app.use(express.urlencoded()); 
   app.use(express.json());
 
-  app.use(express.urlencoded({
-    extended: true
-  }));
+  app.use(
+    express.urlencoded({
+      extended: true
+    })
+  );
 
   app.use(requestLoggingMiddleware);
 
-  app.use(cors({
-    origin: true
-  }));
+  app.use(
+    cors({
+      origin: true
+    })
+  );
 
-  app.use(routeBasedMiddleware(authenticate, {
-    exclude: options?.unauthenticatedRoutes || []
-  }));
+  app.use(
+    routeBasedMiddleware(authenticate, {
+      exclude: options?.unauthenticatedRoutes || []
+    })
+  );
 
   if (router) {
     app.use(router);
