@@ -7,7 +7,6 @@
     "*.sh",
     "functions/dist/**",
     "*.test.ts",
-    "nexus-typegen.ts",
     "schema.types.ts"
   ],
   "parserOptions": {
@@ -19,9 +18,7 @@
     "node": true,
     "es6": true
   },
-  "plugins": [
-    "promise"
-  ],
+  "plugins": ["promise"],
   "globals": {
     "logger": false
   },
@@ -94,7 +91,7 @@
     // Prefer using arrow functions for callbacks
     "prefer-arrow-callback": 1,
     // Return inside each then() to create readable and reusable Promise chains.
-    // Forces developers to return console logs and http calls in promises. 
+    // Forces developers to return console logs and http calls in promises.
     "promise/always-return": 2,
     //Enforces the use of catch() on un-returned promises
     "promise/catch-or-return": 2,
@@ -109,14 +106,9 @@
   },
   "overrides": [
     {
-      "files": [
-        "**/*.ts",
-        "**/*.tsx"
-      ],
+      "files": ["**/*.ts", "**/*.tsx"],
       "parser": "@typescript-eslint/parser",
-      "plugins": [
-        "@typescript-eslint"
-      ],
+      "plugins": ["@typescript-eslint"],
       "extends": [
         "eslint:recommended",
         "plugin:@typescript-eslint/recommended"

@@ -18,12 +18,12 @@
     "logs": "firebase functions:log",
     "serve": "firebase serve --only functions",
     "shell": "firebase functions:shell",
-    "start": "cross-env NODE_ENV=dev firebase emulators:start --import ./firestore/data",
+    "start": "cross-env NODE_ENV=dev firebase emulators:start",
     "start:clean": "cross-env NODE_ENV=dev firebase emulators:start",
     "start:testing": "cross-env NODE_ENV=test firebase emulators:start",
     "deploy:staging": "yarn use:staging && ./env/env.sh -check && firebase deploy --only functions",
     "deploy:production": "yarn use:production && ./env/env.sh -check && firebase deploy --only functions",
-    "emulator": "firebase emulators:start --import ./firestore/data",
+    "emulator": "firebase emulators:start",
     "emulator:functions": "open -a Safari http://localhost:4000 && firebase emulators:start --only functions",
     "data:backup": "./firestore/data.sh -backup",
     "data:update": "./firestore/data.sh -update",
@@ -39,9 +39,6 @@
     "deploy:indexes": "yarn use:staging && firebase deploy -only firestore:indexes",
     "deploy:indexes:prod": "yarn use:production && firebase deploy -only firestore:indexes",
     "hooks:precommit": "yarn lint && yarn compile"
-  },
-  "engines": {
-    "node": "12"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^1.0.3",
@@ -77,9 +74,7 @@
   "private": true,
   "dependencies": {
     "@common/types": "^1.9.12",
-    "apollo-server": "^2.19.2",
     "crossenv": "^0.0.2-security",
-    "graphql": "^15.5.0",
     "shelljs": "^0.8.4"
   }
 }
