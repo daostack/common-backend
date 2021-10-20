@@ -4,6 +4,9 @@
   "private": true,
   "version": "1.9.12-rc.2",
   "description": "Cloud Functions for Common",
+  "engines": {
+    "node": "14"
+  },
   "dependencies": {
     "@google-cloud/secret-manager": "^3.2.1",
     "@sendgrid/mail": "^7.2.1",
