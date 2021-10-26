@@ -40,9 +40,6 @@
     "deploy:indexes:prod": "yarn use:production && firebase deploy -only firestore:indexes",
     "hooks:precommit": "yarn lint && yarn compile"
   },
-  "engines": {
-    "node": "12"
-  },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^1.0.3",
     "@types/express": "^4.17.8",
