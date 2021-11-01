@@ -4,15 +4,5 @@ actions:
 firebase:
   - packages/firebase/**/*
 
-web:
-  - packages/web/**/*
-
 types:
   - packages/types/**/*
-
-app:
-  - packages/app/**/*
-
-admin:
-  - packages/admin/**/*
-  - packages/firebase/functions/src/core/admin/**/*
