@@ -8,6 +8,10 @@ import { CommonError } from '../../util/errors';
 interface IGetCommonsOptions {
   search?: string;
 
+  skip?: number;
+
+  limit?: number;
+
   commonId?: string;
 
   /**
@@ -65,8 +69,11 @@ export const searchCommons = async (options: IGetCommonsOptions): Promise<ICommo
     }
   }
 
+  let skip = options.skip; if (!skip) skip = 0; skip = Number(skip)
+  let limit = options.limit; if (!limit) limit = 100; limit = Number(limit)
   let all = (await commonsQuery.get() as QuerySnapshot<ICommonEntity>).docs.map(x => x.data());
   all = all.filter( e => e.name.toLowerCase().includes(options.search.toLowerCase()) )
+  all = all.slice(skip, skip + limit)
   return all
 
 };
