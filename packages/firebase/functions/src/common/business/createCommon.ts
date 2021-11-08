@@ -18,7 +18,7 @@ const createCommonDataValidationScheme = yup.object({
   name: yup.string().required(),
 
   image: yup.string()
-    .test('url', 'You must provide a valid URL!!!', (value) => {
+    .test('url', 'You must provide a valid URL', (value) => {
       return new RegExp(urlRegex).test(value);
     })
     .required(),
