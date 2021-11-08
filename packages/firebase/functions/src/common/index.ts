@@ -6,10 +6,22 @@ import { responseExecutor } from '../util/responseExecutor';
 
 import { createCommon, updateCommon } from './business';
 import * as triggers from './triggers';
-import { commonDb } from './database';
+import { commonDb  } from './database';
 import { deleteCommon } from './business/deleteCommon';
 
 const router = commonRouter();
+
+router.get('/search', async (req, res, next) => {
+  await responseExecutor(
+    async () => {
+      return await commonDb.search(req.query);
+    }, {
+      req,
+      res,
+      next,
+      successMessage: 'OK'
+    });
+});
 
 router.post('/create', async (req, res, next) => {
   await responseExecutor(
