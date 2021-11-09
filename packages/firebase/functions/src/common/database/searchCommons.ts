@@ -39,6 +39,9 @@ interface IGetCommonsOptions {
  */
 export const searchCommons = async (options: IGetCommonsOptions): Promise<ICommonEntity[]> => {
   let commonsQuery: any = CommonsCollection;
+
+  commonsQuery = commonsQuery.where('metadata.searchable', '==', true);
+
   if (options.commonId) {
     commonsQuery = commonsQuery.where('id', '==', options.commonId);
   }

@@ -110,6 +110,12 @@ export interface ICommonMetadata {
    * Allow users to join common with zero contribution
    */
   zeroContribution: boolean;
+
+  /**
+   * Will this common appear in the search results page
+   */
+  searchable: boolean;
+
 }
 
 export interface ICommonUpdate {
