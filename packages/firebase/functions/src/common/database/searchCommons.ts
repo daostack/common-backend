@@ -69,6 +69,8 @@ export const searchCommons = async (options: IGetCommonsOptions): Promise<ICommo
     }
   }
 
+  // quick and dirty, since firebase does not support regex
+  // get all the commons and filter by search string, with skip/limit pagination
   let skip = options.skip; if (!skip) skip = 0; skip = Number(skip)
   let limit = options.limit; if (!limit) limit = 100; limit = Number(limit)
   let all = (await commonsQuery.get() as QuerySnapshot<ICommonEntity>).docs.map(x => x.data());
