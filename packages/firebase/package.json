@@ -10,7 +10,7 @@
     "compile:watch": "rimraf ./functions/dist/**/* && tsc -p tsconfig.json --watch",
     "tab:compile:watch": "ttab -t 'Firebase Compilation' yarn compile:watch",
     "tab:compile:types:watch": "ttab -t 'Types Compilation' yarn compile:types",
-    "tab:start": "ttab -t 'Firebase Runtime' yarn start",
+    "tab:start": "ttab -t 'Firebase Runtime' yarn start:clean",
     "dev": "yarn tab:compile:types:watch && yarn tab:compile:watch && yarn tab:start",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint ./",
