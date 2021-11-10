@@ -71,7 +71,7 @@ interface Env {
   }
 }
 
-export const env = merge(envConfig, envSecrets) as Env;
+export const env = merge(envConfig, envSecrets) as unknown as Env;
 
 export const StatusCodes = {
   InternalServerError: 500,
