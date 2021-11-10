@@ -70,9 +70,9 @@ export const searchCommons = async (options: IGetCommonsOptions): Promise<ICommo
       commonsQuery = commonsQuery
         .offset(after);
     }
+  } else {
+    commonsQuery = commonsQuery.orderBy('createdAt', 'desc')
   }
-
-  commonsQuery = commonsQuery.orderBy('createdAt', 'desc')
 
   // quick and dirty, since firebase does not support regex
   // get all the commons and filter by search string, with skip/limit pagination
