@@ -23,4 +23,5 @@ export interface IVoteEntity extends IBaseEntity {
    * The outcome of this voter of this proposal
    */
   outcome: VoteOutcome;
+ 
 }

@@ -96,7 +96,7 @@ export const createVote = async (payload: CreateVotePayload): Promise<IVoteEntit
   });
 
   // Process the vote
-  await processVote(vote);
+  await processVote(vote, '');
 
   // Emit the vote created event
   await createEvent({
