@@ -74,9 +74,7 @@
   "private": true,
   "dependencies": {
     "@common/types": "^1.9.12",
-    "apollo-server": "^2.19.2",
     "crossenv": "^0.0.2-security",
-    "graphql": "^15.5.0",
     "shelljs": "^0.8.4"
   }
 }

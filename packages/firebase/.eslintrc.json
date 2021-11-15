@@ -7,7 +7,6 @@
     "*.sh",
     "functions/dist/**",
     "*.test.ts",
-    "nexus-typegen.ts",
     "schema.types.ts"
   ],
   "parserOptions": {
