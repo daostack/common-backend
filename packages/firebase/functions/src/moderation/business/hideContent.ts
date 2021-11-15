@@ -4,7 +4,7 @@ import { validate } from '../../util/validate';
 
 import { firestore } from 'firebase-admin';
 import { ItemType, IModeration } from '@common/types';
-import { hasPermission } from '../../core/domain/users/business';
+import { hasPermission } from '../../users/business';
 import { UnauthorizedError } from '../../util/errors';
 import { updateEntity } from './updateEntity';
 import { FLAGS, TYPES } from '../constants';

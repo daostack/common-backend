@@ -5,7 +5,7 @@ import firebase from 'firebase';
 import Timestamp = firebase.firestore.Timestamp;
 
 
-jest.mock('../../../../core/domain/users/database/getUser', () => ({
+jest.mock('../../../../users/database/getUser', () => ({
   getUser: jest.fn()
     .mockImplementation(async (userId: string): Promise<IUserEntity> => {
       if (userId === '404') {

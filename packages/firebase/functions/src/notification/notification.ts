@@ -20,7 +20,7 @@ import { env } from '../constants';
 import { EVENT_TYPES } from '../event/event';
 import { proposalDb } from '../proposals/database';
 import { subscriptionDb } from '../subscriptions/database';
-import { userDb } from '../core/domain/users/database';
+import { userDb } from '../users/database';
 import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
 import { getUserById } from '../util/db/userDbService';
 import { discussionDb } from '../discussion/database';
