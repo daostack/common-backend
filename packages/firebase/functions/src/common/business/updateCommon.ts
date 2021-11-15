@@ -10,7 +10,7 @@ import { EVENT_TYPES } from '../../event/event';
 import { commonRuleValidationSchema } from '../../util/schemas';
 import { validate } from '../../util/validate';
 import { urlRegex } from '../../util/regex';
-import { hasPermission } from '../../core/domain/users/business';
+import { hasPermission } from '../../users/business';
 
 
 const updateCommonDataValidationScheme = yup.object({

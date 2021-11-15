@@ -561,9 +561,6 @@ build
 .vercel
 
 
-packages/core/src/domain/constants/secrets/*
-
-
 .env
 .env.staging
 .env.production

@@ -6,7 +6,7 @@ import { commonDb } from '../../common/database';
 import { Role } from '@common/types';
 import { IUpdatableCommonEntity } from '../../common/database/updateCommon';
 import { CommonError } from '../../util/errors';
-import { hasPermission } from '../../core/domain/users/business';
+import { hasPermission } from '../../users/business';
 import { PERMISSION } from '../../permissions/constants';
 
 /**
