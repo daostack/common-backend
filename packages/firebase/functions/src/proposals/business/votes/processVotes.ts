@@ -8,19 +8,23 @@ import { finalizeProposal } from '../finalizeProposal';
 import { hasAbsoluteMajority } from '../hasAbsoluteMajority';
 import { isInQuietEnding } from '../isInQuietEnding';
 
-export const processVote = async (vote: IVoteEntity): Promise<void> => {
+export const processVote = async (vote: IVoteEntity, action: String): Promise<void> => {
   try {
     const updatedProposal = await db.runTransaction(async (transaction) => {
       let proposal = await proposalDb.transactional.get(transaction, vote.proposalId);
 
       const votesBefore = countVotes(proposal);
 
-      // Update the votes in the proposal document
-      proposal.votes.push({
-        voteId: vote.id,
-        voterId: vote.voterId,
-        voteOutcome: vote.outcome
-      });
+      if (action == 'delete') {
+        proposal.votes = proposal.votes.filter( x => x.voterId != vote.voterId )
+      } else {
+        // Update the votes in the proposal document
+        proposal.votes.push({
+          voteId: vote.id,
+          voterId: vote.voterId,
+          voteOutcome: vote.outcome
+        });
+      };
 
       // After the integrity is verified update the votesFor and votesAgainst
       const currentVoteCount = countVotes(proposal);
