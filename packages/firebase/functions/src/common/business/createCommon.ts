@@ -40,6 +40,9 @@ const createCommonDataValidationScheme = yup.object({
   links: yup.array(linkValidationSchema).optional(),
 
   zeroContribution: yup.boolean(),
+
+  searchable: yup.boolean(), //.default(true),
+
 });
 
 type CreateCommonPayload = yup.InferType<typeof createCommonDataValidationScheme>;
@@ -74,6 +77,7 @@ export const createCommon = async (
     contributionType,
     contributionAmount,
     zeroContribution,
+    searchable,
   } = payload;
 
   // @todo Check if user exists
@@ -98,6 +102,7 @@ export const createCommon = async (
       founderId: userId,
       minFeeToJoin: contributionAmount,
       zeroContribution,
+      searchable,
     },
 
     register: 'na'

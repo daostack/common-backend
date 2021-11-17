@@ -25,6 +25,7 @@ jest.mock('../../../../../common/database/getCommon', () =>
             byline: 'testtestetstetst',
             contributionType: contributionType,
             zeroContribution: true,
+            searchable: true,
           },
           raised: 0,
           rules: [
