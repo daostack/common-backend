@@ -58,7 +58,12 @@ export const updateCommon = async (payload: UpdateCommonPayload): Promise<IUpdat
 
   // the doc that was saved in the commonEditHistory collection
   const commonHistoryRecord = await createCommonHistory(payload as ICommonUpdate, currCommon);
-  const updatedCommon = await commonDb.update(payload.changes as IUpdatableCommonEntity);
+  const updatedCommon = await commonDb.update(
+    {
+      id: payload.commonId,
+      ...payload.changes
+    } as IUpdatableCommonEntity
+  );
 
   await createEvent({
     userId: commonHistoryRecord.changedBy,
