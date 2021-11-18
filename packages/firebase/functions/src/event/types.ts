@@ -1,4 +1,4 @@
-import { IBaseEntity } from '../util/types';
+import { IBaseEntity } from '@common/types';
 import { EVENT_TYPES } from './event';
 
 export interface IEventEntity extends IBaseEntity {

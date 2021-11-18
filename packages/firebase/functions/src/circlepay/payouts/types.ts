@@ -1,4 +1,4 @@
-import { IBaseEntity } from '../../util/types';
+import { IBaseEntity } from '@common/types';
 
 export type PayoutStatus = 'pending' | 'complete' | 'failed';
 export type PayoutType = 'independent' | 'proposal';

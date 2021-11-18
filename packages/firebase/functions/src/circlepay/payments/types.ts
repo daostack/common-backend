@@ -1,4 +1,4 @@
-import { IBaseEntity, Nullable } from '../../util/types';
+import { IBaseEntity, Nullable } from '@common/types';
 
 export type PaymentType = 'one-time' | 'subscription';
 export type PaymentStatus = 'pending' | 'confirmed' | 'paid' | 'failed';

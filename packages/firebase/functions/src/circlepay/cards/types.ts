@@ -1,4 +1,4 @@
-import { IBaseEntity } from '../../util/types';
+import { IBaseEntity } from '@common/types';
 
 export interface ICardEntity extends IBaseEntity {
   /**

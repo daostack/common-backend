@@ -1,6 +1,3 @@
-import admin from 'firebase-admin';
-
-import Timestamp = admin.firestore.Timestamp;
 import { IEventEntity } from '../../event/types';
 import { EventContext } from 'firebase-functions/lib/cloud-functions';
 
@@ -58,25 +55,6 @@ export interface ICircleNotification {
 
 export type BaseEntityType = 'id' | 'createdAt' | 'updatedAt';
 
-
-export interface IBaseEntity {
-  /**
-   * The main identifier of the common
-   */
-  id: string;
-
-  /**
-   * The time that the entity
-   * was created
-   */
-  createdAt: Timestamp;
-
-  /**
-   * The last time that the entity
-   * was modified
-   */
-  updatedAt: Timestamp;
-}
 
 /**
  * This is just generic trigger function

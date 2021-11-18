@@ -38,7 +38,9 @@
     "test:watch": "jest --watch",
     "deploy:indexes": "yarn use:staging && firebase deploy -only firestore:indexes",
     "deploy:indexes:prod": "yarn use:production && firebase deploy -only firestore:indexes",
-    "hooks:precommit": "yarn lint && yarn compile"
+    "hooks:precommit": "yarn lint && yarn compile",
+    "tab:start:clean": "ttab -t 'Firebase Runtime' yarn start:clean",
+    "dev:clean": "yarn tab:compile:types:watch && yarn tab:compile:watch && yarn tab:start:clean"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^1.0.3",
