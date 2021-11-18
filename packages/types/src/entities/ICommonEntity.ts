@@ -1,6 +1,6 @@
 import { firestore } from 'firebase-admin';
 
-import { IBaseEntity } from './helpers/IBaseEntity';
+import { IBaseEntity } from './IBaseEntity';
 
 export interface ICommonEntity extends IBaseEntity {
   /**

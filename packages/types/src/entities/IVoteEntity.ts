@@ -1,4 +1,4 @@
-import { IBaseEntity } from './helpers/IBaseEntity';
+import { IBaseEntity } from './IBaseEntity';
 
 export type VoteOutcome = 'approved' | 'rejected';
 

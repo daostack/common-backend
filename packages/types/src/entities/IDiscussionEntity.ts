@@ -1,6 +1,6 @@
 import admin from 'firebase-admin';
 import Timestamp = admin.firestore.Timestamp;
-import { IBaseEntity } from './helpers/IBaseEntity';
+import { IBaseEntity } from './IBaseEntity';
 import { IModeration } from './IModeration'
 
 export interface IDiscussionEntity extends IBaseEntity {

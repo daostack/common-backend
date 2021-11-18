@@ -1,4 +1,6 @@
-import { firestore } from 'firebase-admin';
+import admin from 'firebase-admin';
+
+import Timestamp = admin.firestore.Timestamp;
 
 export interface IBaseEntity {
   /**
@@ -10,11 +12,11 @@ export interface IBaseEntity {
    * The time that the entity
    * was created
    */
-  createdAt: firestore.Timestamp;
+  createdAt: Timestamp;
 
   /**
    * The last time that the entity
    * was modified
    */
-  updatedAt: firestore.Timestamp;
+  updatedAt: Timestamp;
 }

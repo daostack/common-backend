@@ -1,4 +1,4 @@
-import { IBaseEntity } from './helpers/IBaseEntity';
+import { IBaseEntity } from './IBaseEntity';
 
 export type PayoutStatus = 'pending' | 'complete' | 'failed';
 export type PayoutType = 'independent' | 'proposal';

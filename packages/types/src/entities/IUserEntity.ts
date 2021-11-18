@@ -1,4 +1,4 @@
-import { IBaseEntity } from './helpers/IBaseEntity';
+import { IBaseEntity } from './IBaseEntity';
 
 /**
  * The main entity, representing the user
