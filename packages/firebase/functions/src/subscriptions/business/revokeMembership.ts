@@ -2,7 +2,7 @@ import { ISubscriptionEntity } from '@common/types';
 
 /*import { removeCommonMember } from '../../common/business/removeCommonMember';
 import { commonDb } from '../../common/database';
-import { EVENT_TYPES } from '../../event/event';
+import { EVENT_TYPES } from '@common/types';
 import { createEvent } from '../../util/db/eventDbService';
 import { updateSubscription } from '../database/updateSubscription';*/
 

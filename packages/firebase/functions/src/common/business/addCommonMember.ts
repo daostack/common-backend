@@ -1,6 +1,6 @@
 import { ICommonEntity } from '@common/types';
 import admin from 'firebase-admin';
-import { EVENT_TYPES } from '../../event/event';
+import { EVENT_TYPES } from '@common/types';
 import { proposalDb } from '../../proposals/database';
 import { createEvent } from '../../util/db/eventDbService';
 import { CommonError } from '../../util/errors';

@@ -1,5 +1,5 @@
 import { IEventTrigger } from '../../../util/types';
-import { EVENT_TYPES } from '../../../event/event';
+import { EVENT_TYPES } from '@common/types';
 import { CommonError } from '../../../util/errors';
 import { env } from '../../../constants';
 import emailClient from './../../../notification/email';

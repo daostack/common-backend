@@ -13,7 +13,7 @@ import { ICardEntity } from '../types';
 import { userDb } from '../../../users/database';
 import { cardDb } from '../database';
 import { createEvent } from '../../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../../event/event';
+import { EVENT_TYPES } from '@common/types';
 import { pollCard } from './pollCard';
 
 const createCardValidationSchema = yup.object({

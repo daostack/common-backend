@@ -3,7 +3,7 @@ import { createProposalPayment } from '../../circlepay/payments/business/createP
 import { addCommonMemberByProposalId } from '../../common/business/addCommonMember';
 
 import { Collections } from '../../constants';
-import { EVENT_TYPES } from '../../event/event';
+import { EVENT_TYPES } from '@common/types';
 import { IEventEntity } from '../../event/types';
 import { createSubscription } from '../../subscriptions/business';
 import { createEvent } from '../../util/db/eventDbService';

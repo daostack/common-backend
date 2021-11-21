@@ -3,7 +3,7 @@ import moment from 'moment';
 import { v4 } from 'uuid';
 
 import { createSubscriptionPayment } from '../../circlepay/payments/business/createSubscriptionPayment';
-import { EVENT_TYPES } from '../../event/event';
+import { EVENT_TYPES } from '@common/types';
 import { createEvent } from '../../util/db/eventDbService';
 import { subscriptionDb } from '../database';
 

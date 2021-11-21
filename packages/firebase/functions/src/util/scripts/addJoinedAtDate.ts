@@ -1,7 +1,7 @@
 import { ICommonEntity } from '@common/types';
 import { commonDb } from '../../common/database';
 import { eventsDb } from '../../event/database';
-import { EVENT_TYPES } from '../../event/event';
+import { EVENT_TYPES } from '@common/types';
 
 export const addJoinedAtDateToAllCommonMembers = async (): Promise<void> => {
   const commons = await commonDb.getMany({});

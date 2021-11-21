@@ -17,7 +17,7 @@ import { ICardEntity } from '../circlepay/cards/types';
 import { paymentDb } from '../circlepay/payments/database';
 import { commonDb } from '../common/database';
 import { env } from '../constants';
-import { EVENT_TYPES } from '../event/event';
+import { EVENT_TYPES } from '@common/types';
 import { proposalDb } from '../proposals/database';
 import { subscriptionDb } from '../subscriptions/database';
 import { userDb } from '../users/database';

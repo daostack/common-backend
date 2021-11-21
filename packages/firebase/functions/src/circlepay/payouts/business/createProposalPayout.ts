@@ -8,7 +8,7 @@ import { payoutDb } from '../database';
 import { proposalDb } from '../../../proposals/database';
 import { env } from '../../../constants';
 import { createEvent } from '../../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../../event/event';
+import { EVENT_TYPES } from '@common/types';
 import { CommonError } from '../../../util/errors';
 
 const createProposalPayoutValidationSchema = yup.object({

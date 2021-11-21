@@ -8,7 +8,7 @@ import { bankAccountDb } from '../../backAccounts/database';
 import { payoutDb } from '../database';
 import { env } from '../../../constants';
 import { createEvent } from '../../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../../event/event';
+import { EVENT_TYPES } from '@common/types';
 
 const createPayoutValidationSchema = yup.object({
   amount: yup

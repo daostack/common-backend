@@ -6,7 +6,7 @@ import { commonRuleValidationSchema, linkValidationSchema } from '../../util/sch
 
 import { commonDb } from '../database';
 import { createEvent } from '../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../event/event';
+import { EVENT_TYPES } from '@common/types';
 import { ICommonEntity, ICommonLink, ICommonRule } from '@common/types';
 import Timestamp = firestore.Timestamp;
 import { urlRegex } from '../../util/regex';

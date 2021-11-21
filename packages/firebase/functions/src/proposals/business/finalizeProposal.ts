@@ -1,7 +1,7 @@
 import { IProposalEntity } from '@common/types';
 import { ArgumentError, CommonError } from '../../util/errors';
 import { createEvent } from '../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../event/event';
+import { EVENT_TYPES } from '@common/types';
 
 import { updateProposal } from '../database/updateProposal';
 

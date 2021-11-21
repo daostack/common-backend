@@ -8,7 +8,7 @@ import { handleFinalizedSubscriptionPayment } from './handlers/subscriptions/han
 import { handleFinalizedJoinPayment } from './handlers/joins/handleFinalizedJoinPayment';
 import { addCommonMemberByProposalId } from '../../../common/business/addCommonMember';
 import { createEvent } from '../../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../../event/event';
+import { EVENT_TYPES } from '@common/types';
 
 /**
  * Handles update from circle and saves it to the database

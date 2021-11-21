@@ -12,7 +12,7 @@ import { circlePayApi } from '../../../settings';
 import { ErrorCodes } from '../../../constants';
 import { paymentDb } from '../database';
 import { createEvent } from '../../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../../event/event';
+import { EVENT_TYPES } from '@common/types';
 import { cardDb } from '../../cards/database';
 import { CommonError, CvvVerificationError } from '../../../util/errors';
 

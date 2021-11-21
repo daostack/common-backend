@@ -3,7 +3,7 @@ import * as functions from 'firebase-functions';
 import {Collections} from '../../constants';
 import {IEventEntity} from '../../event/types';
 import {addPermission} from '../../permissions/business';
-import { EVENT_TYPES } from '../../event/event';
+import { EVENT_TYPES } from '@common/types';
 
 export const onCommonCreated = functions.firestore
   .document(`/${Collections.Events}/{id}`)

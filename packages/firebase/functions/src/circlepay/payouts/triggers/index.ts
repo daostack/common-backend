@@ -1,7 +1,7 @@
 import * as functions from 'firebase-functions';
 import { Collections } from '../../../constants';
 import { IEventEntity } from '../../../event/types';
-import { EVENT_TYPES } from '../../../event/event';
+import { EVENT_TYPES } from '@common/types';
 import { onPayoutCreated } from './onPayoutCreated';
 import { onPayoutApproved } from './onPayoutApproved';
 

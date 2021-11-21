@@ -3,7 +3,7 @@ import { discussionDb } from '../../discussion/database';
 import { discussionMessageDb } from '../../discussionMessage/database';
 import { proposalDb } from '../../proposals/database';
 import { createEvent } from '../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../event/event';
+import { EVENT_TYPES } from '@common/types';
 import { FLAGS, TYPES } from '../constants';
 
 /**

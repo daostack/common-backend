@@ -4,7 +4,7 @@ import { payoutDb } from '../database';
 import { CommonError } from '../../../util/errors';
 import { updatePayout } from '../database/updatePayout';
 import { createEvent } from '../../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../../event/event';
+import { EVENT_TYPES } from '@common/types';
 
 const approvePayoutSchema = yup.object({
   payoutId: yup

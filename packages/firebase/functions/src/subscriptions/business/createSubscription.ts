@@ -7,7 +7,7 @@ import { createSubscriptionPayment } from '../../circlepay/payments/business/cre
 import { isSuccessful } from '../../circlepay/payments/helpers';
 import { addCommonMemberByProposalId } from '../../common/business/addCommonMember';
 import { commonDb } from '../../common/database';
-import { EVENT_TYPES } from '../../event/event';
+import { EVENT_TYPES } from '@common/types';
 import { createEvent } from '../../util/db/eventDbService';
 import { CommonError } from '../../util/errors';
 import { subscriptionDb } from '../database';

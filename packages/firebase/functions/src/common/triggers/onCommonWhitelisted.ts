@@ -2,7 +2,7 @@ import { ICommonEntity } from '@common/types';
 import * as functions from 'firebase-functions';
 
 import { Collections } from '../../constants';
-import { EVENT_TYPES } from '../../event/event';
+import { EVENT_TYPES } from '@common/types';
 import { createEvent } from '../../util/db/eventDbService';
 
 export const onCommonWhitelisted = functions.firestore

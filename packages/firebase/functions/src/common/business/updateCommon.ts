@@ -6,7 +6,7 @@ import { commonDb } from '../database';
 import { createCommonHistory } from '../../commonEditHistory/business';
 import { UnauthorizedError } from '../../util/errors';
 import { createEvent } from '../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../event/event';
+import { EVENT_TYPES } from '@common/types';
 import { commonRuleValidationSchema } from '../../util/schemas';
 import { validate } from '../../util/validate';
 import { urlRegex } from '../../util/regex';

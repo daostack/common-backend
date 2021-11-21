@@ -1,7 +1,7 @@
 import { ICommonEntity } from '@common/types';
 
 import { commonDb } from '../database';
-import { EVENT_TYPES } from '../../event/event';
+import { EVENT_TYPES } from '@common/types';
 import { createEvent } from '../../util/db/eventDbService';
 
 /**

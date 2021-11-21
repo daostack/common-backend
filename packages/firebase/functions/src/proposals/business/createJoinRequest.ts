@@ -5,7 +5,7 @@ import { isCardOwner } from '../../circlepay/cards/business/isCardOwner';
 import { isCommonMember } from '../../common/business';
 import { commonDb } from '../../common/database';
 import { env, StatusCodes } from '../../constants';
-import { EVENT_TYPES } from '../../event/event';
+import { EVENT_TYPES } from '@common/types';
 import { createEvent } from '../../util/db/eventDbService';
 import { isTest } from '../../util/environment';
 import { CommonError, NotFoundError } from '../../util/errors';

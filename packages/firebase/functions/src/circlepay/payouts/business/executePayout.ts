@@ -9,7 +9,7 @@ import { ICircleCreatePayoutPayload, ICircleCreatePayoutResponse } from '../../t
 import { env } from '../../../constants';
 import { payoutDb } from '../database';
 import { createEvent } from '../../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../../event/event';
+import { EVENT_TYPES } from '@common/types';
 
 
 /**
