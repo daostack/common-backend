@@ -81,7 +81,7 @@ if [ "$currentMD5" = "$stagingMD5" ]; then
   echo "Current environment is $(tput setaf 2)Staging $(tput sgr0)"
 
   if [[ $1 = "-check" ]]; then
-    if [[ "$currentBranch" = "environment/staging" ]]; then
+    if [[ "$currentBranch" = "staging" ]]; then
       echo "$(tput setaf 2)Environment check ok$(tput sgr0)"
       exit
     fi
