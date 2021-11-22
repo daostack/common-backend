@@ -1,13 +1,14 @@
+import bodyParser from 'body-parser';
 import cors from 'cors';
 import express from 'express';
-import bodyParser from 'body-parser';
 
 import {
-  sessions,
   authenticate,
   errorHandling,
+  ipMiddleware,
+  requestLoggingMiddleware,
   routeBasedMiddleware,
-  requestLoggingMiddleware
+  sessions
 } from './middleware';
 
 export const commonRouter = express.Router;
@@ -16,10 +17,11 @@ interface ICommonAppOptions {
   unauthenticatedRoutes: string[]
 }
 
-export const commonApp = (router: express.Router, options?: ICommonAppOptions): express.Application => {
+export const commonApp = (router?: express.Router, options?: ICommonAppOptions): express.Application => {
   const app = express();
 
   app.use(sessions);
+  app.use(ipMiddleware);
 
   app.use(bodyParser.json());
   app.use(bodyParser.urlencoded({
@@ -42,7 +44,9 @@ export const commonApp = (router: express.Router, options?: ICommonAppOptions): 
     exclude: options?.unauthenticatedRoutes || []
   }));
 
-  app.use(router);
+  if (router) {
+    app.use(router);
+  }
 
   // Add simple health check
   app.get('/health', (req, res) => {

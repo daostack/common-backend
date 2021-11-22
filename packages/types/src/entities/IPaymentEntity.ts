@@ -1,5 +1,5 @@
 import { IBaseEntity } from './helpers/IBaseEntity';
-import { Nullable } from '../utility';
+import { Nullable } from '../utils';
 
 export type PaymentType = 'one-time' | 'subscription';
 export type PaymentStatus = 'pending' | 'confirmed' | 'paid' | 'failed';
@@ -50,6 +50,11 @@ interface IPaymentEntityBase extends IBaseEntity {
    * The ID of the proposal, for which the payment was created
    */
   proposalId: string;
+
+  /*
+   *  The ID of the common that is the beneficiary of the payment
+   */
+  commonId: string;
 
   /**
    * The ID of the subscription, for which the payment was created

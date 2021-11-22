@@ -28,12 +28,6 @@ export interface ICommonEntity extends IBaseEntity {
   raised: number;
 
   /**
-   *  The timestamp after witch you are able to
-   *  create funding proposals
-   */
-  fundingGoalDeadline: number;
-
-  /**
    * List of all users, that are members of this common
    */
   members: ICommonMember[];
@@ -63,6 +57,7 @@ export interface ICommonEntity extends IBaseEntity {
 export interface ICommonMember {
   userId: string;
   joinedAt?: firestore.Timestamp;
+  permission?: string;
 }
 
 export interface ICommonRule {
@@ -90,8 +85,8 @@ export interface ICommonLink {
 }
 
 export interface ICommonMetadata {
-  byline: string;
-  description: string;
+  byline?: string;
+  description?: string;
 
   /**
    * The id of the user, who created the common
@@ -115,18 +110,37 @@ export interface ICommonMetadata {
    * Allow users to join common with zero contribution
    */
   zeroContribution: boolean;
+
+  /**
+   * Will this common appear in the search results page
+   */
+  searchable: boolean;
+
 }
 
 export interface ICommonUpdate {
   /**
-   * The new common entity
+   * The new common with the changes
    */
-  newCommon: ICommonEntity,
+  changes: {
+    name?: string;
+    rules?: ICommonRule[];
+    image?: string;
 
+    metadata: {
+      byline?: string;
+      description?: string;
+    }
+  };
+
+  /**
+   * The id of the common that needs to be changed
+   */
+  commonId: string;
   /**
    * The userId of the user who is responsible for the change
    */
-  changedBy: string
+  userId: string;
 }
 
 export type ContributionType = 'one-time' | 'monthly';

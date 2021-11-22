@@ -1,61 +1,68 @@
+import {
+  ISubscriptionEntity,
+  IUserEntity,
+  IEventObject,
+  INotification,
+  IProposalEntity,
+  ICommonEntity,
+  IDiscussionEntity,
+  ICardMetadata,
+  IFundingRequestProposal
+} from '@common/types';
 import admin from 'firebase-admin';
-import { EVENT_TYPES } from '../event/event';
-import { env } from '../constants';
-import { getUserById } from '../util/db/userDbService';
-import { Utils } from '../util/util';
-import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
-import { proposalDb } from '../proposals/database';
-import { commonDb } from '../common/database';
-import { subscriptionDb } from '../subscriptions/database';
-import { ISendTemplatedEmailData } from './email';
-import { ISubscriptionEntity } from '../subscriptions/types';
-import { IUserEntity } from '../users/types';
-import { userDb } from '../users/database';
-import { paymentDb } from '../circlepay/payments/database';
+import moment from 'moment';
+
 import { cardDb } from '../circlepay/cards/database';
 import { ICardEntity } from '../circlepay/cards/types';
-import moment from 'moment';
+import { paymentDb } from '../circlepay/payments/database';
+import { commonDb } from '../common/database';
+import { env } from '../constants';
+import { EVENT_TYPES } from '../event/event';
+import { proposalDb } from '../proposals/database';
+import { subscriptionDb } from '../subscriptions/database';
+import { userDb } from '../users/database';
+import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
+import { getUserById } from '../util/db/userDbService';
+import { discussionDb } from '../discussion/database';
+import { Utils } from '../util/util';
+import { ISendTemplatedEmailData } from './email';
 import { getFundingRequestAcceptedTemplate } from './helpers';
 
 const messaging = admin.messaging();
 
-const getNameString = (userData) => {
-  if (!userData.firstName && userData.lastName) {
-    return 'A Common member';
-  }
-  return `${userData.firstName || ''} ${userData.lastName || ''}`;
-};
+const getNameString = (userData): string => 
+  !userData.firstName && !userData.lastName
+    ? 'A Common member'
+    : `${userData.firstName || ''} ${userData.lastName || ''}`;
 
-export interface INotification {
-  send: any
-}
+/**
+ * Should handle notifying moderators about items being reported
+ * 
+ * @param  reporter   - the userEntity of the reported
+ * @param  commonData - the common data of the reported item's common
+ * @param  path       - the path for the notification navigation
+ * @param  type       - the type of the item -> discussion, comment, proposals
+ */
+const notifyModerators = (reporter: IUserEntity, commonData: ICommonEntity, path: string, type: string): Record<string, string> => ({
+    title: `A ${type} was reported`,
+    body: `The member ${getNameString(reporter)} reported a ${type} in "${commonData.name}"`,
+    image: commonData.image || '',
+    path
+  })
 
-const memberAddedNotification = (commonData) => ({
-  title: 'Congrats!',
-  body: `Your request to join "${commonData.name}" was accepted, you are now a member!`,
-  image: commonData.image || '',
-  path: `CommonProfile/${commonData.id}`
-});
-
-
-interface IEventData {
-  data: (eventObj: string) => any;
-  email?: (notifyData: any) => any;
-  notification?: (notifyData: any) => any;
-}
-
-export const notifyData: Record<string, IEventData> = {
+export const notifyData: Record<string, IEventObject> = {
   [EVENT_TYPES.COMMON_CREATED]: {
-    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    data: async (objectId: string) => {
+    data: async (objectId: string): Promise<Record<string, any>> => {
       const commonData = (await commonDb.get(objectId));
       return {
         commonData,
         userData: (await getUserById(commonData.members[0].userId)).data()
       };
     },
-    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    email: ({ commonData, userData }): ISendTemplatedEmailData[] => {
+    email: ({ commonData, userData }: {
+        commonData: ICommonEntity;
+        userData:IUserEntity;
+      }): ISendTemplatedEmailData[] => {
       return [
         {
           to: userData.email,
@@ -63,7 +70,8 @@ export const notifyData: Record<string, IEventData> = {
           emailStubs: {
             userName: getNameString(userData),
             commonName: commonData.name,
-            commonLink: Utils.getCommonLink(commonData.id)
+            commonLink: Utils.getCommonLink(commonData.id),
+            fromEmail: env.mail.sender,
           }
         },
         {
@@ -80,7 +88,7 @@ export const notifyData: Record<string, IEventData> = {
             commonName: commonData.name,
             tagline: commonData.metadata.byline,
             about: commonData.metadata.description,
-            paymentType: 'one-time',
+            paymentType: commonData.metadata.contributionType,
             minContribution: (commonData.metadata.minFeeToJoin / 100)
               .toLocaleString('en-US', {
                 style: 'currency',
@@ -92,30 +100,43 @@ export const notifyData: Record<string, IEventData> = {
     }
   },
   [EVENT_TYPES.REQUEST_TO_JOIN_CREATED]: {
-    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    data: async (proposalId: string) => {
+    data: async (proposalId: string): Promise<Record<string, any>> => {
       const proposalData = (await proposalDb.getProposal(proposalId));
       return {
         commonData: (await commonDb.get(proposalData.commonId)),
-        userData: (await getUserById(proposalData.proposerId)).data()
+        userData: (await getUserById(proposalData.proposerId)).data(),
+        proposalData
       };
     },
-    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    email: ({ commonData, userData }): ISendTemplatedEmailData => {
+    notification: async ({commonData, proposalData }: {
+      commonData: ICommonEntity,
+      proposalData: IProposalEntity
+    }): Promise<Record<string, any>> => {
+      return {
+        title: `New members want to join ${commonData.name}`,
+        body: 'Your Common has new pending members, view their requests and vote',
+        image: commonData.image || '',
+        path: `ProposalScreen/${commonData.id}/${proposalData.id}`
+      }
+    },
+    email: ({ commonData, userData }: {
+      commonData: ICommonEntity,
+      userData: IUserEntity,
+    }): ISendTemplatedEmailData => {
       return {
         to: userData.email,
         templateKey: 'requestToJoinSubmitted',
         emailStubs: {
           userName: getNameString(userData),
           link: Utils.getCommonLink(commonData.id),
-          commonName: commonData.name
+          commonName: commonData.name,
+          fromEmail: env.mail.sender,
         }
       };
     }
   },
   [EVENT_TYPES.FUNDING_REQUEST_CREATED]: {
-    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    data: async (objectId: string) => {
+    data: async (objectId: string): Promise<Record<string, any>> => {
       const proposalData = (await proposalDb.getProposal(objectId));
       return {
         proposalData,
@@ -123,8 +144,11 @@ export const notifyData: Record<string, IEventData> = {
         userData: (await getUserById(proposalData.proposerId)).data()
       };
     },
-    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    notification: async ({ proposalData, commonData, userData }) => {
+    notification: async ({ proposalData, commonData, userData }: {
+      proposalData: IFundingRequestProposal;
+      commonData: ICommonEntity;
+      userData: IUserEntity;
+    }): Promise<Record<string, any>> => {
       return {
         title: 'A new funding proposal in your Common!',
         body: `Your fellow member ${getNameString(userData)} is asking for $${proposalData.fundingRequest.amount / 100} for their proposal in "${commonData.name}". See the proposal and vote.`,
@@ -135,16 +159,16 @@ export const notifyData: Record<string, IEventData> = {
 
   },
   [EVENT_TYPES.COMMON_WHITELISTED]: {
-    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    data: async (commonId: string) => {
+    data: async (commonId: string): Promise<Record<string, any>> => {
       const commonData = (await commonDb.get(commonId));
       return {
         commonData,
         userData: (await getUserById(commonData.metadata.founderId)).data()
       };
     },
-    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    notification: async ({ commonData }) => {
+    notification: async ({ commonData }: {
+      commonData: ICommonEntity;
+    }): Promise<Record<string, any>> => {
       return {
         title: 'A new Common was just featured!',
         body: `A new Common was just featured: "${commonData.name}". You might want to check it out.`,
@@ -152,22 +176,126 @@ export const notifyData: Record<string, IEventData> = {
         path: `CommonProfile/${commonData.id}`
       };
     },
-    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    email: ({ commonData, userData }): ISendTemplatedEmailData => {
+    email: ({ commonData, userData }: {
+      commonData: ICommonEntity;
+      userData: IUserEntity;
+    }): ISendTemplatedEmailData => {
       return {
         to: userData.email,
         templateKey: 'userCommonFeatured',
         emailStubs: {
           commonName: commonData.name,
           commonLink: Utils.getCommonLink(commonData.id),
-          userName: getNameString(userData)
+          userName: getNameString(userData),
+          fromEmail: env.mail.sender,
+        }
+      };
+    }
+  },
+  [EVENT_TYPES.DISCUSSION_MESSAGE_REPORTED]: {
+    data: async (messageId: string): Promise<Record<string, any>> => {
+      const discussionMessage = (await getDiscussionMessageById(messageId)).data();
+      const commonId = discussionMessage.commonId
+        || (await proposalDb.getProposal(discussionMessage.discussionId))?.commonId;
+
+      const path = discussionMessage.commonId
+        ? `Discussions/${commonId}/${discussionMessage.discussionId}`
+        : `ProposalScreen/${commonId}/${discussionMessage.discussionId}/1`; // 1 is tabIndex of chats in ProposalScreen
+
+      return {
+        reporter: (await getUserById(discussionMessage?.moderation?.reporter)).data(),
+        commonData: (await commonDb.get(commonId)),
+        path
+      };
+    },
+    notification: async ({ reporter, commonData, path }): Promise<Record<string, string>> => notifyModerators(reporter, commonData, path, 'comment'),
+    email: ({ commonData, reporter }: {
+      commonData: ICommonEntity;
+      reporter: IUserEntity;
+    }): ISendTemplatedEmailData => {
+      return {
+        to: env.mail.adminMail,
+        templateKey: 'adminContentReported',
+        emailStubs: {
+          commonName: commonData.name,
+          commonId: commonData.id,
+          commonLink: Utils.getCommonLink(commonData.id),
+          userName: getNameString(reporter),
+          userId: reporter.uid,
+          userEmail: reporter.email,
+          contentType: 'comment',
+        }
+      };
+    }
+  },
+  [EVENT_TYPES.PROPOSAL_REPORTED]: {
+    data: async (proposalId: string): Promise<Record<string, any>> => {
+      const proposalData = (await proposalDb.getProposal(proposalId));
+      const commonData = (await commonDb.get(proposalData.commonId));
+      const type = proposalData.type === 'join' ? 'membership request' : 'proposal';
+      return {
+        reporter: (await getUserById(proposalData?.moderation?.reporter)).data(),
+        commonData,
+        path: `ProposalScreen/${commonData.id}/${proposalData.id}`,
+        type,
+      };
+    },
+    notification: async ({ reporter, commonData, path, type }): Promise<Record<string, string>> => notifyModerators(reporter, commonData, path, type),
+    email: ({ commonData, reporter }: {
+      commonData: ICommonEntity;
+      reporter: IUserEntity;
+    }): ISendTemplatedEmailData => {
+      return {
+        to: env.mail.adminMail,
+        templateKey: 'adminContentReported',
+        emailStubs: {
+          commonName: commonData.name,
+          commonId: commonData.id,
+          commonLink: Utils.getCommonLink(commonData.id),
+          userName: getNameString(reporter),
+          userId: reporter.uid,
+          userEmail: reporter.email,
+          contentType: 'proposal',
+        }
+      };
+    }
+  },
+  [EVENT_TYPES.DISCUSSION_REPORTED]: {
+    data: async (discussionId: string): Promise<Record<string, any>> => {
+      const discussion = (await discussionDb.getDiscussion(discussionId));
+      const commonId = discussion.commonId;
+
+      const path = `Discussions/${commonId}/${discussionId}`;
+
+      return {
+        discussion,
+        reporter: (await getUserById(discussion?.moderation?.reporter)).data(),
+        commonData: (await commonDb.get(commonId)),
+        path
+      };
+    },
+    notification: async ({reporter, commonData, path }): Promise<Record<string, string>> => notifyModerators(reporter, commonData, path, 'post'),
+    email: ({ commonData, reporter }: {
+      commonData: ICommonEntity;
+      reporter: IUserEntity;
+    }): ISendTemplatedEmailData => {
+      return {
+        to: env.mail.adminMail,
+        templateKey: 'adminContentReported',
+        emailStubs: {
+          commonName: commonData.name,
+          commonId: commonData.id,
+          commonLink: Utils.getCommonLink(commonData.id),
+          userName: getNameString(reporter),
+          userId: reporter.uid,
+          userEmail: reporter.email,
+          contentType: 'post',
         }
       };
     }
   },
   [EVENT_TYPES.FUNDING_REQUEST_ACCEPTED]: {
-    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    data: async (objectId: string) => {
+    data: async (objectId: string): Promise<Record<string, any>> => {
       const proposalData = (await proposalDb.getProposal(objectId));
       const cards = await cardDb.getMany({
         ownerId: proposalData.proposerId,
@@ -185,8 +313,10 @@ export const notifyData: Record<string, IEventData> = {
         cardMetadata: cards[0]?.metadata
       };
     },
-    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    notification: async ({ proposalData, commonData }) => {
+    notification: async ({ proposalData, commonData }: {
+      proposalData: IFundingRequestProposal;
+      commonData: ICommonEntity;
+    }): Promise<Record<string, any>> => {
       return {
         title: 'Your funding proposal was approved!',
         body: `A funding proposal for $${proposalData.fundingRequest.amount / 100} was approved by "${commonData.name}".`,
@@ -194,23 +324,30 @@ export const notifyData: Record<string, IEventData> = {
         path: `ProposalScreen/${commonData.id}/${proposalData.id}`
       };
     },
-    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    email: ({ userData, proposalData, commonData, cardMetadata }): ISendTemplatedEmailData[] => {
+    email: ({ userData, proposalData, commonData, cardMetadata }: {
+      userData: IUserEntity;
+      proposalData: IFundingRequestProposal;
+      commonData: ICommonEntity;
+      cardMetadata: ICardMetadata;
+    }): ISendTemplatedEmailData[] => {
       const userTemplate = getFundingRequestAcceptedTemplate(cardMetadata?.billingDetails?.country, proposalData.fundingRequest.amount);
+      const from = proposalData.fundingRequest.amount === 0 ? env.mail.sender : env.mail.payoutEmail;
       return [
         {
           to: userData.email,
-          from: proposalData.fundingRequest.amount === 0 ? env.mail.sender : env.mail.payoutEmail,
+          from,
           bcc: env.mail.payoutEmail,
           templateKey: (userTemplate as any),
           emailStubs: {
             userName: getNameString(userData),
-            proposal: proposalData.description.title,
+            proposal: (proposalData as any).description.title,
+            proposalId: proposalData.id,
             fundingAmount: (proposalData.fundingRequest.amount / 100).toLocaleString('en-US', {
               style: 'currency',
               currency: 'USD'
             }),
-            commonName: commonData.name
+            commonName: commonData.name,
+            fromEmail: from
           }
         },
         {
@@ -249,56 +386,70 @@ export const notifyData: Record<string, IEventData> = {
         proposal
       };
     },
-    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    email: ({ user, proposal, common }): ISendTemplatedEmailData => ({
+    email: ({ user, proposal, common }: {
+      user: IUserEntity;
+      proposal: IFundingRequestProposal;
+      common: ICommonEntity;
+    }): ISendTemplatedEmailData => ({
       to: user.email,
       templateKey: 'userFundingRequestAcceptedInsufficientFunds',
       emailStubs: {
         firstName: user.firstName,
         commonName: common.name,
-        proposalName: proposal.description.title,
+        proposalName: (proposal as any).description.title,
         amountRequested: (proposal.fundingRequest.amount / 100)
           .toLocaleString('en-US', { style: 'currency', currency: 'USD' }),
         commonBalance: (common.balance / 100)
-          .toLocaleString('en-US', { style: 'currency', currency: 'USD' })
+          .toLocaleString('en-US', { style: 'currency', currency: 'USD' }),
+        fromEmail: env.mail.sender,
       }
     })
   },
-  [EVENT_TYPES.REQUEST_TO_JOIN_EXECUTED]: {
-    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    data: async (proposalId: string) => {
+  [EVENT_TYPES.COMMON_MEMBER_ADDED]: {
+    data: async (proposalId: string): Promise<Record<string, any>> => {
       const proposalData = (await proposalDb.getProposal(proposalId));
       return {
         commonData: (await commonDb.get(proposalData.commonId)),
         userData: (await getUserById(proposalData.proposerId)).data()
       };
     },
-    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    notification: async ({ commonData }) => memberAddedNotification(commonData),
-    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    email: ({ commonData, userData }): ISendTemplatedEmailData => {
+    notification: async ({ commonData }: {
+      commonData: ICommonEntity;
+    }): Promise<Record<string, string>> => {
+      return {
+        title: 'Congrats!',
+        body: `Your request to join "${commonData.name}" was accepted, you are now a member!`,
+        image: commonData.image || '',
+        path: `CommonProfile/${commonData.id}`
+      }
+    },
+    email: ({ commonData, userData }: {
+      commonData: ICommonEntity;
+      userData: IUserEntity;
+    }): ISendTemplatedEmailData => {
       return {
         to: userData.email,
         templateKey: 'userJoinedSuccess',
         emailStubs: {
           userName: getNameString(userData),
           commonLink: Utils.getCommonLink(commonData.id),
-          commonName: commonData.name
+          commonName: commonData.name,
+          fromEmail: env.mail.sender,
         }
       };
     }
   },
 
   [EVENT_TYPES.REQUEST_TO_JOIN_REJECTED]: {
-    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    data: async (objectId: string) => {
+    data: async (objectId: string): Promise<Record<string, any>> => {
       const proposalData = (await proposalDb.getProposal(objectId));
       return {
         commonData: (await commonDb.get(proposalData.commonId))
       };
     },
-    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    notification: async ({ commonData }) => {
+    notification: async ({ commonData }: {
+      commonData: ICommonEntity;
+    }): Promise<Record<string, string>> => {
       return {
         title: `Bad news, your request to join "${commonData.name}" was rejected.`,
         body: `Don't give up, there are plenty of other Commons you can join.`,
@@ -308,8 +459,7 @@ export const notifyData: Record<string, IEventData> = {
     }
   },
   [EVENT_TYPES.MESSAGE_CREATED]: {
-    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    data: async (messageId: string) => {
+    data: async (messageId: string): Promise<Record<string, any>> => {
       const discussionMessage = (await getDiscussionMessageById(messageId)).data();
       const commonId = discussionMessage.commonId
         || (await proposalDb.getProposal(discussionMessage.discussionId))?.commonId;
@@ -324,8 +474,11 @@ export const notifyData: Record<string, IEventData> = {
         path
       };
     },
-    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    notification: async ({ sender, commonData, path }) => (
+    notification: async ({ sender, commonData, path }: {
+      sender: IUserEntity;
+      commonData: ICommonEntity;
+      path: string;
+    }): Promise<Record<string, string>> => (
       {
         title: `New comment!`,
         body: `The member ${getNameString(sender)} commented in "${commonData.name}"`,
@@ -334,31 +487,60 @@ export const notifyData: Record<string, IEventData> = {
       }
     )
   },
+  [EVENT_TYPES.DISCUSSION_CREATED]: {
+    data: async (discussionId: string): Promise<Record<string, any>> => {
+      const discussion = (await discussionDb.getDiscussion(discussionId));
+      const commonId = discussion.commonId;
+
+      const path = `Discussions/${commonId}/${discussionId}`;
+
+      return {
+        discussion,
+        creator: (await getUserById(discussion.ownerId)).data(),
+        commonData: (await commonDb.get(commonId)),
+        path
+      };
+    },
+    notification: async ({ discussion, creator, commonData, path }: {
+      discussion: IDiscussionEntity;
+      creator: IUserEntity;
+      commonData: ICommonEntity;
+      path: string;
+    }): Promise<Record<string, string>> => (
+      {
+        title: `New post in ${commonData.name}`,
+        body: `By ${getNameString(creator)}: "${discussion.title}"`,
+        image: commonData.image || '',
+        path
+      }
+    )
+  },
   [EVENT_TYPES.PAYMENT_FAILED]: {
-    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    data: async (proposalId: string) => {
+    data: async (proposalId: string): Promise<Record<string, any>> => {
       const proposalData = (await proposalDb.getProposal(proposalId));
       return {
         commonData: (await commonDb.get(proposalData.commonId)),
         userData: (await getUserById(proposalData.proposerId)).data()
       };
     },
-    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    email: ({ commonData, userData }): ISendTemplatedEmailData => {
+    email: ({ commonData, userData }: {
+      commonData: ICommonEntity;
+      userData: IUserEntity;
+    }): ISendTemplatedEmailData => {
       return {
         to: userData.email,
         templateKey: 'userJoinedButFailedPayment',
         emailStubs: {
           userName: getNameString(userData),
           commonLink: Utils.getCommonLink(commonData.id),
-          commonName: commonData.name
+          commonName: commonData.name,
+          fromEmail: env.mail.payoutEmail,
         }
       };
     }
   },
   [EVENT_TYPES.SUBSCRIPTION_CANCELED_BY_PAYMENT_FAILURE]: {
-    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    data: async (subscriptionId) => {
+    data: async (subscriptionId: string): Promise<Record<string, any>> => {
       const subscription = await subscriptionDb.get(subscriptionId);
       const user = await userDb.get(subscription.userId);
 
@@ -370,21 +552,21 @@ export const notifyData: Record<string, IEventData> = {
     },
 
     email: ({ subscription, user }: {
-      subscription: ISubscriptionEntity,
-      user: IUserEntity
+      subscription: ISubscriptionEntity;
+      user: IUserEntity;
     }): ISendTemplatedEmailData => ({
       to: user.email,
       templateKey: 'subscriptionChargeFailed',
       emailStubs: {
         firstName: user.firstName,
         commonName: subscription.metadata.common.name,
-        commonLink: Utils.getCommonLink(subscription.metadata.common.id)
+        commonLink: Utils.getCommonLink(subscription.metadata.common.id),
+        fromEmail: env.mail.payoutEmail,
       }
     })
   },
   [EVENT_TYPES.SUBSCRIPTION_CANCELED_BY_USER]: {
-    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    data: async (subscriptionId) => {
+    data: async (subscriptionId: string): Promise<Record<string, any>> => {
       const subscription = await subscriptionDb.get(subscriptionId);
       const user = await userDb.get(subscription.userId);
 
@@ -396,8 +578,8 @@ export const notifyData: Record<string, IEventData> = {
     },
 
     email: ({ subscription, user }: {
-      subscription: ISubscriptionEntity,
-      user: IUserEntity
+      subscription: ISubscriptionEntity;
+      user: IUserEntity;
     }): ISendTemplatedEmailData => ({
       to: user.email,
       templateKey: 'subscriptionCanceled',
@@ -405,13 +587,13 @@ export const notifyData: Record<string, IEventData> = {
         firstName: user.firstName,
         dueDate: moment(subscription.dueDate.toDate()).format('MMMM D, YYYY'),
         commonName: subscription.metadata.common.name,
-        commonLink: Utils.getCommonLink(subscription.metadata.common.id)
+        commonLink: Utils.getCommonLink(subscription.metadata.common.id),
+        fromEmail: env.mail.payoutEmail,
       }
     })
   },
   [EVENT_TYPES.SUBSCRIPTION_PAYMENT_CONFIRMED]: {
-    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    data: async (paymentId) => {
+    data: async (paymentId: string): Promise<Record<string, any>> => {
       const payment = await paymentDb.get(paymentId);
       const card = await cardDb.get(payment.source.id);
       const subscription = await subscriptionDb.get(payment.subscriptionId);
@@ -426,9 +608,9 @@ export const notifyData: Record<string, IEventData> = {
       };
     },
     email: ({ subscription, user, card }: {
-      subscription: ISubscriptionEntity,
-      user: IUserEntity,
-      card: ICardEntity
+      subscription: ISubscriptionEntity;
+      user: IUserEntity;
+      card: ICardEntity;
     }): ISendTemplatedEmailData => ({
       to: user.email,
       templateKey: 'subscriptionCharged',
@@ -441,18 +623,19 @@ export const notifyData: Record<string, IEventData> = {
         commonLink: Utils.getCommonLink(subscription.metadata.common.id),
         chargeDate: moment(new Date()).format('MMMM D, YYYY'),
         lastDigits: card.metadata.digits,
-        chargeAmount: (subscription.amount / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' })
+        chargeAmount: (subscription.amount / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' }),
+        fromEmail: env.mail.payoutEmail,
       }
     })
   }
 };
 
 export default new class Notification implements INotification {
-  async send(tokens = [], title, body, image = '', path, options = {
+  send = async (tokens = [], title, body, image = '', path, options = {
     contentAvailable: true,
-    mutable_content: true,
+    mutableContent: true,
     priority: 'high'
-  }) {
+  }): Promise<void> => {
     const payload = {
       data: {
         path

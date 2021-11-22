@@ -2,8 +2,10 @@ import { IBaseEntity } from './helpers/IBaseEntity';
 
 import { ContributionType } from './ICommonEntity';
 import { VoteOutcome } from './IVoteEntity';
+import { IModeration } from './IModeration';
 
-export type ProposalPaymentState = 'notAttempted' | 'pending' | 'failed' | 'confirmed' | 'notRelevant';
+export type ProposalPaymentState = 'notRelevant' | 'notAttempted' | 'pending' | 'failed' | 'confirmed';
+export type ProposalFundingState = 'notRelevant' | 'notAvailable' | 'available' | 'funded';
 
 export type FundingRequestState = 'countdown' | 'passed' | 'failed' | 'passedInsufficientBalance';
 export type RequestToJoinState = 'countdown' | 'passed' | 'failed';
@@ -70,9 +72,14 @@ interface IBaseProposalEntity extends IBaseEntity {
    * The number of votes against the proposal
    */
   votesAgainst: number;
+
+  /**
+   * Moderation object which holds reasons for reporting/hiding the message
+   */
+  moderation?: IModeration;
 }
 
-interface IProposalVote {
+export interface IProposalVote {
   /**
    * The identifier of the vote in the votes
    * collection
@@ -138,6 +145,17 @@ export interface IFundingRequestProposal extends IBaseProposalEntity {
   state: FundingRequestState;
 
   /**
+   * The state of the funding (payout) of the proposal
+   *
+   * notRelevant - If the proposal is not a funding one
+   * notAvailable - The funding proposal is still in voting or was rejected
+   * available - The funding proposal was approved, but the payout has yet to be executed
+   * funded - The funding proposal was approved and payout for it was made. The link for that
+   *          is on the payout side
+   */
+  fundingState: ProposalFundingState;
+
+  /**
    * Object with some description of the proposal
    */
   description: IProposalDescription | {
@@ -197,6 +215,11 @@ export interface IJoinRequestProposal extends IBaseProposalEntity {
   paymentState: ProposalPaymentState;
 
   join: {
+    /**
+     * The IP address, from which the join request was created
+     */
+    ip: string;
+
     /**
      *  The amount that will be contributed
      */

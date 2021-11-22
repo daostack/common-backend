@@ -52,6 +52,11 @@ interface Env {
   secretManagerProject: string;
   local: string;
 
+  admin: {
+    local: string,
+    url: string
+  }
+
   payouts: {
     approvers: string[];
     neededApprovals: number;
@@ -66,7 +71,7 @@ interface Env {
   }
 }
 
-export const env = merge(envConfig, envSecrets) as Env;
+export const env = merge(envConfig, envSecrets) as unknown as Env;
 
 export const StatusCodes = {
   InternalServerError: 500,

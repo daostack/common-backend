@@ -5,6 +5,8 @@ import { Collections } from '../../constants';
 
 import { addCommon } from './addCommon';
 import { getCommon, getCommonTransactional } from './getCommon';
+import { getCommons } from './getCommons';
+import { searchCommons } from './searchCommons';
 import { updateCommon } from './updateCommon';
 import { deleteCommonFromDatabase } from './deleteCommon';
 
@@ -21,6 +23,8 @@ export const CommonsCollection = db.collection(Collections.Commons)
 export const commonDb = {
   add: addCommon,
   get: getCommon,
+  getMany: getCommons,
+  search: searchCommons,
   update: updateCommon,
   delete: deleteCommonFromDatabase,
 

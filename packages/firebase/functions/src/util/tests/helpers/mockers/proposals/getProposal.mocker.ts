@@ -1,5 +1,5 @@
+import { IProposalEntity } from '@common/types';
 import firebase from 'firebase';
-import { IProposalEntity } from '../../../../../proposals/proposalTypes';
 import { NotFoundError } from '../../../../errors';
 import Timestamp = firebase.firestore.Timestamp;
 
@@ -30,6 +30,7 @@ jest.mock('../../../../../proposals/database/getProposal', () => ({
           links: []
         },
         join: {
+          ip: '127.0.0.1',
           cardId: proposalId,
           funding: 500000,
           fundingType: contributionType,

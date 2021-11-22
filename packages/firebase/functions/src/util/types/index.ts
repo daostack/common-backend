@@ -1,7 +1,7 @@
 import admin from 'firebase-admin';
 
 import Timestamp = admin.firestore.Timestamp;
-import { IEventEntity } from '../../event/type';
+import { IEventEntity } from '../../event/types';
 import { EventContext } from 'firebase-functions/lib/cloud-functions';
 
 export type valueOf<T> = T[keyof T];
@@ -58,9 +58,6 @@ export interface ICircleNotification {
 
 export type BaseEntityType = 'id' | 'createdAt' | 'updatedAt';
 
-export type SharedOmit<T, K extends keyof any> = T extends any
-  ? Omit<T, K>
-  : never;
 
 export interface IBaseEntity {
   /**

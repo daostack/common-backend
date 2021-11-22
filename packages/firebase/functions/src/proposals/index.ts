@@ -5,6 +5,7 @@ import { runtimeOptions } from '../constants';
 import { responseExecutor } from '../util/responseExecutor';
 
 import { createVote } from './business/votes/createVote';
+import { discardVote } from './business/votes/discardVote';
 import { createJoinRequest } from './business/createJoinRequest';
 import { createFundingRequest } from './business/createFundingRequest';
 
@@ -18,7 +19,8 @@ router.post('/create/join', async (req, res, next) => {
     async () => {
       return await createJoinRequest({
         ...req.body,
-        proposerId: req.user.uid
+        proposerId: req.user.uid,
+        ipAddress: req.ipAddress
       });
     }, {
       req,
@@ -54,6 +56,20 @@ router.post('/create/vote', async (req, res, next) => {
     res,
     next,
     successMessage: `Successfully ${req.body.outcome} proposal!`
+  });
+});
+
+router.post('/delete/vote', async (req, res, next) => {
+  await responseExecutor(async () => {
+    return discardVote({
+      voterId: req.user.uid,
+      proposalId: req.body.proposalId
+    });
+  }, {
+    req,
+    res,
+    next,
+    successMessage: `Successfully deleted the vote!`
   });
 });
 

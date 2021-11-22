@@ -1,0 +1,8 @@
+actions:
+  - .github/workflows/**/*
+
+firebase:
+  - packages/firebase/**/*
+
+types:
+  - packages/types/**/*

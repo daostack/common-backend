@@ -1,7 +1,8 @@
 {
   "environment": "production",
   "firebase": {
-    "databaseURL": "https://common-daostack.firebaseio.com"
+    "databaseURL": "https://common-daostack.firebaseio.com",
+    "logsUrl": "https://console.firebase.google.com/u/1/project/common-daostack/functions/logs"
   },
   "metadata": {
     "app": {
@@ -10,7 +11,7 @@
     }
   },
   "mail": {
-    "sender": "support@common.io",
+    "sender": "team@common.io",
     "payoutEmail": "payout@common.io",
     "adminMail": "support@common.io"
   },

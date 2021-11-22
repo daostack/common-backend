@@ -2,6 +2,7 @@ import * as functions from 'firebase-functions';
 
 import { env } from '../constants';
 import { commonApp, commonRouter } from '../util';
+import { addJoinedAtDateToAllCommonMembers } from '../util/scripts/addJoinedAtDate';
 
 const metadataRouter = commonRouter();
 
@@ -15,11 +16,16 @@ metadataRouter.get('/app', (req, res) => {
 });
 
 metadataRouter.get('/headers', async (req, res) => {
-  res.send({
-    headers: JSON.stringify(req.headers),
-    rawHeaders: JSON.stringify(req.rawHeaders)
-  });
+  res.send(req.ipAddress);
 });
+
+metadataRouter.get('/addJoinedAt', async (req, res) => {
+  await addJoinedAtDateToAllCommonMembers();
+
+  res
+  .status(200)
+  .send('done!');
+})
 
 export const metadataApp = functions
   .runWith({
@@ -28,6 +34,7 @@ export const metadataApp = functions
   .https.onRequest(commonApp(metadataRouter, {
     unauthenticatedRoutes: [
       '/app',
-      '/headers'
+      '/headers',
+      '/addJoinedAt'
     ]
   }));
