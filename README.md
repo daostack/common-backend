@@ -1,16 +1,11 @@
 # Installation
-First, put 3 env files here: **functions/src/constants/env**
+1) Extract relevant env files to ./env - see `firebase basecamp` in notion.
+2) Install dependencies in:
+ a) root folder: `npm i`
+ b) functions folder: `cd functions; npm i`
 
-`firebase init`
-  - enable emulators, functions, firestore
-  - enable all emulators except auth,
-  - use TypeScript
-  - download emulators now
- 
-`npm i`
-`firebase use staging`
-`tsc -w` (in a separate window)
-`NODE_ENV=dev firebase emulators:start`
+3) Set firebase project: `firebase use staging`
+4) Run emulators in dev mode (root): `npm run dev`
 
 *That's it !!*
 
