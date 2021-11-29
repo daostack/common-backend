@@ -11,4 +11,3 @@ export * from './entities/IEvent';
 export * from './entities/INotification';
 export * from './entities/IModeration';
 export * from './entities/IDiscussionMessage';
-export * from './entities/IDiscussionEntity';

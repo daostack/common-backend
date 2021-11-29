@@ -10,7 +10,7 @@ import { createEvent } from '../../util/db/eventDbService';
 import { isTest } from '../../util/environment';
 import { CommonError, NotFoundError } from '../../util/errors';
 import { linkValidationSchema } from '../../util/schemas';
-import { Nullable } from '../../util/types';
+import { Nullable } from '../../shared/types/Nullable';
 import { validate } from '../../util/validate';
 import { proposalDb } from '../database';
 

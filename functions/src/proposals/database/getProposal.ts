@@ -2,7 +2,7 @@ import { firestore } from 'firebase-admin';
 import { IProposalEntity } from 'types';
 
 import { ArgumentError, NotFoundError } from '../../util/errors';
-import { Nullable } from '../../util/types';
+import { Nullable } from '../../shared/types/Nullable';
 
 import { ProposalsCollection } from './index';
 

@@ -1,4 +1,5 @@
-import { IDiscussionEntity, IDiscussionMessage, IProposalEntity, ItemType } from 'types';
+import { IDiscussionMessage, IProposalEntity, ItemType } from 'types';
+import { IDiscussion } from '../../shared/interfaces/IDiscussion';
 import { discussionDb } from '../../discussion/database';
 import { discussionMessageDb } from '../../discussionMessage/database';
 import { proposalDb } from '../../proposals/database';
@@ -17,7 +18,7 @@ export const updateEntity = async (itemId: string, item: ItemType, type: string)
   switch (type) {
     case TYPES.discussion:
       eventType = EVENT_TYPES.DISCUSSION_REPORTED;
-      await discussionDb.updateDiscussion(itemId, item as IDiscussionEntity);
+      await discussionDb.updateDiscussion(itemId, item as IDiscussion);
       break;
     case TYPES.discussionMessage:
       eventType = EVENT_TYPES.DISCUSSION_MESSAGE_REPORTED;

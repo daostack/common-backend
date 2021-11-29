@@ -5,7 +5,6 @@ import {
   INotification,
   IProposalEntity,
   ICommonEntity,
-  IDiscussionEntity,
   ICardMetadata,
   IFundingRequestProposal
 } from 'types';
@@ -13,6 +12,7 @@ import admin from 'firebase-admin';
 import moment from 'moment';
 
 import { cardDb } from '../circlepay/cards/database';
+import { IDiscussion } from '../shared/interfaces/IDiscussion';
 import { ICardEntity } from '../circlepay/cards/types';
 import { paymentDb } from '../circlepay/payments/database';
 import { commonDb } from '../common/database';
@@ -502,7 +502,7 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     notification: async ({ discussion, creator, commonData, path }: {
-      discussion: IDiscussionEntity;
+      discussion: IDiscussion;
       creator: IUserEntity;
       commonData: ICommonEntity;
       path: string;

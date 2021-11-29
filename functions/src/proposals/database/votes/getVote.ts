@@ -1,7 +1,7 @@
 import { IVoteEntity } from 'types';
 
 import { ArgumentError, NotFoundError } from '../../../util/errors';
-import { Nullable } from '../../../util/types';
+import { Nullable } from '../../../shared/types/Nullable';
 
 import { VotesCollection } from '../index';
 

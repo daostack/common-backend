@@ -3,7 +3,7 @@ import admin from 'firebase-admin';
 
 import { Collections } from '../../util/constants';
 import { CommonError, NotFoundError } from '../../util/errors';
-import { Nullable } from '../../util/types';
+import { Nullable } from '../../shared/types/Nullable';
 
 const db = admin.firestore();
 

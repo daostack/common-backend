@@ -1,7 +1,7 @@
 import { IJoinRequestProposal, IProposalEntity } from 'types';
 
 import { ArgumentError, CommonError, NotFoundError } from '../../util/errors';
-import { Nullable } from '../../util/types';
+import { Nullable } from '../../shared/types/Nullable';
 
 import { ProposalsCollection } from './index';
 

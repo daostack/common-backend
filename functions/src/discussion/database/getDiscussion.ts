@@ -1,6 +1,6 @@
 import { ArgumentError } from '../../util/errors';
-import { Nullable } from '../../util/types';
-import { IDiscussionEntity } from 'types';
+import { Nullable } from '../../shared/types/Nullable';
+import { IDiscussion } from '../../shared/interfaces/IDiscussion';
 import { NotFoundError } from '../../util/errors';
 import { discussionCollection } from './index';
 
@@ -28,7 +28,7 @@ export const getDiscussion = async (discussionId: string, customOptions?: Partia
 
   const discussion = (await discussionCollection
     .doc(discussionId)
-    .get()).data() as Nullable<IDiscussionEntity> // | IProposalEntity> @question(for: Moore) Why this can be proposal entity? Does not make any sense to me whatsoever
+    .get()).data() as Nullable<IDiscussion> // | IProposalEntity> @question(for: Moore) Why this can be proposal entity? Does not make any sense to me whatsoever
 
   if (!discussion && options.throwOnFailure) {
     throw new NotFoundError(discussionId, 'discussion');

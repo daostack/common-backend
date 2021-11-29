@@ -1,9 +1,10 @@
 import admin from 'firebase-admin';
 import Timestamp = admin.firestore.Timestamp;
-import { IBaseEntity } from './helpers/IBaseEntity';
-import { IModeration } from './IModeration'
 
-export interface IDiscussionEntity extends IBaseEntity {
+import { IBaseEntity } from './IBaseEntity';
+import { IModeration } from './IModeration';
+
+export interface IDiscussion extends IBaseEntity {
   /**
    * Title of the discussion
    */
@@ -53,5 +54,4 @@ export interface IDiscussionEntity extends IBaseEntity {
    * Moderation object which holds reasons for reporting/hiding the message
    */
   moderation?: IModeration
-
 }

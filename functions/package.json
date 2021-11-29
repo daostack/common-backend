@@ -4,6 +4,7 @@
   "private": true,
   "version": "1.9.12",
   "description": "Cloud Functions for Common",
+  "author": "The Common Team",
   "engines": {
     "node": "14"
   },

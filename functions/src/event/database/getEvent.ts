@@ -1,6 +1,6 @@
 import { ArgumentError, NotFoundError } from '../../util/errors';
 import { EventsCollection } from './index';
-import { Nullable } from '../../util/types';
+import { Nullable } from '../../shared/types/Nullable';
 import { IEventEntity } from '../types';
 
 /**

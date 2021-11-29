@@ -2,10 +2,10 @@ import {
   ICommonEntity,
   IProposalEntity,
   IDiscussionMessage,
-  IDiscussionEntity,
   ISubscriptionEntity,
   IEventData,
 } from 'types';
+import { IDiscussion } from '../shared/interfaces/IDiscussion';
 import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
 import { proposalDb } from '../proposals/database';
 import { commonDb } from '../common/database';
@@ -208,7 +208,7 @@ export const eventData: Record<string, IEventData> = {
   [EVENT_TYPES.DISCUSSION_CREATED]: {
     eventObject: async (discussionId: string): Promise<any> => (await discussionDb.getDiscussion(discussionId)),
 
-    notifyUserFilter: async (discussion: IDiscussionEntity): Promise<string[]> => {
+    notifyUserFilter: async (discussion: IDiscussion): Promise<string[]> => {
             const common = await commonDb.get(discussion.commonId);
             const members = common.members.map((member) => member.userId);
             return excludeOwner(members, discussion.ownerId);
@@ -312,7 +312,7 @@ export const eventData: Record<string, IEventData> = {
       (await discussionDb.getDiscussion(discussionId, { throwOnFailure: false }))
                 || (await proposalDb.getProposal(discussionId)),
 
-    notifyUserFilter: async (discussion: IDiscussionEntity): Promise<string[]> => {
+    notifyUserFilter: async (discussion: IDiscussion): Promise<string[]> => {
       return await getCommonModerators(discussion.commonId);
     }
   },

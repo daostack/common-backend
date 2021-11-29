@@ -1,5 +1,5 @@
 import * as functions from 'firebase-functions';
-import { IDiscussionEntity } from 'types';
+import { IDiscussion } from '../../shared/interfaces/IDiscussion';
 
 import { Collections } from '../../constants';
 import { EVENT_TYPES } from '../../event/event';
@@ -9,7 +9,7 @@ import { forceCommonUpdatedAt } from '../../util/helpers/forceCommonUpdatedAt';
 export const onDiscussionCreated = functions.firestore
   .document(`/${Collections.Discussion}/{id}`)
   .onCreate(async (discussionSnap) => {
-    const discussion = discussionSnap.data() as IDiscussionEntity;
+    const discussion = discussionSnap.data() as IDiscussion;
 
     await forceCommonUpdatedAt(discussion.commonId);
 

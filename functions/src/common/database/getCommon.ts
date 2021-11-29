@@ -1,6 +1,6 @@
 import { ArgumentError, NotFoundError } from '../../util/errors';
 import { CommonsCollection } from './index';
-import { Nullable } from '../../util/types';
+import { Nullable } from '../../shared/types/Nullable';
 
 import admin from 'firebase-admin';
 import Transaction = admin.firestore.Transaction;

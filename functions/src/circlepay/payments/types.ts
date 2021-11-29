@@ -1,4 +1,5 @@
-import { IBaseEntity, Nullable } from '../../util/types';
+import { IBaseEntity } from '../../util/types';
+import { Nullable } from '../../shared/types/Nullable';
 
 export type PaymentType = 'one-time' | 'subscription';
 export type PaymentStatus = 'pending' | 'confirmed' | 'paid' | 'failed';
