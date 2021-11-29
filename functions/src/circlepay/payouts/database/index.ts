@@ -1,12 +1,12 @@
 import { db } from '../../../util';
-import { Collections } from '../../../constants';
+import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
 import { IPayoutEntity } from '../types';
 import { addPayout } from './addPayout';
 import { getPayouts } from './getPayouts';
 import { getPayout } from './getPayout';
 import { updatePayout } from './updatePayout';
 
-export const PayoutsCollection = db.collection(Collections.Payouts)
+export const PayoutsCollection = db.collection(COLLECTIONS.Payouts)
   .withConverter<IPayoutEntity>({
     fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IPayoutEntity {
       return snapshot.data() as IPayoutEntity;

@@ -1,8 +1,8 @@
 import { firestore } from 'firebase-admin';
 import { commonHistoryCollection } from './index';
 import { ICommonEditHistory } from '../types';
-import { ICommonEntity } from 'types';
-import { IUpdatableCommonEntity } from '../../common/database/updateCommon';
+import { ICommon } from '../../shared/interfaces/ICommon';
+import { IUpdatableCommon } from '../../shared/interfaces/IUpdatableCommon';
 import { v4 } from 'uuid';
 
 /**
@@ -12,7 +12,7 @@ import { v4 } from 'uuid';
  * @param commonUpdate     - info of the common that needs to be updated includeing
  *                           the new common to save and the user responsible for the changes
  */
-export const addCommonHistory = async (originalCommon: ICommonEntity, changes: IUpdatableCommonEntity,  userId: string): Promise<ICommonEditHistory> => {
+export const addCommonHistory = async (originalCommon: ICommon, changes: IUpdatableCommon,  userId: string): Promise<ICommonEditHistory> => {
 
   const commonHistoryRecordDoc: ICommonEditHistory = {
     id: v4(),
@@ -21,7 +21,7 @@ export const addCommonHistory = async (originalCommon: ICommonEntity, changes: I
     commonId: originalCommon.id,
     changedBy: userId,
     originalDocument: originalCommon,
-    newDocument: changes as ICommonEntity,
+    newDocument: changes as ICommon,
   }
 
   await commonHistoryCollection

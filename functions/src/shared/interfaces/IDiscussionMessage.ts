@@ -1,9 +1,8 @@
-import admin from 'firebase-admin';
+import { firestore } from 'firebase-admin';
+
 import { IModeration } from './IModeration';
-import Timestamp = admin.firestore.Timestamp;
 
 export interface IDiscussionMessage {
-
   /**
    * ID of the common which is associated with the parent discussion of this message
    */
@@ -32,7 +31,7 @@ export interface IDiscussionMessage {
   /**
    * Time of creation
    */
-	createTime: Timestamp;
+	createTime: firestore.Timestamp;
 
   /**
    * Image URLs of the user's avatar
@@ -43,5 +42,4 @@ export interface IDiscussionMessage {
    * Moderation object which holds reasons for reporting/hiding the message
    */
   moderation?: IModeration;
-
 }

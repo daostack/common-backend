@@ -1,10 +1,11 @@
 import { commonEditHistoryDb } from '../database';
 import { ICommonEditHistory } from '../types';
-import { ICommonEntity, ICommonUpdate } from 'types';
-import { IUpdatableCommonEntity } from '../../common/database/updateCommon';
+import { ICommon } from '../../shared/interfaces/ICommon';
+import { ICommonUpdate } from '../../shared/interfaces/ICommonUpdate';
+import { IUpdatableCommon } from '../../shared/interfaces/IUpdatableCommon';
 
-export const createCommonHistory = async (payload: ICommonUpdate, originalCommon: ICommonEntity): Promise<ICommonEditHistory> => {
+export const createCommonHistory = async (payload: ICommonUpdate, originalCommon: ICommon): Promise<ICommonEditHistory> => {
 
   const {changes, userId} = payload;
-  return commonEditHistoryDb.add(originalCommon, changes as IUpdatableCommonEntity, userId);
+  return commonEditHistoryDb.add(originalCommon, changes as IUpdatableCommon, userId);
 }

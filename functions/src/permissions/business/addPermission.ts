@@ -4,10 +4,10 @@ import {validate} from '../../util/validate';
 
 import { commonDb } from '../../common/database';
 import { Role } from 'types';
-import { IUpdatableCommonEntity } from '../../common/database/updateCommon';
+import { IUpdatableCommon } from '../../shared/interfaces/IUpdatableCommon';
 import { CommonError } from '../../util/errors';
 import { hasPermission } from '../../users/business';
-import { PERMISSION } from '../../permissions/constants';
+import { PERMISSION } from '../../shared/enums/PERMISSION';
 
 /**
  * [async description]
@@ -16,7 +16,7 @@ import { PERMISSION } from '../../permissions/constants';
  * @param  userId       - the id of the user who gets the permission
  * @return the updated common entity
  */
-const setPermission = async (commonId: string, role: Role, userId: string): Promise<IUpdatableCommonEntity> => {
+const setPermission = async (commonId: string, role: Role, userId: string): Promise<IUpdatableCommon> => {
   try {
     const commonDoc = await commonDb.get(commonId);
     const members = commonDoc.members;
@@ -57,7 +57,7 @@ type AddPermissionPayload = yup.InferType<typeof addPermissionDataValidationSche
  *                           * for common creation, it will be null, the userId will get the founder role
  *                           * for other operations, it will be id of the user who sent the http request
  */
-export const addPermission = async (permissionPayload: AddPermissionPayload): Promise<IUpdatableCommonEntity> => {
+export const addPermission = async (permissionPayload: AddPermissionPayload): Promise<IUpdatableCommon> => {
   await validate<AddPermissionPayload>(
     permissionPayload,
     addPermissionDataValidationScheme

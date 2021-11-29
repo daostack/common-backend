@@ -3,7 +3,7 @@ import admin from 'firebase-admin';
 import WriteResult = admin.firestore.WriteResult;
 
 import { Nullable } from '../../shared/types/Nullable';
-import { Collections } from '../../util/constants';
+import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { CommonError } from '../../util/errors';
 
 const db = admin.firestore();
@@ -22,7 +22,7 @@ export const deleteSubscription = async (subscriptionId: Nullable<string>): Prom
 
   logger.warn(`Deleting subscription with id ${subscriptionId}`);
 
-  return (await db.collection(Collections.Subscriptions)
+  return (await db.collection(COLLECTIONS.Subscriptions)
     .doc(subscriptionId)
     .delete());
 };

@@ -55,9 +55,6 @@ export interface ICircleNotification {
   }
 }
 
-export type BaseEntityType = 'id' | 'createdAt' | 'updatedAt';
-
-
 export interface IBaseEntity {
   /**
    * The main identifier of the common

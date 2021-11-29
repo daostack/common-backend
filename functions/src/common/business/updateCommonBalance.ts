@@ -1,9 +1,9 @@
 import admin from 'firebase-admin';
+import FieldValue = admin.firestore.FieldValue;
 
 import { commonDb } from '../database';
-import { IUpdatableCommonEntity } from '../database/updateCommon';
+import { IUpdatableCommon } from '../../shared/interfaces/IUpdatableCommon';
 import { ArgumentError } from '../../util/errors';
-import FieldValue = admin.firestore.FieldValue;
 
 /**
  * Update the common balance and total raised value
@@ -23,10 +23,10 @@ export const updateCommonBalance = async (commonId: string, amount: number): Pro
   }
 
   // Create the update payload
-  const updatePayload: IUpdatableCommonEntity = {
+  const updatePayload: IUpdatableCommon = {
     id: commonId,
 
-    balance: FieldValue.increment(amount) as any
+    balance: FieldValue.increment(amount) as any,
   };
 
   // Modify the total raised value only if the amount

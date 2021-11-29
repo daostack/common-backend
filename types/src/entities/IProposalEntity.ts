@@ -1,6 +1,5 @@
 import { IBaseEntity } from './helpers/IBaseEntity';
 
-import { ContributionType } from './ICommonEntity';
 import { VoteOutcome } from './IVoteEntity';
 import { IModeration } from './IModeration';
 

@@ -1,5 +1,5 @@
 import { db } from '../../../util';
-import { Collections } from '../../../constants';
+import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
 import { ICardEntity } from '../types';
 
 import { addCard } from './addCard';
@@ -7,7 +7,7 @@ import { getCard } from './getCard';
 import { getCards } from './getCards';
 import { updateCardInDatabase } from './updateCard';
 
-export const CardCollection = db.collection(Collections.Cards)
+export const CardCollection = db.collection(COLLECTIONS.Cards)
   .withConverter<ICardEntity>({
     fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): ICardEntity {
       return snapshot.data() as ICardEntity;

@@ -1,5 +1,4 @@
-import admin from 'firebase-admin';
-import Timestamp = admin.firestore.Timestamp;
+import { firestore } from 'firebase-admin';
 
 import { IBaseEntity } from './IBaseEntity';
 import { IModeration } from './IModeration';
@@ -28,12 +27,12 @@ export interface IDiscussion extends IBaseEntity {
   /**
    * Time of creation
    */
-  createTime: Timestamp;
+  createTime: firestore.Timestamp;
 
   /**
    * When was the last message sent in this discussion
    */
-  lastMessage: Timestamp;
+  lastMessage: firestore.Timestamp;
 
   /**
    * File URLs the discussion owner added in discussion creation

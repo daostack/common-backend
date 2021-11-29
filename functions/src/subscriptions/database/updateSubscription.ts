@@ -1,7 +1,7 @@
 import { ISubscriptionEntity } from 'types';
 import { firestore } from 'firebase-admin';
 
-import { Collections } from '../../util/constants';
+import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 
 const db = firestore();
 
@@ -14,7 +14,7 @@ const db = firestore();
 export const updateSubscription = async (subscription: ISubscriptionEntity, subscriptionId?: string): Promise<void> => {
   subscription.updatedAt = firestore.Timestamp.now();
 
-  await db.collection(Collections.Subscriptions)
+  await db.collection(COLLECTIONS.Subscriptions)
     .doc(subscriptionId || subscription.id)
     .update(subscription);
 };

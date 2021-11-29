@@ -1,12 +1,12 @@
 import * as functions from 'firebase-functions';
-import { Collections } from '../../../constants';
+import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
 import { IEventEntity } from '../../../event/types';
-import { EVENT_TYPES } from '../../../event/event';
+import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { onPayoutCreated } from './onPayoutCreated';
 import { onPayoutApproved } from './onPayoutApproved';
 
 export const payoutTriggers = functions.firestore
-  .document(`/${Collections.Events}/{id}`)
+  .document(`/${COLLECTIONS.Events}/{id}`)
   .onCreate(async (snap, context) => {
     const eventObj = snap.data() as IEventEntity;
 

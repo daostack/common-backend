@@ -1,17 +1,17 @@
-import { ICommonEntity } from 'types';
 import * as functions from 'firebase-functions';
 
-import { Collections } from '../../constants';
-import { EVENT_TYPES } from '../../event/event';
+import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
+import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../util/db/eventDbService';
+import { ICommon } from '../../shared/interfaces/ICommon';
 
 export const onCommonWhitelisted = functions.firestore
-  .document(`/${Collections.Commons}/{id}`)
+  .document(`/${COLLECTIONS.Commons}/{id}`)
   .onUpdate(async (update) => {
-    const prevCommon = update.before.data() as ICommonEntity;
-    const currCommon = update.after.data() as ICommonEntity;
+    const prevCommon = update.before.data() as ICommon;
+    const currCommon = update.after.data() as ICommon;
 
-    if (currCommon.register === 'registered' && 
+    if (currCommon.register === 'registered' &&
         currCommon.register !== prevCommon.register) {
 
        await createEvent({

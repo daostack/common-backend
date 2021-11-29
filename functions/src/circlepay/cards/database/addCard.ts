@@ -2,7 +2,7 @@ import { SharedOmit } from 'types';
 import { firestore } from 'firebase-admin';
 import { v4 } from 'uuid';
 
-import { BaseEntityType } from '../../../util/types';
+import { BaseEntity } from '../../../shared/types/BaseEntity';
 
 import { ICardEntity } from '../types';
 import { CardCollection } from './index';
@@ -13,7 +13,7 @@ import { CardCollection } from './index';
  *
  * @param card - the card to be saved
  */
-export const addCard = async (card: SharedOmit<ICardEntity, BaseEntityType>): Promise<ICardEntity> => {
+export const addCard = async (card: SharedOmit<ICardEntity, BaseEntity>): Promise<ICardEntity> => {
   const cardDoc: ICardEntity = {
     id: v4(),
 

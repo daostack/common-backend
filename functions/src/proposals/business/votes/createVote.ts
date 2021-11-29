@@ -4,7 +4,7 @@ import * as yup from 'yup';
 import { isCommonMember } from '../../../common/business';
 import { commonDb } from '../../../common/database';
 import { ProposalFinalStates, StatusCodes } from '../../../constants';
-import { EVENT_TYPES } from '../../../event/event';
+import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../../util/db/eventDbService';
 import { CommonError } from '../../../util/errors';
 import { validate } from '../../../util/validate';

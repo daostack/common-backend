@@ -1,5 +1,5 @@
 import { commonDb } from '../../common/database';
-import { PERMISSION } from '../../permissions/constants';
+import { PERMISSION } from '../../shared/enums/PERMISSION';
 
 /**
  * Checks if a user has permissions for a certain common

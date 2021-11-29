@@ -2,8 +2,8 @@ import * as functions from 'firebase-functions';
 import { createProposalPayment } from '../../circlepay/payments/business/createProposalPayment';
 import { addCommonMemberByProposalId } from '../../common/business/addCommonMember';
 
-import { Collections } from '../../constants';
-import { EVENT_TYPES } from '../../event/event';
+import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
+import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { IEventEntity } from '../../event/types';
 import { createSubscription } from '../../subscriptions/business';
 import { createEvent } from '../../util/db/eventDbService';
@@ -11,7 +11,7 @@ import { fundProposal } from '../business/fundProposal';
 import { proposalDb } from '../database';
 
 export const onProposalApproved = functions.firestore
-  .document(`/${Collections.Events}/{id}`)
+  .document(`/${COLLECTIONS.Events}/{id}`)
   .onCreate(async (eventSnap, context) => {
     const event = eventSnap.data() as IEventEntity;
 

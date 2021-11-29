@@ -1,7 +1,7 @@
 import { ISubscriptionEntity } from 'types';
 import { firestore } from 'firebase-admin';
 
-import { Collections } from '../../util/constants';
+import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { chargeSubscription } from './chargeSubscription';
 
 const db = firestore();
@@ -13,7 +13,7 @@ const db = firestore();
 export const chargeSubscriptions = async (): Promise<void> => {
   logger.info(`Beginning subscription charging for ${new Date().getDate()}`);
 
-  const subscriptionsDueToday = await db.collection(Collections.Subscriptions)
+  const subscriptionsDueToday = await db.collection(COLLECTIONS.Subscriptions)
     // .where('dueDate', '>=', new Date().setHours(0,0,0,0))
     .where('dueDate', '<=', firestore.Timestamp.fromMillis(new Date().setHours(23, 59, 59, 999)))
     .where('status', 'in', ['Active', 'PaymentFailed'])

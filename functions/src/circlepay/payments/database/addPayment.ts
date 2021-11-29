@@ -2,12 +2,12 @@ import { SharedOmit, IPaymentEntity } from 'types';
 import { v4 } from 'uuid';
 import { firestore } from 'firebase-admin';
 
-import { BaseEntityType } from '../../../util/types';
+import { BaseEntity } from '../../../shared/types/BaseEntity';
 
 import { PaymentsCollection } from './index';
 
 
-type OmittedProperties = BaseEntityType | 'fees';
+type OmittedProperties = BaseEntity | 'fees';
 
 /**
  * Prepares the passed payment for saving and saves it. Please note that

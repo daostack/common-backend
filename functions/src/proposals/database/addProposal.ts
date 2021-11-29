@@ -4,7 +4,7 @@ import { v4 } from 'uuid';
 
 import { IProposalEntity, SharedOmit } from 'types';
 
-import { BaseEntityType } from '../../util/types';
+import { BaseEntity } from '../../shared/types/BaseEntity';
 
 import { ProposalsCollection } from './index';
 
@@ -17,7 +17,7 @@ type OmittedProperties = 'votes' | 'state' | 'paymentState' | 'votesFor' | 'vote
  *
  * @param proposal - the proposal to be saved
  */
-export const addProposal = async (proposal: SharedOmit<IProposalEntity, BaseEntityType | OmittedProperties>): Promise<IProposalEntity> => {
+export const addProposal = async (proposal: SharedOmit<IProposalEntity, BaseEntity | OmittedProperties>): Promise<IProposalEntity> => {
   const proposalDoc: IProposalEntity = {
     id: v4(),
 

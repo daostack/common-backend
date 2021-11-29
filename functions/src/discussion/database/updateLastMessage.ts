@@ -20,4 +20,4 @@ export const updateLastMessage = async (discussionId: string) : Promise<WriteRes
     await forceCommonUpdatedAt(discussionDoc.commonId);
 
     return discussion
-}
+};

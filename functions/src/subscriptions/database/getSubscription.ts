@@ -1,7 +1,7 @@
 import { ISubscriptionEntity } from 'types';
 import admin from 'firebase-admin';
 
-import { Collections } from '../../util/constants';
+import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { CommonError, NotFoundError } from '../../util/errors';
 import { Nullable } from '../../shared/types/Nullable';
 
@@ -24,7 +24,7 @@ export const getSubscription = async (subscriptionId: Nullable<string>, throwErr
     throw new CommonError('Cannot get subscription without providing the id!');
   }
 
-  const subscription = (await db.collection(Collections.Subscriptions)
+  const subscription = (await db.collection(COLLECTIONS.Subscriptions)
     .doc(subscriptionId)
     .get()).data() as Nullable<ISubscriptionEntity>;
 

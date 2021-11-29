@@ -2,7 +2,8 @@ import { createTestCommon } from './createTestCommon';
 import { createTestFundingRequest, createTestJoinRequest } from './createTestProposal';
 import { proposalsApp } from './supertests';
 import { getTestAuthToken } from './auth';
-import { ICommonEntity, IProposalEntity, IVoteEntity } from 'types';
+import { IProposalEntity, IVoteEntity } from 'types';
+import { ICommon } from '../../functions/src/shared/interfaces/ICommon';
 
 export const createTestVote = async ({
  common = null,
@@ -13,7 +14,7 @@ export const createTestVote = async ({
  proposalType = 'join',
  outcome = 'approved'
 }: {
-  common: ICommonEntity,
+  common: ICommon,
   proposal: IProposalEntity,
   voterId: string,
   commonCreatorId: string,

@@ -1,6 +1,6 @@
 import { ISubscriptionEntity } from 'types';
 
-import { EVENT_TYPES } from '../../../../../event/event';
+import { EVENT_TYPES } from '../../../../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../../../../util/db/eventDbService';
 import { isFinalized, isPending, isSuccessful } from '../../../helpers';
 import { IPaymentEntity } from '../../../types';

@@ -2,7 +2,7 @@ import { ISubscriptionEntity, SharedOmit } from 'types';
 import { firestore } from 'firebase-admin';
 import { v4 } from 'uuid';
 
-import { BaseEntityType } from '../../util/types';
+import { BaseEntity } from '../../shared/types/BaseEntity';
 
 import { SubscriptionsCollection } from './index';
 
@@ -13,7 +13,7 @@ import { SubscriptionsCollection } from './index';
  *
  * @param subscription - the subscription to be saves
  */
-export const addSubscription = async (subscription: SharedOmit<ISubscriptionEntity, BaseEntityType>): Promise<ISubscriptionEntity> => {
+export const addSubscription = async (subscription: SharedOmit<ISubscriptionEntity, BaseEntity>): Promise<ISubscriptionEntity> => {
   const subscriptionDoc: ISubscriptionEntity = {
     id: v4(),
 

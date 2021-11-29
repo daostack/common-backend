@@ -2,7 +2,7 @@ import { IJoinRequestProposal } from 'types';
 
 import { addCommonMemberByProposalId } from '../../../../../common/business/addCommonMember';
 import { updateCommonBalance } from '../../../../../common/business/updateCommonBalance';
-import { EVENT_TYPES } from '../../../../../event/event';
+import { EVENT_TYPES } from '../../../../../shared/enums/EVENT_TYPES';
 import { proposalDb } from '../../../../../proposals/database';
 import { createEvent } from '../../../../../util/db/eventDbService';
 import { CommonError } from '../../../../../util/errors';

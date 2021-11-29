@@ -16,15 +16,6 @@ export const ErrorCodes = {
   CirclePayError: 'External.CirclePayError'
 };
 
-export const Collections = {
-  Subscriptions: 'subscriptions',
-  Proposals: 'proposals',
-  Payments: 'payments',
-  Commons: 'daos',
-  Events: 'event',
-  Cards: 'cards'
-};
-
 export const runtimeOptions = {
   timeoutSeconds: 540
 };

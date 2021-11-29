@@ -1,10 +1,11 @@
-import { IDiscussionMessage, IProposalEntity, ItemType } from 'types';
+import { IProposalEntity, ItemType } from 'types';
 import { IDiscussion } from '../../shared/interfaces/IDiscussion';
+import { IDiscussionMessage } from '../../shared/interfaces/IDiscussionMessage';
 import { discussionDb } from '../../discussion/database';
 import { discussionMessageDb } from '../../discussionMessage/database';
 import { proposalDb } from '../../proposals/database';
 import { createEvent } from '../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../event/event';
+import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { FLAGS, TYPES } from '../constants';
 
 /**

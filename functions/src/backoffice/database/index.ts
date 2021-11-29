@@ -1,5 +1,5 @@
 import { IPaymentEntity } from '../../circlepay/payments/types';
-import { Collections } from '../../constants';
+import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { db } from '../../settings';
 import { IUserEntity } from '../../util/types';
 import { getCircleBalance } from './getCircleBalance';
@@ -10,10 +10,10 @@ import { getPayin } from './getPayin';
 import { addCircleBalance } from './addCircleBalance';
 import { IPayoutEntity } from '../../circlepay/payouts/types';
 import { ICircleBalanceBase } from '../types';
-import { ICommonEntity, IProposalEntity, ISubscriptionEntity } from 'types';
+import { IProposalEntity, ISubscriptionEntity } from 'types';
+import { ICommon } from '../../shared/interfaces/ICommon'
 
-
-export const SubscriptionsCollection = db.collection(Collections.Subscriptions)
+export const SubscriptionsCollection = db.collection(COLLECTIONS.Subscriptions)
 .withConverter<ISubscriptionEntity>({
     fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): ISubscriptionEntity {
     return snapshot.data() as ISubscriptionEntity;
@@ -23,7 +23,7 @@ export const SubscriptionsCollection = db.collection(Collections.Subscriptions)
     }
 });
 
-export const PayoutsCollection = db.collection(Collections.Payouts)
+export const PayoutsCollection = db.collection(COLLECTIONS.Payouts)
 .withConverter<IPayoutEntity>({
     fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IPayoutEntity {
     return snapshot.data() as IPayoutEntity;
@@ -34,18 +34,18 @@ export const PayoutsCollection = db.collection(Collections.Payouts)
 });
 
 // this is wrong. Why not use the CommonCollection from the common domain?
-export const CommonCollection = db.collection(Collections.Commons)
-.withConverter<ICommonEntity>({
-    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): ICommonEntity {
-    return snapshot.data() as ICommonEntity;
+export const CommonCollection = db.collection(COLLECTIONS.Commons)
+.withConverter<ICommon>({
+    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): ICommon {
+    return snapshot.data() as ICommon;
     },
-    toFirestore(object: ICommonEntity | Partial<ICommonEntity>): FirebaseFirestore.DocumentData {
+    toFirestore(object: ICommon | Partial<ICommon>): FirebaseFirestore.DocumentData {
     return object;
     }
 });
 
 
-export const PaymentsCollection = db.collection(Collections.Payments)
+export const PaymentsCollection = db.collection(COLLECTIONS.Payments)
   .withConverter<IPaymentEntity>({
     fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IPaymentEntity {
       return snapshot.data() as IPaymentEntity;
@@ -57,7 +57,7 @@ export const PaymentsCollection = db.collection(Collections.Payments)
   });
 
 
-export const ProposalsCollection = db.collection(Collections.Proposals)
+export const ProposalsCollection = db.collection(COLLECTIONS.Proposals)
 .withConverter<IProposalEntity>({
     fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IProposalEntity {
     return snapshot.data() as IProposalEntity;
@@ -67,7 +67,7 @@ export const ProposalsCollection = db.collection(Collections.Proposals)
     }
 });
 
-export const UsersCollection = db.collection(Collections.Users)
+export const UsersCollection = db.collection(COLLECTIONS.Users)
 .withConverter<IUserEntity>({
     fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IUserEntity {
     return snapshot.data() as IUserEntity;
@@ -77,7 +77,7 @@ export const UsersCollection = db.collection(Collections.Users)
     }
 });
 
-export const CircleBalancesCollection = db.collection(Collections.CircleBalances)
+export const CircleBalancesCollection = db.collection(COLLECTIONS.CircleBalances)
   .withConverter<ICircleBalanceBase>({
     fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): ICircleBalanceBase {
       return snapshot.data() as ICircleBalanceBase;

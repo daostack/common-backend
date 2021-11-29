@@ -8,7 +8,7 @@ import { ErrorCodes } from '../../../constants';
 import { getCircleHeaders } from '../../index';
 import { payoutDb } from '../database';
 import { createEvent } from '../../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../../event/event';
+import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 
 export const updatePayoutStatus = async (payout: IPayoutEntity): Promise<void> => {
   if (!payout.executed) {

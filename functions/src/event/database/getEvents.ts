@@ -1,5 +1,5 @@
 import admin from 'firebase-admin';
-import { EVENT_TYPES } from '../event';
+import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { IEventEntity } from '../types';
 import { EventsCollection } from './index';
 import { CommonError } from '../../util/errors';

@@ -1,9 +1,9 @@
 import { IBaseEntity } from '../util/types';
-import { IUpdatableCommonEntity } from '../common/database/updateCommon';
+import { IUpdatableCommon } from '../shared/interfaces/IUpdatableCommon';
 
 export interface ICommonEditHistory extends IBaseEntity {
 	commonId: string,
 	changedBy: string,
-	originalDocument: IUpdatableCommonEntity,
-	newDocument: IUpdatableCommonEntity,
+	originalDocument: IUpdatableCommon,
+	newDocument: IUpdatableCommon,
 }

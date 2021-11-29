@@ -2,7 +2,8 @@ import { IEventModel } from 'types';
 import * as functions from 'firebase-functions';
 import { notifyData } from '../notification/notification'
 import { createNotification } from '../util/db/notificationDbService';
-import { eventData, EVENT_TYPES } from './event'
+import { eventData } from './event';
+import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES'
 import { proposalDb } from '../proposals/database';
 
 /**

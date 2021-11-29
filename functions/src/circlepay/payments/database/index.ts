@@ -1,5 +1,5 @@
 import { db } from '../../../util';
-import { Collections } from '../../../constants';
+import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
 
 import { IPaymentEntity } from 'types';
 import { addPayment } from './addPayment';
@@ -8,7 +8,7 @@ import { getPayments } from './getPayments';
 import { getPayment } from './getPayment';
 import { deletePayment } from './deletePayment';
 
-export const PaymentsCollection = db.collection(Collections.Payments)
+export const PaymentsCollection = db.collection(COLLECTIONS.Payments)
   .withConverter<IPaymentEntity>({
     fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IPaymentEntity {
       return snapshot.data() as IPaymentEntity;

@@ -13,11 +13,11 @@ export const updateDiscussion = async (discussionId: string, discussion: IDiscus
   const discussionDoc = {
     ...discussion,
     updatedAt: firestore.Timestamp.now(),
-  }
+  };
 
   await discussionCollection
 		.doc(discussionId)
 		.update(discussionDoc);
 
   return discussionDoc;
-}
+};

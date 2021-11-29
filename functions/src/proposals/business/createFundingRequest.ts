@@ -4,10 +4,11 @@ import * as yup from 'yup';
 import { isCommonMember } from '../../common/business';
 import { commonDb } from '../../common/database';
 import { env, StatusCodes } from '../../constants';
-import { EVENT_TYPES } from '../../event/event';
+import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../util/db/eventDbService';
 import { CommonError } from '../../util/errors';
-import { fileValidationSchema, imageValidationSchema, linkValidationSchema } from '../../util/schemas';
+import { fileValidationSchema, imageValidationSchema } from '../../util/schemas';
+import { linkValidationSchema } from '../../shared/schemas/linkValidationSchema';
 import { Nullable } from '../../shared/types/Nullable';
 import { validate } from '../../util/validate';
 
