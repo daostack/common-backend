@@ -1,9 +1,10 @@
 import { firestore } from 'firebase-admin';
+import { v4 } from 'uuid';
+
 import { commonHistoryCollection } from './index';
-import { ICommonEditHistory } from '../types';
+import { ICommonEditHistory } from '../../shared/interfaces/ICommonEditHistory';
 import { ICommon } from '../../shared/interfaces/ICommon';
 import { IUpdatableCommon } from '../../shared/interfaces/IUpdatableCommon';
-import { v4 } from 'uuid';
 
 /**
  * Add a record of original and new common data to commonEditHistory collection
@@ -13,7 +14,6 @@ import { v4 } from 'uuid';
  *                           the new common to save and the user responsible for the changes
  */
 export const addCommonHistory = async (originalCommon: ICommon, changes: IUpdatableCommon,  userId: string): Promise<ICommonEditHistory> => {
-
   const commonHistoryRecordDoc: ICommonEditHistory = {
     id: v4(),
     createdAt: firestore.Timestamp.now(),
@@ -22,7 +22,7 @@ export const addCommonHistory = async (originalCommon: ICommon, changes: IUpdata
     changedBy: userId,
     originalDocument: originalCommon,
     newDocument: changes as ICommon,
-  }
+  };
 
   await commonHistoryCollection
     .doc(commonHistoryRecordDoc.id)
