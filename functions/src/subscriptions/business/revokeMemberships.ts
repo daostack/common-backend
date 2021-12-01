@@ -3,7 +3,7 @@ import { firestore } from 'firebase-admin';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { ISubscription } from '../../shared/interfaces/ISubscription';
 
-//import { CancellationReason } from './cancelSubscription';
+//import { CANCELLATION_REASON } from './cancelSubscription';
 //import { revokeMembership } from './revokeMembership';
 
 //const db = firestore();
@@ -17,7 +17,7 @@ export const revokeMemberships = async (): Promise<void> => {
   // Only get the subscription cancelled by user, because the subscriptions
   // canceled by payment failure should already be revoked
   const subscriptions = await db.collection(COLLECTIONS.Subscriptions)
-    .where('status', '==', CancellationReason.CanceledByUser)
+    .where('status', '==', CANCELLATION_REASON.CanceledByUser)
     .where('revoked', '==', false)
     .get() as firestore.QuerySnapshot<ISubscription>;
 

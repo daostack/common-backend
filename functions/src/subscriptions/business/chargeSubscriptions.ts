@@ -64,11 +64,9 @@ export const chargeSubscriptions = async (): Promise<void> => {
         status (${subscriptionEntity.status}) was in the charge loop.
       `);
     }
-
   }
 
   await Promise.all(promiseArr);
 
   logger.info(`Subscriptions charged successfully`);
-
 };

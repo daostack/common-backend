@@ -1,4 +1,5 @@
 import * as functions from 'firebase-functions';
+
 import { RUNTIME_OPTIONS } from '../../shared/configs/RUNTIME_OPTIONS';
 import { chargeSubscriptions, revokeMemberships } from '../business';
 

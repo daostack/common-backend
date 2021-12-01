@@ -1,12 +1,8 @@
 import { firestore } from 'firebase-admin';
 
 import { ISubscription } from '../../shared/interfaces/ISubscription';
+import { ISubscriptionExistsArgs } from '../../shared/interfaces/ISubscriptionExistsArgs';
 import { SubscriptionsCollection } from './index';
-
-interface ISubscriptionExistsArgs {
-  id?: string;
-  proposalId?: string;
-}
 
 /**
  * Checks if subscription exists by one of the

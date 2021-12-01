@@ -1,5 +1,4 @@
 import admin from 'firebase-admin';
-
 import WriteResult = admin.firestore.WriteResult;
 
 import { Nullable } from '../../shared/types/Nullable';

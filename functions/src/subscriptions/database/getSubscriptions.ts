@@ -1,11 +1,8 @@
 import { firestore } from 'firebase-admin';
 
 import { ISubscription } from '../../shared/interfaces/ISubscription';
+import { IGetSubscriptionsOptions } from '../../shared/interfaces/IGetSubscriptionsOptions';
 import { SubscriptionsCollection } from './index';
-
-interface IGetSubscriptionsOptions {
-  userId?: string;
-}
 
 /**
  * Returns all subscriptions matching the chosen options
@@ -16,10 +13,8 @@ export const getSubscriptions = async (options: IGetSubscriptionsOptions): Promi
   let subscriptionsQuery: firestore.Query<ISubscription> = SubscriptionsCollection;
 
   if(options.userId) {
-    subscriptionsQuery = subscriptionsQuery.where('userId', '==', options.userId)
+    subscriptionsQuery = subscriptionsQuery.where('userId', '==', options.userId);
   }
 
-  return (await subscriptionsQuery.get()).docs
-    .map(bankAccount => bankAccount.data());
+  return (await subscriptionsQuery.get()).docs.map(bankAccount => bankAccount.data());
 };
-

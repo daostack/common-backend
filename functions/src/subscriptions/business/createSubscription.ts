@@ -27,17 +27,12 @@ export const createSubscription = async (proposal: IProposal): Promise<ISubscrip
   }
 
   if (proposal.type !== 'join') {
-    throw new CommonError('Cannot create subscription for proposals that are not join proposals', {
-      proposal
-    });
+    throw new CommonError('Cannot create subscription for proposals that are not join proposals', { proposal });
   }
-
 
   // Check if there is already subscription created for the common
   if (await subscriptionDb.exists({ proposalId: proposal.id })) {
-    throw new CommonError('There is already created subscription for this proposal', {
-      proposal
-    });
+    throw new CommonError('There is already created subscription for this proposal', { proposal });
   }
 
   // Acquire the required data
@@ -64,24 +59,23 @@ export const createSubscription = async (proposal: IProposal): Promise<ISubscrip
     metadata: {
       common: {
         id: common.id,
-        name: common.name
-      }
-    }
+        name: common.name,
+      },
+    },
   });
 
   // Subscription is created so broadcast that
   await createEvent({
     userId: subscription.userId,
     objectId: subscription.id,
-    type: EVENT_TYPES.SUBSCRIPTION_CREATED
+    type: EVENT_TYPES.SUBSCRIPTION_CREATED,
   });
 
   // Charge the subscription for the initial payment
   const payment = await createSubscriptionPayment({
     subscriptionId: subscription.id,
-    sessionId: v4()
+    sessionId: v4(),
   });
-
 
   if (isSuccessful(payment)) {
     // Add the member to the common
@@ -91,7 +85,7 @@ export const createSubscription = async (proposal: IProposal): Promise<ISubscrip
     await createEvent({
       type: EVENT_TYPES.REQUEST_TO_JOIN_EXECUTED,
       userId: proposal.proposerId,
-      objectId: proposal.id
+      objectId: proposal.id,
     });
   } else {
     logger.warn('Initial subscription payment for subscription failed!', { subscription, payment });

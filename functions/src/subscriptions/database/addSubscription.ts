@@ -4,9 +4,7 @@ import { v4 } from 'uuid';
 import { BaseEntity } from '../../shared/types/BaseEntity';
 import { SharedOmit } from '../../shared/types/SharedOmit';
 import { ISubscription } from '../../shared/interfaces/ISubscription';
-
 import { SubscriptionsCollection } from './index';
-
 
 /**
  * Prepares the passed subscription for saving and saves it. Please note that
@@ -23,7 +21,7 @@ export const addSubscription = async (subscription: SharedOmit<ISubscription, Ba
 
     charges: 0,
 
-    ...(subscription as ISubscription)
+    ...(subscription as ISubscription),
   };
 
   if (process.env.NODE_ENV === 'test') {
