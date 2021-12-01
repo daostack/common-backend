@@ -1,12 +1,9 @@
 import * as yup from 'yup';
 
 import { validate } from '../../util/validate';
-
 import { firestore } from 'firebase-admin';
 import { ItemType, IModeration } from '@common/types';
-import { UnauthorizedError } from '../../util/errors';
 import { updateEntity } from './updateEntity';
-import { commonDb } from '../../common/database';
 import { FLAGS, TYPES } from '../constants';
 import { db } from '../../util';
 
@@ -16,7 +13,6 @@ const reportContentDataValidationScheme = yup.object({
     moderatorNote: yup.string().required(),
     itemId: yup.string().required(),
   }).required(),
-  commonId: yup.string().required(),
   userId: yup.string().required(),
   type: yup.string()
      .oneOf(Object.values(TYPES)),
@@ -30,20 +26,14 @@ type ReportContentPayload = yup.InferType<typeof reportContentDataValidationSche
  * @return The item that was updated
  */
 export const reportContent = async (reportContentPayload: ReportContentPayload): Promise<ItemType> => {
-  
   await validate<ReportContentPayload>(
     reportContentPayload,
     reportContentDataValidationScheme,
   );
 
-  const { moderationData, commonId, userId, type } = reportContentPayload;
-  const common = await commonDb.get(commonId);
-  const memberIds = common.members.map((member) => member.userId);
+  const { moderationData, userId, type } = reportContentPayload;
 
-  // all members, and only members can report content
-  if (!memberIds.includes(userId)) {
-    throw new UnauthorizedError();
-  }
+  // all common users should be able to report
 
   const item = (await db.collection(type).doc(moderationData.itemId).get()).data();
 
