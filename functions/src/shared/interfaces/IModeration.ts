@@ -1,7 +1,4 @@
 import { firestore } from 'firebase-admin';
-import { IDiscussion } from './IDiscussion';
-import { IDiscussionMessage } from './IDiscussionMessage';
-import { IProposal } from './IProposal';
 
 export interface IModeration {
 	flag: string;
@@ -13,5 +10,3 @@ export interface IModeration {
   countdownPeriod?: number;
   quietEnding?: number;
 }
-
-export type ItemType = IDiscussion | IDiscussionMessage | IProposal;

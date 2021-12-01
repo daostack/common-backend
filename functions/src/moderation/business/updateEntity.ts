@@ -1,4 +1,4 @@
-import { ItemType } from 'types';
+import { ItemType } from '../../shared/types/ItemType';
 import { IProposal } from '../../shared/interfaces/IProposal';
 import { IDiscussion } from '../../shared/interfaces/IDiscussion';
 import { IDiscussionMessage } from '../../shared/interfaces/IDiscussionMessage';
@@ -9,6 +9,7 @@ import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { MODERATION_TYPES } from '../../shared/enums/MODERATION_TYPES';
 import { MODERATION_FLAGS } from '../../shared/enums/MODERATION_FLAGS';
+
 /**
  * Mapping each entity to the corresponsing database update function
  * @param  itemId  - the id of the item we want to update
@@ -17,6 +18,7 @@ import { MODERATION_FLAGS } from '../../shared/enums/MODERATION_FLAGS';
  */
 export const updateEntity = async (itemId: string, item: ItemType, type: string): Promise<any> => {
   let eventType = '';
+
   switch (type) {
     case MODERATION_TYPES.discussion:
       eventType = EVENT_TYPES.DISCUSSION_REPORTED;
@@ -33,12 +35,13 @@ export const updateEntity = async (itemId: string, item: ItemType, type: string)
     default:
       break;
   }
+
   // this event creats a notification for the moderator that an item was reported
   if (item.moderation.flag === MODERATION_FLAGS.reported) {
     await createEvent({
       userId: item.moderation.reporter,
       objectId: itemId,
-      type: eventType as EVENT_TYPES
-    })
+      type: eventType as EVENT_TYPES,
+    });
   }
-}
+};
