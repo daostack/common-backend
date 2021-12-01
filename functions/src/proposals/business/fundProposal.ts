@@ -2,7 +2,9 @@ import { CommonError } from '../../util/errors';
 
 import { proposalDb } from '../database';
 import { commonDb } from '../../common/database';
-import { updateCommonBalance } from '../../common/business/updateCommonBalance';
+import { updateCommonBalanceTransaction } from '../../common/business/updateCommonBalance';
+import { runTransaction } from 'functions/src/settings';
+import { updateProposalTransactional } from '../database/updateProposal';
 
 /**
  * Changes the status of the proposal and updates the common. If the common currently has
@@ -38,9 +40,12 @@ export const fundProposal = async (proposalId: string): Promise<void> => {
   proposal.fundingState = 'available';
 
   // Persist the changes asynchronously
-  await Promise.all([
-    // Change the commons balance and update the funding proposal
-    updateCommonBalance(proposal.commonId, proposal.fundingRequest.amount * -1),
-    proposalDb.update(proposal)
-  ]);
+  return runTransaction(async (transaction) => {
+    updateCommonBalanceTransaction(
+      transaction,
+      common.id,
+      proposal.fundingRequest.amount * -1
+    );
+    updateProposalTransactional(transaction, proposal);
+  });
 };

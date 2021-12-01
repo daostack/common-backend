@@ -38,6 +38,11 @@ if(process.env.NODE_ENV === 'test') {
 
 export const db = admin.firestore();
 export const getSecret = getSecretFn;
+export const runTransaction = db.runTransaction;
+export const {
+  FieldValue: {increment, serverTimestamp},
+} = admin.firestore;
+export type Transaction = admin.firestore.Transaction
 
 db.settings({
   ignoreUndefinedProperties: true

@@ -7,7 +7,7 @@ import Query = admin.firestore.Query;
 
 interface IGetEventsOptions {
   userId?: string;
-  objectId?: string;
+  objectId?: string | string[];
 
   /**
    * Get the last {number} of elements sorted
@@ -38,7 +38,7 @@ export const getEvents = async (options: IGetEventsOptions): Promise<IEventEntit
   let eventsQuery: Query<IEventEntity> = EventsCollection;
 
   if (options.objectId) {
-    eventsQuery = eventsQuery.where('objectId', '==', options.objectId);
+    eventsQuery = eventsQuery.where('objectId', options.objectId === 'string' ? '==' : 'in', options.objectId);
   }
 
   if (options.userId) {

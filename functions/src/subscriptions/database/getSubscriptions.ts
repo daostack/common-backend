@@ -4,6 +4,7 @@ import { firestore } from 'firebase-admin';
 
 interface IGetSubscriptionsOptions {
   userId?: string;
+  proposalId?: string | string[];
 }
 
 /**
@@ -11,11 +12,18 @@ interface IGetSubscriptionsOptions {
  *
  * @param options - The options for filtering the subscriptions
  */
-export const getSubscriptions = async (options: IGetSubscriptionsOptions): Promise<ISubscriptionEntity[]> => {
+ export const getSubscriptions = async (options: IGetSubscriptionsOptions): Promise<ISubscriptionEntity[]> => {
   let subscriptionsQuery: firestore.Query<ISubscriptionEntity> = SubscriptionsCollection;
 
   if(options.userId) {
     subscriptionsQuery = subscriptionsQuery.where('userId', '==', options.userId)
+  }
+  if (options.proposalId) {
+    subscriptionsQuery = subscriptionsQuery.where(
+      'proposalId',
+      typeof options.proposalId === 'string' ? '==' : 'in',
+      options.proposalId
+    );
   }
 
   return (await subscriptionsQuery.get()).docs

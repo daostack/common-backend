@@ -4,6 +4,7 @@ import { commonDb } from '../database';
 import { IUpdatableCommonEntity } from '../database/updateCommon';
 import { ArgumentError } from '../../util/errors';
 import FieldValue = admin.firestore.FieldValue;
+import { increment, Transaction } from 'functions/src/settings';
 
 /**
  * Update the common balance and total raised value
@@ -37,4 +38,30 @@ export const updateCommonBalance = async (commonId: string, amount: number): Pro
 
   // Save the changes
   await commonDb.update(updatePayload);
+};
+export const updateCommonBalanceTransaction = async (
+  transaction: Transaction,
+  commonId: string,
+  amount: number
+) => {
+  if (!amount) {
+    throw new ArgumentError('amount', amount);
+  }
+
+  // Create the update payload
+  const updatePayload: IUpdatableCommonEntity = {
+    id: commonId,
+
+    balance: increment(amount) as any
+  };
+
+  // Modify the total raised value only if the amount
+  // is positive.
+  if (amount > 0) {
+    updatePayload.raised = increment(amount) as any;
+  }
+
+  // Save the changes
+  const commonDocRef = db.doc(`daos/${commonId}`);
+  return transaction.update(commonDocRef, updatePayload);
 };

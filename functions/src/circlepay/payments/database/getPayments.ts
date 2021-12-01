@@ -15,7 +15,7 @@ export interface IGetPaymentsOptions {
    * Filter so only payments for subscription
    * fill be returned
    */
-  subscriptionId?: string;
+  subscriptionId?: string | string[];
 
   /**
    * Filter by the status of the payment
@@ -65,7 +65,11 @@ export const getPayments = async (options: IGetPaymentsOptions): Promise<IPaymen
   if (options.subscriptionId) {
     paymentsQuery = paymentsQuery
       .where('type', '==', 'subscription')
-      .where('subscription.id', '==', options.subscriptionId);
+      .where(
+        'subscription.id',
+        typeof options.subscriptionId === 'string' ? '==' : 'in',
+        options.subscriptionId
+      );
   }
 
   if (options.status) {
