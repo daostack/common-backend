@@ -4,7 +4,7 @@ import { v4 } from 'uuid';
 import { BaseEntity } from '../../../shared/types/BaseEntity';
 import { SharedOmit } from '../../../shared/types/SharedOmit';
 
-import { IPayoutEntity } from '../types';
+import { IPayout } from '../../../shared/interfaces/IPayout';
 import { PayoutsCollection } from './index';
 
 /**
@@ -13,8 +13,8 @@ import { PayoutsCollection } from './index';
  *
  * @param payout - the payout to be saved
  */
-export const addPayout = async (payout: SharedOmit<IPayoutEntity, BaseEntity>): Promise<IPayoutEntity> => {
-  const payoutDoc: IPayoutEntity = {
+export const addPayout = async (payout: SharedOmit<IPayout, BaseEntity>): Promise<IPayout> => {
+  const payoutDoc: IPayout = {
     id: v4(),
 
     createdAt: firestore.Timestamp.now(),

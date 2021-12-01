@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-import { IPayoutEntity } from '../types';
+import { IPayout } from '../../../shared/interfaces/IPayout';
 import { externalRequestExecutor } from '../../../util';
 import { ICircleGetPayoutResponse } from '../../types';
 import { circlePayApi } from '../../../settings';
@@ -10,7 +10,7 @@ import { payoutDb } from '../database';
 import { createEvent } from '../../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 
-export const updatePayoutStatus = async (payout: IPayoutEntity): Promise<void> => {
+export const updatePayoutStatus = async (payout: IPayout): Promise<void> => {
   if (!payout.executed) {
     logger.error('Only executed proposal have statuses', { payout });
 

@@ -1,4 +1,4 @@
-import { IPayoutEntity } from '../types';
+import { IPayout } from '../../../shared/interfaces/IPayout';
 import { CommonError } from '../../../util/errors';
 import { externalRequestExecutor } from '../../../util';
 import axios from 'axios';
@@ -17,7 +17,7 @@ import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
  *
  * @param payout - The payout to be executed
  */
-export const executePayout = async (payout: IPayoutEntity): Promise<void> => {
+export const executePayout = async (payout: IPayout): Promise<void> => {
   if (payout.executed) {
     throw new CommonError('Cannot reexecute payout!', {
       payout

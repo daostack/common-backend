@@ -1,7 +1,7 @@
 import * as yup from 'yup';
 import crypto from 'crypto';
 
-import { IPayoutEntity } from '../types';
+import { IPayout } from '../../../shared/interfaces/IPayout';
 import { validate } from '../../../util/validate';
 import { bankAccountDb } from '../../backAccounts/database';
 import { payoutDb } from '../database';
@@ -25,7 +25,7 @@ const createProposalPayoutValidationSchema = yup.object({
 
 type CreateProposalPayoutPayload = yup.InferType<typeof createProposalPayoutValidationSchema>;
 
-export const createProposalPayout = async (payload: CreateProposalPayoutPayload): Promise<IPayoutEntity> => {
+export const createProposalPayout = async (payload: CreateProposalPayoutPayload): Promise<IPayout> => {
   // Validate the payload
   await validate(payload, createProposalPayoutValidationSchema);
 

@@ -1,6 +1,6 @@
 import * as yup from 'yup';
 import { validate } from '../../../util/validate';
-import { IPayoutEntity } from '../types';
+import { IPayout } from '../../../shared/interfaces/IPayout';
 import { createIndependentPayout } from './createIndependentPayout';
 import { createProposalPayout } from './createProposalPayout';
 
@@ -35,7 +35,7 @@ const createPayoutValidationScheme = yup.object({
 
 type ICreatePayoutPayload = yup.InferType<typeof createPayoutValidationScheme>;
 
-export const createPayout = async (payload: ICreatePayoutPayload): Promise<IPayoutEntity> => {
+export const createPayout = async (payload: ICreatePayoutPayload): Promise<IPayout> => {
   // Validate the payload
   await validate(payload, createPayoutValidationScheme);
 
