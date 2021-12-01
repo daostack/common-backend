@@ -21,4 +21,4 @@ export const updateUser = async (userId: string, userDoc: IUser): Promise<IUser>
    .update(userDoc);
 
   return userDoc;
-}; 
+};

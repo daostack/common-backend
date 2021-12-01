@@ -3,33 +3,7 @@ import { firestore } from 'firebase-admin';
 import { CommonError } from '../../util/errors';
 import { UserCollection } from './index';
 import { IUser } from '../../shared/interfaces/IUser';
-
-export interface IGetUsersOptions {
-  /**
-   * Get the users for the ids. If the ID is not found no error will be thrown!
-   */
-  ids?: string[];
-
-  /**
-   * Get the last {number} of elements sorted
-   * by createdAt date
-   */
-  last?: number;
-
-  /**
-   * Get the first {number} of elements sorted
-   * by createdAt date
-   */
-  first?: number;
-
-  /**
-   * If sorting skip {number} elements
-   */
-  after?: number;
-
-  sortByAsc?: string;
-  sortByDesc?: string;
-}
+import { IGetUsersOptions } from '../../shared/interfaces/IGetUsersOptions';
 
 /**
  * Returns array of all votes casted to the user
