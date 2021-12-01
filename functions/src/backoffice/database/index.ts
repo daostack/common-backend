@@ -1,6 +1,6 @@
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { db } from '../../settings';
-import { IUserEntity } from '../../util/types';
+import { IUser } from '../../shared/interfaces/IUser';
 import { getCircleBalance } from './getCircleBalance';
 import { getCircleBalanceHistorical } from './getCircleBalanceHistorical';
 import { getCommonBalance } from './getCommonBalance';
@@ -69,11 +69,11 @@ export const ProposalsCollection = db.collection(COLLECTIONS.Proposals)
 });
 
 export const UsersCollection = db.collection(COLLECTIONS.Users)
-.withConverter<IUserEntity>({
-    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IUserEntity {
-    return snapshot.data() as IUserEntity;
+.withConverter<IUser>({
+    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IUser {
+    return snapshot.data() as IUser;
     },
-    toFirestore(object: IUserEntity | Partial<IUserEntity>): FirebaseFirestore.DocumentData {
+    toFirestore(object: IUser | Partial<IUser>): FirebaseFirestore.DocumentData {
     return object;
     }
 });

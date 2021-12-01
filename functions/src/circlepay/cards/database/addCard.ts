@@ -4,7 +4,7 @@ import { v4 } from 'uuid';
 import { BaseEntity } from '../../../shared/types/BaseEntity';
 import { SharedOmit } from '../../../shared/types/SharedOmit';
 
-import { ICardEntity } from '../types';
+import { ICard } from '../../../shared/interfaces/ICard';
 import { CardCollection } from './index';
 
 /**
@@ -13,14 +13,14 @@ import { CardCollection } from './index';
  *
  * @param card - the card to be saved
  */
-export const addCard = async (card: SharedOmit<ICardEntity, BaseEntity>): Promise<ICardEntity> => {
-  const cardDoc: ICardEntity = {
+export const addCard = async (card: SharedOmit<ICard, BaseEntity>): Promise<ICard> => {
+  const cardDoc: ICard = {
     id: v4(),
 
     createdAt: firestore.Timestamp.now(),
     updatedAt: firestore.Timestamp.now(),
 
-    ...card
+    ...card,
   };
 
   if (process.env.NODE_ENV === 'test') {

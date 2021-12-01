@@ -9,13 +9,6 @@ export type Promisable<T> = T | Promise<T>;
 
 export type CirclePaymentStatus = 'pending' | 'confirmed' | 'paid' | 'failed';
 
-// @todo Fix
-export interface IUserEntity {
-  id: string;
-
-  email: string;
-}
-
 export interface IPaymentSource {
   id: string;
   type: string;

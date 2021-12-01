@@ -1,6 +1,6 @@
 import { firestore } from 'firebase-admin';
 
-import { ICardEntity } from '../types';
+import { ICard } from '../../../shared/interfaces/ICard';
 import { CardCollection } from './index';
 
 
@@ -13,7 +13,7 @@ import { CardCollection } from './index';
  *
  * @returns - The updated card entity
  */
-export const updateCardInDatabase = async (card: ICardEntity): Promise<ICardEntity> => {
+export const updateCardInDatabase = async (card: ICard): Promise<ICard> => {
   const cardDoc = {
     ...card,
 

@@ -9,7 +9,7 @@ import { billingDetailsValidationSchema } from '../../../util/schemas';
 
 import { ICircleCreateCardPayload, ICircleCreateCardResponse } from '../../types';
 import { getCircleHeaders } from '../../index';
-import { ICardEntity } from '../types';
+import { ICard } from '../../../shared/interfaces/ICard';
 import { userDb } from '../../../users/database';
 import { cardDb } from '../database';
 import { createEvent } from '../../../util/db/eventDbService';
@@ -59,7 +59,7 @@ type CreateCardPayload = yup.InferType<typeof createCardValidationSchema>;
  *
  * @param payload
  */
-export const createCard = async (payload: CreateCardPayload = {}): Promise<ICardEntity> => {
+export const createCard = async (payload: CreateCardPayload = {}): Promise<ICard> => {
   // Validate the passed data
   await validate(payload, createCardValidationSchema);
 

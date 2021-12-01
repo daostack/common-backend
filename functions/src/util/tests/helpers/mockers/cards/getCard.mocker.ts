@@ -1,12 +1,12 @@
 import { NotFoundError } from '../../../../errors';
-import { ICardEntity } from '../../../../../circlepay/cards/types';
+import { ICard } from '../../../../../shared/interfaces/ICard';
 import firebase from 'firebase';
 import Timestamp = firebase.firestore.Timestamp;
 
 
 jest.mock('../../../../../circlepay/cards/database/getCard', () => ({
   getCard: jest.fn()
-    .mockImplementation(async (cardId: string): Promise<ICardEntity> => {
+    .mockImplementation(async (cardId: string): Promise<ICard> => {
       if (cardId === '404') {
         throw new NotFoundError('cardId', cardId);
       }

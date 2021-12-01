@@ -8,6 +8,7 @@ export const getFundingRequestAcceptedTemplate = (country: string, amount: numbe
         ? 'userFundingRequestAcceptedIsraeli'
         : 'userFundingRequestAcceptedForeign');
   }
+
   return 'userFundingRequestAcceptedZeroAmount';
 };
 

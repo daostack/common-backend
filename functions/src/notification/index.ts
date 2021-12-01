@@ -1,16 +1,10 @@
 import * as functions from 'firebase-functions';
+
 import { getUserById } from '../util/db/userDbService';
 import Notification from './notification';
 import emailClient from './email';
 import { notifyData } from './notification';
-
-export interface INotificationModel {
-    userFilter: string[],
-    createdAt: string,
-    eventObjectId: string,
-    eventType: string,
-    eventId: string,
-}
+import { INotificationModel } from '../shared/interfaces/INotificationModel';
 
 /**
  * Process notification && email sendings
@@ -19,7 +13,6 @@ export interface INotificationModel {
  * @param notification     - notification object with data of what and to whom to send it
  */
 const processNotification = async (notification: INotificationModel) => {
-
     const currNotifyObj = notifyData[notification.eventType];
 
     if (!currNotifyObj.data) {
@@ -37,8 +30,8 @@ const processNotification = async (notification: INotificationModel) => {
                 const {title, body, image, path} = await currNotifyObj.notification(eventNotifyData);
                 await Notification.send(userData.tokens, title, body, image, path);
               } catch(err) {
-                logger.error('Notification send err -> ', err)
-                throw err
+                logger.error('Notification send err -> ', err);
+                throw err;
               }
             }
         });
@@ -59,4 +52,4 @@ exports.commonNotificationListener = functions
   .document('/notification/{id}')
   .onCreate(async (snap) => {
     return processNotification(snap.data() as INotificationModel);
-  })
+  });

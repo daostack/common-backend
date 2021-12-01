@@ -1,6 +1,6 @@
 import { ArgumentError } from '../../util/errors';
 
-import { IUserEntity } from 'types';
+import { IUser } from '../../shared/interfaces/IUser';
 import { UserCollection } from './index';
 
 /**
@@ -11,7 +11,7 @@ import { UserCollection } from './index';
 * @param userId - The userId of the user we want to find
 * @param userDoc - The user doc with the new updates
 */
-export const updateUser = async (userId: string, userDoc: IUserEntity): Promise<IUserEntity> => {
+export const updateUser = async (userId: string, userDoc: IUser): Promise<IUser> => {
  if (!userId) {
    throw new ArgumentError('userId', userId);
  }

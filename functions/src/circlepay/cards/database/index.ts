@@ -1,6 +1,6 @@
 import { db } from '../../../util';
 import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
-import { ICardEntity } from '../types';
+import { ICard } from '../../../shared/interfaces/ICard';
 
 import { addCard } from './addCard';
 import { getCard } from './getCard';
@@ -8,11 +8,11 @@ import { getCards } from './getCards';
 import { updateCardInDatabase } from './updateCard';
 
 export const CardCollection = db.collection(COLLECTIONS.Cards)
-  .withConverter<ICardEntity>({
-    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): ICardEntity {
-      return snapshot.data() as ICardEntity;
+  .withConverter<ICard>({
+    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): ICard {
+      return snapshot.data() as ICard;
     },
-    toFirestore(object: ICardEntity | Partial<ICardEntity>): FirebaseFirestore.DocumentData {
+    toFirestore(object: ICard | Partial<ICard>): FirebaseFirestore.DocumentData {
       return object;
     }
   });

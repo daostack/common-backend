@@ -1,5 +1,5 @@
-import { IEmailTemplate } from '../index';
 import moment from 'moment';
+import { IEmailTemplate } from '../../../shared/interfaces/IEmailTemplate';
 
 const template = `
   <div>
