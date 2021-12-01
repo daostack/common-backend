@@ -2,7 +2,7 @@ import * as functions from 'firebase-functions';
 
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { IEvent } from '../../shared/interfaces/IEvent';
-import {addPermission} from '../../permissions/business';
+import { addPermission } from '../../permissions/business';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 
 export const onCommonCreated = functions.firestore

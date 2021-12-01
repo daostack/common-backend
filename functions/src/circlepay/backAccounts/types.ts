@@ -1,4 +1,4 @@
-import { IBaseEntity } from '../../util/types';
+import { IBaseEntity } from '../../shared/interfaces/IBaseEntity';
 
 export interface IBankAccountEntity extends IBaseEntity {
   /**

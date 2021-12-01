@@ -48,29 +48,10 @@ export interface ICircleNotification {
   }
 }
 
-export interface IBaseEntity {
-  /**
-   * The main identifier of the common
-   */
-  id: string;
-
-  /**
-   * The time that the entity
-   * was created
-   */
-  createdAt: Timestamp;
-
-  /**
-   * The last time that the entity
-   * was modified
-   */
-  updatedAt: Timestamp;
-}
-
 /**
  * This is just generic trigger function
  *
  * @param eventObj - The object containing the event details
  * @param context - Context about the currently executing trigger
  */
-export type IEventTrigger = (eventObj: IEvent, context: EventContext) => void | Promise<void>
+export type IEventTrigger = (eventObj: IEvent, context: EventContext) => void | Promise<void>;
