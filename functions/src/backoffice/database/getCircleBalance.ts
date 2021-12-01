@@ -3,7 +3,7 @@ import axios from 'axios';
 import { ICircleBalancePayload } from '../types';
 import { circlePayApi } from '../../settings';
 import { externalRequestExecutor } from '../../util';
-import { ErrorCodes } from '../../constants';
+import { ERROR_CODES } from '../../shared/enums/ERROR_CODES';
 import { getCircleHeaders } from '../../circlepay/index';
 
 
@@ -13,7 +13,7 @@ export const getCircleBalance = async() : Promise<any> => {
   return await externalRequestExecutor(async () => {
     return await axios.get<ICircleBalancePayload>(`${circlePayApi}/balances`, headers)
   }, {
-    errorCode: ErrorCodes.CirclePayError,
+    errorCode: ERROR_CODES.CirclePayError,
     userMessage: 'Call to CirclePay failed. Please try again later and if the issue persist contact us.'
   });
 }

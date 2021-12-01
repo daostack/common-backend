@@ -1,7 +1,7 @@
 import * as functions from 'firebase-functions';
 
 import { commonApp, commonRouter } from '../util';
-import { runtimeOptions } from '../util/constants';
+import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
 import { CommonError } from '../util/errors';
 import { responseExecutor } from '../util/responseExecutor';
 import { cancelSubscription, revokeMemberships } from './business';
@@ -47,7 +47,7 @@ if (env.environment !== 'production') {
 
 
 export const subscriptionsApp = functions
-  .runWith(runtimeOptions)
+  .runWith(RUNTIME_OPTIONS)
   .https.onRequest(commonApp(router, {
     unauthenticatedRoutes: [
       '/subscription/revoke',

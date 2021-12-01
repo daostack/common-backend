@@ -1,52 +1,19 @@
-import { IFundingRequestProposal, IProposalFile, IProposalImage, IProposalLink } from 'types';
-import * as yup from 'yup';
-
 import { isCommonMember } from '../../common/business';
 import { commonDb } from '../../common/database';
-import { env, StatusCodes } from '../../constants';
+import { env } from '../../constants';
+import { STATUS_CODES } from '../../shared/enums/STATUS_CODES';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../util/db/eventDbService';
 import { CommonError } from '../../util/errors';
-import { fileValidationSchema, imageValidationSchema } from '../../util/schemas';
-import { linkValidationSchema } from '../../shared/schemas/linkValidationSchema';
 import { Nullable } from '../../shared/types/Nullable';
 import { validate } from '../../util/validate';
-
 import { proposalDb } from '../database';
-
-const createFundingProposalValidationSchema = yup.object({
-  commonId: yup
-    .string()
-    .uuid()
-    .required(),
-
-  proposerId: yup
-    .string()
-    .required(),
-
-  title: yup
-    .string()
-    .required(),
-
-  description: yup
-    .string()
-    .required(),
-
-  amount: yup
-    .number()
-    .required(),
-
-  links: yup.array(linkValidationSchema)
-    .optional(),
-
-  files: yup.array(fileValidationSchema)
-    .optional(),
-
-  images: yup.array(imageValidationSchema)
-    .optional()
-});
-
-type CreateFundingProposalPayload = yup.InferType<typeof createFundingProposalValidationSchema>;
+import { IFundingRequestProposal } from '../../shared/interfaces/IFundingRequestProposal';
+import { IProposalFile } from '../../shared/interfaces/IProposalFile';
+import { IProposalImage } from '../../shared/interfaces/IProposalImage';
+import { IProposalLink } from '../../shared/interfaces/IProposalLink';
+import { createFundingProposalValidationSchema } from '../../shared/schemas/createFundingProposalValidationSchema';
+import { CreateFundingProposalPayload } from '../../shared/types/CreateFundingProposalPayload';
 
 export const createFundingRequest = async (payload: CreateFundingProposalPayload): Promise<IFundingRequestProposal> => {
   await validate<CreateFundingProposalPayload>(payload, createFundingProposalValidationSchema);
@@ -57,12 +24,12 @@ export const createFundingRequest = async (payload: CreateFundingProposalPayload
   // Check if user is member of the common
   if (!isCommonMember(common, payload.proposerId)) {
     throw new CommonError('User tried to create funding request in common, that he is not part of', {
-      statusCode: StatusCodes.Forbidden,
+      statusCode: STATUS_CODES.Forbidden,
 
       userMessage: 'You can only create funding requests in commons, that you are part of',
 
       commonId: common.id,
-      userId: payload.proposerId
+      userId: payload.proposerId,
     });
   }
 
@@ -71,7 +38,6 @@ export const createFundingRequest = async (payload: CreateFundingProposalPayload
   //    be made and paid when the common has enough funding?
 
   // @todo Check if the common has enough funds
-
 
   // Create the funding proposal
   const fundingProposal = await proposalDb.addProposal({
@@ -96,7 +62,7 @@ export const createFundingRequest = async (payload: CreateFundingProposalPayload
     },
 
     countdownPeriod: env.durations.funding.countdownPeriod,
-    quietEndingPeriod: env.durations.funding.quietEndingPeriod
+    quietEndingPeriod: env.durations.funding.quietEndingPeriod,
   });
 
   // Emit funding request created event

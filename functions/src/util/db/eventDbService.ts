@@ -3,13 +3,13 @@ import { firestore } from 'firebase-admin';
 
 import { db } from '../index';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { IEventEntity } from '../../event/types';
+import { IEvent } from '../../shared/interfaces/IEvent';
 import { BaseEntity } from '../../shared/types/BaseEntity';
 
 export const eventCollection = db.collection(COLLECTIONS.Events);
 
-export const createEvent = async (doc: Omit<IEventEntity, BaseEntity>): Promise<IEventEntity> => {
-  const eventDoc: IEventEntity = {
+export const createEvent = async (doc: Omit<IEvent, BaseEntity>): Promise<IEvent> => {
+  const eventDoc: IEvent = {
     ...doc,
     id: v4(),
 

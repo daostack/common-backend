@@ -2,13 +2,10 @@ import admin from 'firebase-admin';
 import moment from 'moment';
 
 import {
-  ISubscriptionEntity,
   IUserEntity,
   IEventObject,
   INotification,
-  IProposalEntity,
   ICardMetadata,
-  IFundingRequestProposal
 } from 'types';
 
 import { cardDb } from '../circlepay/cards/database';
@@ -28,6 +25,9 @@ import { Utils } from '../util/util';
 import { ISendTemplatedEmailData } from './email';
 import { getFundingRequestAcceptedTemplate } from './helpers';
 import { ICommon } from '../shared/interfaces/ICommon';
+import { IProposal } from '../shared/interfaces/IProposal';
+import { IFundingRequestProposal } from '../shared/interfaces/IFundingRequestProposal';
+import { ISubscription } from '../shared/interfaces/ISubscription';
 
 const messaging = admin.messaging();
 
@@ -111,7 +111,7 @@ export const notifyData: Record<string, IEventObject> = {
     },
     notification: async ({commonData, proposalData }: {
       commonData: ICommon,
-      proposalData: IProposalEntity
+      proposalData: IProposal
     }): Promise<Record<string, any>> => {
       return {
         title: `New members want to join ${commonData.name}`,
@@ -553,7 +553,7 @@ export const notifyData: Record<string, IEventObject> = {
     },
 
     email: ({ subscription, user }: {
-      subscription: ISubscriptionEntity;
+      subscription: ISubscription;
       user: IUserEntity;
     }): ISendTemplatedEmailData => ({
       to: user.email,
@@ -579,7 +579,7 @@ export const notifyData: Record<string, IEventObject> = {
     },
 
     email: ({ subscription, user }: {
-      subscription: ISubscriptionEntity;
+      subscription: ISubscription;
       user: IUserEntity;
     }): ISendTemplatedEmailData => ({
       to: user.email,
@@ -609,7 +609,7 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     email: ({ subscription, user, card }: {
-      subscription: ISubscriptionEntity;
+      subscription: ISubscription;
       user: IUserEntity;
       card: ICardEntity;
     }): ISendTemplatedEmailData => ({

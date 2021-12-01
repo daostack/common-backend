@@ -1,7 +1,7 @@
 import admin from 'firebase-admin';
 
 import Timestamp = admin.firestore.Timestamp;
-import { IEventEntity } from '../../event/types';
+import { IEvent } from '../../shared/interfaces/IEvent';
 import { EventContext } from 'firebase-functions/lib/cloud-functions';
 
 export type valueOf<T> = T[keyof T];
@@ -80,4 +80,4 @@ export interface IBaseEntity {
  * @param eventObj - The object containing the event details
  * @param context - Context about the currently executing trigger
  */
-export type IEventTrigger = (eventObj: IEventEntity, context: EventContext) => void | Promise<void>
+export type IEventTrigger = (eventObj: IEvent, context: EventContext) => void | Promise<void>

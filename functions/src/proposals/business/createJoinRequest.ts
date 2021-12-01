@@ -1,36 +1,19 @@
-import { IJoinRequestProposal, IProposalLink } from 'types';
-import * as yup from 'yup';
-
 import { isCardOwner } from '../../circlepay/cards/business/isCardOwner';
 import { isCommonMember } from '../../common/business';
 import { commonDb } from '../../common/database';
-import { env, StatusCodes } from '../../constants';
+import { env } from '../../constants';
+import { STATUS_CODES } from '../../shared/enums/STATUS_CODES';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../util/db/eventDbService';
 import { isTest } from '../../util/environment';
 import { CommonError, NotFoundError } from '../../util/errors';
-import { linkValidationSchema } from '../../shared/schemas/linkValidationSchema';
 import { Nullable } from '../../shared/types/Nullable';
 import { validate } from '../../util/validate';
 import { proposalDb } from '../database';
-
-const createRequestToJoinValidationSchema = yup.object({
-  commonId: yup.string().uuid().required(),
-
-  proposerId: yup.string().required(),
-
-  cardId: yup.string().optional(),
-
-  description: yup.string().required(),
-
-  funding: yup.number().required(),
-
-  links: yup.array(linkValidationSchema).optional(),
-
-  ipAddress: yup.string().required()
-});
-
-type CreateRequestToJoinPayload = yup.InferType<typeof createRequestToJoinValidationSchema>;
+import { IProposalLink } from '../../shared/interfaces/IProposalLink';
+import { IJoinRequestProposal } from '../../shared/interfaces/IJoinRequestProposal';
+import { createRequestToJoinValidationSchema } from '../../shared/schemas/createRequestToJoinValidationSchema';
+import { CreateRequestToJoinPayload } from '../../shared/types/CreateRequestToJoinPayload';
 
 /**
  * Creates new join request based on the provided payload
@@ -66,9 +49,9 @@ export const createJoinRequest = async (payload: CreateRequestToJoinPayload): Pr
       {
         userMessage:
           'Cannot create join request for commons, that you are a member of',
-        statusCode: StatusCodes.BadRequest,
+        statusCode: STATUS_CODES.BadRequest,
 
-        payload
+        payload,
       }
     );
   }
@@ -78,9 +61,9 @@ export const createJoinRequest = async (payload: CreateRequestToJoinPayload): Pr
     throw new CommonError('The funding cannot be less than the minimum required funding', {
         userMessage: `Your join request cannot be created, because the min fee to join is $${(common.metadata.minFeeToJoin / 100)
           .toFixed(2)}, but you provided $${(payload.funding / 100).toFixed(2)}`,
-        statusCode: StatusCodes.BadRequest,
+        statusCode: STATUS_CODES.BadRequest,
 
-        payload
+        payload,
       }
     );
   }
@@ -96,7 +79,7 @@ export const createJoinRequest = async (payload: CreateRequestToJoinPayload): Pr
   if (activeUserJoinRequest.length) {
     throw new CommonError('User with ongoing join request tried to create new one', {
       userMessage: 'You can only have one active join request per common',
-      statusCode: StatusCodes.BadRequest
+      statusCode: STATUS_CODES.BadRequest
     });
   }
 
@@ -109,7 +92,7 @@ export const createJoinRequest = async (payload: CreateRequestToJoinPayload): Pr
 
     description: {
       description: payload.description,
-      links: (payload.links as Nullable<IProposalLink[]>) || []
+      links: (payload.links as Nullable<IProposalLink[]>) || [],
     },
 
     join: {
@@ -117,11 +100,11 @@ export const createJoinRequest = async (payload: CreateRequestToJoinPayload): Pr
       cardId: payload.cardId,
       funding: payload.funding,
       fundingType: common.metadata.contributionType,
-      payments: []
+      payments: [],
     },
 
     countdownPeriod: env.durations.join.countdownPeriod,
-    quietEndingPeriod: env.durations.join.quietEndingPeriod
+    quietEndingPeriod: env.durations.join.quietEndingPeriod,
   })) as IJoinRequestProposal;
 
   // Link the card to the proposal

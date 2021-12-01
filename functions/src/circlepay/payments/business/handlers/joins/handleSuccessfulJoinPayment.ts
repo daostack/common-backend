@@ -1,5 +1,3 @@
-import { IJoinRequestProposal } from 'types';
-
 import { addCommonMemberByProposalId } from '../../../../../common/business/addCommonMember';
 import { updateCommonBalance } from '../../../../../common/business/updateCommonBalance';
 import { EVENT_TYPES } from '../../../../../shared/enums/EVENT_TYPES';
@@ -7,9 +5,10 @@ import { proposalDb } from '../../../../../proposals/database';
 import { createEvent } from '../../../../../util/db/eventDbService';
 import { CommonError } from '../../../../../util/errors';
 import { isSuccessful } from '../../../helpers';
-import { IPaymentEntity } from '../../../types';
+import { IPayment } from '../../../../../shared/interfaces/IPayment';
+import { IJoinRequestProposal } from '../../../../../shared/interfaces/IJoinRequestProposal';
 
-export const handleSuccessfulJoinPayment = async (proposal: IJoinRequestProposal, payment: IPaymentEntity): Promise<void> => {
+export const handleSuccessfulJoinPayment = async (proposal: IJoinRequestProposal, payment: IPayment): Promise<void> => {
   if (!isSuccessful(payment)) {
     throw new CommonError('Cannot handle successful payment when the payment is not successful', {
       payment

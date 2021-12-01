@@ -1,11 +1,8 @@
 import admin from 'firebase-admin';
-
 import WriteResult = admin.firestore.WriteResult;
 
 import { ArgumentError } from '../../../util/errors';
-
 import { VotesCollection } from '../index';
-
 
 /**
  * Deletes vote. Use carefully. If you want to cleanly delete the

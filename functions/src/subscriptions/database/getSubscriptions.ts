@@ -1,6 +1,7 @@
-import { ISubscriptionEntity } from 'types';
-import { SubscriptionsCollection } from './index';
 import { firestore } from 'firebase-admin';
+
+import { ISubscription } from '../../shared/interfaces/ISubscription';
+import { SubscriptionsCollection } from './index';
 
 interface IGetSubscriptionsOptions {
   userId?: string;
@@ -11,8 +12,8 @@ interface IGetSubscriptionsOptions {
  *
  * @param options - The options for filtering the subscriptions
  */
-export const getSubscriptions = async (options: IGetSubscriptionsOptions): Promise<ISubscriptionEntity[]> => {
-  let subscriptionsQuery: firestore.Query<ISubscriptionEntity> = SubscriptionsCollection;
+export const getSubscriptions = async (options: IGetSubscriptionsOptions): Promise<ISubscription[]> => {
+  let subscriptionsQuery: firestore.Query<ISubscription> = SubscriptionsCollection;
 
   if(options.userId) {
     subscriptionsQuery = subscriptionsQuery.where('userId', '==', options.userId)

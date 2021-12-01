@@ -1,8 +1,9 @@
-import { IJoinRequestProposal } from 'types';
 import { v4 } from 'uuid';
+
 import { getTestAuthToken } from './auth';
 import { createTestCommon } from './createTestCommon';
 import { proposalsApp } from './supertests';
+import { IJoinRequestProposal } from '../../functions/src/shared/interfaces/IJoinRequestProposal';
 
 const validJoinData = (commonId: string) => ({
   commonId,

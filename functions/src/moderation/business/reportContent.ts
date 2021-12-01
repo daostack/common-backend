@@ -7,7 +7,8 @@ import { ItemType, IModeration } from 'types';
 import { UnauthorizedError } from '../../util/errors';
 import { updateEntity } from './updateEntity';
 import { commonDb } from '../../common/database';
-import { FLAGS, TYPES } from '../constants';
+import { MODERATION_TYPES } from '../../shared/enums/MODERATION_TYPES';
+import { MODERATION_FLAGS } from '../../shared/enums/MODERATION_FLAGS'
 import { db } from '../../util';
 
 const reportContentDataValidationScheme = yup.object({
@@ -19,7 +20,7 @@ const reportContentDataValidationScheme = yup.object({
   commonId: yup.string().required(),
   userId: yup.string().required(),
   type: yup.string()
-     .oneOf(Object.values(TYPES)),
+     .oneOf(Object.values(MODERATION_TYPES)),
 });
 
 type ReportContentPayload = yup.InferType<typeof reportContentDataValidationScheme>;
@@ -50,7 +51,7 @@ export const reportContent = async (reportContentPayload: ReportContentPayload):
   const updatedItem = {
     ...item,
     moderation: {
-      flag: FLAGS.reported,
+      flag: MODERATION_FLAGS.reported,
       reasons: moderationData.reasons.split(',') || [],
       moderatorNote: moderationData.moderatorNote || '',
       updatedAt: firestore.Timestamp.now(),

@@ -1,12 +1,11 @@
 import * as functions from 'firebase-functions';
+
 import { commonApp, commonRouter } from '../util';
 import { responseExecutor } from '../util/responseExecutor';
 import { updateDiscussion } from './business';
-const discussions = commonRouter();
+import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
 
-const runtimeOptions = {
-  timeoutSeconds: 540
-};
+const discussions = commonRouter();
 
 discussions.post('/update', async (req, res, next) => (
   await responseExecutor(
@@ -24,5 +23,5 @@ discussions.post('/update', async (req, res, next) => (
 ));
 
 export const discussionApp = functions
-  .runWith(runtimeOptions)
+  .runWith(RUNTIME_OPTIONS)
   .https.onRequest(commonApp(discussions));

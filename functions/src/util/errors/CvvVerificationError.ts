@@ -1,5 +1,6 @@
 import { CommonError } from './CommonError';
-import { ErrorCodes, StatusCodes } from '../../constants';
+import { ERROR_CODES } from '../../shared/enums/ERROR_CODES';
+import { STATUS_CODES } from '../../shared/enums/STATUS_CODES';
 
 /**
  * The exception that is thrown when something is wrong with the card like
@@ -11,8 +12,8 @@ export class CvvVerificationError extends CommonError {
     super(`CVV verification failed for card with ID ${cardId || 'unknown'}`, {
       cardId,
 
-      statusCode: StatusCodes.InternalServerError,
-      errorCode: ErrorCodes.CvvVerificationFail
+      statusCode: STATUS_CODES.InternalServerError,
+      errorCode: ERROR_CODES.CvvVerificationFail
     });
   }
 }

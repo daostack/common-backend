@@ -7,7 +7,8 @@ import { ItemType, IModeration } from 'types';
 import { hasPermission } from '../../users/business';
 import { UnauthorizedError } from '../../util/errors';
 import { updateEntity } from './updateEntity';
-import { FLAGS, TYPES } from '../constants';
+import { MODERATION_TYPES } from '../../shared/enums/MODERATION_TYPES';
+import { MODERATION_FLAGS } from '../../shared/enums/MODERATION_FLAGS';
 import { db } from '../../util';
 
 const hideContentDataValidationScheme = yup.object({
@@ -15,7 +16,7 @@ const hideContentDataValidationScheme = yup.object({
   commonId: yup.string().required(),
   userId: yup.string().required(),
   type: yup.string()
-     .oneOf(Object.values(TYPES)),
+     .oneOf(Object.values(MODERATION_TYPES)),
 });
 
 type HideContentPayload = yup.InferType<typeof hideContentDataValidationScheme>;
@@ -44,14 +45,14 @@ export const hideContent = async (hideContentPayload: HideContentPayload): Promi
   const item = (await db.collection(type).doc(itemId).get()).data();
   const updatedAt = firestore.Timestamp.now();
   let countdownPeriod = null;
-  if (type === TYPES.proposals) {
+  if (type === MODERATION_TYPES.proposals) {
     countdownPeriod = item?.countdownPeriod - (updatedAt.seconds - item.createdAt.seconds);
   }
   
   const updatedItem = {
     ...item,
     moderation: {
-      flag: FLAGS.hidden,
+      flag: MODERATION_FLAGS.hidden,
       reasons: item.moderation?.reasons || [],
       moderatorNote: item.moderation?.moderatorNote || '',
       quietEnding: item.moderation?.quietEnding || null,

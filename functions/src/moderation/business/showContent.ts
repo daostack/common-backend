@@ -8,7 +8,8 @@ import { hasPermission } from '../../users/business';
 import { UnauthorizedError } from '../../util/errors';
 import { updateEntity } from './updateEntity';
 import { getNewCountdown } from '../../proposals/business/getNewCountdown';
-import { FLAGS, TYPES } from '../constants';
+import { MODERATION_TYPES } from '../../shared/enums/MODERATION_TYPES';
+import { MODERATION_FLAGS } from '../../shared/enums/MODERATION_FLAGS'
 import { db } from '../../util';
 
 const showContentDataValidationScheme = yup.object({
@@ -16,7 +17,7 @@ const showContentDataValidationScheme = yup.object({
   commonId: yup.string().required(),
   userId: yup.string().required(),
   type: yup.string()
-     .oneOf(Object.values(TYPES)),
+     .oneOf(Object.values(MODERATION_TYPES)),
 });
 
 type ShowContentPayload = yup.InferType<typeof showContentDataValidationScheme>;
@@ -44,7 +45,7 @@ export const showContent = async (showContentPayload: ShowContentPayload): Promi
   
   // if showing item when in quiet ending period, we need to reset countdown to quietEndingPeriod
   let quietEnding = null;
-  if (type === TYPES.proposals) {
+  if (type === MODERATION_TYPES.proposals) {
     quietEnding = getNewCountdown(
       item.moderation?.updatedAt.seconds + item?.countdownPeriod,
       item.quietEndingPeriod
@@ -55,7 +56,7 @@ export const showContent = async (showContentPayload: ShowContentPayload): Promi
     ...item,
     moderation: {
       ...item.moderation,
-      flag: FLAGS.visible,
+      flag: MODERATION_FLAGS.visible,
       updatedAt: firestore.Timestamp.now(),
       quietEnding,
       moderator: userId,

@@ -4,7 +4,7 @@ import { IPayoutEntity } from '../types';
 import { externalRequestExecutor } from '../../../util';
 import { ICircleGetPayoutResponse } from '../../types';
 import { circlePayApi } from '../../../settings';
-import { ErrorCodes } from '../../../constants';
+import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
 import { getCircleHeaders } from '../../index';
 import { payoutDb } from '../database';
 import { createEvent } from '../../../util/db/eventDbService';
@@ -31,7 +31,7 @@ export const updatePayoutStatus = async (payout: IPayoutEntity): Promise<void> =
       headers
     )).data;
   }, {
-    errorCode: ErrorCodes.CirclePayError,
+    errorCode: ERROR_CODES.CirclePayError,
     userMessage: 'Cannot get the payout from circle'
   });
 

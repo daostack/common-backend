@@ -1,13 +1,12 @@
-import { IJoinRequestProposal } from 'types';
-
 import { EVENT_TYPES } from '../../../../../shared/enums/EVENT_TYPES';
 import { proposalDb } from '../../../../../proposals/database';
 import { createEvent } from '../../../../../util/db/eventDbService';
 import { CommonError } from '../../../../../util/errors';
 import { isFailed } from '../../../helpers';
-import { IPaymentEntity } from '../../../types';
+import { IJoinRequestProposal } from '../../../../../shared/interfaces/IJoinRequestProposal';
+import { IPayment } from '../../../../../shared/interfaces/IPayment';
 
-export const handleUnsuccessfulJoinPayment = async (proposal: IJoinRequestProposal, payment: IPaymentEntity): Promise<void> => {
+export const handleUnsuccessfulJoinPayment = async (proposal: IJoinRequestProposal, payment: IPayment): Promise<void> => {
   if (!isFailed(payment)) {
     throw new CommonError('Cannot handle unsuccessful payment if it is not failed', {
       payment

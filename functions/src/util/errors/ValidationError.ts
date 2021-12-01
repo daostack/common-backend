@@ -1,7 +1,8 @@
 import * as yup from 'yup';
 
 import { CommonError } from './CommonError';
-import { ErrorCodes, StatusCodes } from '../../constants';
+import { ERROR_CODES } from '../../shared/enums/ERROR_CODES';
+import { STATUS_CODES } from '../../shared/enums/STATUS_CODES';
 
 
 const handleInner = (err: yup.ValidationError[], includeValues: boolean) => {
@@ -21,8 +22,8 @@ export class ValidationError extends CommonError {
   constructor(validationError: yup.ValidationError, includeValues = true) {
     super('Validation failed', {
       userMessage: 'The request cannot be processed, because the validation failed',
-      statusCode: StatusCodes.UnprocessableEntity,
-      errorCode: ErrorCodes.ValidationError,
+      statusCode: STATUS_CODES.UnprocessableEntity,
+      errorCode: ERROR_CODES.ValidationError,
 
       errors: validationError.errors,
       detailedErrors: handleInner(validationError.inner, includeValues)

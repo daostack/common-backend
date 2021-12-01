@@ -3,7 +3,7 @@ import { CommonError } from '../../../util/errors';
 import { externalRequestExecutor } from '../../../util';
 import axios from 'axios';
 import { circlePayApi } from '../../../settings';
-import { ErrorCodes } from '../../../constants';
+import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
 import { getCircleHeaders } from '../../index';
 import { ICircleCreatePayoutPayload, ICircleCreatePayoutResponse } from '../../types';
 import { env } from '../../../constants';
@@ -52,7 +52,7 @@ export const executePayout = async (payout: IPayoutEntity): Promise<void> => {
       headers
     )).data;
   }, {
-    errorCode: ErrorCodes.CirclePayError,
+    errorCode: ERROR_CODES.CirclePayError,
     userMessage: 'Cannot create the bank account, because it was rejected by Circle'
   });
 

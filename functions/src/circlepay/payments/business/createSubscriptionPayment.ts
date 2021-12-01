@@ -5,7 +5,7 @@ import { subscriptionDb } from '../../../subscriptions/database';
 import { createPayment } from './createPayment';
 import { pollPayment } from './pollPayment';
 import { proposalDb } from '../../../proposals/database';
-import { IPaymentEntity } from '../types';
+import { IPayment } from '../../../shared/interfaces/IPayment';
 import { handleFinalizedSubscriptionPayment } from './handlers/subscriptions/handleFinalizedSubscriptionPayment';
 import { isFinalized } from '../helpers';
 
@@ -19,7 +19,7 @@ const createSubscriptionPaymentValidationSchema = yup.object({
 });
 
 
-export const createSubscriptionPayment = async (payload: yup.InferType<typeof createSubscriptionPaymentValidationSchema>): Promise<IPaymentEntity> => {
+export const createSubscriptionPayment = async (payload: yup.InferType<typeof createSubscriptionPaymentValidationSchema>): Promise<IPayment> => {
   // Validate the data
   await validate(payload, createSubscriptionPaymentValidationSchema);
 

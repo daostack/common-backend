@@ -1,5 +1,3 @@
-import { IProposalEntity, IVoteEntity } from 'types';
-
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { db } from '../../util';
 
@@ -15,23 +13,25 @@ import { addVote } from './votes/addVote';
 import { deleteVoteFromDatabase } from './votes/deleteVote';
 import { getAllProposalVotes } from './votes/getAllProposalVotes';
 import { getVote } from './votes/getVote';
+import { IProposal } from '../../shared/interfaces/IProposal';
+import { IVote } from '../../shared/interfaces/IVote';
 
 export const VotesCollection = db.collection(COLLECTIONS.Votes)
-  .withConverter<IVoteEntity>({
-    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IVoteEntity {
-      return snapshot.data() as IVoteEntity;
+  .withConverter<IVote>({
+    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IVote {
+      return snapshot.data() as IVote;
     },
-    toFirestore(object: IVoteEntity | Partial<IVoteEntity>): FirebaseFirestore.DocumentData {
+    toFirestore(object: IVote | Partial<IVote>): FirebaseFirestore.DocumentData {
       return object;
     }
   });
 
 export const ProposalsCollection = db.collection(COLLECTIONS.Proposals)
-  .withConverter<IProposalEntity>({
-    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IProposalEntity {
-      return snapshot.data() as IProposalEntity;
+  .withConverter<IProposal>({
+    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IProposal {
+      return snapshot.data() as IProposal;
     },
-    toFirestore(object: IProposalEntity | Partial<IProposalEntity>): FirebaseFirestore.DocumentData {
+    toFirestore(object: IProposal | Partial<IProposal>): FirebaseFirestore.DocumentData {
       return object;
     }
   });
@@ -48,8 +48,8 @@ export const proposalDb = {
 
   transactional: {
     get: getProposalTransactional,
-    update: updateProposalTransactional
-  }
+    update: updateProposalTransactional,
+  },
 };
 
 export const voteDb = {
@@ -57,5 +57,5 @@ export const voteDb = {
   getVote,
   getAllProposalVotes,
 
-  delete: deleteVoteFromDatabase
+  delete: deleteVoteFromDatabase,
 };

@@ -1,8 +1,9 @@
-import { IPaymentEntity } from 'types';
 import firebase from 'firebase';
 import Timestamp = firebase.firestore.Timestamp;
 
-export const pendingPaymentEntity: IPaymentEntity = {
+import { IPayment } from '../../../../shared/interfaces/IPayment';
+
+export const pendingPaymentEntity: IPayment = {
   createdAt: Timestamp.fromDate(new Date('December 17, 2020 03:24:03')),
   updatedAt: Timestamp.fromDate(new Date('December 17, 2020 05:34:43')),
   amount: { amount: 36900, currency: 'USD' },
@@ -18,7 +19,7 @@ export const pendingPaymentEntity: IPaymentEntity = {
   status: 'pending'
 };
 
-export const successfulPaymentEntity: IPaymentEntity = {
+export const successfulPaymentEntity: IPayment = {
   createdAt: Timestamp.fromDate(new Date('December 17, 2020 03:24:03')),
   updatedAt: Timestamp.fromDate(new Date('December 17, 2020 05:34:43')),
   amount: { amount: 36900, currency: 'USD' },
@@ -35,7 +36,7 @@ export const successfulPaymentEntity: IPaymentEntity = {
 };
 
 
-export const failedPaymentEntity: IPaymentEntity = {
+export const failedPaymentEntity: IPayment = {
   fees: undefined,
   amount: { amount: 501, currency: 'USD' },
   source: { type: 'card', id: '25533db6-4fd5-4606-b477-90e885f1a7e5' },

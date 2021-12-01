@@ -1,7 +1,7 @@
-import { ISubscriptionEntity } from 'types';
 import { firestore } from 'firebase-admin';
 
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
+import { ISubscription } from '../../shared/interfaces/ISubscription';
 
 //import { CancellationReason } from './cancelSubscription';
 //import { revokeMembership } from './revokeMembership';
@@ -19,10 +19,10 @@ export const revokeMemberships = async (): Promise<void> => {
   const subscriptions = await db.collection(COLLECTIONS.Subscriptions)
     .where('status', '==', CancellationReason.CanceledByUser)
     .where('revoked', '==', false)
-    .get() as firestore.QuerySnapshot<ISubscriptionEntity>;
+    .get() as firestore.QuerySnapshot<ISubscription>;
 
   for (const subscriptionSnap of subscriptions.docs) {
-    const subscription = subscriptionSnap.data() as ISubscriptionEntity;
+    const subscription = subscriptionSnap.data() as ISubscription;
 
     if (subscription.status === 'Active' || subscription.status === 'PaymentFailed') {
       logger.warn(

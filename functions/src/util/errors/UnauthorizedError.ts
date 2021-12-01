@@ -1,6 +1,7 @@
 import express from 'express';
 
-import { ErrorCodes, StatusCodes } from '../../constants';
+import { ERROR_CODES } from '../../shared/enums/ERROR_CODES';
+import { STATUS_CODES } from '../../shared/enums/STATUS_CODES';
 import { CommonError } from './CommonError';
 
 /**
@@ -18,8 +19,8 @@ export class UnauthorizedError extends CommonError {
       },
       rest,
 
-      statusCode: StatusCodes.Unauthorized,
-      errorCode: ErrorCodes.AuthenticationError
+      statusCode: STATUS_CODES.Unauthorized,
+      errorCode: ERROR_CODES.AuthenticationError
     });
   }
 }

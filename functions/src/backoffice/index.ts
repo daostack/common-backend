@@ -1,4 +1,5 @@
 import * as functions from 'firebase-functions';
+import * as cron from './crons';
 
 import { commonApp, commonRouter } from '../util';
 import { responseExecutor } from '../util/responseExecutor';
@@ -8,11 +9,7 @@ import { fillCircleBalanceSheet } from './business/fillCircleBalanceSheet';
 import { fillCommonBalanceSheet } from './business/fillCommonBalanceSheet';
 import { fillCircleBalanceSheetHistoricalSheet } from './business/fillCircleBalanceHistoricalSheet';
 import { addCircleBalance } from './database/addCircleBalance';
-import * as cron from './crons';
-
-const runtimeOptions = {
-  timeoutSeconds: 540 // Maximum time 9 mins
-};
+import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
 
 const router = commonRouter();
 
@@ -94,7 +91,7 @@ router.get('/circlebalance', async (req, res, next) => {
 });
 
 export const backofficeApp = functions
-  .runWith(runtimeOptions)
+  .runWith(RUNTIME_OPTIONS)
   .https.onRequest(commonApp(router, {
     unauthenticatedRoutes: [
       '/payin',

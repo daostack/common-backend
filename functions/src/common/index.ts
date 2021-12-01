@@ -1,6 +1,7 @@
 import * as functions from 'firebase-functions';
 
-import { env, runtimeOptions } from '../constants';
+import { env } from '../constants';
+import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
 import { commonApp, commonRouter } from '../util';
 import { responseExecutor } from '../util/responseExecutor';
 
@@ -72,7 +73,7 @@ router.post('/update', async (req, res, next) => (
 ));
 
 export const commonsApp = functions
-  .runWith(runtimeOptions)
+  .runWith(RUNTIME_OPTIONS)
   .https.onRequest(commonApp(router));
 
 export const commonTriggers = triggers;

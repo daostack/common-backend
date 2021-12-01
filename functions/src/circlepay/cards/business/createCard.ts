@@ -1,7 +1,7 @@
 import axios from 'axios';
 import * as yup from 'yup';
 
-import { ErrorCodes } from '../../../constants';
+import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
 import { circlePayApi } from '../../../settings';
 import { validate } from '../../../util/validate';
 import { externalRequestExecutor } from '../../../util';
@@ -94,7 +94,7 @@ export const createCard = async (payload: CreateCardPayload = {}): Promise<ICard
       headers
     )).data;
   }, {
-    errorCode: ErrorCodes.CirclePayError,
+    errorCode: ERROR_CODES.CirclePayError,
     userMessage: 'Cannot create the card, because it was rejected by Circle'
   });
 

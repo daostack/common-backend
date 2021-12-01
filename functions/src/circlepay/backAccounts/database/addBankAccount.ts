@@ -1,8 +1,8 @@
-import { SharedOmit } from 'types';
 import { firestore } from 'firebase-admin';
 import { v4 } from 'uuid';
 
 import { BaseEntity } from '../../../shared/types/BaseEntity';
+import { SharedOmit } from '../../../shared/types/SharedOmit';
 
 import { IBankAccountEntity } from '../types';
 import { BankAccountCollection } from './index';

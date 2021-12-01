@@ -1,9 +1,8 @@
-import { IVoteEntity } from 'types';
-
 import { ArgumentError, NotFoundError } from '../../../util/errors';
 import { Nullable } from '../../../shared/types/Nullable';
 
 import { VotesCollection } from '../index';
+import { IVote } from '../../../shared/interfaces/IVote';
 
 /**
  * Gets vote by id
@@ -15,14 +14,14 @@ import { VotesCollection } from '../index';
  *
  * @returns - The found vote
  */
-export const getVote = async (voteId: string): Promise<IVoteEntity> => {
+export const getVote = async (voteId: string): Promise<IVote> => {
   if (!voteId) {
     throw new ArgumentError('voteId', voteId);
   }
 
   const vote = (await VotesCollection
     .doc(voteId)
-    .get()).data() as Nullable<IVoteEntity>;
+    .get()).data() as Nullable<IVote>;
 
   if (!vote) {
     throw new NotFoundError(voteId, 'vote');

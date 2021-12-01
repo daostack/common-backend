@@ -1,4 +1,3 @@
-import { IPaymentEntity } from '../../circlepay/payments/types';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { db } from '../../settings';
 import { IUserEntity } from '../../util/types';
@@ -10,15 +9,17 @@ import { getPayin } from './getPayin';
 import { addCircleBalance } from './addCircleBalance';
 import { IPayoutEntity } from '../../circlepay/payouts/types';
 import { ICircleBalanceBase } from '../types';
-import { IProposalEntity, ISubscriptionEntity } from 'types';
-import { ICommon } from '../../shared/interfaces/ICommon'
+import { ISubscription } from '../../shared/interfaces/ISubscription';
+import { ICommon } from '../../shared/interfaces/ICommon';
+import { IProposal } from '../../shared/interfaces/IProposal';
+import { IPayment } from '../../shared/interfaces/IPayment';
 
 export const SubscriptionsCollection = db.collection(COLLECTIONS.Subscriptions)
-.withConverter<ISubscriptionEntity>({
-    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): ISubscriptionEntity {
-    return snapshot.data() as ISubscriptionEntity;
+.withConverter<ISubscription>({
+    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): ISubscription {
+    return snapshot.data() as ISubscription;
     },
-    toFirestore(object: ISubscriptionEntity | Partial<ISubscriptionEntity>): FirebaseFirestore.DocumentData {
+    toFirestore(object: ISubscription | Partial<ISubscription>): FirebaseFirestore.DocumentData {
     return object;
     }
 });
@@ -46,23 +47,23 @@ export const CommonCollection = db.collection(COLLECTIONS.Commons)
 
 
 export const PaymentsCollection = db.collection(COLLECTIONS.Payments)
-  .withConverter<IPaymentEntity>({
-    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IPaymentEntity {
-      return snapshot.data() as IPaymentEntity;
+  .withConverter<IPayment>({
+    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IPayment {
+      return snapshot.data() as IPayment;
     },
 
-    toFirestore(object: IPaymentEntity | Partial<IPaymentEntity>): FirebaseFirestore.DocumentData {
+    toFirestore(object: IPayment | Partial<IPayment>): FirebaseFirestore.DocumentData {
       return object;
     }
   });
 
 
 export const ProposalsCollection = db.collection(COLLECTIONS.Proposals)
-.withConverter<IProposalEntity>({
-    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IProposalEntity {
-    return snapshot.data() as IProposalEntity;
+.withConverter<IProposal>({
+    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IProposal {
+    return snapshot.data() as IProposal;
     },
-    toFirestore(object: IProposalEntity | Partial<IProposalEntity>): FirebaseFirestore.DocumentData {
+    toFirestore(object: IProposal | Partial<IProposal>): FirebaseFirestore.DocumentData {
     return object;
     }
 });

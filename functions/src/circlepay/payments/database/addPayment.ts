@@ -1,8 +1,9 @@
-import { SharedOmit, IPaymentEntity } from 'types';
 import { v4 } from 'uuid';
 import { firestore } from 'firebase-admin';
 
 import { BaseEntity } from '../../../shared/types/BaseEntity';
+import { SharedOmit } from '../../../shared/types/SharedOmit';
+import { IPayment } from '../../../shared/interfaces/IPayment';
 
 import { PaymentsCollection } from './index';
 
@@ -15,8 +16,8 @@ type OmittedProperties = BaseEntity | 'fees';
  *
  * @param payment - the payment to be saved
  */
-export const addPayment = async (payment: SharedOmit<IPaymentEntity, OmittedProperties>): Promise<IPaymentEntity> => {
-  const paymentDoc: IPaymentEntity = {
+export const addPayment = async (payment: SharedOmit<IPayment, OmittedProperties>): Promise<IPayment> => {
+  const paymentDoc: IPayment = {
     id: v4(),
 
     createdAt: firestore.Timestamp.now(),

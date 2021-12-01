@@ -17,24 +17,6 @@ export const commonLinkValidationScheme = yup.object({
     .required()
 });
 
-export const fileValidationSchema = yup.object({
-  value: yup
-    .string()
-    .test('url', 'You must provide a valid URL', (value) => {
-      return new RegExp(URL_REGEX).test(value);
-    })
-    .required()
-});
-
-export const imageValidationSchema = yup.object({
-  value: yup
-    .string()
-    .test('url', 'You must provide a valid URL', (value) => {
-      return new RegExp(URL_REGEX).test(value);
-    })
-    .required()
-});
-
 export const billingDetailsValidationSchema = yup.object({
   name: yup
     .string()

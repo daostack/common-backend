@@ -2,8 +2,9 @@ import { createTestCommon } from './createTestCommon';
 import { createTestFundingRequest, createTestJoinRequest } from './createTestProposal';
 import { proposalsApp } from './supertests';
 import { getTestAuthToken } from './auth';
-import { IProposalEntity, IVoteEntity } from 'types';
+import { IProposal } from '../../functions/src/shared/interfaces/IProposal';
 import { ICommon } from '../../functions/src/shared/interfaces/ICommon';
+import { IVote } from '../../functions/src/shared/interfaces/IVote';
 
 export const createTestVote = async ({
  common = null,
@@ -15,13 +16,13 @@ export const createTestVote = async ({
  outcome = 'approved'
 }: {
   common: ICommon,
-  proposal: IProposalEntity,
+  proposal: IProposal,
   voterId: string,
   commonCreatorId: string,
   proposalCreatorId: string,
   proposalType: 'join' | 'fundingRequest',
   outcome: 'approved' | 'rejected'
-}): Promise<IVoteEntity> => {
+}): Promise<IVote> => {
   const authToken = await getTestAuthToken(voterId);
 
   if (!common) {
@@ -50,5 +51,5 @@ export const createTestVote = async ({
       Authorization: authToken
     });
 
-  return response.body as IVoteEntity
+  return response.body as IVote
 };

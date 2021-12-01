@@ -15,4 +15,4 @@ export interface ICircleBalancePayload {
     }
 }
 
-export type ICircleBalance = ICircleBalanceBase //ISubscriptionPayment | IProposalPayment;
+export type ICircleBalance = ICircleBalanceBase;

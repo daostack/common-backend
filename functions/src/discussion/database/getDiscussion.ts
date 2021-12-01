@@ -20,7 +20,7 @@ export const getDiscussion = async (discussionId: string, customOptions?: Partia
 
   const discussion = (await discussionCollection
     .doc(discussionId)
-    .get()).data() as Nullable<IDiscussion>; // | IProposalEntity> @question(for: Moore) Why this can be proposal entity? Does not make any sense to me whatsoever
+    .get()).data() as Nullable<IDiscussion>; // | IProposal> @question(for: Moore) Why this can be proposal entity? Does not make any sense to me whatsoever
 
   if (!discussion && options.throwOnFailure) {
     throw new NotFoundError(discussionId, 'discussion');

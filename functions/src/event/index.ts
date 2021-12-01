@@ -1,10 +1,11 @@
-import { IEventModel } from 'types';
 import * as functions from 'firebase-functions';
+
 import { notifyData } from '../notification/notification'
 import { createNotification } from '../util/db/notificationDbService';
 import { eventData } from './event';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES'
 import { proposalDb } from '../proposals/database';
+import { IEventModel } from '../shared/interfaces/IEventModel';
 
 /**
  * COMMON_MEMBER_ADDED contains the common data and not the requestToJoin, so we
@@ -12,18 +13,18 @@ import { proposalDb } from '../proposals/database';
  * @param objectId of the event
  */
 const addMemberNotification = async (event): Promise<string> => {
-   
    if (event.type === EVENT_TYPES.COMMON_MEMBER_ADDED) {
      // using getMany, but actually there will only be one join request from that user to this common
       const requestToJoinArr = await proposalDb.getMany({
         commonId: event.objectId,
         proposerId: event.userId,
         type: 'join',
-      })
+      });
+
      return requestToJoinArr[0].id;
     }
     return event.objectId;
-}
+};
 
 const processEvent = async (event: IEventModel): Promise<void> => {
   // Create Notification object based on event
@@ -45,11 +46,11 @@ const processEvent = async (event: IEventModel): Promise<void> => {
       });
     }
   }
-}
+};
 
 exports.commonEventListeners = functions
   .firestore
   .document('/event/{id}')
   .onCreate(async (snap) => {
     await processEvent(snap.data() as IEventModel)
-  })
+  });

@@ -1,29 +1,19 @@
-import { IVoteEntity, VoteOutcome } from 'types';
-import * as yup from 'yup';
-
 import { isCommonMember } from '../../../common/business';
 import { commonDb } from '../../../common/database';
-import { ProposalFinalStates, StatusCodes } from '../../../constants';
+import { PROPOSAL_FINAL_STATES } from '../../../shared/constants/PROPOSAL_FINAL_STATES';
+import { STATUS_CODES } from '../../../shared/enums/STATUS_CODES';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../../util/db/eventDbService';
 import { CommonError } from '../../../util/errors';
 import { validate } from '../../../util/validate';
-import { proposalDb, voteDb } from '../../database';
+import { proposalDb } from '../../database';
 import { finalizeProposal } from '../finalizeProposal';
 import { isExpired } from '../isExpired';
 import { processVote } from './processVotes';
 import { db } from '../../../settings';
-
-const discardVoteValidationScheme = yup.object({
-  voterId: yup.string()
-    .required(),
-
-  proposalId: yup.string()
-    .required()
-    .uuid()    
-});
-
-type DiscardVotePayload = yup.InferType<typeof discardVoteValidationScheme>;
+import { IVote } from '../../../shared/interfaces/IVote';
+import { DiscardVotePayload } from '../../../shared/types/DiscardVotePayload';
+import { discardVoteValidationScheme } from '../../../shared/schemas/discardVoteValidationScheme';
 
 /**
  * Discard a vote for proposal. Please note that where is no authentication check
@@ -38,7 +28,7 @@ type DiscardVotePayload = yup.InferType<typeof discardVoteValidationScheme>;
  *
  * @returns - The created vote entity as is in the *Votes* collection
  */
-export const discardVote = async (payload: DiscardVotePayload): Promise<IVoteEntity> => {
+export const discardVote = async (payload: DiscardVotePayload): Promise<IVote> => {
   // Validate the data
   await validate(payload, discardVoteValidationScheme);
 
@@ -49,22 +39,22 @@ export const discardVote = async (payload: DiscardVotePayload): Promise<IVoteEnt
   // Check if the user is in that common
   if (!isCommonMember(common, payload.voterId)) {
     throw new CommonError('Cannot vote for proposals in commons that you are not member of', {
-      statusCode: StatusCodes.Forbidden,
+      statusCode: STATUS_CODES.Forbidden,
       payload,
-      common
+      common,
     });
   }
 
   // Check if the proposal is expired
   if (await isExpired(proposal)) {
     // If the proposal is not in final state finalize it
-    if (!ProposalFinalStates.includes(proposal.state)) {
+    if (!PROPOSAL_FINAL_STATES.includes(proposal.state)) {
       await finalizeProposal(proposal);
     }
     throw new CommonError('Vote was tried to be discarded on expired proposal', {
       userMessage: 'Cannot discard vote on expired proposals!',
-      statusCode: StatusCodes.UnprocessableEntity,
-      proposal
+      statusCode: STATUS_CODES.UnprocessableEntity,
+      proposal,
     });
   }
   
@@ -72,21 +62,22 @@ export const discardVote = async (payload: DiscardVotePayload): Promise<IVoteEnt
   const votes = await db.collection('votes')
     .where('proposalId', '==', proposal.id)
     .where('voterId', '==', payload.voterId)
-    .get()
+    .get();
+
   const votesData = votes.docs.map(x => x.data());
 
   if (votesData.length < 1) {
     throw new CommonError('You did not yet vote for this proposal', {
       userMessage: 'You did not yet vote for this proposal',
-      statusCode: StatusCodes.UnprocessableEntity,
+      statusCode: STATUS_CODES.UnprocessableEntity,
       common,
       payload,
-      proposal
-      });
+      proposal,
+    });
   }
 
   const voteData = votesData[0];
-  const vote: IVoteEntity = {
+  const vote: IVote = {
     id: voteData.id,
     voterId: voteData.voterId,
     proposalId: voteData.proposalId,
@@ -94,7 +85,7 @@ export const discardVote = async (payload: DiscardVotePayload): Promise<IVoteEnt
     outcome: voteData.outcome,
     createdAt: voteData.createdAt,
     updatedAt: voteData.updatedAt,
-  }
+  };
  
   // delete vote from main votes collection
   await db.collection('votes').doc(vote.id).delete();

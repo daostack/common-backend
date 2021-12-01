@@ -1,4 +1,4 @@
-import { IPaymentEntity } from 'types';
+import { IPayment } from '../../../shared/interfaces/IPayment';
 import { ICirclePayment } from '../../types';
 import { failureHelper, feesHelper, isSuccessful } from '../helpers';
 import { paymentDb } from '../database';
@@ -16,8 +16,8 @@ import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
  * @param oldPayment - the current version of the payment from our FireStore
  * @param circlePayment - the current version of the payment as is from Circle
  */
-export const updatePayment = async (oldPayment: IPaymentEntity, circlePayment: ICirclePayment): Promise<IPaymentEntity> => {
-  let updatedPayment: IPaymentEntity = oldPayment;
+export const updatePayment = async (oldPayment: IPayment, circlePayment: ICirclePayment): Promise<IPayment> => {
+  let updatedPayment: IPayment = oldPayment;
 
   switch (circlePayment.data.status) {
     case 'failed':

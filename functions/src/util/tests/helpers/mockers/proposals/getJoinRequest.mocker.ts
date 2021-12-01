@@ -1,7 +1,8 @@
-import { IJoinRequestProposal } from 'types';
 import firebase from 'firebase';
-import { NotFoundError } from '../../../../errors';
 import Timestamp = firebase.firestore.Timestamp;
+
+import { NotFoundError } from '../../../../errors';
+import { IJoinRequestProposal } from '../../../../../shared/interfaces/IJoinRequestProposal';
 
 jest.mock('../../../../../proposals/database/getJoinRequest', () => ({
   getJoinRequest: jest.fn()

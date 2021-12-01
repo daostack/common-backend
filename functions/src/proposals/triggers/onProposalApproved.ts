@@ -1,10 +1,11 @@
 import * as functions from 'firebase-functions';
+
 import { createProposalPayment } from '../../circlepay/payments/business/createProposalPayment';
 import { addCommonMemberByProposalId } from '../../common/business/addCommonMember';
 
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { IEventEntity } from '../../event/types';
+import { IEvent } from '../../shared/interfaces/IEvent';
 import { createSubscription } from '../../subscriptions/business';
 import { createEvent } from '../../util/db/eventDbService';
 import { fundProposal } from '../business/fundProposal';
@@ -13,7 +14,7 @@ import { proposalDb } from '../database';
 export const onProposalApproved = functions.firestore
   .document(`/${COLLECTIONS.Events}/{id}`)
   .onCreate(async (eventSnap, context) => {
-    const event = eventSnap.data() as IEventEntity;
+    const event = eventSnap.data() as IEvent;
 
     if (event.type === EVENT_TYPES.FUNDING_REQUEST_ACCEPTED) {
       logger.info('Funding request was approved. Crunching some numbers');
@@ -40,10 +41,14 @@ export const onProposalApproved = functions.firestore
       } else {
         if (proposal.join.funding > 0) {
           // Create the payment
-          await createProposalPayment({
+          await createProposalPayment(
+          {
             proposalId: proposal.id,
-            sessionId: context.eventId
-          }, { throwOnFailure: true });
+            sessionId: context.eventId,
+          },
+          {
+            throwOnFailure: true,
+          });
         } else {
           // Add the user as member
           await addCommonMemberByProposalId(proposal.id);

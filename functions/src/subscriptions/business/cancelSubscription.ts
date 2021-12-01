@@ -1,9 +1,8 @@
-import { ISubscriptionEntity } from 'types';
-
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../util/db/eventDbService';
 import { updateSubscription } from '../database/updateSubscription';
 import { revokeMembership } from './revokeMembership';
+import { ISubscription } from '../../shared/interfaces/ISubscription';
 
 export enum CancellationReason {
   CanceledByUser = 'CanceledByUser',
@@ -17,7 +16,7 @@ export enum CancellationReason {
  * @param subscription
  * @param cancellationReason - whether the user canceled or the payment has failed multiple times
  */
-export const cancelSubscription = async (subscription: ISubscriptionEntity, cancellationReason: CancellationReason): Promise<void> => {
+export const cancelSubscription = async (subscription: ISubscription, cancellationReason: CancellationReason): Promise<void> => {
   subscription.status = cancellationReason;
 
   await updateSubscription(subscription);

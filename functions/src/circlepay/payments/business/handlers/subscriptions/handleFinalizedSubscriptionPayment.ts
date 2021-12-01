@@ -1,9 +1,8 @@
-import { ISubscriptionEntity } from 'types';
-
 import { EVENT_TYPES } from '../../../../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../../../../util/db/eventDbService';
 import { isFinalized, isPending, isSuccessful } from '../../../helpers';
-import { IPaymentEntity } from '../../../types';
+import { IPayment } from '../../../../../shared/interfaces/IPayment';
+import { ISubscription } from '../../../../../shared/interfaces/ISubscription';
 import { handleFailedSubscriptionPayment } from './handleFailedSubscriptionPayment';
 import { handleSuccessfulSubscriptionPayment } from './handleSuccesfulSubscriptionPayment';
 
@@ -13,7 +12,7 @@ import { handleSuccessfulSubscriptionPayment } from './handleSuccesfulSubscripti
  * @param subscription - The subscription, for which the payment was mad
  * @param payment - The payment itself
  */
-export const handleFinalizedSubscriptionPayment = async (subscription: ISubscriptionEntity, payment: IPaymentEntity): Promise<void> => {
+export const handleFinalizedSubscriptionPayment = async (subscription: ISubscription, payment: IPayment): Promise<void> => {
   if (isPending(payment)) {
     logger.error('Non finalized payment passed to `handleFinalizedSubscriptionPayment()`', {
       payment

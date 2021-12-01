@@ -1,5 +1,5 @@
 import * as functions from 'firebase-functions';
-import { runtimeOptions } from '../../constants';
+import { RUNTIME_OPTIONS } from '../../shared/configs/RUNTIME_OPTIONS';
 import { chargeSubscriptions, revokeMemberships } from '../business';
 
 /**
@@ -7,7 +7,7 @@ import { chargeSubscriptions, revokeMemberships } from '../business';
  * due and revoking memberships for canceled subscription
  */
 export const dailySubscriptionCron = functions
-  .runWith(runtimeOptions)
+  .runWith(RUNTIME_OPTIONS)
   .pubsub
   .schedule('17 5 * * *') // => every day at 05:17 AM
   .onRun(async () => {

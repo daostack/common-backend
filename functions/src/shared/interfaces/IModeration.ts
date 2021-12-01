@@ -1,7 +1,7 @@
 import { firestore } from 'firebase-admin';
 import { IDiscussion } from './IDiscussion';
 import { IDiscussionMessage } from './IDiscussionMessage';
-import { IProposalEntity } from './IProposalEntity';
+import { IProposal } from './IProposal';
 
 export interface IModeration {
 	flag: string;
@@ -14,4 +14,4 @@ export interface IModeration {
   quietEnding?: number;
 }
 
-export type ItemType = IDiscussion | IDiscussionMessage | IProposalEntity;
+export type ItemType = IDiscussion | IDiscussionMessage | IProposal;

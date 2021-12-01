@@ -1,7 +1,7 @@
 import express from 'express';
 
 import { ICommonError } from './errors/CommonError';
-import { StatusCodes } from '../constants';
+import { STATUS_CODES } from '../shared/enums/STATUS_CODES';
 
 export interface IErrorResponse {
   error: string;
@@ -37,7 +37,7 @@ export const createErrorResponse = (req: express.Request, res: express.Response,
 
     const statusCode =
       error.statusCode ||
-      StatusCodes.InternalServerError;
+      STATUS_CODES.InternalServerError;
 
     logger.info(`
       Creating error response with message '${error.message}' 
@@ -62,7 +62,7 @@ export const createErrorResponse = (req: express.Request, res: express.Response,
     );
 
     res
-      .status(StatusCodes.InternalServerError)
+      .status(STATUS_CODES.InternalServerError)
       .send(error?.message || error || 'Something bad happened');
   }
 };

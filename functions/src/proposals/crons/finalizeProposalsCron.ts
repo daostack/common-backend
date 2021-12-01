@@ -4,7 +4,6 @@ import { proposalDb } from '../database';
 import { isExpired } from '../business/isExpired';
 import { finalizeProposal } from '../business/finalizeProposal';
 
-
 export const finalizeProposals = functions.pubsub
   .schedule('*/5 * * * *') // At every 5th minute
   .onRun(async () => {
@@ -16,9 +15,7 @@ export const finalizeProposals = functions.pubsub
       // eslint-disable-next-line no-loop-func
       promiseArray.push((async () => {
         if (await isExpired(proposal)) {
-          logger.info(`Finalizing expired proposal with id ${proposal.id}`, {
-            proposal
-          });
+          logger.info(`Finalizing expired proposal with id ${proposal.id}`, { proposal });
 
           await finalizeProposal(proposal);
         }

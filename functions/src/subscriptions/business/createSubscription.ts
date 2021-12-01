@@ -1,4 +1,3 @@
-import { IProposalEntity, ISubscriptionEntity } from 'types';
 import { firestore } from 'firebase-admin';
 import { v4 } from 'uuid';
 
@@ -8,6 +7,8 @@ import { isSuccessful } from '../../circlepay/payments/helpers';
 import { addCommonMemberByProposalId } from '../../common/business/addCommonMember';
 import { commonDb } from '../../common/database';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
+import { IProposal } from '../../shared/interfaces/IProposal';
+import { ISubscription } from '../../shared/interfaces/ISubscription';
 import { createEvent } from '../../util/db/eventDbService';
 import { CommonError } from '../../util/errors';
 import { subscriptionDb } from '../database';
@@ -20,7 +21,7 @@ import { subscriptionDb } from '../database';
  * @throws { CommonError } - If the proposal is not provided
  * @throws { CommonError } - If the card, assigned to the proposal, is not found
  */
-export const createSubscription = async (proposal: IProposalEntity): Promise<ISubscriptionEntity> => {
+export const createSubscription = async (proposal: IProposal): Promise<ISubscription> => {
   if (!proposal || !proposal.id) {
     throw new CommonError('Cannot create subscription without proposal');
   }
@@ -44,7 +45,7 @@ export const createSubscription = async (proposal: IProposalEntity): Promise<ISu
   const common = await commonDb.get(proposal.commonId);
 
   // Save the created subscription
-  const subscription: ISubscriptionEntity = await subscriptionDb.add({
+  const subscription: ISubscription = await subscriptionDb.add({
     charges: 0,
     lastChargedAt: undefined,
 

@@ -13,7 +13,7 @@ import { getCircleHeaders } from '../../index';
 import { ICircleCreateBankAccountPayload, ICircleCreateBankAccountResponse } from '../../cards/circleTypes';
 import { externalRequestExecutor, isNullOrUndefined } from '../../../util';
 import { circlePayApi } from '../../../settings';
-import { ErrorCodes } from '../../../constants';
+import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
 import { bankAccountDb } from '../database';
 
 const bankAccountValidationSchema = yup.object({
@@ -108,7 +108,7 @@ export const createBankAccount = async (payload: CreateBankAccountPayload): Prom
       headers
     )).data;
   }, {
-    errorCode: ErrorCodes.CirclePayError,
+    errorCode: ERROR_CODES.CirclePayError,
     userMessage: 'Cannot create the bank account, because it was rejected by Circle'
   });
 
