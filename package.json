@@ -26,7 +26,7 @@
     "test:watch": "jest --watch",
     "deploy:indexes": "npm run use:staging && firebase deploy -only firestore:indexes",
     "deploy:indexes:prod": "npm run use:production && firebase deploy -only firestore:indexes",
-    "hooks:precommit": "npm run lint && npx tsc"
+    "hooks:precommit": "bash ./bin/_check-branch-naming.sh"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^1.0.3",
