@@ -1,5 +1,5 @@
 import { sendMail } from './mailer';
-import { env } from '../../constants';
+import { env } from '../../shared/configs/env';
 import { CommonError } from '../../util/errors';
 
 import { ITemplatedEmail } from '../../shared/interfaces/ITemplatedEmail';

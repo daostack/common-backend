@@ -1,7 +1,7 @@
 import { isCardOwner } from '../../circlepay/cards/business/isCardOwner';
 import { isCommonMember } from '../../common/business';
 import { commonDb } from '../../common/database';
-import { env } from '../../constants';
+import { env } from '../../shared/configs/env';
 import { STATUS_CODES } from '../../shared/enums/STATUS_CODES';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../util/db/eventDbService';

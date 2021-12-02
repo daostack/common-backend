@@ -1,6 +1,6 @@
 import sendgrid from '@sendgrid/mail';
 
-import { env } from '../../constants';
+import { env } from '../../shared/configs/env';
 import { getSecret } from '../../settings';
 
 const SENDGRID_APIKEY = 'SENDGRID_APIKEY';

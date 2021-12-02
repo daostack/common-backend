@@ -1,6 +1,6 @@
 import * as functions from 'firebase-functions';
 
-import { env } from '../constants';
+import { env } from '../shared/configs/env';
 import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
 import { commonApp, commonRouter } from '../util';
 import { responseExecutor } from '../util/responseExecutor';

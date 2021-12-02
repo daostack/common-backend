@@ -6,7 +6,7 @@ import { circlePayApi } from '../../../settings';
 import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
 import { getCircleHeaders } from '../../index';
 import { ICircleCreatePayoutPayload, ICircleCreatePayoutResponse } from '../../types';
-import { env } from '../../../constants';
+import { env } from '../../../shared/configs/env';
 import { payoutDb } from '../database';
 import { createEvent } from '../../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';

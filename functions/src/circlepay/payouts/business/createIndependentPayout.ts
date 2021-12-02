@@ -6,7 +6,7 @@ import { IPayout } from '../../../shared/interfaces/IPayout';
 import { validate } from '../../../util/validate';
 import { bankAccountDb } from '../../backAccounts/database';
 import { payoutDb } from '../database';
-import { env } from '../../../constants';
+import { env } from '../../../shared/configs/env';
 import { createEvent } from '../../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 

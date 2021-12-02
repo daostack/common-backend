@@ -1,7 +1,7 @@
 import { IEventTrigger } from '../../../util/types';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { CommonError } from '../../../util/errors';
-import { env } from '../../../constants';
+import { env } from '../../../shared/configs/env';
 import { payoutDb } from '../database';
 import { executePayout } from '../business/executePayout';
 

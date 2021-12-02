@@ -531,7 +531,7 @@ $RECYCLE.BIN/
 
 **/env/**/adminsdk-keys.json
 **/env/**/env_secrets.json
-**/constants/env
+**/configs/env
 
 **/firestore/backup
 **/firestore/data/firestore_export

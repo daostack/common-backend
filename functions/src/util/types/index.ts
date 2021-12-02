@@ -1,10 +1,6 @@
-import admin from 'firebase-admin';
-
-import Timestamp = admin.firestore.Timestamp;
 import { IEvent } from '../../shared/interfaces/IEvent';
 import { EventContext } from 'firebase-functions/lib/cloud-functions';
 
-export type valueOf<T> = T[keyof T];
 export type Promisable<T> = T | Promise<T>;
 
 export type CirclePaymentStatus = 'pending' | 'confirmed' | 'paid' | 'failed';

@@ -1,6 +1,6 @@
 import * as functions from 'firebase-functions';
 
-import { env } from '../constants';
+import { env } from '../shared/configs/env';
 import { commonApp, commonRouter } from '../util';
 import { addJoinedAtDateToAllCommonMembers } from '../util/scripts/addJoinedAtDate';
 import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';

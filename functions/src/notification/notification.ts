@@ -4,7 +4,7 @@ import moment from 'moment';
 import { cardDb } from '../circlepay/cards/database';
 import { paymentDb } from '../circlepay/payments/database';
 import { commonDb } from '../common/database';
-import { env } from '../constants';
+import { env } from '../shared/configs/env';
 import { proposalDb } from '../proposals/database';
 import { subscriptionDb } from '../subscriptions/database';
 import { userDb } from '../users/database';

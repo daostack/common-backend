@@ -7,7 +7,7 @@ import { responseExecutor } from '../util/responseExecutor';
 import { cancelSubscription, revokeMemberships } from './business';
 import { CANCELLATION_REASON } from '../shared/enums/CANCELLATION_REASON';
 import { subscriptionDb } from './database';
-import { env } from '../constants';
+import { env } from '../shared/configs/env';
 
 
 const router = commonRouter();
