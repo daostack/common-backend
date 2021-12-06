@@ -1,11 +1,10 @@
-import { ISubscriptionEntity, SharedOmit } from 'types';
 import { firestore } from 'firebase-admin';
 import { v4 } from 'uuid';
 
-import { BaseEntityType } from '../../util/types';
-
+import { BaseEntity } from '../../shared/types/BaseEntity';
+import { SharedOmit } from '../../shared/types/SharedOmit';
+import { ISubscription } from '../../shared/interfaces/ISubscription';
 import { SubscriptionsCollection } from './index';
-
 
 /**
  * Prepares the passed subscription for saving and saves it. Please note that
@@ -13,8 +12,8 @@ import { SubscriptionsCollection } from './index';
  *
  * @param subscription - the subscription to be saves
  */
-export const addSubscription = async (subscription: SharedOmit<ISubscriptionEntity, BaseEntityType>): Promise<ISubscriptionEntity> => {
-  const subscriptionDoc: ISubscriptionEntity = {
+export const addSubscription = async (subscription: SharedOmit<ISubscription, BaseEntity>): Promise<ISubscription> => {
+  const subscriptionDoc: ISubscription = {
     id: v4(),
 
     createdAt: firestore.Timestamp.now(),
@@ -22,7 +21,7 @@ export const addSubscription = async (subscription: SharedOmit<ISubscriptionEnti
 
     charges: 0,
 
-    ...(subscription as ISubscriptionEntity)
+    ...(subscription as ISubscription),
   };
 
   if (process.env.NODE_ENV === 'test') {

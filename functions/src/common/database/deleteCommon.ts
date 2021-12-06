@@ -1,8 +1,7 @@
 import admin from 'firebase-admin';
-
 import WriteResult = admin.firestore.WriteResult;
 
-import { Nullable } from '../../util/types';
+import { Nullable } from '../../shared/types/Nullable';
 import { ArgumentError } from '../../util/errors';
 import { CommonCollection } from '../../backoffice/database';
 

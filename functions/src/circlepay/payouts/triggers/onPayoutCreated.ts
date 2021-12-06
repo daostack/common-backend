@@ -1,12 +1,12 @@
 import { IEventTrigger } from '../../../util/types';
-import { EVENT_TYPES } from '../../../event/event';
+import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { CommonError } from '../../../util/errors';
-import { env } from '../../../constants';
+import { env } from '../../../shared/configs/env';
 import emailClient from './../../../notification/email';
 import { payoutDb } from '../database';
 import { bankAccountDb } from '../../backAccounts/database';
 import { proposalDb } from '../../../proposals/database';
-import { IProposalPayoutEntity } from '../types';
+import { IProposalPayout } from '../../../shared/interfaces/IProposalPayout';
 import { commonDb } from '../../../common/database';
 
 export const onPayoutCreated: IEventTrigger = async (eventObj) => {
@@ -18,7 +18,7 @@ export const onPayoutCreated: IEventTrigger = async (eventObj) => {
   const wire = await bankAccountDb.get(payout.destination.id);
 
   const proposal = payout.type === 'proposal'
-    ? await proposalDb.getProposal((payout as IProposalPayoutEntity).proposalIds[0])
+    ? await proposalDb.getProposal((payout as IProposalPayout).proposalIds[0])
     : null;
 
   const common = proposal
@@ -41,7 +41,7 @@ export const onPayoutCreated: IEventTrigger = async (eventObj) => {
       emailStubs: {
         beneficiary: `${ wire.billingDetails.name }`,
         proposal: proposal
-          ? (payout as IProposalPayoutEntity)?.proposalIds?.length > 1
+          ? (payout as IProposalPayout)?.proposalIds?.length > 1
             ? 'Batch Payout'
             : `${ (proposal.description as any).title } (${ proposal.id })`
           : 'Independent Payout',

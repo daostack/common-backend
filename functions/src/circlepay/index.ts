@@ -9,7 +9,8 @@ import { commonApp, commonRouter, externalRequestExecutor } from '../util';
 import { responseExecutor } from '../util/responseExecutor';
 import { circlePayApi, getSecret } from '../settings';
 import { ArgumentError } from '../util/errors';
-import { ErrorCodes } from '../constants';
+import { ERROR_CODES } from '../shared/enums/ERROR_CODES';
+import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
 
 import { createCard } from './cards/business/createCard';
 import { createBankAccount } from './backAccounts/bussiness/createBankAccount';
@@ -17,10 +18,6 @@ import { createBankAccount } from './backAccounts/bussiness/createBankAccount';
 import { approvePayout } from './payouts/business/approvePayout';
 import { updatePaymentFromCircle } from './payments/business/updatePaymentFromCircle';
 import { createPayout } from './payouts/business/createPayout';
-
-const runtimeOptions = {
-  timeoutSeconds: 540
-};
 
 const CIRCLEPAY_APIKEY = 'CIRCLEPAY_APIKEY';
 
@@ -63,7 +60,7 @@ circlepay.get('/encryption', async (req, res, next) => {
       const response = await externalRequestExecutor(async () => {
         return await axios.get(`${circlePayApi}/encryption/public`, options);
       }, {
-        errorCode: ErrorCodes.CirclePayError,
+        errorCode: ERROR_CODES.CirclePayError,
         userMessage: 'Call to CirclePay failed. Please try again later and if the issue persist contact us.'
       });
 
@@ -179,7 +176,7 @@ export const circlePayCrons = {
 };
 
 export const circlePayApp = functions
-  .runWith(runtimeOptions)
+  .runWith(RUNTIME_OPTIONS)
   .https.onRequest(commonApp(circlepay, {
     unauthenticatedRoutes: [
       '/payouts/approve',

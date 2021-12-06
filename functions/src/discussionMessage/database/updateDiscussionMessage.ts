@@ -1,6 +1,6 @@
 import { firestore } from 'firebase-admin';
 import { discussionMessageCollection } from './index';
-import { IDiscussionMessage } from 'types';
+import { IDiscussionMessage } from '../../shared/interfaces/IDiscussionMessage';
 
 /**
  * Handles updating a discussion message
@@ -13,11 +13,11 @@ export const updateDiscussionMessage = async (discussionMessageId: string, discu
   const discussionMessageEntity = {
     ...discussionMessage,
     updatedAt: firestore.Timestamp.now(),
-  }
+  };
   
   await discussionMessageCollection
     .doc(discussionMessageId)
     .update(discussionMessageEntity);
     
-  return discussionMessageEntity
-}
+  return discussionMessageEntity;
+};

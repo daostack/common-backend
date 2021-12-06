@@ -1,10 +1,9 @@
-import { ISubscriptionEntity } from 'types';
-
 import { proposalDb } from '../../../../../proposals/database';
 import { revokeMembership } from '../../../../../subscriptions/business';
 import { updateSubscription } from '../../../../../subscriptions/database/updateSubscription';
 import { CommonError } from '../../../../../util/errors';
-import { IPaymentEntity } from '../../../types';
+import { IPayment } from '../../../../../shared/interfaces/IPayment';
+import { ISubscription } from '../../../../../shared/interfaces/ISubscription';
 
 /**
  * Handles update for the subscription document on payment failure
@@ -14,7 +13,7 @@ import { IPaymentEntity } from '../../../types';
  *
  * @throws { CommonError } - If the subscription status is not 'Active' or 'PaymentFailed'
  */
-export const handleFailedSubscriptionPayment = async (subscription: ISubscriptionEntity, payment: IPaymentEntity): Promise<void> => {
+export const handleFailedSubscriptionPayment = async (subscription: ISubscription, payment: IPayment): Promise<void> => {
   const failedPayment = {
     paymentStatus: payment.status,
     paymentId: payment.id

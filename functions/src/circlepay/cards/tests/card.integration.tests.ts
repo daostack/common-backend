@@ -23,8 +23,7 @@ import {
   invalidCreateCardRequest_PassedDate,
   validCreateCardRequest
 } from './data/testCardRequests';
-
-import { ErrorCodes } from '../../../constants';
+import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
 
 const circleMatcher = /.+circle\.com\/.*/;
 
@@ -90,7 +89,7 @@ describe('Card creation process', () => {
         });
 
       expect(response.status).toBe(422);
-      expect(response.body.data.errorCode).toBe(ErrorCodes.ValidationError);
+      expect(response.body.data.errorCode).toBe(ERROR_CODES.ValidationError);
       expect(response.body.data.detailedErrors).toMatchSnapshot();
     });
 
@@ -105,7 +104,7 @@ describe('Card creation process', () => {
         });
 
       expect(response.status).toBe(422);
-      expect(response.body.data.errorCode).toBe(ErrorCodes.ValidationError);
+      expect(response.body.data.errorCode).toBe(ERROR_CODES.ValidationError);
       expect(response.body.data.detailedErrors).toMatchSnapshot();
     });
 
@@ -163,7 +162,7 @@ describe('Card creation process', () => {
         });
 
       expect(response.status).toBe(500);
-      expect(response.body.data.errorCode).toBe(ErrorCodes.CvvVerificationFail);
+      expect(response.body.data.errorCode).toBe(ERROR_CODES.CvvVerificationFail);
 
       mock.restore();
     });

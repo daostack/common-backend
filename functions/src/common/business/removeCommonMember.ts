@@ -1,7 +1,7 @@
-import { ICommonEntity } from 'types';
+import { ICommon } from '../../shared/interfaces/ICommon';
 
 import { commonDb } from '../database';
-import { EVENT_TYPES } from '../../event/event';
+import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../util/db/eventDbService';
 
 /**
@@ -11,7 +11,7 @@ import { createEvent } from '../../util/db/eventDbService';
  * @param memberId - The id of the member to remove
  *
  */
-export const removeCommonMember = async (common: ICommonEntity, memberId: string): Promise<void> => {
+export const removeCommonMember = async (common: ICommon, memberId: string): Promise<void> => {
   if (!common.members.some(x => x.userId === memberId)) {
     logger.error('Trying to remove non member from common', {
       common,

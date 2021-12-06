@@ -1,8 +1,8 @@
-import { ISubscriptionEntity } from 'types';
 import { firestore } from 'firebase-admin';
 
-import { Collections } from '../../util/constants';
+import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { chargeSubscription } from './chargeSubscription';
+import { ISubscription } from '../../shared/interfaces/ISubscription';
 
 const db = firestore();
 
@@ -13,16 +13,16 @@ const db = firestore();
 export const chargeSubscriptions = async (): Promise<void> => {
   logger.info(`Beginning subscription charging for ${new Date().getDate()}`);
 
-  const subscriptionsDueToday = await db.collection(Collections.Subscriptions)
+  const subscriptionsDueToday = await db.collection(COLLECTIONS.Subscriptions)
     // .where('dueDate', '>=', new Date().setHours(0,0,0,0))
     .where('dueDate', '<=', firestore.Timestamp.fromMillis(new Date().setHours(23, 59, 59, 999)))
     .where('status', 'in', ['Active', 'PaymentFailed'])
-    .get() as firestore.QuerySnapshot<ISubscriptionEntity>;
+    .get() as firestore.QuerySnapshot<ISubscription>;
 
   const promiseArr: Promise<any>[] = [];
 
   for (const subscriptionDueToday of subscriptionsDueToday.docs) {
-    const subscriptionEntity = subscriptionDueToday.data() as ISubscriptionEntity;
+    const subscriptionEntity = subscriptionDueToday.data() as ISubscription;
 
     if (subscriptionEntity.status === 'PaymentFailed') {
       if (subscriptionEntity.paymentFailures.length > 3) {
@@ -64,11 +64,9 @@ export const chargeSubscriptions = async (): Promise<void> => {
         status (${subscriptionEntity.status}) was in the charge loop.
       `);
     }
-
   }
 
   await Promise.all(promiseArr);
 
   logger.info(`Subscriptions charged successfully`);
-
 };

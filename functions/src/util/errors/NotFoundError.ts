@@ -1,5 +1,6 @@
 import { CommonError } from './CommonError';
-import { ErrorCodes, StatusCodes } from '../../constants';
+import { ERROR_CODES } from '../../shared/enums/ERROR_CODES';
+import { STATUS_CODES } from '../../shared/enums/STATUS_CODES';
 
 /**
  * The error that is thrown when the requested object
@@ -19,8 +20,8 @@ export class NotFoundError extends CommonError {
         (entity)
           ? `Ooops! We were not able to find ${entity} with id ${identifier}`
           : 'We were unable to find the requested resource!',
-      errorCode: ErrorCodes.NotFound,
-      statusCode: StatusCodes.NotFound
+      errorCode: ERROR_CODES.NotFound,
+      statusCode: STATUS_CODES.NotFound
     });
   }
 }

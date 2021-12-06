@@ -1,5 +1,5 @@
 import { backofficeDb } from '../database';
-import { env } from '../../constants';
+import { env } from '../../shared/configs/env';
 import { google } from 'googleapis';
 import { date } from '../helper';
 import { jwt } from './jwtClient';

@@ -1,50 +1,10 @@
 import { sendMail } from './mailer';
-import { env } from '../../constants';
+import { env } from '../../shared/configs/env';
 import { CommonError } from '../../util/errors';
 
-import { approvePayout } from './templates/approvePayout';
-import { userCommonCreated } from './templates/userCommonCreated';
-import { userJoinedSuccess } from './templates/userJoinedSuccess';
-import { adminPayInSuccess } from './templates/adminPayInSuccess';
-import { adminCommonCreated } from './templates/adminCommonCreated';
-import { userCommonFeatured } from './templates/userCommonFeatured';
-import { requestToJoinSubmitted } from './templates/requestToJoinSubmitted';
-import { userFundingRequestAcceptedUnknown } from './templates/userFundingRequestAcceptedUnknown';
-import { userFundingRequestAcceptedIsraeli } from './templates/userFundingRequestAcceptedIsraeli';
-import { userFundingRequestAcceptedForeign } from './templates/userFundingRequestAcceptedForeign';
-import { userFundingRequestAcceptedZeroAmount } from './templates/userFundingRequestAcceptedZeroAmount';
-import { userJoinedButFailedPayment } from './templates/userJoinedButFailedPayment';
-import { adminFundingRequestAccepted } from './templates/adminFundingRequestAccepted';
-import { adminPreauthorizationFailed } from './templates/adminPreauthorizationFailed';
-import { adminJoinedButPaymentFailed } from './templates/adminJoinedButFailedPayment';
-import { subscriptionCanceled } from './templates/subscriptionCanceled';
-import { subscriptionChargeFailed } from './templates/subscriptionChargeFailed';
-import { subscriptionCharged } from './templates/subscriptionCharged';
-import { userFundingRequestAcceptedInsufficientFunds } from './templates/userFundingRequestAcceptedInsufficientFunds';
-import { adminContentReported } from './templates/adminContentReported';
-
-const templates = {
-  requestToJoinSubmitted,
-  adminCommonCreated,
-  adminFundingRequestAccepted,
-  adminPreauthorizationFailed,
-  userCommonCreated,
-  userCommonFeatured,
-  userFundingRequestAcceptedUnknown,
-  userFundingRequestAcceptedIsraeli,
-  userFundingRequestAcceptedForeign,
-  userFundingRequestAcceptedZeroAmount,
-  userJoinedButFailedPayment,
-  userJoinedSuccess,
-  adminJoinedButPaymentFailed,
-  adminPayInSuccess,
-  approvePayout,
-  subscriptionCanceled,
-  subscriptionCharged,
-  subscriptionChargeFailed,
-  userFundingRequestAcceptedInsufficientFunds,
-  adminContentReported
-};
+import { ITemplatedEmail } from '../../shared/interfaces/ITemplatedEmail';
+import { EMAIL_TEMPLATES } from '../../shared/enums/EMAIL_TEMPLATES';
+import { SendTemplatedEmail } from '../../shared/types/SendTemplatedEmail';
 
 const globalDefaultStubs = {
   supportChatLink: 'https://common.io/help'
@@ -57,37 +17,14 @@ const replaceAll = (string, search, replace) => {
 const isNullOrUndefined = (val) =>
   val === null || val === undefined;
 
-interface IStub {
-  required: boolean;
-  default?: string;
-}
-
-export interface IEmailTemplate {
-  template: string;
-  subject: string;
-
-  emailStubs?: {
-    [key: string]: IStub;
-  };
-
-  subjectStubs?: {
-    [key: string]: IStub;
-  };
-}
-
-interface ITemplatedEmail {
-  body: string;
-  subject: string;
-}
-
 // @todo Make the payload type based on the templateKey
 // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-export const getTemplatedEmail = (templateKey: keyof typeof templates, payload: any): ITemplatedEmail => {
-  let { template, subject } = templates[templateKey];
+export const getTemplatedEmail = (templateKey: keyof typeof EMAIL_TEMPLATES, payload: any): ITemplatedEmail => {
+  let { template, subject } = EMAIL_TEMPLATES[templateKey];
+
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
-  const { emailStubs, subjectStubs } = templates[templateKey];
-
+  const { emailStubs, subjectStubs } = EMAIL_TEMPLATES[templateKey];
 
   // @todo Logger is not definded here because the file is JS. Move it to TS
   // eslint-disable-next-line no-console
@@ -144,17 +81,6 @@ export const getTemplatedEmail = (templateKey: keyof typeof templates, payload: 
   };
 };
 
-export interface ISendTemplatedEmailData {
-  templateKey: keyof typeof templates,
-  emailStubs?: any,
-  subjectStubs?: any,
-  to: string | string[],
-  from?: string,
-  bcc?: string,
-}
-
-type SendTemplatedEmail = (data: ISendTemplatedEmailData) => Promise<void>;
-
 export const sendTemplatedEmail: SendTemplatedEmail = async ({ templateKey, emailStubs, subjectStubs, to, from, bcc }) => {
   to === 'admin' && (to = env.mail.adminMail);
 
@@ -189,7 +115,6 @@ export const sendTemplatedEmail: SendTemplatedEmail = async ({ templateKey, emai
       bcc
     );
   }
-
 
   // eslint-disable-next-line no-console
   console.log('Templated email send successfully');

@@ -1,7 +1,6 @@
-import { IUserEntity } from 'types';
-
 import { ArgumentError, NotFoundError } from '../../util/errors';
 import { UserCollection } from './index';
+import { IUser } from '../../shared/interfaces/IUser';
 
 /**
  * Tries to find the user by provided user ID
@@ -11,7 +10,7 @@ import { UserCollection } from './index';
  *
  * @param userId - The userId of the user we want to find
  */
-export const getUser = async (userId: string): Promise<IUserEntity> => {
+export const getUser = async (userId: string): Promise<IUser> => {
   if (!userId) {
     throw new ArgumentError('userId', userId);
   }

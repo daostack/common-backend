@@ -1,13 +1,13 @@
 import { db } from '../../util';
-import { Collections } from '../../constants';
+import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { getDiscussion } from './getDiscussion';
 import { updateLastMessage } from './updateLastMessage';
 import { updateDiscussion } from './updateDiscussion';
 
-export const discussionCollection = db.collection(Collections.Discussion);
+export const discussionCollection = db.collection(COLLECTIONS.Discussion);
 
 export const discussionDb = {
 	getDiscussion,
 	updateLastMessage,
 	updateDiscussion,
-}
+};

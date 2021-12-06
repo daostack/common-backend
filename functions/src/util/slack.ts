@@ -1,5 +1,6 @@
 import axios from 'axios';
-import { env } from '../constants';
+
+import { env } from '../shared/configs/env';
 import { CommonError } from './errors';
 
 const sendErrorToSlack = async (error: CommonError, requestId: string): Promise<void> => {

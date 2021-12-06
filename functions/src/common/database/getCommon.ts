@@ -1,10 +1,10 @@
-import { ArgumentError, NotFoundError } from '../../util/errors';
-import { CommonsCollection } from './index';
-import { Nullable } from '../../util/types';
-
 import admin from 'firebase-admin';
 import Transaction = admin.firestore.Transaction;
-import { ICommonEntity } from 'types';
+
+import { ArgumentError, NotFoundError } from '../../util/errors';
+import { CommonsCollection } from './index';
+import { Nullable } from '../../shared/types/Nullable';
+import { ICommon } from '../../shared/interfaces/ICommon';
 
 /**
  * Gets common by id
@@ -16,14 +16,14 @@ import { ICommonEntity } from 'types';
  *
  * @returns - The found common
  */
-export const getCommon = async (commonId: string): Promise<ICommonEntity> => {
+export const getCommon = async (commonId: string): Promise<ICommon> => {
   if (!commonId) {
     throw new ArgumentError('commonId', commonId);
   }
 
   const common = (await CommonsCollection
     .doc(commonId)
-    .get()).data() as Nullable<ICommonEntity>;
+    .get()).data() as Nullable<ICommon>;
 
   if (!common) {
     throw new NotFoundError(commonId, 'common');
@@ -44,7 +44,7 @@ export const getCommon = async (commonId: string): Promise<ICommonEntity> => {
  *
  * @returns - The found common
  */
-export const getCommonTransactional = async (transaction: Transaction, commonId: string): Promise<ICommonEntity> => {
+export const getCommonTransactional = async (transaction: Transaction, commonId: string): Promise<ICommon> => {
   if (!commonId) {
     throw new ArgumentError('commonId', commonId);
   }

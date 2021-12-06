@@ -1,17 +1,17 @@
 import { db } from '../../../util';
-import { Collections } from '../../../constants';
-import { IPayoutEntity } from '../types';
+import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
+import { IPayout } from '../../../shared/interfaces/IPayout';
 import { addPayout } from './addPayout';
 import { getPayouts } from './getPayouts';
 import { getPayout } from './getPayout';
 import { updatePayout } from './updatePayout';
 
-export const PayoutsCollection = db.collection(Collections.Payouts)
-  .withConverter<IPayoutEntity>({
-    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IPayoutEntity {
-      return snapshot.data() as IPayoutEntity;
+export const PayoutsCollection = db.collection(COLLECTIONS.Payouts)
+  .withConverter<IPayout>({
+    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IPayout {
+      return snapshot.data() as IPayout;
     },
-    toFirestore(object: IPayoutEntity | Partial<IPayoutEntity>): FirebaseFirestore.DocumentData {
+    toFirestore(object: IPayout | Partial<IPayout>): FirebaseFirestore.DocumentData {
       return object;
     }
   });

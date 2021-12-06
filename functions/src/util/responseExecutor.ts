@@ -1,6 +1,6 @@
 import express from 'express';
 
-import { StatusCodes } from '../constants';
+import { STATUS_CODES } from '../shared/enums/STATUS_CODES';
 
 interface IResponseExecutorAction {
   (): any;
@@ -28,7 +28,7 @@ export const responseExecutor: IResponseExecutor = async (action, { req, res, ne
     });
 
     res
-      .status(StatusCodes.Ok)
+      .status(STATUS_CODES.Ok)
       .json({
         message: successMessage,
         ...actionResult

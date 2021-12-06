@@ -1,83 +1,84 @@
-import { IPaymentEntity } from '../../circlepay/payments/types';
-import { Collections } from '../../constants';
+import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { db } from '../../settings';
-import { IUserEntity } from '../../util/types';
+import { IUser } from '../../shared/interfaces/IUser';
 import { getCircleBalance } from './getCircleBalance';
 import { getCircleBalanceHistorical } from './getCircleBalanceHistorical';
 import { getCommonBalance } from './getCommonBalance';
 import { getPayout } from './getPayout';
 import { getPayin } from './getPayin';
 import { addCircleBalance } from './addCircleBalance';
-import { IPayoutEntity } from '../../circlepay/payouts/types';
-import { ICircleBalanceBase } from '../types';
-import { ICommonEntity, IProposalEntity, ISubscriptionEntity } from 'types';
+import { IPayout } from '../../shared/interfaces/IPayout';
+import { ICircleBalanceBase } from '../../shared/interfaces/ICircleBalanceBase';
+import { ISubscription } from '../../shared/interfaces/ISubscription';
+import { ICommon } from '../../shared/interfaces/ICommon';
+import { IProposal } from '../../shared/interfaces/IProposal';
+import { IPayment } from '../../shared/interfaces/IPayment';
 
+export const SubscriptionsCollection = db.collection(COLLECTIONS.Subscriptions)
+  .withConverter<ISubscription>({
+      fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): ISubscription {
+      return snapshot.data() as ISubscription;
+      },
+      toFirestore(object: ISubscription | Partial<ISubscription>): FirebaseFirestore.DocumentData {
+      return object;
+      }
+  });
 
-export const SubscriptionsCollection = db.collection(Collections.Subscriptions)
-.withConverter<ISubscriptionEntity>({
-    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): ISubscriptionEntity {
-    return snapshot.data() as ISubscriptionEntity;
-    },
-    toFirestore(object: ISubscriptionEntity | Partial<ISubscriptionEntity>): FirebaseFirestore.DocumentData {
-    return object;
-    }
-});
-
-export const PayoutsCollection = db.collection(Collections.Payouts)
-.withConverter<IPayoutEntity>({
-    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IPayoutEntity {
-    return snapshot.data() as IPayoutEntity;
-    },
-    toFirestore(object: IPayoutEntity | Partial<IPayoutEntity>): FirebaseFirestore.DocumentData {
-    return object;
-    }
-});
+export const PayoutsCollection = db.collection(COLLECTIONS.Payouts)
+  .withConverter<IPayout>({
+      fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IPayout {
+      return snapshot.data() as IPayout;
+      },
+      toFirestore(object: IPayout | Partial<IPayout>): FirebaseFirestore.DocumentData {
+      return object;
+      }
+  });
 
 // this is wrong. Why not use the CommonCollection from the common domain?
-export const CommonCollection = db.collection(Collections.Commons)
-.withConverter<ICommonEntity>({
-    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): ICommonEntity {
-    return snapshot.data() as ICommonEntity;
+export const CommonCollection = db.collection(COLLECTIONS.Commons)
+  .withConverter<ICommon>({
+      fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): ICommon {
+      return snapshot.data() as ICommon;
+      },
+      toFirestore(object: ICommon | Partial<ICommon>): FirebaseFirestore.DocumentData {
+      return object;
+      }
+  });
+
+
+export const PaymentsCollection = db.collection(COLLECTIONS.Payments)
+  .withConverter<IPayment>({
+    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IPayment {
+      return snapshot.data() as IPayment;
     },
-    toFirestore(object: ICommonEntity | Partial<ICommonEntity>): FirebaseFirestore.DocumentData {
-    return object;
-    }
-});
 
-
-export const PaymentsCollection = db.collection(Collections.Payments)
-  .withConverter<IPaymentEntity>({
-    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IPaymentEntity {
-      return snapshot.data() as IPaymentEntity;
-    },
-
-    toFirestore(object: IPaymentEntity | Partial<IPaymentEntity>): FirebaseFirestore.DocumentData {
+    toFirestore(object: IPayment | Partial<IPayment>): FirebaseFirestore.DocumentData {
       return object;
     }
   });
 
 
-export const ProposalsCollection = db.collection(Collections.Proposals)
-.withConverter<IProposalEntity>({
-    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IProposalEntity {
-    return snapshot.data() as IProposalEntity;
-    },
-    toFirestore(object: IProposalEntity | Partial<IProposalEntity>): FirebaseFirestore.DocumentData {
-    return object;
-    }
-});
+export const ProposalsCollection = db.collection(COLLECTIONS.Proposals)
+  .withConverter<IProposal>({
+      fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IProposal {
+      return snapshot.data() as IProposal;
+      },
+      toFirestore(object: IProposal | Partial<IProposal>): FirebaseFirestore.DocumentData {
+      return object;
+      }
+  });
 
-export const UsersCollection = db.collection(Collections.Users)
-.withConverter<IUserEntity>({
-    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IUserEntity {
-    return snapshot.data() as IUserEntity;
-    },
-    toFirestore(object: IUserEntity | Partial<IUserEntity>): FirebaseFirestore.DocumentData {
-    return object;
-    }
-});
+export const UsersCollection = db.collection(COLLECTIONS.Users)
+  .withConverter<IUser>({
+      fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IUser {
+      return snapshot.data() as IUser;
+      },
+      toFirestore(object: IUser | Partial<IUser>): FirebaseFirestore.DocumentData {
+      return object;
+      }
+  });
 
-export const CircleBalancesCollection = db.collection(Collections.CircleBalances)
+export const CircleBalancesCollection = db.collection(COLLECTIONS.CircleBalances)
   .withConverter<ICircleBalanceBase>({
     fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): ICircleBalanceBase {
       return snapshot.data() as ICircleBalanceBase;
@@ -96,4 +97,4 @@ export const backofficeDb = {
     getPayout,
     getPayin,
     addCircleBalance
-  };
+};

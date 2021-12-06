@@ -2,7 +2,7 @@
 
 CURRENTDIR=$(pwd)
 DIRNAME=$(dirname "$0")
-OUTPUTDIR="$CURRENTDIR/functions/src/constants/env"
+OUTPUTDIR="$CURRENTDIR/functions/src/shared/configs/env"
 
 echo "Writing config files to $OUTPUTDIR"
 

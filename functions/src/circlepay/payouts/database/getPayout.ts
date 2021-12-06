@@ -1,6 +1,6 @@
 import { ArgumentError, NotFoundError } from '../../../util/errors';
 
-import { IPayoutEntity } from '../types';
+import { IPayout } from '../../../shared/interfaces/IPayout';
 import { PayoutsCollection } from './index';
 
 /**
@@ -15,7 +15,7 @@ import { PayoutsCollection } from './index';
  *
  * @returns - The found payout
  */
-export const getPayout = async (payoutId: string): Promise<IPayoutEntity> => {
+export const getPayout = async (payoutId: string): Promise<IPayout> => {
   if (!payoutId) {
     throw new ArgumentError('payoutId', payoutId);
   }

@@ -1,7 +1,7 @@
 import express from 'express';
 import * as os from 'os';
 
-import { env } from '../../constants';
+import { env } from '../../shared/configs/env';
 import { createErrorResponse } from '../createErrorResponse';
 
 import { CommonError } from '../errors';

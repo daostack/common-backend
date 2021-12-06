@@ -1,8 +1,8 @@
-import { IFundingRequestProposal, IProposalEntity } from 'types';
-
 import { ArgumentError, CommonError } from '../../util/errors';
 import { NotFoundError } from '../../util/errors';
-import { Nullable } from '../../util/types';
+import { Nullable } from '../../shared/types/Nullable';
+import { IProposal } from '../../shared/interfaces/IProposal';
+import { IFundingRequestProposal } from '../../shared/interfaces/IFundingRequestProposal';
 
 import { ProposalsCollection } from './index';
 
@@ -24,16 +24,14 @@ export const getFundingRequest = async (proposalId: string): Promise<IFundingReq
 
   const proposal = (await ProposalsCollection
     .doc(proposalId)
-    .get()).data() as Nullable<IProposalEntity>;
+    .get()).data() as Nullable<IProposal>;
 
   if (!proposal) {
     throw new NotFoundError(proposalId, 'proposal');
   }
 
   if (proposal.type !== 'fundingRequest') {
-    throw new CommonError('Proposal found, but is not funding request', {
-      proposal
-    });
+    throw new CommonError('Proposal found, but is not funding request', { proposal });
   }
 
   return proposal;

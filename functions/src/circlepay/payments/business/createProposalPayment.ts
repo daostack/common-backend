@@ -4,7 +4,7 @@ import { CommonError, PaymentError } from '../../../util/errors';
 import { validate } from '../../../util/validate';
 import { proposalDb } from '../../../proposals/database';
 
-import { IPaymentEntity } from '../types';
+import { IPayment } from '../../../shared/interfaces/IPayment';
 import { pollPayment } from './pollPayment';
 import { createPayment } from './createPayment';
 import { isFailed, isFinalized } from '../helpers';
@@ -39,7 +39,7 @@ const createPaymentDefaultOptions: ICreatePaymentOptions = {
  * @param payload
  * @param createPaymentOptions
  */
-export const createProposalPayment = async (payload: yup.InferType<typeof createProposalPaymentValidationSchema>, createPaymentOptions?: Partial<ICreatePaymentOptions>): Promise<IPaymentEntity> => {
+export const createProposalPayment = async (payload: yup.InferType<typeof createProposalPaymentValidationSchema>, createPaymentOptions?: Partial<ICreatePaymentOptions>): Promise<IPayment> => {
   const options = {
     ...createPaymentDefaultOptions,
     ...createPaymentOptions

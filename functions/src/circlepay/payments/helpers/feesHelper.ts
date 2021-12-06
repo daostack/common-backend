@@ -1,5 +1,5 @@
 import { ICirclePayment } from '../../types';
-import { IPaymentFees } from '../types';
+import { IPaymentFees } from '../../../shared/interfaces/IPaymentFees';
 
 const defaultFees: IPaymentFees = {
   amount: 0,

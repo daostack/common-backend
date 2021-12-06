@@ -1,7 +1,7 @@
-import { ISubscriptionEntity } from 'types';
 import { firestore } from 'firebase-admin';
 
-import { Collections } from '../../util/constants';
+import { ISubscription } from '../../shared/interfaces/ISubscription';
+import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 
 const db = firestore();
 
@@ -11,10 +11,10 @@ const db = firestore();
  * @param subscription - The updated subscription
  * @param subscriptionId - **Optional** - The id of the subscription. If not provided the id from the subscription object will be used
  */
-export const updateSubscription = async (subscription: ISubscriptionEntity, subscriptionId?: string): Promise<void> => {
+export const updateSubscription = async (subscription: ISubscription, subscriptionId?: string): Promise<void> => {
   subscription.updatedAt = firestore.Timestamp.now();
 
-  await db.collection(Collections.Subscriptions)
+  await db.collection(COLLECTIONS.Subscriptions)
     .doc(subscriptionId || subscription.id)
     .update(subscription);
 };

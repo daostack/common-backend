@@ -1,13 +1,6 @@
-import { IProposalEntity, VoteOutcome } from 'types';
-
 import { ArgumentError } from '../../util/errors';
-
-export interface ICalculatedVotes {
-  votesFor: number;
-  votesAgainst: number;
-
-  outcome: VoteOutcome;
-}
+import { IProposal } from '../../shared/interfaces/IProposal';
+import { ICalculatedVotes } from '../../shared/interfaces/ICalculatedVotes';
 
 /**
  * Calculates the votes for given proposal
@@ -18,7 +11,7 @@ export interface ICalculatedVotes {
  *
  * @returns The counted votes and the voting outcome
  */
-export const countVotes = (proposal: IProposalEntity): ICalculatedVotes => {
+export const countVotes = (proposal: IProposal): ICalculatedVotes => {
   if (!proposal) {
     throw new ArgumentError('proposal', proposal);
   }

@@ -1,7 +1,7 @@
 import * as functions from 'firebase-functions';
 
 import { commonApp, commonRouter } from '../util';
-import { runtimeOptions } from '../constants';
+import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
 import { responseExecutor } from '../util/responseExecutor';
 
 import { addPermission } from './business';
@@ -24,5 +24,5 @@ router.post('/add-permission', async (req, res, next) => {
 });
 
 export const permissionApp = functions
-  .runWith(runtimeOptions)
+  .runWith(RUNTIME_OPTIONS)
   .https.onRequest(commonApp(router));

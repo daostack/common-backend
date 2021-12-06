@@ -1,8 +1,9 @@
-import { ICardEntity } from '../../types';
 import firebase from 'firebase';
 import Timestamp = firebase.firestore.Timestamp;
 
-export const pendingCardEntity: ICardEntity = {
+import { ICard } from '../../../../shared/interfaces/ICard';
+
+export const pendingCardEntity: ICard = {
   id: 'ae6b689c-5dcb-41ed-84a7-51e6ce7faa76',
   ownerId: 'ae6b689c-5dcb-41ed-84a7-51e6ce7faa72',
   circleCardId: 'ae6b689c-5dcb-41ed-84a7-51e6ce7faa75',
@@ -23,4 +24,4 @@ export const pendingCardEntity: ICardEntity = {
   verification: {
     cvv: 'pending'
   }
-}
+};

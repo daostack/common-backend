@@ -1,14 +1,10 @@
 import { v4 } from 'uuid';
 import { firestore } from 'firebase-admin';
 
-import { ICommonEntity } from 'types';
-
-import { BaseEntityType } from '../../util/types';
-
+import { ICommon } from '../../shared/interfaces/ICommon';
+import { OmittedCommonCreationProperties } from '../../shared/types/OmittedCommonCreationProperties';
+import { BaseEntity } from '../../shared/types/BaseEntity';
 import { CommonsCollection } from './index';
-
-
-type OmittedCommonCreationProperties = 'raised' | 'balance';
 
 /**
  * Add the id to the passed common object and
@@ -16,8 +12,8 @@ type OmittedCommonCreationProperties = 'raised' | 'balance';
  *
  * @param common - The common that we want to save
  */
-export const addCommon = async (common: Omit<ICommonEntity, BaseEntityType | OmittedCommonCreationProperties>): Promise<ICommonEntity> => {
-  const commonDoc: ICommonEntity = {
+export const addCommon = async (common: Omit<ICommon, BaseEntity | OmittedCommonCreationProperties>): Promise<ICommon> => {
+  const commonDoc: ICommon = {
     id: v4(),
 
     createdAt: firestore.Timestamp.fromDate(new Date()),

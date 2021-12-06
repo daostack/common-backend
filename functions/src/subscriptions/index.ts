@@ -1,13 +1,13 @@
 import * as functions from 'firebase-functions';
 
 import { commonApp, commonRouter } from '../util';
-import { runtimeOptions } from '../util/constants';
+import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
 import { CommonError } from '../util/errors';
 import { responseExecutor } from '../util/responseExecutor';
 import { cancelSubscription, revokeMemberships } from './business';
-import { CancellationReason } from './business/cancelSubscription';
+import { CANCELLATION_REASON } from '../shared/enums/CANCELLATION_REASON';
 import { subscriptionDb } from './database';
-import { env } from '../constants';
+import { env } from '../shared/configs/env';
 
 
 const router = commonRouter();
@@ -28,12 +28,12 @@ router.post('/cancel', async (req, res, next) => {
       `);
     }
 
-    await cancelSubscription(subscription, CancellationReason.CanceledByUser);
+    await cancelSubscription(subscription, CANCELLATION_REASON.CanceledByUser);
   }, {
     req,
     res,
     next,
-    successMessage: `Subscription successfully canceled`
+    successMessage: `Subscription successfully canceled`,
   });
 });
 
@@ -45,9 +45,8 @@ if (env.environment !== 'production') {
   });
 }
 
-
 export const subscriptionsApp = functions
-  .runWith(runtimeOptions)
+  .runWith(RUNTIME_OPTIONS)
   .https.onRequest(commonApp(router, {
     unauthenticatedRoutes: [
       '/subscription/revoke',

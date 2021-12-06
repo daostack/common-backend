@@ -4,7 +4,7 @@ import { IPollAction, IPollValidator } from '../../../util/poll';
 import { ArgumentError, CvvVerificationError } from '../../../util/errors';
 
 import { circleClient, ICircleCard } from '../../client';
-import { ICardEntity } from '../types';
+import { ICard } from '../../../shared/interfaces/ICard';
 import { cardDb } from '../database';
 
 interface IPollCardOptions {
@@ -29,7 +29,7 @@ const defaultCardOptions: IPollCardOptions = {
  * @param card - The entity of the card we want to poll
  * @param pollCardOptions - *Optional* Options for the card polling
  */
-export const pollCard = async (card: ICardEntity, pollCardOptions?: Partial<IPollCardOptions>): Promise<ICardEntity> => {
+export const pollCard = async (card: ICard, pollCardOptions?: Partial<IPollCardOptions>): Promise<ICard> => {
   if (!card) {
     throw new ArgumentError('card', card);
   }

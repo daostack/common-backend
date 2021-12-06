@@ -2,7 +2,7 @@ import axios from 'axios';
 
 import { externalRequestExecutor } from '../../util';
 import { circlePayApi } from '../../settings';
-import { ErrorCodes } from '../../constants';
+import { ERROR_CODES } from '../../shared/enums/ERROR_CODES';
 
 import { ICircleGetBankAccountResponse } from '../cards/circleTypes';
 import { getCircleHeaders } from '../index';
@@ -15,7 +15,7 @@ export const getBankAccountFromCircle = async (bankAccountId: string): Promise<I
       headers
     )).data;
   }, {
-    errorCode: ErrorCodes.CirclePayError,
+    errorCode: ERROR_CODES.CirclePayError,
     userMessage: 'Cannot get the bank account'
   });
 }

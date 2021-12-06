@@ -2,14 +2,11 @@ import admin from 'firebase-admin';
 import Timestamp = admin.firestore.Timestamp;
 import { v4 } from 'uuid';
 
-import { IProposalEntity, SharedOmit } from 'types';
-
-import { BaseEntityType } from '../../util/types';
+import { SharedOmit } from '../../shared/types/SharedOmit';
+import { IProposal } from '../../shared/interfaces/IProposal';
+import { OmittedProposalCreationProperties } from '../../shared/types/OmittedProposalCreationProperties';
 
 import { ProposalsCollection } from './index';
-
-
-type OmittedProperties = 'votes' | 'state' | 'paymentState' | 'votesFor' | 'votesAgainst';
 
 /**
  * Prepares the passed proposal for saving and saves it. Please note that
@@ -17,8 +14,8 @@ type OmittedProperties = 'votes' | 'state' | 'paymentState' | 'votesFor' | 'vote
  *
  * @param proposal - the proposal to be saved
  */
-export const addProposal = async (proposal: SharedOmit<IProposalEntity, BaseEntityType | OmittedProperties>): Promise<IProposalEntity> => {
-  const proposalDoc: IProposalEntity = {
+export const addProposal = async (proposal: SharedOmit<IProposal, OmittedProposalCreationProperties>): Promise<IProposal> => {
+  const proposalDoc: IProposal = {
     id: v4(),
 
     createdAt: Timestamp.now(),
@@ -29,11 +26,12 @@ export const addProposal = async (proposal: SharedOmit<IProposalEntity, BaseEnti
     votesAgainst: 0,
 
     state: 'countdown',
+
     ...(proposal.type === 'fundingRequest' && {
       paymentState: 'notRelevant',
     }),
 
-    ...(proposal as IProposalEntity)
+    ...(proposal as IProposal),
   };
 
   if(process.env.NODE_ENV === 'test') {

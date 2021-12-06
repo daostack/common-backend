@@ -1,11 +1,12 @@
-import { IProposalEntity } from 'types';
 import firebase from 'firebase';
-import { NotFoundError } from '../../../../errors';
 import Timestamp = firebase.firestore.Timestamp;
+
+import { NotFoundError } from '../../../../errors';
+import { IProposal } from '../../../../../shared/interfaces/IProposal';
 
 jest.mock('../../../../../proposals/database/getProposal', () => ({
   getProposal: jest.fn()
-    .mockImplementation(async (proposalId: string): Promise<IProposalEntity> => {
+    .mockImplementation(async (proposalId: string): Promise<IProposal> => {
       if (proposalId === '404' || proposalId === '00000000-0000-0000-0000-000000000000') {
         throw new NotFoundError(proposalId, 'proposal');
       }

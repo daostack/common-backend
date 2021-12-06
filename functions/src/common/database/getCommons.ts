@@ -1,37 +1,17 @@
-import { ICommonEntity } from 'types';
 import admin from 'firebase-admin';
+import QuerySnapshot = admin.firestore.QuerySnapshot;
 
 import { CommonsCollection } from './index';
-import QuerySnapshot = admin.firestore.QuerySnapshot;
 import { CommonError } from '../../util/errors';
-
-interface IGetCommonsOptions {
-  commonId?: string;
-
-  /**
-   * Get the last {number} of elements sorted
-   * by createdAt date
-   */
-  last?: number;
-
-  /**
-   * Get the first {number} of elements sorted
-   * by createdAt date
-   */
-  first?: number;
-
-  /**
-   * If sorting skip {number} elements
-   */
-  after?: number;
-}
+import { ICommon } from '../../shared/interfaces/ICommon';
+import { IGetCommonsOptions } from '../../shared/interfaces/IGetCommonsOptions';
 
 /**
  * Returns array of all commons matching the criteria
  *
  * @param options - List of params that all of the returned common must match
  */
-export const getCommons = async (options: IGetCommonsOptions): Promise<ICommonEntity[]> => {
+export const getCommons = async (options: IGetCommonsOptions): Promise<ICommon[]> => {
   let commonsQuery: any = CommonsCollection;
 
   if (options.commonId) {
@@ -64,6 +44,6 @@ export const getCommons = async (options: IGetCommonsOptions): Promise<ICommonEn
     }
   }
 
-  return (await commonsQuery.get() as QuerySnapshot<ICommonEntity>)
+  return (await commonsQuery.get() as QuerySnapshot<ICommon>)
     .docs.map(x => x.data());
 };

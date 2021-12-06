@@ -1,7 +1,7 @@
 import axios from 'axios';
 import * as yup from 'yup';
 
-import { ErrorCodes } from '../../../constants';
+import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
 import { circlePayApi } from '../../../settings';
 import { validate } from '../../../util/validate';
 import { externalRequestExecutor } from '../../../util';
@@ -9,11 +9,11 @@ import { billingDetailsValidationSchema } from '../../../util/schemas';
 
 import { ICircleCreateCardPayload, ICircleCreateCardResponse } from '../../types';
 import { getCircleHeaders } from '../../index';
-import { ICardEntity } from '../types';
+import { ICard } from '../../../shared/interfaces/ICard';
 import { userDb } from '../../../users/database';
 import { cardDb } from '../database';
 import { createEvent } from '../../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../../event/event';
+import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { pollCard } from './pollCard';
 
 const createCardValidationSchema = yup.object({
@@ -59,7 +59,7 @@ type CreateCardPayload = yup.InferType<typeof createCardValidationSchema>;
  *
  * @param payload
  */
-export const createCard = async (payload: CreateCardPayload = {}): Promise<ICardEntity> => {
+export const createCard = async (payload: CreateCardPayload = {}): Promise<ICard> => {
   // Validate the passed data
   await validate(payload, createCardValidationSchema);
 
@@ -94,7 +94,7 @@ export const createCard = async (payload: CreateCardPayload = {}): Promise<ICard
       headers
     )).data;
   }, {
-    errorCode: ErrorCodes.CirclePayError,
+    errorCode: ERROR_CODES.CirclePayError,
     userMessage: 'Cannot create the card, because it was rejected by Circle'
   });
 

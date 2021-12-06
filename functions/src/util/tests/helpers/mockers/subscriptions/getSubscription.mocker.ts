@@ -1,11 +1,12 @@
-import { ISubscriptionEntity } from 'types';
 import firebase from 'firebase';
-import { NotFoundError } from '../../../../errors';
 import Timestamp = firebase.firestore.Timestamp;
+
+import { ISubscription } from '../../../../../shared/interfaces/ISubscription';
+import { NotFoundError } from '../../../../errors';
 
 jest.mock('../../../../../subscriptions/database/getSubscription', () => ({
   getSubscription: jest.fn()
-    .mockImplementation(async (subscriptionId: string): Promise<ISubscriptionEntity> => {
+    .mockImplementation(async (subscriptionId: string): Promise<ISubscription> => {
       if (subscriptionId === '404' || subscriptionId === '00000000-0000-0000-0000-000000000000') {
         throw new NotFoundError(subscriptionId, 'subscription');
       }

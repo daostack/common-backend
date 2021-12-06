@@ -1,8 +1,8 @@
 import { firestore } from 'firebase-admin';
-import { IProposalEntity } from 'types';
 
 import { ArgumentError, NotFoundError } from '../../util/errors';
-import { Nullable } from '../../util/types';
+import { Nullable } from '../../shared/types/Nullable';
+import { IProposal } from '../../shared/interfaces/IProposal';
 
 import { ProposalsCollection } from './index';
 
@@ -17,14 +17,14 @@ import { ProposalsCollection } from './index';
  *
  * @returns - The found proposal
  */
-export const getProposal = async (proposalId: string, throwErr = true): Promise<IProposalEntity> => {
+export const getProposal = async (proposalId: string, throwErr = true): Promise<IProposal> => {
   if(!proposalId) {
     throw new ArgumentError('proposalId', proposalId);
   }
 
   const proposal = (await ProposalsCollection
     .doc(proposalId)
-    .get()).data() as Nullable<IProposalEntity>;
+    .get()).data() as Nullable<IProposal>;
 
   if (!proposal && throwErr) {
     throw new NotFoundError(proposalId, 'proposal');
@@ -41,7 +41,7 @@ export const getProposal = async (proposalId: string, throwErr = true): Promise<
  *
  * @returns - The found proposal
  */
-export const getProposalTransactional = async (transaction: firestore.Transaction, proposalId: string): Promise<IProposalEntity> => {
+export const getProposalTransactional = async (transaction: firestore.Transaction, proposalId: string): Promise<IProposal> => {
   if (!proposalId) {
     throw new ArgumentError('proposalId', proposalId);
   }

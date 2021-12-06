@@ -1,6 +1,6 @@
 import { firestore } from 'firebase-admin';
 
-import { IPayoutEntity } from './../types';
+import { IPayout } from '../../../shared/interfaces/IPayout';
 import { PayoutsCollection } from './index';
 
 /**
@@ -8,7 +8,7 @@ import { PayoutsCollection } from './index';
  *
  * @param payout - The updated payout
  */
-export const updatePayout = async (payout: IPayoutEntity): Promise<IPayoutEntity> => {
+export const updatePayout = async (payout: IPayout): Promise<IPayout> => {
   const payoutDoc = {
     ...payout,
 

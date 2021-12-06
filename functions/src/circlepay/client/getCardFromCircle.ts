@@ -2,7 +2,7 @@ import axios from 'axios';
 
 import { externalRequestExecutor } from '../../util';
 import { circlePayApi } from '../../settings';
-import { ErrorCodes } from '../../constants';
+import { ERROR_CODES } from '../../shared/enums/ERROR_CODES';
 
 import { getCircleHeaders } from '../index';
 
@@ -77,7 +77,7 @@ export const getCardFromCircle = async (circleCardId: string): Promise<IGetCircl
   return externalRequestExecutor<IGetCircleCardResponse>(async () => {
     return (await axios.get<IGetCircleCardResponse>(`${circlePayApi}/cards/${circleCardId}`, headers)).data;
   }, {
-    errorCode: ErrorCodes.CirclePayError,
+    errorCode: ERROR_CODES.CirclePayError,
     message: 'Failed getting card details from circle'
   });
 };

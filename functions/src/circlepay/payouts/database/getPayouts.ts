@@ -1,6 +1,6 @@
 import { PayoutsCollection } from './index';
-import { IPayoutEntity, PayoutStatus } from '../types';
-
+import { PayoutStatus } from '../../../shared/types/PayoutStatus';
+import { IPayout } from '../../../shared/interfaces/IPayout';
 interface IGetPayoutsOptions {
   proposalId?: string;
   proposalIds?: string;
@@ -13,7 +13,7 @@ interface IGetPayoutsOptions {
  *
  * @param options - The options for which to retrieve payouts
  */
-export const getPayouts = async (options: IGetPayoutsOptions): Promise<IPayoutEntity[]> => {
+export const getPayouts = async (options: IGetPayoutsOptions): Promise<IPayout[]> => {
   let payoutsQuery: any = PayoutsCollection;
 
   if (options.proposalId) {

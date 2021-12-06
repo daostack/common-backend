@@ -3,11 +3,9 @@
   "description": "Cloud Functions for Firebase",
   "version": "1.9.12",
   "scripts": {
-    "types": "cd ./types && npx tsc -w",
-    "tab:types": "ttab -t 'Types compilation' npm run types",
     "tab:types:functions": "ttab -t 'Function Types compilation' npx tsc -w",
     "tab:start": "ttab -t 'Firebase emulators' NODE_ENV=dev firebase emulators:start",
-    "dev": "npm run tab:types && npm run tab:start && npm run tab:types:functions",
+    "dev": "npm run tab:start && npm run tab:types:functions",
     "lint": "eslint ./",
     "logs": "firebase functions:log",
     "serve": "firebase serve --only functions",

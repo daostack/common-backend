@@ -3,7 +3,7 @@ import { v4 } from 'uuid';
 import { deletedDb } from '../../../util/deleted/database';
 import { IDeletedEntity } from '../../../util/deleted/types';
 
-import { IPaymentEntity } from '../types';
+import { IPayment } from '../../../shared/interfaces/IPayment';
 
 import { getPayment } from './getPayment';
 import { PaymentsCollection } from './index';
@@ -16,7 +16,7 @@ import { PaymentsCollection } from './index';
  * @param paymentId - The ID of the payment you want to delete
  * @param deletionId - THe tracker for the deletion
  */
-export const deletePayment = async (paymentId: string, deletionId = v4()): Promise<IDeletedEntity<IPaymentEntity>> => {
+export const deletePayment = async (paymentId: string, deletionId = v4()): Promise<IDeletedEntity<IPayment>> => {
   const latestPaymentSnapshot = await getPayment(paymentId, false);
 
   if (!latestPaymentSnapshot) {
@@ -37,5 +37,5 @@ export const deletePayment = async (paymentId: string, deletionId = v4()): Promi
   });
 
   // Save the deleted entity
-  return deletedDb.add<IPaymentEntity>(latestPaymentSnapshot, deletionId);
+  return deletedDb.add<IPayment>(latestPaymentSnapshot, deletionId);
 };
