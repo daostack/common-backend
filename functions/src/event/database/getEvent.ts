@@ -1,7 +1,7 @@
 import { ArgumentError, NotFoundError } from '../../util/errors';
 import { EventsCollection } from './index';
-import { Nullable } from '../../util/types';
-import { IEventEntity } from '../types';
+import { Nullable } from '../../shared/types/Nullable';
+import { IEvent } from '../../shared/interfaces/IEvent';
 
 /**
  * Gets event by id
@@ -13,14 +13,14 @@ import { IEventEntity } from '../types';
  *
  * @returns - The found event
  */
-export const getEvent = async (eventId: string): Promise<IEventEntity> => {
+export const getEvent = async (eventId: string): Promise<IEvent> => {
   if (!eventId) {
     throw new ArgumentError('eventId', eventId);
   }
 
   const event = (await EventsCollection
     .doc(eventId)
-    .get()).data() as Nullable<IEventEntity>;
+    .get()).data() as Nullable<IEvent>;
 
   if (!event) {
     throw new NotFoundError(eventId, 'event');

@@ -1,45 +1,17 @@
 import { firestore } from 'firebase-admin';
 
-import { IUserEntity } from 'types';
-
 import { CommonError } from '../../util/errors';
-
 import { UserCollection } from './index';
-
-export interface IGetUsersOptions {
-  /**
-   * Get the users for the ids. If the ID is not found no error will be thrown!
-   */
-  ids?: string[];
-
-  /**
-   * Get the last {number} of elements sorted
-   * by createdAt date
-   */
-  last?: number;
-
-  /**
-   * Get the first {number} of elements sorted
-   * by createdAt date
-   */
-  first?: number;
-
-  /**
-   * If sorting skip {number} elements
-   */
-  after?: number;
-
-  sortByAsc?: string;
-  sortByDesc?: string;
-}
+import { IUser } from '../../shared/interfaces/IUser';
+import { IGetUsersOptions } from '../../shared/interfaces/IGetUsersOptions';
 
 /**
  * Returns array of all votes casted to the user
  *
  * @param options - List of params that all of the returned user must match
  */
-export const getUsers = async (options: IGetUsersOptions): Promise<IUserEntity[]> => {
-  let usersQuery: firestore.Query<IUserEntity> = UserCollection;
+export const getUsers = async (options: IGetUsersOptions): Promise<IUser[]> => {
+  let usersQuery: firestore.Query<IUser> = UserCollection;
 
   // Validators and warners
   if(options.sortByAsc && options.sortByDesc) {
@@ -89,6 +61,6 @@ export const getUsers = async (options: IGetUsersOptions): Promise<IUserEntity[]
     }
   }
 
-  return (await usersQuery.get() as firestore.QuerySnapshot<IUserEntity>)
+  return (await usersQuery.get() as firestore.QuerySnapshot<IUser>)
     .docs.map(x => x.data());
 };

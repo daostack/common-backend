@@ -1,8 +1,8 @@
 import { db } from '../../util';
-import { Collections } from '../../constants';
+import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { addCommonHistory } from './addCommonHistory';
 
-export const commonHistoryCollection = db.collection(Collections.CommonEditHistory);
+export const commonHistoryCollection = db.collection(COLLECTIONS.CommonEditHistory);
 
 export const commonEditHistoryDb = {
   add: addCommonHistory

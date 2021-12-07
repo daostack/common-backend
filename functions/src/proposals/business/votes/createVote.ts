@@ -1,10 +1,8 @@
-import { IVoteEntity, VoteOutcome } from 'types';
-import * as yup from 'yup';
-
 import { isCommonMember } from '../../../common/business';
 import { commonDb } from '../../../common/database';
-import { ProposalFinalStates, StatusCodes } from '../../../constants';
-import { EVENT_TYPES } from '../../../event/event';
+import { PROPOSAL_FINAL_STATES } from '../../../shared/constants/PROPOSAL_FINAL_STATES';
+import { STATUS_CODES } from '../../../shared/enums/STATUS_CODES';
+import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../../util/db/eventDbService';
 import { CommonError } from '../../../util/errors';
 import { validate } from '../../../util/validate';
@@ -13,21 +11,10 @@ import { finalizeProposal } from '../finalizeProposal';
 import { isExpired } from '../isExpired';
 import { hasVoted } from './hasVoted';
 import { processVote } from './processVotes';
-
-const createVoteValidationScheme = yup.object({
-  voterId: yup.string()
-    .required(),
-
-  proposalId: yup.string()
-    .required()
-    .uuid(),
-
-  outcome: yup.string()
-    .required()
-    .oneOf(['rejected', 'approved'])
-});
-
-type CreateVotePayload = yup.InferType<typeof createVoteValidationScheme>;
+import { VoteOutcome } from '../../../shared/types/VoteOutcome';
+import { IVote } from '../../../shared/interfaces/IVote';
+import { CreateVotePayload } from '../../../shared/types/CreateVotePayload';
+import { createVoteValidationScheme } from '../../../shared/schemas/createVoteValidationScheme';
 
 /**
  * Cast a vote for proposal. Please note that where is no authentication check
@@ -42,7 +29,7 @@ type CreateVotePayload = yup.InferType<typeof createVoteValidationScheme>;
  *
  * @returns - The created vote entity as is in the *Votes* collection
  */
-export const createVote = async (payload: CreateVotePayload): Promise<IVoteEntity> => {
+export const createVote = async (payload: CreateVotePayload): Promise<IVote> => {
   // Validate the data
   await validate(payload, createVoteValidationScheme);
 
@@ -53,10 +40,10 @@ export const createVote = async (payload: CreateVotePayload): Promise<IVoteEntit
   // Check if the user is in that common
   if (!isCommonMember(common, payload.voterId)) {
     throw new CommonError('Cannot vote for proposals in commons that you are not member of', {
-      statusCode: StatusCodes.Forbidden,
+      statusCode: STATUS_CODES.Forbidden,
 
       payload,
-      common
+      common,
     });
   }
 
@@ -64,26 +51,26 @@ export const createVote = async (payload: CreateVotePayload): Promise<IVoteEntit
   if (await hasVoted(proposal, payload.voterId)) {
     throw new CommonError('Only one vote from one user is allowed on one proposal', {
       userMessage: 'You can only cast one vote per proposal',
-      statusCode: StatusCodes.UnprocessableEntity,
+      statusCode: STATUS_CODES.UnprocessableEntity,
 
       common,
       payload,
-      proposal
+      proposal,
     });
   }
 
   // Check if the proposal is expired
   if (await isExpired(proposal)) {
     // If the proposal is not in final state finalize it
-    if (!ProposalFinalStates.includes(proposal.state)) {
+    if (!PROPOSAL_FINAL_STATES.includes(proposal.state)) {
       await finalizeProposal(proposal);
     }
 
     throw new CommonError('Vote was tried to be cast on expired proposal', {
       userMessage: 'Cannot vote on expired proposals!',
-      statusCode: StatusCodes.UnprocessableEntity,
+      statusCode: STATUS_CODES.UnprocessableEntity,
 
-      proposal
+      proposal,
     });
   }
 
@@ -92,7 +79,7 @@ export const createVote = async (payload: CreateVotePayload): Promise<IVoteEntit
     commonId: common.id,
     proposalId: proposal.id,
     voterId: payload.voterId,
-    outcome: payload.outcome as VoteOutcome
+    outcome: payload.outcome as VoteOutcome,
   });
 
   // Process the vote

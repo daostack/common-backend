@@ -1,11 +1,11 @@
 import firebase from 'firebase';
-
-import { IPaymentEntity } from '../../../../../circlepay/payments/types';
 import Timestamp = firebase.firestore.Timestamp;
+
+import { IPayment } from '../../../../../shared/interfaces/IPayment';
 
 jest.mock('../../../../../circlepay/payments/database/addPayment', () => ({
   addPayment: jest.fn()
-    .mockImplementation((payment: IPaymentEntity): Promise<IPaymentEntity> => Promise.resolve({
+    .mockImplementation((payment: IPayment): Promise<IPayment> => Promise.resolve({
       ...payment,
       id: 'ae6b689c-5dcb-41ed-84a7-51e6ce7faa76',
 

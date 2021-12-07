@@ -1,7 +1,5 @@
-import { ICommonEntity } from 'types';
-
 import { db } from '../../util';
-import { Collections } from '../../constants';
+import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 
 import { addCommon } from './addCommon';
 import { getCommon, getCommonTransactional } from './getCommon';
@@ -9,13 +7,14 @@ import { getCommons } from './getCommons';
 import { searchCommons } from './searchCommons';
 import { updateCommon } from './updateCommon';
 import { deleteCommonFromDatabase } from './deleteCommon';
+import { ICommon } from '../../shared/interfaces/ICommon';
 
-export const CommonsCollection = db.collection(Collections.Commons)
-  .withConverter<ICommonEntity>({
-    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): ICommonEntity {
-      return snapshot.data() as ICommonEntity;
+export const CommonsCollection = db.collection(COLLECTIONS.Commons)
+  .withConverter<ICommon>({
+    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): ICommon {
+      return snapshot.data() as ICommon;
     },
-    toFirestore(object: ICommonEntity | Partial<ICommonEntity>): FirebaseFirestore.DocumentData {
+    toFirestore(object: ICommon | Partial<ICommon>): FirebaseFirestore.DocumentData {
       return object;
     }
   });
@@ -30,5 +29,5 @@ export const commonDb = {
 
   transactional: {
     get: getCommonTransactional
-  }
+  },
 };

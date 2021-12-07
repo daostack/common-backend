@@ -3,7 +3,7 @@ import axios from 'axios';
 import { externalRequestExecutor } from '../../util';
 import { getCircleHeaders } from '../index';
 import { circlePayApi } from '../../settings';
-import { ErrorCodes } from '../../constants';
+import { ERROR_CODES } from '../../shared/enums/ERROR_CODES';
 
 
 interface ICircleAmount {
@@ -24,7 +24,7 @@ export const getBalanceFromCircle = async (): Promise<ICircleBalance> => {
   return externalRequestExecutor<ICircleBalance>(async () => {
     return (await axios.get<ICircleBalance>(`${circlePayApi}/businessAccount/balances`, headers)).data;
   }, {
-    errorCode: ErrorCodes.CirclePayError,
+    errorCode: ERROR_CODES.CirclePayError,
     message: 'Failed getting balance from circle'
   });
 }

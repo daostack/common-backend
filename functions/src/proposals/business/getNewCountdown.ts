@@ -1,4 +1,5 @@
 import { firestore } from 'firebase-admin';
+
 /**
  * In case the proposal was hidden during the quiet ending period,
  * if the proposal is getting un-hidden, we want the countdown to start from the
@@ -8,7 +9,6 @@ import { firestore } from 'firebase-admin';
  * @return                     - New countdown time, or null
  */
 export const getNewCountdown = (currCountdown: number, quietEndingPeriod: number) : number => {
-	
   const nowMillis = (firestore.Timestamp.now()).toMillis();  
   const countdownMillis = currCountdown * 1000;
   
@@ -21,4 +21,4 @@ export const getNewCountdown = (currCountdown: number, quietEndingPeriod: number
     return Date.parse(newCountdown.toString()) / 1000;
   }
   return null;
-}
+};

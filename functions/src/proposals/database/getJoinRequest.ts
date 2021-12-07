@@ -1,7 +1,7 @@
-import { IJoinRequestProposal, IProposalEntity } from 'types';
-
 import { ArgumentError, CommonError, NotFoundError } from '../../util/errors';
-import { Nullable } from '../../util/types';
+import { Nullable } from '../../shared/types/Nullable';
+import { IProposal } from '../../shared/interfaces/IProposal';
+import { IJoinRequestProposal } from '../../shared/interfaces/IJoinRequestProposal';
 
 import { ProposalsCollection } from './index';
 
@@ -23,16 +23,14 @@ export const getJoinRequest = async (proposalId: string): Promise<IJoinRequestPr
 
   const proposal = (await ProposalsCollection
     .doc(proposalId)
-    .get()).data() as Nullable<IProposalEntity>;
+    .get()).data() as Nullable<IProposal>;
 
   if (!proposal) {
     throw new NotFoundError(proposalId, 'proposal');
   }
 
   if (proposal.type !== 'join') {
-    throw new CommonError('Proposal found, but is not join request', {
-      proposal
-    });
+    throw new CommonError('Proposal found, but is not join request', { proposal });
   }
 
   return proposal;

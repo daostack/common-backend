@@ -1,6 +1,7 @@
 import admin from 'firebase-admin';
 
-import { IPaymentEntity, PaymentStatus } from 'types';
+import { PaymentStatus } from '../../../shared/types/PaymentStatus';
+import { IPayment } from '../../../shared/interfaces/IPayment';
 import { PaymentsCollection } from './index';
 import Query = admin.firestore.Query;
 import { CommonError } from '../../../util/errors';
@@ -55,8 +56,8 @@ export interface IGetPaymentsOptions {
  *
  * @param options - The options for filtering the payments
  */
-export const getPayments = async (options: IGetPaymentsOptions): Promise<IPaymentEntity[]> => {
-  let paymentsQuery: Query<IPaymentEntity> = PaymentsCollection;
+export const getPayments = async (options: IGetPaymentsOptions): Promise<IPayment[]> => {
+  let paymentsQuery: Query<IPayment> = PaymentsCollection;
 
   if (options.id) {
     paymentsQuery = paymentsQuery.where('id', '==', options.id);

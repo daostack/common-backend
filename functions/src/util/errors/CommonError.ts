@@ -1,6 +1,7 @@
 import { v4 as uuidv4 } from 'uuid';
 
-import { ErrorCodes, StatusCodes } from '../../constants';
+import { ERROR_CODES } from '../../shared/enums/ERROR_CODES';
+import { STATUS_CODES } from '../../shared/enums/STATUS_CODES';
 
 interface IErrorData {
   userMessage?: string;
@@ -51,8 +52,8 @@ export class CommonError extends Error implements ICommonError {
 
     this.name = "Common Error";
 
-    this.errorCode = data.errorCode || ErrorCodes.GenericError;
-    this.statusCode = data.statusCode || StatusCodes.InternalServerError;
+    this.errorCode = data.errorCode || ERROR_CODES.GenericError;
+    this.statusCode = data.statusCode || STATUS_CODES.InternalServerError;
     this.userMessage = data.userMessage || 'Something bad happened.';
 
     this.data = data;

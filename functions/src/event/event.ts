@@ -1,11 +1,6 @@
-import {
-  ICommonEntity,
-  IProposalEntity,
-  IDiscussionMessage,
-  IDiscussionEntity,
-  ISubscriptionEntity,
-  IEventData,
-} from 'types';
+import { ICommon } from '../shared/interfaces/ICommon';
+import { IDiscussion } from '../shared/interfaces/IDiscussion';
+import { IDiscussionMessage } from '../shared/interfaces/IDiscussionMessage';
 import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
 import { proposalDb } from '../proposals/database';
 import { commonDb } from '../common/database';
@@ -14,9 +9,13 @@ import { subscriptionDb } from '../subscriptions/database';
 import { paymentDb } from '../circlepay/payments/database';
 import { discussionDb } from '../discussion/database';
 import { discussionMessageDb } from '../discussionMessage/database';
-import { Notifications } from '../constants';
-import { IPaymentEntity } from '../circlepay/payments/types';
+import { NOTIFICATIONS_CONFIG } from '../shared/configs/NOTIFICATIONS_CONFIG';
+import { IPayment } from '../shared/interfaces/IPayment';
 import { getCommonModerators } from '../common/business';
+import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
+import { IProposal } from '../shared/interfaces/IProposal';
+import { ISubscription } from '../shared/interfaces/ISubscription';
+import { IEventData } from '../shared/interfaces/IEventData';
 
 /**
  * [handleUserFilter      - handles adding users to the userFilter of the notification]
@@ -27,7 +26,7 @@ import { getCommonModerators } from '../common/business';
  */
 const handleUserFilter = (userIDs: string[], userFilter: string[]): boolean => {
     const discussionMessageOwner = userIDs[0];
-    for (let i = 1, limitCounter = userFilter.length; i < userIDs.length && limitCounter <= Notifications.maxNotifications; i++) {
+    for (let i = 1, limitCounter = userFilter.length; i < userIDs.length && limitCounter <= NOTIFICATIONS_CONFIG.maxNotifications; i++) {
       if (discussionMessageOwner === userIDs[1] && limitCounter === 0) {
         // don't notify any users, this is a consecutive comment of the same user
         return true;
@@ -42,7 +41,7 @@ const handleUserFilter = (userIDs: string[], userFilter: string[]): boolean => {
       }
   }
   return false;
-}
+};
 
 // excluding event owner (message creator, etc) from userFilter so she wouldn't get notified
 const excludeOwner = (membersId: string[], ownerId: string): string[] => (
@@ -70,110 +69,39 @@ const limitRecipients = async (discussionOwner: string, discussionId: string, di
 
     do {
       // eslint-disable-next-line no-await-in-loop
-      const messages = await discussionMessageDb.getDiscussionMessagsSnapshot(discussionId, Notifications.messageLimit, lastDoc);
+      const messages = await discussionMessageDb.getDiscussionMessagsSnapshot(discussionId, NOTIFICATIONS_CONFIG.messageLimit, lastDoc);
       // the last doc from which to start counting the next batch of messages
       lastDoc = messages[messages.length - 1];
       users = messages.map(message => (message.data() as IDiscussionMessage).ownerId);
       // when this is the first comment, users will be empty, discussionOwner should get this notification, if we get here after a few baches, it's fine
-      messages.length < Notifications.messageLimit && users.push(discussionOwner);
+      messages.length < NOTIFICATIONS_CONFIG.messageLimit && users.push(discussionOwner);
       didBreak = handleUserFilter(users, userFilter);
-    } while (userFilter.length <= Notifications.maxNotifications
-        && users.length >= Notifications.messageLimit
+    } while (userFilter.length <= NOTIFICATIONS_CONFIG.maxNotifications
+        && users.length >= NOTIFICATIONS_CONFIG.messageLimit
         && !didBreak);
 
     return excludeOwner(userFilter, discussionMessageOwner);
-}
-
-export enum EVENT_TYPES {
-  // Common related events
-  COMMON_CREATED = 'commonCreated',
-  COMMON_CREATION_FAILED = 'commonCreationFailed',
-  COMMON_WHITELISTED = 'commonWhitelisted',
-  COMMON_MEMBER_ADDED = 'commonMemberAdded',
-  COMMON_MEMBER_REMOVED = 'commonMemberRemoved',
-  COMMON_UPDATED = 'commonUpdated',
-
-
-  // Request to join related events
-  REQUEST_TO_JOIN_CREATED = 'requestToJoinCreated',
-  REQUEST_TO_JOIN_ACCEPTED = 'requestToJoinAccepted',
-  REQUEST_TO_JOIN_REJECTED = 'requestToJoinRejected',
-  REQUEST_TO_JOIN_EXECUTED = 'requestToJoinExecuted',
-
-
-  // Funding request related event
-  FUNDING_REQUEST_CREATED = 'fundingRequestCreated',
-  FUNDING_REQUEST_REJECTED = 'fundingRequestRejected',
-  FUNDING_REQUEST_EXECUTED = 'fundingRequestExecuted',
-  FUNDING_REQUEST_ACCEPTED = 'fundingRequestAccepted',
-  FUNDING_REQUEST_ACCEPTED_INSUFFICIENT_FUNDS = 'fundingRequestAcceptedInsufficientFunds',
-
-
-  // Voting related events
-  VOTE_CREATED = 'voteCreated',
-  VOTE_DELETED = 'voteDeleted',
-
-
-  // Payment related events
-  PAYMENT_CREATED = 'paymentCreated',
-  PAYMENT_CONFIRMED = 'paymentConfirmed',
-  PAYMENT_UPDATED = 'paymentConfirmed',
-  PAYMENT_FAILED = 'paymentFailed',
-  PAYMENT_PAID = 'paymentPaid',
-
-  // Payout related events
-  PAYOUT_CREATED = 'payoutCreated',
-  PAYOUT_APPROVED = 'payoutApproved',
-  PAYOUT_EXECUTED = 'payoutExecuted',
-  PAYOUT_VOIDED = 'payoutVoided',
-
-  PAYOUT_COMPLETED = 'payoutCompleted',
-  PAYOUT_FAILED = 'payoutFailed',
-
-  // Card related events
-  CARD_CREATED = 'cardCreated',
-
-  // Messaging related events
-  DISCUSSION_CREATED = 'discussionCreated',
-  MESSAGE_CREATED = 'messageCreated',
-
-  // Subscriptions
-  SUBSCRIPTION_CREATED = 'subscriptionCreated',
-  SUBSCRIPTION_PAYMENT_CREATED = 'subscriptionPaymentCreated',
-  SUBSCRIPTION_PAYMENT_FAILED = 'subscriptionPaymentFailed',
-  SUBSCRIPTION_PAYMENT_CONFIRMED = 'subscriptionPaymentConfirmed',
-  SUBSCRIPTION_PAYMENT_STUCK = 'subscriptionPaymentStuck',
-  SUBSCRIPTION_CANCELED_BY_USER = 'subscriptionCanceledByUser',
-  SUBSCRIPTION_CANCELED_BY_PAYMENT_FAILURE = 'subscriptionCanceledByPaymentFailure',
-
-  // Membership
-  MEMBERSHIP_REVOKED = 'membershipRevoked',
-
-  //moderation
-  DISCUSSION_MESSAGE_REPORTED = 'discussionMessageReported',
-  PROPOSAL_REPORTED = 'proposalReported',
-  DISCUSSION_REPORTED = 'discussionReported',
 }
 
 export const eventData: Record<string, IEventData> = {
   [EVENT_TYPES.COMMON_CREATED]: {
     eventObject: async (commonId: string): Promise<any> => (await commonDb.get(commonId)),
 
-    notifyUserFilter: (common: ICommonEntity): string[] => {
+    notifyUserFilter: (common: ICommon): string[] => {
       return [common.members[0].userId];
     }
   },
   [EVENT_TYPES.COMMON_CREATION_FAILED]: {
     eventObject: async (commonId: string): Promise<any> => (await commonDb.get(commonId)),
 
-    notifyUserFilter: (common: ICommonEntity): string[] => {
+    notifyUserFilter: (common: ICommon): string[] => {
       return [common.members[0].userId];
     }
   },
   [EVENT_TYPES.FUNDING_REQUEST_CREATED]: {
     eventObject: async (proposalId: string): Promise<any> => (await proposalDb.getProposal(proposalId)),
 
-    notifyUserFilter: async (proposal: IProposalEntity): Promise<string[]> => {
+    notifyUserFilter: async (proposal: IProposal): Promise<string[]> => {
       const proposalDao = (await commonDb.get(proposal.commonId));
       const userFilter = proposalDao.members.map(member => {
         return member.userId;
@@ -184,7 +112,7 @@ export const eventData: Record<string, IEventData> = {
   [EVENT_TYPES.REQUEST_TO_JOIN_CREATED]: {
     eventObject: async (proposalId: string): Promise<any> => (await proposalDb.getProposal(proposalId)),
 
-    notifyUserFilter: async (proposal: IProposalEntity): Promise<string[]> => {
+    notifyUserFilter: async (proposal: IProposal): Promise<string[]> => {
       const common = (await commonDb.get(proposal.commonId));
       return [
         //proposal.proposerId,
@@ -208,7 +136,7 @@ export const eventData: Record<string, IEventData> = {
   [EVENT_TYPES.DISCUSSION_CREATED]: {
     eventObject: async (discussionId: string): Promise<any> => (await discussionDb.getDiscussion(discussionId)),
 
-    notifyUserFilter: async (discussion: IDiscussionEntity): Promise<string[]> => {
+    notifyUserFilter: async (discussion: IDiscussion): Promise<string[]> => {
             const common = await commonDb.get(discussion.commonId);
             const members = common.members.map((member) => member.userId);
             return excludeOwner(members, discussion.ownerId);
@@ -217,7 +145,7 @@ export const eventData: Record<string, IEventData> = {
   [EVENT_TYPES.COMMON_WHITELISTED]: {
     eventObject: async (commonId: string): Promise<any> => (await commonDb.get(commonId)),
 
-    notifyUserFilter: async (common: ICommonEntity): Promise<string[]> => {
+    notifyUserFilter: async (common: ICommon): Promise<string[]> => {
       const allUsers = await getAllUsers();
       const usersId = allUsers.map((user) => user.uid);
       return excludeOwner(usersId, common.members[0].userId);
@@ -226,63 +154,63 @@ export const eventData: Record<string, IEventData> = {
   [EVENT_TYPES.FUNDING_REQUEST_ACCEPTED]: {
     eventObject: async (proposalId: string): Promise<any> => (await proposalDb.getProposal(proposalId)),
 
-    notifyUserFilter: async (proposal: IProposalEntity): Promise<string[]> => {
+    notifyUserFilter: async (proposal: IProposal): Promise<string[]> => {
       return [proposal.proposerId];
     }
   },
   [EVENT_TYPES.FUNDING_REQUEST_ACCEPTED_INSUFFICIENT_FUNDS]: {
     eventObject: async (proposalId: string): Promise<any> => (await proposalDb.getProposal(proposalId)),
 
-    notifyUserFilter: async (proposal: IProposalEntity): Promise<string[]> => {
+    notifyUserFilter: async (proposal: IProposal): Promise<string[]> => {
       return [proposal.proposerId];
     }
   },
   [EVENT_TYPES.FUNDING_REQUEST_REJECTED]: {
     eventObject: async (proposalId: string): Promise<any> => (await proposalDb.getProposal(proposalId)),
 
-    notifyUserFilter: async (proposal: IProposalEntity): Promise<string[]> => {
+    notifyUserFilter: async (proposal: IProposal): Promise<string[]> => {
       return [proposal.proposerId];
     }
   },
   [EVENT_TYPES.REQUEST_TO_JOIN_REJECTED]: {
     eventObject: async (proposalId: string): Promise<any> => (await proposalDb.getProposal(proposalId)),
 
-    notifyUserFilter: async (proposal: IProposalEntity): Promise<string[]> => {
+    notifyUserFilter: async (proposal: IProposal): Promise<string[]> => {
       return [proposal.proposerId];
     }
   },
   [EVENT_TYPES.PAYMENT_FAILED]: {
     eventObject: async (proposalId: string): Promise<any> => (await proposalDb.getProposal(proposalId)),
 
-    notifyUserFilter: async (proposal: IProposalEntity): Promise<string[]> => {
+    notifyUserFilter: async (proposal: IProposal): Promise<string[]> => {
       return [proposal.proposerId];
     }
   },
   [EVENT_TYPES.SUBSCRIPTION_CANCELED_BY_PAYMENT_FAILURE]: {
     eventObject: async (subscriptionId: string): Promise<any> => (await subscriptionDb.get(subscriptionId)),
 
-    notifyUserFilter: async (subscription: ISubscriptionEntity): Promise<string[]> => {
+    notifyUserFilter: async (subscription: ISubscription): Promise<string[]> => {
       return [subscription.userId];
     }
   },
   [EVENT_TYPES.SUBSCRIPTION_PAYMENT_CONFIRMED]: {
     eventObject: async (paymentId: string): Promise<any> => (await paymentDb.get(paymentId)),
 
-    notifyUserFilter: async (payment: IPaymentEntity): Promise<string[]> => {
+    notifyUserFilter: async (payment: IPayment): Promise<string[]> => {
       return [payment.userId];
     }
   },
   [EVENT_TYPES.SUBSCRIPTION_CANCELED_BY_USER]: {
     eventObject: async (subscriptionId: string): Promise<any> => (await subscriptionDb.get(subscriptionId)),
 
-    notifyUserFilter: async (subscription: ISubscriptionEntity): Promise<string[]> => {
+    notifyUserFilter: async (subscription: ISubscription): Promise<string[]> => {
       return [subscription.userId];
     }
   },
   [EVENT_TYPES.REQUEST_TO_JOIN_EXECUTED]: {
     eventObject: async (proposalId: string): Promise<any> => (await proposalDb.getProposal(proposalId)),
 
-    notifyUserFilter: async (proposal: IProposalEntity): Promise<string[]> => {
+    notifyUserFilter: async (proposal: IProposal): Promise<string[]> => {
       return [proposal.proposerId];
     }
   },
@@ -303,7 +231,7 @@ export const eventData: Record<string, IEventData> = {
   [EVENT_TYPES.PROPOSAL_REPORTED]: {
     eventObject: async (proposalId: string): Promise<any> => (await proposalDb.getProposal(proposalId)),
 
-    notifyUserFilter: async (proposal: IProposalEntity): Promise<string[]> => {
+    notifyUserFilter: async (proposal: IProposal): Promise<string[]> => {
       return await getCommonModerators(proposal.commonId);
     }
   },
@@ -312,9 +240,8 @@ export const eventData: Record<string, IEventData> = {
       (await discussionDb.getDiscussion(discussionId, { throwOnFailure: false }))
                 || (await proposalDb.getProposal(discussionId)),
 
-    notifyUserFilter: async (discussion: IDiscussionEntity): Promise<string[]> => {
+    notifyUserFilter: async (discussion: IDiscussion): Promise<string[]> => {
       return await getCommonModerators(discussion.commonId);
     }
   },
-
 };

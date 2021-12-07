@@ -1,4 +1,4 @@
-import { ICardEntity } from '../types';
+import { ICard } from '../../../shared/interfaces/ICard';
 import { CardCollection } from './index';
 
 interface IGetCardOptions {
@@ -18,13 +18,13 @@ interface IGetCardOptions {
      * Order the result set by this field
      * in descending order
      */
-    orderByDesc?: keyof ICardEntity;
+    orderByDesc?: keyof ICard;
 
     /**
      * Order the results set by this field
      * in ascending order
      */
-    orderByAsc?: keyof ICardEntity;
+    orderByAsc?: keyof ICard;
 
     /**
      * The maximum number of records that can
@@ -39,7 +39,7 @@ interface IGetCardOptions {
  *
  * @param options - The options for filtering the cards
  */
-export const getCards = async (options: IGetCardOptions): Promise<ICardEntity[]> => {
+export const getCards = async (options: IGetCardOptions): Promise<ICard[]> => {
   let cardsQuery: any = CardCollection;
 
   if (options.ownerId) {

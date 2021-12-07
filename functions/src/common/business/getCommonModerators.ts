@@ -1,4 +1,4 @@
-import { PERMISSION } from '../../permissions/constants';
+import { PERMISSION } from '../../shared/enums/PERMISSION';
 import { commonDb } from '../database';
 
 export const getCommonModerators = async (commonId: string): Promise<string[]> => {
@@ -9,4 +9,4 @@ export const getCommonModerators = async (commonId: string): Promise<string[]> =
     .map((member) => member.userId);
   moderators.push(common.metadata.founderId);
   return moderators;
-}
+};

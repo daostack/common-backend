@@ -1,8 +1,8 @@
-import { SharedOmit } from 'types';
 import { firestore } from 'firebase-admin';
 import { v4 } from 'uuid';
 
-import { BaseEntityType } from '../../../util/types';
+import { BaseEntity } from '../../../shared/types/BaseEntity';
+import { SharedOmit } from '../../../shared/types/SharedOmit';
 
 import { IBankAccountEntity } from '../types';
 import { BankAccountCollection } from './index';
@@ -13,7 +13,7 @@ import { BankAccountCollection } from './index';
  *
  * @param bankAccount - the bankAccount to be saved
  */
-export const addBankAccount = async (bankAccount: SharedOmit<IBankAccountEntity, BaseEntityType>): Promise<IBankAccountEntity> => {
+export const addBankAccount = async (bankAccount: SharedOmit<IBankAccountEntity, BaseEntity>): Promise<IBankAccountEntity> => {
   const bankAccountDoc: IBankAccountEntity = {
     id: v4(),
 

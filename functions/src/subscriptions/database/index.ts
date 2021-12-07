@@ -1,19 +1,19 @@
 import { getSubscription } from './getSubscription';
 import { updateSubscription } from './updateSubscription';
 import { db } from '../../util';
-import { Collections } from '../../constants';
 import { addSubscription } from './addSubscription';
 import { subscriptionExists } from './subscriptionExists';
 import { deleteSubscription } from './deleteSubscription';
-import { ISubscriptionEntity } from 'types';
 import { getSubscriptions } from './getSubscriptions';
+import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
+import { ISubscription } from '../../shared/interfaces/ISubscription';
 
-export const SubscriptionsCollection = db.collection(Collections.Subscriptions)
-  .withConverter<ISubscriptionEntity>({
-    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): ISubscriptionEntity {
-      return snapshot.data() as ISubscriptionEntity;
+export const SubscriptionsCollection = db.collection(COLLECTIONS.Subscriptions)
+  .withConverter<ISubscription>({
+    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): ISubscription {
+      return snapshot.data() as ISubscription;
     },
-    toFirestore(object: ISubscriptionEntity | Partial<ISubscriptionEntity>): FirebaseFirestore.DocumentData {
+    toFirestore(object: ISubscription | Partial<ISubscription>): FirebaseFirestore.DocumentData {
       return object;
     },
   });

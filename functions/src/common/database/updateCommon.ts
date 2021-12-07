@@ -1,28 +1,24 @@
-import { ICommonEntity } from 'types';
 import { firestore } from 'firebase-admin';
 
+import { IUpdatableCommon } from '../../shared/interfaces/IUpdatableCommon';
 import { CommonsCollection } from './index';
-
-export type IUpdatableCommonEntity = Partial<ICommonEntity> & {
-  id: string;
-}
 
 /**
  * Updates the common in the backing store
  *
  * @param common - The updated common
  */
-export const updateCommon = async (common: IUpdatableCommonEntity): Promise<IUpdatableCommonEntity> => {
+export const updateCommon = async (common: IUpdatableCommon): Promise<IUpdatableCommon> => {
   if(typeof common.balance === 'number') {
     logger.warn('Only FieldIncrement is allowed for balance update', { common });
 
     delete common.balance;
   }
 
-  const commonEntity: IUpdatableCommonEntity = {
+  const commonEntity: IUpdatableCommon = {
     ...common,
 
-    updatedAt: firestore.Timestamp.now()
+    updatedAt: firestore.Timestamp.now(),
   };
 
   await CommonsCollection
@@ -30,4 +26,4 @@ export const updateCommon = async (common: IUpdatableCommonEntity): Promise<IUpd
     .update(commonEntity);
 
   return commonEntity;
-}
+};

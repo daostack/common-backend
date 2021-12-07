@@ -1,20 +1,20 @@
 import { db } from '../../../util';
-import { Collections } from '../../../constants';
+import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
 
-import { IPaymentEntity } from 'types';
+import { IPayment } from '../../../shared/interfaces/IPayment';
 import { addPayment } from './addPayment';
 import { updatePaymentInDatabase } from './updatePayment';
 import { getPayments } from './getPayments';
 import { getPayment } from './getPayment';
 import { deletePayment } from './deletePayment';
 
-export const PaymentsCollection = db.collection(Collections.Payments)
-  .withConverter<IPaymentEntity>({
-    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IPaymentEntity {
-      return snapshot.data() as IPaymentEntity;
+export const PaymentsCollection = db.collection(COLLECTIONS.Payments)
+  .withConverter<IPayment>({
+    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IPayment {
+      return snapshot.data() as IPayment;
     },
 
-    toFirestore(object: IPaymentEntity | Partial<IPaymentEntity>): FirebaseFirestore.DocumentData {
+    toFirestore(object: IPayment | Partial<IPayment>): FirebaseFirestore.DocumentData {
       return object;
     }
   });

@@ -2,17 +2,17 @@ import axios from 'axios';
 import * as yup from 'yup';
 import { v4 } from 'uuid';
 
-import { IPaymentEntity } from 'types';
+import { IPayment } from '../../../shared/interfaces/IPayment';
 import { validate } from '../../../util/validate';
 import { getCircleHeaders } from '../../index';
 import { ICircleCreatePaymentPayload, ICircleCreatePaymentResponse } from '../../types';
 import { userDb } from '../../../users/database';
 import { externalRequestExecutor } from '../../../util';
 import { circlePayApi } from '../../../settings';
-import { ErrorCodes } from '../../../constants';
+import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
 import { paymentDb } from '../database';
 import { createEvent } from '../../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../../event/event';
+import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { cardDb } from '../../cards/database';
 import { CommonError, CvvVerificationError } from '../../../util/errors';
 
@@ -89,7 +89,7 @@ interface ICreatePaymentPayload extends yup.InferType<typeof createPaymentValida
  *
  * @param payload - The data needed for creating payment
  */
-export const createPayment = async (payload: ICreatePaymentPayload): Promise<IPaymentEntity> => {
+export const createPayment = async (payload: ICreatePaymentPayload): Promise<IPayment> => {
   // Validate the data
   await validate(payload, createPaymentValidationSchema);
 
@@ -155,7 +155,7 @@ export const createPayment = async (payload: ICreatePaymentPayload): Promise<IPa
       headers
     )).data;
   }, {
-    errorCode: ErrorCodes.CirclePayError,
+    errorCode: ERROR_CODES.CirclePayError,
     userMessage: 'Call to CirclePay failed. Please try again later and if the issue persist contact us.'
   });
 

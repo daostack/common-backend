@@ -1,9 +1,9 @@
-import { ICommonEntity } from 'types';
+import { ICommon } from '../../functions/src/shared/interfaces/ICommon';
 
 import { commonApp } from './supertests';
 import { getTestAuthToken } from './auth';
 
-export const createTestCommon = async (userId = 'test-user', zeroContribution = true): Promise<ICommonEntity> => {
+export const createTestCommon = async (userId = 'test-user', zeroContribution = true): Promise<ICommon> => {
   const payload = {
     name: 'Common Test',
     image: 'https://llandscapes-10674.kxcdn.com/wp-content/uploads/2019/07/lighting.jpg',

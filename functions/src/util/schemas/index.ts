@@ -1,60 +1,7 @@
 import * as yup from 'yup';
-import { urlRegex } from '../regex';
 
 const isDistrictRequired = (country: string): boolean =>
   country === 'US' || country === 'CA';
-
-export const linkValidationSchema = yup.object({
-  title: yup.string()
-    .max(64),
-
-  value: yup.string()
-    .required()
-    .test('url', 'You must provide a valid URL', (value) => {
-      return new RegExp(urlRegex).test(value);
-    })
-});
-
-export const commonRuleValidationSchema = yup.object({
-  title: yup
-    .string()
-    .required(),
-
-  value: yup
-    .string()
-    .max(512)
-});
-
-export const commonLinkValidationScheme = yup.object({
-  title: yup
-    .string()
-    .required(),
-
-  value: yup
-    .string()
-    .test('url', 'You must provide a valid URL', (value) => {
-      return new RegExp(urlRegex).test(value);
-    })
-    .required()
-});
-
-export const fileValidationSchema = yup.object({
-  value: yup
-    .string()
-    .test('url', 'You must provide a valid URL', (value) => {
-      return new RegExp(urlRegex).test(value);
-    })
-    .required()
-});
-
-export const imageValidationSchema = yup.object({
-  value: yup
-    .string()
-    .test('url', 'You must provide a valid URL', (value) => {
-      return new RegExp(urlRegex).test(value);
-    })
-    .required()
-});
 
 export const billingDetailsValidationSchema = yup.object({
   name: yup

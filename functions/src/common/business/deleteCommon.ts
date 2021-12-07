@@ -1,9 +1,9 @@
-import { ICommonEntity } from '../../../../types';
+import { ICommon } from '../../shared/interfaces/ICommon';
 import { proposalDb } from '../../proposals/database';
 import { deleteProposal } from '../../proposals/business/deleteProposal';
 import { commonDb } from '../database';
 
-export const deleteCommon = async (common: ICommonEntity): Promise<void> => {
+export const deleteCommon = async (common: ICommon): Promise<void> => {
   // Find and delete all proposals for the common
   const proposals = await proposalDb.getMany({
     commonId: common.id

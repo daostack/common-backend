@@ -2,7 +2,8 @@ import { RequestHandler } from 'express';
 import { auth } from 'firebase-admin';
 
 import { CommonError, UnauthorizedError } from '../errors';
-import { ErrorCodes, StatusCodes } from '../../constants';
+import { ERROR_CODES } from '../../shared/enums/ERROR_CODES';
+import { STATUS_CODES } from '../../shared/enums/STATUS_CODES';
 
 export const authenticate: RequestHandler = async (req, res, next) => {
   try {
@@ -25,8 +26,8 @@ export const authenticate: RequestHandler = async (req, res, next) => {
         throw new CommonError('An error occurred while authenticating the user', {
           userMessage: 'An error occurred during the authentication. Please log out and sign in again!',
 
-          errorCode: ErrorCodes.AuthenticationError,
-          statusCode: StatusCodes.Unauthorized,
+          errorCode: ERROR_CODES.AuthenticationError,
+          statusCode: STATUS_CODES.Unauthorized,
 
           error,
           errorString: JSON.stringify(error)

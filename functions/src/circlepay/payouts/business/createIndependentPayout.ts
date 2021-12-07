@@ -2,13 +2,13 @@ import * as yup from 'yup';
 import crypto from 'crypto';
 
 
-import { IPayoutEntity } from '../types';
+import { IPayout } from '../../../shared/interfaces/IPayout';
 import { validate } from '../../../util/validate';
 import { bankAccountDb } from '../../backAccounts/database';
 import { payoutDb } from '../database';
-import { env } from '../../../constants';
+import { env } from '../../../shared/configs/env';
 import { createEvent } from '../../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../../event/event';
+import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 
 const createPayoutValidationSchema = yup.object({
   amount: yup
@@ -23,7 +23,7 @@ const createPayoutValidationSchema = yup.object({
 
 type CreatePayoutPayload = yup.InferType<typeof createPayoutValidationSchema>;
 
-export const createIndependentPayout = async (payload: CreatePayoutPayload): Promise<IPayoutEntity> => {
+export const createIndependentPayout = async (payload: CreatePayoutPayload): Promise<IPayout> => {
   // Validate the payload
   await validate(payload, createPayoutValidationSchema);
 

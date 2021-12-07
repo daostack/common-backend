@@ -1,13 +1,12 @@
-import { IJoinRequestProposal } from 'types';
-
 import { CommonError } from '../../../../../util/errors';
 import { isFailed, isPending, isSuccessful } from '../../../helpers';
-import { IPaymentEntity } from '../../../types';
+import { IPayment } from '../../../../../shared/interfaces/IPayment';
+import { IJoinRequestProposal } from '../../../../../shared/interfaces/IJoinRequestProposal';
 
 import { handleUnsuccessfulJoinPayment } from './handleFailedJoinPayment';
 import { handleSuccessfulJoinPayment } from './handleSuccessfulJoinPayment';
 
-export const handleFinalizedJoinPayment = async (proposal: IJoinRequestProposal, payment: IPaymentEntity): Promise<void> => {
+export const handleFinalizedJoinPayment = async (proposal: IJoinRequestProposal, payment: IPayment): Promise<void> => {
   if (isPending(payment)) {
     logger.error('Not finalized payment passed to `handleFinalizedJoinPayment()`', {
       payment

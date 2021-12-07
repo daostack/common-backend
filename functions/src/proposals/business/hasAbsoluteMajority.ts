@@ -3,7 +3,8 @@ import { ArgumentError } from '../../util/errors';
 import { commonDb } from '../../common/database';
 
 import { countVotes } from './countVotes';
-import { ICommonEntity, IProposalEntity } from 'types';
+import { IProposal } from '../../shared/interfaces/IProposal';
+import { ICommon } from '../../shared/interfaces/ICommon';
 
 /**
  * Checks if proposal has majority for any of the vote options
@@ -15,7 +16,7 @@ import { ICommonEntity, IProposalEntity } from 'types';
  *
  * @returns - Boolean specifying if the proposal has majority in either of the votes
  */
-export const hasAbsoluteMajority = async (proposal: IProposalEntity, common?: ICommonEntity): Promise<boolean> => {
+export const hasAbsoluteMajority = async (proposal: IProposal, common?: ICommon): Promise<boolean> => {
   if(!proposal) {
     throw new ArgumentError('proposal', proposal);
   }
@@ -29,4 +30,4 @@ export const hasAbsoluteMajority = async (proposal: IProposalEntity, common?: IC
 
   return votes.votesAgainst >= votesNeededForMajority
     || votes.votesFor >= votesNeededForMajority;
-}
+};

@@ -3,11 +3,11 @@ import axios from 'axios';
 import { externalRequestExecutor, poll } from '../../../util';
 import { ArgumentError, CommonError } from '../../../util/errors';
 import { circlePayApi } from '../../../settings';
-import { ErrorCodes } from '../../../constants';
+import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
 
 import { getCircleHeaders } from '../../index';
 import { ICirclePayment } from '../../types';
-import { IPaymentEntity } from 'types';
+import { IPayment } from '../../../shared/interfaces/IPayment';
 import { updatePayment } from './updatePayment';
 
 interface IPollPaymentOptions {
@@ -40,7 +40,7 @@ const defaultPaymentOptions: IPollPaymentOptions = {
  * @param payment - The entity of the payment we want to poll
  * @param pollPaymentOptions - *Optional* options for the polling
  */
-export const pollPayment = async (payment: IPaymentEntity, pollPaymentOptions?: IPollPaymentOptions): Promise<IPaymentEntity> => {
+export const pollPayment = async (payment: IPayment, pollPaymentOptions?: IPollPaymentOptions): Promise<IPayment> => {
   if (!payment) {
     throw new ArgumentError('payment', payment);
   }
@@ -55,7 +55,7 @@ export const pollPayment = async (payment: IPaymentEntity, pollPaymentOptions?: 
     return externalRequestExecutor<ICirclePayment>(async () => {
       return (await axios.get<ICirclePayment>(`${circlePayApi}/payments/${payment.circlePaymentId}`, headers)).data;
     }, {
-      errorCode: ErrorCodes.CirclePayError,
+      errorCode: ERROR_CODES.CirclePayError,
       message: `Polling Circle call to get payment with id ${payment.circlePaymentId} failed`
     });
   };

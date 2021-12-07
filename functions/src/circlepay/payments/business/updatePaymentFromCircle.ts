@@ -1,6 +1,6 @@
 import { circleClient } from '../../client';
 
-import { IPaymentEntity } from 'types';
+import { IPayment } from '../../../shared/interfaces/IPayment';
 import { isFinalized } from '../helpers';
 import { paymentDb } from '../database';
 
@@ -29,7 +29,7 @@ const defaultOptions: IUpdatePaymentFromCircleOptions = {
  *
  * @returns - The updated payment entity
  */
-export const updatePaymentFromCircle = async (paymentId: string, trackId: string, customOptions?: Partial<IUpdatePaymentFromCircleOptions>,): Promise<IPaymentEntity> => {
+export const updatePaymentFromCircle = async (paymentId: string, trackId: string, customOptions?: Partial<IUpdatePaymentFromCircleOptions>,): Promise<IPayment> => {
   // Verify the required arguments
   if (typeof paymentId !== 'string') {
     throw new ArgumentError('paymentId', paymentId);

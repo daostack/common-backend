@@ -1,6 +1,7 @@
 import { ICirclePayment } from '../../types';
 
-import { IPaymentFailureReason, PaymentFailureResponseCodes } from '../types';
+import { PaymentFailureResponseCodes } from '../../../shared/types/PaymentFailureResponseCodes';
+import { IPaymentFailureReason } from '../../../shared/interfaces/IPaymentFailureReason';
 
 const failureCodeDescription: {
   [key in PaymentFailureResponseCodes]: string;

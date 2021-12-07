@@ -1,6 +1,6 @@
-import { IPaymentEntity } from '../../../../../circlepay/payments/types';
+import { IPayment } from '../../../../../shared/interfaces/IPayment';
 
 jest.mock('../../../../../circlepay/payments/database/updatePayment', () => ({
   updatePaymentInDatabase: jest.fn()
-    .mockImplementation((payment: IPaymentEntity): Promise<IPaymentEntity> => Promise.resolve(payment))
+    .mockImplementation((payment: IPayment): Promise<IPayment> => Promise.resolve(payment))
 }));

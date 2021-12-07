@@ -1,4 +1,4 @@
-import * as yup from 'yup';
+import { firestore } from 'firebase-admin';
 
 import { validate } from '../../util/validate';
 import { firestore } from 'firebase-admin';
@@ -40,14 +40,14 @@ export const reportContent = async (reportContentPayload: ReportContentPayload):
   const updatedItem = {
     ...item,
     moderation: {
-      flag: FLAGS.reported,
+      flag: MODERATION_FLAGS.reported,
       reasons: moderationData.reasons.split(',') || [],
       moderatorNote: moderationData.moderatorNote || '',
       updatedAt: firestore.Timestamp.now(),
       moderator: '',
       reporter: userId
     } as IModeration,
-  }
+  };
 
   return await updateEntity(moderationData.itemId, updatedItem as ItemType, type);
 }

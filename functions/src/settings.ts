@@ -1,7 +1,7 @@
 import admin from 'firebase-admin';
 
-import { adminKeys, env } from './constants';
-
+import { env } from './shared/configs/env';
+import { ADMIN_KEYS } from './shared/configs/ADMIN_KEYS';
 
 // @todo Refactor for TypeScript
 import { SecretManagerServiceClient } from '@google-cloud/secret-manager';
@@ -23,7 +23,7 @@ if(process.env.NODE_ENV === 'test') {
   });
 } else {
   admin.initializeApp({
-    credential: admin.credential.cert(adminKeys as unknown as string),
+    credential: admin.credential.cert(ADMIN_KEYS as unknown as string),
     databaseURL
   });
 

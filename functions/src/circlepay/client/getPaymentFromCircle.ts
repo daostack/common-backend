@@ -2,7 +2,7 @@ import axios from 'axios';
 
 import { externalRequestExecutor } from '../../util';
 import { circlePayApi } from '../../settings';
-import { ErrorCodes } from '../../constants';
+import { ERROR_CODES } from '../../shared/enums/ERROR_CODES';
 
 import { getCircleHeaders } from '../index';
 import { ICirclePayment } from '../types';
@@ -18,7 +18,7 @@ export const getPaymentFromCircle = async (paymentId: string): Promise<ICirclePa
   return externalRequestExecutor<ICirclePayment>(async () => {
     return (await axios.get<ICirclePayment>(`${circlePayApi}/payments/${paymentId}`, headers)).data;
   }, {
-    errorCode: ErrorCodes.CirclePayError,
+    errorCode: ERROR_CODES.CirclePayError,
     message: `Circle call to GET payment with id ${paymentId} failed`
   });
 };

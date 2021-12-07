@@ -1,4 +1,4 @@
-import { IEmailTemplate } from '..';
+import { IEmailTemplate } from '../../../shared/interfaces/IEmailTemplate';
 import { testFlag } from '../../helpers';
 
 const template = `

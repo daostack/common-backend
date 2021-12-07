@@ -2,12 +2,9 @@ import { v4 } from 'uuid';
 import admin from 'firebase-admin';
 import Timestamp = admin.firestore.Timestamp;
 
-
-import { ICircleBalanceBase } from '../types';
+import { ICircleBalanceBase } from '../../shared/interfaces/ICircleBalanceBase';
 import { CircleBalancesCollection } from '.';
 import { getCircleBalance } from './getCircleBalance';
-
-
 
 /**
  * Prepares the passed balance for saving and saves it. Please note that
@@ -21,15 +18,12 @@ export const addCircleBalance = async (): Promise<any> => {
   const circleBalanceDoc: ICircleBalanceBase = {
     id: v4(),
     createdAt: Timestamp.now(),
-    ...balanceData
+    ...balanceData,
   };
-
-  
 
   await CircleBalancesCollection
     .doc(circleBalanceDoc.id)
     .set(circleBalanceDoc);
 
   return circleBalanceDoc;
-
 };

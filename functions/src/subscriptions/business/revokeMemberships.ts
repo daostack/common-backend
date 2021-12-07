@@ -1,9 +1,9 @@
-import { ISubscriptionEntity } from 'types';
 import { firestore } from 'firebase-admin';
 
-import { Collections } from '../../util/constants';
+import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
+import { ISubscription } from '../../shared/interfaces/ISubscription';
 
-//import { CancellationReason } from './cancelSubscription';
+//import { CANCELLATION_REASON } from './cancelSubscription';
 //import { revokeMembership } from './revokeMembership';
 
 //const db = firestore();
@@ -16,13 +16,13 @@ export const revokeMemberships = async (): Promise<void> => {
 
   // Only get the subscription cancelled by user, because the subscriptions
   // canceled by payment failure should already be revoked
-  const subscriptions = await db.collection(Collections.Subscriptions)
-    .where('status', '==', CancellationReason.CanceledByUser)
+  const subscriptions = await db.collection(COLLECTIONS.Subscriptions)
+    .where('status', '==', CANCELLATION_REASON.CanceledByUser)
     .where('revoked', '==', false)
-    .get() as firestore.QuerySnapshot<ISubscriptionEntity>;
+    .get() as firestore.QuerySnapshot<ISubscription>;
 
   for (const subscriptionSnap of subscriptions.docs) {
-    const subscription = subscriptionSnap.data() as ISubscriptionEntity;
+    const subscription = subscriptionSnap.data() as ISubscription;
 
     if (subscription.status === 'Active' || subscription.status === 'PaymentFailed') {
       logger.warn(

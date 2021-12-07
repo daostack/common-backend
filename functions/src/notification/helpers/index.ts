@@ -1,4 +1,4 @@
-import { env } from '../../constants';
+import { env } from '../../shared/configs/env';
 
 export const getFundingRequestAcceptedTemplate = (country: string, amount: number): string => {
   if (amount) {
@@ -8,6 +8,7 @@ export const getFundingRequestAcceptedTemplate = (country: string, amount: numbe
         ? 'userFundingRequestAcceptedIsraeli'
         : 'userFundingRequestAcceptedForeign');
   }
+
   return 'userFundingRequestAcceptedZeroAmount';
 };
 

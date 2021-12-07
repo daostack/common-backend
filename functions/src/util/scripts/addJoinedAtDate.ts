@@ -1,7 +1,7 @@
-import { ICommonEntity } from 'types';
+import { ICommon } from '../../shared/interfaces/ICommon';
 import { commonDb } from '../../common/database';
 import { eventsDb } from '../../event/database';
-import { EVENT_TYPES } from '../../event/event';
+import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 
 export const addJoinedAtDateToAllCommonMembers = async (): Promise<void> => {
   const commons = await commonDb.getMany({});
@@ -18,7 +18,7 @@ export const addJoinedAtDateToAllCommonMembers = async (): Promise<void> => {
   }
 }
 
-const addJoinedAtDate = async (common: ICommonEntity): Promise<void> => {
+const addJoinedAtDate = async (common: ICommon): Promise<void> => {
   const members = common.members;
 
   common['membersBackup'] = {

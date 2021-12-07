@@ -1,6 +1,6 @@
 import { ArgumentError, NotFoundError } from '../../../util/errors';
 
-import { ICardEntity } from '../types';
+import { ICard } from '../../../shared/interfaces/ICard';
 import { CardCollection } from './index';
 
 /**
@@ -15,7 +15,7 @@ import { CardCollection } from './index';
  *
  * @returns - The found card
  */
-export const getCard = async (cardId: string): Promise<ICardEntity> => {
+export const getCard = async (cardId: string): Promise<ICard> => {
   if (!cardId) {
     throw new ArgumentError('cardId', cardId);
   }

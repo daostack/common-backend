@@ -1,6 +1,6 @@
 import { ArgumentError, NotFoundError } from '../../../util/errors';
 
-import { IPaymentEntity } from 'types';
+import { IPayment } from '../../../shared/interfaces/IPayment';
 import { PaymentsCollection } from './index';
 
 /**
@@ -15,7 +15,7 @@ import { PaymentsCollection } from './index';
  *
  * @returns - The found payment
  */
-export const getPayment = async (paymentId: string, throwErr = true): Promise<IPaymentEntity> => {
+export const getPayment = async (paymentId: string, throwErr = true): Promise<IPayment> => {
   if (!paymentId) {
     throw new ArgumentError('paymentId', paymentId);
   }

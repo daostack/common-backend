@@ -1,19 +1,18 @@
-import { IEventEntity } from '../types';
-import { Collections } from '../../constants';
+import { IEvent } from '../../shared/interfaces/IEvent';
+import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { db } from '../../util';
 import { getEvents } from './getEvents';
 import { getEvent } from './getEvent';
 
-export const EventsCollection = db.collection(Collections.Events)
-  .withConverter<IEventEntity>({
-    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IEventEntity {
-      return snapshot.data() as IEventEntity;
+export const EventsCollection = db.collection(COLLECTIONS.Events)
+  .withConverter<IEvent>({
+    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IEvent {
+      return snapshot.data() as IEvent;
     },
-    toFirestore(object: IEventEntity | Partial<IEventEntity>): FirebaseFirestore.DocumentData {
+    toFirestore(object: IEvent | Partial<IEvent>): FirebaseFirestore.DocumentData {
       return object;
     }
   });
-
 
 export const eventsDb = {
   getMany: getEvents,

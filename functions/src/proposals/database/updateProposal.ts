@@ -1,23 +1,22 @@
-import { IProposalEntity } from 'types';
 import admin, { firestore } from 'firebase-admin';
-
-import { ProposalsCollection } from './index';
 import Transaction = admin.firestore.Transaction;
 
-type WithRequired<T, K extends keyof T> = Pick<T, K> & Partial<Omit<T, K>>;
+import { IProposal } from '../../shared/interfaces/IProposal';
+import { WithRequired } from '../../shared/types/WithRequired';
+import { IdentifiablePartialProposal } from '../../shared/types/IdentifiablePartialProposal';
 
-type IdentifiablePartialProposal = WithRequired<Partial<IProposalEntity>, 'id'>;
+import { ProposalsCollection } from './index';
 
 /**
  * Updates the proposal in the backing store
  *
  * @param proposal - The updated proposal
  */
-export const updateProposal = async (proposal: WithRequired<IProposalEntity, 'id'> | IProposalEntity): Promise<WithRequired<IProposalEntity, 'id'>> => {
+export const updateProposal = async (proposal: WithRequired<IProposal, 'id'> | IProposal): Promise<WithRequired<IProposal, 'id'>> => {
   const proposalDoc = {
     ...proposal,
 
-    updatedAt: firestore.Timestamp.now()
+    updatedAt: firestore.Timestamp.now(),
   };
 
   await ProposalsCollection
@@ -36,7 +35,7 @@ export const updateProposal = async (proposal: WithRequired<IProposalEntity, 'id
 export const updateProposalTransactional = async (transaction: Transaction, proposal: IdentifiablePartialProposal): Promise<IdentifiablePartialProposal> => {
   const updatedProposal = {
     ...proposal,
-    updatedAt: firestore.Timestamp.now()
+    updatedAt: firestore.Timestamp.now(),
   };
 
   await transaction.update(ProposalsCollection.doc(proposal.id), proposal);

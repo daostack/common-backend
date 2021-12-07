@@ -1,41 +1,18 @@
 import admin from 'firebase-admin';
-import { EVENT_TYPES } from '../event';
-import { IEventEntity } from '../types';
-import { EventsCollection } from './index';
-import { CommonError } from '../../util/errors';
 import Query = admin.firestore.Query;
 
-interface IGetEventsOptions {
-  userId?: string;
-  objectId?: string;
-
-  /**
-   * Get the last {number} of elements sorted
-   * by createdAt date
-   */
-  last?: number;
-
-  /**
-   * Get the first {number} of elements sorted
-   * by createdAt date
-   */
-  first?: number;
-
-  /**
-   * If sorting skip {number} elements
-   */
-  after?: number;
-
-  type?: EVENT_TYPES;
-}
+import { IEvent } from '../../shared/interfaces/IEvent';
+import { IGetEventsOptions } from '../../shared/interfaces/IGetEventsOptions';
+import { EventsCollection } from './index';
+import { CommonError } from '../../util/errors';
 
 /**
  * Returns array of all events matching criteria
  *
  * @param options - List of params that all of the returned events must match
  */
-export const getEvents = async (options: IGetEventsOptions): Promise<IEventEntity[]> => {
-  let eventsQuery: Query<IEventEntity> = EventsCollection;
+export const getEvents = async (options: IGetEventsOptions): Promise<IEvent[]> => {
+  let eventsQuery: Query<IEvent> = EventsCollection;
 
   if (options.objectId) {
     eventsQuery = eventsQuery.where('objectId', '==', options.objectId);

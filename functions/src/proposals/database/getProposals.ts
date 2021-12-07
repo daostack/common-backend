@@ -1,54 +1,16 @@
-import {
-  FundingRequestState,
-  IProposalEntity,
-  ProposalType,
-  RequestToJoinState,
-  ProposalFundingState,
-  ProposalPaymentState
-} from 'types';
 import { firestore } from 'firebase-admin';
 
+import { IProposal } from '../../shared/interfaces/IProposal';
+import { IGetProposalsOptions } from '../../shared/interfaces/IGetProposalsOptions'
 import { ProposalsCollection } from './index';
 import { CommonError } from '../../util/errors';
-
-export interface IGetProposalsOptions {
-  state?: RequestToJoinState | RequestToJoinState[] | FundingRequestState | FundingRequestState[];
-  paymentState?: ProposalPaymentState;
-  type?: ProposalType;
-  proposerId?: string;
-  commonId?: string;
-
-  /**
-   * Get the proposals for the ids. If the ID is not found no error will be thrown!
-   */
-  ids?: string[];
-
-  fundingState?: ProposalFundingState;
-
-  /**
-   * Get the last {number} of elements sorted
-   * by createdAt date
-   */
-  last?: number;
-
-  /**
-   * Get the first {number} of elements sorted
-   * by createdAt date
-   */
-  first?: number;
-
-  /**
-   * If sorting skip {number} elements
-   */
-  after?: number;
-}
 
 /**
  * Returns array of all votes casted to the proposal
  *
  * @param options - List of params that all of the returned proposal must match
  */
-export const getProposals = async (options: IGetProposalsOptions): Promise<IProposalEntity[]> => {
+export const getProposals = async (options: IGetProposalsOptions): Promise<IProposal[]> => {
   let proposalsQuery: any = ProposalsCollection;
 
   if (options.state) {
@@ -110,6 +72,6 @@ export const getProposals = async (options: IGetProposalsOptions): Promise<IProp
     }
   }
 
-  return (await proposalsQuery.get() as firestore.QuerySnapshot<IProposalEntity>)
+  return (await proposalsQuery.get() as firestore.QuerySnapshot<IProposal>)
     .docs.map(x => x.data());
 };

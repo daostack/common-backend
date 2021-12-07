@@ -1,23 +1,10 @@
-import {
-  ISubscriptionEntity,
-  IUserEntity,
-  IEventObject,
-  INotification,
-  IProposalEntity,
-  ICommonEntity,
-  IDiscussionEntity,
-  ICardMetadata,
-  IFundingRequestProposal
-} from 'types';
 import admin from 'firebase-admin';
 import moment from 'moment';
 
 import { cardDb } from '../circlepay/cards/database';
-import { ICardEntity } from '../circlepay/cards/types';
 import { paymentDb } from '../circlepay/payments/database';
 import { commonDb } from '../common/database';
-import { env } from '../constants';
-import { EVENT_TYPES } from '../event/event';
+import { env } from '../shared/configs/env';
 import { proposalDb } from '../proposals/database';
 import { subscriptionDb } from '../subscriptions/database';
 import { userDb } from '../users/database';
@@ -25,8 +12,19 @@ import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
 import { getUserById } from '../util/db/userDbService';
 import { discussionDb } from '../discussion/database';
 import { Utils } from '../util/util';
-import { ISendTemplatedEmailData } from './email';
 import { getFundingRequestAcceptedTemplate } from './helpers';
+import { ICommon } from '../shared/interfaces/ICommon';
+import { IProposal } from '../shared/interfaces/IProposal';
+import { IDiscussion } from '../shared/interfaces/IDiscussion';
+import { ICard } from '../shared/interfaces/ICard';
+import { IFundingRequestProposal } from '../shared/interfaces/IFundingRequestProposal';
+import { ISubscription } from '../shared/interfaces/ISubscription';
+import { IUser } from '../shared/interfaces/IUser';
+import { IEventObject } from '../shared/interfaces/IEventObject';
+import { INotification } from '../shared/interfaces/INotification';
+import { ICardMetadata } from '../shared/interfaces/ICardMetadata';
+import { ISendTemplatedEmailData } from '../shared/interfaces/ISendTemplatedEmailData';
+import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
 
 const messaging = admin.messaging();
 
@@ -43,7 +41,7 @@ const getNameString = (userData): string =>
  * @param  path       - the path for the notification navigation
  * @param  type       - the type of the item -> discussion, comment, proposals
  */
-const notifyModerators = (reporter: IUserEntity, commonData: ICommonEntity, path: string, type: string): Record<string, string> => ({
+const notifyModerators = (reporter: IUser, commonData: ICommon, path: string, type: string): Record<string, string> => ({
     title: `A ${type} was reported`,
     body: `The member ${getNameString(reporter)} reported a ${type} in "${commonData.name}"`,
     image: commonData.image || '',
@@ -60,8 +58,8 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     email: ({ commonData, userData }: {
-        commonData: ICommonEntity;
-        userData:IUserEntity;
+        commonData: ICommon;
+        userData: IUser;
       }): ISendTemplatedEmailData[] => {
       return [
         {
@@ -109,8 +107,8 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     notification: async ({commonData, proposalData }: {
-      commonData: ICommonEntity,
-      proposalData: IProposalEntity
+      commonData: ICommon,
+      proposalData: IProposal
     }): Promise<Record<string, any>> => {
       return {
         title: `New members want to join ${commonData.name}`,
@@ -120,8 +118,8 @@ export const notifyData: Record<string, IEventObject> = {
       }
     },
     email: ({ commonData, userData }: {
-      commonData: ICommonEntity,
-      userData: IUserEntity,
+      commonData: ICommon,
+      userData: IUser,
     }): ISendTemplatedEmailData => {
       return {
         to: userData.email,
@@ -146,8 +144,8 @@ export const notifyData: Record<string, IEventObject> = {
     },
     notification: async ({ proposalData, commonData, userData }: {
       proposalData: IFundingRequestProposal;
-      commonData: ICommonEntity;
-      userData: IUserEntity;
+      commonData: ICommon;
+      userData: IUser;
     }): Promise<Record<string, any>> => {
       return {
         title: 'A new funding proposal in your Common!',
@@ -167,7 +165,7 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     notification: async ({ commonData }: {
-      commonData: ICommonEntity;
+      commonData: ICommon;
     }): Promise<Record<string, any>> => {
       return {
         title: 'A new Common was just featured!',
@@ -177,8 +175,8 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     email: ({ commonData, userData }: {
-      commonData: ICommonEntity;
-      userData: IUserEntity;
+      commonData: ICommon;
+      userData: IUser;
     }): ISendTemplatedEmailData => {
       return {
         to: userData.email,
@@ -210,8 +208,8 @@ export const notifyData: Record<string, IEventObject> = {
     },
     notification: async ({ reporter, commonData, path }): Promise<Record<string, string>> => notifyModerators(reporter, commonData, path, 'comment'),
     email: ({ commonData, reporter }: {
-      commonData: ICommonEntity;
-      reporter: IUserEntity;
+      commonData: ICommon;
+      reporter: IUser;
     }): ISendTemplatedEmailData => {
       return {
         to: env.mail.adminMail,
@@ -242,8 +240,8 @@ export const notifyData: Record<string, IEventObject> = {
     },
     notification: async ({ reporter, commonData, path, type }): Promise<Record<string, string>> => notifyModerators(reporter, commonData, path, type),
     email: ({ commonData, reporter }: {
-      commonData: ICommonEntity;
-      reporter: IUserEntity;
+      commonData: ICommon;
+      reporter: IUser;
     }): ISendTemplatedEmailData => {
       return {
         to: env.mail.adminMail,
@@ -276,8 +274,8 @@ export const notifyData: Record<string, IEventObject> = {
     },
     notification: async ({reporter, commonData, path }): Promise<Record<string, string>> => notifyModerators(reporter, commonData, path, 'post'),
     email: ({ commonData, reporter }: {
-      commonData: ICommonEntity;
-      reporter: IUserEntity;
+      commonData: ICommon;
+      reporter: IUser;
     }): ISendTemplatedEmailData => {
       return {
         to: env.mail.adminMail,
@@ -315,7 +313,7 @@ export const notifyData: Record<string, IEventObject> = {
     },
     notification: async ({ proposalData, commonData }: {
       proposalData: IFundingRequestProposal;
-      commonData: ICommonEntity;
+      commonData: ICommon;
     }): Promise<Record<string, any>> => {
       return {
         title: 'Your funding proposal was approved!',
@@ -325,9 +323,9 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     email: ({ userData, proposalData, commonData, cardMetadata }: {
-      userData: IUserEntity;
+      userData: IUser;
       proposalData: IFundingRequestProposal;
-      commonData: ICommonEntity;
+      commonData: ICommon;
       cardMetadata: ICardMetadata;
     }): ISendTemplatedEmailData[] => {
       const userTemplate = getFundingRequestAcceptedTemplate(cardMetadata?.billingDetails?.country, proposalData.fundingRequest.amount);
@@ -387,9 +385,9 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     email: ({ user, proposal, common }: {
-      user: IUserEntity;
+      user: IUser;
       proposal: IFundingRequestProposal;
-      common: ICommonEntity;
+      common: ICommon;
     }): ISendTemplatedEmailData => ({
       to: user.email,
       templateKey: 'userFundingRequestAcceptedInsufficientFunds',
@@ -414,7 +412,7 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     notification: async ({ commonData }: {
-      commonData: ICommonEntity;
+      commonData: ICommon;
     }): Promise<Record<string, string>> => {
       return {
         title: 'Congrats!',
@@ -424,8 +422,8 @@ export const notifyData: Record<string, IEventObject> = {
       }
     },
     email: ({ commonData, userData }: {
-      commonData: ICommonEntity;
-      userData: IUserEntity;
+      commonData: ICommon;
+      userData: IUser;
     }): ISendTemplatedEmailData => {
       return {
         to: userData.email,
@@ -448,7 +446,7 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     notification: async ({ commonData }: {
-      commonData: ICommonEntity;
+      commonData: ICommon;
     }): Promise<Record<string, string>> => {
       return {
         title: `Bad news, your request to join "${commonData.name}" was rejected.`,
@@ -475,8 +473,8 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     notification: async ({ sender, commonData, path }: {
-      sender: IUserEntity;
-      commonData: ICommonEntity;
+      sender: IUser;
+      commonData: ICommon;
       path: string;
     }): Promise<Record<string, string>> => (
       {
@@ -502,9 +500,9 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     notification: async ({ discussion, creator, commonData, path }: {
-      discussion: IDiscussionEntity;
-      creator: IUserEntity;
-      commonData: ICommonEntity;
+      discussion: IDiscussion;
+      creator: IUser;
+      commonData: ICommon;
       path: string;
     }): Promise<Record<string, string>> => (
       {
@@ -524,8 +522,8 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     email: ({ commonData, userData }: {
-      commonData: ICommonEntity;
-      userData: IUserEntity;
+      commonData: ICommon;
+      userData: IUser;
     }): ISendTemplatedEmailData => {
       return {
         to: userData.email,
@@ -552,8 +550,8 @@ export const notifyData: Record<string, IEventObject> = {
     },
 
     email: ({ subscription, user }: {
-      subscription: ISubscriptionEntity;
-      user: IUserEntity;
+      subscription: ISubscription;
+      user: IUser;
     }): ISendTemplatedEmailData => ({
       to: user.email,
       templateKey: 'subscriptionChargeFailed',
@@ -578,8 +576,8 @@ export const notifyData: Record<string, IEventObject> = {
     },
 
     email: ({ subscription, user }: {
-      subscription: ISubscriptionEntity;
-      user: IUserEntity;
+      subscription: ISubscription;
+      user: IUser;
     }): ISendTemplatedEmailData => ({
       to: user.email,
       templateKey: 'subscriptionCanceled',
@@ -608,9 +606,9 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     email: ({ subscription, user, card }: {
-      subscription: ISubscriptionEntity;
-      user: IUserEntity;
-      card: ICardEntity;
+      subscription: ISubscription;
+      user: IUser;
+      card: ICard;
     }): ISendTemplatedEmailData => ({
       to: user.email,
       templateKey: 'subscriptionCharged',
@@ -631,19 +629,26 @@ export const notifyData: Record<string, IEventObject> = {
 };
 
 export default new class Notification implements INotification {
-  send = async (tokens = [], title, body, image = '', path, options = {
-    contentAvailable: true,
-    mutableContent: true,
-    priority: 'high'
-  }): Promise<void> => {
+  send = async (
+    tokens = [],
+    title,
+    body,
+    image = '',
+    path,
+    options = {
+      contentAvailable: true,
+      mutableContent: true,
+      priority: 'high',
+    }
+  ): Promise<void> => {
     const payload = {
       data: {
-        path
+        path,
       },
       notification: {
         title,
         body,
-        image
+        image,
       }
     };
 

@@ -1,7 +1,8 @@
 import admin from 'firebase-admin';
-import { discussionMessageCollection } from './index';
-import { IDiscussionMessage } from 'types';
 import QuerySnapshot = admin.firestore.QuerySnapshot;
+
+import { discussionMessageCollection } from './index';
+import { IDiscussionMessage } from '../../shared/interfaces/IDiscussionMessage';
 
 export const getDiscussionMessages = async (discussionId: string, limit = 1, startDoc = null) : Promise<IDiscussionMessage[]> => {
     const discussionMessagesSnapshot = await getDiscussionMessagsSnapshot(discussionId, limit, startDoc);
@@ -23,5 +24,4 @@ export const getDiscussionMessagsSnapshot = async (discussionId: string, limit =
       .limit(limit)
       .get() as QuerySnapshot<IDiscussionMessage>)
       .docs;
-}
-
+};

@@ -1,6 +1,6 @@
-import { ISubscriptionEntity } from 'types';
+import { ISubscription } from '../../../../../shared/interfaces/ISubscription';
 
 jest.mock('../../../../../subscriptions/database/updateSubscription', () => ({
   updateSubscription: jest.fn()
-    .mockImplementation((subscription: ISubscriptionEntity): Promise<ISubscriptionEntity> => Promise.resolve(subscription))
+    .mockImplementation((subscription: ISubscription): Promise<ISubscription> => Promise.resolve(subscription))
 }));

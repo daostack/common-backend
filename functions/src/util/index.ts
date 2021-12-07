@@ -1,4 +1,4 @@
-import { Nullable } from './types';
+import { Nullable } from '../shared/types/Nullable';
 import { db as settingsDb } from '../settings';
 import { firestore } from 'firebase-admin';
 

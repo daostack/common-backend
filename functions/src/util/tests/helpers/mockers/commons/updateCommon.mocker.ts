@@ -1,8 +1,8 @@
-import { ICommonEntity } from 'types';
+import { ICommon } from '../../../../../shared/interfaces/ICommon';
 
 jest.mock('../../../../../common/database/updateCommon', () => ({
   updateCommon: jest.fn()
-    .mockImplementation((payment: ICommonEntity): Promise<ICommonEntity> => Promise.resolve(payment))
+    .mockImplementation((payment: ICommon): Promise<ICommon> => Promise.resolve(payment))
 }));
 
 jest.mock('../../../../../common/business/updateCommonBalance', () => ({

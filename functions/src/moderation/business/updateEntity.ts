@@ -1,10 +1,14 @@
-import { IDiscussionEntity, IDiscussionMessage, IProposalEntity, ItemType } from 'types';
+import { ItemType } from '../../shared/types/ItemType';
+import { IProposal } from '../../shared/interfaces/IProposal';
+import { IDiscussion } from '../../shared/interfaces/IDiscussion';
+import { IDiscussionMessage } from '../../shared/interfaces/IDiscussionMessage';
 import { discussionDb } from '../../discussion/database';
 import { discussionMessageDb } from '../../discussionMessage/database';
 import { proposalDb } from '../../proposals/database';
 import { createEvent } from '../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../event/event';
-import { FLAGS, TYPES } from '../constants';
+import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
+import { MODERATION_TYPES } from '../../shared/enums/MODERATION_TYPES';
+import { MODERATION_FLAGS } from '../../shared/enums/MODERATION_FLAGS';
 
 /**
  * Mapping each entity to the corresponsing database update function
@@ -14,28 +18,30 @@ import { FLAGS, TYPES } from '../constants';
  */
 export const updateEntity = async (itemId: string, item: ItemType, type: string): Promise<any> => {
   let eventType = '';
+
   switch (type) {
-    case TYPES.discussion:
+    case MODERATION_TYPES.discussion:
       eventType = EVENT_TYPES.DISCUSSION_REPORTED;
-      await discussionDb.updateDiscussion(itemId, item as IDiscussionEntity);
+      await discussionDb.updateDiscussion(itemId, item as IDiscussion);
       break;
-    case TYPES.discussionMessage:
+    case MODERATION_TYPES.discussionMessage:
       eventType = EVENT_TYPES.DISCUSSION_MESSAGE_REPORTED;
       await discussionMessageDb.updateDiscussionMessage(itemId, item as IDiscussionMessage);
       break;
-    case TYPES.proposals:
+    case MODERATION_TYPES.proposals:
       eventType = EVENT_TYPES.PROPOSAL_REPORTED;
-      await proposalDb.update(item as IProposalEntity);
+      await proposalDb.update(item as IProposal);
       break;    
     default:
       break;
   }
+
   // this event creats a notification for the moderator that an item was reported
-  if (item.moderation.flag === FLAGS.reported) {
+  if (item.moderation.flag === MODERATION_FLAGS.reported) {
     await createEvent({
       userId: item.moderation.reporter,
       objectId: itemId,
-      type: eventType as EVENT_TYPES
-    })
+      type: eventType as EVENT_TYPES,
+    });
   }
-}
+};

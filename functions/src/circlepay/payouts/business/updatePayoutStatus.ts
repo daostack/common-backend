@@ -1,16 +1,16 @@
 import axios from 'axios';
 
-import { IPayoutEntity } from '../types';
+import { IPayout } from '../../../shared/interfaces/IPayout';
 import { externalRequestExecutor } from '../../../util';
 import { ICircleGetPayoutResponse } from '../../types';
 import { circlePayApi } from '../../../settings';
-import { ErrorCodes } from '../../../constants';
+import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
 import { getCircleHeaders } from '../../index';
 import { payoutDb } from '../database';
 import { createEvent } from '../../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../../event/event';
+import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 
-export const updatePayoutStatus = async (payout: IPayoutEntity): Promise<void> => {
+export const updatePayoutStatus = async (payout: IPayout): Promise<void> => {
   if (!payout.executed) {
     logger.error('Only executed proposal have statuses', { payout });
 
@@ -31,7 +31,7 @@ export const updatePayoutStatus = async (payout: IPayoutEntity): Promise<void> =
       headers
     )).data;
   }, {
-    errorCode: ErrorCodes.CirclePayError,
+    errorCode: ERROR_CODES.CirclePayError,
     userMessage: 'Cannot get the payout from circle'
   });
 

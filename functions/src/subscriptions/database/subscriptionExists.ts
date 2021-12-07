@@ -1,12 +1,8 @@
-import { ISubscriptionEntity } from 'types';
 import { firestore } from 'firebase-admin';
 
+import { ISubscription } from '../../shared/interfaces/ISubscription';
+import { ISubscriptionExistsArgs } from '../../shared/interfaces/ISubscriptionExistsArgs';
 import { SubscriptionsCollection } from './index';
-
-interface ISubscriptionExistsArgs {
-  id?: string;
-  proposalId?: string;
-}
 
 /**
  * Checks if subscription exists by one of the
@@ -15,10 +11,10 @@ interface ISubscriptionExistsArgs {
  * @param args - Arguments against we will check
  */
 export const subscriptionExists = async (args: ISubscriptionExistsArgs): Promise<boolean> => {
-  let subscription: firestore.DocumentSnapshot<ISubscriptionEntity>;
+  let subscription: firestore.DocumentSnapshot<ISubscription>;
 
   if (args.id) {
-    subscription = (await SubscriptionsCollection.doc(args.id).get()) as firestore.DocumentSnapshot<ISubscriptionEntity>;
+    subscription = (await SubscriptionsCollection.doc(args.id).get()) as firestore.DocumentSnapshot<ISubscription>;
   }
 
   if (args.proposalId) {

@@ -1,51 +1,16 @@
 import { firestore } from 'firebase-admin';
-import * as yup from 'yup';
+import Timestamp = firestore.Timestamp;
 
 import { validate } from '../../util/validate';
-import { commonRuleValidationSchema, linkValidationSchema } from '../../util/schemas';
 
 import { commonDb } from '../database';
 import { createEvent } from '../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../event/event';
-import { ICommonEntity, ICommonLink, ICommonRule } from 'types';
-import Timestamp = firestore.Timestamp;
-import { urlRegex } from '../../util/regex';
-
-// The validation schema for creating commons (and creating typings by inferring them)
-const createCommonDataValidationScheme = yup.object({
-  userId: yup.string().required(),
-
-  name: yup.string().required(),
-
-  image: yup.string()
-    .test('url', 'You must provide a valid URL', (value) => {
-      return new RegExp(urlRegex).test(value);
-    })
-    .required(),
-
-  byline: yup.string(),
-
-  description: yup.string(),
-
-  contributionAmount: yup.number().min(0).required(),
-
-  contributionType: yup
-    .string()
-    .oneOf(['one-time', 'monthly'])
-    .default('one-time')
-    .required(),
-
-  rules: yup.array(commonRuleValidationSchema).optional(),
-
-  links: yup.array(linkValidationSchema).optional(),
-
-  zeroContribution: yup.boolean(),
-
-  searchable: yup.boolean(), //.default(true),
-
-});
-
-type CreateCommonPayload = yup.InferType<typeof createCommonDataValidationScheme>;
+import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
+import { ICommon } from '../../shared/interfaces/ICommon';
+import { ICommonLink } from '../../shared/interfaces/ICommonLink';
+import { ICommonRule } from '../../shared/interfaces/ICommonRule';
+import { CreateCommonPayload } from '../../shared/types/CreateCommonPayload';
+import { createCommonDataValidationScheme } from '../../shared/schemas/createCommonDataValidationScheme';
 
 /**
  * Creates common for the provided payload. Please note that this is
@@ -60,7 +25,7 @@ type CreateCommonPayload = yup.InferType<typeof createCommonDataValidationScheme
  */
 export const createCommon = async (
   payload: CreateCommonPayload
-): Promise<ICommonEntity> => {
+): Promise<ICommon> => {
   await validate<CreateCommonPayload>(
     payload,
     createCommonDataValidationScheme
@@ -79,8 +44,6 @@ export const createCommon = async (
     zeroContribution,
     searchable,
   } = payload;
-
-  // @todo Check if user exists
 
   const common = await commonDb.add({
     name,
@@ -105,7 +68,7 @@ export const createCommon = async (
       searchable,
     },
 
-    register: 'na'
+    register: 'na',
   });
 
   // Broadcast the common created event

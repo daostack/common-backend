@@ -1,9 +1,9 @@
 import { db } from '../../util';
-import { Collections } from '../../constants';
+import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { getDiscussionMessages, getDiscussionMessagsSnapshot } from './getDiscussionMessages';
 import { updateDiscussionMessage } from './updateDiscussionMessage';
 
-export const discussionMessageCollection = db.collection(Collections.DiscussionMessage);
+export const discussionMessageCollection = db.collection(COLLECTIONS.DiscussionMessage);
 
 export const discussionMessageDb = {
 	getDiscussionMessages,

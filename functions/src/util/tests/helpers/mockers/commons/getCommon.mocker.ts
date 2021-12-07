@@ -1,12 +1,13 @@
-import { ICommonEntity } from 'types';
 import firebase from 'firebase';
-import { NotFoundError } from '../../../../errors';
 import Timestamp = firebase.firestore.Timestamp;
+
+import { NotFoundError } from '../../../../errors';
+import { ICommon } from '../../../../../shared/interfaces/ICommon';
 
 jest.mock('../../../../../common/database/getCommon', () =>
   ({
     getCommon: jest.fn()
-      .mockImplementation(async (proposalId: string): Promise<ICommonEntity> => {
+      .mockImplementation(async (proposalId: string): Promise<ICommon> => {
         if (proposalId === '404' || proposalId === '00000000-0000-0000-0000-000000000000') {
           throw new NotFoundError(proposalId, 'proposal');
         }

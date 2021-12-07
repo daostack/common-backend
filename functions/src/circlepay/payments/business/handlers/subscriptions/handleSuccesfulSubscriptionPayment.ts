@@ -1,9 +1,8 @@
-import { ISubscriptionEntity } from 'types';
 import { firestore } from 'firebase-admin';
 import moment from 'moment';
 
 import { updateCommonBalance } from '../../../../../common/business/updateCommonBalance';
-import { EVENT_TYPES } from '../../../../../event/event';
+import { EVENT_TYPES } from '../../../../../shared/enums/EVENT_TYPES';
 import { proposalDb } from '../../../../../proposals/database';
 import { subscriptionDb } from '../../../../../subscriptions/database';
 
@@ -11,8 +10,8 @@ import { addMonth } from '../../../../../util';
 import { createEvent } from '../../../../../util/db/eventDbService';
 import { ArgumentError, CommonError } from '../../../../../util/errors';
 import { isSuccessful } from '../../../helpers';
-import { IPaymentEntity } from '../../../types';
-
+import { IPayment } from '../../../../../shared/interfaces/IPayment';
+import { ISubscription } from '../../../../../shared/interfaces/ISubscription';
 
 /**
  * Clears the state of the subscription and updates the due date on payment success
@@ -23,7 +22,7 @@ import { IPaymentEntity } from '../../../types';
  * @throws { CommonError } - If there is no subscription passed (or is null/undefined)
  * @throws { CommonError } - If the due date for the subscription is in the future
  */
-export const handleSuccessfulSubscriptionPayment = async (subscription: ISubscriptionEntity, payment: IPaymentEntity): Promise<void> => {
+export const handleSuccessfulSubscriptionPayment = async (subscription: ISubscription, payment: IPayment): Promise<void> => {
   if (!subscription) {
     throw new CommonError(`
       Cannot handle successful payment without providing subscription object!

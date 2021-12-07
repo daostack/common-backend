@@ -1,5 +1,3 @@
-import { IProposalEntity, IVoteEntity } from 'types';
-
 import { commonDb } from '../../../common/database';
 import { db } from '../../../util';
 import { proposalDb } from '../../database';
@@ -7,8 +5,10 @@ import { countVotes } from '../countVotes';
 import { finalizeProposal } from '../finalizeProposal';
 import { hasAbsoluteMajority } from '../hasAbsoluteMajority';
 import { isInQuietEnding } from '../isInQuietEnding';
+import { IProposal } from '../../../shared/interfaces/IProposal';
+import { IVote } from '../../../shared/interfaces/IVote';
 
-export const processVote = async (vote: IVoteEntity, action: String): Promise<void> => {
+export const processVote = async (vote: IVote, action: String): Promise<void> => {
   try {
     const updatedProposal = await db.runTransaction(async (transaction) => {
       let proposal = await proposalDb.transactional.get(transaction, vote.proposalId);
@@ -16,7 +16,7 @@ export const processVote = async (vote: IVoteEntity, action: String): Promise<vo
       const votesBefore = countVotes(proposal);
 
       if (action == 'delete') {
-        proposal.votes = proposal.votes.filter( x => x.voterId != vote.voterId )
+        proposal.votes = proposal.votes.filter(x => x.voterId != vote.voterId);
       } else {
         // Update the votes in the proposal document
         proposal.votes.push({
@@ -49,7 +49,7 @@ export const processVote = async (vote: IVoteEntity, action: String): Promise<vo
       }
 
       // Save all changes to the database
-      proposal = (await proposalDb.transactional.update(transaction, proposal)) as IProposalEntity;
+      proposal = (await proposalDb.transactional.update(transaction, proposal)) as IProposal;
 
       // Return the snapshot of the common and the proposal
       return proposal;

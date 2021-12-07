@@ -1,26 +1,11 @@
-import * as yup from 'yup';
-
 import { firestore } from 'firebase-admin';
-import { discussionDb } from '../database';
-import { CommonError } from '../../util/errors';
-import {validate} from '../../util/validate';
 import WriteResult = firestore.WriteResult;
 
-const updateDiscussionDataValidationSchema = yup.object({
-  discussionId: yup
-    .string()
-    .required(),
-
-  messageOwner: yup
-    .string()
-    .required(),
-
-  userId: yup
-    .string()
-    .required(),
-})
-
-type UpdateDiscussionPayload = yup.InferType<typeof updateDiscussionDataValidationSchema>
+import { discussionDb } from '../database';
+import { CommonError } from '../../util/errors';
+import { validate } from '../../util/validate';
+import { updateDiscussionDataValidationSchema } from '../../shared/schemas/updateDiscussionDataValidationSchema';
+import { UpdateDiscussionPayload } from '../../shared/types/UpdateDiscussionPayload';
 
 export const updateDiscussion = async (payload: UpdateDiscussionPayload) : Promise<WriteResult> => {
 	
@@ -33,4 +18,4 @@ export const updateDiscussion = async (payload: UpdateDiscussionPayload) : Promi
 	}
 
   return discussionDb.updateLastMessage(discussionId);
-}
+};

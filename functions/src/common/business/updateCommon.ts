@@ -1,51 +1,21 @@
-import * as yup from 'yup';
-
-import { ICommonUpdate } from 'types';
-import { IUpdatableCommonEntity } from '../database/updateCommon';
+import { ICommonUpdate } from '../../shared/interfaces/ICommonUpdate';
+import { IUpdatableCommon } from '../../shared/interfaces/IUpdatableCommon';
 import { commonDb } from '../database';
 import { createCommonHistory } from '../../commonEditHistory/business';
 import { UnauthorizedError } from '../../util/errors';
 import { createEvent } from '../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../event/event';
-import { commonRuleValidationSchema } from '../../util/schemas';
+import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { validate } from '../../util/validate';
-import { urlRegex } from '../../util/regex';
 import { hasPermission } from '../../users/business';
-
-
-const updateCommonDataValidationScheme = yup.object({
-  commonId: yup
-    .string()
-    .required(),
-
-  userId: yup
-    .string()
-    .required(),
-
-  changes: yup.object({
-    name: yup.string().optional(),
-    rules: yup.array(commonRuleValidationSchema).optional(),
-
-    metadata: yup.object({
-      byline: yup.string().optional(),
-      description: yup.string().optional()
-    }),
-    image: yup.string()
-      .test('url', 'You must provide a valid URL', (value) => {
-        return new RegExp(urlRegex).test(value);
-      })
-      .optional()
-  })
-});
-
-type UpdateCommonPayload = yup.InferType<typeof updateCommonDataValidationScheme>
+import { updateCommonDataValidationScheme } from '../../shared/schemas/updateCommonDataValidationScheme';
+import { UpdateCommonPayload } from '../../shared/types/UpdateCommonPayload';
 
 /**
  * Updating the common with the new data in commonUpdate
  * @param payload - contains data of user and common updates
  * @return updatedCommon     - the common doc after the update
  */
-export const updateCommon = async (payload: UpdateCommonPayload): Promise<IUpdatableCommonEntity> => {
+export const updateCommon = async (payload: UpdateCommonPayload): Promise<IUpdatableCommon> => {
 
   await validate<UpdateCommonPayload>(payload, updateCommonDataValidationScheme);
   const currCommon = await commonDb.get(payload.commonId);
@@ -62,7 +32,7 @@ export const updateCommon = async (payload: UpdateCommonPayload): Promise<IUpdat
     {
       id: payload.commonId,
       ...payload.changes
-    } as IUpdatableCommonEntity
+    } as IUpdatableCommon
   );
 
   await createEvent({
