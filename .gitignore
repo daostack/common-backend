@@ -536,6 +536,8 @@ $RECYCLE.BIN/
 **/firestore/backup
 **/firestore/data/firestore_export
 
+scripts/retrieved_collections/*
+
 # Web Ignores
 packages/build
 
