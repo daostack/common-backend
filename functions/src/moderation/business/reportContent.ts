@@ -1,24 +1,14 @@
 import { firestore } from 'firebase-admin';
 
 import { validate } from '../../util/validate';
-import { firestore } from 'firebase-admin';
-import { ItemType, IModeration } from '@common/types';
+import { IModeration } from '../../shared/interfaces/IModeration';
 import { updateEntity } from './updateEntity';
-import { FLAGS, TYPES } from '../constants';
+import { ItemType } from '../../shared/types/ItemType';
+import { MODERATION_FLAGS } from '../../shared/enums/MODERATION_FLAGS';
+import { ReportContentPayload } from '../../shared/types/ReportContentPayload';
+import { reportContentDataValidationScheme } from '../../shared/schemas/reportContentDataValidationScheme';
 import { db } from '../../util';
 
-const reportContentDataValidationScheme = yup.object({
-  moderationData: yup.object({
-    reasons: yup.string().required(),
-    moderatorNote: yup.string().required(),
-    itemId: yup.string().required(),
-  }).required(),
-  userId: yup.string().required(),
-  type: yup.string()
-     .oneOf(Object.values(TYPES)),
-});
-
-type ReportContentPayload = yup.InferType<typeof reportContentDataValidationScheme>;
 
 /**
  * Handles reporting proposals/membership requests/discussions/comments
