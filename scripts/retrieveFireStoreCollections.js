@@ -1,5 +1,4 @@
 /* eslint-disable no-console */
-
 /*
     HOW TO USE THE SCRIPT
 
