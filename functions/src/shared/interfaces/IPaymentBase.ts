@@ -2,7 +2,6 @@ import { IBaseEntity } from './IBaseEntity';
 import { IPaymentAmount } from './IPaymentAmount';
 import { IPaymentFees } from './IPaymentFees';
 import { IPaymentSource } from './IPaymentSource';
-import { PaymentStatus } from '../types/PaymentStatus';
 import { PaymentType } from '../types/PaymentType';
 import { Nullable } from '../types/Nullable';
 
@@ -12,11 +11,6 @@ export interface IPaymentBase extends IBaseEntity {
      * a subscription
      */
     type: PaymentType;
-  
-    /**
-     * The current status of the payment
-     */
-    status: PaymentStatus;
   
     /**
      * The amount and currency of the payment
