@@ -14,7 +14,7 @@ export const externalRequestExecutor = async <T = any>(func: () => T | Promise<T
   try {
     return await func();
   } catch (err) {
-    logger.warn('Circle error response: ', {
+    logger.warn('External error response: ', {
       data: err.response?.data,
       error: err
     });

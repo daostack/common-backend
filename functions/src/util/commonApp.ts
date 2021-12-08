@@ -23,11 +23,6 @@ export const commonApp = (router?: express.Router, options?: ICommonAppOptions):
   app.use(sessions);
   app.use(ipMiddleware);
 
-  app.use(bodyParser.json());
-  app.use(bodyParser.urlencoded({
-    extended: true
-  }));
-
   app.use(express.json());
 
   app.use(express.urlencoded({

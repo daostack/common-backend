@@ -12,4 +12,5 @@ export enum ERROR_CODES {
   
     // ---- External providers errors
     CirclePayError = 'External.CirclePayError',
+    PayMeError = 'External.PayMeError',
 }
