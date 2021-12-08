@@ -15,6 +15,7 @@ import { createEvent } from '../../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { cardDb } from '../../cards/database';
 import { CommonError, CvvVerificationError } from '../../../util/errors';
+import { Currency } from '../../../util/locale';
 
 const createPaymentValidationSchema = yup.object({
   userId: yup.string()
@@ -122,7 +123,7 @@ export const createPayment = async (payload: ICreatePaymentPayload): Promise<IPa
     amount: {
       // In our code all money values should be in cents
       amount: payload.amount / 100,
-      currency: 'USD'
+      currency: Currency.ILS
     },
 
     source: {

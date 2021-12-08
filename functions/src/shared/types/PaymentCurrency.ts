@@ -1,1 +1,2 @@
-export type PaymentCurrency = 'USD';
+export type PaymentCurrency = 'USD' | 'ILS';
+;
