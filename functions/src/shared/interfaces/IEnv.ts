@@ -26,6 +26,11 @@ export interface IEnv {
       apiKey: string;
     };
 
+    payme: {
+      apiUrl: string;
+      apiKey: string;
+    };
+
     durations: {
       funding: {
         countdownPeriod: number;
