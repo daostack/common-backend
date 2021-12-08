@@ -1,18 +1,17 @@
 import axios from 'axios';
 import { externalRequestExecutor } from '../../../../util';
 import { ERROR_CODES } from '../../../../shared/enums/ERROR_CODES';
-
+import { PaymentPage } from '../../../../shared/interfaces/payments/payme/CreatePaymentPage';
 import { paymeApi } from '../../../../settings';
 
-// call to payment provider (client) 
-export const createPaymentPage = async (body) => {
+export const createPaymentPage = async (body): Promise<PaymentPage> => {
     const options = {
         headers: {
             'Content-type': 'application/json'
         },
         ...body
     };
-    
+
     const response = await externalRequestExecutor(
         async () => await axios.post(`${paymeApi}/generate-sale`, options),
         {

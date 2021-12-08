@@ -7,4 +7,4 @@ export const payInRouter = commonRouter();
 
 payInRouter.post('/update-payment-status', updatePaymentStatus);
 
-payInRouter.get('/create-payment-page', createPaymentPage);
+payInRouter.post('/create-payment-page', createPaymentPage);
