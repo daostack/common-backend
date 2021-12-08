@@ -48,7 +48,7 @@ export const createPaymentPage = async (req, res, next) => {
                     return await axios.post(`${paymeApi}/generate-sale`, options);
                 },
                 {
-                    errorCode: ERROR_CODES.CirclePayError,
+                    errorCode: ERROR_CODES.PayMeError,
                     userMessage:
                         'Call failed. Please try again later and if the issue persist contact us.'
                 }
