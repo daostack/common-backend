@@ -16,7 +16,7 @@ export const paymentsApp = functions
   .runWith(runtimeOptions)
   .https.onRequest(commonApp(payments, {
     unauthenticatedRoutes: [
-      'payments/payme/payin/create-payment-page',
-      'payments/payme/payin/update-payment-status'
+      '/payme/payin/create-payment-page',
+      '/payme/payin/update-payment-status'
     ]
   }));

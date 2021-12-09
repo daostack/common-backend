@@ -21,7 +21,7 @@ export const createPaymentPage = async (req, res, next) => {
         ...req.body,
         seller_payme_id: await getPaymeKey(),
         transaction_id: v4(),
-        sale_callback_url: `${baseUrl}/payments/payme/payin/update_payment_status`
+        sale_callback_url: `${baseUrl}/payments/payme/payin/update-payment-status`
     }
 
     await responseExecutor(

@@ -1,4 +1,16 @@
+import { responseExecutor } from '../../../../util';
+import { paymePayInService } from '../../../services/payme/payIn'
+
 export const updatePaymentStatus = async (req, res, next) => {
-    console.log(req.body)
-    res.status(200).send('thanks')
+    const { body } = req;
+
+    await responseExecutor(
+        async () => await paymePayInService.updatePaymentStatus(body),
+        {
+            req,
+            res,
+            next,
+            successMessage: `OK!`
+        }
+    );
 }
