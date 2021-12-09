@@ -40,7 +40,8 @@ export interface PaymentPage {
     price: number,
     transaction_id: string
     currency: CURRENCIES,
-    sale_payment_method: string
+    sale_payment_method: string,
+    payme_transaction_id: string
 }
 
 export interface LinkObject {

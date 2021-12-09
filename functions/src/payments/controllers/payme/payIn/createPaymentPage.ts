@@ -1,6 +1,6 @@
 import { v4 } from 'uuid';
 import { baseUrl } from '../../../../settings';
-import { getPaymeKey } from '../../../services/payme/utils';
+import { getSellerStoreKey } from '../../../providers/payme/utils';
 import { responseExecutor } from '../../../../util';
 import { paymePayInService } from '../../../services/payme/payIn';
 import { validate } from '../../../../util/validate';
@@ -19,7 +19,7 @@ export const createPaymentPage = async (req, res, next) => {
 
     const body: CreatePaymentPagePayload = {
         ...req.body,
-        seller_payme_id: await getPaymeKey(),
+        seller_payme_id: await getSellerStoreKey(),
         transaction_id: v4(),
         sale_callback_url: `${baseUrl}/payments/payme/payin/update-payment-status`
     }

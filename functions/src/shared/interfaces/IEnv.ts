@@ -28,8 +28,12 @@ export interface IEnv {
 
     payme: {
       apiUrl: string;
-      apiKey: string;
     };
+
+    redis: {
+      REDISHOST: string,
+      REDISPORT: number
+    }
 
     durations: {
       funding: {
