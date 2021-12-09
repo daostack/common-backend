@@ -26,7 +26,7 @@ export enum PAYME_STATUS {
     SUCCESS = "success"
 }
 
-export interface UpdatePaymentPageReqPayload {
+export interface UpdatePaymentStatusReqPayload {
     buyer_card_exp: string
     buyer_card_mask: string
     buyer_email: string

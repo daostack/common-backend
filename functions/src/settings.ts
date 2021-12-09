@@ -11,6 +11,9 @@ export const circlePayApi = env.circlepay.apiUrl;
 export const paymeApi = env.payme.apiUrl;
 export const baseUrl = env.endpoints.base;
 
+export const REDISHOST = env.redis.REDISHOST;
+export const REDISPORT = env.redis.REDISPORT;
+
 // let dbFn: any
 let getSecretFn: (secretName: string) => Promise<string>;
 

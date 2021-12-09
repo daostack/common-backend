@@ -12,7 +12,7 @@ export const createPaymentPage = async (body): Promise<PaymentPage> => {
         ...body
     };
 
-    const response = await externalRequestExecutor(
+    const { data }: { data: PaymentPage } = await externalRequestExecutor(
         async () => await axios.post(`${paymeApi}/generate-sale`, options),
         {
             errorCode: ERROR_CODES.PayMeError,
@@ -21,5 +21,5 @@ export const createPaymentPage = async (body): Promise<PaymentPage> => {
         }
     );
 
-    return response.data;
+    return data;
 }
