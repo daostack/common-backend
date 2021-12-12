@@ -1,15 +1,14 @@
 import { firestore } from 'firebase-admin';
 
 import { validate } from '../../util/validate';
-import { UnauthorizedError } from '../../util/errors';
-import { updateEntity } from './updateEntity';
-import { commonDb } from '../../common/database';
-import { ItemType } from '../../shared/types/ItemType';
 import { IModeration } from '../../shared/interfaces/IModeration';
+import { updateEntity } from './updateEntity';
+import { ItemType } from '../../shared/types/ItemType';
 import { MODERATION_FLAGS } from '../../shared/enums/MODERATION_FLAGS';
 import { ReportContentPayload } from '../../shared/types/ReportContentPayload';
 import { reportContentDataValidationScheme } from '../../shared/schemas/reportContentDataValidationScheme';
 import { db } from '../../util';
+
 
 /**
  * Handles reporting proposals/membership requests/discussions/comments
@@ -17,20 +16,14 @@ import { db } from '../../util';
  * @return The item that was updated
  */
 export const reportContent = async (reportContentPayload: ReportContentPayload): Promise<ItemType> => {
-
   await validate<ReportContentPayload>(
     reportContentPayload,
     reportContentDataValidationScheme,
   );
 
-  const { moderationData, commonId, userId, type } = reportContentPayload;
-  const common = await commonDb.get(commonId);
-  const memberIds = common.members.map((member) => member.userId);
+  const { moderationData, userId, type } = reportContentPayload;
 
-  // all members, and only members can report content
-  if (!memberIds.includes(userId)) {
-    throw new UnauthorizedError();
-  }
+  // all common users should be able to report
 
   const item = (await db.collection(type).doc(moderationData.itemId).get()).data();
 
@@ -47,4 +40,4 @@ export const reportContent = async (reportContentPayload: ReportContentPayload):
   };
 
   return await updateEntity(moderationData.itemId, updatedItem as ItemType, type);
-};
+}
