@@ -1,5 +1,9 @@
+import { firestore } from 'firebase-admin';
+
 import { paymePayInProvider } from "../../../providers/payme/payIn"
 import { CreatePaymentPagePayload, LinkObject } from '../../../../shared/interfaces/payments/payme/CreatePaymentPage';
+
+import { SALE_TYPES } from '../../../../shared/enums/payme/SALE_TYPES';
 
 import { createEvent } from '../../../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../../../shared/enums/EVENT_TYPES';
@@ -7,34 +11,21 @@ import { EVENT_TYPES } from '../../../../shared/enums/EVENT_TYPES';
 import { redis } from "../../../../util/redis";
 
 export const createPaymentPage = async (body: CreatePaymentPagePayload): Promise<LinkObject> => {
-    const {
-        sale_callback_url,
-        sale_price,
-        seller_payme_id,
-        capture_buyer,
-        installments,
-        transaction_id,
-        currency,
-        product_name,
-        user_id,
-    } = body;
+    
+    let sale_type = body.sale_type;
 
-    const paymentPage = await paymePayInProvider.createPaymentPage({
-        seller_payme_id,
-        transaction_id,
-        product_name,
-        sale_price,
-        capture_buyer,
-        installments,
-        currency,
-        sale_callback_url
-    })
+    if (body.sale_type === SALE_TYPES.CHARGE) delete body.sale_type;
+    if (body.sale_type === SALE_TYPES.TOKEN) delete body.capture_buyer;
 
-    redis.setex(transaction_id, 600, JSON.stringify({
-        user_id,
-        sale_price,
-        currency
-    }), () => console.log(`transaction ${transaction_id} will timeout in 10 minutes`))
+    const paymentPage = await paymePayInProvider.createPaymentPage(body)
+
+    redis.setex(body.transaction_id, 600, JSON.stringify({
+        user_id: body.user_id,
+        sale_price: body.sale_price,
+        currency: body.currency,
+        sale_type,
+        createdAt: firestore.Timestamp.now()
+    }), () => console.log(`transaction "${body.transaction_id}" will timeout in 10 minutes`))
 
     return new Promise((res, rej) => res({ link: paymentPage.sale_url }))
     // save pending transaction in Redis and return link...

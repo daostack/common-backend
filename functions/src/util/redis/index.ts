@@ -7,5 +7,3 @@ const host = process.env.NODE_ENV === 'dev' ? 'localhost' : REDISHOST;
 export const redis = new Redis(port, host);
 
 redis.on('error', err => console.error('ERR:REDIS:', err));
-redis.on("ready", () => { console.log('Redis have ready!')})
-redis.on("connect", () => { console.log('Connect redis success!') })

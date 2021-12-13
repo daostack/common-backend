@@ -1,10 +1,6 @@
 import * as yup from 'yup';
 import { CURRENCIES } from '../../../enums/CURRENCIES';
-
-enum SALE_TYPES {
-    TOKEN = 'token',
-    CHARGE = 'charge'
-}
+import { SALE_TYPES } from '../../../enums/payme/SALE_TYPES';
 
 export const CreatePaymentPagePayloadValidationSchema = yup.object({
     currency: yup.mixed<CURRENCIES>().oneOf(Object.values(CURRENCIES))
@@ -16,7 +12,6 @@ export const CreatePaymentPagePayloadValidationSchema = yup.object({
     installments: yup.number().oneOf([1]),
 
     product_name: yup.string().required(),
-
     
     user_id: yup.string()
     .required(),
@@ -25,10 +20,10 @@ export const CreatePaymentPagePayloadValidationSchema = yup.object({
     .required(),
     
     sale_type: yup.mixed<SALE_TYPES>().oneOf(Object.values(SALE_TYPES))
-    .required(),    
+    .required(),
 
     capture_buyer: yup.boolean().when('sale_type', {
-        is: SALE_TYPES.TOKEN,
+        is: SALE_TYPES.CHARGE,
         then: yup.boolean().required()
     }),
 });
