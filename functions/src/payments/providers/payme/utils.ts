@@ -8,10 +8,10 @@ const getClientSecret = async (): Promise<string> => await getSecret(API_KEYS.PA
 
 const getClientKey = async (): Promise<string> => await getSecret(API_KEYS.PAYME_CLIENT_KEY);
 
-export const md5Verification = (signature: string, transaction_id: string, sale_id: string): boolean => {
-    const localSignature = crypto.createHash('md5').update(
-        `${getClientKey()} . ${getClientSecret()} . ${transaction_id} . ${sale_id}`
-    ).digest("hex")
+export const md5Verification = async (signature: string, transaction_id: string, sale_id: string): Promise<boolean> => {
+    const str = `${await getClientKey()} . ${await getClientSecret()} . ${transaction_id} . ${sale_id}`;
 
-    return localSignature === signature
+    const localSignature = crypto.createHash('md5').update(str).digest("hex");
+
+    return localSignature === signature;
 }
