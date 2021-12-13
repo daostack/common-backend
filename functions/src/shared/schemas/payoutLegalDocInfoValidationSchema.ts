@@ -6,6 +6,8 @@ export const payoutLegalDocInfoValidationSchema = yup.object({
 
     type: yup.string().required(),
 
+    amount: yup.number().required(),
+
     downloadURL: yup.string()
       .required()
       .test('url', 'You must provide a valid URL', (value) => {
