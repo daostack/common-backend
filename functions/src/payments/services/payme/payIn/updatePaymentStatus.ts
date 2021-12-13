@@ -1,6 +1,13 @@
 import { UpdatePaymentStatusReqPayload } from "../../../../shared/interfaces/payments/payme/UpdatePaymentStatus";
+import { redis } from "../../../../util/redis";
 
 export const updatePaymentStatus = async (body: UpdatePaymentStatusReqPayload) => {
+
+    const { transaction_id } = body;
+
+    redis.getdel(transaction_id, () => {
+        console.log('found the id!', body)
+    })
 
     return new Promise((res, rej) => res(body));
 }

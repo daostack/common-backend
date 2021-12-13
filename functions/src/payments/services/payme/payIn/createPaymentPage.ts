@@ -16,26 +16,22 @@ export const createPaymentPage = async (body: CreatePaymentPagePayload): Promise
         transaction_id,
         currency,
         product_name,
-        userId,
-        proposalId,
-        commonId,
+        user_id,
     } = body;
 
     const paymentPage = await paymePayInProvider.createPaymentPage({
-        sale_callback_url,
-        sale_price,
         seller_payme_id,
+        transaction_id,
+        product_name,
+        sale_price,
         capture_buyer,
         installments,
-        transaction_id,
         currency,
-        product_name
+        sale_callback_url
     })
 
     redis.setex(transaction_id, 600, JSON.stringify({
-        userId,
-        proposalId,
-        commonId,
+        user_id,
         sale_price,
         currency
     }), () => console.log(`transaction ${transaction_id} will timeout in 10 minutes`))

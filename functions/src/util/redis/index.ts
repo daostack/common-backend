@@ -8,4 +8,4 @@ export const redis = new Redis(port, host);
 
 redis.on('error', err => console.error('ERR:REDIS:', err));
 redis.on("ready", () => { console.log('Redis have ready!')})
-redis.on("connect", () => { console.log('connect redis success!') })
+redis.on("connect", () => { console.log('Connect redis success!') })

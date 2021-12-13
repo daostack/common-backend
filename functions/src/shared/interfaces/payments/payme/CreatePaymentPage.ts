@@ -1,6 +1,11 @@
 import * as yup from 'yup';
 import { CURRENCIES } from '../../../enums/CURRENCIES';
 
+enum SALE_TYPES {
+    TOKEN = 'token',
+    CHARGE = 'charge'
+}
+
 export const CreatePaymentPagePayloadValidationSchema = yup.object({
     currency: yup.mixed<CURRENCIES>().oneOf(Object.values(CURRENCIES))
         .required(),
@@ -12,24 +17,26 @@ export const CreatePaymentPagePayloadValidationSchema = yup.object({
 
     product_name: yup.string().required(),
 
-    capture_buyer: yup.number().oneOf([1, 0]),
+    
+    user_id: yup.string()
+    .required(),
+    
+    transaction_id: yup.string()
+    .required(),
+    
+    sale_type: yup.mixed<SALE_TYPES>().oneOf(Object.values(SALE_TYPES))
+    .required(),    
 
-    userId: yup.string()
-        .required(),
-
-    proposalId: yup.string()
-        .required(),
-
-    commonId: yup.string()
-        .required(),
+    capture_buyer: yup.boolean().when('sale_type', {
+        is: SALE_TYPES.TOKEN,
+        then: yup.boolean().required()
+    }),
 });
 
 export interface CreatePaymentPagePayload extends yup.InferType<typeof CreatePaymentPagePayloadValidationSchema> {
     seller_payme_id: string
 
     sale_callback_url: string
-    
-    transaction_id: string
 }
 
 export interface PaymentPage {

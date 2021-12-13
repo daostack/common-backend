@@ -4,7 +4,7 @@ import { commonApp, commonRouter } from '../util';
 import { payInRouter } from './routers/payme/payInRouter';
 
 const runtimeOptions = {
-  timeoutSeconds: 60
+  timeoutSeconds: 540
 };
 
 const payments = commonRouter();
