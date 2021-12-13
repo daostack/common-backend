@@ -26,6 +26,7 @@ export const createChargePaymentPage = async (req, res, next) => {
         ...req.body,
         capture_buyer: req.body.create_buyer_token ? 1 : 0,
         installments: req.body.installments || 1,
+        buyer_perform_validation: true,
         seller_payme_id: await getSellerStoreKey(),
         sale_callback_url: `${baseUrl}/payments/payme/payin/update-payment-status`
     }

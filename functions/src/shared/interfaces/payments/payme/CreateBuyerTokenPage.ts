@@ -9,14 +9,13 @@ export const CreateBuyerTokenPagePayloadValidationSchema = yup.object({
     .required()
 });
 
-export interface CreateBuyerTokenPagePayload extends yup.InferType<typeof CreateBuyerTokenPagePayloadValidationSchema> {
+export interface CreateBuyerTokenPagePayload {
     seller_payme_id: string
-
     sale_callback_url: string
-
     sale_amount: number
-
     product_name: string
-
+    buyer_perform_validation: boolean
     sale_type: SALE_TYPES.TOKEN
+    transaction_id: string
+    user_id: string
 }

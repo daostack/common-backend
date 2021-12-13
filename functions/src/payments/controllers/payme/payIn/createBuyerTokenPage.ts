@@ -25,6 +25,7 @@ export const createBuyerTokenPage = async (req, res, next) => {
         ...req.body,
         sale_type: SALE_TYPES.TOKEN,
         sale_price: 500,
+        buyer_perform_validation: true,
         product_name: 'Save card details',
         seller_payme_id: await getSellerStoreKey(),
         sale_callback_url: `${baseUrl}/payments/payme/payin/update-payment-status`
