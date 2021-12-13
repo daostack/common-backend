@@ -52,6 +52,21 @@ export const timestampToDateNumber = (
     .getUTCDate();
 };
 
+export const timestampToDateString = (
+  timestamp: admin.firestore.Timestamp | TimestampJSON
+): string => {
+  return (
+    'toDate' in timestamp
+      ? timestamp
+      : new admin.firestore.Timestamp(
+          timestamp._seconds,
+          timestamp._nanoseconds
+        )
+  )
+    .toDate()
+    .toDateString();
+};
+
 type Collection = 'daos' | 'proposals' | 'subscriptions' | 'users';
 
 const CreateCollectionRefById =

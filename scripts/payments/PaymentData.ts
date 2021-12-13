@@ -8,17 +8,17 @@ import admin, {
   CreateCommonRef,
   CreateProposalRef,
   CreateSubscriptionRef,
+  CreateUserRef,
   MapCollectionSnapshotsToLookup,
-  timestampToDateNumber
 } from '../firebase';
-import {PaymentRow} from '../types';
+import {PaymentData} from '../types';
 
 export const updateRows = <T>(
-  rows: PaymentRow[],
+  rows: PaymentData[],
   getDocRef: (
-    row: PaymentRow
+    row: PaymentData
   ) => admin.firestore.DocumentReference<T> | undefined,
-  update: (row: PaymentRow, items: Record<string, T>) => void
+  update: (row: PaymentData, items: Record<string, T>) => void
 ): Promise<void> =>
   admin
     .firestore()
@@ -39,42 +39,7 @@ export const updateRows = <T>(
       return;
     });
 
-// eslint-disable-next-line @typescript-eslint/ban-types
-export type CSVObject = Object;
-
-export const rowToCSVObject = (row: PaymentRow): CSVObject => {
-  const formatProposal = (proposal: IProposal) => {
-    return {
-      proposal: proposal.description
-    };
-  };
-  const formatCommon = (common: ICommon) => {
-    return {
-      common: common.name
-    };
-  };
-  const formatUser = (user: IUser) => {
-    return {
-      user: user.displayName || `${user.firstName} ${user.lastName}`,
-      email: user.email
-    };
-  };
-  const {payment} = row;
-  return {
-    paymentId: payment.id,
-    paymentStatus: payment.status,
-    createdAt: timestampToDateNumber(payment.createdAt),
-    amount: payment.amount.amount,
-    fees: payment.fees.amount,
-    proposalId: payment.proposalId,
-    ...(row.proposal && formatProposal(row.proposal)),
-    ...(row.common && formatCommon(row.common)),
-    ...(row.user && formatUser(row.user)),
-    updatedAt: timestampToDateNumber(payment.updatedAt)
-  };
-};
-
-export const updateRowsWithSubscription = (rows: PaymentRow[]): Promise<void> =>
+export const updateRowsWithSubscription = (rows: PaymentData[]): Promise<void> =>
   updateRows<ISubscription>(
     rows,
     (row) =>
@@ -88,7 +53,7 @@ export const updateRowsWithSubscription = (rows: PaymentRow[]): Promise<void> =>
     }
   );
 
-export const updateRowsWithCommons = (rows: PaymentRow[]): Promise<void> =>
+export const updateRowsWithCommons = (rows: PaymentData[]): Promise<void> =>
   updateRows<ICommon>(
     rows,
     (row) =>
@@ -100,7 +65,7 @@ export const updateRowsWithCommons = (rows: PaymentRow[]): Promise<void> =>
     }
   );
 
-export const updateRowsWithProposals = (rows: PaymentRow[]): Promise<void> =>
+export const updateRowsWithProposals = (rows: PaymentData[]): Promise<void> =>
   updateRows<IProposal>(
     rows,
     (row) =>
@@ -110,6 +75,20 @@ export const updateRowsWithProposals = (rows: PaymentRow[]): Promise<void> =>
     (row, items) => {
       if (row.payment.proposalId) {
         row.proposal = items[row.payment.proposalId];
+      }
+    }
+  );
+
+export const updateRowsWithPayerIdentity = (
+  rows: PaymentData[]
+): Promise<void> =>
+  updateRows<IUser>(
+    rows,
+    (row) =>
+      row.payment.userId ? CreateUserRef(row.payment.userId) : undefined,
+    (row, items) => {
+      if (row.payment.userId) {
+        row.user = items[row.payment.userId];
       }
     }
   );

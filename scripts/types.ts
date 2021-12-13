@@ -6,7 +6,7 @@ import {
   IUser
 } from '../functions/src/shared/interfaces';
 
-export interface PaymentRow {
+export interface PaymentData {
   payment: IPayment;
   user?: IUser;
   subscription?: ISubscription;
