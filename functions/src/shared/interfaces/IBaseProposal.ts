@@ -1,6 +1,7 @@
 import { IBaseEntity } from './IBaseEntity';
 import { IProposalVote } from './IProposalVote';
 import { IModeration } from './IModeration';
+import { IPayoutLegalDocInfo } from './IPayoutLegalDocInfo';
 import { ProposalType } from '../types/ProposalType';
 
 /**
@@ -70,4 +71,9 @@ export interface IBaseProposal extends IBaseEntity {
      * Moderation object which holds reasons for reporting/hiding the message
      */
     moderation?: IModeration;
+
+    /**
+     * List of info about uploaded invoices (payout legal documents)
+     */
+    payoutLegalDocsInfo?: IPayoutLegalDocInfo[]
 }
