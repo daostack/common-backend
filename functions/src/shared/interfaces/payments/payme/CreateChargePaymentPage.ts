@@ -30,6 +30,7 @@ export interface CreateChargePaymentPageRequestPayload {
     capture_buyer: number
     seller_payme_id: string
     sale_callback_url: string
+    buyer_perform_validation: boolean
 }
 
 export interface LinkObject {
