@@ -7,7 +7,6 @@ export const reportContentDataValidationScheme = yup.object({
       moderatorNote: yup.string().required(),
       itemId: yup.string().required(),
     }).required(),
-    commonId: yup.string().required(),
     userId: yup.string().required(),
     type: yup.string()
        .oneOf(Object.values(MODERATION_TYPES)),
