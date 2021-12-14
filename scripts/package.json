@@ -13,7 +13,6 @@
   },
   "scripts": {
     "balances": "npx ts-node ./balances/export-balances",
-    "payments": "firebase use production && npx ts-node ./payments/CreatePaymentsReport",
-    "rows": "firebase use production && npx ts-node ./to-rows"
+    "payments": "firebase use production && npx ts-node ./payments/CreatePaymentsReport"
   }
 }
