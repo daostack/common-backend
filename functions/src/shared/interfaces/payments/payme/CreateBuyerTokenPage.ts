@@ -6,13 +6,17 @@ export const CreateBuyerTokenPagePayloadValidationSchema = yup.object({
     .required(),
     
     transaction_id: yup.string()
-    .required()
+    .required(),
+
+    sale_price: yup.number().min(500).required(),
+
+    product_name: yup.string().required()
 });
 
 export interface CreateBuyerTokenPagePayload {
     seller_payme_id: string
     sale_callback_url: string
-    sale_amount: number
+    sale_price: number
     product_name: string
     buyer_perform_validation: boolean
     sale_type: SALE_TYPES.TOKEN
