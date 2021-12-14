@@ -1,4 +1,4 @@
-import { PaymentCurrency } from '../../types/PaymentCurrency';
+import { CURRENCIES } from '../../enums/CURRENCIES';
 
 export interface IPaymentFees {
     /**
@@ -9,5 +9,5 @@ export interface IPaymentFees {
     /**
      * The currency of the payment
      */
-    currency: PaymentCurrency;
+    currency: CURRENCIES;
 }

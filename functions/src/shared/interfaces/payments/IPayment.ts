@@ -1,6 +1,5 @@
 import { IBaseEntity } from '../IBaseEntity';
 import { IPaymentAmount } from './IPaymentAmount';
-import { IPaymentFees } from './IPaymentFees';
 import { IPaymentSource } from './IPaymentSource';
 import { PaymentStatus } from '../../types/PaymentStatus';
 import { PaymentType } from '../../types/PaymentType';
@@ -22,12 +21,7 @@ export interface IPayment extends IBaseEntity {
      * The amount and currency of the payment
      */
     amount: IPaymentAmount;
-  
-    /**
-     * The amount and currency of the payment fees
-     */
-    fees: IPaymentFees;
-  
+ 
     /**
      * The source of the payment
      */

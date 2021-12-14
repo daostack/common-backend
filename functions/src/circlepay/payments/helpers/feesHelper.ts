@@ -1,9 +1,10 @@
 import { ICirclePayment } from '../../types';
 import { IPaymentFees } from '../../../shared/interfaces/IPaymentFees';
+import { CURRENCIES } from '../../../shared/enums/CURRENCIES';
 
 const defaultFees: IPaymentFees = {
   amount: 0,
-  currency: 'USD'
+  currency: CURRENCIES.USD
 };
 
 export const processCircleFee = (circlePayment: ICirclePayment): IPaymentFees => {
@@ -20,7 +21,7 @@ export const processCircleFee = (circlePayment: ICirclePayment): IPaymentFees =>
   const fees: IPaymentFees = {
     // Circle returns the fees in dollars. Convert it to cents,
     amount: Number(payment.fees.amount) * 100,
-    currency: payment.fees.currency
+    currency: CURRENCIES.USD
   };
 
   logger.debug('Converted circle fees', {

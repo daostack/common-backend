@@ -17,15 +17,8 @@ type OmittedProperties = BaseEntity | 'fees';
 export const addPayment = async (payment: SharedOmit<IPayment, OmittedProperties>): Promise<IPayment> => {
   const paymentDoc: IPayment = {
     id: v4(),
-
     createdAt: firestore.Timestamp.now(),
     updatedAt: firestore.Timestamp.now(),
-
-    fees: {
-      amount: 0,
-      currency: 'ILS'
-    },
-
     ...payment
   };
 

@@ -25,6 +25,7 @@ import { INotification } from '../shared/interfaces/INotification';
 import { ICardMetadata } from '../shared/interfaces/ICardMetadata';
 import { ISendTemplatedEmailData } from '../shared/interfaces/ISendTemplatedEmailData';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
+import { CURRENCIES } from '../shared/enums/CURRENCIES';
 
 const messaging = admin.messaging();
 
@@ -90,7 +91,7 @@ export const notifyData: Record<string, IEventObject> = {
             minContribution: (commonData.metadata.minFeeToJoin / 100)
               .toLocaleString('en-US', {
                 style: 'currency',
-                currency: 'USD'
+                currency: CURRENCIES.USD
               })
           }
         }
@@ -342,7 +343,7 @@ export const notifyData: Record<string, IEventObject> = {
             proposalId: proposalData.id,
             fundingAmount: (proposalData.fundingRequest.amount / 100).toLocaleString('en-US', {
               style: 'currency',
-              currency: 'USD'
+              currency: CURRENCIES.USD
             }),
             commonName: commonData.name,
             fromEmail: from
@@ -362,7 +363,7 @@ export const notifyData: Record<string, IEventObject> = {
             userId: userData.uid,
             fundingAmount: (proposalData.fundingRequest.amount / 100).toLocaleString('en-US', {
               style: 'currency',
-              currency: 'USD'
+              currency: CURRENCIES.USD
             }),
             submittedOn: proposalData.createdAt.toDate(),
             passedOn: new Date(),
@@ -396,9 +397,9 @@ export const notifyData: Record<string, IEventObject> = {
         commonName: common.name,
         proposalName: (proposal as any).description.title,
         amountRequested: (proposal.fundingRequest.amount / 100)
-          .toLocaleString('en-US', { style: 'currency', currency: 'USD' }),
+          .toLocaleString('en-US', { style: 'currency', currency: CURRENCIES.USD }),
         commonBalance: (common.balance / 100)
-          .toLocaleString('en-US', { style: 'currency', currency: 'USD' }),
+          .toLocaleString('en-US', { style: 'currency', currency: CURRENCIES.USD }),
         fromEmail: env.mail.sender,
       }
     })
@@ -621,7 +622,7 @@ export const notifyData: Record<string, IEventObject> = {
         commonLink: Utils.getCommonLink(subscription.metadata.common.id),
         chargeDate: moment(new Date()).format('MMMM D, YYYY'),
         lastDigits: card.metadata.digits,
-        chargeAmount: (subscription.amount / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' }),
+        chargeAmount: (subscription.amount / 100).toLocaleString('en-US', { style: 'currency', currency: CURRENCIES.USD }),
         fromEmail: env.mail.payoutEmail,
       }
     })
