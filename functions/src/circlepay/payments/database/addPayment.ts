@@ -4,9 +4,8 @@ import { firestore } from 'firebase-admin';
 import { BaseEntity } from '../../../shared/types/BaseEntity';
 import { SharedOmit } from '../../../shared/types/SharedOmit';
 import { IPayment } from '../../../shared/interfaces/IPayment';
-
 import { PaymentsCollection } from './index';
-
+import { CURRENCIES } from '../../../shared/enums/CURRENCIES';
 
 type OmittedProperties = BaseEntity | 'fees';
 
@@ -25,7 +24,7 @@ export const addPayment = async (payment: SharedOmit<IPayment, OmittedProperties
 
     fees: {
       amount: 0,
-      currency: 'USD'
+      currency: CURRENCIES.USD
     },
 
     ...payment

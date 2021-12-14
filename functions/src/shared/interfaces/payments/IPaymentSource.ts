@@ -1,4 +1,4 @@
-import { PaymentSource } from '../types/PaymentSource';
+import { PaymentSource } from '../../types/PaymentSource';
 
 export interface IPaymentSource {
     /**
