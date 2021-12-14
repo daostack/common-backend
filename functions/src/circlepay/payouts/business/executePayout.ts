@@ -10,7 +10,7 @@ import { env } from '../../../shared/configs/env';
 import { payoutDb } from '../database';
 import { createEvent } from '../../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-
+import { CURRENCIES } from '../../../shared/enums/CURRENCIES';
 
 /**
  * Sends the payout to circle for execution
@@ -30,7 +30,7 @@ export const executePayout = async (payout: IPayout): Promise<void> => {
     idempotencyKey: payout.id,
     amount: {
       amount: payout.amount / 100,
-      currency: 'USD'
+      currency: CURRENCIES.USD
     },
     destination: {
       id: payout.destination.circleId,
