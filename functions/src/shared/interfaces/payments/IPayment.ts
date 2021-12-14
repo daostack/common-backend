@@ -1,8 +1,8 @@
 import { IBaseEntity } from '../IBaseEntity';
 import { IPaymentAmount } from './IPaymentAmount';
 import { IPaymentSource } from './IPaymentSource';
-import { PaymentStatus } from '../../types/PaymentStatus';
-import { PaymentType } from '../../types/PaymentType';
+import { PaymentStatus } from './PaymentStatus';
+import { PaymentType } from './PaymentType';
 import { Nullable } from '../../types/Nullable';
 
 export interface IPayment extends IBaseEntity {
