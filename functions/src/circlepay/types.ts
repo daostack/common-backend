@@ -1,11 +1,12 @@
 // ---- Card related ---- //
 
+import { CURRENCIES } from '../shared/enums/CURRENCIES';
 import { CirclePaymentStatus } from '../util/types';
 import { CircleCvvCheck } from './client/getCardFromCircle';
 
 // ---- Shared
 
-type CircleCurrency = 'USD';
+type CircleCurrency = CURRENCIES.USD;
 
 interface ICircleIdempotentPayload {
   idempotencyKey: string;
