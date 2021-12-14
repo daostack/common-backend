@@ -1,13 +1,13 @@
 import firebase from 'firebase';
 import Timestamp = firebase.firestore.Timestamp;
-
+import { CURRENCIES } from '../../../../shared/enums/CURRENCIES';
 import { IPayment } from '../../../../shared/interfaces/IPayment';
 
 export const pendingPaymentEntity: IPayment = {
   createdAt: Timestamp.fromDate(new Date('December 17, 2020 03:24:03')),
   updatedAt: Timestamp.fromDate(new Date('December 17, 2020 05:34:43')),
-  amount: { amount: 36900, currency: 'USD' },
-  fees: { amount: 1598, currency: 'USD' },
+  amount: { amount: 36900, currency: CURRENCIES.USD },
+  fees: { amount: 1598, currency: CURRENCIES.USD },
   source: { type: 'card', id: '62e367b3-6e16-44d8-9407-d5f9486924f4' },
   type: 'subscription',
   circlePaymentId: 'b3025713-7988-45e5-8af8-cca8d624ce28',
@@ -22,8 +22,8 @@ export const pendingPaymentEntity: IPayment = {
 export const successfulPaymentEntity: IPayment = {
   createdAt: Timestamp.fromDate(new Date('December 17, 2020 03:24:03')),
   updatedAt: Timestamp.fromDate(new Date('December 17, 2020 05:34:43')),
-  amount: { amount: 36900, currency: 'USD' },
-  fees: { amount: 1598, currency: 'USD' },
+  amount: { amount: 36900, currency: CURRENCIES.USD },
+  fees: { amount: 1598, currency: CURRENCIES.USD },
   source: { type: 'card', id: '62e367b3-6e16-44d8-9407-d5f9486924f4' },
   type: 'subscription',
   circlePaymentId: 'b3025713-7988-45e5-8af8-cca8d624ce28',
@@ -38,7 +38,7 @@ export const successfulPaymentEntity: IPayment = {
 
 export const failedPaymentEntity: IPayment = {
   fees: undefined,
-  amount: { amount: 501, currency: 'USD' },
+  amount: { amount: 501, currency: CURRENCIES.USD },
   source: { type: 'card', id: '25533db6-4fd5-4606-b477-90e885f1a7e5' },
   createdAt: Timestamp.fromDate(new Date('December 17, 2020 03:24:03')),
   updatedAt: Timestamp.fromDate(new Date('December 17, 2020 05:34:43')),
