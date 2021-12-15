@@ -1,14 +1,16 @@
 import * as functions from 'firebase-functions';
 
 import { commonApp, commonRouter } from '../util';
-import { payInRouter, payOutRouter } from './routers/payme';
 import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
+import { payInRouter, payOutRouter, billingDetailsRouter } from './routers';
 
 const payments = commonRouter();
 
 // PayMe provider
 payments.use('/payme/payin', payInRouter);
 payments.use('/payme/payout', payOutRouter);
+
+payments.use('/billing-details', billingDetailsRouter);
 
 export const paymentsApp = functions
   .runWith(RUNTIME_OPTIONS)
@@ -22,5 +24,10 @@ export const paymentsApp = functions
       '/payme/payout/save-payout-legals-info',
       '/payme/payout/has-legal-docs',
       '/payme/payout/save-user-legals-info',
+
+      '/billing-details/add',
+      '/billing-details/create',
+      '/billing-details/delete',
+      '/billing-details/update',
     ]
   }));

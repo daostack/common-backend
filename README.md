@@ -6,6 +6,7 @@
  a) root folder: `npm ci`
  b) functions folder: `cd functions; npm ci`
 4) Sync env files: `npm run use:staging` (see them below)
+5) install docker and run a Redis container: `docker run --name common-redis -p 6379:6379 -d redis`
 6) Run emulators in dev mode: `npm run dev` (run the project locally using emulators, if you need a public env, see `public Dev env` below)
 
 # public Dev env

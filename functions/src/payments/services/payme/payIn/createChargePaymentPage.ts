@@ -12,7 +12,7 @@ export const createChargePaymentPage = async (body: CreateChargePaymentPageReque
 
     const paymentPage = await paymePayInProvider.createPaymentPage(body)
 
-    redis.setex(body.transaction_id, 600, JSON.stringify({
+    redis.setex(body.transaction_id, 1800, JSON.stringify({
         ...body,
         createdAt: firestore.Timestamp.now()
     }), 
