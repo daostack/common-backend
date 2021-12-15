@@ -17,6 +17,10 @@ export interface UserCSVData {
   user: string;
   userId: string;
 }
+interface FounderCSVData {
+  founder: string,
+  founderEmail: string,
+}
 
 type Empty = '';
 
@@ -33,7 +37,7 @@ export type PaymentCSVObject = {
   proposalId: string;
   common: string;
 } & CommonCSVData &
-  UserCSVData;
+  UserCSVData & FounderCSVData;
 
 const getName = (user: IUser) =>
   user.displayName || (user && `${user.firstName} ${user.lastName}`);
@@ -53,11 +57,16 @@ export const paymentDataToPaymentCSVObject = (
       userId: user?.uid || ''
     };
   };
+  const formatFounder = (founder?: IUser) => {
+    return {
+      founder: (founder && getName(founder)) || '',
+      founderEmail: (founder && founder.email) || ''
+    };
+  };
   const {payment} = row;
   const userEmail = row.user?.email || '';
   const commonId = row.common?.id || '';
   const type = row.payment.type || '';
-
   return {
     paymentId: payment.id,
     userEmail,
@@ -70,7 +79,8 @@ export const paymentDataToPaymentCSVObject = (
     fees: `$${getAmountUSD(payment.fees)}`,
     proposalId: payment.proposalId,
     ...(row.common && formatCommon(row.common)),
-    ...(row.user && formatUser(row.user))
+    ...(row.user && formatUser(row.user)),
+    ...(row.commonFounder && formatFounder(row.commonFounder))
   };
 };
 
@@ -113,7 +123,7 @@ export const paymentDataToPaymentCSVPerUser = (
           totalAmountUSD: getAmountUSD(row.payment.amount),
           totalFeesUser: getAmountUSD(row.payment.fees),
           payments: 1,
-          subscriptions: row.subscription && 1 || 0,
+          subscriptions: (row.subscription && 1) || 0,
           activeSubscriptions: row.subscription?.status === 'Active' ? 1 : 0
         };
       }
