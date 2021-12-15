@@ -1,6 +1,6 @@
 import { responseExecutor } from '../../../../util';
 import { paymePayInService } from '../../../services/payme/payIn'
-// import { md5Verification } from '../../../providers/payme/utils';
+import { md5Verification } from '../../../providers/payme/utils';
 
 export const updatePaymentStatus = async (req, res, next) => {
     const { body } = req;

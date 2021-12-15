@@ -2,11 +2,11 @@ import * as yup from 'yup';
 import { SALE_TYPES } from '../../../enums/payme/SALE_TYPES';
 
 export const CreateBuyerTokenPagePayloadValidationSchema = yup.object({    
-    user_id: yup.string()
-    .required(),
+    user_id: yup.string().required(),
     
-    transaction_id: yup.string()
-    .required(),
+    transaction_id: yup.string().required(),
+
+    billing_details_id: yup.string().required(),
 
     sale_price: yup.number().min(500).required(),
 

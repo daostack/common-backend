@@ -13,15 +13,11 @@ import { cardDb } from "functions/src/circlepay/cards/database";
 
 export const chargeBuyerToken = async (proposalId: string): Promise<ChargeBuyerTokenResponse> => {
 
-    const {
-        proposerId,
-        // transactionId
-    } = await proposalDb.getProposal(proposalId);
+    const { proposerId } = await proposalDb.getProposal(proposalId);
 
     const { id: userId } = await userDb.get(proposerId);
 
-    const buyerToken = await cardDb.get(userId) // what if user has multiple cards?
-    
+    const buyerToken = await cardDb.get(userId);
     
     const data: ChargeBuyerToken = {
 
