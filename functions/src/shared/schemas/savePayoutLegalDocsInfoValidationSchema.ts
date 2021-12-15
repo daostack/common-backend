@@ -1,8 +1,8 @@
 import * as yup from 'yup';
-import { payoutLegalDocInfoValidationSchema } from './payoutLegalDocInfoValidationSchema';
+import { legalDocInfoValidationSchema } from './legalDocInfoValidationSchema';
 
 export const savePayoutLegalDocsInfoValidationSchema = yup.object({  
-    proposalId: yup.string().required().uuid(),
+    proposalID: yup.string().required().uuid(),
     
-    payoutLegalDocsInfo: yup.array(payoutLegalDocInfoValidationSchema).min(1).required(),
+    payoutLegalDocsInfo: yup.array(legalDocInfoValidationSchema).min(1).required(),
 });

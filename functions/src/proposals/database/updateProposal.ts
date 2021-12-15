@@ -2,9 +2,10 @@ import admin, { firestore } from 'firebase-admin';
 import Transaction = admin.firestore.Transaction;
 
 import { IProposal } from '../../shared/interfaces/IProposal';
+import { Nullable } from '../../shared/types/Nullable';
 import { WithRequired } from '../../shared/types/WithRequired';
 import { IdentifiablePartialProposal } from '../../shared/types/IdentifiablePartialProposal';
-
+import { NotFoundError } from '../../util/errors';
 import { ProposalsCollection } from './index';
 
 /**
@@ -13,6 +14,12 @@ import { ProposalsCollection } from './index';
  * @param proposal - The updated proposal
  */
 export const updateProposal = async (proposal: WithRequired<IProposal, 'id'> | IProposal): Promise<WithRequired<IProposal, 'id'>> => {
+  const isProposalExists = !!((await ProposalsCollection
+    .doc(proposal.id)
+    .get()).data() as Nullable<IProposal>);
+
+  if(!isProposalExists) throw new NotFoundError(proposal.id, 'proposal');
+
   const proposalDoc = {
     ...proposal,
 

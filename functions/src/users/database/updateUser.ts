@@ -1,24 +1,32 @@
-import { ArgumentError } from '../../util/errors';
+import { firestore } from 'firebase-admin';
 
 import { IUser } from '../../shared/interfaces/IUser';
+import { NotFoundError } from '../../util/errors';
+import { Nullable } from '../../shared/types/Nullable';
+import { WithRequired } from '../../shared/types/WithRequired';
 import { UserCollection } from './index';
 
 /**
-* Update user doc with new doc
-*
-* @throws { ArgumentError } - if the passed userId is with falsy value
-*
-* @param userId - The userId of the user we want to find
-* @param userDoc - The user doc with the new updates
-*/
-export const updateUser = async (userId: string, userDoc: IUser): Promise<IUser> => {
- if (!userId) {
-   throw new ArgumentError('userId', userId);
- }
+ * Updates the user in the backing store
+ *
+ * @param user - The updated user
+ */
+export const updateUser = async (user: WithRequired<IUser, 'id'> | IUser): Promise<WithRequired<IUser, 'id'>> => {
+  const isUserExists = !!((await UserCollection
+    .doc(user.id)
+    .get()).data() as Nullable<IUser>);
+
+  if(!isUserExists) throw new NotFoundError(user.id, 'user');
+
+  const userDoc = {
+    ...user,
+
+    updatedAt: firestore.Timestamp.now(),
+  };
 
   await UserCollection
-   .doc(userId)
+   .doc(userDoc.id)
    .update(userDoc);
 
-  return userDoc;
+  return user;
 };

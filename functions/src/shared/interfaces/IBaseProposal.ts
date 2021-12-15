@@ -1,7 +1,7 @@
 import { IBaseEntity } from './IBaseEntity';
 import { IProposalVote } from './IProposalVote';
 import { IModeration } from './IModeration';
-import { IPayoutLegalDocInfo } from './IPayoutLegalDocInfo';
+import { ILegalDocInfo } from './payments/ILegalDocInfo';
 import { ProposalType } from '../types/ProposalType';
 
 /**
@@ -73,7 +73,12 @@ export interface IBaseProposal extends IBaseEntity {
     moderation?: IModeration;
 
     /**
+     * If the proposal has some linked legal docs
+     */
+    hasLegalDocs: boolean;
+
+    /**
      * List of info about uploaded invoices (payout legal documents)
      */
-    payoutLegalDocsInfo?: IPayoutLegalDocInfo[]
+    payoutLegalDocsInfo?: ILegalDocInfo[];
 }
