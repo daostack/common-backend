@@ -21,6 +21,7 @@ import { permissionApp } from './permissions';
 import { dailySubscriptionCron } from './subscriptions/cron/dailySubscriptionCron';
 import { moderationApp } from './moderation';
 import { payoutStatusCron } from './circlepay/payouts/crons';
+import { billingDetailsApp } from './billingDetails';
 
 // --- Express apps
 export const commons = commonsApp;
@@ -34,6 +35,7 @@ export const discussions = discussionApp;
 // export const admin = adminApp;
 export const permissions = permissionApp;
 export const moderation = moderationApp;
+export const billingDetails = billingDetailsApp;
 
 // --- Triggers and Subscriptions
 exports.eventSub = event;
