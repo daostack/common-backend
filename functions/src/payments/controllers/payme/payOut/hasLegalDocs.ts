@@ -1,7 +1,7 @@
 import { responseExecutor } from '../../../../util/responseExecutor';
 import { paymePayOutService } from '../../../services/payme/payOut';
 
-export const isProposalHasLegalDocs = async (req, res, next) => {
+export const hasLegalDocs = async (req, res, next) => {
     const proposalID = req.params.proposalID;
 
     if (!proposalID) return res.status(403).send('Missing proposalID query parameter.');

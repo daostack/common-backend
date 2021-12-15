@@ -17,6 +17,6 @@ export const saveUserLegalDocsInfo = async (req, res, next) => {
         req,
         res,
         next,
-        successMessage: 'The payout legal documents info successfully saved!',
+        successMessage: 'User\'s legal documents info successfully saved!',
       });
 };
