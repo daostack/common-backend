@@ -26,6 +26,15 @@ export interface IEnv {
       apiKey: string;
     };
 
+    payme: {
+      apiUrl: string;
+    };
+
+    redis: {
+      REDISHOST: string,
+      REDISPORT: number
+    }
+
     durations: {
       funding: {
         countdownPeriod: number;

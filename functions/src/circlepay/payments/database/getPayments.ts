@@ -1,6 +1,6 @@
 import admin from 'firebase-admin';
 
-import { PaymentStatus } from '../../../shared/types/PaymentStatus';
+import { PaymentStatus } from '../../../shared/interfaces/payments/PaymentStatus';
 import { IPayment } from '../../../shared/interfaces/IPayment';
 import { PaymentsCollection } from './index';
 import Query = admin.firestore.Query;

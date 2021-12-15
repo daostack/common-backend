@@ -8,6 +8,7 @@ import { bankAccountDb } from '../../backAccounts/database';
 import { proposalDb } from '../../../proposals/database';
 import { IProposalPayout } from '../../../shared/interfaces/IProposalPayout';
 import { commonDb } from '../../../common/database';
+import { CURRENCIES } from '../../../shared/enums/CURRENCIES';
 
 export const onPayoutCreated: IEventTrigger = async (eventObj) => {
   if (eventObj.type !== EVENT_TYPES.PAYOUT_CREATED) {
@@ -54,7 +55,7 @@ export const onPayoutCreated: IEventTrigger = async (eventObj) => {
         bank: wire.bank.bankName,
 
         payoutId: payout.id,
-        amount: (payout.amount / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' }),
+        amount: (payout.amount / 100).toLocaleString('en-US', { style: 'currency', currency: CURRENCIES.USD }),
         url: `${ urlBase }/circlepay/payouts/approve?payoutId=${ payout.id }&index=${ index }&token=${ payout.security[index].token }`,
         adminUrl: `${ adminUrl }/financials/payouts/confirm?payoutId=${ payout.id }&index=${ index }&token=${ payout.security[index].token }`,
         fromEmail: env.mail.payoutEmail

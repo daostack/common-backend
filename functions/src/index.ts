@@ -9,6 +9,7 @@ import * as discussionTriggers from './discussion/triggers';
 import * as permissionTriggers from './permissions/triggers';
 
 import { circlePayApp, circlePayCrons } from './circlepay';
+import { paymentsApp } from './payments';
 import { commonsApp } from './common';
 import { proposalCrons, proposalTriggers, proposalsApp } from './proposals';
 import { subscriptionsApp } from './subscriptions';
@@ -26,6 +27,7 @@ import { payoutLegalDocsApp } from './payoutLegalDocs';
 export const commons = commonsApp;
 export const metadata = metadataApp;
 export const circlepay = circlePayApp;
+export const payments = paymentsApp;
 export const proposals = proposalsApp;
 export const subscriptions = subscriptionsApp;
 export const backoffice = backofficeApp;

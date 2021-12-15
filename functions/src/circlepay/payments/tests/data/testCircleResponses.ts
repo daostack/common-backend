@@ -1,3 +1,4 @@
+import { CURRENCIES } from 'functions/src/shared/enums/CURRENCIES';
 import { ICircleCreatePaymentResponse, ICirclePayment } from '../../../types';
 
 export const getPaymentPendingResponce: ICirclePayment = {
@@ -8,8 +9,8 @@ export const getPaymentPendingResponce: ICirclePayment = {
     merchantWalletId: '1000032538',
     source: { id: '7a8430b7-d7b7-41d1-872b-48e444ea42a4', type: 'card' },
     description: 'Merchant Payment',
-    amount: { amount: '369.00', currency: 'USD' },
-    fees: { amount: '15.98', currency: 'USD' },
+    amount: { amount: '369.00', currency: CURRENCIES.USD },
+    fees: { amount: '15.98', currency: CURRENCIES.USD },
     status: 'pending',
     verification: { cvv: 'pass', avs: 'Y' },
     trackingRef: '93470014896091928081699',
@@ -28,8 +29,8 @@ export const getPaymentSuccessfulResponce: ICirclePayment = {
     merchantWalletId: '1000032538',
     source: { id: '7a8430b7-d7b7-41d1-872b-48e444ea42a4', type: 'card' },
     description: 'Merchant Payment',
-    amount: { amount: '369.00', currency: 'USD' },
-    fees: { amount: '15.98', currency: 'USD' },
+    amount: { amount: '369.00', currency: CURRENCIES.USD },
+    fees: { amount: '15.98', currency: CURRENCIES.USD },
     status: 'paid',
     verification: { cvv: 'pass', avs: 'Y' },
     trackingRef: '93470014896091928081699',
@@ -49,7 +50,7 @@ export const getPaymentFailedResponse: ICirclePayment = {
     merchantWalletId: '1000032538',
     source: { id: 'fcca39d1-bcdc-4f3d-813d-1108b8e11ee4', type: 'card' },
     description: 'Merchant Payment',
-    amount: { amount: '5.01', currency: 'USD' },
+    amount: { amount: '5.01', currency: CURRENCIES.USD },
     status: 'failed',
     verification: { cvv: 'pass', avs: 'D' },
     errorCode: 'payment_failed',
@@ -69,7 +70,7 @@ export const createPaymentValidResponse: ICircleCreatePaymentResponse = {
     merchantWalletId: '1000032538',
     source: { id: '699ae390-fb25-43f4-9e66-e8581499f8c9', type: 'card' },
     description: 'Merchant Payment',
-    amount: { amount: '120.00', currency: 'USD' },
+    amount: { amount: '120.00', currency: CURRENCIES.USD },
     status: 'pending',
     refunds: [],
     createDate: '2021-01-26T06:51:33.702Z',

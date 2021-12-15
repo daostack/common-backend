@@ -17,6 +17,13 @@
   "circlepay": {
     "apiUrl": "https://api-sandbox.circle.com/v1"
   },
+  "payme": {
+    "apiUrl": "https://preprod.paymeservice.com/api"
+  },
+  "redis": {
+    "REDISHOST": "10.77.55.12",
+    "REDISPORT": "6379"
+  },
   "durations": {
     "funding": {
       "countdownPeriod": 604800,
@@ -28,10 +35,10 @@
     }
   },
   "endpoints": {
-    "base": "some-address",
+    "base": "https://us-central1-common-dev-dea4e.cloudfunctions.net",
     "notifications": "/notifications/ping"
   },
-  "secretManagerProject": "common-staging-50741",
+  "secretManagerProject": "common-dev-dea4e",
   "backoffice":{
     "sheetUrl": "1muC-dGhS_MOEZYKSTNyMthG1NHlo8-4mlb_K5ExD7QM"
   }
