@@ -1,22 +1,30 @@
 import { responseExecutor } from '../../../util';
-import { billingDetailsServices } from '../../services/billingDetails'
-import {
-    IBillingDetailsValidationSchema
-} from '../../../shared/interfaces/payments/billingDetails/IBillingDetails';
+import { ArgumentError, AlreadyExistsError } from '../../../util/errors';
 import { validate } from '../../../util/validate';
+import { IBillingDetailsValidationSchema } from '../../../shared/interfaces/payments/billingDetails/IBillingDetails';
+import { billingDetailsServices } from '../../services/billingDetails'
+import { BillingDetailsDb } from '../../db/billingDetails';
+
 
 export const addBillingDetails = async (req, res, next) => {
-
-    const data = { ...req.body, userId: req.user.uid }
-
-    try {
-        await validate(data, IBillingDetailsValidationSchema);
-    } catch (e) {
-        return res.status(403).send('Missing arguments');
-    }
-
     await responseExecutor(
-        async () => await billingDetailsServices.addBillingDetails(data),
+        async () => {
+            const { user: { uid: userId } } = req;
+
+            const existingBillingDetails = await BillingDetailsDb.get(userId);
+
+            if (existingBillingDetails) throw new AlreadyExistsError(userId)
+
+            try {
+                await validate(req.body, IBillingDetailsValidationSchema);
+            } catch (e) {
+                throw new ArgumentError('Add billing details')
+            }
+
+            logger.info(`Adding billing details`, { userId }, { ...req.body });
+
+            return await billingDetailsServices.addBillingDetails(req.body, userId);
+        },
         {
             req,
             res,

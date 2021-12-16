@@ -1,17 +1,6 @@
-import { ArgumentError } from '../../../util/errors';
-import {
-    IBillingDetails
-} from '../../../shared/interfaces/payments/billingDetails/IBillingDetails';
+import { IBillingDetails } from '../../../shared/interfaces/payments/billingDetails/IBillingDetails';
 import { BillingDetailsDb } from '../../db/billingDetails';
 
-export const addBillingDetails = async (details: IBillingDetails): Promise<IBillingDetails> => {
 
-    try {
-        const existingBillingDetails = await BillingDetailsDb.get(details.userId);
-        if (existingBillingDetails) {
-            return new ArgumentError('Billing details for user already exist. Use update.')
-        }
-    } catch (e) {
-        return await BillingDetailsDb.add(details)
-    }
-}
+export const addBillingDetails = async (details: IBillingDetails, userId: string): Promise<IBillingDetails> => 
+    await BillingDetailsDb.add(details, userId);

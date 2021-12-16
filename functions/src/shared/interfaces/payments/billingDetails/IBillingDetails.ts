@@ -40,11 +40,6 @@ export const IBillingDetailsValidationSchema = yup.object({
      * Postal / ZIP code of the address.
     */
     postalCode: yup.string().required(),
-
-    /**
-     * user id
-     */
-    userId: yup.string().required(),
 });
 
 export interface IBillingDetails extends yup.InferType<typeof IBillingDetailsValidationSchema> {
@@ -53,4 +48,4 @@ export interface IBillingDetails extends yup.InferType<typeof IBillingDetailsVal
     updatedAt?: firestore.Timestamp
 }
 
-export type IOnlyBillingDetails = Omit<IBillingDetails, 'updatedAt' | 'createdAt' | 'userId'>
+export type IOnlyBillingDetails = Omit<IBillingDetails, 'updatedAt' | 'createdAt'>

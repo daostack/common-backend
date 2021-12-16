@@ -17,6 +17,9 @@ export const BillingDetailsCollection = db.collection(COLLECTIONS.billingDetails
     }
   });
 
+/**
+ * The BillingDetails document id is the user id
+ */
 export const BillingDetailsDb = {
   /**
    * Get exactly one BillingDetails from the firestore

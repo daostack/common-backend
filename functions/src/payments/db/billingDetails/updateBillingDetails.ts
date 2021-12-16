@@ -4,23 +4,18 @@ import { IBillingDetailsUpdate } from '../../../shared/interfaces/payments/billi
 import { BillingDetailsCollection } from './index';
 
 
-export const updateBillingDetails = async (billingDetails: IBillingDetailsUpdate): Promise<IBillingDetailsUpdate> => {
+export const updateBillingDetails = async (billingDetails: IBillingDetailsUpdate, userId: string): Promise<IBillingDetailsUpdate> => {
     const billingDetailsDoc = {
         ...billingDetails,
-        
+
         updatedAt: firestore.Timestamp.now()
     };
 
     try {
-        await BillingDetailsCollection.doc(billingDetails.userId).update(billingDetailsDoc);
+        await BillingDetailsCollection.doc(userId).update(billingDetailsDoc);
     } catch (e) {
-        throw new CommonError('could not update billing details', billingDetailsDoc)
+        throw new CommonError('Could not update billing details', e)
     }
-
-    logger.info('Updating billing details', {
-        updatedBillingDetails: billingDetailsDoc,
-        updatedAt: billingDetailsDoc.updatedAt
-    });
 
     return billingDetailsDoc;
 };

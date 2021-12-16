@@ -19,10 +19,6 @@ export const paymentsApp = functions
     unauthenticatedRoutes: [
       '/payme/payin/create-charge-payment-page',
       '/payme/payin/update-payment-status',
-      '/payme/payin/create-buyer-token-page',
-      '/billing-details/add',
-      '/billing-details/create',
-      '/billing-details/delete',
-      '/billing-details/update',
+      '/payme/payin/create-buyer-token-page'
     ]
   }));
