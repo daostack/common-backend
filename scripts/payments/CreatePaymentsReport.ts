@@ -1,10 +1,10 @@
 /* eslint-disable no-console */
 import admin, {MapToCollection} from '../firebase';
 import {
-  updateRowsWithCommons,
-  updateRowsWithPayerIdentity,
-  updateRowsWithProposals,
-  updateRowsWithSubscription
+  updatePaymentsDataWithCommons,
+  updatePaymentsDataWithPayerIdentity,
+  updatePaymentsDataWithProposals,
+  updatePaymentsDataWithSubscription
 } from './PaymentData';
 import fs from 'fs';
 import converter from 'json-2-csv';
@@ -28,24 +28,24 @@ const getPaymentData = async () => {
     );
 
   await Promise.all([
-    updateRowsWithSubscription(rows),
-    updateRowsWithCommons(rows),
-    updateRowsWithProposals(rows),
-    updateRowsWithPayerIdentity(rows)
+    updatePaymentsDataWithSubscription(rows),
+    updatePaymentsDataWithCommons(rows),
+    updatePaymentsDataWithProposals(rows),
+    updatePaymentsDataWithPayerIdentity(rows)
   ]);
   return rows;
 };
 
 const getRows = async () => {
   try {
-    const rows = await getPaymentData();
+    const paymentsData = await getPaymentData();
     await fs.promises.writeFile(
       'payments.csv',
-      await converter.json2csvAsync(rows.map(paymentDataToPaymentCSVObject))
+      await converter.json2csvAsync(paymentsData.map(paymentDataToPaymentCSVObject))
     );
     await fs.promises.writeFile(
       'payments-per-user.csv',
-      await converter.json2csvAsync(paymentDataToPaymentCSVPerUser(rows))
+      await converter.json2csvAsync(paymentDataToPaymentCSVPerUser(paymentsData))
     );
   } catch (error) {
     console.log('error', error);
