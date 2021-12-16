@@ -12,12 +12,15 @@ export const createBuyerTokenPage = async (body: ICreateBuyerTokenPagePayload, u
 
     if (!billingDetails) throw new NotFoundError('billing details');
 
-    const paymentPage = await paymePayInProvider.createPaymentPage(body)
+    const { sale_url } = await paymePayInProvider.createPaymentPage(body)
 
-    redis.setex(body.transaction_id, 1800, JSON.stringify({
+    const { transaction_id } = body;
+
+    redis.setex(transaction_id, 1800, JSON.stringify({
         userId,
         createdAt: firestore.Timestamp.now()
-    }), () => console.log(`transaction [createBuyerToken] "${body.transaction_id}" will timeout in 10 minutes`))
+    }), () => logger.notice(`REDIS: [createBuyerToken] "${transaction_id}" will timeout in 30 minutes`,
+        { userId, transaction_id }))
 
-    return paymentPage.sale_url;
+    return sale_url;
 }

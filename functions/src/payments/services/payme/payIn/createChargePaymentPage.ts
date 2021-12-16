@@ -1,22 +1,24 @@
 import { firestore } from 'firebase-admin';
 
 import { paymePayInProvider } from "../../../providers/payme/payIn"
-import { 
+import {
     ICreateChargePaymentPageRequestPayload
-    } from '../../../../shared/interfaces/payments/payme/ICreateChargePaymentPage';
+} from '../../../../shared/interfaces/payments/payme/ICreateChargePaymentPage';
 
 import { redis } from "../../../../util/redis";
 
 export const createChargePaymentPage = async (body: ICreateChargePaymentPageRequestPayload, userId: string): Promise<string> => {
 
-    const paymentPage = await paymePayInProvider.createPaymentPage(body)
+    const { sale_url } = await paymePayInProvider.createPaymentPage(body)
 
-    redis.setex(body.transaction_id, 1800, JSON.stringify({
+    const { transaction_id } = body;
+
+    redis.setex(transaction_id, 1800, JSON.stringify({
         ...body,
         userId,
         createdAt: firestore.Timestamp.now()
-    }), 
-    () => console.log(`transaction [createChargePaymentPage] token ${body.capture_buyer} "${body.transaction_id}" will timeout in 10 minutes`))
+    }), () => logger.notice(`REDIS: [createChargePaymentPage] "${transaction_id}" will timeout in 30 minutes`,
+        { userId, transaction_id }))
 
-    return paymentPage.sale_url;
+    return sale_url;
 }

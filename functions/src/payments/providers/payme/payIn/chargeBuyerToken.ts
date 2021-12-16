@@ -10,15 +10,17 @@ import {
 import { IChargeBuyerTokenRequest } from '../../../../shared/interfaces/payments/payme/IChargeBuyerTokenRequest';
 
 export const chargeBuyerToken = async (body: IChargeBuyerTokenRequest): Promise<IChargeBuyerTokenResponse> => {
-    const options = {
-        headers: {
-            'Content-type': 'application/json'
-        },
-        ...body
-    };
-
     const { data } = await externalRequestExecutor(
-        async () => await axios.post(`${paymeApi}/generate-sale`, options),
+        async () => {
+            const options = {
+                headers: {
+                    'Content-type': 'application/json'
+                },
+                ...body
+            };
+
+            return await axios.post(`${paymeApi}/generate-sale`, options)
+        },
         {
             errorCode: ERROR_CODES.PayMeError,
             userMessage:
