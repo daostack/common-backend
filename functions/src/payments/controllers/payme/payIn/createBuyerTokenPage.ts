@@ -5,9 +5,9 @@ import { getSellerStoreKey } from '../../../providers/payme/utils';
 import { paymePayInService } from '../../../services/payme/payIn';
 
 import {
-    CreateBuyerTokenPagePayload,
+    ICreateBuyerTokenPagePayload,
     CreateBuyerTokenPagePayloadValidationSchema
-} from '../../../../shared/interfaces/payments/payme/CreateBuyerTokenPage';
+} from '../../../../shared/interfaces/payments/payme/ICreateBuyerTokenPage';
 import { SALE_TYPES } from '../../../../shared/enums/payme/SALE_TYPES';
 
 /**
@@ -18,8 +18,12 @@ export const createBuyerTokenPage = async (req, res, next) =>
         async () => {
             await validate(req.body, CreateBuyerTokenPagePayloadValidationSchema);
 
-            const body: CreateBuyerTokenPagePayload = {
-                ...req.body,
+            const { user: { uid: userId } } = req;
+
+            const { transactionId } = req.body;
+
+            const body: ICreateBuyerTokenPagePayload = {
+                transaction_id: transactionId,
                 sale_type: SALE_TYPES.TOKEN,
                 sale_price: 500,
                 buyer_perform_validation: true,
@@ -28,12 +32,16 @@ export const createBuyerTokenPage = async (req, res, next) =>
                 sale_callback_url: `${baseUrl}/payments/payme/payin/update-payment-status`
             }
 
-            return await paymePayInService.createBuyerTokenPage(body)
+            logger.notice(`Creating a buyer token creation page`,
+                { userId },
+                { ...body });
+
+            return { link: await paymePayInService.createBuyerTokenPage(body, userId) }
         },
         {
             req,
             res,
             next,
-            successMessage: `Buyer token page created`
+            successMessage: `Created a buyer token generation page`
         }
     );

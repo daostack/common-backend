@@ -8,12 +8,14 @@ export const updatePaymentStatus = async (req, res, next) =>
         async () => {
             const { body } = req;
 
-            const { payme_transaction_id, payme_signature, payme_sale_id } = body;
+            const { payme_transaction_id, payme_signature, payme_sale_id, transaction_id } = body;
 
             if (!await md5Verification(payme_signature, payme_transaction_id, payme_sale_id)) {
                 console.log('md5 validation failed')
                 throw new UnauthorizedError()
             };
+
+            logger.notice(`Recieved updated from PayMe`, { transaction_id }, { ...body });
 
             return await paymePayInService.updatePaymentStatus(body)
         },

@@ -20,6 +20,6 @@ export const getBillingDetails = async (req, res, next) =>
             req,
             res,
             next,
-            successMessage: `OK!`
+            successMessage: `Fetched billing details`
         }
     );
