@@ -6,7 +6,7 @@ import { billingDetailsServices } from '../../services/billingDetails'
 import { BillingDetailsDb } from '../../db/billingDetails';
 
 
-export const addBillingDetails = async (req, res, next) => {
+export const addBillingDetails = async (req, res, next) =>
     await responseExecutor(
         async () => {
             const { user: { uid: userId } } = req;
@@ -32,4 +32,3 @@ export const addBillingDetails = async (req, res, next) => {
             successMessage: `OK!`
         }
     );
-}

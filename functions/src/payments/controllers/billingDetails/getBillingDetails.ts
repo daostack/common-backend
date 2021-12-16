@@ -3,7 +3,7 @@ import { NotFoundError } from '../../../util/errors';
 import { billingDetailsServices } from '../../services/billingDetails'
 
 
-export const getBillingDetails = async (req, res, next) => {
+export const getBillingDetails = async (req, res, next) =>
     await responseExecutor(
         async () => {
             const { user: { uid: userId } } = req;
@@ -23,4 +23,3 @@ export const getBillingDetails = async (req, res, next) => {
             successMessage: `OK!`
         }
     );
-}

@@ -13,31 +13,27 @@ import { SALE_TYPES } from '../../../../shared/enums/payme/SALE_TYPES';
 /**
  * Endpoint to create a buyer token for given credit card details - no charge
  */
-export const createBuyerTokenPage = async (req, res, next) => {
-
-    try {
-        await validate(req.body, CreateBuyerTokenPagePayloadValidationSchema);
-    } catch (e) {
-        return res.status(403).send('Missing arguments');
-    }
-
-    const body: CreateBuyerTokenPagePayload = {
-        ...req.body,
-        sale_type: SALE_TYPES.TOKEN,
-        sale_price: 500,
-        buyer_perform_validation: true,
-        product_name: 'Save card details',
-        seller_payme_id: await getSellerStoreKey(),
-        sale_callback_url: `${baseUrl}/payments/payme/payin/update-payment-status`
-    }
-
+export const createBuyerTokenPage = async (req, res, next) =>
     await responseExecutor(
-        async () => await paymePayInService.createBuyerTokenPage(body),
+        async () => {
+            await validate(req.body, CreateBuyerTokenPagePayloadValidationSchema);
+
+            const body: CreateBuyerTokenPagePayload = {
+                ...req.body,
+                sale_type: SALE_TYPES.TOKEN,
+                sale_price: 500,
+                buyer_perform_validation: true,
+                product_name: 'Save card details',
+                seller_payme_id: await getSellerStoreKey(),
+                sale_callback_url: `${baseUrl}/payments/payme/payin/update-payment-status`
+            }
+
+            return await paymePayInService.createBuyerTokenPage(body)
+        },
         {
             req,
             res,
             next,
-            successMessage: `OK!`
+            successMessage: `Buyer token page created`
         }
     );
-};
