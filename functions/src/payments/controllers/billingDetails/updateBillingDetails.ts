@@ -1,20 +1,26 @@
 import { responseExecutor } from '../../../util';
-import { billingDetailsServices } from '../../services/billingDetails'
-import { IBillingDetailsUpdateValidationSchema } from '../../../shared/interfaces/payments/billingDetails/IBillingDetailsUpdate';
+import { NotFoundError } from '../../../util/errors';
 import { validate } from '../../../util/validate';
+import { IBillingDetailsUpdateValidationSchema } from '../../../shared/interfaces/payments/billingDetails/IBillingDetailsUpdate';
+import { billingDetailsServices } from '../../services/billingDetails'
+import { BillingDetailsDb } from '../../db/billingDetails';
+
 
 export const updateBillingDetails = async (req, res, next) => {
-
-    const data = { ...req.body, userId: req.user.uid }
-
-    try {
-        await validate(data, IBillingDetailsUpdateValidationSchema);
-    } catch (e) {
-        return res.status(403).send('Missing arguments');
-    }
-
     await responseExecutor(
-        async () => await billingDetailsServices.updateBillingDetails(data),
+        async () => {
+            const { user: { uid: userId } } = req;
+
+            const billingDetails = await BillingDetailsDb.get(userId);
+        
+            if (!billingDetails) throw new NotFoundError(userId);
+        
+            await validate(req.body, IBillingDetailsUpdateValidationSchema);
+        
+            logger.info('Updating billing details', { userId }, { ...req.body });        
+
+            return await billingDetailsServices.updateBillingDetails(req.body, userId);
+        },
         {
             req,
             res,

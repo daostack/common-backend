@@ -9,8 +9,8 @@ export const billingDetailsRouter = commonRouter();
 
 billingDetailsRouter.post('/add', addBillingDetails);
 
-billingDetailsRouter.post('/get', getBillingDetails);
+billingDetailsRouter.get('/get', getBillingDetails);
 
-billingDetailsRouter.post('/delete', deleteBillingDetails);
+billingDetailsRouter.delete('/delete', deleteBillingDetails);
 
-billingDetailsRouter.post('/update', updateBillingDetails);
+billingDetailsRouter.patch('/update', updateBillingDetails);

@@ -39,11 +39,6 @@ export const IBillingDetailsUpdateValidationSchema = yup.object({
      * Postal / ZIP code of the address.
     */
     postalCode: yup.string(),
-
-    /**
-     * user id
-     */
-    userId: yup.string().required()
 });
 
 export type IBillingDetailsUpdate = yup.InferType<typeof IBillingDetailsUpdateValidationSchema>;

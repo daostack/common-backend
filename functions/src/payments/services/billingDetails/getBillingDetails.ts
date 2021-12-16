@@ -1,6 +1,4 @@
-import {
-    IBillingDetails
-} from '../../../shared/interfaces/payments/billingDetails/IBillingDetails';
+import { IBillingDetails } from '../../../shared/interfaces/payments/billingDetails/IBillingDetails';
 import { BillingDetailsDb } from '../../db/billingDetails';
 
 
