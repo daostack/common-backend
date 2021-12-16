@@ -23,6 +23,6 @@ export const deleteBillingDetails = async (req, res, next) =>
             req,
             res,
             next,
-            successMessage: `OK!`
+            successMessage: `Deleted billing details`
         }
     );

@@ -29,6 +29,6 @@ export const addBillingDetails = async (req, res, next) =>
             req,
             res,
             next,
-            successMessage: `OK!`
+            successMessage: `Added billing details`
         }
     );

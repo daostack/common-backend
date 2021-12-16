@@ -25,6 +25,6 @@ export const updateBillingDetails = async (req, res, next) =>
             req,
             res,
             next,
-            successMessage: `OK!`
+            successMessage: `Updated billing details`
         }
     );
