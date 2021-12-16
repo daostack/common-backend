@@ -1,6 +1,13 @@
 import { v4 } from "uuid";
 import { validate } from '../../../../util/validate';
-
+import { ArgumentError } from "../../../../util/errors";
+import { paymePayInProvider } from "../../../providers/payme/payIn";
+import { getSellerStoreKey } from '../../../providers/payme/utils';
+import { proposalDb } from "../../../../proposals/database";
+import { userDb } from "../../../../users/database";
+import { paymentDb } from "../../../db/payments";
+import { commonDb } from "../../../../common/database";
+import { IJoinRequestProposal } from "../../../../shared/interfaces/IJoinRequestProposal";
 import {
     IChargeBuyerTokenResponse
 } from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenResponse";
@@ -8,34 +15,24 @@ import {
     IChargeBuyerTokenRequest,
     IChargeBuyerTokenRequestValidationSchema
 } from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenRequest";
-import { IJoinRequestProposal } from "../../../../shared/interfaces/IJoinRequestProposal";
 import { CURRENCIES } from "../../../../shared/enums/CURRENCIES";
 
-import { ArgumentError, CommonError } from "../../../../util/errors";
-
-import { paymePayInProvider } from "../../../providers/payme/payIn";
-import { getSellerStoreKey } from '../../../providers/payme/utils';
-
-import { proposalDb } from "../../../../proposals/database";
-import { userDb } from "../../../../users/database";
-import { paymentDb } from "../../../db/payments";
-import { commonDb } from "../../../../common/database";
 
 const generateProductName = (firstName, lastName, Common) =>
-    `Join request for ${firstName} ${lastName} - Common ${Common}`
+    `Join request - ${firstName} ${lastName} - Common ${Common}`
 
-export const chargeBuyerToken = async (proposalId: string): Promise<IChargeBuyerTokenResponse> => {
+export const chargeBuyerTokenOneTime = async (proposalId: string): Promise<IChargeBuyerTokenResponse> => {
 
     const proposal = await proposalDb.getProposal(proposalId);
 
     if (proposal.type !== 'join') {
-        throw new CommonError('Proposal type is not join.')
+        throw new ArgumentError('Proposal type is not join.')
     }
 
     const { join: { payments, fundingType }, commonId, proposerId } = proposal as IJoinRequestProposal;
 
     if (fundingType !== 'one-time') {
-        throw new CommonError('Proposal type is not `one-time`.')
+        throw new ArgumentError('Proposal type is not `one-time`.')
     }
 
     const [ payment ] = payments;
@@ -56,13 +53,9 @@ export const chargeBuyerToken = async (proposalId: string): Promise<IChargeBuyer
         market_fee: 0
     }
 
-    console.log('chargeBuyerToken business data', data);
+    logger.notice('Attempting to charge card - Join proposal', { proposalId }, data);
 
-    try {
-        await validate(data, IChargeBuyerTokenRequestValidationSchema);
-    } catch (e) {
-        throw new ArgumentError(e);
-    }
+    await validate(data, IChargeBuyerTokenRequestValidationSchema);
 
     return await paymePayInProvider.chargeBuyerToken(data);
 }

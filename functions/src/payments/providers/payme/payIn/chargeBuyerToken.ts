@@ -4,10 +4,11 @@ import { md5Verification } from "../../../providers/payme/utils";
 import { externalRequestExecutor } from '../../../../util';
 import { ERROR_CODES } from '../../../../shared/enums/ERROR_CODES';
 import { paymeApi } from '../../../../settings';
+import { IChargeBuyerTokenRequest } from '../../../../shared/interfaces/payments/payme/IChargeBuyerTokenRequest';
 import {
     IChargeBuyerTokenResponse,
 } from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenResponse";
-import { IChargeBuyerTokenRequest } from '../../../../shared/interfaces/payments/payme/IChargeBuyerTokenRequest';
+
 
 export const chargeBuyerToken = async (body: IChargeBuyerTokenRequest): Promise<IChargeBuyerTokenResponse> => {
     const { data } = await externalRequestExecutor(

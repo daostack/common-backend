@@ -3,6 +3,8 @@ import { paymePayInService } from '../../../services/payme/payIn'
 import { md5Verification } from '../../../providers/payme/utils';
 import { UnauthorizedError } from "../../../../util/errors";
 
+
+// Function to recieve updates from PayMe
 export const updatePaymentStatus = async (req, res, next) =>
     await responseExecutor(
         async () => {
@@ -17,7 +19,9 @@ export const updatePaymentStatus = async (req, res, next) =>
 
             logger.notice(`Recieved updated from PayMe`, { transaction_id }, { ...body });
 
-            return await paymePayInService.updatePaymentStatus(body)
+            await paymePayInService.updatePaymentStatus(body);
+
+            return null;
         },
         {
             req,

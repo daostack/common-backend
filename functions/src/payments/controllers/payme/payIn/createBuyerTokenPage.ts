@@ -3,16 +3,14 @@ import { responseExecutor } from '../../../../util';
 import { validate } from '../../../../util/validate';
 import { getSellerStoreKey } from '../../../providers/payme/utils';
 import { paymePayInService } from '../../../services/payme/payIn';
-
 import {
     ICreateBuyerTokenPagePayload,
     CreateBuyerTokenPagePayloadValidationSchema
 } from '../../../../shared/interfaces/payments/payme/ICreateBuyerTokenPage';
 import { SALE_TYPES } from '../../../../shared/enums/payme/SALE_TYPES';
 
-/**
- * Endpoint to create a buyer token for given credit card details - no charge
- */
+
+// Endpoint to create a buyer token for given credit card details - no charge
 export const createBuyerTokenPage = async (req, res, next) =>
     await responseExecutor(
         async () => {

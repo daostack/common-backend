@@ -14,7 +14,6 @@ export const updatePaymentStatus = async (body: IUpdatePaymentStatusReqPayload) 
 
     redis.getdel(transaction_id, () =>
         logger.notice(`REDIS: found pending transaction! saving in DB...`,
-            { transaction_id }))
+            { transaction_id }, body))
 
-    return body;
 }
