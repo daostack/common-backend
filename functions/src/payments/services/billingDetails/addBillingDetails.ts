@@ -6,10 +6,8 @@ import { BillingDetailsDb } from '../../db/billingDetails';
 
 export const addBillingDetails = async (details: IBillingDetails): Promise<IBillingDetails> => {
 
-    let existingBillingDetails;
-
     try {
-        existingBillingDetails = await BillingDetailsDb.get(details.userId);
+        const existingBillingDetails = await BillingDetailsDb.get(details.userId);
         if (existingBillingDetails) {
             return new ArgumentError('Billing details for user already exist. Use update.')
         }
@@ -17,4 +15,3 @@ export const addBillingDetails = async (details: IBillingDetails): Promise<IBill
         return await BillingDetailsDb.add(details)
     }
 }
-

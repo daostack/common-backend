@@ -5,11 +5,11 @@ import { externalRequestExecutor } from '../../../../util';
 import { ERROR_CODES } from '../../../../shared/enums/ERROR_CODES';
 import { paymeApi } from '../../../../settings';
 import {
-    ChargeBuyerTokenResponse,
-    ChargeBuyerToken,
-} from "../../../../shared/interfaces/payments/payme/ChargeBuyerTokenResponse";
+    IChargeBuyerTokenResponse,
+} from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenResponse";
+import { IChargeBuyerTokenRequest } from '../../../../shared/interfaces/payments/payme/IChargeBuyerTokenRequest';
 
-export const chargeBuyerToken = async (body: ChargeBuyerToken): Promise<ChargeBuyerTokenResponse> => {
+export const chargeBuyerToken = async (body: IChargeBuyerTokenRequest): Promise<IChargeBuyerTokenResponse> => {
     const options = {
         headers: {
             'Content-type': 'application/json'
