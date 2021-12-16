@@ -1,21 +1,7 @@
-import * as yup from 'yup';
-
 import { CURRENCIES } from "../../../enums/CURRENCIES";
 import { SALE_STATUS, PAYME_STATUS } from "../../../enums/payme/STATUSES";
 
-export const ChargeBuyerTokenValidationSchema = yup.object({    
-    seller_payme_id: yup.string().required(),
-    sale_price: yup.number().min(500).required(),
-    currency: yup.mixed<CURRENCIES>().oneOf(Object.values(CURRENCIES)).required(),
-    product_name: yup.string().required(),
-    buyer_key: yup.string().required(),
-    transaction_id: yup.string().required()
-});
-
-export type ChargeBuyerToken = yup.InferType<typeof ChargeBuyerTokenValidationSchema>;
-
-
-export interface ChargeBuyerTokenResponse {
+export interface IChargeBuyerTokenResponse {
     status_code: number,
     payme_sale_id: string,
     payme_sale_code: number,
