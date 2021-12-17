@@ -1,17 +1,25 @@
 import { responseExecutor } from '../../../util';
+import { NotFoundError } from '../../../util/errors';
 import { billingDetailsServices } from '../../services/billingDetails'
 
-export const getBillingDetails = async (req, res, next) => {
 
-    if (!req.body.userId) return res.status(403).send('Missing arguments');
-
+export const getBillingDetails = async (req, res, next) =>
     await responseExecutor(
-        async () => await billingDetailsServices.getBillingDetails(req.body.userId),
+        async () => {
+            const { user: { uid: userId } } = req;
+
+            const billingDetails = await billingDetailsServices.getBillingDetails(userId);
+
+            if (!billingDetails) throw new NotFoundError(userId);
+
+            logger.info('Getting billing details', { userId });
+
+            return billingDetails;
+        },
         {
             req,
             res,
             next,
-            successMessage: `OK!`
+            successMessage: `Fetched billing details`
         }
     );
-}

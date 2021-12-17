@@ -7,7 +7,8 @@ export enum ERROR_CODES {
     ArgumentError = 'ArgumentError',
     ArgumentNullError = 'ArgumentNullError',
     AuthenticationError = 'AuthenticationError',
-  
+    AlreadyExists = 'AlreadyExists',
+    
     CvvVerificationFail = 'CvvVerificationFail',
   
     // ---- External providers errors

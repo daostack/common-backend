@@ -5,39 +5,43 @@ import { getSellerStoreKey } from '../../../providers/payme/utils';
 import { paymePayInService } from '../../../services/payme/payIn';
 
 import {
-    CreateBuyerTokenPagePayload,
+    ICreateBuyerTokenPagePayload,
     CreateBuyerTokenPagePayloadValidationSchema
-} from '../../../../shared/interfaces/payments/payme/CreateBuyerTokenPage';
+} from '../../../../shared/interfaces/payments/payme/ICreateBuyerTokenPage';
 import { SALE_TYPES } from '../../../../shared/enums/payme/SALE_TYPES';
 
 /**
  * Endpoint to create a buyer token for given credit card details - no charge
  */
-export const createBuyerTokenPage = async (req, res, next) => {
-
-    try {
-        await validate(req.body, CreateBuyerTokenPagePayloadValidationSchema);
-    } catch (e) {
-        return res.status(403).send('Missing arguments');
-    }
-
-    const body: CreateBuyerTokenPagePayload = {
-        ...req.body,
-        sale_type: SALE_TYPES.TOKEN,
-        sale_price: 500,
-        buyer_perform_validation: true,
-        product_name: 'Save card details',
-        seller_payme_id: await getSellerStoreKey(),
-        sale_callback_url: `${baseUrl}/payments/payme/payin/update-payment-status`
-    }
-
+export const createBuyerTokenPage = async (req, res, next) =>
     await responseExecutor(
-        async () => await paymePayInService.createBuyerTokenPage(body),
+        async () => {
+            await validate(req.body, CreateBuyerTokenPagePayloadValidationSchema);
+
+            const { user: { uid: userId } } = req;
+
+            const { transactionId } = req.body;
+
+            const body: ICreateBuyerTokenPagePayload = {
+                transaction_id: transactionId,
+                sale_type: SALE_TYPES.TOKEN,
+                sale_price: 500,
+                buyer_perform_validation: true,
+                product_name: 'Save card details',
+                seller_payme_id: await getSellerStoreKey(),
+                sale_callback_url: `${baseUrl}/payments/payme/payin/update-payment-status`
+            }
+
+            logger.notice(`Creating a buyer token creation page`,
+                { userId },
+                { ...body });
+
+            return { link: await paymePayInService.createBuyerTokenPage(body, userId) }
+        },
         {
             req,
             res,
             next,
-            successMessage: `OK!`
+            successMessage: `Created a buyer token generation page`
         }
     );
-};

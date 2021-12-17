@@ -1,17 +1,28 @@
 import { responseExecutor } from '../../../util';
-import { billingDetailsServices } from '../../services/billingDetails'
+import { NotFoundError } from '../../../util/errors';
+import { billingDetailsServices } from '../../services/billingDetails';
+import { BillingDetailsDb } from '../../db/billingDetails';
 
-export const deleteBillingDetails = async (req, res, next) => {
 
-    if (!req.body.userId) return res.status(403).send('Missing arguments');
-
+export const deleteBillingDetails = async (req, res, next) =>
     await responseExecutor(
-        async () => await billingDetailsServices.deleteBillingDetails(req.body.userId),
+        async () => {
+            const { user: { uid: userId } } = req;
+
+            const billingDetails = await BillingDetailsDb.get(userId);
+
+            if (!billingDetails) throw new NotFoundError(userId);
+
+            logger.notice(`Deleting billing details`, { userId }, { billingDetails });
+
+            await billingDetailsServices.deleteBillingDetails(userId);
+
+            return billingDetails;
+        },
         {
             req,
             res,
             next,
-            successMessage: `OK!`
+            successMessage: `Deleted billing details`
         }
     );
-}

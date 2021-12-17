@@ -4,11 +4,11 @@ import { IPaymentSource } from './IPaymentSource';
 import { PaymentStatus } from './PaymentStatus';
 import { PaymentType } from './PaymentType';
 import { Nullable } from '../../types/Nullable';
+import { IPaymentFees } from '../IPaymentFees';
 
 export interface IPayment extends IBaseEntity {
     /**
-     * Whether the payment was one-time payment or result of
-     * a subscription
+     * Whether the payment was one-time payment or result of a subscription
      */
     type: PaymentType;
   
@@ -21,6 +21,11 @@ export interface IPayment extends IBaseEntity {
      * The amount and currency of the payment
      */
     amount: IPaymentAmount;
+
+    /**
+     * the fee charged
+     */
+    fee: IPaymentFees
  
     /**
      * The source of the payment
@@ -55,7 +60,7 @@ export interface IPayment extends IBaseEntity {
     provider: string;
 
     /**
-     * The ID of the payment on circle side
+     * The ID of card as saved on the provider's side
      */
-    providerPaymentId: string;
+    cardId: string;
 }
