@@ -1,11 +1,16 @@
 import moment from 'moment';
 import { v4 } from 'uuid';
 
-import { createSubscriptionPayment } from '../../circlepay/payments/business/createSubscriptionPayment';
+//import { createSubscriptionPayment } from '../../circlepay/payments/business/createSubscriptionPayment';
+import { createSubscriptionPayment } from '../handlers/createSubscriptionPayment';
+
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../util/db/eventDbService';
 import { subscriptionDb } from '../database';
 import { ISubscription } from '../../shared/interfaces/ISubscription';
+
+
+
 
 /**
  * Charges one subscription (only if the due date is
