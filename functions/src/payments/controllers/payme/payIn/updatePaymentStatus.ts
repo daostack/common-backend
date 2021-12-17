@@ -13,7 +13,8 @@ export const updatePaymentStatus = async (req, res, next) =>
             const { payme_transaction_id, payme_signature, payme_sale_id, transaction_id } = body;
 
             if (!await md5Verification(payme_signature, payme_transaction_id, payme_sale_id)) {
-                console.log('md5 validation failed')
+                logger.error(`[updatePaymentStatus] md5 verification failed, discarding update`,
+                    { transaction_id }, body);
                 throw new UnauthorizedError()
             };
 

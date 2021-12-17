@@ -1,6 +1,7 @@
 import { v4 } from "uuid";
 import { validate } from '../../../../util/validate';
-import { ArgumentError } from "../../../../util/errors";
+import { ArgumentError, UnauthorizedError } from "../../../../util/errors";
+import { md5Verification } from "../../../providers/payme/utils";
 import { paymePayInProvider } from "../../../providers/payme/payIn";
 import { getSellerStoreKey } from '../../../providers/payme/utils';
 import { proposalDb } from "../../../../proposals/database";
@@ -35,7 +36,7 @@ export const chargeBuyerTokenOneTime = async (proposalId: string): Promise<IChar
         throw new ArgumentError('Proposal type is not `one-time`.')
     }
 
-    const [ payment ] = payments;
+    const [payment] = payments;
 
     const { cardId, amount: { amount } } = await paymentDb.get(payment);
 
@@ -57,5 +58,15 @@ export const chargeBuyerTokenOneTime = async (proposalId: string): Promise<IChar
 
     await validate(data, IChargeBuyerTokenRequestValidationSchema);
 
-    return await paymePayInProvider.chargeBuyerToken(data);
+    const chareBuyerTokenResponse = await paymePayInProvider.chargeBuyerToken(data);
+
+    const { payme_transaction_id, payme_signature, payme_sale_id } = chareBuyerTokenResponse;
+
+    if (!await md5Verification(payme_signature, payme_transaction_id, payme_sale_id)) {
+        logger.error(`[chargeBuyerTokenOneTime] md5 verification failed, discarding update`,
+            { proposalId }, chareBuyerTokenResponse);
+        throw new UnauthorizedError()
+    };
+
+    return chareBuyerTokenResponse;
 }

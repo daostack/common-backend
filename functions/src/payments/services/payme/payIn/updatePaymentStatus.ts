@@ -1,19 +1,15 @@
-import { md5Verification } from "../../../providers/payme/utils";
-import { UnauthorizedError } from "../../../../util/errors";
 import { redis } from "../../../../util/redis";
-import { IUpdatePaymentStatusReqPayload } from "../../../../shared/interfaces/payments/payme/IUpdatePaymentStatus";
+import { IUpdatePaymentStatus } from "../../../../shared/interfaces/payments/payme/IUpdatePaymentStatus";
 
-export const updatePaymentStatus = async (body: IUpdatePaymentStatusReqPayload) => {
 
-    const { transaction_id, payme_transaction_id, payme_signature, payme_sale_id } = body;
+export const updatePaymentStatus = async (body: IUpdatePaymentStatus) => {
 
-    if (!await md5Verification(payme_signature, payme_transaction_id, payme_sale_id)) {
-        console.log('md5 validation failed')
-        throw new UnauthorizedError()
-    };
+    const { transaction_id } = body;
 
     redis.getdel(transaction_id, () =>
         logger.notice(`REDIS: found pending transaction! saving in DB...`,
             { transaction_id }, body))
 
+    // save card in db ... (logic for charge can be ommited for now and put as placeholder,
+    // logic for create buyer token is important)
 }
