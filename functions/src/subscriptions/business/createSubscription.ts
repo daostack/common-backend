@@ -1,9 +1,6 @@
 import { firestore } from 'firebase-admin';
 import { v4 } from 'uuid';
-
-import { cardDb } from '../../circlepay/cards/database';
-import { createSubscriptionPayment } from '../../circlepay/payments/business/createSubscriptionPayment';
-import { isSuccessful } from '../../circlepay/payments/helpers';
+import { createSubscriptionPayment } from '../handlers/createSubscriptionPayment';
 import { addCommonMemberByProposalId } from '../../common/business/addCommonMember';
 import { commonDb } from '../../common/database';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
@@ -12,6 +9,7 @@ import { ISubscription } from '../../shared/interfaces/ISubscription';
 import { createEvent } from '../../util/db/eventDbService';
 import { CommonError } from '../../util/errors';
 import { subscriptionDb } from '../database';
+import { cardDb } from '../../circlepay/cards/database';
 
 /**
  * Creates subscription based on proposal
@@ -77,7 +75,7 @@ export const createSubscription = async (proposal: IProposal): Promise<ISubscrip
     sessionId: v4(),
   });
 
-  if (isSuccessful(payment)) {
+  if (payment.status == 'paid') {
     // Add the member to the common
     await addCommonMemberByProposalId(proposal.id);
 
