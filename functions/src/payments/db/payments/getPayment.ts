@@ -4,11 +4,7 @@ import { IPayment } from '../../../shared/interfaces/payments/IPayment';
 import { PaymentsCollection } from './index';
 
 /**
- * Gets payment by id
- *
- * @param paymentId - The ID of the payment, that you want to find. Please note
- *                that this is the local ID of the payment and not the one,
- *                provided by Circle
+ * @param paymentId - The ID of the payment
  *
  * @throws { ArgumentError } - If the paymentId param is with falsy value
  * @throws { NotFoundError } - If the payment is not found

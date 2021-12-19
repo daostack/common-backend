@@ -30,7 +30,7 @@ export const createJoinRequest = async (payload: CreateRequestToJoinPayload): Pr
   // Acquire the required data
   const common = await commonDb.get(payload.commonId);
 
-  // @todo Make it work without difference for running in test mode (tests are needed for circlepay)
+  // @todo Make it work without difference for running in test mode
   // Check if the card is owned by the user (only if not in tests)
   if (
     !isTest &&

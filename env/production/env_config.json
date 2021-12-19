@@ -15,9 +15,6 @@
     "payoutEmail": "payout@common.io",
     "adminMail": "support@common.io"
   },
-  "circlepay": {
-    "apiUrl": "https://api.circle.com/v1"
-  },
   "secretManagerProject": "common-daostack",
   "endpoints": {
     "base": "https://us-central1-common-daostack.cloudfunctions.net",

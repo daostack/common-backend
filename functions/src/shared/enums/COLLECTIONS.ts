@@ -7,7 +7,6 @@ export enum COLLECTIONS {
     Commons = 'daos',
     Votes = 'votes',
     DiscussionMessage = 'discussionMessage',
-    CircleBalances = 'circleBalances',
     CommonEditHistory = 'commonEditHistory',
     Events = 'event',
     Cards = 'cards',
