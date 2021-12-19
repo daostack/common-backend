@@ -78,7 +78,6 @@ export const onProposalApproved = functions.firestore
           // Update common balance info
           await updateCommonBalance(proposal.commonId, proposal.join.funding);
 
-
         } else {
           // Add the user as member
           await addCommonMemberByProposalId(proposal.id);

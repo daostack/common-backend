@@ -19,7 +19,7 @@ export const addCommonMemberByProposalId = async (proposalId: string): Promise<v
   const proposal = await proposalDb.getProposal(proposalId);
 
   if (proposal.state !== 'passed') {
-    throw new CommonError('Cannot add user from proposal, for witch the proposal is not approved', { proposalId });
+    throw new CommonError('Cannot add user from proposal, for which the proposal is not approved', { proposalId });
   }
 
   const common = await commonDb.get(proposal.commonId);
