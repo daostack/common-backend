@@ -9,5 +9,5 @@ export interface IPaymentAmount {
     /**
      * The currency of the payment
      */
-    currency: 'ILS';
+    currency: CURRENCIES;
 }

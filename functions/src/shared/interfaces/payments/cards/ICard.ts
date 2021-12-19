@@ -1,6 +1,5 @@
 import { IBaseEntity } from '../../IBaseEntity';
 import { ICardMetadata } from './ICardMetadata';
-import { CARD_CVV_CHECK } from '../../../enums/cards/CARD_CVV_CHECK';
 
 export interface ICard extends IBaseEntity {
     /**
