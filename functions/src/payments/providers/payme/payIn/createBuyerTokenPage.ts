@@ -3,10 +3,9 @@ import { externalRequestExecutor } from '../../../../util';
 import { ERROR_CODES } from '../../../../shared/enums/ERROR_CODES';
 import { paymeApi } from '../../../../settings';
 import { ICreateBuyerTokenPagePayload } from "../../../../shared/interfaces/payments/payme/ICreateBuyerTokenPage"
-import { ICreateChargePaymentPageRequestPayload } from "../../../../shared/interfaces/payments/payme/ICreateChargePaymentPage"
 
 
-export const createPaymentPage = async (body: ICreateBuyerTokenPagePayload | ICreateChargePaymentPageRequestPayload) => {
+export const createBuyerTokenPage = async (body: ICreateBuyerTokenPagePayload) => {
     const { data } = await externalRequestExecutor(
         async () => {
             const options = {

@@ -5,7 +5,7 @@ import {
     PAYME_STATUS
 } from '../../../enums/payme/STATUSES';
 
-export interface IUpdateTransactionStatus {
+export interface IUpdateBuyerTokenStatus {
     buyer_card_exp: string
     buyer_card_mask: string
     buyer_email: string
