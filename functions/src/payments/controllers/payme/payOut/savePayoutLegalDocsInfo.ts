@@ -4,14 +4,10 @@ import { validate } from '../../../../util/validate';
 import { paymePayOutService } from '../../../services/payme/payOut';
 
 export const savePayoutLegalDocsInfo = async (req, res, next) => {
-    try {
-        await validate(req.body, savePayoutLegalDocsInfoValidationSchema);
-    } catch (e) {
-        return res.status(403).send('Arguments validation error.');
-    }
-
     await responseExecutor(
       async () => {
+        await validate(req.body, savePayoutLegalDocsInfoValidationSchema);
+
         return await paymePayOutService.savePayoutLegalDocsInfo(req.body);
       }, {
         req,

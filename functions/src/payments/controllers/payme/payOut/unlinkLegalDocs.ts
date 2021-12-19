@@ -1,13 +1,17 @@
 import { responseExecutor } from '../../../../util/responseExecutor';
+import { ArgumentError } from '../../../../util/errors';
 import { paymePayOutService } from '../../../services/payme/payOut';
 
 export const unlinkLegalDocs = async (req, res, next) => {
-    const proposalID = req.params.proposalID;
-
-    if (!proposalID) return res.status(403).send('Missing proposalID query parameter.');
-
     await responseExecutor(
       async () => {
+        const proposalID = req.params.proposalID;
+
+        if (!proposalID) {
+          logger.error('Missing proposalID query parameter.', { proposalID });
+          throw new ArgumentError('proposalID', proposalID);
+        }
+
         return await paymePayOutService.unlinkPayoutLegalDocs(proposalID);
       }, {
         req,
