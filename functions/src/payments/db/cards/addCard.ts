@@ -1,5 +1,4 @@
 import { firestore } from 'firebase-admin';
-import { v4 } from 'uuid';
 
 import { BaseEntity } from '../../../shared/types/BaseEntity';
 import { SharedOmit } from '../../../shared/types/SharedOmit';
@@ -13,9 +12,9 @@ import { CardCollection } from './index';
  *
  * @param card - the card to be saved
  */
-export const addCard = async (card: SharedOmit<ICard, BaseEntity>): Promise<ICard> => {
+export const addCard = async (card: SharedOmit<ICard, BaseEntity>, cardId: string): Promise<ICard> => {
   const cardDoc: ICard = {
-    id: v4(),
+    id: cardId,
 
     createdAt: firestore.Timestamp.now(),
     updatedAt: firestore.Timestamp.now(),
@@ -28,7 +27,7 @@ export const addCard = async (card: SharedOmit<ICard, BaseEntity>): Promise<ICar
   }
 
   await CardCollection
-    .doc(cardDoc.id)
+    .doc(cardId)
     .set(cardDoc);
 
   return cardDoc;

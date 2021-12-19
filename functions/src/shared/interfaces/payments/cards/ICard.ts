@@ -4,10 +4,10 @@ import { CARD_CVV_CHECK } from '../../../enums/cards/CARD_CVV_CHECK';
 
 export interface ICard extends IBaseEntity {
     /**
-     * This is the ID of the card. When creating
-     * charge request we should pass this ID to the provider
+     * This is the token of the card. When creating
+     * charge request we should pass this token to the provider
      */
-    cardId: string;
+    token: string;
 
     /**
      * The payment provider we'll use to charge the card
@@ -23,9 +23,4 @@ export interface ICard extends IBaseEntity {
      * Some metadata, useful for the UI
      */
     metadata: ICardMetadata;
-
-    /**
-     * The current state of all card verifications
-     */
-    verification: CARD_CVV_CHECK;
 }

@@ -18,10 +18,10 @@ export const createBuyerTokenPage = async (req, res, next) =>
 
             const { user: { uid: userId } } = req;
 
-            const { transactionId } = req.body;
+            const { cardId } = req.body;
 
             const body: ICreateBuyerTokenPagePayload = {
-                transaction_id: transactionId,
+                transaction_id: cardId,
                 sale_type: SALE_TYPES.TOKEN,
                 sale_price: 500,
                 buyer_perform_validation: true,
@@ -30,11 +30,11 @@ export const createBuyerTokenPage = async (req, res, next) =>
                 sale_callback_url: `${baseUrl}/payments/payme/payin/update-buyer-token-status`
             }
 
-            logger.notice(`Creating a buyer token creation page`,
-                { userId },
-                { ...body });
+            logger.notice(`Creating a buyer token creation page`, { userId }, { ...body });
 
-            return { link: await paymePayInService.createBuyerTokenPage(body, userId) }
+            const link = await paymePayInService.createBuyerTokenPage(body, { userId, cardId });
+
+            return { link, cardId }
         },
         {
             req,
