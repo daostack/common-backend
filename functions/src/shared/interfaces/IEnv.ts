@@ -21,11 +21,6 @@ export interface IEnv {
       adminMail: string;
     };
 
-    circlepay: {
-      apiUrl: string;
-      apiKey: string;
-    };
-
     payme: {
       apiUrl: string;
     };

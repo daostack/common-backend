@@ -1,11 +1,10 @@
 import admin from 'firebase-admin';
 
-import { PaymentStatus } from '../../../shared/interfaces/payments/PaymentStatus';
 import { IPayment } from '../../../shared/interfaces/payments/IPayment';
 import { PaymentsCollection } from './index';
 import Query = admin.firestore.Query;
 import { CommonError } from '../../../util/errors';
-
+import { PAYMENT_STATUSES } from '../../../shared/enums/PAYMENT_STATUSES';
 export interface IGetPaymentsOptions {
   /**
    * Get all payments with ID (should be only one)
@@ -21,7 +20,7 @@ export interface IGetPaymentsOptions {
   /**
    * Filter by the status of the payment
    */
-  status?: PaymentStatus | PaymentStatus[];
+  status?: PAYMENT_STATUSES | PAYMENT_STATUSES[];
 
   /**
    * Get payment that were created before

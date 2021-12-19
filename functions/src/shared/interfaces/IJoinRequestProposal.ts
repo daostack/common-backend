@@ -2,8 +2,9 @@ import { IBaseProposal } from './IBaseProposal';
 import { IProposalDescription } from './IProposalDescription';
 
 import { RequestToJoinState } from '../types/RequestToJoinState';
-import { ProposalPaymentState } from '../types/ProposalPaymentState';
 import { Contribution } from '../types/Contribution';
+
+import { PAYMENT_STATUSES } from '../enums/PAYMENT_STATUSES'
 
 /**
  * The extended version of the proposal including
@@ -27,7 +28,7 @@ import { Contribution } from '../types/Contribution';
      * failed - the payment was not successful
      * confirmed - the payment was successful
      */
-    paymentState: ProposalPaymentState;
+    paymentState: PAYMENT_STATUSES;
   
     join: {
       /**

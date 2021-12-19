@@ -3,7 +3,7 @@ import WriteResult = admin.firestore.WriteResult;
 
 import { Nullable } from '../../shared/types/Nullable';
 import { ArgumentError } from '../../util/errors';
-import { CommonCollection } from '../../backoffice/database';
+import { CommonsCollection } from './index';
 
 /**
  * Deletes common. Use carefully. If you want to cleanly delete the
@@ -20,7 +20,7 @@ export const deleteCommonFromDatabase = async (commonId: Nullable<string>): Prom
 
   logger.notice(`Deleting common with ID ${commonId}`);
 
-  return (await CommonCollection
+  return (await CommonsCollection
     .doc(commonId)
     .delete());
 };

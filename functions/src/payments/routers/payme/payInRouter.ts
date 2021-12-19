@@ -1,13 +1,10 @@
 
 import { commonRouter } from '../../../util';
-import { createChargePaymentPage } from '../../controllers/payme/payIn/createChargePaymentPage';
 import { createBuyerTokenPage } from '../../controllers/payme/payIn/createBuyerTokenPage';
-import { updatePaymentStatus } from '../../controllers/payme/payIn/updatePaymentStatus';
+import { updateBuyerTokenStatus } from '../../controllers/payme/payIn/updateBuyerTokenStatus';
 
 export const payInRouter = commonRouter();
 
-payInRouter.post('/update-payment-status', updatePaymentStatus);
+payInRouter.post('/update-buyer-token-status', updateBuyerTokenStatus);
 
 payInRouter.post('/create-buyer-token-page', createBuyerTokenPage);
-
-payInRouter.post('/create-charge-payment-page', createChargePaymentPage);

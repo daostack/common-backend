@@ -1,68 +1,106 @@
 import { v4 } from "uuid";
 import { validate } from '../../../../util/validate';
-
-import {
-    IChargeBuyerTokenResponse
-} from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenResponse";
-import {
-    IChargeBuyerTokenRequest,
-    IChargeBuyerTokenRequestValidationSchema
-} from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenRequest";
-import { IJoinRequestProposal } from "../../../../shared/interfaces/IJoinRequestProposal";
-import { CURRENCIES } from "../../../../shared/enums/CURRENCIES";
-
-import { ArgumentError, CommonError } from "../../../../util/errors";
-
+import { ArgumentError, UnauthorizedError, NotFoundError } from "../../../../util/errors";
+import { md5Verification } from "../../../providers/payme/utils";
 import { paymePayInProvider } from "../../../providers/payme/payIn";
 import { getSellerStoreKey } from '../../../providers/payme/utils';
-
 import { proposalDb } from "../../../../proposals/database";
 import { userDb } from "../../../../users/database";
 import { paymentDb } from "../../../db/payments";
 import { commonDb } from "../../../../common/database";
+import { cardDb } from "../../../db/cards";
+import { CURRENCIES } from "../../../../shared/enums/CURRENCIES";
+import { IJoinRequestProposal } from "../../../../shared/interfaces/IJoinRequestProposal";
+import { IChargeBuyerTokenResponse } from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenResponse";
+import {
+    IChargeBuyerTokenRequest,
+    IChargeBuyerTokenRequestValidationSchema
+} from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenRequest";
+import { PAYMENT_STATUSES } from "../../../../shared/enums/PAYMENT_STATUSES";
+import { SALE_STATUS } from "../../../../shared/enums/payme/STATUSES";
+import { IPayment } from "../../../../shared/interfaces/payments/IPayment";
 
-const generateProductName = (firstName, lastName, Common) =>
-    `Join request for ${firstName} ${lastName} - Common ${Common}`
-
-export const chargeBuyerToken = async (proposalId: string): Promise<IChargeBuyerTokenResponse> => {
+export const chargeBuyerTokenOneTime = async (proposalId: string): Promise<IPayment> => {
 
     const proposal = await proposalDb.getProposal(proposalId);
 
     if (proposal.type !== 'join') {
-        throw new CommonError('Proposal type is not join.')
+        throw new ArgumentError('Proposal type is not join.')
     }
 
-    const { join: { payments, fundingType }, commonId, proposerId } = proposal as IJoinRequestProposal;
+    const { join: { fundingType, funding, cardId }, commonId, proposerId } = proposal as IJoinRequestProposal;
 
     if (fundingType !== 'one-time') {
-        throw new CommonError('Proposal type is not `one-time`.')
+        throw new ArgumentError('Proposal type is not `one-time`.')
     }
 
-    const [ payment ] = payments;
+    const { token: buyer_key, ownerId } = await cardDb.get(cardId);
 
-    const { cardId, amount: { amount } } = await paymentDb.get(payment);
+    const user = await userDb.get(ownerId);
 
-    const { name: commonName } = await commonDb.get(commonId)
+    if (!user) throw new NotFoundError("Card owner", ownerId)
 
-    const { firstName, lastName } = await userDb.get(proposerId);
+    const { name: commonName } = await commonDb.get(commonId);
 
     const data: IChargeBuyerTokenRequest = {
         seller_payme_id: await getSellerStoreKey(),
-        sale_price: amount,
+        sale_price: funding,
         currency: CURRENCIES.ILS,
-        product_name: generateProductName(firstName, lastName, commonName),
-        buyer_key: cardId,
+        product_name: commonName,
+        buyer_key,
         transaction_id: v4(),
         market_fee: 0
     }
 
-    console.log('chargeBuyerToken business data', data);
+    await validate(data, IChargeBuyerTokenRequestValidationSchema);
 
-    try {
-        await validate(data, IChargeBuyerTokenRequestValidationSchema);
-    } catch (e) {
-        throw new ArgumentError(e);
+    logger.notice('Attempting to charge card - Join proposal', { proposalId }, data);
+
+    const chargeBuyerTokenResponse: IChargeBuyerTokenResponse = await paymePayInProvider.chargeBuyerToken(data);
+
+    const {
+        payme_transaction_id,
+        payme_signature,
+        payme_sale_id,
+        payme_sale_status
+    } = chargeBuyerTokenResponse;
+
+    if (!await md5Verification(payme_signature, payme_transaction_id, payme_sale_id)) {
+        logger.error(`[chargeBuyerTokenOneTime] md5 verification failed, discarding update`,
+            { proposalId }, chargeBuyerTokenResponse);
+        throw new UnauthorizedError()
+    };
+
+    const determinePaymentStatus = (provider_payment_status) => {
+        switch (provider_payment_status) {
+            case SALE_STATUS.COMPLETED:
+                return PAYMENT_STATUSES.CONFIRMED
+            default:
+                logger.error(`[chargeBuyerTokenOneTime] Payment failed!`,
+                    { proposalId }, chargeBuyerTokenResponse);
+                return PAYMENT_STATUSES.FAILED
+        }
     }
 
-    return await paymePayInProvider.chargeBuyerToken(data);
+    const payment = await paymentDb.add({
+        type: 'one-time',
+        status: determinePaymentStatus(payme_sale_status),
+        amount: {
+            amount: funding,
+            currency: CURRENCIES.ILS
+        },
+        fee: {
+            amount: 0, // temporary until market fee fix
+            currency: CURRENCIES.ILS
+        },
+        source: {
+            id: cardId,
+            type: 'card'
+        },
+        proposalId,
+        commonId,
+        userId: proposerId
+    });
+
+    return payment;
 }

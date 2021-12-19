@@ -7,7 +7,6 @@ import { ADMIN_KEYS } from './shared/configs/ADMIN_KEYS';
 import { SecretManagerServiceClient } from '@google-cloud/secret-manager';
 
 export const databaseURL = env.firebase.databaseURL;
-export const circlePayApi = env.circlepay.apiUrl;
 export const paymeApi = env.payme.apiUrl;
 export const baseUrl = env.endpoints.base;
 

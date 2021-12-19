@@ -12,6 +12,5 @@ export enum ERROR_CODES {
     CvvVerificationFail = 'CvvVerificationFail',
   
     // ---- External providers errors
-    CirclePayError = 'External.CirclePayError',
     PayMeError = 'External.PayMeError',
 }

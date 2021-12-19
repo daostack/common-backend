@@ -16,7 +16,7 @@ export const paymentsApp = functions
   .runWith(RUNTIME_OPTIONS)
   .https.onRequest(commonApp(payments, {
     unauthenticatedRoutes: [
-      '/payme/payin/update-payment-status',
+      '/payme/payin/update-buyer-token-status',
       '/payme/payout/unlink-legal-docs',
     ]
   }));

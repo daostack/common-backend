@@ -13,11 +13,8 @@ export const md5Verification = async (signature: string, payme_transaction_id: s
 
     const localSignature = crypto.createHash('md5').update(str).digest("hex");
 
-    console.log(str);
-    console.log(signature);
-    console.log(localSignature);
-
+    // if (process.env.NODE_ENV === 'dev') return true;
     // return localSignature === signature;
 
-    return true;
+    return true; // temp here because md5 verification not working
 }
