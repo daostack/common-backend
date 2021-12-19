@@ -16,5 +16,5 @@ payments.use('/billing-details', billingDetailsRouter);
 export const paymentsApp = functions
   .runWith(runtimeOptions)
   .https.onRequest(commonApp(payments, {
-    unauthenticatedRoutes: ['/payme/payin/update-payment-status']
+    unauthenticatedRoutes: ['/payme/payin/update-transaction-status']
   }));

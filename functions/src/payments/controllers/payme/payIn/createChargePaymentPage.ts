@@ -32,7 +32,7 @@ export const createChargePaymentPage = async (req, res, next) =>
                 capture_buyer: Number(createBuyerToken),
                 installments: installments || 1,
                 seller_payme_id: await getSellerStoreKey(),
-                sale_callback_url: `${baseUrl}/payments/payme/payin/update-payment-status`
+                sale_callback_url: `${baseUrl}/payments/payme/payin/update-transaction-status`
             }
 
             logger.notice(`Creating a charge payment page, save token: ${Number(createBuyerToken)}`,

@@ -1,9 +1,9 @@
 import { createChargePaymentPage } from './createChargePaymentPage';
-import { updatePaymentStatus } from './updatePaymentStatus';
+import { updateTransactionStatus } from './updateTransactionStatus';
 import { createBuyerTokenPage } from './createBuyerTokenPage';
 
 export const paymePayInService = {
     createChargePaymentPage,
-    updatePaymentStatus,
+    updateTransactionStatus,
     createBuyerTokenPage
 }
