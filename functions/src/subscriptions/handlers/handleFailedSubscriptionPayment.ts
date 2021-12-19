@@ -1,9 +1,10 @@
-import { proposalDb } from '../../../../../proposals/database';
-import { revokeMembership } from '../../../../../subscriptions/business';
-import { updateSubscription } from '../../../../../subscriptions/database/updateSubscription';
-import { CommonError } from '../../../../../util/errors';
-import { IPayment } from '../../../../../shared/interfaces/IPayment';
-import { ISubscription } from '../../../../../shared/interfaces/ISubscription';
+import { proposalDb } from '../../proposals/database';
+import { revokeMembership } from '../../subscriptions/business';
+import { updateSubscription } from '../../subscriptions/database/updateSubscription';
+import { CommonError } from '../../util/errors';
+import { IPayment } from '../../shared/interfaces/payments/IPayment';
+import { ISubscription } from '../../shared/interfaces/ISubscription';
+import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
 
 /**
  * Handles update for the subscription document on payment failure
@@ -46,7 +47,7 @@ export const handleFailedSubscriptionPayment = async (subscription: ISubscriptio
     updateSubscription(subscription),
     await proposalDb.update({
       id: subscription.proposalId,
-      paymentState: 'failed'
+      paymentState: PAYMENT_STATUSES.FAILED
     })
   ]);
 };

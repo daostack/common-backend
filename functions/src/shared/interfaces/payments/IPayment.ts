@@ -2,7 +2,7 @@ import { IBaseEntity } from '../IBaseEntity';
 import { IPaymentAmount } from './IPaymentAmount';
 import { IPaymentSource } from './IPaymentSource';
 import { Nullable } from '../../types/Nullable';
-import { IPaymentFees } from '../IPaymentFees';
+import { IPaymentFees } from './IPaymentFees';
 import { PAYMENT_STATUSES } from '../../enums/PAYMENT_STATUSES';
 
 
@@ -26,28 +26,23 @@ export interface IPayment extends IBaseEntity {
      * the fee charged
      */
     fee: IPaymentFees
-
     /**
      * The source of the payment
      */
     source: IPaymentSource;
-
     /**
      * The ID of the proposal, for which the payment was created
      */
     proposalId: string;
-
     /*
      *  The ID of the common that is the beneficiary of the payment
      */
     commonId?: string;
-
     /**
      * The ID of the subscription, for which the payment was created
      * if created for subscription. Undefined otherwise
      */
     subscriptionId?: Nullable<string>;
-
     /**
      * The ID of the user that was charged. Useful for retrieving all
      * payments of one user

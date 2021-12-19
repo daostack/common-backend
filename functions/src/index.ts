@@ -12,14 +12,11 @@ import { paymentsApp } from './payments';
 import { commonsApp } from './common';
 import { proposalCrons, proposalTriggers, proposalsApp } from './proposals';
 import { subscriptionsApp } from './subscriptions';
-import { payoutTriggers } from './circlepay/payouts/triggers';
-import { backofficeApp, circleBalanceCrons } from './backoffice';
 import { metadataApp } from './metadata';
 import { discussionApp } from './discussion';
 import { permissionApp } from './permissions';
 import { dailySubscriptionCron } from './subscriptions/cron/dailySubscriptionCron';
 import { moderationApp } from './moderation';
-import { payoutStatusCron } from './circlepay/payouts/crons';
 
 // --- Express apps
 export const commons = commonsApp;
@@ -27,7 +24,6 @@ export const metadata = metadataApp;
 export const payments = paymentsApp;
 export const proposals = proposalsApp;
 export const subscriptions = subscriptionsApp;
-export const backoffice = backofficeApp;
 export const discussions = discussionApp;
 // export const admin = adminApp;
 export const permissions = permissionApp;
@@ -39,12 +35,9 @@ exports.notificationSub = notification;
 exports.proposalCrons = proposalCrons;
 exports.messageTriggers = messageTriggers;
 exports.proposalTriggers = proposalTriggers;
-exports.payoutTriggers = payoutTriggers;
 exports.commonTriggers = commonTriggers;
 exports.discussionTriggers = discussionTriggers;
 exports.permissionTriggers = permissionTriggers;
 exports.dailySubscriptionsCron = dailySubscriptionCron;
 
 exports.cronJobs = cron;
-exports.circleBalanceCrons = circleBalanceCrons;
-exports.payoutsStatusCron = payoutStatusCron;

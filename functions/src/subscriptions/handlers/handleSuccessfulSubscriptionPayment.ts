@@ -1,17 +1,17 @@
 import { firestore } from 'firebase-admin';
 import moment from 'moment';
 
-import { updateCommonBalance } from '../../../../../common/business/updateCommonBalance';
-import { EVENT_TYPES } from '../../../../../shared/enums/EVENT_TYPES';
-import { proposalDb } from '../../../../../proposals/database';
-import { subscriptionDb } from '../../../../../subscriptions/database';
+import { updateCommonBalance } from '../../common/business/updateCommonBalance';
+import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
+import { proposalDb } from '../../proposals/database';
+import { subscriptionDb } from '../database';
 
-import { addMonth } from '../../../../../util';
-import { createEvent } from '../../../../../util/db/eventDbService';
-import { ArgumentError, CommonError } from '../../../../../util/errors';
-import { isSuccessful } from '../../../helpers';
-import { IPayment } from '../../../../../shared/interfaces/IPayment';
-import { ISubscription } from '../../../../../shared/interfaces/ISubscription';
+import { addMonth } from '../../util';
+import { createEvent } from '../../util/db/eventDbService';
+import { ArgumentError, CommonError } from '../../util/errors';
+import { IPayment } from '../../shared/interfaces/payments/IPayment';
+import { ISubscription } from '../../shared/interfaces/ISubscription';
+import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
 
 /**
  * Clears the state of the subscription and updates the due date on payment success
@@ -36,7 +36,7 @@ export const handleSuccessfulSubscriptionPayment = async (subscription: ISubscri
   }
 
   // Check if the payment has really succeeded
-  if (!isSuccessful(payment)) {
+  if (payment.status !== PAYMENT_STATUSES.CONFIRMED) {
     throw new CommonError('Cannot handle successful payment for payment that is not actually successful', {
       subscription,
       payment
@@ -48,13 +48,6 @@ export const handleSuccessfulSubscriptionPayment = async (subscription: ISubscri
     objectId: payment.id,
     userId: payment.userId
   });
-
-  // The user may have canceled the subscription between the payment failure
-  // so change this only if it explicitly set that the payment is failed
-  if (subscription.status === 'PaymentFailed') {
-    subscription.status = 'Active';
-    subscription.paymentFailures = [];
-  }
 
   // Update the date only if it is in the past (it should always be!)
   if (moment(subscription.dueDate.toDate()).isSameOrBefore(new Date(), 'day')) {
@@ -80,7 +73,7 @@ export const handleSuccessfulSubscriptionPayment = async (subscription: ISubscri
     subscriptionDb.update(subscription),
     proposalDb.update({
       id: subscription.proposalId,
-      paymentState: 'confirmed'
+      paymentState: PAYMENT_STATUSES.CONFIRMED
     })
   ]);
 };

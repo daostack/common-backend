@@ -1,8 +1,8 @@
 import admin from 'firebase-admin';
 import moment from 'moment';
 
-import { cardDb } from '../circlepay/cards/database';
-import { paymentDb } from '../circlepay/payments/database';
+import { cardDb } from '../payments/db/cards';
+import { paymentDb } from '../payments/db/payments';
 import { commonDb } from '../common/database';
 import { env } from '../shared/configs/env';
 import { proposalDb } from '../proposals/database';
@@ -16,13 +16,13 @@ import { getFundingRequestAcceptedTemplate } from './helpers';
 import { ICommon } from '../shared/interfaces/ICommon';
 import { IProposal } from '../shared/interfaces/IProposal';
 import { IDiscussion } from '../shared/interfaces/IDiscussion';
-import { ICard } from '../shared/interfaces/ICard';
+import { ICard } from '../shared/interfaces/payments/cards/ICard';
 import { IFundingRequestProposal } from '../shared/interfaces/IFundingRequestProposal';
 import { ISubscription } from '../shared/interfaces/ISubscription';
 import { IUser } from '../shared/interfaces/IUser';
 import { IEventObject } from '../shared/interfaces/IEventObject';
 import { INotification } from '../shared/interfaces/INotification';
-import { ICardMetadata } from '../shared/interfaces/ICardMetadata';
+import { ICardMetadata } from '../shared/interfaces/payments/cards/ICardMetadata';
 import { ISendTemplatedEmailData } from '../shared/interfaces/ISendTemplatedEmailData';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
 import { CURRENCIES } from '../shared/enums/CURRENCIES';

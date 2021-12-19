@@ -1,4 +1,4 @@
-import { isCardOwner } from '../../circlepay/cards/business/isCardOwner';
+import { isCardOwner } from '../../payments/business/isCardOwner';
 import { isCommonMember } from '../../common/business';
 import { commonDb } from '../../common/database';
 import { env } from '../../shared/configs/env';
