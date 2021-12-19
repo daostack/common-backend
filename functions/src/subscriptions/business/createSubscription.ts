@@ -9,7 +9,7 @@ import { ISubscription } from '../../shared/interfaces/ISubscription';
 import { createEvent } from '../../util/db/eventDbService';
 import { CommonError } from '../../util/errors';
 import { subscriptionDb } from '../database';
-import { cardDb } from '../../circlepay/cards/database';
+import { cardDb } from '../../payments/db/cards';
 
 /**
  * Creates subscription based on proposal
