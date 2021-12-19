@@ -8,7 +8,6 @@ import * as commonTriggers from './common/triggers';
 import * as discussionTriggers from './discussion/triggers';
 import * as permissionTriggers from './permissions/triggers';
 
-import { circlePayApp, circlePayCrons } from './circlepay';
 import { paymentsApp } from './payments';
 import { commonsApp } from './common';
 import { proposalCrons, proposalTriggers, proposalsApp } from './proposals';
@@ -25,7 +24,6 @@ import { payoutStatusCron } from './circlepay/payouts/crons';
 // --- Express apps
 export const commons = commonsApp;
 export const metadata = metadataApp;
-export const circlepay = circlePayApp;
 export const payments = paymentsApp;
 export const proposals = proposalsApp;
 export const subscriptions = subscriptionsApp;
@@ -48,6 +46,5 @@ exports.permissionTriggers = permissionTriggers;
 exports.dailySubscriptionsCron = dailySubscriptionCron;
 
 exports.cronJobs = cron;
-exports.circlePayCrons = circlePayCrons;
 exports.circleBalanceCrons = circleBalanceCrons;
 exports.payoutsStatusCron = payoutStatusCron;

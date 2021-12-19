@@ -12,8 +12,8 @@ import { fundProposal } from '../business/fundProposal';
 import { proposalDb } from '../database';
 
 import { chargeBuyerTokenOneTime } from '../../payments/business/payme/payin/chargeBuyerTokenOneTime';
-import { PAYMENT_STATUSES } from 'functions/src/shared/enums/PAYMENT_STATUSES';
-import { CommonError } from 'functions/src/util/errors';
+import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
+import { CommonError } from '../../util/errors';
 
 export const onProposalApproved = functions.firestore
   .document(`/${COLLECTIONS.Events}/{id}`)
