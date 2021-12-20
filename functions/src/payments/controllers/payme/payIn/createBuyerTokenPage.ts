@@ -1,12 +1,9 @@
 import { baseUrl } from '../../../../settings';
 import { responseExecutor } from '../../../../util';
-import { validate } from '../../../../util/validate';
+import { ArgumentError } from '../../../../util/errors';
 import { getSellerStoreKey } from '../../../providers/payme/utils';
 import { paymePayInService } from '../../../services/payme/payIn';
-import {
-    ICreateBuyerTokenPagePayload,
-    CreateBuyerTokenPagePayloadValidationSchema
-} from '../../../../shared/interfaces/payments/payme/ICreateBuyerTokenPage';
+import { ICreateBuyerTokenPagePayload } from '../../../../shared/interfaces/payments/payme/ICreateBuyerTokenPage';
 import { SALE_TYPES } from '../../../../shared/enums/payme/SALE_TYPES';
 
 
@@ -14,11 +11,11 @@ import { SALE_TYPES } from '../../../../shared/enums/payme/SALE_TYPES';
 export const createBuyerTokenPage = async (req, res, next) =>
     await responseExecutor(
         async () => {
-            await validate(req.body, CreateBuyerTokenPagePayloadValidationSchema);
+            const { cardId } = req.body;
+            
+            if (!cardId || typeof cardId === 'string') throw new ArgumentError('cardId');
 
             const { user: { uid: userId } } = req;
-
-            const { cardId } = req.body;
 
             const body: ICreateBuyerTokenPagePayload = {
                 transaction_id: cardId,

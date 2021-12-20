@@ -1,7 +1,7 @@
 import { responseExecutor } from '../../../util';
 import { NotFoundError } from '../../../util/errors';
 import { validate } from '../../../util/validate';
-import { IBillingDetailsUpdateValidationSchema } from '../../../shared/interfaces/payments/billingDetails/IBillingDetailsUpdate';
+import { billingDetailsUpdateValidationSchema } from '../../../shared/schemas/billingDetailsUpdateValidationSchema';
 import { billingDetailsServices } from '../../services/billingDetails'
 import { BillingDetailsDb } from '../../db/billingDetails';
 
@@ -15,7 +15,7 @@ export const updateBillingDetails = async (req, res, next) =>
 
             if (!billingDetails) throw new NotFoundError(userId);
 
-            await validate(req.body, IBillingDetailsUpdateValidationSchema);
+            await validate(req.body, billingDetailsUpdateValidationSchema);
 
             logger.info('Updating billing details', { userId }, { ...req.body });
 

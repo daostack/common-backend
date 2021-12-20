@@ -12,10 +12,8 @@ import { cardDb } from "../../../db/cards";
 import { CURRENCIES } from "../../../../shared/enums/CURRENCIES";
 import { IJoinRequestProposal } from "../../../../shared/interfaces/IJoinRequestProposal";
 import { IChargeBuyerTokenResponse } from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenResponse";
-import {
-    IChargeBuyerTokenRequest,
-    IChargeBuyerTokenRequestValidationSchema
-} from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenRequest";
+import { IChargeBuyerTokenRequest } from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenRequest";
+import { chargeBuyerTokenRequestValidationSchema } from '../../../../shared/schemas/chargeBuyerTokenRequestValidationSchema';
 import { PAYMENT_STATUSES } from "../../../../shared/enums/PAYMENT_STATUSES";
 import { SALE_STATUS } from "../../../../shared/enums/payme/STATUSES";
 import { IPayment } from "../../../../shared/interfaces/payments/IPayment";
@@ -52,7 +50,7 @@ export const chargeBuyerTokenOneTime = async (proposalId: string): Promise<IPaym
         market_fee: 0
     }
 
-    await validate(data, IChargeBuyerTokenRequestValidationSchema);
+    await validate(data, chargeBuyerTokenRequestValidationSchema);
 
     logger.notice('Attempting to charge card - Join proposal', { proposalId }, data);
 
