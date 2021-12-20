@@ -39,7 +39,6 @@ export const onProposalApproved = functions.firestore
 
       const proposal = await proposalDb.getJoinRequest(event.objectId);
 
-      // If the proposal is monthly create subscription. Otherwise charge
       if (proposal.join.fundingType === 'monthly') {
         await createSubscription(proposal);
       } else {
@@ -66,11 +65,10 @@ export const onProposalApproved = functions.firestore
             userId: payment.userId
           });
 
-          if (payment.status === PAYMENT_STATUSES.FAILED)
+          if (payment.status === PAYMENT_STATUSES.FAILED) // need to expend error handling
             throw new CommonError('payment failed', {
               payment
             })
-
 
           // Add the user as member of the common
           await addCommonMemberByProposalId(proposal.id);
