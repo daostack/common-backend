@@ -9,12 +9,11 @@ const getClientSecret = async (): Promise<string> => await getSecret(API_KEYS.PA
 const getClientKey = async (): Promise<string> => await getSecret(API_KEYS.PAYME_CLIENT_KEY);
 
 export const md5Verification = async (signature: string, payme_transaction_id: string, payme_sale_id: string): Promise<boolean> => {
-    const str = `${await getClientKey()} . ${await getClientSecret()} . ${payme_transaction_id} . ${payme_sale_id}`;
+    const str = `${await getClientKey()}${await getClientSecret()}${payme_transaction_id}${payme_sale_id}`;
 
     const localSignature = crypto.createHash('md5').update(str).digest("hex");
 
-    // if (process.env.NODE_ENV === 'dev') return true;
-    // return localSignature === signature;
-
-    return true; // temp here because md5 verification not working
+    if (process.env.NODE_ENV === 'dev') return true;
+    
+    return localSignature === signature;
 }
