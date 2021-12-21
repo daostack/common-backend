@@ -13,6 +13,6 @@ export const saveLegalDocsInfo = async (req, res, next) => {
         req,
         res,
         next,
-        successMessage: 'Payout\'s legal documents info successfully saved!',
+        successMessage: 'The legal doc\'s info successfully saved!',
       });
 };
