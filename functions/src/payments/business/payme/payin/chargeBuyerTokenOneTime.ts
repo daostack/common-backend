@@ -26,11 +26,7 @@ export const chargeBuyerTokenOneTime = async (proposalId: string): Promise<IPaym
         throw new ArgumentError('Proposal type is not join.')
     }
 
-    const { join: { fundingType, funding, cardId }, commonId, proposerId } = proposal as IJoinRequestProposal;
-
-    if (fundingType !== 'one-time') {
-        throw new ArgumentError('Proposal type is not `one-time`.')
-    }
+    const { join: { funding, cardId }, commonId, proposerId } = proposal as IJoinRequestProposal;
 
     const { token: buyer_key, ownerId } = await cardDb.get(cardId);
 
