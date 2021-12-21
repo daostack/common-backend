@@ -31,7 +31,7 @@ export const createSubscription = async (proposal: IProposal): Promise<ISubscrip
 
   // Check if there is already subscription created for the common
   if (await subscriptionDb.exists({ proposalId: proposal.id })) {
-    throw new CommonError('There is already created subscription for this proposal', { proposal });
+    throw new CommonError('There is already an active subscription for this proposal', { proposal });
   }
 
   // Acquire the required data

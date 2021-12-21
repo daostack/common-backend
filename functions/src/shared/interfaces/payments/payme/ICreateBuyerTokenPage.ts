@@ -1,9 +1,4 @@
-import * as yup from 'yup';
 import { SALE_TYPES } from '../../../enums/payme/SALE_TYPES';
-
-export const CreateBuyerTokenPagePayloadValidationSchema = yup.object({
-    cardId: yup.string().required()
-});
 
 export interface ICreateBuyerTokenPagePayload {
     seller_payme_id: string

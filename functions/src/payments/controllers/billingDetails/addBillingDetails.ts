@@ -1,7 +1,7 @@
 import { responseExecutor } from '../../../util';
 import { ArgumentError, AlreadyExistsError } from '../../../util/errors';
 import { validate } from '../../../util/validate';
-import { IBillingDetailsValidationSchema } from '../../../shared/interfaces/payments/billingDetails/IBillingDetails';
+import { billingDetailsValidationSchema } from '../../../shared/schemas/billingDetailsValidationSchema';
 import { billingDetailsServices } from '../../services/billingDetails'
 import { BillingDetailsDb } from '../../db/billingDetails';
 
@@ -16,7 +16,7 @@ export const addBillingDetails = async (req, res, next) =>
             if (existingBillingDetails) throw new AlreadyExistsError(userId)
 
             try {
-                await validate(req.body, IBillingDetailsValidationSchema);
+                await validate(req.body, billingDetailsValidationSchema);
             } catch (e) {
                 throw new ArgumentError('Add billing details')
             }

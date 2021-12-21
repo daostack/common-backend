@@ -23,12 +23,11 @@ export const updateBuyerTokenStatus = async (req, res, next) =>
                 transaction_id: cardId } = body as IUpdateBuyerTokenStatus;
 
             if (!await md5Verification(payme_signature, payme_transaction_id, payme_sale_id)) {
-                logger.error(`md5 verification failed, discarding update`,
-                    { cardId }, body);
+                logger.error(`md5 verification failed, discarding update`, { cardId }, body);
                 throw new UnauthorizedError()
             };
 
-            logger.notice(`Recieved updated from PayMe`, { cardId }, { ...body });
+            logger.notice(`Recieved update from PayMe`, { cardId }, { ...body });
 
             const userId = await redis.getdel(cardId)
 
@@ -38,8 +37,7 @@ export const updateBuyerTokenStatus = async (req, res, next) =>
             }
 
             if (!await userDb.get(userId)) {
-                logger.error(`Could not find user!`,
-                    { cardId, userId }, body);
+                logger.error(`Could not find user!`, { cardId, userId }, body);
                 throw new UnauthorizedError()
             }
             
