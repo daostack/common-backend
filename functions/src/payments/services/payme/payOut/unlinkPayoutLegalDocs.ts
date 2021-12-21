@@ -3,7 +3,7 @@ import { proposalDb } from '../../../../proposals/database';
 export const unlinkPayoutLegalDocs = async (proposalID: string) => {
     const proposalDoc = {
         id: proposalID,
-        payoutLegalDocsInfo: [],
+        legalDocsInfo: [],
         hasLegalDocs: false,
     };
 

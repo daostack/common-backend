@@ -78,7 +78,7 @@ export interface IBaseProposal extends IBaseEntity {
     hasLegalDocs: boolean;
 
     /**
-     * List of info about uploaded invoices (payout legal documents)
+     * List of data about uploaded legal documents (which are linked to the proposal)
      */
-    payoutLegalDocsInfo?: ILegalDocInfo[];
+     legalDocsInfo?: ILegalDocInfo[];
 }

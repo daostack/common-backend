@@ -1,11 +1,9 @@
-import { savePayoutLegalDocsInfo } from './savePayoutLegalDocsInfo';
+import { saveLegalDocsInfo } from './saveLegalDocsInfo';
 import { unlinkPayoutLegalDocs } from './unlinkPayoutLegalDocs';
 import { isProposalHasPayoutLegalDocs } from './isProposalHasPayoutLegalDocs';
-import { saveUserLegalDocsInfo } from './saveUserLegalDocsInfo';
 
 export const paymePayOutService = {
-    savePayoutLegalDocsInfo,
+    saveLegalDocsInfo,
     unlinkPayoutLegalDocs,
     isProposalHasPayoutLegalDocs,
-    saveUserLegalDocsInfo,
 };

@@ -1,14 +1,14 @@
-import { savePayoutLegalDocsInfoValidationSchema } from '../../../../shared/schemas/savePayoutLegalDocsInfoValidationSchema';
+import { saveLegalDocsInfoValidationSchema } from '../../../../shared/schemas/saveLegalDocsInfoValidationSchema';
 import { responseExecutor } from '../../../../util/responseExecutor';
 import { validate } from '../../../../util/validate';
 import { paymePayOutService } from '../../../services/payme/payOut';
 
-export const savePayoutLegalDocsInfo = async (req, res, next) => {
+export const saveLegalDocsInfo = async (req, res, next) => {
     await responseExecutor(
       async () => {
-        await validate(req.body, savePayoutLegalDocsInfoValidationSchema);
+        await validate(req.body, saveLegalDocsInfoValidationSchema);
 
-        return await paymePayOutService.savePayoutLegalDocsInfo(req.body);
+        return await paymePayOutService.saveLegalDocsInfo(req.body);
       }, {
         req,
         res,
