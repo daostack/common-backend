@@ -1,22 +1,31 @@
-import { responseExecutor } from '../../../../util/responseExecutor';
+import { STATUS_CODES } from '../../../../shared/enums/STATUS_CODES';
 import { ArgumentError } from '../../../../util/errors';
 import { paymePayOutService } from '../../../services/payme/payOut';
 
 export const hasLegalDocs = async (req, res, next) => {
-    await responseExecutor(
-      async () => {
-        const proposalID = req.params.proposalID;
+  try {
+    const proposalID = req.params.proposalID;
 
-        if (!proposalID) {
-          logger.error('Missing proposalID query parameter.', { proposalID });
-          throw new ArgumentError('proposalID', proposalID);
-        }
+    if (!proposalID) {
+      logger.error('Missing proposalID query parameter.', { proposalID });
+      throw new ArgumentError('proposalID', proposalID);
+    }
 
-        return await paymePayOutService.isProposalHasPayoutLegalDocs(proposalID);
-      }, {
-        req,
-        res,
-        next,
-        successMessage: 'If the proposal has some linked legal documents.',
-      });
+    const result = await paymePayOutService.hasLegalDocs(proposalID);
+
+    logger.info('Request action successfully finished execution.', {
+      requestId: req.requestId,
+      result,
+    });
+
+    res
+      .status(STATUS_CODES.Ok)
+      .json(result);
+
+      return next();
+  } catch(error) {
+    logger.debug('An error occurred while executing the request', { error });
+
+    return next(error);
+  }
 };
