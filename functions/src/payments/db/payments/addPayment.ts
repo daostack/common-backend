@@ -6,7 +6,7 @@ import { SharedOmit } from '../../../shared/types/SharedOmit';
 import { IPayment } from '../../../shared/interfaces/payments/IPayment';
 import { PaymentsCollection } from './index';
 
-type OmittedProperties = BaseEntity | 'fees';
+type OmittedProperties = BaseEntity;
 
 /**
  * Prepares the passed payment for saving and saves it. Please note that
