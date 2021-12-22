@@ -41,5 +41,15 @@ service cloud.firestore {
     	allow read;
       allow write: if false
     }
+    
+    match /billingDetails/{billingDetailsId} {
+    	allow read;
+      allow write: if false
+    }
+
+    match /cards/{cardId} {
+      allow read: if !exists(/databases/$(database)/documents/cards/$(cardId));
+      allow read: if request.auth.uid == resource.data.ownerId;
+    }
   }
 }
