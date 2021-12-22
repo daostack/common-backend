@@ -29,7 +29,7 @@ export const uploadSellerFiles = async (proposalId: string) => {
                 downloadURL,
             }: ILegalDocInfo
         ) => {
-            const maybeSellerFileData = {
+            const fileData = {
                 name,
                 type: legalType,
                 url: downloadURL,
@@ -37,9 +37,9 @@ export const uploadSellerFiles = async (proposalId: string) => {
             };
 
             try {
-                await validate(maybeSellerFileData, sellerFileValidationSchema);
+                await validate(fileData, sellerFileValidationSchema);
 
-                sellerFiles.push(maybeSellerFileData);
+                sellerFiles.push(fileData);
             } catch(err) {
                 return;
             }
@@ -49,14 +49,14 @@ export const uploadSellerFiles = async (proposalId: string) => {
     if (sellerFiles.length === 0)
         throw new NotImplementedError('The proposal has not any docs that are suitable for PayMe provider.');
 
-    const data = {
+    const body = {
         payme_client_key: await getClientKey(),
-        seller_payme_id: await getSellerStoreKey(),
+        seller_payme_id: '',// TODO: will contain the seller id that we want to validate
         seller_files: sellerFiles,
         language: LANGUAGES.EN,
     };
 
-    await validate(data, uploadSellerFilesRequestValidationSchema);
+    await validate(body, uploadSellerFilesRequestValidationSchema);
 
-    return (await paymePayOutProvider.uploadSellerFiles(data));
+    return (await paymePayOutProvider.uploadSellerFiles(body));
 };
