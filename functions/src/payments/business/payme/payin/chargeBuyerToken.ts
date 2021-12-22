@@ -89,7 +89,10 @@ export const chargeBuyerToken = async (proposalId: string): Promise<IPayment> =>
         },
         source: {
             id: cardId,
-            type: 'card'
+            type: 'card',
+            transactionId: payme_transaction_id,
+            saleId: payme_sale_id,
+            provider: 'PAYME'
         },
         proposalId,
         commonId,
