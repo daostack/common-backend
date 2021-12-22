@@ -12,7 +12,8 @@ export const createBuyerTokenPage = async (body: ICreateBuyerTokenPagePayload) =
                 headers: {
                     'Content-type': 'application/json'
                 },
-                ...body
+                ...body,
+                sale_return_url: 'https://google.com'
             };
 
             return await axios.post(`${paymeApi}/generate-sale`, options)
