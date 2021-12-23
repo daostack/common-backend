@@ -1,6 +1,6 @@
 import { v4 } from "uuid";
 import { validate } from '../../../../util/validate';
-import { ArgumentError, UnauthorizedError, NotFoundError } from "../../../../util/errors";
+import { ArgumentError, UnauthorizedError, NotFoundError, CommonError } from "../../../../util/errors";
 import { md5Verification } from "../../../providers/payme/utils";
 import { paymePayInProvider } from "../../../providers/payme/payIn";
 import { getSellerStoreKey } from '../../../providers/payme/utils';
@@ -22,13 +22,13 @@ export const chargeBuyerToken = async (proposalId: string): Promise<IPayment> =>
 
     const proposal = await proposalDb.getProposal(proposalId);
 
-    if (proposal.type !== 'join') {
-        throw new ArgumentError('Proposal type is not join.')
-    }
+    if (proposal.type !== 'join') throw new ArgumentError('Proposal type is not join.');
 
     const { join: { funding, cardId }, commonId, proposerId } = proposal as IJoinRequestProposal;
 
-    const { token: buyer_key, ownerId } = await cardDb.get(cardId);
+    const { token: buyer_key, ownerId, provider } = await cardDb.get(cardId);
+
+    if (provider !== 'PAYME') throw new CommonError('Can only charge PayMe cards.');
 
     const user = await userDb.get(ownerId);
 
@@ -89,14 +89,14 @@ export const chargeBuyerToken = async (proposalId: string): Promise<IPayment> =>
         },
         source: {
             id: cardId,
-            type: 'card',
             transactionId: payme_transaction_id,
             saleId: payme_sale_id,
             provider: 'PAYME'
         },
         proposalId,
         commonId,
-        userId: proposerId
+        userId: proposerId,
+        paymentMethod: 'card'
     });
 
     return payment;

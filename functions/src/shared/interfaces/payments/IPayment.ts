@@ -18,6 +18,11 @@ export interface IPayment extends IBaseEntity {
     status: PAYMENT_STATUSES;
 
     /**
+     * The type of the payment source
+     */
+    paymentMethod: 'card';
+
+    /**
      * The amount and currency of the payment
      */
     amount: IPaymentAmount;
@@ -47,7 +52,7 @@ export interface IPayment extends IBaseEntity {
      * if created for subscription. Undefined otherwise
      */
     subscriptionId?: Nullable<string>;
-    
+
     /**
      * The ID of the user that was charged. Useful for retrieving all
      * payments of one user
