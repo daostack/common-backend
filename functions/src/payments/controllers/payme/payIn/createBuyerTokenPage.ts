@@ -14,7 +14,7 @@ export const createBuyerTokenPage = async (req, res, next) =>
         async () => {
             const { cardId } = req.body;
             
-            if (!cardId || typeof cardId !== 'string') throw new ArgumentError('cardId');
+            if (!cardId || typeof cardId !== 'string') throw new ArgumentError('cardId', { cardId });
 
             const { user: { uid: userId } } = req;
 

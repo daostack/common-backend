@@ -11,7 +11,7 @@ import { createEvent } from '../../util/db/eventDbService';
 import { fundProposal } from '../business/fundProposal';
 import { proposalDb } from '../database';
 
-import { chargeBuyerTokenOneTime } from '../../payments/business/payme/payin/chargeBuyerTokenOneTime';
+import { chargeBuyerToken } from '../../payments/business/payme/payin/chargeBuyerToken';
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
 import { CommonError } from '../../util/errors';
 
@@ -43,7 +43,7 @@ export const onProposalApproved = functions.firestore
         await createSubscription(proposal);
       } else {
         if (proposal.join.funding > 0) {
-          const payment = await chargeBuyerTokenOneTime(proposal.id);
+          const payment = await chargeBuyerToken(proposal.id);
 
           await proposalDb.update({
             ...proposal,

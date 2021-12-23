@@ -1,6 +1,6 @@
 import { v4 } from "uuid";
 import { validate } from '../../../../util/validate';
-import { ArgumentError, UnauthorizedError, NotFoundError } from "../../../../util/errors";
+import { ArgumentError, UnauthorizedError, NotFoundError, CommonError } from "../../../../util/errors";
 import { md5Verification } from "../../../providers/payme/utils";
 import { paymePayInProvider } from "../../../providers/payme/payIn";
 import { getSellerStoreKey } from '../../../providers/payme/utils';
@@ -18,17 +18,17 @@ import { PAYMENT_STATUSES } from "../../../../shared/enums/PAYMENT_STATUSES";
 import { SALE_STATUS } from "../../../../shared/enums/payme/STATUSES";
 import { IPayment } from "../../../../shared/interfaces/payments/IPayment";
 
-export const chargeBuyerTokenOneTime = async (proposalId: string): Promise<IPayment> => {
+export const chargeBuyerToken = async (proposalId: string): Promise<IPayment> => {
 
     const proposal = await proposalDb.getProposal(proposalId);
 
-    if (proposal.type !== 'join') {
-        throw new ArgumentError('Proposal type is not join.')
-    }
+    if (proposal.type !== 'join') throw new ArgumentError('Proposal type is not join.');
 
     const { join: { funding, cardId }, commonId, proposerId } = proposal as IJoinRequestProposal;
 
-    const { token: buyer_key, ownerId } = await cardDb.get(cardId);
+    const { token: buyer_key, ownerId, provider } = await cardDb.get(cardId);
+
+    if (provider !== 'PAYME') throw new CommonError('Can only charge PayMe cards.');
 
     const user = await userDb.get(ownerId);
 
@@ -60,7 +60,7 @@ export const chargeBuyerTokenOneTime = async (proposalId: string): Promise<IPaym
     } = chargeBuyerTokenResponse;
 
     if (!await md5Verification(payme_signature, payme_transaction_id, payme_sale_id)) {
-        logger.error(`[chargeBuyerTokenOneTime] md5 verification failed, discarding update`,
+        logger.error(`[chargeBuyerToken] md5 verification failed, discarding update`,
             { proposalId }, chargeBuyerTokenResponse);
         throw new UnauthorizedError()
     };
@@ -70,7 +70,7 @@ export const chargeBuyerTokenOneTime = async (proposalId: string): Promise<IPaym
             case SALE_STATUS.COMPLETED:
                 return PAYMENT_STATUSES.CONFIRMED
             default:
-                logger.error(`[chargeBuyerTokenOneTime] Payment failed!`,
+                logger.error(`[chargeBuyerToken] Payment failed!`,
                     { proposalId }, chargeBuyerTokenResponse);
                 return PAYMENT_STATUSES.FAILED
         }
@@ -89,11 +89,14 @@ export const chargeBuyerTokenOneTime = async (proposalId: string): Promise<IPaym
         },
         source: {
             id: cardId,
-            type: 'card'
+            transactionId: payme_transaction_id,
+            saleId: payme_sale_id,
+            provider: 'PAYME'
         },
         proposalId,
         commonId,
-        userId: proposerId
+        userId: proposerId,
+        paymentMethod: 'card'
     });
 
     return payment;
