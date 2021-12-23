@@ -1,5 +1,6 @@
 import { IBaseEntity } from '../IBaseEntity';
 import { IPaymentAmount } from './IPaymentAmount';
+import { IPaymentError } from './IPaymentError';
 import { IPaymentSource } from './IPaymentSource';
 import { Nullable } from '../../types/Nullable';
 import { IPaymentFees } from './IPaymentFees';
@@ -58,4 +59,9 @@ export interface IPayment extends IBaseEntity {
      * payments of one user
      */
     userId: string;
+
+    /**
+     * Error code and description if exists
+     */
+    error?: IPaymentError
 }

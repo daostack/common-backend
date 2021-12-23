@@ -56,7 +56,9 @@ export const chargeBuyerToken = async (proposalId: string): Promise<IPayment> =>
         payme_transaction_id,
         payme_signature,
         payme_sale_id,
-        payme_sale_status
+        payme_sale_status,
+        status_error_code,
+        status_error_details
     } = chargeBuyerTokenResponse;
 
     if (!await md5Verification(payme_signature, payme_transaction_id, payme_sale_id)) {
@@ -68,6 +70,8 @@ export const chargeBuyerToken = async (proposalId: string): Promise<IPayment> =>
     const determinePaymentStatus = (provider_payment_status) => {
         switch (provider_payment_status) {
             case SALE_STATUS.COMPLETED:
+                logger.info(`[chargeBuyerToken] Payment confirmed!`,
+                { proposalId }, chargeBuyerTokenResponse);
                 return PAYMENT_STATUSES.CONFIRMED
             default:
                 logger.error(`[chargeBuyerToken] Payment failed!`,
@@ -96,7 +100,15 @@ export const chargeBuyerToken = async (proposalId: string): Promise<IPayment> =>
         proposalId,
         commonId,
         userId: proposerId,
-        paymentMethod: 'card'
+        paymentMethod: 'card',
+        ...(
+            status_error_code && {
+                error: {
+                    code: status_error_code,
+                    details: status_error_details
+                }
+            }
+        )
     });
 
     return payment;
