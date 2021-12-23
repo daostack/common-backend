@@ -25,7 +25,7 @@ import { INotification } from '../shared/interfaces/INotification';
 import { ICardMetadata } from '../shared/interfaces/payments/cards/ICardMetadata';
 import { ISendTemplatedEmailData } from '../shared/interfaces/ISendTemplatedEmailData';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
-import { CURRENCIES } from '../shared/enums/CURRENCIES';
+import { CURRENCIES, LocaleString, CurrencySymbols } from '../shared/enums/CURRENCIES';
 
 const messaging = admin.messaging();
 
@@ -89,9 +89,9 @@ export const notifyData: Record<string, IEventObject> = {
             about: commonData.metadata.description,
             paymentType: commonData.metadata.contributionType,
             minContribution: (commonData.metadata.minFeeToJoin / 100)
-              .toLocaleString('en-US', {
+              .toLocaleString(LocaleString.il, {
                 style: 'currency',
-                currency: CURRENCIES.USD
+                currency: CURRENCIES.ILS
               })
           }
         }
@@ -150,7 +150,7 @@ export const notifyData: Record<string, IEventObject> = {
     }): Promise<Record<string, any>> => {
       return {
         title: 'A new funding proposal in your Common!',
-        body: `Your fellow member ${getNameString(userData)} is asking for $${proposalData.fundingRequest.amount / 100} for their proposal in "${commonData.name}". See the proposal and vote.`,
+        body: `Your fellow member ${getNameString(userData)} is asking for ${CurrencySymbols.SHEKEL}${proposalData.fundingRequest.amount / 100} for their proposal in "${commonData.name}". See the proposal and vote.`,
         image: commonData.image || '',
         path: `ProposalScreen/${commonData.id}/${proposalData.id}`
       };
@@ -318,7 +318,7 @@ export const notifyData: Record<string, IEventObject> = {
     }): Promise<Record<string, any>> => {
       return {
         title: 'Your funding proposal was approved!',
-        body: `A funding proposal for $${proposalData.fundingRequest.amount / 100} was approved by "${commonData.name}".`,
+        body: `A funding proposal for ${CurrencySymbols.SHEKEL}${proposalData.fundingRequest.amount / 100} was approved by "${commonData.name}".`,
         image: commonData.image || '',
         path: `ProposalScreen/${commonData.id}/${proposalData.id}`
       };
@@ -341,9 +341,9 @@ export const notifyData: Record<string, IEventObject> = {
             userName: getNameString(userData),
             proposal: (proposalData as any).description.title,
             proposalId: proposalData.id,
-            fundingAmount: (proposalData.fundingRequest.amount / 100).toLocaleString('en-US', {
+            fundingAmount: (proposalData.fundingRequest.amount / 100).toLocaleString(LocaleString.il, {
               style: 'currency',
-              currency: CURRENCIES.USD
+              currency: CURRENCIES.ILS
             }),
             commonName: commonData.name,
             fromEmail: from
@@ -355,15 +355,15 @@ export const notifyData: Record<string, IEventObject> = {
           emailStubs: {
             commonName: commonData.name,
             commonLink: Utils.getCommonLink(commonData.id),
-            commonBalance: (commonData.balance / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' }),
+            commonBalance: (commonData.balance / 100).toLocaleString(LocaleString.il, { style: 'currency', currency: 'USD' }),
             commonId: commonData.id,
             proposalId: proposalData.id,
             userName: getNameString(userData),
             userEmail: userData.email,
             userId: userData.uid,
-            fundingAmount: (proposalData.fundingRequest.amount / 100).toLocaleString('en-US', {
+            fundingAmount: (proposalData.fundingRequest.amount / 100).toLocaleString(LocaleString.il, {
               style: 'currency',
-              currency: CURRENCIES.USD
+              currency: CURRENCIES.ILS
             }),
             submittedOn: proposalData.createdAt.toDate(),
             passedOn: new Date(),
@@ -397,9 +397,9 @@ export const notifyData: Record<string, IEventObject> = {
         commonName: common.name,
         proposalName: (proposal as any).description.title,
         amountRequested: (proposal.fundingRequest.amount / 100)
-          .toLocaleString('en-US', { style: 'currency', currency: CURRENCIES.USD }),
+          .toLocaleString(LocaleString.il, { style: 'currency', currency: CURRENCIES.ILS }),
         commonBalance: (common.balance / 100)
-          .toLocaleString('en-US', { style: 'currency', currency: CURRENCIES.USD }),
+          .toLocaleString(LocaleString.il, { style: 'currency', currency: CURRENCIES.ILS }),
         fromEmail: env.mail.sender,
       }
     })
@@ -622,7 +622,7 @@ export const notifyData: Record<string, IEventObject> = {
         commonLink: Utils.getCommonLink(subscription.metadata.common.id),
         chargeDate: moment(new Date()).format('MMMM D, YYYY'),
         lastDigits: card.metadata.digits,
-        chargeAmount: (subscription.amount / 100).toLocaleString('en-US', { style: 'currency', currency: CURRENCIES.USD }),
+        chargeAmount: (subscription.amount / 100).toLocaleString(LocaleString.il, { style: 'currency', currency: CURRENCIES.ILS }),
         fromEmail: env.mail.payoutEmail,
       }
     })
