@@ -21,6 +21,11 @@ export const IBankAccountDetailsUpdateValidationSchema = yup.object({
       * Account number.
      */
      accountNumber: yup.number(),
+
+    /**
+     * Account holder full name.
+    */
+    accountHolderFullName: yup.string(),
 });
 
 export type IBankAccountDetailsUpdate = yup.InferType<typeof IBankAccountDetailsUpdateValidationSchema>;

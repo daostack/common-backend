@@ -1,5 +1,5 @@
-import { BankAccountDetailsDb } from 'functions/src/payments/db/bankAccountDetails';
-import { IBankAccountDetailsUpdate } from 'functions/src/shared/interfaces/payments/bankAccountDetails/IBankAccountDetailsUpdate';
+import { BankAccountDetailsDb } from '../../db/bankAccountDetails';
+import { IBankAccountDetailsUpdate } from '../../../shared/interfaces/payments/bankAccountDetails/IBankAccountDetailsUpdate';
 
 
 export const updateBankAccountDetails = async (details: IBankAccountDetailsUpdate, userId: string): Promise<IBankAccountDetailsUpdate> => 
