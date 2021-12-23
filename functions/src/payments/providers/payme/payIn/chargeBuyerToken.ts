@@ -16,7 +16,7 @@ export const chargeBuyerToken = async (body: IChargeBuyerTokenRequest): Promise<
                     'Content-type': 'application/json'
                 },
                 ...body,
-                sale_return_url: 'https://google.com'
+                sale_return_url: 'https://common.io'
             };
 
             return await axios.post(`${paymeApi}/generate-sale`, options)
