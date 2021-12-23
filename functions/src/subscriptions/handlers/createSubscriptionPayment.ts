@@ -27,7 +27,6 @@ export const createSubscriptionPayment = async (payload: yup.InferType<typeof cr
 
   // Find the subscription and the proposal for it
   const subscription = await subscriptionDb.get(payload.subscriptionId);
-  const subscriptionJoin = await proposalDb.getJoinRequest(subscription.proposalId);
 
   // If this is the initial subscription charge
   // update the proposal as well
