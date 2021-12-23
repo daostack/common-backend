@@ -39,4 +39,12 @@ export const billingDetailsValidationSchema = yup.object({
      * Postal / ZIP code of the address.
     */
     postalCode: yup.string().required(),
+
+    /**
+     * ID number of Israli users
+     */
+    ID: yup.string().when("country", {
+       is: "IL",
+       then: yup.string().required()
+   })
 });
