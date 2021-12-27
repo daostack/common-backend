@@ -6,7 +6,7 @@ export const getSellerStoreKey = async (): Promise<string> => await getSecret(AP
 
 const getClientSecret = async (): Promise<string> => await getSecret(API_KEYS.PAYME_CLIENT_SECRET);
 
-const getClientKey = async (): Promise<string> => await getSecret(API_KEYS.PAYME_CLIENT_KEY);
+export const getClientKey = async (): Promise<string> => await getSecret(API_KEYS.PAYME_CLIENT_KEY);
 
 export const md5Verification = async (signature: string, payme_transaction_id: string, payme_sale_id: string): Promise<boolean> => {
     const str = `${await getClientKey()}${await getClientSecret()}${payme_transaction_id}${payme_sale_id}`;
