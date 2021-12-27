@@ -13,5 +13,6 @@ export enum COLLECTIONS {
     Users = 'users',
     Discussion = 'discussion',
     Deleted = 'deleted',
-    billingDetails = 'billingDetails'
+    billingDetails = 'billingDetails',
+    bankAccountDetails = 'bankAccountDetails',
 }
