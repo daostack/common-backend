@@ -26,6 +26,7 @@ export const addProposal = async (proposal: SharedOmit<IProposal, OmittedProposa
     votesAgainst: 0,
 
     state: 'countdown',
+    hasLegalDocs: false,
 
     ...(proposal.type === 'fundingRequest' && {
       paymentState: 'notRelevant',

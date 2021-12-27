@@ -18,7 +18,7 @@
     "data:backup": "./firestore/data.sh -backup",
     "data:update": "./firestore/data.sh -update",
     "use:ci": "./env/env.sh -dev && firebase use staging",
-    "use:dev": "./env/env.sh -dev",
+    "use:dev": "firebase use dev && ./env/env.sh -dev",
     "use:staging": "firebase use staging && ./env/env.sh -stg",
     "use:production": "firebase use production && ./env/env.sh -prod",
     "ci:test": "npm run build && cross-env NODE_ENV=test firebase emulators:exec 'npm run test'",

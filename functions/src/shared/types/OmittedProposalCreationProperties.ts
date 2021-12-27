@@ -1,3 +1,3 @@
 import { BaseEntity } from './BaseEntity';
 
-export type OmittedProposalCreationProperties = BaseEntity | 'votes' | 'state' | 'paymentState' | 'votesFor' | 'votesAgainst';
+export type OmittedProposalCreationProperties = BaseEntity | 'votes' | 'state' | 'paymentState' | 'votesFor' | 'votesAgainst' | 'hasLegalDocs';
