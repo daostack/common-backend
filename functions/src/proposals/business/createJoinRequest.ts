@@ -33,7 +33,7 @@ export const createJoinRequest = async (payload: CreateRequestToJoinPayload): Pr
 
   // @todo Make it work without difference for running in test mode
   // Check if the card is owned by the user (only if not in tests)
-  /*if (payload.cardId)
+  if (payload.cardId)
   if (
     !isTest &&
     payload.funding > 0 &&
@@ -41,11 +41,6 @@ export const createJoinRequest = async (payload: CreateRequestToJoinPayload): Pr
   ) {
     // Do not let them know if that card exists. It is just 'NotFound' even
     // if it exists, but is not theirs
-    throw new NotFoundError(payload.cardId, 'card');
-  }*/
-
-  if (payload.cardId !== payload.proposerId) {
-    //update this error to sth else
     throw new NotFoundError(payload.cardId, 'card');
   }
 

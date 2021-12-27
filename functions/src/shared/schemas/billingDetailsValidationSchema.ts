@@ -43,7 +43,7 @@ export const billingDetailsValidationSchema = yup.object({
     /**
      * ID number of Israli users
      */
-    ID: yup.string().when("country", {
+    socialId: yup.string().when("country", {
        is: "IL",
        then: yup.string().required()
    })
