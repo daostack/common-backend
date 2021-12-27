@@ -13,7 +13,7 @@ import { proposalDb } from '../database';
 
 import { chargeBuyerToken } from '../../payments/business/payme/payin/chargeBuyerToken';
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
-import { CommonError } from '../../util/errors';
+import { PaymentError } from '../../util/errors';
 
 export const onProposalApproved = functions.firestore
   .document(`/${COLLECTIONS.Events}/{id}`)
@@ -66,8 +66,9 @@ export const onProposalApproved = functions.firestore
           });
 
           if (payment.status === PAYMENT_STATUSES.FAILED) // need to expend error handling
-            throw new CommonError('payment failed', {
-              payment
+            throw new PaymentError('payment failed', {
+              ...payment.error,
+              proposalId: proposal.id
             })
 
           // Add the user as member of the common
