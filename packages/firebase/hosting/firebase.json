@@ -13,10 +13,42 @@
         "dynamicLinks": true
       }
     ],
-    "redirects": [ {
-      "regex": "^/[^\\.well\\-known].*$",
-      "destination": "https://common.io/", 
-      "type": 302
-    }]
+    "redirects": [ 
+      {
+        "source": "/",
+        "destination": "https://common.io/", 
+        "type": 302
+      },
+      {
+        "source": "/discussion/**",
+        "destination": "https://common.io/", 
+        "type": 302
+      },
+      {
+        "source": "/user/**",
+        "destination": "https://common.io/", 
+        "type": 302
+      },
+      {
+        "source": "/common/**",
+        "destination": "https://common.io/", 
+        "type": 302
+      },
+      {
+        "source": "/proposal/**",
+        "destination": "https://common.io/", 
+        "type": 302
+      },
+      {
+        "source": "/discussionMessage/**",
+        "destination": "https://common.io/", 
+        "type": 302
+      },
+      {
+        "source": "/invoices/submission/:proposalId",
+        "destination": "https://web.common.io/invoices/submission/:proposalId",
+        "type": 301
+      }
+    ]
   }
 }
