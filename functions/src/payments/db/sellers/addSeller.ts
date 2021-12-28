@@ -1,5 +1,4 @@
 
-import { v4 } from 'uuid';
 import { firestore } from 'firebase-admin';
 import { ISeller } from '../../../shared/interfaces/payments/payme/ISeller';
 import { SellersCollection } from './index';
@@ -10,20 +9,18 @@ import { SellersCollection } from './index';
  * @param seller - the seller to be saved
  */
 
-export const addSeller = async (payment: ISeller): Promise<ISeller> => {
-  const paymentDoc: ISeller = {
-    //createdAt: firestore.Timestamp.now(),
-    //updatedAt: firestore.Timestamp.now(),
-    ...payment
+
+// if you're copying existing code please change all names
+export const addSeller = async (seller: ISeller, userId: string): Promise<ISeller> => {
+  const sellerDoc: ISeller = {
+    createdAt: firestore.Timestamp.now(),
+    updatedAt: firestore.Timestamp.now(),
+    ...seller
   };
 
-  if (process.env.NODE_ENV === 'test') {
-    paymentDoc['testCreated'] = true;
-  }
-
   await SellersCollection
-    .doc(paymentDoc.id)
-    .set(paymentDoc);
+    .doc(userId)
+    .set(sellerDoc);
 
-  return paymentDoc;
+  return sellerDoc;
 };

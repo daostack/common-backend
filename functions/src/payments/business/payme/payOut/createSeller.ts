@@ -1,18 +1,19 @@
-import { ISeller } from '../../../../shared/interfaces/payments/payme/ISeller';
-import { ISellerCreationRequest } from '../../../../shared/interfaces/payments/payme/ISellerCreationRequest';
-
 import { validate } from '../../../../util/validate';
+import { createSellerRequestValidationSchema } from '../../../../shared/schemas/createSellerRequestValidationSchema';
 import { getClientKey } from '../../../providers/payme/utils';
+import { ISellerCreationRequest } from '../../../../shared/interfaces/payments/payme/ISellerCreationRequest';
+import { paymePayOutProvider } from '../../../providers/payme/payOut'
+import { ISeller } from '../../../../shared/interfaces/payments/payme/ISeller';
 import { sellerDb } from '../../../db/sellers';
-import { createSellerRequest } from './createSellerRequest'
 
-export const createSeller = async (seller: ISeller): Promise<ISeller> => {
+// added userId to be used as identifier for seller (if we'll want, atm we don't, but if we want multiple sellers for user just convert this to array or obj)
+export const createSeller = async (seller: ISeller, userId: string): Promise<ISeller> => {
     // some in-house validation here maybe?
 
     // Put the seller in the DB, with status: 'pending'
     seller.status = 'pending'
     seller.lastError = ''
-    seller = await sellerDb.add(seller)
+    seller = await sellerDb.add(seller, userId)
 
     // Fire request to payme with all the seller details to their approval
     // change "id" to "seller_id", and remove "status", "lastError"
@@ -22,8 +23,11 @@ export const createSeller = async (seller: ISeller): Promise<ISeller> => {
     delete req.lastError
     delete req.userId
     req.payme_client_key = await getClientKey()
-    let sellerRequest : ISellerCreationRequest = req
-    let res = await createSellerRequest(sellerRequest)
+    let sellerRequest: ISellerCreationRequest = req
+
+    await validate(req, createSellerRequestValidationSchema);
+
+    let response = await paymePayOutProvider.createSeller(sellerRequest)
 
     // if success, change status to "approved"
 
