@@ -1,13 +1,12 @@
-export interface ISellerRequest {
-
+export interface ISellerCreationRequest {
     payme_client_key: string,
-    seller_id: string,
+    seller_id: string, // our seller identifier
     seller_first_name: string,
     seller_last_name: string,
     seller_social_id: string,
-    seller_birthdate: string,
-    seller_social_id_issued: string,
-    seller_gender: number,
+    seller_birthdate: string, // DD/MM/YYYY formatted
+    seller_social_id_issued: string, // DD/MM/YYYY formatted
+    seller_gender: number, // 0 or 1
     seller_email: string,
     seller_phone: string,
     seller_contact_email: string,
