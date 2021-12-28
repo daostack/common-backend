@@ -1,5 +1,5 @@
 import { ISeller } from '../../../../shared/interfaces/payments/payme/ISeller';
-import { ISellerRequest } from '../../../../shared/interfaces/payments/payme/ISellerRequest';
+import { ISellerCreationRequest } from '../../../../shared/interfaces/payments/payme/ISellerCreationRequest';
 
 import { validate } from '../../../../util/validate';
 import { getClientKey } from '../../../providers/payme/utils';
@@ -22,7 +22,7 @@ export const createSeller = async (seller: ISeller): Promise<ISeller> => {
     delete req.lastError
     delete req.userId
     req.payme_client_key = await getClientKey()
-    let sellerRequest : ISellerRequest = req
+    let sellerRequest : ISellerCreationRequest = req
     let res = await createSellerRequest(sellerRequest)
 
     // if success, change status to "approved"
