@@ -4,7 +4,7 @@ import { validate } from '../../util/validate';
 import { subscriptionDb } from '../database';
 import { proposalDb } from '../../proposals/database';
 import { IPayment } from '../../shared/interfaces/payments/IPayment';
-import { chargeBuyerToken } from '../../payments/business/payme/payin/chargeBuyerToken';
+import { chargeBuyerToken } from '../../payments/business/payme/payIn/chargeBuyerToken';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../util/db/eventDbService';
 import { handleFailedSubscriptionPayment } from './handleFailedSubscriptionPayment'
@@ -41,7 +41,7 @@ export const createSubscriptionPayment = async (payload: yup.InferType<typeof cr
   // proposal will be used as idempotency key, so we are insured that only one payment will be made for one proposal
   // (of one-time type)
   
-  let payment = await chargeBuyerToken(subscription.proposalId)
+  let payment = await chargeBuyerToken(subscription.proposalId, payload.subscriptionId)
 
   logger.info(`Charging finished for subscription payment with ID ${payment.id} with status ${payment.status}`, {
     payment,

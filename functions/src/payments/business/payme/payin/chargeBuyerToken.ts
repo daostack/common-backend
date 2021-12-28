@@ -18,7 +18,7 @@ import { PAYMENT_STATUSES } from "../../../../shared/enums/PAYMENT_STATUSES";
 import { SALE_STATUS } from "../../../../shared/enums/payme/STATUSES";
 import { IPayment } from "../../../../shared/interfaces/payments/IPayment";
 
-export const chargeBuyerToken = async (proposalId: string): Promise<IPayment> => {
+export const chargeBuyerToken = async (proposalId: string, subscriptionId?: string): Promise<IPayment> => {
 
     const proposal = await proposalDb.getProposal(proposalId);
 
@@ -108,7 +108,8 @@ export const chargeBuyerToken = async (proposalId: string): Promise<IPayment> =>
                     details: status_error_details
                 }
             }
-        )
+        ),
+        subscriptionId
     });
 
     return payment;
