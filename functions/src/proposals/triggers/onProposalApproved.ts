@@ -11,7 +11,7 @@ import { createEvent } from '../../util/db/eventDbService';
 import { fundProposal } from '../business/fundProposal';
 import { proposalDb } from '../database';
 
-import { chargeBuyerToken } from '../../payments/business/payme/payin/chargeBuyerToken';
+import { chargeBuyerToken } from '../../payments/business/payme/payIn/chargeBuyerToken';
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
 import { PaymentError } from '../../util/errors';
 
