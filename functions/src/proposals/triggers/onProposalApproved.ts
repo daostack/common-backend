@@ -11,9 +11,10 @@ import { createEvent } from '../../util/db/eventDbService';
 import { fundProposal } from '../business/fundProposal';
 import { proposalDb } from '../database';
 
-import { chargeBuyerToken } from '../../payments/business/payme/payin/chargeBuyerToken';
+import { chargeBuyerToken } from '../../payments/business/payme/payIn/chargeBuyerToken';
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
 import { PaymentError } from '../../util/errors';
+import { firestore } from 'firebase-admin';
 
 export const onProposalApproved = functions.firestore
   .document(`/${COLLECTIONS.Events}/{id}`)
@@ -22,6 +23,11 @@ export const onProposalApproved = functions.firestore
 
     if (event.type === EVENT_TYPES.FUNDING_REQUEST_ACCEPTED) {
       logger.info('Funding request was approved. Crunching some numbers');
+
+      await proposalDb.update({
+        id: event.objectId,
+        approvalDate: firestore.Timestamp.now()
+      })
 
       await fundProposal(event.objectId);
 
@@ -36,6 +42,11 @@ export const onProposalApproved = functions.firestore
     // @refactor
     if (event.type === EVENT_TYPES.REQUEST_TO_JOIN_ACCEPTED) {
       logger.info('Join request was approved. Starting to process payment');
+
+      await proposalDb.update({
+        id: event.objectId,
+        approvalDate: firestore.Timestamp.now()
+      })
 
       const proposal = await proposalDb.getJoinRequest(event.objectId);
 

@@ -2,6 +2,7 @@ import { IBaseEntity } from './IBaseEntity';
 import { IProposalVote } from './IProposalVote';
 import { IModeration } from './IModeration';
 import { ProposalType } from '../types/ProposalType';
+import { firestore } from 'firebase-admin';
 
 /**
  * The base proposal fields, that will be available
@@ -70,4 +71,6 @@ export interface IBaseProposal extends IBaseEntity {
      * Moderation object which holds reasons for reporting/hiding the message
      */
     moderation?: IModeration;
+
+    approvalDate? :firestore.Timestamp
 }
