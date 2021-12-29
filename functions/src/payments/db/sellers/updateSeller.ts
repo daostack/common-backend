@@ -8,7 +8,8 @@ import { SellersCollection } from './index';
  * @param seller - The updated payment
  * @param options - Options object, modifying the set behaviour
  */
-export const updateSeller = async (seller: ISeller): Promise<ISeller> => {
+
+export const updateSeller = async (seller: Partial<ISeller>, userId: string): Promise<Partial<ISeller>> => {
   const sellerDoc = {
     ...seller,
 
@@ -16,14 +17,13 @@ export const updateSeller = async (seller: ISeller): Promise<ISeller> => {
   };
 
   await SellersCollection
-      .doc(sellerDoc.id)
+      .doc(userId)
       .update(sellerDoc);
   
 
   logger.info('Updating seller', {
     updatedSeller: sellerDoc,
-    updatedAt: sellerDoc.updatedAt,
-    //previousUpdateAt: seller.updatedAt
+    updatedAt: sellerDoc.updatedAt
   });
 
   return sellerDoc;

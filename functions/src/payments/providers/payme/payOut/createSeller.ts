@@ -2,10 +2,10 @@ import axios from 'axios';
 import { externalRequestExecutor } from '../../../../util';
 import { ERROR_CODES } from '../../../../shared/enums/ERROR_CODES';
 import { paymeApi } from '../../../../settings';
-import { ISeller } from '../../../../shared/interfaces/payments/payme/ISeller';
-import { ISellerRequest } from '../../../../shared/interfaces/payments/payme/ISellerRequest';
+import { ISellerCreationRequest } from '../../../../shared/interfaces/payments/payme/ISellerCreationRequest';
+import { ISellerCreationResponse } from '../../../../shared/interfaces/payments/payme/ISellerCreationResponse';
 
-export const createSellerRequest = async (body: ISellerRequest): Promise<any> => {
+export const createSeller = async (body: ISellerCreationRequest): Promise<ISellerCreationResponse> => {
     const { data } = await externalRequestExecutor(
         async () => {
             const options = {
@@ -15,7 +15,7 @@ export const createSellerRequest = async (body: ISellerRequest): Promise<any> =>
                 ...body
             };
 
-            return await axios.post(`${paymeApi}/generate-sale`, options)
+            return await axios.post(`${paymeApi}/create-seller`, options)
         },
         {
             errorCode: ERROR_CODES.PayMeError,
