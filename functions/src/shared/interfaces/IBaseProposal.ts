@@ -1,8 +1,8 @@
 import { IBaseEntity } from './IBaseEntity';
 import { IProposalVote } from './IProposalVote';
 import { IModeration } from './IModeration';
-import { ILegalDocInfo } from './payments/ILegalDocInfo';
 import { ProposalType } from '../types/ProposalType';
+import { firestore } from 'firebase-admin';
 
 /**
  * The base proposal fields, that will be available
@@ -72,13 +72,5 @@ export interface IBaseProposal extends IBaseEntity {
      */
     moderation?: IModeration;
 
-    /**
-     * If the proposal has some linked legal docs
-     */
-    hasLegalDocs: boolean;
-
-    /**
-     * List of data about uploaded legal documents (which are linked to the proposal)
-     */
-     legalDocsInfo?: ILegalDocInfo[];
+    approvalDate? :firestore.Timestamp
 }

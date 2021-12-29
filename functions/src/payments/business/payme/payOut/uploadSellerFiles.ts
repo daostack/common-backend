@@ -6,11 +6,11 @@ import { LANGUAGES } from '../../../../shared/enums/payme/LANGUAGES';
 import { validate } from '../../../../util/validate';
 import { uploadSellerFilesRequestValidationSchema } from '../../../../shared/schemas/uploadSellerFilesRequestValidationSchema';
 import { sellerFileValidationSchema } from '../../../../shared/schemas/sellerFileValidationSchema';
-import { getClientKey, getSellerStoreKey } from '../../../providers/payme/utils';
+import { getClientKey } from '../../../providers/payme/utils';
 import { paymePayOutProvider } from '../../../providers/payme/payOut';
 
 export const uploadSellerFiles = async (proposalId: string) => {
-    const proposal = await proposalDb.getProposal(proposalId);
+    const proposal = await proposalDb.getFundingRequest(proposalId);
 
     if (!proposal) throw new NotFoundError('proposal', proposalId);
 
@@ -20,7 +20,7 @@ export const uploadSellerFiles = async (proposalId: string) => {
 
     const sellerFiles: ISellerFile[] = [];
 
-    await proposalLegalDocs.map(
+    proposalLegalDocs.map(
         async (
             {
                 name,
