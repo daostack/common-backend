@@ -2,6 +2,7 @@
 import { firestore } from 'firebase-admin';
 import { ISeller } from '../../../shared/interfaces/payments/payme/ISeller';
 import { SellersCollection } from './index';
+import { v4 } from 'uuid'
 
 /**
  * Prepares the passed seller for saving and saves it. Please note that
@@ -9,18 +10,18 @@ import { SellersCollection } from './index';
  * @param seller - the seller to be saved
  */
 
-
 // if you're copying existing code please change all names
-export const addSeller = async (seller: ISeller, userId: string): Promise<ISeller> => {
+export const addSeller = async (seller: ISeller): Promise<ISeller> => {
   const sellerDoc: ISeller = {
+    id: v4(),
     createdAt: firestore.Timestamp.now(),
     updatedAt: firestore.Timestamp.now(),
     ...seller
   };
 
   await SellersCollection
-    .doc(userId)
+    .doc(sellerDoc.id)
     .set(sellerDoc);
 
-  return sellerDoc;
+  return sellerDoc
 };
