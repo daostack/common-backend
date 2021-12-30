@@ -1,4 +1,3 @@
-import bodyParser from 'body-parser';
 import cors from 'cors';
 import express from 'express';
 
@@ -22,11 +21,6 @@ export const commonApp = (router?: express.Router, options?: ICommonAppOptions):
 
   app.use(sessions);
   app.use(ipMiddleware);
-
-  app.use(bodyParser.json());
-  app.use(bodyParser.urlencoded({
-    extended: true
-  }));
 
   app.use(express.json());
 

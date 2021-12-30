@@ -1,4 +1,4 @@
-import { isCardOwner } from '../../circlepay/cards/business/isCardOwner';
+import { isCardOwner } from '../../payments/business/isCardOwner';
 import { isCommonMember } from '../../common/business';
 import { commonDb } from '../../common/database';
 import { env } from '../../shared/configs/env';
@@ -14,6 +14,7 @@ import { IProposalLink } from '../../shared/interfaces/IProposalLink';
 import { IJoinRequestProposal } from '../../shared/interfaces/IJoinRequestProposal';
 import { createRequestToJoinValidationSchema } from '../../shared/schemas/createRequestToJoinValidationSchema';
 import { CreateRequestToJoinPayload } from '../../shared/types/CreateRequestToJoinPayload';
+import { CurrencySymbols } from '../../shared/enums/CURRENCIES';
 
 /**
  * Creates new join request based on the provided payload
@@ -30,8 +31,9 @@ export const createJoinRequest = async (payload: CreateRequestToJoinPayload): Pr
   // Acquire the required data
   const common = await commonDb.get(payload.commonId);
 
-  // @todo Make it work without difference for running in test mode (tests are needed for circlepay)
+  // @todo Make it work without difference for running in test mode
   // Check if the card is owned by the user (only if not in tests)
+  if (payload.cardId)
   if (
     !isTest &&
     payload.funding > 0 &&
@@ -59,8 +61,8 @@ export const createJoinRequest = async (payload: CreateRequestToJoinPayload): Pr
   if (common.metadata.minFeeToJoin > payload.funding
     && (!common.metadata.zeroContribution || payload.funding !== 0)) {
     throw new CommonError('The funding cannot be less than the minimum required funding', {
-        userMessage: `Your join request cannot be created, because the min fee to join is $${(common.metadata.minFeeToJoin / 100)
-          .toFixed(2)}, but you provided $${(payload.funding / 100).toFixed(2)}`,
+        userMessage: `Your join request cannot be created, because the min fee to join is ${CurrencySymbols.SHEKEL}${(common.metadata.minFeeToJoin / 100)
+          .toFixed(2)}, but you provided ${CurrencySymbols.SHEKEL}${(payload.funding / 100).toFixed(2)}`,
         statusCode: STATUS_CODES.BadRequest,
 
         payload,

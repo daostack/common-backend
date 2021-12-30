@@ -1,14 +1,16 @@
 import { CommonError } from './CommonError';
+import { ERROR_CODES } from '../../shared/enums/ERROR_CODES';
+import { STATUS_CODES } from '../../shared/enums/STATUS_CODES';
 
-/**
- * The exception that is thrown when something goes
- * wrong with the payment
- */
+
 export class PaymentError extends CommonError {
-  constructor(paymentId: string, circlePaymentId: string) {
-    super('The payment failed', {
-      paymentId,
-      circlePaymentId
+  constructor(argument: string, argumentValue?: any) {
+    super(`Payment failed!`, {
+      argument,
+      argumentValue,
+
+      statusCode: STATUS_CODES.InternalServerError,
+      errorCode: ERROR_CODES.PaymentError
     });
   }
 }

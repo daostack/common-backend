@@ -7,11 +7,12 @@ export enum COLLECTIONS {
     Commons = 'daos',
     Votes = 'votes',
     DiscussionMessage = 'discussionMessage',
-    CircleBalances = 'circleBalances',
     CommonEditHistory = 'commonEditHistory',
     Events = 'event',
     Cards = 'cards',
     Users = 'users',
     Discussion = 'discussion',
     Deleted = 'deleted',
+    billingDetails = 'billingDetails',
+    bankAccountDetails = 'bankAccountDetails',
 }

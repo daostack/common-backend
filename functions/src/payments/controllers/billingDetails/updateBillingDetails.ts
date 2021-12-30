@@ -1,0 +1,30 @@
+import { responseExecutor } from '../../../util';
+import { NotFoundError } from '../../../util/errors';
+import { validate } from '../../../util/validate';
+import { billingDetailsUpdateValidationSchema } from '../../../shared/schemas/billingDetailsUpdateValidationSchema';
+import { billingDetailsServices } from '../../services/billingDetails'
+import { BillingDetailsDb } from '../../db/billingDetails';
+
+
+export const updateBillingDetails = async (req, res, next) =>
+    await responseExecutor(
+        async () => {
+            const { user: { uid: userId } } = req;
+
+            const billingDetails = await BillingDetailsDb.get(userId);
+
+            if (!billingDetails) throw new NotFoundError(userId);
+
+            await validate(req.body, billingDetailsUpdateValidationSchema);
+
+            logger.info('Updating billing details', { userId }, { ...req.body });
+
+            return await billingDetailsServices.updateBillingDetails(req.body, userId);
+        },
+        {
+            req,
+            res,
+            next,
+            successMessage: `Updated billing details`
+        }
+    );

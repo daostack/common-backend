@@ -1,4 +1,4 @@
-import { PaymentStatus } from '../types/PaymentStatus';
+import { PAYMENT_STATUSES } from "../enums/PAYMENT_STATUSES";
 
 export interface ISubscriptionPayment {
     /**
@@ -9,5 +9,5 @@ export interface ISubscriptionPayment {
     /**
      * The current status of the payment
      */
-    paymentStatus: PaymentStatus;
+    paymentStatus: PAYMENT_STATUSES;
 }
