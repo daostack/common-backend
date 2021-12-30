@@ -14,7 +14,6 @@ export const createSeller = async (seller: ISeller, userId: string): Promise<ISe
     // Put the seller in the DB, with status: 'pending'
     seller.status = 'pending'
     seller.lastError = ''
-
     seller = await sellerDb.add(seller)
     
     // create request to payme with all the seller details for their approval
@@ -33,8 +32,8 @@ export const createSeller = async (seller: ISeller, userId: string): Promise<ISe
         seller_description : 'common.io manager',
         seller_person_business_type : 2000,
         seller_inc : 0,
-        seller_gender : 0,  // 0 or 1
-        seller_registration_date : '01/01/2022',  // must be DD/MM/YYYY formatted
+        seller_gender : 0,
+        seller_registration_date : '01/01/2022',
         seller_bank_code : bank.idNumber,
         seller_bank_branch : bank.branchNumber, 
         seller_bank_account_number : bank.accountNumber,
