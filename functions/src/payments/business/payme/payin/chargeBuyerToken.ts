@@ -1,9 +1,8 @@
 import { v4 } from "uuid";
 import { validate } from '../../../../util/validate';
 import { ArgumentError, UnauthorizedError, NotFoundError, CommonError } from "../../../../util/errors";
-import { md5Verification } from "../../../providers/payme/utils";
 import { paymePayInProvider } from "../../../providers/payme/payIn";
-import { getSellerStoreKey } from '../../../providers/payme/utils';
+import { getSellerStoreKey, md5Verification } from '../../../providers/payme/utils';
 import { proposalDb } from "../../../../proposals/database";
 import { userDb } from "../../../../users/database";
 import { paymentDb } from "../../../db/payments";
@@ -17,6 +16,7 @@ import { chargeBuyerTokenRequestValidationSchema } from '../../../../shared/sche
 import { PAYMENT_STATUSES } from "../../../../shared/enums/PAYMENT_STATUSES";
 import { SALE_STATUS } from "../../../../shared/enums/payme/STATUSES";
 import { IPayment } from "../../../../shared/interfaces/payments/IPayment";
+import { getPaymentFee } from "./getPaymentFee";
 
 export const chargeBuyerToken = async (proposalId: string, subscriptionId?: string): Promise<IPayment> => {
 
@@ -71,7 +71,7 @@ export const chargeBuyerToken = async (proposalId: string, subscriptionId?: stri
         switch (provider_payment_status) {
             case SALE_STATUS.COMPLETED:
                 logger.info(`[chargeBuyerToken] Payment confirmed!`,
-                { proposalId }, chargeBuyerTokenResponse);
+                    { proposalId }, chargeBuyerTokenResponse);
                 return PAYMENT_STATUSES.CONFIRMED
             default:
                 logger.error(`[chargeBuyerToken] Payment failed!`,
@@ -79,6 +79,8 @@ export const chargeBuyerToken = async (proposalId: string, subscriptionId?: stri
                 return PAYMENT_STATUSES.FAILED
         }
     }
+
+    const { fee, error: feeError } = await getPaymentFee(payme_sale_id);
 
     const payment = await paymentDb.add({
         type: 'one-time',
@@ -88,8 +90,9 @@ export const chargeBuyerToken = async (proposalId: string, subscriptionId?: stri
             currency: CURRENCIES.ILS
         },
         fees: {
-            amount: 0, // temporary until market fee fix
-            currency: CURRENCIES.ILS
+            amount: fee, // temporary until market fee fix
+            currency: CURRENCIES.ILS,
+            ...(feeError && { error: feeError })
         },
         source: {
             id: cardId,
