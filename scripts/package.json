@@ -7,12 +7,16 @@
   "license": "MIT",
   "private": true,
   "dependencies": {
+    "@notionhq/client": "^0.4.9",
+    "dotenv": "^10.0.0",
     "firebase-admin": "^10.0.0",
     "json-2-csv": "^3.14.4",
     "ts-node": "^10.4.0"
   },
   "scripts": {
-    "balances": "npx ts-node ./balances/export-balances",
-    "payments": "npx ts-node ./payments/CreatePaymentsReport"
+    "payments": "npx ts-node ./payments/CreatePaymentsReport",
+    "backup": "./backup/firestore-export.sh",
+    "download-latest": "./backup/download-latest.sh",
+    "firestore-import": "./backup/firestore-import.sh"
   }
 }

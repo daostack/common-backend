@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".", /* Base directory to resolve non-absolute module names. */
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "target": "ES5",
+    "paths": {
+      "interfaces/*": [
+        "../functions/src/shared/interfaces/*"
+      ],
+      "enums/*": [
+        "../functions/src/shared/enums/*"
+      ],
+      "types/*": [
+        "../functions/src/shared/types/*"
+      ],
+    }, /* A series of entries which re-map imports to lookup locations relative to the 'baseUrl'. */
+  }
+}

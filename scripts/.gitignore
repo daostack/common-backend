@@ -1,2 +1,3 @@
 **/*.csv
 **/ServiceAccount.json
+./backup/payloads

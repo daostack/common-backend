@@ -1,13 +1,7 @@
-import {
-  ICommon,
-  IPaymentAmount,
-  IUser
-} from '../../functions/src/shared/interfaces';
-import {PaymentStatus} from '../../functions/src/shared/types/PaymentStatus';
-import {PaymentType} from '../../functions/src/shared/types/PaymentType';
-import {SubscriptionStatus} from '../../functions/src/shared/types/SubscriptionStatus';
-import {timestampToDateString} from '../firebase';
-import {PaymentData} from '../types';
+import {getName} from './../firebase';
+import {PaymentType, PaymentStatus} from './old-interface';
+import {SubscriptionStatus} from 'types/SubscriptionStatus';
+import {PaymentData} from './PaymentData';
 
 // eslint-disable-next-line @typescript-eslint/ban-types
 export interface CommonCSVData {
@@ -18,13 +12,13 @@ export interface UserCSVData {
   userId: string;
 }
 interface FounderCSVData {
-  founder: string,
-  founderEmail: string,
+  founder: string;
+  founderEmail: string;
 }
 
 type Empty = '';
 
-export type PaymentCSVObject = {
+export type PaymentRowData = {
   paymentId: string;
   userEmail: string;
   commonId: string;
@@ -34,57 +28,13 @@ export type PaymentCSVObject = {
   date: string;
   amount: string;
   fees: string;
-  proposalId: string;
+  joinProposalId: string;
   common: string;
 } & CommonCSVData &
-  UserCSVData & FounderCSVData;
+  UserCSVData &
+  FounderCSVData;
 
-const getName = (user: IUser) =>
-  user.displayName || (user && `${user.firstName} ${user.lastName}`);
-const getAmountUSD = (amount: IPaymentAmount) => amount.amount * 0.01;
-
-export const paymentDataToPaymentCSVObject = (
-  row: PaymentData
-): PaymentCSVObject => {
-  const formatCommon = (common?: ICommon): CommonCSVData => {
-    return {
-      common: common?.name || ''
-    };
-  };
-  const formatUser = (user?: IUser) => {
-    return {
-      user: (user && getName(user)) || '',
-      userId: user?.uid || ''
-    };
-  };
-  const formatFounder = (founder?: IUser) => {
-    return {
-      founder: (founder && getName(founder)) || '',
-      founderEmail: (founder && founder.email) || ''
-    };
-  };
-  const {payment} = row;
-  const userEmail = row.user?.email || '';
-  const commonId = row.common?.id || '';
-  const type = row.payment.type || '';
-  return {
-    paymentId: payment.id,
-    userEmail,
-    commonId,
-    type,
-    subscriptionStatus: row.subscription?.status || '',
-    paymentStatus: payment.status,
-    date: timestampToDateString(payment.createdAt),
-    amount: `$${getAmountUSD(payment.amount)}`,
-    fees: `$${getAmountUSD(payment.fees)}`,
-    proposalId: payment.proposalId,
-    ...(row.common && formatCommon(row.common)),
-    ...(row.user && formatUser(row.user)),
-    ...(row.commonFounder && formatFounder(row.commonFounder))
-  };
-};
-
-interface PaymentCSVPerUserObject {
+export interface PaymentPerUserRowObject {
   email: string;
   userId: string;
   name: string;
@@ -95,23 +45,23 @@ interface PaymentCSVPerUserObject {
   activeSubscriptions: number;
 }
 
-export const paymentDataToPaymentCSVPerUser = (
-  rows: PaymentData[]
-): PaymentCSVPerUserObject[] => {
-  const updatePaymentCSVPerUser = (
-    users: Record<string, PaymentCSVPerUserObject>,
-    row: PaymentData
-  ): Record<string, PaymentCSVPerUserObject> => {
-    const user = row.user;
+export const paymentDataToPaymentPerUserRows = (
+  payments: PaymentData[]
+): PaymentPerUserRowObject[] => {
+  const updatePaymentPerUserReducer = (
+    users: Record<string, PaymentPerUserRowObject>,
+    payment: PaymentData
+  ): Record<string, PaymentPerUserRowObject> => {
+    const user = payment.user;
     if (user) {
       if (users[user.uid]) {
         const csvObject = users[user.uid];
         csvObject.payments += 1;
-        csvObject.totalAmountUSD += getAmountUSD(row.payment.amount);
-        csvObject.totalFeesUser += getAmountUSD(row.payment.fees);
-        if (row.subscription) {
+        csvObject.totalAmountUSD += payment.amountUSD;
+        csvObject.totalFeesUser += payment.feesUSD;
+        if (payment.subscription) {
           csvObject.subscriptions += 1;
-          if (row.subscription.status === 'Active') {
+          if (payment.subscription.status === 'Active') {
             csvObject.activeSubscriptions += 1;
           }
         }
@@ -120,16 +70,121 @@ export const paymentDataToPaymentCSVPerUser = (
           email: user.email,
           userId: user.uid,
           name: getName(user),
-          totalAmountUSD: getAmountUSD(row.payment.amount),
-          totalFeesUser: getAmountUSD(row.payment.fees),
+          totalAmountUSD: payment.amountUSD,
+          totalFeesUser: payment.feesUSD,
           payments: 1,
-          subscriptions: (row.subscription && 1) || 0,
-          activeSubscriptions: row.subscription?.status === 'Active' ? 1 : 0
+          subscriptions: (payment.subscription && 1) || 0,
+          activeSubscriptions: payment.subscription?.status === 'Active' ? 1 : 0
         };
       }
     }
     return users;
   };
 
-  return Object.values(rows.reduce(updatePaymentCSVPerUser, {}));
+  return Object.values(payments.reduce(updatePaymentPerUserReducer, {}));
+};
+
+export interface UserPaymentPerCommonRowObject {
+  commonId: string;
+  common: string;
+  email: string;
+  userId: string;
+  name: string;
+  subscriptionStatus: SubscriptionStatus | Empty;
+  totalPaidUSD: number;
+  totalFailedPaymentUSD: number;
+  feesUSD: number;
+  payments: number;
+}
+
+/**
+ * 
+ * @param payments 
+ * @returns 
+ */
+
+export const paymentDataToUserPaymentsPerCommonRows = (
+  payments: PaymentData[]
+): UserPaymentPerCommonRowObject[] => {
+  const updateUserPaymentsPerCommonReducer = (
+    data: Record<string, UserPaymentPerCommonRowObject>,
+    payment: PaymentData
+  ): Record<string, UserPaymentPerCommonRowObject> => {
+    const common = payment.common;
+    const user = payment.user;
+    if (common && user) {
+      const key = `${common.id}-${user.email}`;
+      const csvObject = data[key];
+      if (csvObject) {
+        csvObject.payments += 1;
+        if(payment.failed) {
+          csvObject.totalFailedPaymentUSD += payment.amountUSD;
+        } else {
+          csvObject.totalPaidUSD += payment.payIn;
+          csvObject.feesUSD += payment.feesUSD;
+        }
+      } else {
+        data[key] = {
+          commonId: payment.commonData.commonId,
+          common: payment.commonData.common,
+          name: payment.userData.name,
+          email: payment.userData.email,
+          userId: payment.userData.userId,
+          payments: 1,
+          subscriptionStatus: payment.subscription?.status || '',
+          totalPaidUSD: payment.failed ? 0 : payment.payIn,
+          feesUSD: payment.feesUSD,
+          totalFailedPaymentUSD: payment.failed ? payment.amountUSD : 0,
+        };
+      }
+    }
+    return data;
+  };
+  // expect subscription payment.subscription.charges should be equal to paid per user for common.
+  return Object.values(payments.reduce(updateUserPaymentsPerCommonReducer, {}));
+};
+
+export interface CommonPaymentPerCommonRowObject {
+  id: string;
+  name: string;
+  balanceUSD: number;
+  raisedUSD: number;
+  totalPaymentsUSD: number;
+  payments: number;
+  founder: string,
+  founderEmail: string
+}
+
+export const paymentDataToCommonPaymentsRows = (
+  payments: PaymentData[]
+): CommonPaymentPerCommonRowObject[] => {
+  const updateUserPaymentsPerCommonReducer = (
+    data: Record<string, CommonPaymentPerCommonRowObject>,
+    payment: PaymentData
+  ): Record<string, CommonPaymentPerCommonRowObject> => {
+    const common = payment.common;
+    if (common) {
+      const key = common.id;
+      const csvObject = data[key];
+      if (csvObject) {
+        if(!payment.failed) {
+          csvObject.payments += 1;
+          csvObject.totalPaymentsUSD += payment.payIn;
+        }
+      } else {
+        data[key] = {
+          id: payment.commonData.commonId,
+          name: payment.commonData.common,
+          balanceUSD: payment.common?.balance * 0.01,
+          raisedUSD: payment.common?.raised * 0.01,
+          totalPaymentsUSD: payment.payIn,
+          payments: 1,
+          founder: payment.founderData.name,
+          founderEmail: payment.founderData.founderEmail,
+        };
+      }
+    }
+    return data;
+  };
+  return Object.values(payments.reduce(updateUserPaymentsPerCommonReducer, {}));
 };
