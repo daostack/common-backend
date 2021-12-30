@@ -6,16 +6,22 @@ import { paymePayOutProvider } from '../../../providers/payme/payOut'
 import { ISeller } from '../../../../shared/interfaces/payments/payme/ISeller';
 import { sellerDb } from '../../../db/sellers';
 import { userDb } from '../../../../users/database'
+import { BankAccountDetailsDb } from '../../../../payments/db/bankAccountDetails';
+import { CommonError } from "../../../../util/errors";
 
 export const createSeller = async (seller: ISeller, userId: string): Promise<ISeller> => {
 
     // Put the seller in the DB, with status: 'pending'
     seller.status = 'pending'
     seller.lastError = ''
-    seller = await sellerDb.add(seller)
 
+    seller = await sellerDb.add(seller)
+    
     // create request to payme with all the seller details for their approval
     let user = await userDb.get(seller.userId)
+    if (!user?.id) throw new CommonError('could not find user.', {})
+    let bank = await BankAccountDetailsDb.get(seller.userId);
+    if (!bank?.billingDetails) throw new CommonError('could not find billing details.', {})
 
     let sellerRequest: ISellerCreationRequest = {
         seller_id : seller.id,
@@ -28,18 +34,19 @@ export const createSeller = async (seller: ISeller, userId: string): Promise<ISe
         seller_person_business_type : 2000,
         seller_inc : 0,
         seller_gender : 0,  // 0 or 1
-        seller_registration_date : '01/01/2022'  // must be DD/MM/YYYY formatted
-        //seller_phone : string() 
-        //seller_social_id : string() 
-        //seller_birthdate : string()  // must be DD/MM/YYYY formatted
-        //seller_social_id_issued : string()  // must be DD/MM/YYYY formatted
-        //seller_bank_code : number() 
-        //seller_bank_branch : number() 
-        //seller_bank_account_number : number() 
-        //seller_address_city : string() 
-        //seller_address_street : string() 
-        //seller_address_street_number : number() 
-        //seller_address_country : string()  // probably always IL at the moment, should be in enum
+        seller_registration_date : '01/01/2022',  // must be DD/MM/YYYY formatted
+        seller_bank_code : bank.idNumber,
+        seller_bank_branch : bank.branchNumber, 
+        seller_bank_account_number : bank.accountNumber,
+        seller_address_city : bank.billingDetails.city,
+        seller_address_street : bank.billingDetails.line1,
+        seller_address_street_number : bank.billingDetails.line2,
+        seller_address_country : bank.billingDetails.country,
+
+        seller_phone : '',
+        seller_social_id : '',
+        seller_social_id_issued : '',  // must be DD/MM/YYYY formatted
+        seller_birthdate : ''  // must be DD/MM/YYYY formatted
     }
     
     await validate(sellerRequest, createSellerRequestValidationSchema);
