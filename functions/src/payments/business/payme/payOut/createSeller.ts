@@ -7,9 +7,7 @@ import { ISeller } from '../../../../shared/interfaces/payments/payme/ISeller';
 import { sellerDb } from '../../../db/sellers';
 import { userDb } from '../../../../users/database'
 
-// added userId to be used as identifier for seller (if we'll want, atm we don't, but if we want multiple sellers for user just convert this to array or obj)
 export const createSeller = async (seller: ISeller, userId: string): Promise<ISeller> => {
-    // some in-house validation here maybe?
 
     // Put the seller in the DB, with status: 'pending'
     seller.status = 'pending'
