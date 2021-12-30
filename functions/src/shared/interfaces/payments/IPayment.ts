@@ -31,7 +31,7 @@ export interface IPayment extends IBaseEntity {
     /**
      * the fee charged
      */
-    fee: IPaymentFees
+    fees: IPaymentFees
 
     /**
      * The source of the payment

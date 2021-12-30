@@ -87,13 +87,12 @@ export const chargeBuyerToken = async (proposalId: string, subscriptionId?: stri
             amount: funding,
             currency: CURRENCIES.ILS
         },
-        fee: {
+        fees: {
             amount: 0, // temporary until market fee fix
             currency: CURRENCIES.ILS
         },
         source: {
             id: cardId,
-            transactionId: payme_transaction_id,
             saleId: payme_sale_id,
             provider: 'PAYME'
         },
