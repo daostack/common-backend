@@ -17,7 +17,7 @@ export const createSellerRequestValidationSchema = yup.object({
     seller_bank_account_number: yup.number().required(),
     seller_description: yup.string().required(), // limit to 255 chars just in case
     seller_site_url: yup.string().required(), // regex url check ?
-    seller_person_business_type: yup.string().required(), // need to add seller business category types? or will it always be same option?
+    seller_person_business_type: yup.number().required(), // need to add seller business category types? or will it always be same option?
     seller_inc: yup.number().required(), // show always be private (0)
     seller_registration_date: yup.string().required(), // must be DD/MM/YYYY formatted
     seller_address_city: yup.string().required(),

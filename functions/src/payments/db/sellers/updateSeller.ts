@@ -9,18 +9,16 @@ import { SellersCollection } from './index';
  * @param options - Options object, modifying the set behaviour
  */
 
-export const updateSeller = async (seller: Partial<ISeller>, userId: string): Promise<Partial<ISeller>> => {
+export const updateSeller = async (seller: Partial<ISeller>): Promise<Partial<ISeller>> => {
   const sellerDoc = {
     ...seller,
-
     updatedAt: firestore.Timestamp.now()
   };
 
   await SellersCollection
-      .doc(userId)
+      .doc(seller.id)
       .update(sellerDoc);
   
-
   logger.info('Updating seller', {
     updatedSeller: sellerDoc,
     updatedAt: sellerDoc.updatedAt
