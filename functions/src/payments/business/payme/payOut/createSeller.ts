@@ -12,7 +12,7 @@ import { CommonError } from "../../../../util/errors";
 export const createSeller = async (seller: ISeller, userId: string): Promise<ISeller> => {
 
     // Put the seller in the DB, with status: 'pending'
-    seller.status = 'pending'
+    seller.status = 'draft'
     seller.lastError = ''
     seller = await sellerDb.add(seller)
     
@@ -51,7 +51,7 @@ export const createSeller = async (seller: ISeller, userId: string): Promise<ISe
 
     let res = await paymePayOutProvider.createSeller(sellerRequest)
     if (res?.status_code == 0 ) {
-        seller.status = 'approved'
+        seller.status = 'pending'
         seller.lastError = ''
         seller.paymeSellerId = res.seller_payme_id
         seller.secret = res.seller_payme_secret
