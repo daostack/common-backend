@@ -41,11 +41,10 @@ export const createSeller = async (seller: ISeller, userId: string): Promise<ISe
         seller_address_street : bank.billingDetails.line1,
         seller_address_street_number : bank.billingDetails.line2,
         seller_address_country : bank.billingDetails.country,
-
+        seller_social_id : bank.billingDetails.socialId,
         seller_phone : '',
-        seller_social_id : '',
-        seller_social_id_issued : '',  // must be DD/MM/YYYY formatted
-        seller_birthdate : ''  // must be DD/MM/YYYY formatted
+        seller_social_id_issued : '01/01/2020',
+        seller_birthdate : '01/01/2000'
     }
     
     await validate(sellerRequest, createSellerRequestValidationSchema);
@@ -60,6 +59,7 @@ export const createSeller = async (seller: ISeller, userId: string): Promise<ISe
     } else {
         seller.lastError = res.status_error_details
         seller.status = 'failed'
+        throw new CommonError('PAYME seller creation failed.', {})
     }
 
     return seller;
