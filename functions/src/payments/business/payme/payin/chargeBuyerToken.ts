@@ -90,7 +90,7 @@ export const chargeBuyerToken = async (proposalId: string, subscriptionId?: stri
             currency: CURRENCIES.ILS
         },
         fees: {
-            amount: fee, // temporary until market fee fix
+            amount: fee,
             currency: CURRENCIES.ILS,
             ...(feeError && { error: feeError })
         },
