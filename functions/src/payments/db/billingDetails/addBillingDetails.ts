@@ -4,7 +4,7 @@ import { IBillingDetails } from '../../../shared/interfaces/payments/billingDeta
 import { BillingDetailsCollection } from './index';
 
 
-export const addBillingDetails = async (billingDetails: IBillingDetails, userId: string): Promise<IBillingDetails> => {
+export const addBillingDetails = async (billingDetails: IBillingDetails): Promise<IBillingDetails> => {
   const billingDetailsDoc: IBillingDetails = {
     createdAt: firestore.Timestamp.now(),
     updatedAt: firestore.Timestamp.now(),
@@ -12,7 +12,7 @@ export const addBillingDetails = async (billingDetails: IBillingDetails, userId:
   };
 
   try {
-    await BillingDetailsCollection.doc(userId).set(billingDetailsDoc, { merge: false });
+    await BillingDetailsCollection.doc().set(billingDetailsDoc, { merge: false });
   } catch (e) {
     throw new CommonError('Could not add billing details', e);
   }

@@ -12,7 +12,8 @@ export const updateBillingDetails = async (billingDetails: IBillingDetailsUpdate
     };
 
     try {
-        await BillingDetailsCollection.doc(userId).update(billingDetailsDoc);
+        const res = await BillingDetailsCollection.where('userId', '==', userId).get();
+        await res.docs[0].ref.update(billingDetailsDoc);
     } catch (e) {
         throw new CommonError('Could not update billing details', e)
     }
