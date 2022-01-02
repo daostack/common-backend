@@ -42,8 +42,8 @@ export const createSeller = async (seller: ISeller, userId: string): Promise<ISe
         seller_address_street_number : bank.billingDetails.line2,
         seller_address_country : bank.billingDetails.country,
         seller_social_id : bank.billingDetails.socialId,
-        seller_phone : '',
         seller_social_id_issued : '01/01/2020',
+        seller_phone : '',
         seller_birthdate : '01/01/2000'
     }
     
