@@ -1,14 +1,17 @@
 import * as yup from 'yup';
 import { URL_REGEX } from '../constants/URL_REGEX';
 
-export const legalDocInfoValidationSchema = yup.object({
+/**
+ * a generic schema for an uploaded legal doc (i.e social id, bank confirmation, invoice, etc.)
+ */
+export const DocInfoValidationSchema = yup.object({
     //file's name
     name: yup.string().required(),
 
     //legal doc's type by the PayMe gradation (1-28)
     legalType: yup.number().required(),
 
-    //how much money is charging
+    //how much money is charged (per invoice if exists)
     amount: yup.number().optional(),
 
     //file's format

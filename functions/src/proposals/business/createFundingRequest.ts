@@ -63,6 +63,7 @@ export const createFundingRequest = async (payload: CreateFundingProposalPayload
 
     countdownPeriod: env.durations.funding.countdownPeriod,
     quietEndingPeriod: env.durations.funding.quietEndingPeriod,
+    payoutDocs: []
   });
 
   // Emit funding request created event
