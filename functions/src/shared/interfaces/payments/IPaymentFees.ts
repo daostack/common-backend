@@ -10,4 +10,9 @@ export interface IPaymentFees {
      * The currency of the payment
      */
     currency: CURRENCIES;
+
+    /**
+     * in case an error occured when fetching fees
+     */
+    error?: string
 }
