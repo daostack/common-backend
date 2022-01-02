@@ -23,7 +23,7 @@ export const addBillingDetails = async (req, res, next) =>
 
             logger.info(`Adding billing details`, { userId }, { ...req.body });
 
-            return await billingDetailsServices.addBillingDetails(req.body, userId);
+            return await billingDetailsServices.addBillingDetails({ ...req.body, userId });
         },
         {
             req,

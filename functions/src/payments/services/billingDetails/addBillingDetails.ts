@@ -2,5 +2,5 @@ import { IBillingDetails } from '../../../shared/interfaces/payments/billingDeta
 import { BillingDetailsDb } from '../../db/billingDetails';
 
 
-export const addBillingDetails = async (details: IBillingDetails, userId: string): Promise<IBillingDetails> => 
-    await BillingDetailsDb.add(details, userId);
+export const addBillingDetails = async (details: IBillingDetails): Promise<IBillingDetails> => 
+    await BillingDetailsDb.add(details);
