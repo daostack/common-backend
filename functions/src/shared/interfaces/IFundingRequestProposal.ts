@@ -65,4 +65,9 @@ import { ProposalFundingState } from '../types/ProposalFundingState';
      * List of data about uploaded legal documents (which are linked to the proposal)
      */
      payoutDocs: IDocInfo[];
+
+     /**
+      * Optional user comment on payout Docs
+      */
+     payoutDocsComment?: string
 }

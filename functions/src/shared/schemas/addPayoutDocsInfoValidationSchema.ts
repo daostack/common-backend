@@ -4,5 +4,7 @@ import { DocInfoValidationSchema } from './DocInfoValidationSchema';
 export const addPayoutDocsInfoValidationSchema = yup.object({
     proposalID: yup.string().required(),
 
-    docsInfo: yup.array(DocInfoValidationSchema).min(1).required(),
+    payoutDocs: yup.array(DocInfoValidationSchema).min(1).required(),
+
+    payoutDocsComment: yup.string().optional()
 });
