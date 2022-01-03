@@ -21,10 +21,14 @@ export interface IEnv {
       adminMail: string;
     };
 
-    circlepay: {
+    payme: {
       apiUrl: string;
-      apiKey: string;
     };
+
+    redis: {
+      REDISHOST: string,
+      REDISPORT: number
+    }
 
     durations: {
       funding: {

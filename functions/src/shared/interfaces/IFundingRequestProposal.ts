@@ -2,6 +2,7 @@ import { IBaseProposal } from './IBaseProposal';
 import { IProposalDescription } from './IProposalDescription';
 import { IProposalImage } from './IProposalImage';
 import { IProposalFile } from './IProposalFile';
+import { IDocInfo } from './payments/IDocInfo';
 
 import { FundingRequestState } from '../types/FundingRequestState';
 import { ProposalFundingState } from '../types/ProposalFundingState';
@@ -59,4 +60,14 @@ import { ProposalFundingState } from '../types/ProposalFundingState';
        */
       funded: boolean;
     };
+
+    /**
+     * List of data about uploaded legal documents (which are linked to the proposal)
+     */
+     payoutDocs: IDocInfo[];
+
+     /**
+      * Optional user comment on payout Docs
+      */
+     payoutDocsComment?: string
 }

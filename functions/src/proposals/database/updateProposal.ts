@@ -4,7 +4,7 @@ import Transaction = admin.firestore.Transaction;
 import { IProposal } from '../../shared/interfaces/IProposal';
 import { WithRequired } from '../../shared/types/WithRequired';
 import { IdentifiablePartialProposal } from '../../shared/types/IdentifiablePartialProposal';
-
+import { getProposal } from './getProposal';
 import { ProposalsCollection } from './index';
 
 /**
@@ -13,6 +13,8 @@ import { ProposalsCollection } from './index';
  * @param proposal - The updated proposal
  */
 export const updateProposal = async (proposal: WithRequired<IProposal, 'id'> | IProposal): Promise<WithRequired<IProposal, 'id'>> => {
+  await getProposal(proposal.id); //will automatically throw a NotFoundError(...) if doesn't exist
+
   const proposalDoc = {
     ...proposal,
 

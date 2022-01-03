@@ -3,47 +3,6 @@ import { EventContext } from 'firebase-functions/lib/cloud-functions';
 
 export type Promisable<T> = T | Promise<T>;
 
-export type CirclePaymentStatus = 'pending' | 'confirmed' | 'paid' | 'failed';
-
-export interface IPaymentSource {
-  id: string;
-  type: string;
-}
-
-export interface IPaymentAmount {
-  amount: string;
-  currency: string;
-}
-
-export interface IPaymentRefund {
-  id: string;
-  type: 'payment' | string;
-  amount: IPaymentAmount;
-  status: CirclePaymentStatus;
-}
-
-
-export interface ICircleNotification {
-  clientId: string;
-  notificationType: 'payments' | string;
-
-  payment: {
-    id: string;
-    merchantId: string;
-    merchantWalletId: string;
-
-    status: CirclePaymentStatus;
-
-    amount: IPaymentAmount;
-    source: IPaymentSource;
-
-    createDate: Date;
-    updateDate: Date;
-
-    refunds: IPaymentRefund[];
-  }
-}
-
 /**
  * This is just generic trigger function
  *
