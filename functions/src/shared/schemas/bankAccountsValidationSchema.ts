@@ -1,16 +1,11 @@
 import * as yup from 'yup';
+import { DocInfoValidationSchema } from './DocInfoValidationSchema';
 
 
 export const bankAccountDetailsValidationSchema = yup.object({
     /**
-    * Id Number of the bank account holder.
-    */
-    idNumber: yup.number().required(),
-
-    /**
      * Bank name.
     */
-
     bankName: yup.string().required(),
 
     /**
@@ -27,4 +22,9 @@ export const bankAccountDetailsValidationSchema = yup.object({
      * Account holder full name.
     */
     accountHolderFullName: yup.string().required(),
+
+    /**
+     * Identification documents (social id, bank confirmation)
+     */
+    identificationDocs: yup.array(DocInfoValidationSchema).min(2).required(),
 });
