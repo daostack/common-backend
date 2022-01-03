@@ -9,6 +9,11 @@ export const bankAccountDetailsValidationSchema = yup.object({
     bankName: yup.string().required(),
 
     /**
+     * Bank code.
+    */
+     bankCode: yup.number().required(),
+
+    /**
      * Branch number.
     */
     branchNumber: yup.number().required(),

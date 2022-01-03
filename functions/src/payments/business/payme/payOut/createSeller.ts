@@ -34,7 +34,7 @@ export const createSeller = async (seller: ISeller, userId: string): Promise<ISe
         seller_inc : 0,
         seller_gender : 0,
         seller_registration_date : '01/01/2022',
-        seller_bank_code : bank.idNumber,
+        seller_bank_code : bank.bankCode,
         seller_bank_branch : bank.branchNumber, 
         seller_bank_account_number : bank.accountNumber,
         seller_address_city : bank.billingDetails.city,
