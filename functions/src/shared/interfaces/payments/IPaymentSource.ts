@@ -5,11 +5,6 @@ export interface IPaymentSource {
     id: string;
 
     /**
-     * Transaction ID as given from the payment processor (provider)
-     */
-    transactionId: string
-
-    /**
      * sale ID as given from the payment processor (provider)
      */
     saleId?: string

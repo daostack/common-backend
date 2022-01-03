@@ -4,7 +4,10 @@ import { BillingDetailsCollection } from './index';
 
 export const deleteBillingDetails = async (userId: string) => {
   try {
-    return await BillingDetailsCollection.doc(userId).delete();
+    const res = await BillingDetailsCollection.where('userId', '==', userId).get();
+    await res.docs[0].ref.delete();
+
+    return res.docs[0].data(); 
   } catch (e) {
     throw new CommonError('Could not delete billing details', e);
   }
