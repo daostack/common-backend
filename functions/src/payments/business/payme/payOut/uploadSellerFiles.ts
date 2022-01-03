@@ -8,19 +8,22 @@ import { uploadSellerFilesRequestValidationSchema } from '../../../../shared/sch
 import { sellerFileValidationSchema } from '../../../../shared/schemas/sellerFileValidationSchema';
 import { getClientKey } from '../../../providers/payme/utils';
 import { paymePayOutProvider } from '../../../providers/payme/payOut';
+import { BankAccountDetailsDb } from '../../../db/bankAccountDetails';
 
 export const uploadSellerFiles = async (proposalId: string) => {
     const proposal = await proposalDb.getFundingRequest(proposalId);
 
     if (!proposal) throw new NotFoundError('proposal', proposalId);
 
-    const proposalLegalDocs = proposal.payoutDocs;
+    const { identificationDocs } = await BankAccountDetailsDb.get(proposal.proposerId);
 
-    if (proposalLegalDocs.length === 0) throw new NotImplementedError('The proposal has not any legal docs.');
+    // pull seller id that payme returns from sellers collection and validate it's the same one?
+
+    if (identificationDocs.length === 0) throw new NotImplementedError('The proposal has not any legal docs.');
 
     const sellerFiles: ISellerFile[] = [];
 
-    proposalLegalDocs.map(
+    identificationDocs.map(
         async (
             {
                 name,
@@ -51,12 +54,12 @@ export const uploadSellerFiles = async (proposalId: string) => {
 
     const body = {
         payme_client_key: await getClientKey(),
-        seller_payme_id: '',// TODO: will contain the seller id that we want to validate
+        seller_payme_id: '',    // inject seller id of user we're trying to validate
         seller_files: sellerFiles,
         language: LANGUAGES.EN,
     };
 
     await validate(body, uploadSellerFilesRequestValidationSchema);
 
-    return (await paymePayOutProvider.uploadSellerFiles(body));
+    return (await paymePayOutProvider.uploadSellerFiles(body)); // check response and return accordingly? (err or success)
 };
