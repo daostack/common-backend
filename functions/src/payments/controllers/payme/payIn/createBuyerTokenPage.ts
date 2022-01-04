@@ -5,8 +5,6 @@ import { getSellerStoreKey } from '../../../providers/payme/utils';
 import { paymePayInService } from '../../../services/payme/payIn';
 import { ICreateBuyerTokenPagePayload } from '../../../../shared/interfaces/payments/payme/ICreateBuyerTokenPage';
 import { SALE_TYPES } from '../../../../shared/enums/payme/SALE_TYPES';
-import { BillingDetailsDb } from '../../../db/billingDetails';
-
 
 // Endpoint to create a buyer token for given credit card details - no charge
 export const createBuyerTokenPage = async (req, res, next) =>
@@ -17,10 +15,6 @@ export const createBuyerTokenPage = async (req, res, next) =>
             if (!cardId || typeof cardId !== 'string') throw new ArgumentError('cardId', { cardId });
 
             const { user: { uid: userId } } = req;
-
-            const billingDetails = await BillingDetailsDb.get(userId);
-
-            if (!billingDetails) throw new NotFoundError('billing details');
         
             const body: ICreateBuyerTokenPagePayload = {
                 transaction_id: cardId,
