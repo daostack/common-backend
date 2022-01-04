@@ -8,6 +8,7 @@ import { sellerDb } from '../../../db/sellers';
 import { userDb } from '../../../../users/database'
 import { BankAccountDetailsDb } from '../../../../payments/db/bankAccountDetails';
 import { CommonError } from "../../../../util/errors";
+import { uploadSellerFiles } from '../../../../payments/business/payme/payOut/uploadSellerFiles';
 
 export const createSeller = async (seller: ISeller, userId: string): Promise<ISeller> => {
 
@@ -56,10 +57,19 @@ export const createSeller = async (seller: ISeller, userId: string): Promise<ISe
         seller.paymeSellerId = res.seller_payme_id
         seller.secret = res.seller_payme_secret
         seller.publicKey = res.seller_public_key?.uuid        
+
     } else {
         seller.lastError = res.status_error_details
         seller.status = 'failed'
         throw new CommonError('PAYME seller creation failed.', {})
+    }
+
+    // if succeeded, attach the uploaded seller documents
+    if ( seller.status == 'pending' ) {
+        let res = await uploadSellerFiles(seller)
+        if ( res.status_code != '0' ) {
+            throw new CommonError('seller was submitted successfully, but could not attach uploaded document files to PAYME. error: ' + res.status_error_code + ' ' + res.status_error_details, {})
+        }
     }
 
     return seller;

@@ -1,5 +1,4 @@
-import { proposalDb } from '../../../../proposals/database';
-import { NotFoundError, NotImplementedError } from '../../../../util/errors';
+import { NotImplementedError } from '../../../../util/errors';
 import { ISellerFile } from '../../../../shared/interfaces/payments/payme/ISellerFile';
 import { IDocInfo } from '../../../../shared/interfaces/payments/IDocInfo';
 import { LANGUAGES } from '../../../../shared/enums/payme/LANGUAGES';
@@ -9,17 +8,12 @@ import { sellerFileValidationSchema } from '../../../../shared/schemas/sellerFil
 import { getClientKey } from '../../../providers/payme/utils';
 import { paymePayOutProvider } from '../../../providers/payme/payOut';
 import { BankAccountDetailsDb } from '../../../db/bankAccountDetails';
+import { ISeller } from '../../../../shared/interfaces/payments/payme/ISeller';
 
-export const uploadSellerFiles = async (proposalId: string) => {
-    const proposal = await proposalDb.getFundingRequest(proposalId);
+export const uploadSellerFiles = async (seller: ISeller) => {
 
-    if (!proposal) throw new NotFoundError('proposal', proposalId);
-
-    const { identificationDocs } = await BankAccountDetailsDb.get(proposal.proposerId);
-
-    // pull seller id that payme returns from sellers collection and validate it's the same one?
-
-    if (identificationDocs.length === 0) throw new NotImplementedError('The proposal has not any legal docs.');
+    const { identificationDocs } = await BankAccountDetailsDb.get(seller.userId);
+    if (identificationDocs.length === 0) throw new NotImplementedError('The user has not any legal docs.');
 
     const sellerFiles: ISellerFile[] = [];
 
@@ -50,11 +44,11 @@ export const uploadSellerFiles = async (proposalId: string) => {
     );
 
     if (sellerFiles.length === 0)
-        throw new NotImplementedError('The proposal has not any docs that are suitable for PayMe provider.');
+        throw new NotImplementedError('The user has not any docs that are suitable for PayMe provider.');
 
     const body = {
         payme_client_key: await getClientKey(),
-        seller_payme_id: '',    // inject seller id of user we're trying to validate
+        seller_payme_id: seller.paymeSellerId,
         seller_files: sellerFiles,
         language: LANGUAGES.EN,
     };
