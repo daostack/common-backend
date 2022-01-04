@@ -17,7 +17,7 @@ export const uploadSellerFiles = async (seller: ISeller) => {
 
     const sellerFiles: ISellerFile[] = [];
 
-    identificationDocs.map(
+    await Promise.all(identificationDocs.map(
         async (
             {
                 name,
@@ -37,11 +37,11 @@ export const uploadSellerFiles = async (seller: ISeller) => {
                 await validate(fileData, sellerFileValidationSchema);
 
                 sellerFiles.push(fileData);
-            } catch(err) {
+            } catch (err) {
                 return;
             }
         }
-    );
+    ));
 
     if (sellerFiles.length === 0)
         throw new NotImplementedError('The user has not any docs that are suitable for PayMe provider.');
@@ -54,6 +54,8 @@ export const uploadSellerFiles = async (seller: ISeller) => {
     };
 
     await validate(body, uploadSellerFilesRequestValidationSchema);
+
+    logger.notice("Trying to upload seller documents (PayMe)...", { seller, identificationDocs })
 
     return (await paymePayOutProvider.uploadSellerFiles(body)); // check response and return accordingly? (err or success)
 };

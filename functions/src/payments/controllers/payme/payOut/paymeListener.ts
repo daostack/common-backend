@@ -6,7 +6,6 @@ import { sellerDb } from '../../../../payments/db/sellers';
 // curl -H 'authorization: {"uid":"1"}' http://localhost:5003/common-dev-dea4e/us-central1/payments/payme/payout/payme-listener -d 'seller_id=123&status_code=1&notify_type=seller-update'
 
 export const paymeListener = async (req, res, next) => {
-
     await responseExecutor(
       async () => {
 
