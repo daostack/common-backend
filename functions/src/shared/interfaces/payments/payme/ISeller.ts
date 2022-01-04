@@ -5,6 +5,4 @@ export interface ISeller extends IBaseEntity {
     paymeSellerId: string,
     status: string,
     lastError: string,
-    secret: string,
-    publicKey: string
 }
