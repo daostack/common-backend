@@ -1,6 +1,6 @@
 import { BankAccountDetailsDb } from '../../db/bankAccountDetails';
-import { IBankAccountDetailsUpdate } from '../../../shared/interfaces/payments/bankAccountDetails/IBankAccountDetailsUpdate';
+import { IOnlyBankAccountDetails } from '../../../shared/interfaces/payments/bankAccountDetails/IBankAccountDetails';
 
 
-export const updateBankAccountDetails = async (details: IBankAccountDetailsUpdate, userId: string): Promise<IBankAccountDetailsUpdate> => 
+export const updateBankAccountDetails = async (details: Partial<IOnlyBankAccountDetails>, userId: string): Promise<Partial<IOnlyBankAccountDetails>> => 
     await BankAccountDetailsDb.update(details, userId)

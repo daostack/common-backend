@@ -1,10 +1,10 @@
 import { firestore } from 'firebase-admin';
 import { CommonError } from '../../../util/errors';
-import { IBankAccountDetailsUpdate } from '../../../shared/interfaces/payments/bankAccountDetails/IBankAccountDetailsUpdate';
+import { IOnlyBankAccountDetails } from '../../../shared/interfaces/payments/bankAccountDetails/IBankAccountDetails'
 import { BankAccountDetailsCollection } from './index';
 
 
-export const updateBankAccountDetails = async (bankAccount: IBankAccountDetailsUpdate, userId: string): Promise<IBankAccountDetailsUpdate> => {
+export const updateBankAccountDetails = async (bankAccount: Partial<IOnlyBankAccountDetails>, userId: string): Promise<Partial<IOnlyBankAccountDetails>> => {
     const bankAccountDoc = {
         ...bankAccount,
 
