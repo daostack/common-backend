@@ -4,18 +4,18 @@ import { IBankAccountDetails } from '../../../shared/interfaces/payments/bankAcc
 import { BankAccountDetailsCollection } from './index';
 
 
-export const addBankAccountDetails = async (billingDetails: IBankAccountDetails, userId: string): Promise<IBankAccountDetails> => {
-  const billingDetailsDoc: IBankAccountDetails = {
+export const addBankAccountDetails = async (bankAccountDetails: IBankAccountDetails): Promise<IBankAccountDetails> => {
+  const bankAccountDetailsDoc: IBankAccountDetails = {
     createdAt: firestore.Timestamp.now(),
     updatedAt: firestore.Timestamp.now(),
-    ...billingDetails
+    ...bankAccountDetails
   };
 
   try {
-    await BankAccountDetailsCollection.doc(userId).set(billingDetailsDoc, { merge: false });
+    await BankAccountDetailsCollection.doc().set(bankAccountDetailsDoc, { merge: false });
   } catch (e) {
     throw new CommonError('Could not add bank account details', e);
   }
 
-  return billingDetailsDoc;
+  return bankAccountDetailsDoc;
 };

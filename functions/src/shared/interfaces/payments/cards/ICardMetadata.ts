@@ -1,11 +1,5 @@
-import { IOnlyBillingDetails } from '../billingDetails/IBillingDetails';
-/**
- * Unrelated to the payment data, that may be useful for
- * the UI or fraud prevention
- */
-export interface ICardMetadata {
-    billingDetails: IOnlyBillingDetails;
-  
+
+export interface ICardMetadata {  
     /**
      * The network of the card.
      * better create enums
