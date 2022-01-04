@@ -10,18 +10,23 @@ import { BankAccountDetailsDb } from '../../../../payments/db/bankAccountDetails
 import { CommonError } from "../../../../util/errors";
 import { uploadSellerFiles } from '../../../../payments/business/payme/payOut/uploadSellerFiles';
 
-export const createSeller = async (seller: ISeller, userId: string): Promise<ISeller> => {
+export const createSeller = async (userId: string): Promise<ISeller> => {
+
+    let user = await userDb.get(userId)
+    if ( !user ) throw new CommonError('could not find user.', {})
+    let bank = await BankAccountDetailsDb.get(userId);
+    if ( !bank ) throw new CommonError('could not find user bank account.', {})
 
     // Put the seller in the DB, with status: 'pending'
-    seller.status = 'draft'
-    seller.lastError = ''
-    seller = await sellerDb.add(seller)
-    
+    let sellerDraft = {
+      userId,
+      paymeSellerId: '',
+      status: 'draft',
+      lastError: '',
+    }
+    let seller = await sellerDb.add(sellerDraft)
+
     // create request to payme with all the seller details for their approval
-    let user = await userDb.get(seller.userId)
-    if (!user?.id) throw new CommonError('could not find user.', {})
-    let bank = await BankAccountDetailsDb.get(seller.userId);
-    
     let sellerRequest: ISellerCreationRequest = {
         seller_id : seller.id,
         payme_client_key : await getClientKey(),
@@ -54,8 +59,6 @@ export const createSeller = async (seller: ISeller, userId: string): Promise<ISe
         seller.status = 'pending'
         seller.lastError = ''
         seller.paymeSellerId = res.seller_payme_id
-        seller.secret = res.seller_payme_secret
-        seller.publicKey = res.seller_public_key?.uuid        
 
     } else {
         seller.lastError = res.status_error_details

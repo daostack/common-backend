@@ -3,6 +3,7 @@ import { firestore } from 'firebase-admin';
 import { ISeller } from '../../../shared/interfaces/payments/payme/ISeller';
 import { SellersCollection } from './index';
 import { v4 } from 'uuid'
+import { BaseEntity } from 'functions/src/shared/types/BaseEntity';
 
 /**
  * Prepares the passed seller for saving and saves it. Please note that
@@ -11,7 +12,7 @@ import { v4 } from 'uuid'
  */
 
 // if you're copying existing code please change all names
-export const addSeller = async (seller: ISeller): Promise<ISeller> => {
+export const addSeller = async (seller: Omit<ISeller,BaseEntity> ): Promise<ISeller> => {
   const sellerDoc: ISeller = {
     id: v4(),
     createdAt: firestore.Timestamp.now(),
