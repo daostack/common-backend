@@ -1,6 +1,6 @@
 import { responseExecutor } from '../../../util';
 import { NotFoundError } from '../../../util/errors';
-import { bankAccountDetailsServices } from '../../services/bankAccountDetails';
+import { bankAccountDetailsService } from '../../services/bankAccountDetails';
 import { BankAccountDetailsDb } from '../../db/bankAccountDetails';
 
 
@@ -15,7 +15,7 @@ export const deleteBankAccountDetails = async (req, res, next) =>
 
             logger.notice(`Deleting bank account details`, { userId }, { data });
 
-            await bankAccountDetailsServices.deleteBankAccountDetails(userId);
+            await bankAccountDetailsService.deleteBankAccountDetails(userId);
 
             return data;
         },

@@ -3,7 +3,7 @@ import { NotFoundError } from '../../../util/errors';
 import { validate } from '../../../util/validate';
 import { bankAccountDetailsUpdateValidationSchema } from '../../../shared/schemas/bankAccountDetailsUpdateValidationSchema';
 import { BankAccountDetailsDb } from '../../db/bankAccountDetails';
-import { bankAccountDetailsServices } from '../../services/bankAccountDetails/index';
+import { bankAccountDetailsService } from '../../services/bankAccountDetails/index';
 
 
 export const updateBankAccountDetails = async (req, res, next) =>
@@ -19,7 +19,7 @@ export const updateBankAccountDetails = async (req, res, next) =>
 
             logger.info('Updating bank account details', { userId }, { ...req.body });
 
-            return await bankAccountDetailsServices.updateBankAccountDetails(req.body, userId);
+            return await bankAccountDetailsService.updateBankAccountDetails(req.body, userId);
         },
         {
             req,
