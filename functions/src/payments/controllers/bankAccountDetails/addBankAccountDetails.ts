@@ -1,10 +1,9 @@
 import { responseExecutor } from '../../../util';
-import { ArgumentError, AlreadyExistsError, NotFoundError } from '../../../util/errors';
+import { ArgumentError, AlreadyExistsError } from '../../../util/errors';
 import { validate } from '../../../util/validate';
 import { bankAccountDetailsValidationSchema } from '../../../shared/schemas/bankAccountsValidationSchema';
-import { bankAccountDetailsServices } from '../../services/bankAccountDetails'
+import { bankAccountDetailsService } from '../../services/bankAccountDetails'
 import { BankAccountDetailsDb } from '../../db/bankAccountDetails';
-import { BillingDetailsDb } from '../../db/billingDetails';
 
 export const addBankAccountDetails = async (req, res, next) =>
     await responseExecutor(
@@ -15,30 +14,16 @@ export const addBankAccountDetails = async (req, res, next) =>
 
             if (existingBankAccountDetails) throw new AlreadyExistsError(userId);
 
-            const billingDetails = await BillingDetailsDb.get(userId);
-
-            if (!billingDetails) throw new NotFoundError(`Could not find billing details for ${userId}`)
-
-            const { name, city, country, line1, line2, district, postalCode, socialId } = billingDetails;
-
-            const bankAccountDetails = {
-                ...req.body,
-                accountHolderFullName: name
-            };
-
             try {
-                await validate(bankAccountDetails, bankAccountDetailsValidationSchema);
+                await validate(req.body, bankAccountDetailsValidationSchema);
             } catch (e) {
                 throw new ArgumentError('Add bank account details')
             }
 
-            logger.info(`Adding bank account details`, { userId }, bankAccountDetails);
+            logger.info(`Adding bank account details`, { userId }, req.body);
 
-            return await bankAccountDetailsServices.addBankAccountDetails({
-                ...bankAccountDetails, userId,
-                billingDetails: {
-                    city, country, line1, line2, district, postalCode, socialId
-                }
+            return await bankAccountDetailsService.addBankAccountDetails({
+                ...req.body, userId,
             });
         },
         {

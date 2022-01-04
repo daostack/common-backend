@@ -329,7 +329,7 @@ export const notifyData: Record<string, IEventObject> = {
       commonData: ICommon;
       cardMetadata: ICardMetadata;
     }): ISendTemplatedEmailData[] => {
-      const userTemplate = getFundingRequestAcceptedTemplate(cardMetadata?.billingDetails?.country, proposalData.fundingRequest.amount);
+      const userTemplate = getFundingRequestAcceptedTemplate('IL', proposalData.fundingRequest.amount);
       const from = proposalData.fundingRequest.amount === 0 ? env.mail.sender : env.mail.payoutEmail;
       return [
         {
