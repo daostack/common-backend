@@ -35,6 +35,8 @@ export const createSeller = async (userId: string): Promise<ISeller> => {
         seller_email: user.email,
         seller_description: `Wallet`,
         seller_inc: 0,
+        seller_person_business_type: 2000,
+        seller_site_url: 'https://www.common.io',
         seller_gender: bank.gender,
         seller_registration_date: bank.businessRegistrationDate,
         seller_bank_code: bank.bankCode,

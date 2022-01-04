@@ -11,11 +11,6 @@ export const paymeListener = async (req, res, next) => {
 
         let err = ''
 
-        // ignore newly created sellers. we're waiting for their approval on docs and details
-        if ( !err && req.body?.notify_type != 'seller-update' ) {
-          err = "we are only processing seller-update notifications"
-        }
-
         // check if we get seller_id in the payload
         if ( !err && !req.body?.seller_id ) {
           err = "must provide seller_id" 

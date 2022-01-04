@@ -36,9 +36,9 @@ export const fundProposal = async (proposalId: string): Promise<void> => {
     );
   }
 
-  const wow = await createSeller(proposal.proposerId);
+  const seller = await createSeller(proposal.proposerId);
 
-  console.log(wow);
+  console.log("[fundProposal] - temp log, seller: ", seller);
 
   proposal.fundingState = 'available';
 
