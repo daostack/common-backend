@@ -2,7 +2,7 @@ import { db } from '../../../util';
 import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
 import { IBankAccountDetails } from '../../../shared/interfaces/payments/bankAccountDetails/IBankAccountDetails';
 import { addBankAccountDetails } from './addBankAccountDetails';
-import { updateBankAccountDetails } from './updateBankAccount';
+import { updateBankAccountDetails } from './updateBankAccountDetails';
 import { getBankAccountDetails } from './getBankAccountDetails';
 import { deleteBankAccountDetails } from './deleteBankAccountDetails';
 

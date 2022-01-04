@@ -1,7 +1,7 @@
 import { proposalDb } from '../../../../proposals/database';
 import { NotFoundError, NotImplementedError } from '../../../../util/errors';
 import { ISellerFile } from '../../../../shared/interfaces/payments/payme/ISellerFile';
-import { ILegalDocInfo } from '../../../../shared/interfaces/payments/ILegalDocInfo';
+import { IDocInfo } from '../../../../shared/interfaces/payments/IDocInfo';
 import { LANGUAGES } from '../../../../shared/enums/payme/LANGUAGES';
 import { validate } from '../../../../util/validate';
 import { uploadSellerFilesRequestValidationSchema } from '../../../../shared/schemas/uploadSellerFilesRequestValidationSchema';
@@ -14,7 +14,7 @@ export const uploadSellerFiles = async (proposalId: string) => {
 
     if (!proposal) throw new NotFoundError('proposal', proposalId);
 
-    const proposalLegalDocs = proposal.legalDocsInfo;
+    const proposalLegalDocs = proposal.payoutDocs;
 
     if (proposalLegalDocs.length === 0) throw new NotImplementedError('The proposal has not any legal docs.');
 
@@ -27,7 +27,7 @@ export const uploadSellerFiles = async (proposalId: string) => {
                 legalType,
                 mimeType,
                 downloadURL,
-            }: ILegalDocInfo
+            }: IDocInfo
         ) => {
             const fileData = {
                 name,

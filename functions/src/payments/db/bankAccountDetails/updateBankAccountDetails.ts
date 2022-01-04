@@ -4,18 +4,20 @@ import { IBankAccountDetailsUpdate } from '../../../shared/interfaces/payments/b
 import { BankAccountDetailsCollection } from './index';
 
 
-export const updateBankAccountDetails = async (billingDetails: IBankAccountDetailsUpdate, userId: string): Promise<IBankAccountDetailsUpdate> => {
-    const billingDetailsDoc = {
-        ...billingDetails,
+export const updateBankAccountDetails = async (bankAccount: IBankAccountDetailsUpdate, userId: string): Promise<IBankAccountDetailsUpdate> => {
+    const bankAccountDoc = {
+        ...bankAccount,
 
         updatedAt: firestore.Timestamp.now()
     };
 
     try {
-        await BankAccountDetailsCollection.doc(userId).update(billingDetailsDoc);
+        const res = await BankAccountDetailsCollection.where('userId', '==', userId).get();
+        await res.docs[0].ref.update(bankAccountDoc);
+
     } catch (e) {
         throw new CommonError('Could not update bank account details', e)
     }
 
-    return billingDetailsDoc;
+    return bankAccountDoc;
 };

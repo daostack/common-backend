@@ -6,6 +6,8 @@ export interface IBillingDetails extends yup.InferType<typeof billingDetailsVali
     createdAt?: firestore.Timestamp
 
     updatedAt?: firestore.Timestamp
+
+    userId: string
 }
 
-export type IOnlyBillingDetails = Omit<IBillingDetails, 'updatedAt' | 'createdAt'>
+export type IOnlyBillingDetails = Omit<IBillingDetails, 'updatedAt' | 'createdAt' | 'userId'>
