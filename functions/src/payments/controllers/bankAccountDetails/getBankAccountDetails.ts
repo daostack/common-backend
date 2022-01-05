@@ -1,6 +1,6 @@
 import { responseExecutor } from '../../../util';
 import { NotFoundError } from '../../../util/errors';
-import { bankAccountDetailsServices } from '../../services/bankAccountDetails/index';
+import { bankAccountDetailsService } from '../../services/bankAccountDetails/index';
 
 
 export const getBankAccountDetails = async (req, res, next) =>
@@ -8,7 +8,7 @@ export const getBankAccountDetails = async (req, res, next) =>
         async () => {
             const { user: { uid: userId } } = req;
 
-            const data = await bankAccountDetailsServices.getBankAccountDetails(userId);
+            const data = await bankAccountDetailsService.getBankAccountDetails(userId);
 
             if (!data) throw new NotFoundError(userId);
 
