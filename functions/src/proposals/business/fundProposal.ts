@@ -40,8 +40,6 @@ export const fundProposal = async (proposalId: string): Promise<void> => {
 
   console.log("[fundProposal] - temp log, seller: ", seller);
 
-  proposal.fundingState = 'available';
-
   // Persist the changes asynchronously
   await Promise.all([
     // Change the commons balance and update the funding proposal

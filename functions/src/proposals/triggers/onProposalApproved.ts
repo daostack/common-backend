@@ -22,7 +22,7 @@ export const onProposalApproved = functions.firestore
     const event = eventSnap.data() as IEvent;
 
     if (event.type === EVENT_TYPES.FUNDING_REQUEST_ACCEPTED) {
-      logger.info('Funding request was approved. Crunching some numbers');
+      logger.info('Funding request was approved.');
 
       await proposalDb.update({
         id: event.objectId,
@@ -31,12 +31,11 @@ export const onProposalApproved = functions.firestore
 
       await fundProposal(event.objectId);
 
-      // Everything went fine so it is event time
-      await createEvent({
-        userId: event.userId,
-        objectId: event.objectId,
-        type: EVENT_TYPES.FUNDING_REQUEST_EXECUTED
-      });
+      // await createEvent({
+      //   userId: event.userId,
+      //   objectId: event.objectId,
+      //   type: EVENT_TYPES.FUNDING_REQUEST_EXECUTED
+      // });
     }
 
     // @refactor
