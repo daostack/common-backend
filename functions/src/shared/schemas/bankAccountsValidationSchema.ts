@@ -39,8 +39,6 @@ export const bankAccountDetailsValidationSchema = yup.object({
     */
     country: yup.string().required(),
 
-    businessRegistrationDate: yup.string().required(),
-
     streetAddress: yup.string().required(),
 
     streetNumber: yup.number().required(),

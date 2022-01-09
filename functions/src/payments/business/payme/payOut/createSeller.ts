@@ -35,10 +35,7 @@ export const createSeller = async (userId: string): Promise<ISeller> => {
         seller_email: user.email,
         seller_description: `Wallet`,
         seller_inc: 0,
-        seller_person_business_type: 2000,
-        seller_site_url: 'https://www.common.io',
         seller_gender: bank.gender,
-        seller_registration_date: bank.businessRegistrationDate,
         seller_bank_code: bank.bankCode,
         seller_bank_branch: bank.branchNumber,
         seller_bank_account_number: bank.accountNumber,
@@ -47,7 +44,6 @@ export const createSeller = async (userId: string): Promise<ISeller> => {
         seller_address_street_number: bank.streetNumber,
         seller_address_country: bank.country,
         seller_social_id: bank.socialId,
-        seller_social_id_issued: bank.socialIdIssueDate,
         seller_phone: bank.phoneNumber,
         seller_birthdate: bank.birthdate
     }
