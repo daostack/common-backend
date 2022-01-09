@@ -4,15 +4,10 @@ import { CURRENCIES } from '../../../../shared/enums/CURRENCIES';
 import { IWithdrawalRequest } from '../../../../shared/interfaces/payments/payme/IWithdrawalRequest';
 import { sellerDb } from '../../../db/sellers';
 import { NotFoundError } from 'functions/src/util/errors';
+import { IPaymeError } from '../../../../shared/interfaces/payments/payme/IPaymeError';
 
-interface IWithdrawalError {
-    status_code: number
-    status_error_details: string
-    status_additional_info: string
-    status_error_code: string
-}
 
-export const withdrawBalance = async (userId): Promise<true | IWithdrawalError> => {
+export const withdrawBalance = async (userId: string): Promise<true | IPaymeError> => {
 
     const { paymeSellerId } = await sellerDb.get(userId);
 
@@ -28,11 +23,11 @@ export const withdrawBalance = async (userId): Promise<true | IWithdrawalError> 
     let res;
 
     try {
-        logger.notice('Trying to withdraw funds', { userId })
+        logger.notice('Trying to withdraw balance', { userId })
         res = await paymePayOutProvider.withdrawBalance(body);
     } catch (e) {
         logger.error('Could not withdraw balance!', { userId, response: e.data.response })
-        return e.data.response as IWithdrawalError;
+        return e.data.response as IPaymeError;
     }
 
     return true;
