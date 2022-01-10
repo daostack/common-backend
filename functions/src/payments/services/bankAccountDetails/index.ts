@@ -3,7 +3,7 @@ import { getBankAccountDetails } from "./getBankAccountDetails"
 import { deleteBankAccountDetails } from "./deleteBankAccountDetails"
 import { updateBankAccountDetails } from "./updateBankAccountDetails"
 
-export const bankAccountDetailsServices = {
+export const bankAccountDetailsService = {
     addBankAccountDetails,
     getBankAccountDetails,
     deleteBankAccountDetails,

@@ -4,6 +4,8 @@ import { getSecret } from '../../../settings';
 
 export const getSellerStoreKey = async (): Promise<string> => await getSecret(API_KEYS.STORE_KEY);
 
+export const getTrusteeStoreKey = async (): Promise<string> => await getSecret(API_KEYS.TRUSTEE_STORE_KEY);
+
 const getClientSecret = async (): Promise<string> => await getSecret(API_KEYS.PAYME_CLIENT_SECRET);
 
 export const getClientKey = async (): Promise<string> => await getSecret(API_KEYS.PAYME_CLIENT_KEY);
