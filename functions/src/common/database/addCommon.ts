@@ -21,6 +21,7 @@ export const addCommon = async (common: Omit<ICommon, BaseEntity | OmittedCommon
 
     raised: 0,
     balance: 0,
+    pendingBalance: 0,
 
     ...common
   };
