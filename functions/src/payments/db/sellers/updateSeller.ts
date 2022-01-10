@@ -1,28 +1,27 @@
 import { firestore } from 'firebase-admin';
+import { CommonError } from '../../../util/errors';
 import { ISeller } from '../../../shared/interfaces/payments/payme/ISeller';
 import { SellersCollection } from './index';
 
-/**
- * Updates the seller in the backing store
- *
- * @param seller - The updated payment
- * @param options - Options object, modifying the set behaviour
- */
 
-export const updateSeller = async (seller: Partial<ISeller>): Promise<Partial<ISeller>> => {
+export const updateSeller = async (seller: Partial<ISeller>, userId: string): Promise<Partial<ISeller>> => {
   const sellerDoc = {
     ...seller,
     updatedAt: firestore.Timestamp.now()
   };
-
-  await SellersCollection
-      .doc(seller.id)
-      .update(sellerDoc);
   
   logger.info('Updating seller', {
     updatedSeller: sellerDoc,
     updatedAt: sellerDoc.updatedAt
   });
+
+  try {
+    const res = await SellersCollection.where('userId', '==', userId).get();
+    await res.docs[0].ref.update(sellerDoc);
+
+} catch (e) {
+    throw new CommonError('Could not update bank account details', e)
+}
 
   return sellerDoc;
 };

@@ -71,7 +71,7 @@ export const createSeller = async (userId: string): Promise<ISeller> => {
         seller.status = 'failed'
     }
 
-    await sellerDb.update(seller);
+    await sellerDb.update(seller, userId);
 
     if (seller.status == 'pending') {
         let res = await uploadSellerFiles(seller)

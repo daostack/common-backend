@@ -9,7 +9,7 @@ import { IPaymeError } from '../../../../shared/interfaces/payments/payme/IPayme
 
 export const withdrawBalance = async (userId: string): Promise<true | IPaymeError> => {
 
-    const { paymeSellerId } = await sellerDb.get(userId);
+    const { paymeSellerId } = await sellerDb.get({ userId });
 
     if (!paymeSellerId) throw new NotFoundError(`could not find seller for userId: ${userId}`);
 

@@ -1,28 +1,33 @@
-import { ArgumentError, NotFoundError } from '../../../util/errors';
+import { ArgumentError, NotFoundError, CommonError } from '../../../util/errors';
 
 import { ISeller } from '../../../shared/interfaces/payments/payme/ISeller';
 import { SellersCollection } from './index';
 
-/**
- * @param sellerId - The ID of the seller
- *
- * @throws { ArgumentError } - If the sellerId param is with falsy value
- * @throws { NotFoundError } - If the seller is not found
- *
- * @returns - The found seller
- */
-export const getSeller = async (sellerId: string, throwErr = true): Promise<ISeller> => {
-  if (!sellerId) {
-    throw new ArgumentError('sellerId', sellerId);
+
+interface IGetSellerArgs {
+  userId?: string
+  sellerId?: string
+}
+
+export const getSeller = async ({ userId, sellerId }: IGetSellerArgs, throwErr = true): Promise<ISeller> => {
+  if (!userId && !sellerId) {
+    throw new ArgumentError('Missing args (getSeller)');
   }
 
-  const seller = (await SellersCollection
-    .doc(sellerId)
-    .get()).data();
-
-  if (!seller && throwErr) {
-    throw new NotFoundError(sellerId, 'seller');
+  if (sellerId) {
+    const seller = (await SellersCollection
+      .doc(userId)
+      .get()).data();
+  
+    if (!seller && throwErr) {
+      throw new NotFoundError(userId, 'seller');
+    }
   }
 
-  return seller;
+  try {
+    const res = await SellersCollection.where('userId', '==', userId).get();
+    return res.docs[0]?.data();
+  } catch (e) {
+    throw new CommonError('Could not get bank account details', e);
+  }
 };

@@ -3,18 +3,10 @@ import { CommonError } from '../../util/errors';
 import { proposalDb } from '../database';
 import { commonDb } from '../../common/database';
 import { updateCommonBalance } from '../../common/business/updateCommonBalance';
-import { createSeller } from '../../payments/business/payme/payOut/createSeller';
+import { FUNDING_PROCESS_STAGE } from '../../shared/enums/FUNDING_PROCESS_STAGE';
+import { PROPOSAL_FUNDING_STATE } from '../../shared/enums/PROPOSAL_FUNDING_STATE';
 
-/**
- * Changes the status of the proposal and updates the common. If the common currently has
- * less money than needed nothing will be done!
- *
- * @throws { CommonError } - If the proposal is not of funding type
- * @throws { CommonError } - If the proposal is not yet finalized
- *
- * @param proposalId - The ID of the proposal
- */
-export const fundProposal = async (proposalId: string): Promise<void> => {
+export const beginProposalFunding = async (proposalId: string): Promise<void> => {
   const proposal = await proposalDb.getProposal(proposalId);
   const common = await commonDb.get(proposal.commonId);
 
@@ -36,8 +28,13 @@ export const fundProposal = async (proposalId: string): Promise<void> => {
     );
   }
 
-  // move to event handler after trustee approves payout
-  const seller = await createSeller(proposal.proposerId);
-
   await updateCommonBalance(proposal.commonId, proposal.fundingRequest.amount * -1);
+
+  await proposalDb.update(
+    {
+      id: proposal.id,
+      fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_INVOICE_UPLOAD,
+      fundingState: PROPOSAL_FUNDING_STATE.IN_PROGRESS
+    }
+  )
 };

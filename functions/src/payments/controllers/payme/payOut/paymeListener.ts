@@ -21,7 +21,7 @@ export const paymeListener = async (req, res, next) => {
       }
 
       // fetch the existing seller from our db
-      let seller = await sellerDb.get(req.body?.seller_id)
+      let seller = await sellerDb.get({ sellerId: req.body?.seller_id })
 
       // throw error if cannot find the seller on our db
       if (!err && !seller) {
@@ -36,7 +36,7 @@ export const paymeListener = async (req, res, next) => {
           status: 'pending',
           lastError: err
         }
-        sellerDb.update(sellerUpdate)
+        sellerDb.update(sellerUpdate, seller.userId);
       }
 
       if (err) {
@@ -50,7 +50,7 @@ export const paymeListener = async (req, res, next) => {
           status: req.body?.seller_approved ? 'approved' : 'pending',
           lastError: ''
         }
-        sellerDb.update(sellerUpdate)
+        sellerDb.update(sellerUpdate, seller.userId)
         return { message: "seller approved" }
       }
 
