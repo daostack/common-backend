@@ -33,6 +33,8 @@ export const updateCommonBalance = async (commonId: string, amount: number): Pro
   // is positive.
   if (amount > 0) {
     updatePayload.raised = FieldValue.increment(amount) as any;
+  } else if (amount < 0) {
+    updatePayload.pendingBalance = Math.abs(amount);//TODO: !!! must continue the implementation of this flow when the payouts functionality will be ready !!!
   }
 
   // Save the changes
