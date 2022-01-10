@@ -2,6 +2,8 @@ import { responseExecutor } from '../../../../util/responseExecutor';
 import { CommonError } from '../../../../util/errors';
 import { ISeller } from '../../../../shared/interfaces/payments/payme/ISeller';
 import { sellerDb } from '../../../../payments/db/sellers';
+import { createEvent } from '../../../../util/db/eventDbService';
+import { EVENT_TYPES } from '../../../../shared/enums/EVENT_TYPES';
 
 
 export const paymeListener = async (req, res, next) => {
@@ -51,6 +53,13 @@ export const paymeListener = async (req, res, next) => {
           lastError: ''
         }
         sellerDb.update(sellerUpdate, seller.userId)
+
+
+        await createEvent({
+          objectId: seller.id,
+          type: EVENT_TYPES.PAYME_SELLER_VALIDATION_APPROVED
+        });
+
         return { message: "seller approved" }
       }
 

@@ -21,7 +21,17 @@ export const onPaymeSellerValidationApproved = functions.firestore
         if (event.type === EVENT_TYPES.PAYME_SELLER_VALIDATION_APPROVED) {
 
             logger.notice("Seller was approved for user! transferring funds to seller and withdrawing...", { proposalId: event.objectId });
-            
+
+            /**
+             * PAYME_SELLER_VALIDATION_APPROVED returns as event.objectId the seller id,
+             * that means that I need to find all open funding proposals for the user that have passed funding, 
+             * and for each run the proccess below.
+             * 
+             * another option is to insert seller Id into the proposal, and query all proposals by seller Id, but it's still the same solution...
+             * need to resolve every proposal that returns in that stage
+             *
+             */
+
             const { proposerId, fundingRequest: { amount }, commonId } = await proposalDb.getFundingRequest(event.objectId);
 
             const { paymeSellerId } = await sellerDb.get({ userId: proposerId })
