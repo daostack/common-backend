@@ -36,14 +36,8 @@ export const fundProposal = async (proposalId: string): Promise<void> => {
     );
   }
 
+  // move to event handler after trustee approves payout
   const seller = await createSeller(proposal.proposerId);
 
-  console.log("[fundProposal] - temp log, seller: ", seller);
-
-  // Persist the changes asynchronously
-  await Promise.all([
-    // Change the commons balance and update the funding proposal
-    updateCommonBalance(proposal.commonId, proposal.fundingRequest.amount * -1),
-    proposalDb.update(proposal)
-  ]);
+  await updateCommonBalance(proposal.commonId, proposal.fundingRequest.amount * -1);
 };
