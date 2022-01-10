@@ -1,5 +1,6 @@
 import { testFlag } from '../../helpers';
 
+//FIXME
 const template = `
 Hello {{userName}},
 <br /><br />
@@ -41,7 +42,7 @@ const emailStubs = {
   },
 };
 
-export const userFundingRequestAcceptedUnknown = {
+export const proposerFundingRequestAcceptedUnknown = {
   subject: `${testFlag()}Proposal approved - Missing information`,
   emailStubs,
   template

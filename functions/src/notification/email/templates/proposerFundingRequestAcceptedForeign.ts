@@ -1,5 +1,6 @@
 import { testFlag } from '../../helpers';
 
+//FIXME
 const template = `
 Hello {{userName}},
 <br /><br />
@@ -18,6 +19,8 @@ To ensure transparency, after receiving the funds and paying for the proposed pr
 For more information you can contact us any time by replying to this email.
 <br /><br />
 Common Payouts ({{fromEmail}}),
+<br /><br />
+Page for adding invoice docs (FIXME: replace this placeholder with a real stuff): {{invoicesPageLink}},
 <br /><br />
 Collaborative Social Action.
 `;
@@ -44,7 +47,7 @@ const emailStubs = {
 
 };
 
-export const userFundingRequestAcceptedForeign = {
+export const proposerFundingRequestAcceptedForeign = {
   subject: `${testFlag()}Your funding proposal was approved`,
   emailStubs,
   template

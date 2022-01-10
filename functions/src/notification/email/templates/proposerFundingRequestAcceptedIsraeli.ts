@@ -1,5 +1,6 @@
 import { testFlag } from '../../helpers';
 
+//FIXME
 const template = `<div dir="auto">
 היי {{userName}}, ברכות!
 <br /><br />
@@ -27,7 +28,8 @@ const template = `<div dir="auto">
 מספר סידורי: {{proposalId}}
 <br />
 סכום לתשלום: {{fundingAmount}}
-
+<br /><br />
+Page for adding invoice docs (FIXME: replace this placeholder with a real stuff): {{invoicesPageLink}},
 <br /><br />
 <br /><br />
 תודה,
@@ -62,7 +64,7 @@ const emailStubs = {
   },
 };
 
-export const userFundingRequestAcceptedIsraeli = {
+export const proposerFundingRequestAcceptedIsraeli = {
   subject: `${testFlag()}ההצעה שלך ב- Common אושרה!`,
   emailStubs,
   template

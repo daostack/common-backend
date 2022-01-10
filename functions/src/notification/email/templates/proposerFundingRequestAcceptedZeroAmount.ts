@@ -1,3 +1,4 @@
+//FIXME
 const template = `
 Hello {{userName}},
 <br /><br />
@@ -30,7 +31,7 @@ const emailStubs = {
   },
 };
 
-export const userFundingRequestAcceptedZeroAmount = {
+export const proposerFundingRequestAcceptedZeroAmount = {
   subject: 'Your proposal was approved!',
   emailStubs,
   template

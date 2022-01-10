@@ -5,10 +5,14 @@ import { adminPayInSuccess } from '../../notification/email/templates/adminPayIn
 import { adminCommonCreated } from '../../notification/email/templates/adminCommonCreated';
 import { userCommonFeatured } from '../../notification/email/templates/userCommonFeatured';
 import { requestToJoinSubmitted } from '../../notification/email/templates/requestToJoinSubmitted';
-import { userFundingRequestAcceptedUnknown } from '../../notification/email/templates/userFundingRequestAcceptedUnknown';
-import { userFundingRequestAcceptedIsraeli } from '../../notification/email/templates/userFundingRequestAcceptedIsraeli';
-import { userFundingRequestAcceptedForeign } from '../../notification/email/templates/userFundingRequestAcceptedForeign';
-import { userFundingRequestAcceptedZeroAmount } from '../../notification/email/templates/userFundingRequestAcceptedZeroAmount';
+import { proposerFundingRequestAcceptedUnknown } from '../../notification/email/templates/proposerFundingRequestAcceptedUnknown';
+import { proposerFundingRequestAcceptedIsraeli } from '../../notification/email/templates/proposerFundingRequestAcceptedIsraeli';
+import { proposerFundingRequestAcceptedForeign } from '../../notification/email/templates/proposerFundingRequestAcceptedForeign';
+import { proposerFundingRequestAcceptedZeroAmount } from '../../notification/email/templates/proposerFundingRequestAcceptedZeroAmount';
+import { commonOwnerFundingRequestAcceptedUnknown } from '../../notification/email/templates/commonOwnerFundingRequestAcceptedUnknown';
+import { commonOwnerFundingRequestAcceptedIsraeli } from '../../notification/email/templates/commonOwnerFundingRequestAcceptedIsraeli';
+import { commonOwnerFundingRequestAcceptedForeign } from '../../notification/email/templates/commonOwnerFundingRequestAcceptedForeign';
+import { commonOwnerFundingRequestAcceptedZeroAmount } from '../../notification/email/templates/commonOwnerFundingRequestAcceptedZeroAmount';
 import { userJoinedButFailedPayment } from '../../notification/email/templates/userJoinedButFailedPayment';
 import { adminFundingRequestAccepted } from '../../notification/email/templates/adminFundingRequestAccepted';
 import { adminPreauthorizationFailed } from '../../notification/email/templates/adminPreauthorizationFailed';
@@ -26,10 +30,14 @@ export const EMAIL_TEMPLATES = {
     adminPreauthorizationFailed,
     userCommonCreated,
     userCommonFeatured,
-    userFundingRequestAcceptedUnknown,
-    userFundingRequestAcceptedIsraeli,
-    userFundingRequestAcceptedForeign,
-    userFundingRequestAcceptedZeroAmount,
+    proposerFundingRequestAcceptedUnknown,
+    proposerFundingRequestAcceptedIsraeli,
+    proposerFundingRequestAcceptedForeign,
+    proposerFundingRequestAcceptedZeroAmount,
+    commonOwnerFundingRequestAcceptedUnknown,
+    commonOwnerFundingRequestAcceptedIsraeli,
+    commonOwnerFundingRequestAcceptedForeign,
+    commonOwnerFundingRequestAcceptedZeroAmount,
     userJoinedButFailedPayment,
     userJoinedSuccess,
     adminJoinedButPaymentFailed,

@@ -26,6 +26,7 @@ import { ICardMetadata } from '../shared/interfaces/payments/cards/ICardMetadata
 import { ISendTemplatedEmailData } from '../shared/interfaces/ISendTemplatedEmailData';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
 import { CURRENCIES, LocaleString, CurrencySymbols } from '../shared/enums/CURRENCIES';
+import { EMAIL_RECIPIENT } from '../shared/enums/EMAIL_RECIPIENT';
 
 const messaging = admin.messaging();
 
@@ -304,11 +305,13 @@ export const notifyData: Record<string, IEventObject> = {
           limit: 1
         }
       });
+      const commonData = await commonDb.get(proposalData.commonId);
 
       return {
         proposalData,
-        commonData: (await commonDb.get(proposalData.commonId)),
-        userData: (await getUserById(proposalData.proposerId)).data(),
+        commonData,
+        proposalOwnerData: (await getUserById(proposalData.proposerId)).data(),
+        commonOwnerData: (await getUserById(commonData.metadata.founderId)).data(),
         cardMetadata: cards[0]?.metadata
       };
     },
@@ -323,22 +326,26 @@ export const notifyData: Record<string, IEventObject> = {
         path: `ProposalScreen/${commonData.id}/${proposalData.id}`
       };
     },
-    email: ({ userData, proposalData, commonData, cardMetadata }: {
-      userData: IUser;
+    email: ({ proposalOwnerData, commonOwnerData, proposalData, commonData, cardMetadata }: {
+      proposalOwnerData: IUser;
+      commonOwnerData: IUser;
       proposalData: IFundingRequestProposal;
       commonData: ICommon;
       cardMetadata: ICardMetadata;
     }): ISendTemplatedEmailData[] => {
-      const userTemplate = getFundingRequestAcceptedTemplate('IL', proposalData.fundingRequest.amount);
       const from = proposalData.fundingRequest.amount === 0 ? env.mail.sender : env.mail.payoutEmail;
       return [
         {
-          to: userData.email,
+          to: proposalOwnerData.email,
           from,
           bcc: env.mail.payoutEmail,
-          templateKey: (userTemplate as any),
+          templateKey: getFundingRequestAcceptedTemplate(
+                          EMAIL_RECIPIENT.PROPOSAL_OWNER,
+                          'IL',
+                          proposalData.fundingRequest.amount
+                      ) as any,
           emailStubs: {
-            userName: getNameString(userData),
+            userName: getNameString(proposalOwnerData),
             proposal: (proposalData as any).description.title,
             proposalId: proposalData.id,
             fundingAmount: (proposalData.fundingRequest.amount / 100).toLocaleString(LocaleString.il, {
@@ -346,7 +353,29 @@ export const notifyData: Record<string, IEventObject> = {
               currency: CURRENCIES.ILS
             }),
             commonName: commonData.name,
-            fromEmail: from
+            fromEmail: from,
+            invoicesPageLink: 'https://common.io/', //TODO: add real link redirecting to the *add-invoice-docs* UI
+          }
+        },
+        {
+          to: commonOwnerData.email, //FIXME
+          from,
+          bcc: env.mail.payoutEmail,
+          templateKey: getFundingRequestAcceptedTemplate(
+                          EMAIL_RECIPIENT.COMMON_OWNER,
+                          'IL',
+                          proposalData.fundingRequest.amount
+                      ) as any,
+          emailStubs: {
+            userName: getNameString(commonOwnerData),
+            proposal: (proposalData as any).description.title,
+            proposalId: proposalData.id,
+            fundingAmount: (proposalData.fundingRequest.amount / 100).toLocaleString(LocaleString.il, {
+              style: 'currency',
+              currency: CURRENCIES.ILS
+            }),
+            commonName: commonData.name,
+            fromEmail: from,
           }
         },
         {
@@ -358,9 +387,9 @@ export const notifyData: Record<string, IEventObject> = {
             commonBalance: (commonData.balance / 100).toLocaleString(LocaleString.il, { style: 'currency', currency: 'USD' }),
             commonId: commonData.id,
             proposalId: proposalData.id,
-            userName: getNameString(userData),
-            userEmail: userData.email,
-            userId: userData.uid,
+            userName: getNameString(proposalOwnerData),
+            userEmail: proposalOwnerData.email,
+            userId: proposalOwnerData.uid,
             fundingAmount: (proposalData.fundingRequest.amount / 100).toLocaleString(LocaleString.il, {
               style: 'currency',
               currency: CURRENCIES.ILS
