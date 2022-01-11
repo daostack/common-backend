@@ -16,7 +16,7 @@ export const onFundingRequestTrusteeApproved = functions.firestore
         if (event.type === EVENT_TYPES.FUNDING_REQUEST_TRUSTEE_APPROVED) {
 
             logger.notice("Trustees approved payout docs for proposal! creating seller...", { proposalId: event.objectId });
-            
+
             const { proposerId } = await proposalDb.getFundingRequest(event.objectId);
 
             await createSeller(proposerId)

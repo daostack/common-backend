@@ -13,6 +13,7 @@ import { withdrawBalance } from '../../business/payme/payOut/withdrawBalance';
 import { updateCommonReservedBalance } from '../../../common/business/updateCommonReservedBalance';
 import { FUNDING_REQUEST_STATE } from '../../../shared/enums/FUNDING_REQUEST_STATE';
 import { IFundingRequestProposal } from '../../../shared/interfaces';
+import { CommonError } from '../../../util/errors';
 
 
 export const onPaymeSellerValidationApproved = functions.firestore
@@ -34,6 +35,10 @@ export const onPaymeSellerValidationApproved = functions.firestore
                 .where('fundingProcessStage', '==', FUNDING_PROCESS_STAGE.FUNDS_TRANSFER_IN_PROGRESS)
                 .get();
 
+            if (fundingProposals.empty) {
+                throw new CommonError('could not find funding proposals to complete!', { userId, paymeSellerId });
+            }
+
             await Promise.all(fundingProposals.docs.map(async proposal => {
                 const { proposerId, fundingRequest: { amount }, commonId } = proposal.data() as IFundingRequestProposal;
 
@@ -51,7 +56,7 @@ export const onPaymeSellerValidationApproved = functions.firestore
                 logger.info('Marking proposal as completed...', proposal);
 
                 await proposalDb.update({
-                    id: event.objectId,
+                    id: proposal.id,
                     fundingProcessStage: FUNDING_PROCESS_STAGE.COMPLETED,
                     fundingState: PROPOSAL_FUNDING_STATE.FUNDED
                 })

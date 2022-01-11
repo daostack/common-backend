@@ -3,7 +3,7 @@ import { paymePayOutProvider } from '../../../providers/payme/payOut'
 import { CURRENCIES } from '../../../../shared/enums/CURRENCIES';
 import { IWithdrawalRequest } from '../../../../shared/interfaces/payments/payme/IWithdrawalRequest';
 import { sellerDb } from '../../../db/sellers';
-import { NotFoundError } from 'functions/src/util/errors';
+import { NotFoundError } from '../../../../util/errors';
 import { IPaymeError } from '../../../../shared/interfaces/payments/payme/IPaymeError';
 
 
