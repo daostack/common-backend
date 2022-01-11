@@ -1,9 +1,9 @@
 import { createEvent } from '../../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 
-interface ITrusteeDecision { approved: boolean, proposalId: string }
+interface ITrusteeDecision { approved: boolean, proposalId: string, declineReason?: string }
 
-export const trusteeDecisionPayoutDocs = async ({ approved, proposalId }: ITrusteeDecision) => {
+export const trusteeDecisionPayoutDocs = async ({ approved, proposalId, declineReason }: ITrusteeDecision) => {
 
     if (approved) {
         await createEvent({
