@@ -7,6 +7,7 @@ import { commonDb } from '../common/database';
 import { getAllUsers } from '../util/db/userDbService';
 import { subscriptionDb } from '../subscriptions/database';
 import { paymentDb } from '../payments/db/payments';
+import { sellerDb } from '../payments/db/sellers';
 import { discussionDb } from '../discussion/database';
 import { discussionMessageDb } from '../discussionMessage/database';
 import { NOTIFICATIONS_CONFIG } from '../shared/configs/NOTIFICATIONS_CONFIG';
@@ -16,6 +17,7 @@ import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
 import { IProposal } from '../shared/interfaces/IProposal';
 import { ISubscription } from '../shared/interfaces/ISubscription';
 import { IEventData } from '../shared/interfaces/IEventData';
+import { ISeller } from '../shared/interfaces/payments/payme/ISeller';
 
 /**
  * [handleUserFilter      - handles adding users to the userFilter of the notification]
@@ -243,5 +245,12 @@ export const eventData: Record<string, IEventData> = {
     notifyUserFilter: async (discussion: IDiscussion): Promise<string[]> => {
       return await getCommonModerators(discussion.commonId);
     }
+  },
+  [EVENT_TYPES.PAYME_SELLER_VALIDATION_APPROVED]: {
+    eventObject: async (sellerId: string): Promise<any> =>
+      await sellerDb.get({ sellerId }),
+
+    notifyUserFilter: async (seller: ISeller): Promise<string[]> =>
+      [seller.userId]
   },
 };
