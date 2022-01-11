@@ -26,7 +26,7 @@ export const deleteSeller = async (userId: string, deletionId = v4()): Promise<I
     await res.docs[0].ref.delete();
 
   } catch (e) {
-    throw new CommonError('Could not delete bank account details', e);
+    throw new CommonError('Could not delete Seller', e);
   }
 
   logger.debug('Seller was successfully deleted. Creating deleted entity', {

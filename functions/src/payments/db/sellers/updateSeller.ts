@@ -20,7 +20,7 @@ export const updateSeller = async (seller: Partial<ISeller>, userId: string): Pr
     await res.docs[0].ref.update(sellerDoc);
 
 } catch (e) {
-    throw new CommonError('Could not update bank account details', e)
+    throw new CommonError('Could not update Seller', e)
 }
 
   return sellerDoc;

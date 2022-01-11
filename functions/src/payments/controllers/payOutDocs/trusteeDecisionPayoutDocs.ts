@@ -17,6 +17,6 @@ export const trusteeDecisionPayoutDocs = async (req, res, next) => {
         req,
         res,
         next,
-        successMessage: 'Payout docs successfully deleted!',
+        successMessage: 'Trustee decision registered!',
       });
 };

@@ -1,9 +1,12 @@
 import { createEvent } from '../../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
+import { proposalDb } from '../../../proposals/database';
+import { FUNDING_PROCESS_STAGE } from '../../../shared/enums/FUNDING_PROCESS_STAGE';
 
-interface ITrusteeDecision { approved: boolean, proposalId: string }
 
-export const trusteeDecisionPayoutDocs = async ({ approved, proposalId }: ITrusteeDecision) => {
+interface ITrusteeDecision { approved: boolean, proposalId: string, rejectionReason?: string }
+
+export const trusteeDecisionPayoutDocs = async ({ approved, proposalId, rejectionReason = "Bad documents." }: ITrusteeDecision) => {
 
     if (approved) {
         await createEvent({
@@ -12,6 +15,16 @@ export const trusteeDecisionPayoutDocs = async ({ approved, proposalId }: ITrust
         });
         return;
     }
+
+    logger.notice("Trustees rejected payout docs for proposal! deleting the docs...", { proposalId });
+
+    await proposalDb.update({
+        id: proposalId,
+        fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_INVOICE_UPLOAD,
+        payoutDocs: [],
+        payoutDocsComment: '',
+        payoutDocsRejectionReason: rejectionReason
+    });
 
     await createEvent({
         objectId: proposalId,

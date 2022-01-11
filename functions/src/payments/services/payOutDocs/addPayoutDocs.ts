@@ -8,6 +8,7 @@ export const addPayoutDocs = async (payload: AddPayoutDocs) => {
         id: payload.proposalID,
         payoutDocs: payload.payoutDocs,
         payoutDocsComment: payload.payoutDocsComment,
+        payoutDocsRejectionReason: ''
     };
 
     const updatedDoc = await proposalDb.update(proposalDoc);

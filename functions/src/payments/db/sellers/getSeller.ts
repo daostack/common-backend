@@ -16,18 +16,20 @@ export const getSeller = async ({ userId, sellerId }: IGetSellerArgs, throwErr =
 
   if (sellerId) {
     const seller = (await SellersCollection
-      .doc(userId)
+      .doc(sellerId)
       .get()).data();
   
     if (!seller && throwErr) {
       throw new NotFoundError(userId, 'seller');
     }
+
+    return seller;
   }
 
   try {
     const res = await SellersCollection.where('userId', '==', userId).get();
     return res.docs[0]?.data();
   } catch (e) {
-    throw new CommonError('Could not get bank account details', e);
+    throw new CommonError('Could not get Seller', e);
   }
 };

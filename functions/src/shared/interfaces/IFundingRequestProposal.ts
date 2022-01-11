@@ -77,4 +77,6 @@ export interface IFundingRequestProposal extends IBaseProposal {
    * Optional user comment on payout Docs
    */
   payoutDocsComment?: string
+
+  payoutDocsRejectionReason?: string
 }
