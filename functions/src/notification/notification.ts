@@ -315,7 +315,7 @@ export const notifyData: Record<string, IEventObject> = {
         cardMetadata: cards[0]?.metadata
       };
     },
-    notification: async ({ proposalData, commonData }: {
+    notification: async ({ proposalData, commonData }: { //FIXME: actualize the notification with a corresponding business requirements (change 'approved by' etc.)
       proposalData: IFundingRequestProposal;
       commonData: ICommon;
     }): Promise<Record<string, any>> => {
