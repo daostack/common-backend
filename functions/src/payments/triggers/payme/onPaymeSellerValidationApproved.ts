@@ -48,6 +48,8 @@ export const onPaymeSellerValidationApproved = functions.firestore
 
                 await updateCommonReservedBalance(commonId, amount);
 
+                logger.info('Marking proposal as completed...', proposal);
+
                 await proposalDb.update({
                     id: event.objectId,
                     fundingProcessStage: FUNDING_PROCESS_STAGE.COMPLETED,
