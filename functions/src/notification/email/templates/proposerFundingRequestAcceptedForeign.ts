@@ -2,7 +2,7 @@ import { testFlag } from '../../helpers';
 
 //FIXME
 const template = `
-Hello {{userName}},
+Hello {{proposerName}},
 <br /><br />
 Congratulations!
 <br /><br />
@@ -26,7 +26,7 @@ Collaborative Social Action.
 `;
 
 const emailStubs = {
-  userName: {
+  proposerName: {
     required: true
   },
   proposal: {
@@ -36,9 +36,6 @@ const emailStubs = {
     required: true
   },
   commonName: {
-    required: true
-  },
-  supportChatLink: {
     required: true
   },
   fromEmail: {

@@ -1,35 +1,28 @@
 import { testFlag } from '../../helpers';
 
-//FIXME
 const template = `<div dir="auto">
-היי {{userName}}, ברכות!
+היי {{proposerName}}, ברכות!
 <br /><br />
-ההצעה שלך, “{{proposal}}”, ב“{{commonName}}” - אושרה.
+ההצעה שלך, "{{proposal}}", ב"{{commonName}}" - אושרה.
 <br /><br />
-כדי להעביר את הכסף לחשבון הבנק שלך בשקלים, נצטרך את עזרתך בהשלמת הפעולות הבאות:
+**כדי שנוכל להעביר לך את הכספים, חשוב לעמוד בהנחיות  -**
 <br /><br />
-1) רישום באתר <a href="https://www.bitsofgold.co.il/signup">“ביטס אוף גולד”</a>
-<br /><br />2) הוספת פרטי חשבון הבנק תחת <a href="https://www.bitsofgold.co.il/profile/settings/">“הפרופיל שלי”</a>
+1. לרכוש  מה שאושר בקומון* ולבקש שירשמו חשבונית מס / קבלה עבור "{{commonName}}" עם ציון של שמך הפרטי
+2. להעלות את חשבוניות המס / קבלות בלינק למטה
+3. הכסף יועבר לחשבונך תוך 7 ימי עסקים, ובמקביל נעדכן על ההעברה במייל
 <br /><br />
-<sub>*ביטס אוף גולד הוא נותן שירותים פיננסיים המטפל בתשלומים של קומון בישראל.</sub>
+לינק להעברת החשבוניות
+{{uploadInvoicesPageLink}}
 <br /><br />
-אחרי השלמת הרישום, <b>אנא השיבו למייל זה על מנת שנוכל להעביר את התשלום.</b> הכסף יועבר לחשבונכם תוך 7 ימי עסקים מהשלמת הרישום, ומייל עדכון ישלח אליכם.
+*חשוב לוודא מראש - את הכספים מהקומון ניתן להעביר רק לחבר קומון שהעלה את ההצעה. זו הדרך שלנו למנוע הלבנות הון בפלטפורמה ולכן, לפני העברת הכספים, יש לוודא פרטים אלה.
 <br /><br />
-שימו לב:
+פרטי בנק:
+{{proposerBankDetails}}
 <br /><br />
-- התשלום לא יתבצע עד השלמת הרישום באתר “ביטס אוף גולד”. <b>אנא השיבו במייל חוזר לאחר השלמת הרישום.</b>
-<br /><br />
-- כחלק מהכללים בקומון ויצירת שקיפות שהכסף אכן שימש את המטרה שלשמה נועד, <b>על מקבל הכסף לשלוח למייל זה חשבונית מס / קבלה לאחר ביצוע התשלום שאושר על ידי הקומון.</b>
-<br /><br />
-- את הכספים המתקבלים מהקומון <b>ניתן להעביר רק לעסקים הרשומים כחוק ופטורים מניכוי מס במקור, או לעמותות רשומות.</b> לפני העברת הכספים לעסק או עמותה, יש לוודא פרטים אלה.
-<br /><br />
-<br /><br />
-
 מספר סידורי: {{proposalId}}
 <br />
 סכום לתשלום: {{fundingAmount}}
-<br /><br />
-Page for adding invoice docs (FIXME: replace this placeholder with a real stuff): {{invoicesPageLink}},
+
 <br /><br />
 <br /><br />
 תודה,
@@ -41,7 +34,7 @@ Page for adding invoice docs (FIXME: replace this placeholder with a real stuff)
 `;
 
 const emailStubs = {
-  userName: {
+  proposerName: {
     required: true
   },
   proposal: {
@@ -53,19 +46,22 @@ const emailStubs = {
   commonName: {
     required: true
   },
-  supportChatLink: {
-    required: true
-  },
   proposalId: {
     required: true
   },
   fromEmail: {
     required: true
   },
+  uploadInvoicesPageLink: {
+    required: true
+  },
+  proposerBankDetails: {
+    require: true,
+  },
 };
 
 export const proposerFundingRequestAcceptedIsraeli = {
   subject: `${testFlag()}ההצעה שלך ב- Common אושרה!`,
   emailStubs,
-  template
+  template,
 };

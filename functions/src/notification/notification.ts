@@ -345,7 +345,7 @@ export const notifyData: Record<string, IEventObject> = {
                           proposalData.fundingRequest.amount
                       ) as any,
           emailStubs: {
-            userName: getNameString(proposalOwnerData),
+            proposerName: getNameString(proposalOwnerData),
             proposal: (proposalData as any).description.title,
             proposalId: proposalData.id,
             fundingAmount: (proposalData.fundingRequest.amount / 100).toLocaleString(LocaleString.il, {
@@ -354,7 +354,8 @@ export const notifyData: Record<string, IEventObject> = {
             }),
             commonName: commonData.name,
             fromEmail: from,
-            invoicesPageLink: 'https://common.io/', //TODO: add real link redirecting to the *add-invoice-docs* UI
+            uploadInvoicesPageLink: 'https://common.io/', //TODO: add real link redirecting to the *add-invoice-docs* UI
+            proposerBankDetails: '<proposal_bank_details>', //TODO
           }
         },
         {
@@ -367,7 +368,7 @@ export const notifyData: Record<string, IEventObject> = {
                           proposalData.fundingRequest.amount
                       ) as any,
           emailStubs: {
-            userName: getNameString(commonOwnerData),
+            commonOwnerName: getNameString(commonOwnerData),
             proposal: (proposalData as any).description.title,
             proposalId: proposalData.id,
             fundingAmount: (proposalData.fundingRequest.amount / 100).toLocaleString(LocaleString.il, {

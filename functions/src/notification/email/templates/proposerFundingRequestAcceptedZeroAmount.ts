@@ -1,6 +1,6 @@
 //FIXME
 const template = `
-Hello {{userName}},
+Hello {{proposerName}},
 <br /><br />
 Congratulations!
 <br /><br />
@@ -14,7 +14,7 @@ Collaborative Social Action.
 `;
 
 const emailStubs = {
-  userName: {
+  proposerName: {
     required: true
   },
   proposal: {

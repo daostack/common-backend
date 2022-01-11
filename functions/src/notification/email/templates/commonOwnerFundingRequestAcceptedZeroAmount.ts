@@ -5,7 +5,7 @@ commonOwnerFundingRequestAcceptedZeroAmount moked-up email body
 `;
 
 const emailStubs = {
-//   userName: {
+//   commonOwnerName: {
 //     required: true
 //   },
 //   proposal: {
