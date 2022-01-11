@@ -20,7 +20,7 @@ For more information you can contact us any time by replying to this email.
 <br /><br />
 Common Payouts ({{fromEmail}}),
 <br /><br />
-Page for adding invoice docs (FIXME: replace this placeholder with a real stuff): {{invoicesPageLink}},
+Page for adding invoice docs (FIXME: replace this placeholder with a real stuff): {{uploadInvoicesPageLink}},
 <br /><br />
 Collaborative Social Action.
 `;
@@ -41,7 +41,9 @@ const emailStubs = {
   fromEmail: {
     require: true
   },
-
+  uploadInvoicesPageLink: {
+    required: true
+  },
 };
 
 export const proposerFundingRequestAcceptedForeign = {
