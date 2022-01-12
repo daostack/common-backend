@@ -8,7 +8,7 @@ import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
 import { createEvent } from '../util/db/eventDbService';
 
 export const checkInvoicesUploading = functions.pubsub
-.schedule('0 */3 * * *')
+.schedule('0 15 * * 0')
 .onRun(async () => {
   logger.info('[checkInvoicesUploading cron]Checking if any approved funding proposals without uploaded invoices exists (to notify a proposers)');
     const passedFundingProposalsWithoutInvoices = await proposalDb.getMany({
