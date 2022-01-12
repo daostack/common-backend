@@ -22,9 +22,9 @@ export enum EVENT_TYPES {
     FUNDING_REQUEST_ACCEPTED_INSUFFICIENT_FUNDS = 'fundingRequestAcceptedInsufficientFunds',
 
     FUNDING_REQUEST_INVOICES_UPLOADED = 'fundingRequestInvoicesUploaded',
+    FUNDING_REQUEST_INVOICES_NOT_UPLOADED = 'fundingRequestInvoicesNotUploaded',
     FUNDING_REQUEST_TRUSTEE_APPROVED = 'fundingRequestTrusteeApproved',
     FUNDING_REQUEST_TRUSTEE_REJECTED = 'fundingRequestTrusteeRejected',
-
 
     // PayMe Payout related events
     PAYME_SELLER_VALIDATION_APPROVED = 'paymeSellerValidationApproved',

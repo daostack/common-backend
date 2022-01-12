@@ -7,13 +7,14 @@ import { IDocInfo } from './payments/IDocInfo';
 import { PROPOSAL_FUNDING_STATE } from '../enums/PROPOSAL_FUNDING_STATE'
 import { FUNDING_REQUEST_STATE } from '../enums/FUNDING_REQUEST_STATE';
 import { FUNDING_PROCESS_STAGE } from '../enums/FUNDING_PROCESS_STAGE';
+import { PROPOSAL_TYPES } from '../enums/PROPOSAL_TYPES';
 
 /**
  * The extended version of the proposal including
  * the fields for funding requests
  */
 export interface IFundingRequestProposal extends IBaseProposal {
-  type: 'fundingRequest';
+  type: PROPOSAL_TYPES.FUNDING_REQUEST;
 
   state: FUNDING_REQUEST_STATE;
 

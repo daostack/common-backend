@@ -2,7 +2,7 @@ import { ArgumentError, CommonError, NotFoundError } from '../../util/errors';
 import { Nullable } from '../../shared/types/Nullable';
 import { IProposal } from '../../shared/interfaces/IProposal';
 import { IJoinRequestProposal } from '../../shared/interfaces/IJoinRequestProposal';
-
+import { PROPOSAL_TYPES } from '../../shared/enums/PROPOSAL_TYPES';
 import { ProposalsCollection } from './index';
 
 /**
@@ -29,7 +29,7 @@ export const getJoinRequest = async (proposalId: string): Promise<IJoinRequestPr
     throw new NotFoundError(proposalId, 'proposal');
   }
 
-  if (proposal.type !== 'join') {
+  if (proposal.type !== PROPOSAL_TYPES.JOIN_REQUEST) {
     throw new CommonError('Proposal found, but is not join request', { proposal });
   }
 

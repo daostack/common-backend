@@ -11,6 +11,7 @@ import { CommonError } from '../../util/errors';
 import { subscriptionDb } from '../database';
 import { cardDb } from '../../payments/db/cards';
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
+import { PROPOSAL_TYPES } from '../../shared/enums/PROPOSAL_TYPES';
 
 /**
  * Creates subscription based on proposal
@@ -25,7 +26,7 @@ export const createSubscription = async (proposal: IProposal): Promise<ISubscrip
     throw new CommonError('Cannot create subscription without proposal');
   }
 
-  if (proposal.type !== 'join') {
+  if (proposal.type !== PROPOSAL_TYPES.JOIN_REQUEST) {
     throw new CommonError('Cannot create subscription for proposals that are not join proposals', { proposal });
   }
 

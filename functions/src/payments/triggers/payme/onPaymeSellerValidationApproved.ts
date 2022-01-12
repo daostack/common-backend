@@ -4,6 +4,7 @@ import { FUNDING_PROCESS_STAGE } from '../../../shared/enums/FUNDING_PROCESS_STA
 
 import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
+import { PROPOSAL_TYPES } from '../../../shared/enums/PROPOSAL_TYPES';
 import { IEvent } from '../../../shared/interfaces/IEvent';
 import { PROPOSAL_FUNDING_STATE } from '../../../shared/enums/PROPOSAL_FUNDING_STATE';
 import { transferFunds } from '../../business/payme/payOut/transferFunds';
@@ -28,7 +29,7 @@ export const onPaymeSellerValidationApproved = functions.firestore
             const { paymeSellerId, userId } = await sellerDb.get({ sellerId: event.objectId });
 
             const fundingProposals = await ProposalsCollection
-                .where('type', '==', 'fundingRequest')
+                .where('type', '==', PROPOSAL_TYPES.FUNDING_REQUEST)
                 .where('state', '==', FUNDING_REQUEST_STATE.PASSED)
                 .where('fundingState', '==', PROPOSAL_FUNDING_STATE.IN_PROGRESS)
                 .where('proposerId', '==', userId)

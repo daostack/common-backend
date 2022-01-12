@@ -25,6 +25,7 @@ import { INotification } from '../shared/interfaces/INotification';
 import { ICardMetadata } from '../shared/interfaces/payments/cards/ICardMetadata';
 import { ISendTemplatedEmailData } from '../shared/interfaces/ISendTemplatedEmailData';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
+import { PROPOSAL_TYPES } from '../shared/enums/PROPOSAL_TYPES';
 import { CURRENCIES, LocaleString, CurrencySymbols } from '../shared/enums/CURRENCIES';
 
 const messaging = admin.messaging();
@@ -231,7 +232,7 @@ export const notifyData: Record<string, IEventObject> = {
     data: async (proposalId: string): Promise<Record<string, any>> => {
       const proposalData = (await proposalDb.getProposal(proposalId));
       const commonData = (await commonDb.get(proposalData.commonId));
-      const type = proposalData.type === 'join' ? 'membership request' : 'proposal';
+      const type = proposalData.type === PROPOSAL_TYPES.JOIN_REQUEST ? 'membership request' : 'proposal';
       return {
         reporter: (await getUserById(proposalData?.moderation?.reporter)).data(),
         commonData,
@@ -626,7 +627,59 @@ export const notifyData: Record<string, IEventObject> = {
         fromEmail: env.mail.payoutEmail,
       }
     })
-  }
+  },
+  [EVENT_TYPES.FUNDING_REQUEST_INVOICES_NOT_UPLOADED]: {
+    data: async (objectId: string): Promise<Record<string, any>> => {
+      const proposalData = (await proposalDb.getProposal(objectId));
+
+      return {
+        proposalData,
+        proposerData: (await getUserById(proposalData.proposerId)).data(),
+      };
+    },
+    notification: async ({ proposalData }: {
+      proposalData: IFundingRequestProposal;
+    }): Promise<Record<string, any>> => {
+      return {
+        title: 'You haven\'t uploaded the invoices!',
+        body: `Your funding proposal (${proposalData.description}) was approved but you still didn't upload any invoices to verify & commit a fund's transfer.`,
+        image: '',
+        path: '<>'
+      };
+    },
+    email: ({ proposerData, proposalData }: {
+      proposerData: IUser;
+      proposalData: IFundingRequestProposal;
+    }): ISendTemplatedEmailData[] => {
+
+      return [
+        {
+          to: proposerData.email,
+          from: env.mail.payoutEmail,
+          bcc: env.mail.payoutEmail,
+          templateKey: 'proposerFundingRequestInvoicesNotUploaded',
+          emailStubs: {
+            proposalId: proposalData.id,
+            proposerName: getNameString(proposerData),
+            proposerEmail: proposerData.email,
+            proposerId: proposerData.uid,
+            log: 'Invoices haven\'t uploaded'
+          }
+        },
+        {
+          to: env.mail.adminMail,
+          templateKey: 'adminFundingRequestInvoicesNotUploaded',
+          emailStubs: {
+            proposalId: proposalData.id,
+            proposerName: getNameString(proposerData),
+            proposerEmail: proposerData.email,
+            proposerId: proposerData.uid,
+            log: 'Invoices haven\'t uploaded'
+          }
+        }
+      ];
+    }
+  },
 };
 
 export default new class Notification implements INotification {

@@ -244,4 +244,11 @@ export const eventData: Record<string, IEventData> = {
       return await getCommonModerators(discussion.commonId);
     }
   },
+  [EVENT_TYPES.FUNDING_REQUEST_INVOICES_NOT_UPLOADED]: {
+    eventObject: async (proposalId: string): Promise<any> =>
+      await proposalDb.getProposal(proposalId),
+
+    notifyUserFilter: async (proposal: IProposal): Promise<string[]> =>
+      [proposal.proposerId]
+  },
 };
