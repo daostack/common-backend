@@ -3,6 +3,7 @@ import { CommonError } from '../../util/errors';
 import { proposalDb } from '../database';
 import { commonDb } from '../../common/database';
 import { updateCommonBalance } from '../../common/business/updateCommonBalance';
+import { createSeller } from '../../payments/business/payme/payOut/createSeller';
 
 /**
  * Changes the status of the proposal and updates the common. If the common currently has
@@ -34,6 +35,10 @@ export const fundProposal = async (proposalId: string): Promise<void> => {
       `Proposal with id ${proposal.id} cannot be funded, because the common does not have enough balance!`
     );
   }
+
+  const seller = await createSeller(proposal.proposerId);
+
+  console.log("[fundProposal] - temp log, seller: ", seller);
 
   proposal.fundingState = 'available';
 

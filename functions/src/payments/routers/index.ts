@@ -1,11 +1,9 @@
-import { paymePayInRouter } from "./payme/payInRouter";
-import { paymePayOutRouter } from "./payme/payOutRouter";
+import { paymeRouter } from "./paymeRouter";
 import { payOutDocsRouter } from "./payOutDocsRouter";
 import { bankAccountDetailsRouter } from './bankAccountDetailsRouter';
 
 export {
-    paymePayInRouter,
-    paymePayOutRouter,
+    paymeRouter,
     payOutDocsRouter,
     bankAccountDetailsRouter
 };

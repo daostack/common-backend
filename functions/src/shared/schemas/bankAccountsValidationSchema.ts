@@ -9,6 +9,11 @@ export const bankAccountDetailsValidationSchema = yup.object({
     bankName: yup.string().required(),
 
     /**
+     * Bank code.
+    */
+    bankCode: yup.number().required(),
+
+    /**
      * Branch number.
     */
     branchNumber: yup.number().required(),
@@ -17,11 +22,6 @@ export const bankAccountDetailsValidationSchema = yup.object({
      * Account number.
     */
     accountNumber: yup.number().required(),
-
-    /**
-     * Account holder full name.
-    */
-    accountHolderFullName: yup.string().required(),
 
     /**
      * Identification documents (social id, bank confirmation)
@@ -41,7 +41,15 @@ export const bankAccountDetailsValidationSchema = yup.object({
 
     streetAddress: yup.string().required(),
 
-    streetNumber: yup.number(),
+    streetNumber: yup.number().required(),
+
+    socialIdIssueDate: yup.string().required(),
+
+    birthdate: yup.string().required(),
+
+    gender: yup.number().oneOf([0, 1]).required(),
+
+    phoneNumber: yup.string().required(),
 
     /**
      * ID number of Israli users
