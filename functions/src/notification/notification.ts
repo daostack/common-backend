@@ -341,8 +341,7 @@ export const notifyData: Record<string, IEventObject> = {
           bcc: env.mail.payoutEmail,
           templateKey: getFundingRequestAcceptedTemplate(
                           EMAIL_RECIPIENT.PROPOSAL_OWNER,
-                          'IL',
-                          proposalData.fundingRequest.amount
+                          'IL'
                       ) as any,
           emailStubs: {
             proposerName: getNameString(proposalOwnerData),
@@ -364,8 +363,7 @@ export const notifyData: Record<string, IEventObject> = {
           bcc: env.mail.payoutEmail,
           templateKey: getFundingRequestAcceptedTemplate(
                           EMAIL_RECIPIENT.COMMON_OWNER,
-                          'IL',
-                          proposalData.fundingRequest.amount
+                          'IL'
                       ) as any,
           emailStubs: {
             commonOwnerName: getNameString(commonOwnerData),
