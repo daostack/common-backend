@@ -8,7 +8,6 @@ import { env } from '../shared/configs/env';
 import { proposalDb } from '../proposals/database';
 import { subscriptionDb } from '../subscriptions/database';
 import { userDb } from '../users/database';
-import { sellerDb } from '../payments/db/sellers';
 import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
 import { getUserById } from '../util/db/userDbService';
 import { discussionDb } from '../discussion/database';
@@ -21,14 +20,12 @@ import { ICard } from '../shared/interfaces/payments/cards/ICard';
 import { IFundingRequestProposal } from '../shared/interfaces/IFundingRequestProposal';
 import { ISubscription } from '../shared/interfaces/ISubscription';
 import { IUser } from '../shared/interfaces/IUser';
-import { ISeller } from '../shared/interfaces/payments/payme/ISeller';
 import { IEventObject } from '../shared/interfaces/IEventObject';
 import { INotification } from '../shared/interfaces/INotification';
 import { ICardMetadata } from '../shared/interfaces/payments/cards/ICardMetadata';
 import { ISendTemplatedEmailData } from '../shared/interfaces/ISendTemplatedEmailData';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
 import { CURRENCIES, LocaleString, CurrencySymbols } from '../shared/enums/CURRENCIES';
-import { FUNDING_PROCESS_STAGE } from '../shared/enums/FUNDING_PROCESS_STAGE';
 import { EMAIL_RECIPIENT } from '../shared/enums/EMAIL_RECIPIENT';
 
 const messaging = admin.messaging();
@@ -658,38 +655,20 @@ export const notifyData: Record<string, IEventObject> = {
       }
     })
   },
-  [EVENT_TYPES.PAYME_SELLER_VALIDATION_APPROVED]: {//FIXME
+  [EVENT_TYPES.FUNDING_REQUEST_TRANSFER_COMPLETED]: {//FIXME
     data: async (objectId: string): Promise<Record<string, any>> => {
-      const sellerData = await sellerDb.get({ sellerId: objectId });
-      const proposalData = await proposalDb.getMany(
-        {
-          proposerId: sellerData.userId,
-          fundingProcessStage: FUNDING_PROCESS_STAGE.FUNDS_TRANSFER_IN_PROGRESS,
-        }
-      );
-      const commonData = await commonDb.get(proposalData[0].commonId);
+      const proposalData = await proposalDb.getFundingRequest(objectId);
+      const commonData = await commonDb.get(proposalData.commonId);
 
       return {
-        sellerData,
-        proposalOwnerData: (await getUserById(sellerData.userId)).data(),
+        proposalOwnerData: (await getUserById(proposalData.proposerId)).data(),
         commonOwnerData: (await getUserById(commonData.metadata.founderId)).data(),
         // cardMetadata,
       };
     },
-    notification: async ({ sellerData }: {//FIXME: actualize the notification with a corresponding business requirements
-      sellerData: ISeller;
-    }): Promise<Record<string, any>> => {
-      return {
-        title: 'Trustee approved your funding request!',
-        body: 'Trustee approved your funding request and money was withdrawn to your bank account.',
-        image: '',
-        path: '<specify_view_path>' //TODO: specify (or pass like a func's argument) path redirecting to the appropriate view
-      };
-    },
-    email: ({ proposalOwnerData, commonOwnerData, sellerData }: {
+    email: ({ proposalOwnerData, commonOwnerData }: {
       proposalOwnerData: IUser;
       commonOwnerData: IUser;
-      sellerData: ISeller;
     }): ISendTemplatedEmailData[] => {
 
       return [
@@ -697,37 +676,34 @@ export const notifyData: Record<string, IEventObject> = {
           to: proposalOwnerData.email,
           from: env.mail.payoutEmail,
           bcc: env.mail.payoutEmail,
-          templateKey: 'proposerPayMeSellerValidationApproved',
+          templateKey: 'proposerFundingRequestTransferCompleted',
           emailStubs: {
             userName: getNameString(proposalOwnerData),
             userEmail: proposalOwnerData.email,
             userId: proposalOwnerData.uid,
-            sellerId: sellerData.id,
-            log: 'proposerPayMeSellerValidationApproved PayMe seller validation approved'
+            log: 'proposerFundingRequestTransferCompleted PayMe seller validation approved'
           }
         },
         {
           to: commonOwnerData.email,
           from: env.mail.payoutEmail,
           bcc: env.mail.payoutEmail,
-          templateKey: 'commonOwnerPayMeSellerValidationApproved',
+            templateKey: 'commonOwnerFundingRequestTransferCompleted',
           emailStubs: {
             userName: getNameString(commonOwnerData),
             userEmail: commonOwnerData.email,
             userId: commonOwnerData.uid,
-            sellerId: sellerData.id,
-            log: ' commonOwnerPayMeSellerValidationApproved PayMe seller validation approved'
+            log: ' commonOwnerFundingRequestTransferCompleted PayMe seller validation approved'
           }
         },
         {
           to: env.mail.adminMail,
-          templateKey: 'adminPaymeSellerValidationApproved',
+          templateKey: 'adminFundingRequestTransferCompleted',
           emailStubs: {
             userName: getNameString(proposalOwnerData),
             userEmail: proposalOwnerData.email,
             userId: proposalOwnerData.uid,
-            sellerId: sellerData.id,
-            log: 'adminPaymeSellerValidationApproved PayMe seller validation approved'
+            log: 'adminFundingRequestTransferCompleted PayMe seller validation approved'
           }
         }
       ];

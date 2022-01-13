@@ -18,9 +18,9 @@ import { subscriptionChargeFailed } from '../../notification/email/templates/sub
 import { subscriptionCharged } from '../../notification/email/templates/subscriptionCharged';
 import { userFundingRequestAcceptedInsufficientFunds } from '../../notification/email/templates/userFundingRequestAcceptedInsufficientFunds';
 import { adminContentReported } from '../../notification/email/templates/adminContentReported';
-import { adminPaymeSellerValidationApproved } from '../../notification/email/templates/payments/adminPaymeSellerValidationApproved';
-import { proposerPayMeSellerValidationApproved } from '../../notification/email/templates/payments/proposerPayMeSellerValidationApproved';
-import { commonOwnerPayMeSellerValidationApproved } from '../../notification/email/templates/payments/commonOwnerPayMeSellerValidationApproved';
+import { adminFundingRequestTransferCompleted } from '../../notification/email/templates/payments/adminFundingRequestTransferCompleted';
+import { proposerFundingRequestTransferCompleted } from '../../notification/email/templates/payments/proposerFundingRequestTransferCompleted';
+import { commonOwnerFundingRequestTransferCompleted } from '../../notification/email/templates/payments/commonOwnerFundingRequestTransferCompleted';
 import { adminFundingRequestTrusteeRejected } from '../../notification/email/templates/payments/adminFundingRequestTrusteeRejected';
 import { proposerFundingRequestTrusteeRejected } from '../../notification/email/templates/payments/proposerFundingRequestTrusteeRejected';
 
@@ -47,9 +47,9 @@ export const EMAIL_TEMPLATES = {
     adminContentReported,
 
     // payments
-    adminPaymeSellerValidationApproved,
-    proposerPayMeSellerValidationApproved,
-    commonOwnerPayMeSellerValidationApproved,
+    adminFundingRequestTransferCompleted,
+    proposerFundingRequestTransferCompleted,
+    commonOwnerFundingRequestTransferCompleted,
     adminFundingRequestTrusteeRejected,
     proposerFundingRequestTrusteeRejected,
 };

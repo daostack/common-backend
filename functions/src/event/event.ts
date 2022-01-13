@@ -7,7 +7,6 @@ import { commonDb } from '../common/database';
 import { getAllUsers } from '../util/db/userDbService';
 import { subscriptionDb } from '../subscriptions/database';
 import { paymentDb } from '../payments/db/payments';
-import { sellerDb } from '../payments/db/sellers';
 import { discussionDb } from '../discussion/database';
 import { discussionMessageDb } from '../discussionMessage/database';
 import { NOTIFICATIONS_CONFIG } from '../shared/configs/NOTIFICATIONS_CONFIG';
@@ -17,7 +16,7 @@ import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
 import { IProposal } from '../shared/interfaces/IProposal';
 import { ISubscription } from '../shared/interfaces/ISubscription';
 import { IEventData } from '../shared/interfaces/IEventData';
-import { ISeller } from '../shared/interfaces/payments/payme/ISeller';
+import { IFundingRequestProposal } from '../shared/interfaces';
 
 /**
  * [handleUserFilter      - handles adding users to the userFilter of the notification]
@@ -246,12 +245,12 @@ export const eventData: Record<string, IEventData> = {
       return await getCommonModerators(discussion.commonId);
     }
   },
-  [EVENT_TYPES.PAYME_SELLER_VALIDATION_APPROVED]: {
-    eventObject: async (sellerId: string): Promise<any> =>
-      await sellerDb.get({ sellerId }),
+  [EVENT_TYPES.FUNDING_REQUEST_TRANSFER_COMPLETED]: {
+    eventObject: async (proposalId: string): Promise<any> =>
+      await proposalDb.getFundingRequest(proposalId),
 
-    notifyUserFilter: async (seller: ISeller): Promise<string[]> =>
-      [seller.userId]
+    notifyUserFilter: async (proposal: IFundingRequestProposal): Promise<string[]> =>
+      [proposal.proposerId]
   },
   [EVENT_TYPES.FUNDING_REQUEST_TRUSTEE_REJECTED]: {
     eventObject: async (proposalId: string): Promise<any> =>

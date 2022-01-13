@@ -7,9 +7,6 @@ const template = `
 `;
 
 const emailStubs = {
-  sellerId: {
-    required: true
-  },
   userName: {
     required: true
   },
@@ -24,7 +21,7 @@ const emailStubs = {
   },
 };
 
-export const proposerPayMeSellerValidationApproved = {
+export const commonOwnerFundingRequestTransferCompleted = {
   subject: `${testFlag()}Trustee approved your funding request!`,
   emailStubs,
   template

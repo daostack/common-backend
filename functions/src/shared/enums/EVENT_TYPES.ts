@@ -25,6 +25,8 @@ export enum EVENT_TYPES {
     FUNDING_REQUEST_TRUSTEE_APPROVED = 'fundingRequestTrusteeApproved',
     FUNDING_REQUEST_TRUSTEE_REJECTED = 'fundingRequestTrusteeRejected',
 
+    FUNDING_REQUEST_TRANSFER_COMPLETED = 'proposerFundingRequestTransferCompleted',
+
 
     // PayMe Payout related events
     PAYME_SELLER_VALIDATION_APPROVED = 'paymeSellerValidationApproved',
