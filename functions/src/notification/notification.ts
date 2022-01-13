@@ -626,7 +626,59 @@ export const notifyData: Record<string, IEventObject> = {
         fromEmail: env.mail.payoutEmail,
       }
     })
-  }
+  },
+  [EVENT_TYPES.FUNDING_REQUEST_TRUSTEE_REJECTED]: {//FIXME
+    data: async (objectId: string): Promise<Record<string, any>> => {
+      const proposalData = (await proposalDb.getProposal(objectId));
+
+      return {
+        proposalData,
+        proposerData: (await getUserById(proposalData.proposerId)).data(),
+      };
+    },
+    notification: async ({ proposalData }: { //TODO
+      proposalData: IFundingRequestProposal;
+    }): Promise<Record<string, any>> => {
+      return {
+        title: 'Your funding request was rejected by the trustee!',
+        body: 'Trustee rejected the invoice documents you\'ve previously provided for the payout.',
+        image: '',
+        path: '<specify_view_path>' //TODO: specify (or pass like a func's argument) path redirecting to the appropriate view
+      };
+    },
+    email: ({ proposerData, proposalData }: {
+      proposerData: IUser;
+      proposalData: IFundingRequestProposal;
+    }): ISendTemplatedEmailData[] => {
+
+      return [
+        {
+          to: proposerData.email,
+          from: env.mail.payoutEmail,
+          bcc: env.mail.payoutEmail,
+          templateKey: 'proposerFundingRequestTrusteeRejected',
+          emailStubs: {
+            proposalId: proposalData.id,
+            proposerName: getNameString(proposerData),
+            proposerEmail: proposerData.email,
+            proposerId: proposerData.uid,
+            log: 'proposerFundingRequestTrusteeRejected'
+          }
+        },
+        {
+          to: env.mail.adminMail,
+          templateKey: 'adminFundingRequestTrusteeRejected',
+          emailStubs: {
+            proposalId: proposalData.id,
+            proposerName: getNameString(proposerData),
+            proposerEmail: proposerData.email,
+            proposerId: proposerData.uid,
+            log: 'adminFundingRequestTrusteeRejected'
+          }
+        }
+      ];
+    }
+  },
 };
 
 export default new class Notification implements INotification {

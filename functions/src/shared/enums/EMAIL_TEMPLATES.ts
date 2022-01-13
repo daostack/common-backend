@@ -18,6 +18,8 @@ import { subscriptionChargeFailed } from '../../notification/email/templates/sub
 import { subscriptionCharged } from '../../notification/email/templates/subscriptionCharged';
 import { userFundingRequestAcceptedInsufficientFunds } from '../../notification/email/templates/userFundingRequestAcceptedInsufficientFunds';
 import { adminContentReported } from '../../notification/email/templates/adminContentReported';
+import { adminFundingRequestTrusteeRejected } from '../../notification/email/templates/payments/adminFundingRequestTrusteeRejected';
+import { proposerFundingRequestTrusteeRejected } from '../../notification/email/templates/payments/proposerFundingRequestTrusteeRejected';
 
 export const EMAIL_TEMPLATES = {
     requestToJoinSubmitted,
@@ -39,5 +41,9 @@ export const EMAIL_TEMPLATES = {
     subscriptionCharged,
     subscriptionChargeFailed,
     userFundingRequestAcceptedInsufficientFunds,
-    adminContentReported
+    adminContentReported,
+
+    //payments
+    adminFundingRequestTrusteeRejected,
+    proposerFundingRequestTrusteeRejected,
 };
