@@ -9,6 +9,7 @@ import * as discussionTriggers from './discussion/triggers';
 import * as permissionTriggers from './permissions/triggers';
 
 import { paymentsApp } from './payments';
+import { usersApp } from './users';
 import { commonsApp } from './common';
 import { proposalCrons, proposalTriggers, proposalsApp } from './proposals';
 import { subscriptionsApp } from './subscriptions';
@@ -19,6 +20,7 @@ import { dailySubscriptionCron } from './subscriptions/cron/dailySubscriptionCro
 import { moderationApp } from './moderation';
 
 // --- Express apps
+export const users = usersApp;
 export const commons = commonsApp;
 export const metadata = metadataApp;
 export const payments = paymentsApp;

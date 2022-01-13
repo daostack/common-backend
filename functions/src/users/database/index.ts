@@ -2,6 +2,7 @@
 import { db } from '../../util';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 
+import { addUser } from './addUser';
 import { getUser } from './getUser';
 import { getUsers } from './getUsers';
 import { getUserByEmail } from './getUserByEmail';
@@ -19,6 +20,7 @@ export const UserCollection = db.collection(COLLECTIONS.Users)
   });
 
 export const userDb = {
+  add: addUser,
   get: getUser,
   getMany: getUsers,
   getByEmail: getUserByEmail,

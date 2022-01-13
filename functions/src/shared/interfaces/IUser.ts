@@ -11,5 +11,5 @@ import { IBaseEntity } from './IBaseEntity';
 
    firstName: string;
    lastName: string;
-   displayName: string;
+   displayName?: string;
 }
