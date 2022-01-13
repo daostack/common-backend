@@ -18,6 +18,9 @@ import { subscriptionChargeFailed } from '../../notification/email/templates/sub
 import { subscriptionCharged } from '../../notification/email/templates/subscriptionCharged';
 import { userFundingRequestAcceptedInsufficientFunds } from '../../notification/email/templates/userFundingRequestAcceptedInsufficientFunds';
 import { adminContentReported } from '../../notification/email/templates/adminContentReported';
+import { adminPaymeSellerValidationApproved } from '../../notification/email/templates/payments/adminPaymeSellerValidationApproved';
+import { proposerPayMeSellerValidationApproved } from '../../notification/email/templates/payments/proposerPayMeSellerValidationApproved';
+import { commonOwnerPayMeSellerValidationApproved } from '../../notification/email/templates/payments/commonOwnerPayMeSellerValidationApproved';
 import { adminFundingRequestTrusteeRejected } from '../../notification/email/templates/payments/adminFundingRequestTrusteeRejected';
 import { proposerFundingRequestTrusteeRejected } from '../../notification/email/templates/payments/proposerFundingRequestTrusteeRejected';
 
@@ -43,7 +46,10 @@ export const EMAIL_TEMPLATES = {
     userFundingRequestAcceptedInsufficientFunds,
     adminContentReported,
 
-    //payments
+    // payments
+    adminPaymeSellerValidationApproved,
+    proposerPayMeSellerValidationApproved,
+    commonOwnerPayMeSellerValidationApproved,
     adminFundingRequestTrusteeRejected,
     proposerFundingRequestTrusteeRejected,
 };

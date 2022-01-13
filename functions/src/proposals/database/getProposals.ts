@@ -42,6 +42,11 @@ export const getProposals = async (options: IGetProposalsOptions): Promise<IProp
       .where('fundingState', '==', options.fundingState);
   }
 
+  if (options.fundingProcessStage) {
+    proposalsQuery = proposalsQuery
+      .where('fundingProcessStage', '==', options.fundingProcessStage);
+  }
+
   if (options.ids) {
     proposalsQuery = proposalsQuery.where('id', 'in', options.ids);
   }
