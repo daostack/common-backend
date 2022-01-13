@@ -29,6 +29,7 @@ import { ISendTemplatedEmailData } from '../shared/interfaces/ISendTemplatedEmai
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
 import { CURRENCIES, LocaleString, CurrencySymbols } from '../shared/enums/CURRENCIES';
 import { FUNDING_PROCESS_STAGE } from '../shared/enums/FUNDING_PROCESS_STAGE';
+import { EMAIL_RECIPIENT } from '../shared/enums/EMAIL_RECIPIENT';
 
 const messaging = admin.messaging();
 
@@ -307,15 +308,17 @@ export const notifyData: Record<string, IEventObject> = {
           limit: 1
         }
       });
+      const commonData = await commonDb.get(proposalData.commonId);
 
       return {
         proposalData,
-        commonData: (await commonDb.get(proposalData.commonId)),
-        userData: (await getUserById(proposalData.proposerId)).data(),
+        commonData,
+        proposalOwnerData: (await getUserById(proposalData.proposerId)).data(),
+        commonOwnerData: (await getUserById(commonData.metadata.founderId)).data(),
         cardMetadata: cards[0]?.metadata
       };
     },
-    notification: async ({ proposalData, commonData }: {
+    notification: async ({ proposalData, commonData }: { //FIXME: actualize the notification with a corresponding business requirements (change 'approved by' etc.)
       proposalData: IFundingRequestProposal;
       commonData: ICommon;
     }): Promise<Record<string, any>> => {
@@ -326,22 +329,25 @@ export const notifyData: Record<string, IEventObject> = {
         path: `ProposalScreen/${commonData.id}/${proposalData.id}`
       };
     },
-    email: ({ userData, proposalData, commonData, cardMetadata }: {
-      userData: IUser;
+    email: ({ proposalOwnerData, commonOwnerData, proposalData, commonData, cardMetadata }: {
+      proposalOwnerData: IUser;
+      commonOwnerData: IUser;
       proposalData: IFundingRequestProposal;
       commonData: ICommon;
       cardMetadata: ICardMetadata;
     }): ISendTemplatedEmailData[] => {
-      const userTemplate = getFundingRequestAcceptedTemplate('IL', proposalData.fundingRequest.amount);
       const from = proposalData.fundingRequest.amount === 0 ? env.mail.sender : env.mail.payoutEmail;
       return [
         {
-          to: userData.email,
+          to: proposalOwnerData.email,
           from,
           bcc: env.mail.payoutEmail,
-          templateKey: (userTemplate as any),
+          templateKey: getFundingRequestAcceptedTemplate(
+                          EMAIL_RECIPIENT.PROPOSAL_OWNER,
+                          'IL'
+                      ) as any,
           emailStubs: {
-            userName: getNameString(userData),
+            proposerName: getNameString(proposalOwnerData),
             proposal: (proposalData as any).description.title,
             proposalId: proposalData.id,
             fundingAmount: (proposalData.fundingRequest.amount / 100).toLocaleString(LocaleString.il, {
@@ -349,7 +355,29 @@ export const notifyData: Record<string, IEventObject> = {
               currency: CURRENCIES.ILS
             }),
             commonName: commonData.name,
-            fromEmail: from
+            fromEmail: from,
+            uploadInvoicesPageLink: 'https://common.io/', //TODO: add real link redirecting to the *add-invoice-docs* UI
+            proposerBankDetails: '<proposal_bank_details>', //TODO
+          }
+        },
+        {
+          to: commonOwnerData.email, //FIXME
+          from,
+          bcc: env.mail.payoutEmail,
+          templateKey: getFundingRequestAcceptedTemplate(
+                          EMAIL_RECIPIENT.COMMON_OWNER,
+                          'IL'
+                      ) as any,
+          emailStubs: {
+            commonOwnerName: getNameString(commonOwnerData),
+            proposal: (proposalData as any).description.title,
+            proposalId: proposalData.id,
+            fundingAmount: (proposalData.fundingRequest.amount / 100).toLocaleString(LocaleString.il, {
+              style: 'currency',
+              currency: CURRENCIES.ILS
+            }),
+            commonName: commonData.name,
+            fromEmail: from,
           }
         },
         {
@@ -361,9 +389,9 @@ export const notifyData: Record<string, IEventObject> = {
             commonBalance: (commonData.balance / 100).toLocaleString(LocaleString.il, { style: 'currency', currency: 'USD' }),
             commonId: commonData.id,
             proposalId: proposalData.id,
-            userName: getNameString(userData),
-            userEmail: userData.email,
-            userId: userData.uid,
+            userName: getNameString(proposalOwnerData),
+            userEmail: proposalOwnerData.email,
+            userId: proposalOwnerData.uid,
             fundingAmount: (proposalData.fundingRequest.amount / 100).toLocaleString(LocaleString.il, {
               style: 'currency',
               currency: CURRENCIES.ILS
@@ -630,13 +658,13 @@ export const notifyData: Record<string, IEventObject> = {
       }
     })
   },
-  [EVENT_TYPES.PAYME_SELLER_VALIDATION_APPROVED]: { //FIXME
+  [EVENT_TYPES.PAYME_SELLER_VALIDATION_APPROVED]: {//FIXME
     data: async (objectId: string): Promise<Record<string, any>> => {
       const sellerData = await sellerDb.get({ sellerId: objectId });
       const proposalData = await proposalDb.getMany(
         {
           proposerId: sellerData.userId,
-          fundingProcessStage: FUNDING_PROCESS_STAGE.FUNDS_TRANSFER_IN_PROGRESS
+          fundingProcessStage: FUNDING_PROCESS_STAGE.FUNDS_TRANSFER_IN_PROGRESS,
         }
       );
       const commonData = await commonDb.get(proposalData[0].commonId);
@@ -700,6 +728,58 @@ export const notifyData: Record<string, IEventObject> = {
             userId: proposalOwnerData.uid,
             sellerId: sellerData.id,
             log: 'adminPaymeSellerValidationApproved PayMe seller validation approved'
+          }
+        }
+      ];
+    }
+  },
+  [EVENT_TYPES.FUNDING_REQUEST_TRUSTEE_REJECTED]: {//FIXME
+    data: async (objectId: string): Promise<Record<string, any>> => {
+      const proposalData = (await proposalDb.getProposal(objectId));
+
+      return {
+        proposalData,
+        proposerData: (await getUserById(proposalData.proposerId)).data(),
+      };
+    },
+    notification: async ({ proposalData }: { //TODO
+      proposalData: IFundingRequestProposal;
+    }): Promise<Record<string, any>> => {
+      return {
+        title: 'Your funding request was rejected by the trustee!',
+        body: 'Trustee rejected the invoice documents you\'ve previously provided for the payout.',
+        image: '',
+        path: '<specify_view_path>' //TODO: specify (or pass like a func's argument) path redirecting to the appropriate view
+      };
+    },
+    email: ({ proposerData, proposalData }: {
+      proposerData: IUser;
+      proposalData: IFundingRequestProposal;
+    }): ISendTemplatedEmailData[] => {
+
+      return [
+        {
+          to: proposerData.email,
+          from: env.mail.payoutEmail,
+          bcc: env.mail.payoutEmail,
+          templateKey: 'proposerFundingRequestTrusteeRejected',
+          emailStubs: {
+            proposalId: proposalData.id,
+            proposerName: getNameString(proposerData),
+            proposerEmail: proposerData.email,
+            proposerId: proposerData.uid,
+            log: 'proposerFundingRequestTrusteeRejected'
+          }
+        },
+        {
+          to: env.mail.adminMail,
+          templateKey: 'adminFundingRequestTrusteeRejected',
+          emailStubs: {
+            proposalId: proposalData.id,
+            proposerName: getNameString(proposerData),
+            proposerEmail: proposerData.email,
+            proposerId: proposerData.uid,
+            log: 'adminFundingRequestTrusteeRejected'
           }
         }
       ];

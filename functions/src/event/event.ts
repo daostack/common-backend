@@ -253,4 +253,11 @@ export const eventData: Record<string, IEventData> = {
     notifyUserFilter: async (seller: ISeller): Promise<string[]> =>
       [seller.userId]
   },
+  [EVENT_TYPES.FUNDING_REQUEST_TRUSTEE_REJECTED]: {
+    eventObject: async (proposalId: string): Promise<any> =>
+      await proposalDb.getProposal(proposalId),
+
+    notifyUserFilter: async (proposal: IProposal): Promise<string[]> =>
+      [proposal.proposerId],
+  },
 };
