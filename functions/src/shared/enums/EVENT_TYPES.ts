@@ -7,13 +7,11 @@ export enum EVENT_TYPES {
     COMMON_MEMBER_REMOVED = 'commonMemberRemoved',
     COMMON_UPDATED = 'commonUpdated',
 
-
     // Request to join related events
     REQUEST_TO_JOIN_CREATED = 'requestToJoinCreated',
     REQUEST_TO_JOIN_ACCEPTED = 'requestToJoinAccepted',
     REQUEST_TO_JOIN_REJECTED = 'requestToJoinRejected',
     REQUEST_TO_JOIN_EXECUTED = 'requestToJoinExecuted',
-
 
     // Funding request related event
     FUNDING_REQUEST_CREATED = 'fundingRequestCreated',
@@ -26,14 +24,14 @@ export enum EVENT_TYPES {
     FUNDING_REQUEST_TRUSTEE_APPROVED = 'fundingRequestTrusteeApproved',
     FUNDING_REQUEST_TRUSTEE_REJECTED = 'fundingRequestTrusteeRejected',
 
+    FUNDING_REQUEST_TRANSFER_COMPLETED = 'proposerFundingRequestTransferCompleted',
+
     // PayMe Payout related events
     PAYME_SELLER_VALIDATION_APPROVED = 'paymeSellerValidationApproved',
-
 
     // Voting related events
     VOTE_CREATED = 'voteCreated',
     VOTE_DELETED = 'voteDeleted',
-
 
     // Payment related events
     PAYMENT_CREATED = 'paymentCreated',
@@ -42,10 +40,8 @@ export enum EVENT_TYPES {
     PAYMENT_FAILED = 'paymentFailed',
     PAYMENT_PAID = 'paymentPaid',
 
-
     // Card related events
     CARD_CREATED = 'cardCreated',
-
 
     // Messaging related events
     DISCUSSION_CREATED = 'discussionCreated',

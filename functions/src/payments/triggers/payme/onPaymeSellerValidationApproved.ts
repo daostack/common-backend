@@ -15,6 +15,7 @@ import { updateCommonReservedBalance } from '../../../common/business/updateComm
 import { FUNDING_REQUEST_STATE } from '../../../shared/enums/FUNDING_REQUEST_STATE';
 import { IFundingRequestProposal } from '../../../shared/interfaces';
 import { CommonError } from '../../../util/errors';
+import { createEvent } from '../../../util/db/eventDbService';
 
 
 export const onPaymeSellerValidationApproved = functions.firestore
@@ -61,6 +62,12 @@ export const onPaymeSellerValidationApproved = functions.firestore
                     fundingProcessStage: FUNDING_PROCESS_STAGE.COMPLETED,
                     fundingState: PROPOSAL_FUNDING_STATE.FUNDED
                 })
+
+                await createEvent({
+                    objectId: proposal.id,
+                    type: EVENT_TYPES.FUNDING_REQUEST_TRANSFER_COMPLETED
+                });
+
             }))
         }
     });

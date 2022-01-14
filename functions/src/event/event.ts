@@ -16,6 +16,7 @@ import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
 import { IProposal } from '../shared/interfaces/IProposal';
 import { ISubscription } from '../shared/interfaces/ISubscription';
 import { IEventData } from '../shared/interfaces/IEventData';
+import { IFundingRequestProposal } from '../shared/interfaces';
 
 /**
  * [handleUserFilter      - handles adding users to the userFilter of the notification]
@@ -249,6 +250,20 @@ export const eventData: Record<string, IEventData> = {
       await proposalDb.getProposal(proposalId),
 
     notifyUserFilter: async (proposal: IProposal): Promise<string[]> =>
-      [proposal.proposerId]
+      [proposal.proposerId],
+  },
+  [EVENT_TYPES.FUNDING_REQUEST_TRANSFER_COMPLETED]: {
+    eventObject: async (proposalId: string): Promise<any> =>
+      await proposalDb.getFundingRequest(proposalId),
+
+    notifyUserFilter: async (proposal: IFundingRequestProposal): Promise<string[]> =>
+      [proposal.proposerId],
+  },
+  [EVENT_TYPES.FUNDING_REQUEST_TRUSTEE_REJECTED]: {
+    eventObject: async (proposalId: string): Promise<any> =>
+      await proposalDb.getProposal(proposalId),
+
+    notifyUserFilter: async (proposal: IProposal): Promise<string[]> =>
+      [proposal.proposerId],
   },
 };
