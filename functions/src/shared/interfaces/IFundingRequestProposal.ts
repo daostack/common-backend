@@ -80,4 +80,6 @@ export interface IFundingRequestProposal extends IBaseProposal {
   payoutDocsComment?: string
 
   payoutDocsRejectionReason?: string
+
+  invoicesNotUploadedNotificationsCounter?: number;
 }

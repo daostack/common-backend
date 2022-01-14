@@ -1,5 +1,6 @@
 import admin from 'firebase-admin';
 import moment from 'moment';
+import FieldValue = admin.firestore.FieldValue;
 
 import { cardDb } from '../payments/db/cards';
 import { paymentDb } from '../payments/db/payments';
@@ -26,8 +27,11 @@ import { ICardMetadata } from '../shared/interfaces/payments/cards/ICardMetadata
 import { ISendTemplatedEmailData } from '../shared/interfaces/ISendTemplatedEmailData';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
 import { PROPOSAL_TYPES } from '../shared/enums/PROPOSAL_TYPES';
+import { FUNDING_REQUEST_STATE } from '../shared/enums/FUNDING_REQUEST_STATE';
 import { CURRENCIES, LocaleString, CurrencySymbols } from '../shared/enums/CURRENCIES';
 import { EMAIL_RECIPIENT } from '../shared/enums/EMAIL_RECIPIENT';
+import { NOTIFICATIONS_CONFIG } from '../shared/configs/NOTIFICATIONS_CONFIG';
+import { createEvent } from '../util/db/eventDbService';
 
 const messaging = admin.messaging();
 
@@ -658,7 +662,27 @@ export const notifyData: Record<string, IEventObject> = {
   },
   [EVENT_TYPES.FUNDING_REQUEST_INVOICES_NOT_UPLOADED]: {
     data: async (objectId: string): Promise<Record<string, any>> => {
-      const proposalData = (await proposalDb.getProposal(objectId));
+      await proposalDb.update({
+        id: objectId,
+        invoicesNotUploadedNotificationsCounter: (FieldValue.increment(1) as any),
+      });
+
+      const proposalData = (await proposalDb.getFundingRequest(objectId));
+
+      if (proposalData.invoicesNotUploadedNotificationsCounter > NOTIFICATIONS_CONFIG.MAX_INVOICES_NOT_UPLOADED_NOTIFICATIONS_COUNT) {
+        await proposalDb.update({
+          id: objectId,
+          state: FUNDING_REQUEST_STATE.FAILED,
+        });
+
+        await createEvent({
+          objectId,
+          userId: proposalData.proposerId,
+          type: EVENT_TYPES.FUNDING_REQUEST_REJECTED,
+        });
+
+        return null;
+      }
 
       return {
         proposalData,
@@ -675,36 +699,43 @@ export const notifyData: Record<string, IEventObject> = {
         path: '<>',
       };
     },
-    email: ({ proposerData, proposalData }: {
-      proposerData: IUser;
-      proposalData: IFundingRequestProposal;
-    }): ISendTemplatedEmailData[] => {
+    email: (
+      eventNotifyData:
+      {
+        proposerData: IUser;
+        proposalData: IFundingRequestProposal;
+      }
+      | null
+    ): ISendTemplatedEmailData[] => {
+      if (!eventNotifyData) return null;
+
+      const { proposerData, proposalData } = eventNotifyData;
 
       return [
-        {
-          to: proposerData.email,
-          from: env.mail.payoutEmail,
-          bcc: env.mail.payoutEmail,
-          templateKey: 'proposerFundingRequestInvoicesNotUploaded',
-          emailStubs: {
-            proposalId: proposalData.id,
-            proposerName: getNameString(proposerData),
-            proposerEmail: proposerData.email,
-            proposerId: proposerData.uid,
-            log: 'Invoices haven\'t uploaded',
+          {
+            to: proposerData.email,
+            from: env.mail.payoutEmail,
+            bcc: env.mail.payoutEmail,
+            templateKey: 'proposerFundingRequestInvoicesNotUploaded',
+            emailStubs: {
+              proposalId: proposalData.id,
+              proposerName: getNameString(proposerData),
+              proposerEmail: proposerData.email,
+              proposerId: proposerData.uid,
+              log: 'Invoices haven\'t uploaded',
+            },
           },
-        },
-        {
-          to: env.mail.adminMail,
-          templateKey: 'adminFundingRequestInvoicesNotUploaded',
-          emailStubs: {
-            proposalId: proposalData.id,
-            proposerName: getNameString(proposerData),
-            proposerEmail: proposerData.email,
-            proposerId: proposerData.uid,
-            log: 'Invoices haven\'t uploaded',
-          },
-        }
+          {
+            to: env.mail.adminMail,
+            templateKey: 'adminFundingRequestInvoicesNotUploaded',
+            emailStubs: {
+              proposalId: proposalData.id,
+              proposerName: getNameString(proposerData),
+              proposerEmail: proposerData.email,
+              proposerId: proposerData.uid,
+              log: 'Invoices haven\'t uploaded',
+            },
+          }
       ];
     }
   },

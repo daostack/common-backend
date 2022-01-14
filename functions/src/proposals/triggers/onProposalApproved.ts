@@ -26,7 +26,8 @@ export const onProposalApproved = functions.firestore
 
       await proposalDb.update({
         id: event.objectId,
-        approvalDate: firestore.Timestamp.now()
+        approvalDate: firestore.Timestamp.now(),
+        invoicesNotUploadedNotificationsCounter: 0,
       })
 
       await beginProposalFunding(event.objectId);
