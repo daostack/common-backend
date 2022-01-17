@@ -8,7 +8,7 @@ export const createUser = async (req, res, next) => {
         async () => {
           await validate(req.body, createUserValidationSchema);
   
-          return await usersService.createUser(req.body);
+          return await usersService.create(req.body);
         }, {
           req,
           res,

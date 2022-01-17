@@ -1,24 +1,25 @@
-import { ArgumentError } from '../../util/errors';
+import admin from 'firebase-admin';
+import Timestamp = admin.firestore.Timestamp;
 
 import { IUser } from '../../shared/interfaces/IUser';
 import { UserCollection } from './index';
+import { CommonError } from '../../util/errors';
 
-/**
-* Update user doc with new doc
-*
-* @throws { ArgumentError } - if the passed userId is with falsy value
-*
-* @param userId - The userId of the user we want to find
-* @param userDoc - The user doc with the new updates
-*/
-export const updateUser = async (userId: string, userDoc: IUser): Promise<IUser> => {
- if (!userId) {
-   throw new ArgumentError('userId', userId);
- }
+export const updateUser = async (userId: string, changes: Partial<IUser>): Promise<IUser> => {
+    const userDoc: IUser = {
+        uid: userId,
+        updatedAt: Timestamp.now(),
 
-  await UserCollection
-   .doc(userId)
-   .update(userDoc);
+        ...(changes as IUser),
+    };
 
-  return userDoc;
+    try {
+        await UserCollection
+            .doc(userDoc.uid)
+            .update(userDoc);
+    } catch (err) {
+        throw new CommonError('Could not update a user\'s data', err);
+    }
+
+    return userDoc;
 };
