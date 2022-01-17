@@ -4,6 +4,7 @@ import { commonDb } from '../../common/database';
 import { env } from '../../shared/configs/env';
 import { STATUS_CODES } from '../../shared/enums/STATUS_CODES';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
+import { PROPOSAL_TYPES } from '../../shared/enums/PROPOSAL_TYPES';
 import { createEvent } from '../../util/db/eventDbService';
 import { isTest } from '../../util/environment';
 import { CommonError, NotFoundError } from '../../util/errors';
@@ -75,7 +76,7 @@ export const createJoinRequest = async (payload: CreateRequestToJoinPayload): Pr
     proposerId: payload.proposerId,
     commonId: payload.commonId,
     state: 'countdown',
-    type: 'join'
+    type: PROPOSAL_TYPES.JOIN_REQUEST
   });
 
   if (activeUserJoinRequest.length) {
@@ -90,7 +91,7 @@ export const createJoinRequest = async (payload: CreateRequestToJoinPayload): Pr
     proposerId: payload.proposerId,
     commonId: payload.commonId,
 
-    type: 'join',
+    type: PROPOSAL_TYPES.JOIN_REQUEST,
 
     description: {
       description: payload.description,
