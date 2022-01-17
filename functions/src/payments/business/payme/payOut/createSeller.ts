@@ -2,7 +2,7 @@ import { validate } from '../../../../util/validate';
 import { createSellerRequestValidationSchema } from '../../../../shared/schemas/createSellerRequestValidationSchema';
 import { getClientKey } from '../../../providers/payme/utils';
 import { ISellerCreationRequest } from '../../../../shared/interfaces/payments/payme/ISellerCreationRequest';
-import { paymePayOutProvider } from '../../../providers/payme/payOut'
+import { paymePayOutProvider } from '../../../providers/payme/payOut';
 import { ISeller } from '../../../../shared/interfaces/payments/payme/ISeller';
 import { sellerDb } from '../../../db/sellers';
 import { userDb } from '../../../../users/database'
@@ -71,7 +71,7 @@ export const createSeller = async (userId: string): Promise<ISeller> => {
         seller.status = 'failed'
     }
 
-    await sellerDb.update(seller);
+    await sellerDb.update(seller, userId);
 
     if (seller.status == 'pending') {
         let res = await uploadSellerFiles(seller)

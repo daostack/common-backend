@@ -6,6 +6,7 @@ import { eventData } from './event';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES'
 import { proposalDb } from '../proposals/database';
 import { IEventModel } from '../shared/interfaces/IEventModel';
+import { PROPOSAL_TYPES } from '../shared/enums/PROPOSAL_TYPES';
 
 /**
  * COMMON_MEMBER_ADDED contains the common data and not the requestToJoin, so we
@@ -18,32 +19,50 @@ const addMemberNotification = async (event): Promise<string> => {
       const requestToJoinArr = await proposalDb.getMany({
         commonId: event.objectId,
         proposerId: event.userId,
-        type: 'join',
+        type: PROPOSAL_TYPES.JOIN_REQUEST,
       });
 
      return requestToJoinArr[0].id;
     }
+
     return event.objectId;
 };
+
+const processEventObject = async (objectId: string, event: IEventModel): Promise<void> => {
+  const currNotifyObj = eventData[event.type];
+  const currEventObject = await currNotifyObj.eventObject(objectId);
+  const userFilter = await currNotifyObj.notifyUserFilter(currEventObject);
+
+  await createNotification({
+    eventId: event.id,
+    eventType: event.type,
+    eventObjectId: objectId,
+    userFilter,
+    createdAt: new Date(),
+  });
+
+  return;
+}
 
 const processEvent = async (event: IEventModel): Promise<void> => {
   // Create Notification object based on event
   if (event.type in notifyData) {
-    
+    const { objectIds } = event;
     const objectId = await addMemberNotification(event);
-    
-    if (objectId) {
-      const currNotifyObj = eventData[event.type];
-      const currEventObject = await currNotifyObj.eventObject(objectId);
-      const userFilter = await currNotifyObj.notifyUserFilter(currEventObject);
 
-      await createNotification({
-        eventId: event.id,
-        eventType: event.type,
-        eventObjectId: objectId,
-        userFilter,
-        createdAt: new Date(),
-      });
+    switch (true) {
+      case !!objectIds:
+        await Promise.all(
+          objectIds.map(async objectId => await processEventObject(objectId, event))
+        );
+
+        return;
+      case !!objectId:
+        await processEventObject(objectId, event);
+
+        return;
+      default:
+        return;
     }
   }
 };

@@ -4,14 +4,15 @@ import { IProposalDescription } from './IProposalDescription';
 import { RequestToJoinState } from '../types/RequestToJoinState';
 import { Contribution } from '../types/Contribution';
 
-import { PAYMENT_STATUSES } from '../enums/PAYMENT_STATUSES'
+import { PAYMENT_STATUSES } from '../enums/PAYMENT_STATUSES';
+import { PROPOSAL_TYPES } from '../enums/PROPOSAL_TYPES';
 
 /**
  * The extended version of the proposal including
  * the fields for join requests
  */
  export interface IJoinRequestProposal extends IBaseProposal {
-    type: 'join';
+    type: PROPOSAL_TYPES.JOIN_REQUEST;
   
     state: RequestToJoinState;
   

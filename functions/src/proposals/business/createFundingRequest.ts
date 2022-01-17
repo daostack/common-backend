@@ -3,6 +3,7 @@ import { commonDb } from '../../common/database';
 import { env } from '../../shared/configs/env';
 import { STATUS_CODES } from '../../shared/enums/STATUS_CODES';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
+import { PROPOSAL_TYPES } from '../../shared/enums/PROPOSAL_TYPES';
 import { createEvent } from '../../util/db/eventDbService';
 import { CommonError } from '../../util/errors';
 import { Nullable } from '../../shared/types/Nullable';
@@ -44,9 +45,7 @@ export const createFundingRequest = async (payload: CreateFundingProposalPayload
     proposerId: payload.proposerId,
     commonId: payload.commonId,
 
-    type: 'fundingRequest',
-
-    fundingState: 'notAvailable',
+    type: PROPOSAL_TYPES.FUNDING_REQUEST,
 
     description: {
       title: payload.title,

@@ -16,13 +16,14 @@ import { chargeBuyerTokenRequestValidationSchema } from '../../../../shared/sche
 import { PAYMENT_STATUSES } from "../../../../shared/enums/PAYMENT_STATUSES";
 import { SALE_STATUS } from "../../../../shared/enums/payme/STATUSES";
 import { IPayment } from "../../../../shared/interfaces/payments/IPayment";
+import { PROPOSAL_TYPES } from '../../../../shared/enums/PROPOSAL_TYPES';
 import { getPaymentFee } from "./getPaymentFee";
 
 export const chargeBuyerToken = async (proposalId: string, subscriptionId?: string): Promise<IPayment> => {
 
     const proposal = await proposalDb.getProposal(proposalId);
 
-    if (proposal.type !== 'join') throw new ArgumentError('Proposal type is not join.');
+    if (proposal.type !== PROPOSAL_TYPES.JOIN_REQUEST) throw new ArgumentError('Proposal type is not join.');
 
     const { join: { funding, cardId }, commonId, proposerId } = proposal as IJoinRequestProposal;
 

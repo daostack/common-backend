@@ -9,7 +9,7 @@ interface ITransferFundsArgs {
     amount: number
 }
 
-export const withdrawBalance = async ({ fromSeller, toSeller, amount }: ITransferFundsArgs): Promise<true | IPaymeError> => {
+export const transferFunds = async ({ fromSeller, toSeller, amount }: ITransferFundsArgs): Promise<true | IPaymeError> => {
 
     const body: ITransferFundsRequest = {
         payment: {

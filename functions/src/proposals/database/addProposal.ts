@@ -5,6 +5,7 @@ import { v4 } from 'uuid';
 import { SharedOmit } from '../../shared/types/SharedOmit';
 import { IProposal } from '../../shared/interfaces/IProposal';
 import { OmittedProposalCreationProperties } from '../../shared/types/OmittedProposalCreationProperties';
+import { PROPOSAL_TYPES } from '../../shared/enums/PROPOSAL_TYPES';
 
 import { ProposalsCollection } from './index';
 
@@ -27,7 +28,7 @@ export const addProposal = async (proposal: SharedOmit<IProposal, OmittedProposa
 
     state: 'countdown',
 
-    ...(proposal.type === 'fundingRequest' && {
+    ...(proposal.type === PROPOSAL_TYPES.FUNDING_REQUEST && {
       paymentState: 'notRelevant',
     }),
 

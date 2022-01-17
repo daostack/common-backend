@@ -2,6 +2,8 @@ import { responseExecutor } from '../../../../util/responseExecutor';
 import { CommonError } from '../../../../util/errors';
 import { ISeller } from '../../../../shared/interfaces/payments/payme/ISeller';
 import { sellerDb } from '../../../../payments/db/sellers';
+import { createEvent } from '../../../../util/db/eventDbService';
+import { EVENT_TYPES } from '../../../../shared/enums/EVENT_TYPES';
 
 
 export const paymeListener = async (req, res, next) => {
@@ -21,7 +23,7 @@ export const paymeListener = async (req, res, next) => {
       }
 
       // fetch the existing seller from our db
-      let seller = await sellerDb.get(req.body?.seller_id)
+      let seller = await sellerDb.get({ sellerId: req.body?.seller_id })
 
       // throw error if cannot find the seller on our db
       if (!err && !seller) {
@@ -36,7 +38,7 @@ export const paymeListener = async (req, res, next) => {
           status: 'pending',
           lastError: err
         }
-        sellerDb.update(sellerUpdate)
+        sellerDb.update(sellerUpdate, seller.userId);
       }
 
       if (err) {
@@ -50,7 +52,14 @@ export const paymeListener = async (req, res, next) => {
           status: req.body?.seller_approved ? 'approved' : 'pending',
           lastError: ''
         }
-        sellerDb.update(sellerUpdate)
+        sellerDb.update(sellerUpdate, seller.userId)
+
+
+        await createEvent({
+          objectId: seller.id,
+          type: EVENT_TYPES.PAYME_SELLER_VALIDATION_APPROVED
+        });
+
         return { message: "seller approved" }
       }
 
