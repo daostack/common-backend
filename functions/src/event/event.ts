@@ -27,7 +27,7 @@ import { IFundingRequestProposal } from '../shared/interfaces';
  */
 const handleUserFilter = (userIDs: string[], userFilter: string[]): boolean => {
     const discussionMessageOwner = userIDs[0];
-    for (let i = 1, limitCounter = userFilter.length; i < userIDs.length && limitCounter <= NOTIFICATIONS_CONFIG.maxNotifications; i++) {
+    for (let i = 1, limitCounter = userFilter.length; i < userIDs.length && limitCounter <= NOTIFICATIONS_CONFIG.MAX_NOTIFICATIONS_COUNT; i++) {
       if (discussionMessageOwner === userIDs[1] && limitCounter === 0) {
         // don't notify any users, this is a consecutive comment of the same user
         return true;
@@ -70,15 +70,15 @@ const limitRecipients = async (discussionOwner: string, discussionId: string, di
 
     do {
       // eslint-disable-next-line no-await-in-loop
-      const messages = await discussionMessageDb.getDiscussionMessagsSnapshot(discussionId, NOTIFICATIONS_CONFIG.messageLimit, lastDoc);
+      const messages = await discussionMessageDb.getDiscussionMessagsSnapshot(discussionId, NOTIFICATIONS_CONFIG.MESSAGES_LIMIT, lastDoc);
       // the last doc from which to start counting the next batch of messages
       lastDoc = messages[messages.length - 1];
       users = messages.map(message => (message.data() as IDiscussionMessage).ownerId);
       // when this is the first comment, users will be empty, discussionOwner should get this notification, if we get here after a few baches, it's fine
-      messages.length < NOTIFICATIONS_CONFIG.messageLimit && users.push(discussionOwner);
+      messages.length < NOTIFICATIONS_CONFIG.MESSAGES_LIMIT && users.push(discussionOwner);
       didBreak = handleUserFilter(users, userFilter);
-    } while (userFilter.length <= NOTIFICATIONS_CONFIG.maxNotifications
-        && users.length >= NOTIFICATIONS_CONFIG.messageLimit
+    } while (userFilter.length <= NOTIFICATIONS_CONFIG.MAX_NOTIFICATIONS_COUNT
+        && users.length >= NOTIFICATIONS_CONFIG.MESSAGES_LIMIT
         && !didBreak);
 
     return excludeOwner(userFilter, discussionMessageOwner);
@@ -245,18 +245,27 @@ export const eventData: Record<string, IEventData> = {
       return await getCommonModerators(discussion.commonId);
     }
   },
+  [EVENT_TYPES.FUNDING_REQUEST_INVOICES_NOT_UPLOADED]: {
+    eventObject: async (proposalId: string): Promise<any> =>
+      await proposalDb.getFundingRequest(proposalId),
+
+    notifyUserFilter: async (proposal: IFundingRequestProposal): Promise<string[]> =>
+      (proposal.invoicesNotUploadedNotificationsCounter < NOTIFICATIONS_CONFIG.MAX_INVOICES_NOT_UPLOADED_NOTIFICATIONS_COUNT)
+        ? [proposal.proposerId]
+        : null,
+  },
   [EVENT_TYPES.FUNDING_REQUEST_TRANSFER_COMPLETED]: {
     eventObject: async (proposalId: string): Promise<any> =>
       await proposalDb.getFundingRequest(proposalId),
 
     notifyUserFilter: async (proposal: IFundingRequestProposal): Promise<string[]> =>
-      [proposal.proposerId]
+      [proposal.proposerId],
   },
   [EVENT_TYPES.FUNDING_REQUEST_TRUSTEE_REJECTED]: {
     eventObject: async (proposalId: string): Promise<any> =>
-      await proposalDb.getProposal(proposalId),
+      await proposalDb.getFundingRequest(proposalId),
 
-    notifyUserFilter: async (proposal: IProposal): Promise<string[]> =>
+    notifyUserFilter: async (proposal: IFundingRequestProposal): Promise<string[]> =>
       [proposal.proposerId],
   },
 };

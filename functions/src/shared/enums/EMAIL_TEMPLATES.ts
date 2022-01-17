@@ -18,6 +18,8 @@ import { subscriptionChargeFailed } from '../../notification/email/templates/sub
 import { subscriptionCharged } from '../../notification/email/templates/subscriptionCharged';
 import { userFundingRequestAcceptedInsufficientFunds } from '../../notification/email/templates/userFundingRequestAcceptedInsufficientFunds';
 import { adminContentReported } from '../../notification/email/templates/adminContentReported';
+import { adminFundingRequestInvoicesNotUploaded } from '../../notification/email/templates/payments/adminFundingRequestInvoicesNotUploaded';
+import { proposerFundingRequestInvoicesNotUploaded } from '../../notification/email/templates/payments/proposerFundingRequestInvoicesNotUploaded';
 import { adminFundingRequestTransferCompleted } from '../../notification/email/templates/payments/adminFundingRequestTransferCompleted';
 import { proposerFundingRequestTransferCompleted } from '../../notification/email/templates/payments/proposerFundingRequestTransferCompleted';
 import { commonOwnerFundingRequestTransferCompleted } from '../../notification/email/templates/payments/commonOwnerFundingRequestTransferCompleted';
@@ -46,7 +48,9 @@ export const EMAIL_TEMPLATES = {
     userFundingRequestAcceptedInsufficientFunds,
     adminContentReported,
 
-    // payments
+    //payments
+    adminFundingRequestInvoicesNotUploaded,
+    proposerFundingRequestInvoicesNotUploaded,
     adminFundingRequestTransferCompleted,
     proposerFundingRequestTransferCompleted,
     commonOwnerFundingRequestTransferCompleted,

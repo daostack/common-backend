@@ -3,12 +3,12 @@ import { FUNDING_REQUEST_STATE } from '../enums/FUNDING_REQUEST_STATE';
 import { PROPOSAL_FUNDING_STATE } from '../enums/PROPOSAL_FUNDING_STATE'
 import { FUNDING_PROCESS_STAGE } from '../enums/FUNDING_PROCESS_STAGE';
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
-import { ProposalType } from '../types/ProposalType';
+import { PROPOSAL_TYPES } from '../enums/PROPOSAL_TYPES';
 
 export interface IGetProposalsOptions {
     state?: RequestToJoinState | RequestToJoinState[] | FUNDING_REQUEST_STATE | FUNDING_REQUEST_STATE[];
     paymentState?: PAYMENT_STATUSES;
-    type?: ProposalType;
+    type?: PROPOSAL_TYPES;
     proposerId?: string;
     commonId?: string;
   

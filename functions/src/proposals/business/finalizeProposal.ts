@@ -1,6 +1,7 @@
 import { ArgumentError, CommonError } from '../../util/errors';
 import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
+import { PROPOSAL_TYPES } from '../../shared/enums/PROPOSAL_TYPES'
 import { IProposal } from '../../shared/interfaces/IProposal';
 import { updateProposal } from '../database/updateProposal';
 
@@ -41,7 +42,7 @@ export const finalizeProposal = async (proposal: IProposal): Promise<IProposal> 
       : 'failed';
 
   // Check if the proposal is accepted and for funding check if there is actually enough balance for it
-  if (proposal.type === 'fundingRequest' && proposal.state === 'passed') {
+  if (proposal.type === PROPOSAL_TYPES.FUNDING_REQUEST && proposal.state === FUNDING_REQUEST_STATE.PASSED) {
     const common = await commonDb.get(proposal.commonId);
 
     if (common.balance < proposal.fundingRequest.amount) {
@@ -71,7 +72,7 @@ export const finalizeProposal = async (proposal: IProposal): Promise<IProposal> 
     await createEvent({
       objectId: proposal.id,
       userId: proposal.proposerId,
-      type: proposal.type === 'join'
+      type: proposal.type === PROPOSAL_TYPES.JOIN_REQUEST
         ? EVENT_TYPES.REQUEST_TO_JOIN_ACCEPTED
         : EVENT_TYPES.FUNDING_REQUEST_ACCEPTED,
     });
@@ -79,7 +80,7 @@ export const finalizeProposal = async (proposal: IProposal): Promise<IProposal> 
     await createEvent({
       objectId: proposal.id,
       userId: proposal.proposerId,
-      type: proposal.type === 'join'
+      type: proposal.type === PROPOSAL_TYPES.JOIN_REQUEST
         ? EVENT_TYPES.REQUEST_TO_JOIN_REJECTED
         : EVENT_TYPES.FUNDING_REQUEST_REJECTED,
     });

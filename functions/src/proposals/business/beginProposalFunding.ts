@@ -3,18 +3,20 @@ import { CommonError } from '../../util/errors';
 import { proposalDb } from '../database';
 import { commonDb } from '../../common/database';
 import { updateCommonBalance } from '../../common/business/updateCommonBalance';
+import { FUNDING_REQUEST_STATE } from '../../shared/enums/FUNDING_REQUEST_STATE';
 import { FUNDING_PROCESS_STAGE } from '../../shared/enums/FUNDING_PROCESS_STAGE';
 import { PROPOSAL_FUNDING_STATE } from '../../shared/enums/PROPOSAL_FUNDING_STATE';
+import { PROPOSAL_TYPES } from '../../shared/enums/PROPOSAL_TYPES';
 
 export const beginProposalFunding = async (proposalId: string): Promise<void> => {
   const proposal = await proposalDb.getProposal(proposalId);
   const common = await commonDb.get(proposal.commonId);
 
-  if (proposal.type !== 'fundingRequest') {
+  if (proposal.type !== PROPOSAL_TYPES.FUNDING_REQUEST) {
     throw new CommonError('Only funding proposal can be funded');
   }
 
-  if (proposal.state !== 'passed') {
+  if (proposal.state !== FUNDING_REQUEST_STATE.PASSED) {
     throw new CommonError('Only passed proposal can be funded');
   }
 

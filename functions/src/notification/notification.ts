@@ -1,5 +1,6 @@
 import admin from 'firebase-admin';
 import moment from 'moment';
+import FieldValue = admin.firestore.FieldValue;
 
 import { cardDb } from '../payments/db/cards';
 import { paymentDb } from '../payments/db/payments';
@@ -25,8 +26,12 @@ import { INotification } from '../shared/interfaces/INotification';
 import { ICardMetadata } from '../shared/interfaces/payments/cards/ICardMetadata';
 import { ISendTemplatedEmailData } from '../shared/interfaces/ISendTemplatedEmailData';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
+import { PROPOSAL_TYPES } from '../shared/enums/PROPOSAL_TYPES';
+import { FUNDING_REQUEST_STATE } from '../shared/enums/FUNDING_REQUEST_STATE';
 import { CURRENCIES, LocaleString, CurrencySymbols } from '../shared/enums/CURRENCIES';
 import { EMAIL_RECIPIENT } from '../shared/enums/EMAIL_RECIPIENT';
+import { NOTIFICATIONS_CONFIG } from '../shared/configs/NOTIFICATIONS_CONFIG';
+import { createEvent } from '../util/db/eventDbService';
 
 const messaging = admin.messaging();
 
@@ -232,7 +237,7 @@ export const notifyData: Record<string, IEventObject> = {
     data: async (proposalId: string): Promise<Record<string, any>> => {
       const proposalData = (await proposalDb.getProposal(proposalId));
       const commonData = (await commonDb.get(proposalData.commonId));
-      const type = proposalData.type === 'join' ? 'membership request' : 'proposal';
+      const type = proposalData.type === PROPOSAL_TYPES.JOIN_REQUEST ? 'membership request' : 'proposal';
       return {
         reporter: (await getUserById(proposalData?.moderation?.reporter)).data(),
         commonData,
@@ -655,6 +660,85 @@ export const notifyData: Record<string, IEventObject> = {
       }
     })
   },
+  [EVENT_TYPES.FUNDING_REQUEST_INVOICES_NOT_UPLOADED]: {
+    data: async (objectId: string): Promise<Record<string, any>> => {
+      await proposalDb.update({
+        id: objectId,
+        invoicesNotUploadedNotificationsCounter: (FieldValue.increment(1) as any),
+      });
+
+      const proposalData = (await proposalDb.getFundingRequest(objectId));
+
+      if (proposalData.invoicesNotUploadedNotificationsCounter > NOTIFICATIONS_CONFIG.MAX_INVOICES_NOT_UPLOADED_NOTIFICATIONS_COUNT) {
+        await proposalDb.update({
+          id: objectId,
+          state: FUNDING_REQUEST_STATE.FAILED,
+        });
+
+        await createEvent({
+          objectId,
+          userId: proposalData.proposerId,
+          type: EVENT_TYPES.FUNDING_REQUEST_REJECTED,
+        });
+
+        return null;
+      }
+
+      return {
+        proposalData,
+        proposerData: (await getUserById(proposalData.proposerId)).data(),
+      };
+    },
+    notification: async ({ proposalData }: {
+      proposalData: IFundingRequestProposal;
+    }): Promise<Record<string, any>> => {
+      return {
+        title: 'You haven\'t uploaded the invoices!',
+        body: `Your funding proposal (${proposalData.description}) was approved but you still didn't upload any invoices to verify & commit a fund's transfer.`,
+        image: '',
+        path: '<>',
+      };
+    },
+    email: (
+      eventNotifyData:
+      {
+        proposerData: IUser;
+        proposalData: IFundingRequestProposal;
+      }
+      | null
+    ): ISendTemplatedEmailData[] => {
+      if (!eventNotifyData) return null;
+
+      const { proposerData, proposalData } = eventNotifyData;
+
+      return [
+          {
+            to: proposerData.email,
+            from: env.mail.payoutEmail,
+            bcc: env.mail.payoutEmail,
+            templateKey: 'proposerFundingRequestInvoicesNotUploaded',
+            emailStubs: {
+              proposalId: proposalData.id,
+              proposerName: getNameString(proposerData),
+              proposerEmail: proposerData.email,
+              proposerId: proposerData.uid,
+              log: 'Invoices haven\'t uploaded',
+            },
+          },
+          {
+            to: env.mail.adminMail,
+            templateKey: 'adminFundingRequestInvoicesNotUploaded',
+            emailStubs: {
+              proposalId: proposalData.id,
+              proposerName: getNameString(proposerData),
+              proposerEmail: proposerData.email,
+              proposerId: proposerData.uid,
+              log: 'Invoices haven\'t uploaded',
+            },
+          }
+      ];
+    }
+  },
   [EVENT_TYPES.FUNDING_REQUEST_TRANSFER_COMPLETED]: {//FIXME
     data: async (objectId: string): Promise<Record<string, any>> => {
       const proposalData = await proposalDb.getFundingRequest(objectId);
@@ -681,20 +765,20 @@ export const notifyData: Record<string, IEventObject> = {
             userName: getNameString(proposalOwnerData),
             userEmail: proposalOwnerData.email,
             userId: proposalOwnerData.uid,
-            log: 'proposerFundingRequestTransferCompleted PayMe seller validation approved'
+            log: 'proposerFundingRequestTransferCompleted PayMe seller validation approved',
           }
         },
         {
           to: commonOwnerData.email,
           from: env.mail.payoutEmail,
           bcc: env.mail.payoutEmail,
-            templateKey: 'commonOwnerFundingRequestTransferCompleted',
+          templateKey: 'commonOwnerFundingRequestTransferCompleted',
           emailStubs: {
             userName: getNameString(commonOwnerData),
             userEmail: commonOwnerData.email,
             userId: commonOwnerData.uid,
-            log: ' commonOwnerFundingRequestTransferCompleted PayMe seller validation approved'
-          }
+            log: ' commonOwnerFundingRequestTransferCompleted PayMe seller validation approved',
+          },
         },
         {
           to: env.mail.adminMail,
@@ -703,7 +787,7 @@ export const notifyData: Record<string, IEventObject> = {
             userName: getNameString(proposalOwnerData),
             userEmail: proposalOwnerData.email,
             userId: proposalOwnerData.uid,
-            log: 'adminFundingRequestTransferCompleted PayMe seller validation approved'
+            log: 'adminFundingRequestTransferCompleted PayMe seller validation approved',
           }
         }
       ];
@@ -725,7 +809,7 @@ export const notifyData: Record<string, IEventObject> = {
         title: 'Your funding request was rejected by the trustee!',
         body: 'Trustee rejected the invoice documents you\'ve previously provided for the payout.',
         image: '',
-        path: '<specify_view_path>' //TODO: specify (or pass like a func's argument) path redirecting to the appropriate view
+        path: '<specify_view_path>', //TODO: specify (or pass like a func's argument) path redirecting to the appropriate view
       };
     },
     email: ({ proposerData, proposalData }: {
@@ -744,8 +828,8 @@ export const notifyData: Record<string, IEventObject> = {
             proposerName: getNameString(proposerData),
             proposerEmail: proposerData.email,
             proposerId: proposerData.uid,
-            log: 'proposerFundingRequestTrusteeRejected'
-          }
+            log: 'proposerFundingRequestTrusteeRejected',
+          },
         },
         {
           to: env.mail.adminMail,
@@ -755,7 +839,7 @@ export const notifyData: Record<string, IEventObject> = {
             proposerName: getNameString(proposerData),
             proposerEmail: proposerData.email,
             proposerId: proposerData.uid,
-            log: 'adminFundingRequestTrusteeRejected'
+            log: 'adminFundingRequestTrusteeRejected',
           }
         }
       ];

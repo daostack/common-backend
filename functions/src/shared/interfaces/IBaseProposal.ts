@@ -1,7 +1,7 @@
 import { IBaseEntity } from './IBaseEntity';
 import { IProposalVote } from './IProposalVote';
 import { IModeration } from './IModeration';
-import { ProposalType } from '../types/ProposalType';
+import { PROPOSAL_TYPES } from '../enums/PROPOSAL_TYPES';
 import { firestore } from 'firebase-admin';
 
 /**
@@ -23,7 +23,7 @@ export interface IBaseProposal extends IBaseEntity {
     /**
      * The type of the proposal: fundingRequest or join
      */
-    type: ProposalType;
+    type: PROPOSAL_TYPES;
   
     /**
      * Collection with some of the vote information
