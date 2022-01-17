@@ -14,7 +14,7 @@ const router = commonRouter();
 
 router.post('/cancel', async (req, res, next) => {
   await responseExecutor(async () => {
-    const { subscriptionId } = req.query;
+    const { subscriptionId } = req.body;
 
     if (!subscriptionId) {
       throw new CommonError('The subscription id is required, but not provided!');

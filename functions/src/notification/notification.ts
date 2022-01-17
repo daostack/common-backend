@@ -388,7 +388,7 @@ export const notifyData: Record<string, IEventObject> = {
           emailStubs: {
             commonName: commonData.name,
             commonLink: Utils.getCommonLink(commonData.id),
-            commonBalance: (commonData.balance / 100).toLocaleString(LocaleString.il, { style: 'currency', currency: 'USD' }),
+            commonBalance: (commonData.balance / 100).toLocaleString(LocaleString.il, { style: 'currency', currency: CURRENCIES.ILS }),
             commonId: commonData.id,
             proposalId: proposalData.id,
             userName: getNameString(proposalOwnerData),
