@@ -9,6 +9,9 @@ import { hasAbsoluteMajority } from './hasAbsoluteMajority';
 import { isExpired } from './isExpired';
 import { commonDb } from '../../common/database';
 
+import { FUNDING_REQUEST_STATE } from '../../shared/enums/FUNDING_REQUEST_STATE';
+import { PROPOSAL_FUNDING_STATE } from '../../shared/enums/PROPOSAL_FUNDING_STATE';
+
 /**
  * Finalizes (counts votes, changes status and more) the passed proposal
  *
@@ -48,8 +51,8 @@ export const finalizeProposal = async (proposal: IProposal): Promise<IProposal> 
       });
 
       // Change the state of the proposal
-      proposal.state = 'passedInsufficientBalance';
-      proposal.fundingState = 'notAvailable';
+      proposal.state = FUNDING_REQUEST_STATE.PASSED_INSUFFICIENT_BALANCE;
+      proposal.fundingState = PROPOSAL_FUNDING_STATE.IN_PROGRESS;
 
       // Create an event
       await createEvent({

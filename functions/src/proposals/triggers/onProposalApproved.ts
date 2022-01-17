@@ -8,7 +8,7 @@ import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { IEvent } from '../../shared/interfaces/IEvent';
 import { createSubscription } from '../../subscriptions/business';
 import { createEvent } from '../../util/db/eventDbService';
-import { fundProposal } from '../business/fundProposal';
+import { beginProposalFunding } from '../business/beginProposalFunding';
 import { proposalDb } from '../database';
 
 import { chargeBuyerToken } from '../../payments/business/payme/payIn/chargeBuyerToken';
@@ -22,24 +22,16 @@ export const onProposalApproved = functions.firestore
     const event = eventSnap.data() as IEvent;
 
     if (event.type === EVENT_TYPES.FUNDING_REQUEST_ACCEPTED) {
-      logger.info('Funding request was approved. Crunching some numbers');
+      logger.info('Funding request was approved. Initilized funding process');
 
       await proposalDb.update({
         id: event.objectId,
         approvalDate: firestore.Timestamp.now()
       })
 
-      await fundProposal(event.objectId);
-
-      // Everything went fine so it is event time
-      await createEvent({
-        userId: event.userId,
-        objectId: event.objectId,
-        type: EVENT_TYPES.FUNDING_REQUEST_EXECUTED
-      });
+      await beginProposalFunding(event.objectId);
     }
 
-    // @refactor
     if (event.type === EVENT_TYPES.REQUEST_TO_JOIN_ACCEPTED) {
       logger.info('Join request was approved. Starting to process payment');
 

@@ -1,0 +1,40 @@
+import { CommonError } from '../../util/errors';
+
+import { proposalDb } from '../database';
+import { commonDb } from '../../common/database';
+import { updateCommonBalance } from '../../common/business/updateCommonBalance';
+import { FUNDING_PROCESS_STAGE } from '../../shared/enums/FUNDING_PROCESS_STAGE';
+import { PROPOSAL_FUNDING_STATE } from '../../shared/enums/PROPOSAL_FUNDING_STATE';
+
+export const beginProposalFunding = async (proposalId: string): Promise<void> => {
+  const proposal = await proposalDb.getProposal(proposalId);
+  const common = await commonDb.get(proposal.commonId);
+
+  if (proposal.type !== 'fundingRequest') {
+    throw new CommonError('Only funding proposal can be funded');
+  }
+
+  if (proposal.state !== 'passed') {
+    throw new CommonError('Only passed proposal can be funded');
+  }
+
+  if (proposal.fundingRequest.funded) {
+    throw new CommonError('The proposal is already funded');
+  }
+
+  if (common.balance < proposal.fundingRequest.amount) {
+    throw new CommonError(
+      `Proposal with id ${proposal.id} cannot be funded, because the common does not have enough balance!`
+    );
+  }
+
+  await updateCommonBalance(proposal.commonId, proposal.fundingRequest.amount * -1);
+
+  await proposalDb.update(
+    {
+      id: proposal.id,
+      fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_INVOICE_UPLOAD,
+      fundingState: PROPOSAL_FUNDING_STATE.IN_PROGRESS
+    }
+  )
+};

@@ -26,6 +26,12 @@ export interface ICommon extends IBaseEntity {
     balance: number;
 
     /**
+     * Reserved amount that is due to leave the common
+     * until the process of payout is completed
+     */
+    reservedBalance: number;
+
+    /**
      * The total amount of funds that the
      * common has raised to date in cents
      */
