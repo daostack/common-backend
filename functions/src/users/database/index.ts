@@ -7,6 +7,7 @@ import { getUser } from './getUser';
 import { getUsers } from './getUsers';
 import { getUserByEmail } from './getUserByEmail';
 import { updateUser } from './updateUser';
+import { deleteUser } from './deleteUser';
 import { IUser } from '../../shared/interfaces/IUser';
 
 export const UserCollection = db.collection(COLLECTIONS.Users)
@@ -24,5 +25,6 @@ export const userDb = {
   get: getUser,
   getMany: getUsers,
   getByEmail: getUserByEmail,
-  update: updateUser
+  update: updateUser,
+  delete: deleteUser,
 };
