@@ -3,25 +3,20 @@ import { CommonError } from '../../util/errors';
 import { proposalDb } from '../database';
 import { commonDb } from '../../common/database';
 import { updateCommonBalance } from '../../common/business/updateCommonBalance';
+import { FUNDING_REQUEST_STATE } from '../../shared/enums/FUNDING_REQUEST_STATE';
+import { FUNDING_PROCESS_STAGE } from '../../shared/enums/FUNDING_PROCESS_STAGE';
+import { PROPOSAL_FUNDING_STATE } from '../../shared/enums/PROPOSAL_FUNDING_STATE';
+import { PROPOSAL_TYPES } from '../../shared/enums/PROPOSAL_TYPES';
 
-/**
- * Changes the status of the proposal and updates the common. If the common currently has
- * less money than needed nothing will be done!
- *
- * @throws { CommonError } - If the proposal is not of funding type
- * @throws { CommonError } - If the proposal is not yet finalized
- *
- * @param proposalId - The ID of the proposal
- */
-export const fundProposal = async (proposalId: string): Promise<void> => {
+export const beginProposalFunding = async (proposalId: string): Promise<void> => {
   const proposal = await proposalDb.getProposal(proposalId);
   const common = await commonDb.get(proposal.commonId);
 
-  if (proposal.type !== 'fundingRequest') {
+  if (proposal.type !== PROPOSAL_TYPES.FUNDING_REQUEST) {
     throw new CommonError('Only funding proposal can be funded');
   }
 
-  if (proposal.state !== 'passed') {
+  if (proposal.state !== FUNDING_REQUEST_STATE.PASSED) {
     throw new CommonError('Only passed proposal can be funded');
   }
 
@@ -35,12 +30,13 @@ export const fundProposal = async (proposalId: string): Promise<void> => {
     );
   }
 
-  proposal.fundingState = 'available';
+  await updateCommonBalance(proposal.commonId, proposal.fundingRequest.amount * -1);
 
-  // Persist the changes asynchronously
-  await Promise.all([
-    // Change the commons balance and update the funding proposal
-    updateCommonBalance(proposal.commonId, proposal.fundingRequest.amount * -1),
-    proposalDb.update(proposal)
-  ]);
+  await proposalDb.update(
+    {
+      id: proposal.id,
+      fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_INVOICE_UPLOAD,
+      fundingState: PROPOSAL_FUNDING_STATE.IN_PROGRESS
+    }
+  )
 };

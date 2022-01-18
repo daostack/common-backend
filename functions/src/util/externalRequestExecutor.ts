@@ -23,7 +23,7 @@ export const externalRequestExecutor = async <T = any>(func: () => T | Promise<T
       data.message || `External service failed. ErrorCode: ${data.errorCode}`, {
         userMessage: 'Request to external service failed. Please try again later',
         data,
-        response: stringify(err.response?.data)
+        response: err.response?.data
       }
     );
 
@@ -32,7 +32,3 @@ export const externalRequestExecutor = async <T = any>(func: () => T | Promise<T
     //    or debug logger include them there
   }
 };
-
-
-
-

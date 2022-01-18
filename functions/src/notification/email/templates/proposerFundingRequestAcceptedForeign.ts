@@ -1,7 +1,8 @@
 import { testFlag } from '../../helpers';
 
+//FIXME
 const template = `
-Hello {{userName}},
+Hello {{proposerName}},
 <br /><br />
 Congratulations!
 <br /><br />
@@ -19,11 +20,13 @@ For more information you can contact us any time by replying to this email.
 <br /><br />
 Common Payouts ({{fromEmail}}),
 <br /><br />
+Page for adding invoice docs (FIXME: replace this placeholder with a real stuff): {{uploadInvoicesPageLink}},
+<br /><br />
 Collaborative Social Action.
 `;
 
 const emailStubs = {
-  userName: {
+  proposerName: {
     required: true
   },
   proposal: {
@@ -35,16 +38,15 @@ const emailStubs = {
   commonName: {
     required: true
   },
-  supportChatLink: {
-    required: true
-  },
   fromEmail: {
     require: true
   },
-
+  uploadInvoicesPageLink: {
+    required: true
+  },
 };
 
-export const userFundingRequestAcceptedForeign = {
+export const proposerFundingRequestAcceptedForeign = {
   subject: `${testFlag()}Your funding proposal was approved`,
   emailStubs,
   template
