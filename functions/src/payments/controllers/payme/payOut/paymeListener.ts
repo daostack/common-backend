@@ -1,14 +1,22 @@
 import { responseExecutor } from '../../../../util/responseExecutor';
-import { CommonError } from '../../../../util/errors';
+import { CommonError, UnauthorizedError } from '../../../../util/errors';
 import { ISeller } from '../../../../shared/interfaces/payments/payme/ISeller';
 import { sellerDb } from '../../../../payments/db/sellers';
 import { createEvent } from '../../../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../../../shared/enums/EVENT_TYPES';
+import { md5Verification } from '../../../../payments/providers/payme/utils';
 
 
 export const paymeListener = async (req, res, next) => {
   await responseExecutor(
     async () => {
+
+      const { payme_signature, payme_transaction_id, payme_sale_id } = req.body;
+
+      if (!await md5Verification(payme_signature, payme_transaction_id, payme_sale_id)) {
+        logger.error(`[paymeListener] md5 verification failed, discarding update`, req.body);
+        throw new UnauthorizedError()
+      };
 
       let err = ''
 
@@ -42,7 +50,7 @@ export const paymeListener = async (req, res, next) => {
       }
 
       if (err) {
-        logger.error(err, {});
+        logger.error("An error occured in PayMe listener!", { err, reqBody: req.body });
         throw new CommonError(err, {});
 
       } else {
@@ -54,6 +62,7 @@ export const paymeListener = async (req, res, next) => {
         }
         sellerDb.update(sellerUpdate, seller.userId)
 
+        logger.notice("Seller updated succesfully", { userId: seller.userId, reqBody: req.body, seller: sellerUpdate });
 
         await createEvent({
           objectId: seller.id,
