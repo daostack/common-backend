@@ -14,7 +14,7 @@ export const trusteeDecisionPayoutDocs = async (req, res, next) => {
         if (roles?.length) {
           const isTrustee = roles.some(role => role === USER_ROLES.TRUSTEE);
 
-          if (!isTrustee) throw new CommonError('Unauthorized user tried to make trustee desicion', req);
+          if (!isTrustee) throw new CommonError('User without `trustee` role tried to make trustee desicion', req);
         }
 
         if (approved === null || !proposalId) {
