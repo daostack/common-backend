@@ -7,8 +7,10 @@ import { USER_ROLES } from '../../../shared/enums/USER_ROLES';
 export const trusteeDecisionPayoutDocs = async (req, res, next) => {
     await responseExecutor(
       async () => {
-        const { approved, proposalId, user: { uid: userId } } = req.body;
+        const { approved, proposalId } = req.body;
 
+        const { user: { uid: userId } } = req;
+        
         const { roles } = await userDb.get(userId);
 
         if (roles?.length) {
