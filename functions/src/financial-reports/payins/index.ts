@@ -1,24 +1,22 @@
+import {ICommon, IProposal, ISubscription, IUser} from 'interfaces/index';
+import {PERMISSION, IPayment} from '../firebase/old-interface';
 import {
-  ICommon,
-  IProposal,
-  ISubscription,
-  IUser
-} from 'interfaces/index';
-import {PERMISSION, IPayment} from './old-interface';
-
-import admin, {
   CreateCommonRef,
   CreateProposalRef,
   CreateSubscriptionRef,
   CreateUserRef,
-  MapCollectionSnapshotsToLookup,
   timestampToDateString,
-  getAmountUSD, 
-  getName
+  getDollarsFromCents,
+  getName,
+  getAllDocReferences,
+  Collection,
+  CollectionRecord,
+  DocumentReference
 } from '../firebase';
 import {flatten} from 'lodash';
+import {CurrencyAmount} from '../CurrencyAmount';
 
-export enum PaymentDataErrorType {
+export enum PayinDataErrorType {
   missingCommonId = 'missing-common-id',
   missingCommonFounder = 'missing-common-founder',
   missingProposalId = 'missing-proposal-id',
@@ -26,19 +24,19 @@ export enum PaymentDataErrorType {
   missingUserId = 'missing-user-id',
   missingUserName = 'missing-user-name'
 }
-export const PaymentDataErrorTypes: PaymentDataErrorType[] = [
-  PaymentDataErrorType.missingCommonId,
-  PaymentDataErrorType.missingCommonFounder,
-  PaymentDataErrorType.missingProposalId,
-  PaymentDataErrorType.missingSubscriptionId,
-  PaymentDataErrorType.missingUserId,
-  PaymentDataErrorType.missingUserName
+export const PayinDataErrorTypes: PayinDataErrorType[] = [
+  PayinDataErrorType.missingCommonId,
+  PayinDataErrorType.missingCommonFounder,
+  PayinDataErrorType.missingProposalId,
+  PayinDataErrorType.missingSubscriptionId,
+  PayinDataErrorType.missingUserId,
+  PayinDataErrorType.missingUserName
 ];
 
-export class PaymentDataError extends Error {
+export class PayinDataError extends Error {
   static defaultGroupErrorsUpdate = (
     obj: {count: number; ids: string[]},
-    error: PaymentDataError
+    error: PayinDataError
   ) => {
     if ('ids' in obj) {
       obj.ids.push(error.instance.payment.id);
@@ -53,8 +51,8 @@ export class PaymentDataError extends Error {
   };
 
   static groupErrors = <T extends Record<string, unknown>>(
-    errors: PaymentDataError[],
-    update: (acc: T, error: PaymentDataError) => void
+    errors: PayinDataError[],
+    update: (acc: T, error: PayinDataError) => void
   ) =>
     errors.reduce((acc, error) => {
       const obj = acc[error.errorType] || ({} as T);
@@ -63,17 +61,17 @@ export class PaymentDataError extends Error {
         acc[error.errorType] = obj;
       }
       return acc;
-    }, {} as Record<PaymentDataErrorType, T>);
+    }, {} as Record<PayinDataErrorType, T>);
   static createErrorMessage = (
-    errorType: PaymentDataErrorType,
-    instance: PaymentData
+    errorType: PayinDataErrorType,
+    instance: PayinData
     // eslint-disable-next-line consistent-return
   ) => {
     switch (errorType) {
-      case PaymentDataErrorType.missingUserId: {
+      case PayinDataErrorType.missingUserId: {
         return `No user Id in Payment (id: ${instance.payment.id})`;
       }
-      case PaymentDataErrorType.missingCommonFounder: {
+      case PayinDataErrorType.missingCommonFounder: {
         // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
         const common = instance.common!;
         return `No Founder Id in Payment (id: ${instance.payment.id}) ${{
@@ -93,41 +91,74 @@ export class PaymentDataError extends Error {
           )
         }}`;
       }
-      case PaymentDataErrorType.missingCommonId: {
+      case PayinDataErrorType.missingCommonId: {
         return `Missing Common Id in Payment (id: ${instance.payment.id}) Not Found`;
       }
-      case PaymentDataErrorType.missingProposalId: {
+      case PayinDataErrorType.missingProposalId: {
         return `Missing Proposal Id in Payment (id: ${instance.payment.id})`;
       }
-      case PaymentDataErrorType.missingSubscriptionId: {
+      case PayinDataErrorType.missingSubscriptionId: {
         return `Missing Subscription Id in Payment (id: ${instance.payment.id})`;
       }
-      case PaymentDataErrorType.missingUserName: {
+      case PayinDataErrorType.missingUserName: {
         return `Missing User name in Payment (id: ${instance.payment.id})`;
       }
     }
   };
-  errorType: PaymentDataErrorType;
-  instance: PaymentData;
-  constructor(errorType: PaymentDataErrorType, instance: PaymentData) {
-    super(PaymentDataError.createErrorMessage(errorType, instance));
+  errorType: PayinDataErrorType;
+  instance: PayinData;
+  constructor(errorType: PayinDataErrorType, instance: PayinData) {
+    super(PayinDataError.createErrorMessage(errorType, instance));
     this.errorType = errorType;
     this.instance = instance;
   }
 }
-export class PaymentData {
+
+type Reducer<I, T, U = T> = (accumulator?: T, member?: I) => U;
+
+export class PayinData {
   /**
    * runs a few orthogonal updates in parallel, flattens the errors they produce.
    * @param payments an array of Payment Data instances
    * @returns an array of error messages;
    */
-  static update = async (payments: PaymentData[]) =>
+  static update = async (payments: PayinData[]) =>
     Promise.all([
       updatePaymentsDataWithSubscription(payments),
       updatePaymentsDataWithCommonsAndProposals(payments),
       updatePaymentsDataWithPayerIdentity(payments)
     ]).then((items) => flatten(items));
 
+  /**
+   * reduces payments data instance to a unique array of commons
+   * @param accumulator mutable array of commons
+   * @param member common
+   * @returns common array.
+   */
+  static reduceCommons: Reducer<PayinData, ICommon[]> = (
+    accumulator?: ICommon[],
+    member?: PayinData
+  ) => {
+    if (!accumulator) return [];
+    const {common} = member;
+    if (common && !accumulator[common.id]) {
+      accumulator[common.id] = common;
+    }
+    return accumulator;
+  };
+
+  /**
+   *
+   * @param payments an array of payment data instances
+   * @returns unique array of commons.
+   */
+  static getCommons = (payments: PayinData[]) =>
+    Object.values(
+      payments.reduce(
+        (acc, item) => PayinData.reduceCommons(acc, item),
+        PayinData.reduceCommons()
+      )
+    );
   payment: IPayment;
   user?: IUser;
   subscription?: ISubscription;
@@ -143,24 +174,21 @@ export class PaymentData {
       this.payment.commonId || this.joinProposal?.commonId
     );
     if (!ref) {
-      throw new PaymentDataError(PaymentDataErrorType.missingCommonId, this);
+      throw new PayinDataError(PayinDataErrorType.missingCommonId, this);
     }
     return ref;
   }
   get joinProposalRef() {
     const ref = CreateProposalRef(this.payment.proposalId);
     if (!ref) {
-      throw new PaymentDataError(PaymentDataErrorType.missingProposalId, this);
+      throw new PayinDataError(PayinDataErrorType.missingProposalId, this);
     }
     return ref;
   }
   get subscriptionRef() {
     const ref = CreateSubscriptionRef(this.payment.subscriptionId);
     if (!ref) {
-      throw new PaymentDataError(
-        PaymentDataErrorType.missingSubscriptionId,
-        this
-      );
+      throw new PayinDataError(PayinDataErrorType.missingSubscriptionId, this);
     }
     return ref;
   }
@@ -172,10 +200,7 @@ export class PaymentData {
     if (!uid) {
       const common = this.common;
       if (common) {
-        throw new PaymentDataError(
-          PaymentDataErrorType.missingCommonFounder,
-          this
-        );
+        throw new PayinDataError(PayinDataErrorType.missingCommonFounder, this);
       }
     }
     return uid;
@@ -187,7 +212,7 @@ export class PaymentData {
   get userRef() {
     const ref = CreateUserRef(this.payment.userId);
     if (!ref) {
-      throw new PaymentDataError(PaymentDataErrorType.missingUserId, this);
+      throw new PayinDataError(PayinDataErrorType.missingUserId, this);
     }
     return ref;
   }
@@ -282,11 +307,11 @@ export class PaymentData {
     }
   }
   get amountUSD() {
-    return getAmountUSD(this.payment.amount);
+    return new CurrencyAmount(getDollarsFromCents(this.payment.amount));
   }
   get feesUSD() {
     // in cases of failed transactions the fees field is missing:
-    return (this.payment.fees && getAmountUSD(this.payment.fees)) || 0;
+    return new CurrencyAmount(getDollarsFromCents(this.payment.fees || 0));
   }
   get failed() {
     switch (this.payment.status) {
@@ -302,10 +327,10 @@ export class PaymentData {
     switch (this.payment.status) {
       case 'confirmed':
       case 'paid': {
-        return this.amountUSD + this.feesUSD;
+        return new CurrencyAmount(this.amountUSD.amount + this.feesUSD.amount);
       }
       default:
-        return 0;
+        return new CurrencyAmount();
     }
   }
   get payIn() {
@@ -315,7 +340,7 @@ export class PaymentData {
         return this.amountUSD;
       }
       default:
-        return 0;
+        return new CurrencyAmount();
     }
   }
   get date() {
@@ -324,34 +349,6 @@ export class PaymentData {
         timestampToDateString(this.payment.createdAt)) ||
       'missing date'
     );
-  }
-  get rowData() {
-    // who, when, type, common, founder
-    const {payment} = this;
-    const commonId = this.common?.id || '';
-    const type = this.payment.type || '';
-    const paymentStatus = payment.status;
-    const founderData = this.founderData;
-    const userData = this.userData;
-    // const subscriptionStatus = this.subscription?.status || '';
-    // const joinProposalId = this.payment.proposalId;
-    // const commonData = this.commonData;
-
-    return {
-      date: this.date,
-      paymentId: payment.id,
-      type,
-      amount: `$${this.amountUSD}`,
-      fees: `$${this.feesUSD}`,
-      transactionTotal: `$${this.transactionTotal}`,
-      payIn: `$${this.payIn}`,
-      paymentStatus,
-      email: userData.email,
-      name: userData.name,
-      commonId,
-      founder: founderData.name,
-      founderEmail: founderData.founderEmail
-    };
   }
 }
 
@@ -362,11 +359,14 @@ export class PaymentData {
  * @param update a functions that takes an instance of payment data and updates it.
  * @returns an array of errors that are collected when a getDocRef throws
  */
-const updatePaymentData = async <T>(
-  payments: PaymentData[],
-  getDocRef: (payment: PaymentData) => admin.firestore.DocumentReference<T>,
-  update: (payment: PaymentData, items: Record<string, T>) => void
-): Promise<PaymentDataError[]> => {
+const updatePayinData = async <T extends Collection>(
+  payments: PayinData[],
+  getDocRef: (payment: PayinData) => DocumentReference<T>,
+  update: (
+    payment: PayinData,
+    items: Record<string, CollectionRecord<T>>
+  ) => void
+): Promise<PayinDataError[]> => {
   const errors = [];
   const docRefs = Object.values(
     payments.reduce((acc, payment) => {
@@ -379,42 +379,38 @@ const updatePaymentData = async <T>(
         errors.push(error);
       }
       return acc;
-    }, {} as Record<string, admin.firestore.DocumentReference<T>>)
+    }, {} as Record<string, DocumentReference<T>>)
   );
 
-  await admin
-    .firestore()
-    .getAll(...docRefs)
-    .then(MapCollectionSnapshotsToLookup<T>())
-    .then((items) => {
-      payments.forEach((payment) => {
-        update(payment, items);
-      });
-      return;
+  await getAllDocReferences<T>(docRefs).then((items) => {
+    payments.forEach((payment) => {
+      update(payment, items);
     });
+    return;
+  });
   return errors;
 };
 
 /**
- * updates an array of PaymentData instances with a subscription record
- * @param payments array of instances of PaymentData
+ * updates an array of PayinData instances with a subscription record
+ * @param payments array of instances of PayinData
  * @returns empty promise
  */
 
-const updatePaymentsDataWithSubscription = (payments: PaymentData[]) =>
-  updatePaymentData<ISubscription>(
+const updatePaymentsDataWithSubscription = (payments: PayinData[]) =>
+  updatePayinData<'subscriptions'>(
     payments,
     (payment) => payment.subscriptionRef,
     (payment, items) => payment.updateSubscription(items)
   );
 
 /**
- * updates an array of PaymentData instances with the join proposal of the payer user record
- * @param payments array of instances of PaymentData
+ * updates an array of PayinData instances with the join proposal of the payer user record
+ * @param payments array of instances of PayinData
  * @returns list of errors
  */
 const updatePaymentsDataWithCommonsAndProposals = async (
-  payments: PaymentData[]
+  payments: PayinData[]
 ) => {
   /**
    * Get proposals first!
@@ -422,7 +418,7 @@ const updatePaymentsDataWithCommonsAndProposals = async (
    * We know some payments are missing commons ids in the database.
    * So if that is the case, we try to get the common id of a payment by looking up their proposal.
    */
-  const errors = await updatePaymentData<IProposal>(
+  const errors = await updatePayinData<'proposals'>(
     payments,
     (payment) => payment.joinProposalRef,
     (payment, items) => payment.updateJoinProposal(items)
@@ -431,7 +427,7 @@ const updatePaymentsDataWithCommonsAndProposals = async (
    * updating the common here so we have a common to get the common's founder which is next:
    */
   errors.push(
-    ...(await updatePaymentData<ICommon>(
+    ...(await updatePayinData<'daos'>(
       payments,
       (payment) => payment.commonRef,
       (payment, items) => payment.updateCommon(items)
@@ -441,7 +437,7 @@ const updatePaymentsDataWithCommonsAndProposals = async (
    * updating the common founder here:
    */
   errors.push(
-    ...(await updatePaymentData<IUser>(
+    ...(await updatePayinData<'users'>(
       payments,
       (payment) => payment.commonFounderRef,
       (payment, items) => payment.updateCommonFounder(items)
@@ -450,8 +446,8 @@ const updatePaymentsDataWithCommonsAndProposals = async (
   return errors;
 };
 
-const updatePaymentsDataWithPayerIdentity = (payments: PaymentData[]) =>
-  updatePaymentData<IUser>(
+const updatePaymentsDataWithPayerIdentity = (payments: PayinData[]) =>
+  updatePayinData<'users'>(
     payments,
     (payment) => payment.userRef,
     (payment, items) => payment.updateUser(items)

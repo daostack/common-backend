@@ -1,9 +1,10 @@
 #!/bin/bash
+PROJECT_ID='common-daostack'
 
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
 SAVE_PATH="$SCRIPT_DIR/payloads"
 Date=$(date +"%FT%T%z(%Z)")
-BUCKET="gs://common-daostack.appspot.com/backup/$Date"
+BUCKET="gs://${PROJECT_ID}.appspot.com/backup/$Date"
 
 if ! command -v gsutil &>/dev/null; then
 	echo "$(tput setaf 1)gsutil $(tput sgr0) could not be found"
@@ -22,7 +23,7 @@ function Backup {
 
 function download {
 	echo "Downloading ${BUCKET}"
-	gsutil -m cp -r gs://common-daostack.appspot.com/backup/$Date "$SAVE_PATH"
+	gsutil -m cp -r $BUCKET "$SAVE_PATH"
 }
 
 function maybeDownload {

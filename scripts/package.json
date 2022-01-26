@@ -6,17 +6,15 @@
   "author": "Amos Elmaliah",
   "license": "MIT",
   "private": true,
-  "dependencies": {
-    "@notionhq/client": "^0.4.9",
-    "dotenv": "^10.0.0",
-    "firebase-admin": "^10.0.0",
-    "json-2-csv": "^3.14.4",
-    "ts-node": "^10.4.0"
+  "devDependencies": {
+    "ts-node": "^10.4.0",
+    "typescript": "^4.5.5"
   },
   "scripts": {
-    "payments": "npx ts-node ./payments/CreatePaymentsReport",
+    "reports": "npx ts-node ./reports.ts",
     "backup": "./backup/firestore-export.sh",
     "download-latest": "./backup/download-latest.sh",
-    "firestore-import": "./backup/firestore-import.sh"
+    "firestore-import": "./backup/firestore-import.sh",
+    "lint": "eslint ./"
   }
 }

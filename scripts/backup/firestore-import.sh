@@ -8,23 +8,30 @@
 # 3. Target project needs to have firestore setup.
 # 4. Target project needs to have Cloud Storage bucket setup.
 
+PROJECT_ID='common-gq-test'
+BUCKET_NAME='restore'
+FILTER=2022 # filter by year (2022)
+
 # this directory
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
 # we store the firebase exported data in the payloads directory
-SAVE_PATH="$SCRIPT_DIR/payloads"
+LOCAL_EXPORT_PATH="$SCRIPT_DIR/payloads"
 # we store the firebase exported data in the payloads directory
-FILE_NAME='2021-12-19T13:45:19-0500(EST)' # $(ls $SAVE_PATH | grep 2021 | tail -n 1)
-# 
-BUCKET='gs://common-migration-test.appspot.com/restore'
+BUCKET="gs://$PROJECT_ID.appspot.com/$BUCKET_NAME"
 
-echo "path ${SAVE_PATH}/$FILE_NAME"
-if [ -z $FILE_NAME ]; then
-  echo "No File Found $FILE_NAME"
+echo `gcloud config set project ${PROJECT_ID}`
+
+echo "finding lastest backup in $LOCAL_EXPORT_PATH"
+LOCAL_EXPORT_FILE=$(ls $LOCAL_EXPORT_PATH | grep $FILTER | tail -n 1)
+echo "Lastest backup is ${LOCAL_EXPORT_PATH}/$LOCAL_EXPORT_FILE"
+# 
+if [ -z $LOCAL_EXPORT_FILE ]; then
+  echo "No File Found $LOCAL_EXPORT_FILE"
 else
-  echo "Uploading $FILE_NAME to $BUCKET"
+  echo "Uploading $LOCAL_EXPORT_FILE to $BUCKET"
   # upload directory to bucket
-  gsutil -m cp -r "${SAVE_PATH}/${FILE_NAME}" $BUCKET
+  gsutil -m -q -n cp -r "${LOCAL_EXPORT_PATH}/${LOCAL_EXPORT_FILE}" $BUCKET
   # import data from archive
-  echo "Runing import"
-  gcloud firestore import "$BUCKET/$FILE_NAME"
+  echo "Runing import from $BUCKET/$LOCAL_EXPORT_FILE"
+  gcloud firestore import "$BUCKET/$LOCAL_EXPORT_FILE"
 fi

@@ -25,6 +25,7 @@
     "googleapis": "^64.0.0",
     "ibantools": "^3.2.1",
     "ioredis": "^4.28.2",
+    "json-2-csv": "^3.16.0",
     "moment": "^2.29.1",
     "node-fetch": "^2.6.0",
     "promise-retry": "^2.0.1",

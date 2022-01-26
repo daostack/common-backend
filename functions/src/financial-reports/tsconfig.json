@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".", /* Base directory to resolve non-absolute module names. */
+    "target": "ESNext",
+    "moduleResolution": "node",
+    "allowSyntheticDefaultImports": true,
+    "paths": {
+      "interfaces/*": [
+        "../shared/interfaces/*"
+      ],
+      "enums/*": [
+        "../shared/enums/*"
+      ],
+      "types/*": [
+        "../shared/types/*"
+      ],
+    }, /* A series of entries which re-map imports to lookup locations relative to the 'baseUrl'. */
+  }
+}
