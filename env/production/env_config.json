@@ -29,7 +29,8 @@
   },
   "endpoints": {
     "base": "https://us-central1-common-daostack.cloudfunctions.net",
-    "notifications": "/notifications/ping"
+    "notifications": "/notifications/ping",
+    "appDomain": "https://common.io"
   },
   "secretManagerProject": "common-daostack",
   "backoffice":{

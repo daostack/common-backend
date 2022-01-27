@@ -45,6 +45,7 @@ export interface IEnv {
     endpoints: {
       base: string;
       notifications: string;
+      appDomain: string;
     };
 
     secretManagerProject: string;
