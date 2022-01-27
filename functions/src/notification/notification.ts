@@ -358,7 +358,7 @@ export const notifyData: Record<string, IEventObject> = {
             }),
             commonName: commonData.name,
             fromEmail: from,
-            uploadInvoicesPageLink: 'https://common.io/', //TODO: add real link redirecting to the *add-invoice-docs* UI
+            uploadInvoicesPageLink: `${env.endpoints.appDomain}/${proposalData.id}`,
             proposerBankDetails: '<proposal_bank_details>', //TODO
           }
         },

@@ -33,7 +33,8 @@
   },
   "endpoints": {
     "base": "https://us-central1-common-dev-dea4e.cloudfunctions.net",
-    "notifications": "/notifications/ping"
+    "notifications": "/notifications/ping",
+    "appDomain": "localhost:3000"
   },
   "secretManagerProject": "common-dev-dea4e",
   "backoffice":{

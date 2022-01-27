@@ -35,7 +35,8 @@
   "secretManagerProject": "common-staging-50741",
   "endpoints": {
     "base": "https://us-central1-common-staging-50741.cloudfunctions.net",
-    "notifications": "/notifications/ping"
+    "notifications": "/notifications/ping",
+    "appDomain": "https://web-staging.common.io"
   },
   "payouts": {
     "approvers": ["payout@common.io"],
