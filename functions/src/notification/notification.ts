@@ -72,8 +72,8 @@ export const notifyData: Record<string, IEventObject> = {
       return [
         {
           dest: userData.email,
-          templateId: EMAIL_TEMPLATE_IDS.USER_COMMON_CREATED_EN,
-          templateName: "USER_COMMON_CREATED_EN",
+          templateId: EMAIL_TEMPLATE_IDS.COMMON_CREATED_USER_EN,
+          templateName: "COMMON_CREATED_USER_EN",
           dynamicTemplateData: {
             userName: getNameString(userData),
             commonName: commonData.name,
@@ -83,8 +83,8 @@ export const notifyData: Record<string, IEventObject> = {
         },
         {
           dest: env.mail.adminMail,
-          templateId: EMAIL_TEMPLATE_IDS.ADMIN_COMMON_CREATED_EN,
-          templateName: "ADMIN_COMMON_CREATED_EN",
+          templateId: EMAIL_TEMPLATE_IDS.COMMON_CREATED_ADMIN_EN,
+          templateName: "COMMON_CREATED_ADMIN_EN",
           dynamicTemplateData: {
             userId: userData.uid,
             commonLink: Utils.getCommonLink(commonData.id),
@@ -191,8 +191,8 @@ export const notifyData: Record<string, IEventObject> = {
     }): IDynamicTemplateArgs => {
       return {
         dest: userData.email,
-        templateId: EMAIL_TEMPLATE_IDS.USER_COMMON_FEATURED_EN,
-        templateName: "USER_COMMON_FEATURED_EN",
+        templateId: EMAIL_TEMPLATE_IDS.COMMON_FEATURED_USER_EN,
+        templateName: "COMMON_FEATURED_USER_EN",
         dynamicTemplateData: {
           commonName: commonData.name,
           commonLink: Utils.getCommonLink(commonData.id),
