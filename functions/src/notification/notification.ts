@@ -33,6 +33,7 @@ import { EMAIL_RECIPIENT } from '../shared/enums/EMAIL_RECIPIENT';
 import { NOTIFICATIONS_CONFIG } from '../shared/configs/NOTIFICATIONS_CONFIG';
 import { createEvent } from '../util/db/eventDbService';
 import { EMAIL_TEMPLATE_IDS } from '../shared/enums/EMAIL_TEMPLATES';
+import { testFlag } from './helpers';
 
 const messaging = admin.messaging();
 
@@ -133,8 +134,8 @@ export const notifyData: Record<string, IEventObject> = {
     }): IDynamicTemplateArgs => {
       return {
         dest: userData.email,
-        templateId: EMAIL_TEMPLATE_IDS.REQUEST_TO_JOIN_SUBMITTED_EN,
-        templateName: "REQUEST_TO_JOIN_SUBMITTED_EN",
+        templateId: EMAIL_TEMPLATE_IDS.REQUEST_TO_JOIN_SUBMITTED_USER_EN,
+        templateName: "REQUEST_TO_JOIN_SUBMITTED_USER_EN",
         dynamicTemplateData: {
           userName: getNameString(userData),
           link: Utils.getCommonLink(commonData.id),
@@ -222,11 +223,12 @@ export const notifyData: Record<string, IEventObject> = {
     email: ({ commonData, reporter }: {
       commonData: ICommon;
       reporter: IUser;
-    }): ISendTemplatedEmailData => {
+    }): IDynamicTemplateArgs => {
       return {
-        to: env.mail.adminMail,
-        templateKey: 'adminContentReported',
-        emailStubs: {
+        dest: env.mail.adminMail,
+        templateId: EMAIL_TEMPLATE_IDS.DISCUSSION_MESSAGE_REPORTED_ADMIN_EN,
+        templateName: "DISCUSSION_MESSAGE_REPORTED_ADMIN_EN",
+        dynamicTemplateData: {
           commonName: commonData.name,
           commonId: commonData.id,
           commonLink: Utils.getCommonLink(commonData.id),
@@ -336,24 +338,23 @@ export const notifyData: Record<string, IEventObject> = {
         path: `ProposalScreen/${commonData.id}/${proposalData.id}`
       };
     },
-    email: ({ proposalOwnerData, commonOwnerData, proposalData, commonData, cardMetadata }: {
+    email: ({ proposalOwnerData, commonOwnerData, proposalData, commonData }: {
       proposalOwnerData: IUser;
       commonOwnerData: IUser;
       proposalData: IFundingRequestProposal;
       commonData: ICommon;
       cardMetadata: ICardMetadata;
-    }): ISendTemplatedEmailData[] => {
+    }): IDynamicTemplateArgs[] => {
       const from = proposalData.fundingRequest.amount === 0 ? env.mail.sender : env.mail.payoutEmail;
       return [
         {
-          to: proposalOwnerData.email,
+          dest: proposalOwnerData.email,
           from,
           bcc: env.mail.payoutEmail,
-          templateKey: getFundingRequestAcceptedTemplate(
-                          EMAIL_RECIPIENT.PROPOSAL_OWNER,
-                          'IL'
-                      ) as any,
-          emailStubs: {
+          templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_ACCEPTED_USER_EN,
+          templateName: "FUNDING_REQUEST_ACCEPTED_USER_EN",
+          dynamicTemplateData: {
+            testFlag: testFlag(),
             proposerName: getNameString(proposalOwnerData),
             proposal: (proposalData as any).description.title,
             proposalId: proposalData.id,
@@ -363,34 +364,14 @@ export const notifyData: Record<string, IEventObject> = {
             }),
             commonName: commonData.name,
             fromEmail: from,
-            uploadInvoicesPageLink: `${env.endpoints.appDomain}/${proposalData.id}`,
-            proposerBankDetails: '<proposal_bank_details>', //TODO
+            uploadInvoicesPageLink: `${env.endpoints.appDomain}/${proposalData.id}`
           }
         },
         {
-          to: commonOwnerData.email, //FIXME
-          from,
-          bcc: env.mail.payoutEmail,
-          templateKey: getFundingRequestAcceptedTemplate(
-                          EMAIL_RECIPIENT.COMMON_OWNER,
-                          'IL'
-                      ) as any,
-          emailStubs: {
-            commonOwnerName: getNameString(commonOwnerData),
-            proposal: (proposalData as any).description.title,
-            proposalId: proposalData.id,
-            fundingAmount: (proposalData.fundingRequest.amount / 100).toLocaleString(LocaleString.il, {
-              style: 'currency',
-              currency: CURRENCIES.ILS
-            }),
-            commonName: commonData.name,
-            fromEmail: from,
-          }
-        },
-        {
-          to: env.mail.adminMail,
-          templateKey: 'adminFundingRequestAccepted',
-          emailStubs: {
+          dest: env.mail.adminMail,
+          templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_ACCEPTED_ADMIN_EN,
+          templateName: "FUNDING_REQUEST_ACCEPTED_ADMIN_EN",
+          dynamicTemplateData: {
             commonName: commonData.name,
             commonLink: Utils.getCommonLink(commonData.id),
             commonBalance: (commonData.balance / 100).toLocaleString(LocaleString.il, { style: 'currency', currency: CURRENCIES.ILS }),
@@ -427,10 +408,12 @@ export const notifyData: Record<string, IEventObject> = {
       user: IUser;
       proposal: IFundingRequestProposal;
       common: ICommon;
-    }): ISendTemplatedEmailData => ({
-      to: user.email,
-      templateKey: 'userFundingRequestAcceptedInsufficientFunds',
-      emailStubs: {
+    }): IDynamicTemplateArgs => ({
+      dest: user.email,
+      templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_ACCEPTED_INSUFFICIENT_FUNDS_USER_EN,
+      templateName: "FUNDING_REQUEST_ACCEPTED_INSUFFICIENT_FUNDS_USER_EN",
+      dynamicTemplateData: {
+        testFlag: testFlag(),
         firstName: user.firstName,
         commonName: common.name,
         proposalName: (proposal as any).description.title,
@@ -476,7 +459,6 @@ export const notifyData: Record<string, IEventObject> = {
       };
     }
   },
-
   [EVENT_TYPES.REQUEST_TO_JOIN_REJECTED]: {
     data: async (objectId: string): Promise<Record<string, any>> => {
       const proposalData = (await proposalDb.getProposal(objectId));
@@ -876,8 +858,6 @@ export default new class Notification implements INotification {
       }
     };
 
-    // @question Ask about this rule "promise/always-return". It is kinda useless so we may disable it globally?
-    // eslint-disable-next-line promise/always-return
     // sendToDevice cannot have an empty tokens array
     const messageSent: admin.messaging.MessagingDevicesResponse = tokens.length > 0 && await messaging.sendToDevice(tokens, payload, options);
 
