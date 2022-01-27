@@ -72,8 +72,8 @@ export const notifyData: Record<string, IEventObject> = {
       return [
         {
           dest: userData.email,
-          templateId: EMAIL_TEMPLATE_IDS.USER_COMMON_CREATED,
-          templateName: "USER_COMMON_CREATED",
+          templateId: EMAIL_TEMPLATE_IDS.USER_COMMON_CREATED_EN,
+          templateName: "USER_COMMON_CREATED_EN",
           dynamicTemplateData: {
             userName: getNameString(userData),
             commonName: commonData.name,
@@ -83,8 +83,8 @@ export const notifyData: Record<string, IEventObject> = {
         },
         {
           dest: env.mail.adminMail,
-          templateId: EMAIL_TEMPLATE_IDS.ADMIN_COMMON_CREATED,
-          templateName: "ADMIN_COMMON_CREATED",
+          templateId: EMAIL_TEMPLATE_IDS.ADMIN_COMMON_CREATED_EN,
+          templateName: "ADMIN_COMMON_CREATED_EN",
           dynamicTemplateData: {
             userId: userData.uid,
             commonLink: Utils.getCommonLink(commonData.id),
@@ -130,11 +130,12 @@ export const notifyData: Record<string, IEventObject> = {
     email: ({ commonData, userData }: {
       commonData: ICommon,
       userData: IUser,
-    }): ISendTemplatedEmailData => {
+    }): IDynamicTemplateArgs => {
       return {
-        to: userData.email,
-        templateKey: 'requestToJoinSubmitted',
-        emailStubs: {
+        dest: userData.email,
+        templateId: EMAIL_TEMPLATE_IDS.REQUEST_TO_JOIN_SUBMITTED_EN,
+        templateName: "REQUEST_TO_JOIN_SUBMITTED_EN",
+        dynamicTemplateData: {
           userName: getNameString(userData),
           link: Utils.getCommonLink(commonData.id),
           commonName: commonData.name,
@@ -187,11 +188,12 @@ export const notifyData: Record<string, IEventObject> = {
     email: ({ commonData, userData }: {
       commonData: ICommon;
       userData: IUser;
-    }): ISendTemplatedEmailData => {
+    }): IDynamicTemplateArgs => {
       return {
-        to: userData.email,
-        templateKey: 'userCommonFeatured',
-        emailStubs: {
+        dest: userData.email,
+        templateId: EMAIL_TEMPLATE_IDS.USER_COMMON_FEATURED_EN,
+        templateName: "USER_COMMON_FEATURED_EN",
+        dynamicTemplateData: {
           commonName: commonData.name,
           commonLink: Utils.getCommonLink(commonData.id),
           userName: getNameString(userData),
@@ -361,7 +363,7 @@ export const notifyData: Record<string, IEventObject> = {
             }),
             commonName: commonData.name,
             fromEmail: from,
-            uploadInvoicesPageLink: 'https://common.io/', //TODO: add real link redirecting to the *add-invoice-docs* UI
+            uploadInvoicesPageLink: `${env.endpoints.appDomain}/${proposalData.id}`,
             proposerBankDetails: '<proposal_bank_details>', //TODO
           }
         },
