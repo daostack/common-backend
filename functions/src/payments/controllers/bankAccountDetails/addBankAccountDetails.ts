@@ -14,11 +14,7 @@ export const addBankAccountDetails = async (req, res, next) =>
 
             if (existingBankAccountDetails) throw new AlreadyExistsError(userId);
 
-            try {
-                await validate(req.body, bankAccountDetailsValidationSchema);
-            } catch (e) {
-                throw new ArgumentError('Add bank account details')
-            }
+            await validate(req.body, bankAccountDetailsValidationSchema);
 
             logger.info(`Adding bank account details`, { userId }, req.body);
 

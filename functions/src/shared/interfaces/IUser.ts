@@ -1,8 +1,10 @@
 import { IBaseEntity } from './IBaseEntity';
+import { USER_ROLES } from '../enums/USER_ROLES';
 
 /**
  * The main entity, representing the user
  */
+
  export interface IUser extends IBaseEntity {
    uid: string;
 
@@ -11,5 +13,7 @@ import { IBaseEntity } from './IBaseEntity';
 
    firstName: string;
    lastName: string;
-   displayName: string;
+   displayName?: string;
+
+   roles?: USER_ROLES[]
 }
