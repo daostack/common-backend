@@ -24,7 +24,7 @@ import { IUser } from '../shared/interfaces/IUser';
 import { IEventObject } from '../shared/interfaces/IEventObject';
 import { INotification } from '../shared/interfaces/INotification';
 import { ICardMetadata } from '../shared/interfaces/payments/cards/ICardMetadata';
-import { ISendTemplatedEmailData } from '../shared/interfaces/ISendTemplatedEmailData';
+import { ISendTemplatedEmailData, IDynamicTemplateArgs } from '../shared/interfaces/ISendTemplatedEmailData';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
 import { PROPOSAL_TYPES } from '../shared/enums/PROPOSAL_TYPES';
 import { FUNDING_REQUEST_STATE } from '../shared/enums/FUNDING_REQUEST_STATE';
@@ -32,6 +32,7 @@ import { CURRENCIES, LocaleString, CurrencySymbols } from '../shared/enums/CURRE
 import { EMAIL_RECIPIENT } from '../shared/enums/EMAIL_RECIPIENT';
 import { NOTIFICATIONS_CONFIG } from '../shared/configs/NOTIFICATIONS_CONFIG';
 import { createEvent } from '../util/db/eventDbService';
+import { EMAIL_TEMPLATE_IDS } from '../shared/enums/EMAIL_TEMPLATES';
 
 const messaging = admin.messaging();
 
@@ -67,12 +68,13 @@ export const notifyData: Record<string, IEventObject> = {
     email: ({ commonData, userData }: {
         commonData: ICommon;
         userData: IUser;
-      }): ISendTemplatedEmailData[] => {
+      }): IDynamicTemplateArgs[] => {
       return [
         {
-          to: userData.email,
-          templateKey: 'userCommonCreated',
-          emailStubs: {
+          dest: userData.email,
+          templateId: EMAIL_TEMPLATE_IDS.USER_COMMON_CREATED,
+          templateName: "USER_COMMON_CREATED",
+          dynamicTemplateData: {
             userName: getNameString(userData),
             commonName: commonData.name,
             commonLink: Utils.getCommonLink(commonData.id),
@@ -80,15 +82,16 @@ export const notifyData: Record<string, IEventObject> = {
           }
         },
         {
-          to: env.mail.adminMail,
-          templateKey: 'adminCommonCreated',
-          emailStubs: {
+          dest: env.mail.adminMail,
+          templateId: EMAIL_TEMPLATE_IDS.ADMIN_COMMON_CREATED,
+          templateName: "ADMIN_COMMON_CREATED",
+          dynamicTemplateData: {
             userId: userData.uid,
             commonLink: Utils.getCommonLink(commonData.id),
             userName: getNameString(userData),
             userEmail: userData.email,
             commonCreatedOn: new Date().toDateString(),
-            log: 'Successfully created common',
+            logInfo: 'Successfully created common',
             commonId: commonData.id,
             commonName: commonData.name,
             tagline: commonData.metadata.byline,

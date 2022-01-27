@@ -5,6 +5,7 @@ import Notification from './notification';
 import emailClient from './email';
 import { notifyData } from './notification';
 import { INotificationModel } from '../shared/interfaces/INotificationModel';
+import { sendMailDynamicTemplate } from './email/mailer';
 
 /**
  * Process notification && email sendings
@@ -42,7 +43,7 @@ const processNotification = async (notification: INotificationModel) => {
       const emailTemplateArr = Array.isArray(emailTemplate) ? emailTemplate : [emailTemplate];
       emailTemplateArr.forEach( async (currEmailTemplate) => {
           const template = currEmailTemplate;
-          await emailClient.sendTemplatedEmail(template);
+          await sendMailDynamicTemplate(template);
       });
     }  
 }

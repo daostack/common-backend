@@ -57,3 +57,8 @@ export const EMAIL_TEMPLATES = {
     adminFundingRequestTrusteeRejected,
     proposerFundingRequestTrusteeRejected,
 };
+
+export enum EMAIL_TEMPLATE_IDS {
+    ADMIN_COMMON_CREATED = "d-af129c2c4d744df593d6fed9c5df9b0f",
+    USER_COMMON_CREATED = "d-c24f665295f246479f4eac0da696af35"
+}

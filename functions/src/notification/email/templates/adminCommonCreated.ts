@@ -44,7 +44,7 @@ const emailStubs = {
   commonCreatedOn: {
     required: true
   },
-  log: {
+  logInfo: {
     required: true
   },
   commonId: {
