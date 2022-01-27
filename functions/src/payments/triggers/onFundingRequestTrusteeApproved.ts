@@ -21,10 +21,5 @@ export const onFundingRequestTrusteeApproved = functions.firestore
 
             await createSeller(proposerId)
 
-            await proposalDb.update({
-                id: event.objectId,
-                fundingProcessStage: FUNDING_PROCESS_STAGE.FUNDS_TRANSFER_IN_PROGRESS
-            })
-
         }
     });

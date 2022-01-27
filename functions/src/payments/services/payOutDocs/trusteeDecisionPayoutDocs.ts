@@ -9,6 +9,11 @@ interface ITrusteeDecision { approved: boolean, proposalId: string, rejectionRea
 export const trusteeDecisionPayoutDocs = async ({ approved, proposalId, rejectionReason = "Bad documents." }: ITrusteeDecision) => {
 
     if (approved) {
+        await proposalDb.update({
+            id: proposalId,
+            fundingProcessStage: FUNDING_PROCESS_STAGE.FUNDS_TRANSFER_IN_PROGRESS
+        })
+
         await createEvent({
             objectId: proposalId,
             type: EVENT_TYPES.FUNDING_REQUEST_TRUSTEE_APPROVED
