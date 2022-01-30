@@ -7,9 +7,6 @@ const template = `
 `;
 
 const emailStubs = {
-  proposalId: {
-    required: true
-  },
   proposerName: {
     required: true
   },
@@ -19,9 +16,6 @@ const emailStubs = {
   proposerId: {
     required: true
   },
-  log: {
-    require: true
-  }
 };
 
 export const proposerFundingRequestInvoicesNotUploaded = {

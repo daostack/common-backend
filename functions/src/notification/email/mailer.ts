@@ -4,6 +4,10 @@ import { env } from '../../shared/configs/env';
 import { getSecret } from '../../settings';
 import { IDynamicTemplateArgs } from '../../shared/interfaces/ISendTemplatedEmailData';
 
+const globalDefaultStubs = {
+  supportChatLink: 'https://common.io/help'
+};
+
 const SENDGRID_APIKEY = 'SENDGRID_APIKEY';
 
 const setApiKey = async () => {
@@ -39,7 +43,7 @@ export const sendMailDynamicTemplate = async (
   const {
     dest,
     from = env.mail.sender,
-    bcc = null,
+    bcc = [],
     dynamicTemplateData,
     templateId,
     templateName
@@ -56,7 +60,7 @@ export const sendMailDynamicTemplate = async (
       from,
       bcc,
       templateId,
-      dynamicTemplateData
+      dynamicTemplateData: { ...dynamicTemplateData, ...globalDefaultStubs }
     });
 
     console.log(`Successfully sent ${templateName} (${templateId}) to ${dest}`);

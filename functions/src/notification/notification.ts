@@ -37,7 +37,7 @@ import { testFlag } from './helpers';
 
 const messaging = admin.messaging();
 
-const getNameString = (userData): string => 
+const getNameString = (userData): string =>
   !userData.firstName && !userData.lastName
     ? 'A Common member'
     : `${userData.firstName || ''} ${userData.lastName || ''}`;
@@ -51,11 +51,11 @@ const getNameString = (userData): string =>
  * @param  type       - the type of the item -> discussion, comment, proposals
  */
 const notifyModerators = (reporter: IUser, commonData: ICommon, path: string, type: string): Record<string, string> => ({
-    title: `A ${type} was reported`,
-    body: `The member ${getNameString(reporter)} reported a ${type} in "${commonData.name}"`,
-    image: commonData.image || '',
-    path
-  })
+  title: `A ${type} was reported`,
+  body: `The member ${getNameString(reporter)} reported a ${type} in "${commonData.name}"`,
+  image: commonData.image || '',
+  path
+})
 
 export const notifyData: Record<string, IEventObject> = {
   [EVENT_TYPES.COMMON_CREATED]: {
@@ -67,9 +67,9 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     email: ({ commonData, userData }: {
-        commonData: ICommon;
-        userData: IUser;
-      }): IDynamicTemplateArgs[] => {
+      commonData: ICommon;
+      userData: IUser;
+    }): IDynamicTemplateArgs[] => {
       return [
         {
           dest: userData.email,
@@ -117,7 +117,7 @@ export const notifyData: Record<string, IEventObject> = {
         proposalData
       };
     },
-    notification: async ({commonData, proposalData }: {
+    notification: async ({ commonData, proposalData }: {
       commonData: ICommon,
       proposalData: IProposal
     }): Promise<Record<string, any>> => {
@@ -226,8 +226,8 @@ export const notifyData: Record<string, IEventObject> = {
     }): IDynamicTemplateArgs => {
       return {
         dest: env.mail.adminMail,
-        templateId: EMAIL_TEMPLATE_IDS.DISCUSSION_MESSAGE_REPORTED_ADMIN_EN,
-        templateName: "DISCUSSION_MESSAGE_REPORTED_ADMIN_EN",
+        templateId: EMAIL_TEMPLATE_IDS.CONTENT_REPORTED_ADMIN_EN,
+        templateName: "CONTENT_REPORTED_ADMIN_EN [Discussion message]",
         dynamicTemplateData: {
           commonName: commonData.name,
           commonId: commonData.id,
@@ -256,11 +256,12 @@ export const notifyData: Record<string, IEventObject> = {
     email: ({ commonData, reporter }: {
       commonData: ICommon;
       reporter: IUser;
-    }): ISendTemplatedEmailData => {
+    }): IDynamicTemplateArgs => {
       return {
-        to: env.mail.adminMail,
-        templateKey: 'adminContentReported',
-        emailStubs: {
+        dest: env.mail.adminMail,
+        templateId: EMAIL_TEMPLATE_IDS.CONTENT_REPORTED_ADMIN_EN,
+        templateName: "CONTENT_REPORTED_ADMIN_EN [Proposal]",
+        dynamicTemplateData: {
           commonName: commonData.name,
           commonId: commonData.id,
           commonLink: Utils.getCommonLink(commonData.id),
@@ -286,15 +287,16 @@ export const notifyData: Record<string, IEventObject> = {
         path
       };
     },
-    notification: async ({reporter, commonData, path }): Promise<Record<string, string>> => notifyModerators(reporter, commonData, path, 'post'),
+    notification: async ({ reporter, commonData, path }): Promise<Record<string, string>> => notifyModerators(reporter, commonData, path, 'post'),
     email: ({ commonData, reporter }: {
       commonData: ICommon;
       reporter: IUser;
-    }): ISendTemplatedEmailData => {
+    }): IDynamicTemplateArgs => {
       return {
-        to: env.mail.adminMail,
-        templateKey: 'adminContentReported',
-        emailStubs: {
+        dest: env.mail.adminMail,
+        templateId: EMAIL_TEMPLATE_IDS.CONTENT_REPORTED_ADMIN_EN,
+        templateName: "CONTENT_REPORTED_ADMIN_EN [Discussion]",
+        dynamicTemplateData: {
           commonName: commonData.name,
           commonId: commonData.id,
           commonLink: Utils.getCommonLink(commonData.id),
@@ -347,10 +349,10 @@ export const notifyData: Record<string, IEventObject> = {
     }): IDynamicTemplateArgs[] => {
       const from = proposalData.fundingRequest.amount === 0 ? env.mail.sender : env.mail.payoutEmail;
       return [
-        {
+        ...(proposalData.fundingRequest.amount ? [{
           dest: proposalOwnerData.email,
           from,
-          bcc: env.mail.payoutEmail,
+          bcc: [env.mail.payoutEmail],
           templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_ACCEPTED_USER_EN,
           templateName: "FUNDING_REQUEST_ACCEPTED_USER_EN",
           dynamicTemplateData: {
@@ -366,7 +368,20 @@ export const notifyData: Record<string, IEventObject> = {
             fromEmail: from,
             uploadInvoicesPageLink: `${env.endpoints.appDomain}/invoices/submission/${proposalData.id}`,
           }
-        },
+        }]: [{
+          dest: proposalOwnerData.email,
+          from,
+          bcc: [env.mail.payoutEmail],
+          templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_ACCEPTED_ZERO_AMOUNT_USER_EN,
+          templateName: "FUNDING_REQUEST_ACCEPTED_ZERO_AMOUNT_USER_EN",
+          dynamicTemplateData: {
+            testFlag: testFlag(),
+            userName: getNameString(proposalOwnerData),
+            proposal: (proposalData as any).description.title,
+            commonName: commonData.name,
+            fromEmail: from
+          }
+        }]),
         {
           dest: env.mail.adminMail,
           templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_ACCEPTED_ADMIN_EN,
@@ -446,11 +461,12 @@ export const notifyData: Record<string, IEventObject> = {
     email: ({ commonData, userData }: {
       commonData: ICommon;
       userData: IUser;
-    }): ISendTemplatedEmailData => {
+    }): IDynamicTemplateArgs => {
       return {
-        to: userData.email,
-        templateKey: 'userJoinedSuccess',
-        emailStubs: {
+        dest: userData.email,
+        templateId: EMAIL_TEMPLATE_IDS.COMMON_MEMBER_ADDED_USER_EN,
+        templateName: "COMMON_MEMBER_ADDED_USER_EN",
+        dynamicTemplateData: {
           userName: getNameString(userData),
           commonLink: Utils.getCommonLink(commonData.id),
           commonName: commonData.name,
@@ -510,9 +526,7 @@ export const notifyData: Record<string, IEventObject> = {
     data: async (discussionId: string): Promise<Record<string, any>> => {
       const discussion = (await discussionDb.getDiscussion(discussionId));
       const commonId = discussion.commonId;
-
       const path = `Discussions/${commonId}/${discussionId}`;
-
       return {
         discussion,
         creator: (await getUserById(discussion.ownerId)).data(),
@@ -545,11 +559,12 @@ export const notifyData: Record<string, IEventObject> = {
     email: ({ commonData, userData }: {
       commonData: ICommon;
       userData: IUser;
-    }): ISendTemplatedEmailData => {
+    }): IDynamicTemplateArgs => {
       return {
-        to: userData.email,
-        templateKey: 'userJoinedButFailedPayment',
-        emailStubs: {
+        dest: userData.email,
+        templateId: EMAIL_TEMPLATE_IDS.JOINED_COMMON_BUT_PAYMENT_FAILED_USER_EN,
+        templateName: "JOINED_COMMON_BUT_PAYMENT_FAILED_USER_EN",
+        dynamicTemplateData: {
           userName: getNameString(userData),
           commonLink: Utils.getCommonLink(commonData.id),
           commonName: commonData.name,
@@ -562,21 +577,19 @@ export const notifyData: Record<string, IEventObject> = {
     data: async (subscriptionId: string): Promise<Record<string, any>> => {
       const subscription = await subscriptionDb.get(subscriptionId);
       const user = await userDb.get(subscription.userId);
-
-
       return {
         subscription,
         user
       };
     },
-
     email: ({ subscription, user }: {
       subscription: ISubscription;
       user: IUser;
-    }): ISendTemplatedEmailData => ({
-      to: user.email,
-      templateKey: 'subscriptionChargeFailed',
-      emailStubs: {
+    }): IDynamicTemplateArgs => ({
+      dest: user.email,
+      templateId: EMAIL_TEMPLATE_IDS.SUBSCRIPTION_CHARGE_FAILED_USER_EN,
+      templateName: "SUBSCRIPTION_CHARGE_FAILED_USER_EN",
+      dynamicTemplateData: {
         firstName: user.firstName,
         commonName: subscription.metadata.common.name,
         commonLink: Utils.getCommonLink(subscription.metadata.common.id),
@@ -588,21 +601,19 @@ export const notifyData: Record<string, IEventObject> = {
     data: async (subscriptionId: string): Promise<Record<string, any>> => {
       const subscription = await subscriptionDb.get(subscriptionId);
       const user = await userDb.get(subscription.userId);
-
-
       return {
         subscription,
         user
       };
     },
-
     email: ({ subscription, user }: {
       subscription: ISubscription;
       user: IUser;
-    }): ISendTemplatedEmailData => ({
-      to: user.email,
-      templateKey: 'subscriptionCanceled',
-      emailStubs: {
+    }): IDynamicTemplateArgs => ({
+      dest: user.email,
+      templateId: EMAIL_TEMPLATE_IDS.SUBSCRIPTION_CANCELED_USER_EN,
+      templateName: 'SUBSCRIPTION_CANCELED_USER_EN',
+      dynamicTemplateData: {
         firstName: user.firstName,
         dueDate: moment(subscription.dueDate.toDate()).format('MMMM D, YYYY'),
         commonName: subscription.metadata.common.name,
@@ -630,13 +641,11 @@ export const notifyData: Record<string, IEventObject> = {
       subscription: ISubscription;
       user: IUser;
       card: ICard;
-    }): ISendTemplatedEmailData => ({
-      to: user.email,
-      templateKey: 'subscriptionCharged',
-      subjectStubs: {
-        commonName: subscription.metadata.common.name
-      },
-      emailStubs: {
+    }): IDynamicTemplateArgs => ({
+      dest: user.email,
+      templateId: EMAIL_TEMPLATE_IDS.SUBSCRIPTION_CHARGE_SUCCESS_USER_EN,
+      templateName: "SUBSCRIPTION_CHARGE_SUCCESS_USER_EN",
+      dynamicTemplateData: {
         firstName: user.firstName,
         commonName: subscription.metadata.common.name,
         commonLink: Utils.getCommonLink(subscription.metadata.common.id),
@@ -688,42 +697,28 @@ export const notifyData: Record<string, IEventObject> = {
     },
     email: (
       eventNotifyData:
-      {
-        proposerData: IUser;
-        proposalData: IFundingRequestProposal;
-      }
-      | null
-    ): ISendTemplatedEmailData[] => {
+        {
+          proposerData: IUser;
+          proposalData: IFundingRequestProposal;
+        }
+        | null
+    ): IDynamicTemplateArgs => {
       if (!eventNotifyData) return null;
 
       const { proposerData, proposalData } = eventNotifyData;
 
-      return [
-          {
-            to: proposerData.email,
-            from: env.mail.payoutEmail,
-            bcc: env.mail.payoutEmail,
-            templateKey: 'proposerFundingRequestInvoicesNotUploaded',
-            emailStubs: {
-              proposalId: proposalData.id,
-              proposerName: getNameString(proposerData),
-              proposerEmail: proposerData.email,
-              proposerId: proposerData.uid,
-              log: 'Invoices haven\'t uploaded',
-            },
-          },
-          {
-            to: env.mail.adminMail,
-            templateKey: 'adminFundingRequestInvoicesNotUploaded',
-            emailStubs: {
-              proposalId: proposalData.id,
-              proposerName: getNameString(proposerData),
-              proposerEmail: proposerData.email,
-              proposerId: proposerData.uid,
-              log: 'Invoices haven\'t uploaded',
-            },
-          }
-      ];
+      return {
+        dest: proposerData.email,
+        from: env.mail.payoutEmail,
+        bcc: [env.mail.adminMail],
+        templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_INVOICES_NOT_UPLOADED_REMINDER_USER_ADMIN_EN,
+        templateName: "FUNDING_REQUEST_INVOICES_NOT_UPLOADED_REMINDER_USER_ADMIN_EN",
+        dynamicTemplateData: {
+          proposerName: getNameString(proposerData),
+          proposalName: (proposalData as any).description?.title,
+          uploadInvoicesPageLink: `${env.endpoints.appDomain}/invoices/submission/${proposalData.id}`,
+        },
+      }
     }
   },
   [EVENT_TYPES.FUNDING_REQUEST_TRANSFER_COMPLETED]: {//FIXME
@@ -780,7 +775,7 @@ export const notifyData: Record<string, IEventObject> = {
       ];
     }
   },
-  [EVENT_TYPES.FUNDING_REQUEST_TRUSTEE_REJECTED]: {//FIXME
+  [EVENT_TYPES.FUNDING_REQUEST_TRUSTEE_REJECTED]: {
     data: async (objectId: string): Promise<Record<string, any>> => {
       const proposalData = (await proposalDb.getProposal(objectId));
 

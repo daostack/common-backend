@@ -11,7 +11,7 @@ export interface ISendTemplatedEmailData {
 export interface IDynamicTemplateArgs {
   dest: string;
   from?: string;
-  bcc?: string | null;
+  bcc?: string[];
   dynamicTemplateData?: {[key: string]: any};
   templateId: EMAIL_TEMPLATE_IDS;
   templateName: string;
