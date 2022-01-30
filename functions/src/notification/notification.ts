@@ -358,7 +358,7 @@ export const notifyData: Record<string, IEventObject> = {
             }),
             commonName: commonData.name,
             fromEmail: from,
-            uploadInvoicesPageLink: `${env.endpoints.appDomain}/${proposalData.id}`,
+            uploadInvoicesPageLink: `${env.endpoints.appDomain}/invoices/submission/${proposalData.id}`,
             proposerBankDetails: '<proposal_bank_details>', //TODO
           }
         },
