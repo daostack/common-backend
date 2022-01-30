@@ -2,7 +2,6 @@ import * as functions from 'firebase-functions';
 
 import { getUserById } from '../util/db/userDbService';
 import Notification from './notification';
-import emailClient from './email';
 import { notifyData } from './notification';
 import { INotificationModel } from '../shared/interfaces/INotificationModel';
 import { sendMailDynamicTemplate } from './email/mailer';

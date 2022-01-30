@@ -1,63 +1,3 @@
-import { approvePayout } from '../../notification/email/templates/approvePayout';
-import { userCommonCreated } from '../../notification/email/templates/userCommonCreated';
-import { userJoinedSuccess } from '../../notification/email/templates/userJoinedSuccess';
-import { adminPayInSuccess } from '../../notification/email/templates/adminPayInSuccess';
-import { adminCommonCreated } from '../../notification/email/templates/adminCommonCreated';
-import { userCommonFeatured } from '../../notification/email/templates/userCommonFeatured';
-import { requestToJoinSubmitted } from '../../notification/email/templates/requestToJoinSubmitted';
-import { proposerFundingRequestAcceptedIsraeli } from '../../notification/email/templates/proposerFundingRequestAcceptedIsraeli';
-import { proposerFundingRequestAcceptedForeign } from '../../notification/email/templates/proposerFundingRequestAcceptedForeign';
-import { commonOwnerFundingRequestAcceptedIsraeli } from '../../notification/email/templates/commonOwnerFundingRequestAcceptedIsraeli';
-import { commonOwnerFundingRequestAcceptedForeign } from '../../notification/email/templates/commonOwnerFundingRequestAcceptedForeign';
-import { userJoinedButFailedPayment } from '../../notification/email/templates/userJoinedButFailedPayment';
-import { adminFundingRequestAccepted } from '../../notification/email/templates/adminFundingRequestAccepted';
-import { adminPreauthorizationFailed } from '../../notification/email/templates/adminPreauthorizationFailed';
-import { adminJoinedButPaymentFailed } from '../../notification/email/templates/adminJoinedButFailedPayment';
-import { subscriptionCanceled } from '../../notification/email/templates/subscriptionCanceled';
-import { subscriptionChargeFailed } from '../../notification/email/templates/subscriptionChargeFailed';
-import { subscriptionCharged } from '../../notification/email/templates/subscriptionCharged';
-import { userFundingRequestAcceptedInsufficientFunds } from '../../notification/email/templates/userFundingRequestAcceptedInsufficientFunds';
-import { adminContentReported } from '../../notification/email/templates/adminContentReported';
-import { adminFundingRequestInvoicesNotUploaded } from '../../notification/email/templates/payments/adminFundingRequestInvoicesNotUploaded';
-import { proposerFundingRequestInvoicesNotUploaded } from '../../notification/email/templates/payments/proposerFundingRequestInvoicesNotUploaded';
-import { adminFundingRequestTransferCompleted } from '../../notification/email/templates/payments/adminFundingRequestTransferCompleted';
-import { proposerFundingRequestTransferCompleted } from '../../notification/email/templates/payments/proposerFundingRequestTransferCompleted';
-import { commonOwnerFundingRequestTransferCompleted } from '../../notification/email/templates/payments/commonOwnerFundingRequestTransferCompleted';
-import { adminFundingRequestTrusteeRejected } from '../../notification/email/templates/payments/adminFundingRequestTrusteeRejected';
-import { proposerFundingRequestTrusteeRejected } from '../../notification/email/templates/payments/proposerFundingRequestTrusteeRejected';
-
-export const EMAIL_TEMPLATES = {
-    requestToJoinSubmitted,
-    adminCommonCreated,
-    adminFundingRequestAccepted,
-    adminPreauthorizationFailed,
-    userCommonCreated,
-    userCommonFeatured,
-    proposerFundingRequestAcceptedIsraeli,
-    proposerFundingRequestAcceptedForeign,
-    commonOwnerFundingRequestAcceptedIsraeli,
-    commonOwnerFundingRequestAcceptedForeign,
-    userJoinedButFailedPayment,
-    userJoinedSuccess,
-    adminJoinedButPaymentFailed,
-    adminPayInSuccess,
-    approvePayout,
-    subscriptionCanceled,
-    subscriptionCharged,
-    subscriptionChargeFailed,
-    userFundingRequestAcceptedInsufficientFunds,
-    adminContentReported,
-
-    //payments
-    adminFundingRequestInvoicesNotUploaded,
-    proposerFundingRequestInvoicesNotUploaded,
-    adminFundingRequestTransferCompleted,
-    proposerFundingRequestTransferCompleted,
-    commonOwnerFundingRequestTransferCompleted,
-    adminFundingRequestTrusteeRejected,
-    proposerFundingRequestTrusteeRejected,
-};
-
 export enum EMAIL_TEMPLATE_IDS {
     COMMON_CREATED_ADMIN_EN = "d-af129c2c4d744df593d6fed9c5df9b0f",
     COMMON_CREATED_USER_EN = "d-c24f665295f246479f4eac0da696af35",
@@ -73,5 +13,10 @@ export enum EMAIL_TEMPLATE_IDS {
     SUBSCRIPTION_CHARGE_FAILED_USER_EN = "d-43476feaa1f0499daf81624b73cb9758",
     SUBSCRIPTION_CHARGE_SUCCESS_USER_EN = "d-4bd647d09062456c80f19c6061fd179c",
     SUBSCRIPTION_CANCELED_USER_EN = "d-441b9aae44c8478ea8bbef21c7f9c8f0",
-    FUNDING_REQUEST_INVOICES_NOT_UPLOADED_REMINDER_USER_ADMIN_EN = "d-166fb0045043477ea1c40abdbc007c34"
+    FUNDING_REQUEST_INVOICES_NOT_UPLOADED_REMINDER_USER_ADMIN_EN = "d-166fb0045043477ea1c40abdbc007c34",
+    FUNDING_REQUEST_TRANSFER_COMPLETED_USER_EN = "d-0c9ce75d42394c9d8478ebd594c23a5e",
+    FUNDING_REQUEST_TRANSFER_COMPLETED_COMMON_OWNER_EN = "d-0e16f2594c4c4712a89a6c848f9de66b",
+    FUNDING_REQUEST_TRANSFER_COMPLETED_ADMIN_EN = "d-71c2c27f284b4c43825ad9f79be353a3",
+    FUNDING_REQUEST_INVOICES_REJECTED_USER_EN = "d-7c84e607db2146b99b1a2a85b9b65c72",
+    FUNDING_REQUEST_INVOICES_REJECTED_ADMIN_EN = "d-9cd873762b4240f79bed06adeb019368"
 }

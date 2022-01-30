@@ -13,7 +13,6 @@ import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
 import { getUserById } from '../util/db/userDbService';
 import { discussionDb } from '../discussion/database';
 import { Utils } from '../util/util';
-import { getFundingRequestAcceptedTemplate } from './helpers';
 import { ICommon } from '../shared/interfaces/ICommon';
 import { IProposal } from '../shared/interfaces/IProposal';
 import { IDiscussion } from '../shared/interfaces/IDiscussion';
@@ -24,12 +23,11 @@ import { IUser } from '../shared/interfaces/IUser';
 import { IEventObject } from '../shared/interfaces/IEventObject';
 import { INotification } from '../shared/interfaces/INotification';
 import { ICardMetadata } from '../shared/interfaces/payments/cards/ICardMetadata';
-import { ISendTemplatedEmailData, IDynamicTemplateArgs } from '../shared/interfaces/ISendTemplatedEmailData';
+import { IDynamicTemplateArgs } from '../shared/interfaces/ISendTemplatedEmailData';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
 import { PROPOSAL_TYPES } from '../shared/enums/PROPOSAL_TYPES';
 import { FUNDING_REQUEST_STATE } from '../shared/enums/FUNDING_REQUEST_STATE';
 import { CURRENCIES, LocaleString, CurrencySymbols } from '../shared/enums/CURRENCIES';
-import { EMAIL_RECIPIENT } from '../shared/enums/EMAIL_RECIPIENT';
 import { NOTIFICATIONS_CONFIG } from '../shared/configs/NOTIFICATIONS_CONFIG';
 import { createEvent } from '../util/db/eventDbService';
 import { EMAIL_TEMPLATE_IDS } from '../shared/enums/EMAIL_TEMPLATES';
@@ -690,9 +688,9 @@ export const notifyData: Record<string, IEventObject> = {
     }): Promise<Record<string, any>> => {
       return {
         title: 'You haven\'t uploaded the invoices!',
-        body: `Your funding proposal (${proposalData.description}) was approved but you still didn't upload any invoices to verify & commit a fund's transfer.`,
+        body: `Your funding proposal (${proposalData.description}) was approved but you still didn't upload any invoices to make the transfer.`,
         image: '',
-        path: '<>',
+        path: `${env.endpoints.appDomain}/invoices/submission/${proposalData.id}`,
       };
     },
     email: (
@@ -721,7 +719,7 @@ export const notifyData: Record<string, IEventObject> = {
       }
     }
   },
-  [EVENT_TYPES.FUNDING_REQUEST_TRANSFER_COMPLETED]: {//FIXME
+  [EVENT_TYPES.FUNDING_REQUEST_TRANSFER_COMPLETED]: {
     data: async (objectId: string): Promise<Record<string, any>> => {
       const proposalData = await proposalDb.getFundingRequest(objectId);
       const commonData = await commonDb.get(proposalData.commonId);
@@ -729,47 +727,49 @@ export const notifyData: Record<string, IEventObject> = {
       return {
         proposalOwnerData: (await getUserById(proposalData.proposerId)).data(),
         commonOwnerData: (await getUserById(commonData.metadata.founderId)).data(),
-        // cardMetadata,
+        proposalData
       };
     },
-    email: ({ proposalOwnerData, commonOwnerData }: {
+    email: ({ proposalOwnerData, commonOwnerData, proposalData }: {
       proposalOwnerData: IUser;
       commonOwnerData: IUser;
-    }): ISendTemplatedEmailData[] => {
+      proposalData: IFundingRequestProposal;
+    }): IDynamicTemplateArgs[] => {
 
       return [
         {
-          to: proposalOwnerData.email,
+          dest: proposalOwnerData.email,
           from: env.mail.payoutEmail,
-          bcc: env.mail.payoutEmail,
-          templateKey: 'proposerFundingRequestTransferCompleted',
-          emailStubs: {
+          templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_TRANSFER_COMPLETED_USER_EN,
+          templateName: "FUNDING_REQUEST_TRANSFER_COMPLETED_USER_EN",
+          dynamicTemplateData: {
             userName: getNameString(proposalOwnerData),
-            userEmail: proposalOwnerData.email,
             userId: proposalOwnerData.uid,
-            log: 'proposerFundingRequestTransferCompleted PayMe seller validation approved',
+            proposalName: (proposalData as any).description?.title,
+            proposalId: proposalData.id
           }
         },
         {
-          to: commonOwnerData.email,
+          dest: commonOwnerData.email,
           from: env.mail.payoutEmail,
-          bcc: env.mail.payoutEmail,
-          templateKey: 'commonOwnerFundingRequestTransferCompleted',
-          emailStubs: {
+          templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_TRANSFER_COMPLETED_COMMON_OWNER_EN,
+          templateName: "FUNDING_REQUEST_TRANSFER_COMPLETED_COMMON_OWNER_EN",
+          dynamicTemplateData: {
             userName: getNameString(commonOwnerData),
-            userEmail: commonOwnerData.email,
-            userId: commonOwnerData.uid,
-            log: ' commonOwnerFundingRequestTransferCompleted PayMe seller validation approved',
+            proposalName: (proposalData as any).description?.title,
+            proposalId: proposalData.id,
+            commonId: proposalData.commonId
           },
         },
         {
-          to: env.mail.adminMail,
-          templateKey: 'adminFundingRequestTransferCompleted',
-          emailStubs: {
-            userName: getNameString(proposalOwnerData),
-            userEmail: proposalOwnerData.email,
-            userId: proposalOwnerData.uid,
-            log: 'adminFundingRequestTransferCompleted PayMe seller validation approved',
+          dest: env.mail.adminMail,
+          templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_TRANSFER_COMPLETED_ADMIN_EN,
+          templateName: "FUNDING_REQUEST_TRANSFER_COMPLETED_ADMIN_EN",
+          dynamicTemplateData: {
+            proposalName: (proposalData as any).description?.title,
+            proposalId: proposalData.id,
+            proposerId: proposalData.proposerId,
+            commonId: proposalData.commonId
           }
         }
       ];
@@ -784,44 +784,45 @@ export const notifyData: Record<string, IEventObject> = {
         proposerData: (await getUserById(proposalData.proposerId)).data(),
       };
     },
-    notification: async ({ proposalData }: { //TODO
+    notification: async ({ proposalData }: {
       proposalData: IFundingRequestProposal;
     }): Promise<Record<string, any>> => {
       return {
-        title: 'Your funding request was rejected by the trustee!',
-        body: 'Trustee rejected the invoice documents you\'ve previously provided for the payout.',
+        title: 'Invoices were rejected.',
+        body: `Proposal: ${(proposalData as any).description.title}, please reupload.`,
         image: '',
-        path: '<specify_view_path>', //TODO: specify (or pass like a func's argument) path redirecting to the appropriate view
+        path: `${env.endpoints.appDomain}/invoices/submission/${proposalData.id}`,
       };
     },
     email: ({ proposerData, proposalData }: {
       proposerData: IUser;
       proposalData: IFundingRequestProposal;
-    }): ISendTemplatedEmailData[] => {
+    }): IDynamicTemplateArgs[] => {
 
       return [
         {
-          to: proposerData.email,
+          dest: proposerData.email,
           from: env.mail.payoutEmail,
-          bcc: env.mail.payoutEmail,
-          templateKey: 'proposerFundingRequestTrusteeRejected',
-          emailStubs: {
+          templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_INVOICES_REJECTED_USER_EN,
+          templateName: "FUNDING_REQUEST_INVOICES_REJECTED_USER_EN",
+          dynamicTemplateData: {
             proposalId: proposalData.id,
             proposerName: getNameString(proposerData),
-            proposerEmail: proposerData.email,
-            proposerId: proposerData.uid,
-            log: 'proposerFundingRequestTrusteeRejected',
+            uploadInvoicesPageLink: `${env.endpoints.appDomain}/invoices/submission/${proposalData.id}`,
+            rejectionReason: proposalData.payoutDocsRejectionReason,
+            proposalName: (proposalData as any).description.title
           },
         },
         {
-          to: env.mail.adminMail,
-          templateKey: 'adminFundingRequestTrusteeRejected',
-          emailStubs: {
+          dest: env.mail.adminMail,
+          templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_INVOICES_REJECTED_ADMIN_EN,
+          templateName: "FUNDING_REQUEST_INVOICES_REJECTED_ADMIN_EN",
+          dynamicTemplateData: {
             proposalId: proposalData.id,
-            proposerName: getNameString(proposerData),
             proposerEmail: proposerData.email,
             proposerId: proposerData.uid,
-            log: 'adminFundingRequestTrusteeRejected',
+            rejectionReason: proposalData.payoutDocsRejectionReason,
+            proposalName: (proposalData as any).description.title
           }
         }
       ];
