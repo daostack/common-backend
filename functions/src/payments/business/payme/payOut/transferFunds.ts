@@ -6,10 +6,10 @@ import { IPaymeError } from '../../../../shared/interfaces/payments/payme/IPayme
 interface ITransferFundsArgs {
     fromSeller: string
     toSeller: string
-    amount: number
+    actualAmountFromInvoices: number
 }
 
-export const transferFunds = async ({ fromSeller, toSeller, amount }: ITransferFundsArgs): Promise<true | IPaymeError> => {
+export const transferFunds = async ({ fromSeller, toSeller, actualAmountFromInvoices }: ITransferFundsArgs): Promise<true | IPaymeError> => {
 
     const body: ITransferFundsRequest = {
         payment: {
@@ -17,7 +17,7 @@ export const transferFunds = async ({ fromSeller, toSeller, amount }: ITransferF
             'origin_seller_id': fromSeller
         },
         currency: CURRENCIES.ILS,
-        sale_price: amount,
+        sale_price: actualAmountFromInvoices,
         product_name: `Transfer between sellers`,
         seller_payme_id: toSeller
     }
@@ -25,10 +25,10 @@ export const transferFunds = async ({ fromSeller, toSeller, amount }: ITransferF
     let res;
 
     try {
-        logger.notice('Trying to transfer funds', { fromSeller, toSeller, amount })
+        logger.notice('Trying to transfer funds', { fromSeller, toSeller, actualAmountFromInvoices })
         res = await paymePayOutProvider.transferFunds(body);
     } catch (e) {
-        logger.error('Could not transfer funds!', { fromSeller, toSeller, amount, response: e.data.response })
+        logger.error('Could not transfer funds!', { fromSeller, toSeller, actualAmountFromInvoices, response: e.data.response })
         return e.data.response as IPaymeError;
     }
 

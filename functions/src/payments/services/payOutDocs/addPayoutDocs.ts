@@ -4,11 +4,14 @@ import { createEvent } from '../../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 
 export const addPayoutDocs = async (payload: AddPayoutDocs) => {
+    const actualAmountFromInvoices = payload.payoutDocs.reduce((prev, curr) => prev + curr.amount, 0);
+
     const proposalDoc = {
         id: payload.proposalID,
         payoutDocs: payload.payoutDocs,
         payoutDocsComment: payload.payoutDocsComment,
-        payoutDocsRejectionReason: ''
+        payoutDocsRejectionReason: '',
+        actualAmountFromInvoices
     };
 
     const updatedDoc = await proposalDb.update(proposalDoc);
