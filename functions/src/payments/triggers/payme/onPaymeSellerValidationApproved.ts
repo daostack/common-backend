@@ -42,18 +42,18 @@ export const onPaymeSellerValidationApproved = functions.firestore
             }
 
             await Promise.all(fundingProposals.docs.map(async proposal => {
-                const { proposerId, fundingRequest: { amount }, commonId } = proposal.data() as IFundingRequestProposal;
+                const { proposerId, fundingRequest: { amount }, commonId, actualAmountFromInvoices } = proposal.data() as IFundingRequestProposal;
 
                 // this is optimistic atm, need to add error handlers along the way
                 await transferFunds({
                     fromSeller: await getTrusteeStoreKey(),
                     toSeller: paymeSellerId,
-                    amount
+                    actualAmountFromInvoices
                 })
 
                 await withdrawBalance(proposerId);
 
-                await updateCommonReservedBalance(commonId, amount);
+                await updateCommonReservedBalance(commonId, amount, actualAmountFromInvoices);
 
                 logger.info('Marking proposal as completed...', proposal);
 

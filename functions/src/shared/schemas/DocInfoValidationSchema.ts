@@ -12,7 +12,7 @@ export const DocInfoValidationSchema = yup.object({
     legalType: yup.number().required(),
 
     //how much money is charged (per invoice if exists)
-    amount: yup.number().optional(),
+    amount: yup.number().required(),
 
     //file's format
     mimeType: yup.string().required(),
