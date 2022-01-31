@@ -74,6 +74,8 @@ export interface IFundingRequestProposal extends IBaseProposal {
    */
   payoutDocs: IDocInfo[];
 
+  actualAmountFromInvoices?: number;
+
   /**
    * Optional user comment on payout Docs
    */
