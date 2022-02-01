@@ -33,7 +33,7 @@ service cloud.firestore {
     }
 
     match /subscriptions/{subscriptionId} {
-      allow read: if request.auth.role == "admin";
+      allow read: if "admin" in request.auth.roles;
       allow read: if request.auth.uid == resource.data.userId;
     }
     
@@ -49,7 +49,7 @@ service cloud.firestore {
 
     match /bankAccountDetails/{bankAccountDetailsId}{
     	allow read:
-    		if request.auth.role == "admin";
+    		if "admin" in request.auth.roles;
     }
 
     match /cards/{cardId} {
