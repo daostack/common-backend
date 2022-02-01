@@ -11,7 +11,7 @@ export const DocInfoValidationSchema = yup.object({
     //legal doc's type by the PayMe gradation (1-28)
     legalType: yup.number().required(),
 
-    //how much money is charged (per invoice if exists)
+    //how much money is charged (per invoice if exists) - if it's an id doc amount won't exist so keep this optional
     amount: yup.number().optional(),
 
     //file's format

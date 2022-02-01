@@ -4,19 +4,11 @@ import { ISeller } from '../../../../shared/interfaces/payments/payme/ISeller';
 import { sellerDb } from '../../../../payments/db/sellers';
 import { createEvent } from '../../../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../../../shared/enums/EVENT_TYPES';
-import { md5Verification } from '../../../../payments/providers/payme/utils';
 
 
 export const paymeListener = async (req, res, next) => {
   await responseExecutor(
     async () => {
-
-      const { payme_signature, payme_transaction_id, payme_sale_id } = req.body;
-
-      if (!await md5Verification(payme_signature, payme_transaction_id, payme_sale_id)) {
-        logger.error(`[paymeListener] md5 verification failed, discarding update`, req.body);
-        throw new UnauthorizedError()
-      };
 
       let err = ''
 
