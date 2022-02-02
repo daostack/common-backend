@@ -32,7 +32,7 @@ export const sendMailDynamicTemplate = async (
   if (!templateId)
     throw new Error('Attempt to send dynamic email without templatedId!');
 
-  console.log(`Sending ${templateName} (${templateId}) to ${dest}`);
+  logger.notice(`Sending ${templateName} (${templateId}) to ${dest}`);
 
   try {
     await sendgrid.send({
@@ -43,8 +43,8 @@ export const sendMailDynamicTemplate = async (
       dynamicTemplateData: { ...dynamicTemplateData, ...globalDefaultStubs }
     });
 
-    console.log(`Successfully sent ${templateName} (${templateId}) to ${dest}`);
+    logger.notice(`Successfully sent ${templateName} (${templateId}) to ${dest}`);
   } catch (e) {
-    console.error('An error occured sending email', e);
+    logger.error('An error occured sending email', e);
   }
 };
