@@ -12,7 +12,14 @@ export const DocInfoValidationSchema = yup.object({
     legalType: yup.number().required(),
 
     //how much money is charged (per invoice if exists) - if it's an id doc amount won't exist so keep this optional
-    amount: yup.number().optional(),
+    amount: yup
+      .number()
+      .optional()
+      .test(
+        'amount',
+        'You must provide a positive money amount',
+        (value) => (value > 0)
+      ),
 
     //file's format
     mimeType: yup.string().required(),

@@ -1,4 +1,5 @@
 
 export enum USER_ROLES {
-    TRUSTEE = 'trustee'
+    TRUSTEE = 'trustee',
+    ADMIN = 'admin',
 }
