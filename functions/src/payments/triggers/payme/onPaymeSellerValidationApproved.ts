@@ -1,4 +1,6 @@
 import * as functions from 'firebase-functions';
+import admin from 'firebase-admin';
+
 import { ProposalsCollection, proposalDb } from '../../../proposals/database';
 import { FUNDING_PROCESS_STAGE } from '../../../shared/enums/FUNDING_PROCESS_STAGE';
 
@@ -60,7 +62,8 @@ export const onPaymeSellerValidationApproved = functions.firestore
                 await proposalDb.update({
                     id: proposal.id,
                     fundingProcessStage: FUNDING_PROCESS_STAGE.COMPLETED,
-                    fundingState: PROPOSAL_FUNDING_STATE.FUNDED
+                    fundingState: PROPOSAL_FUNDING_STATE.FUNDED,
+                    withdrawnAt: admin.firestore.Timestamp.now(),
                 })
 
                 await createEvent({
