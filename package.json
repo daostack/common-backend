@@ -56,6 +56,8 @@
     "lint-staged": "^10.2.11",
     "module-alias": "^2.2.2",
     "nodemon": "^2.0.4",
+    "pino": "^7.6.5",
+    "pino-pretty": "^7.5.1",
     "sinon": "^9.2.3",
     "supertest": "^4.0.2",
     "ts-jest": "^26.4.4",
@@ -63,5 +65,12 @@
     "ttab": "^0.7.0",
     "typescript": "^4.5.2"
   },
-  "private": true
+  "private": true,
+  "dependencies": {
+    "@types/express-pino-logger": "^4.0.3",
+    "express-pino-logger": "^7.0.0",
+    "install": "^0.13.0",
+    "npm": "^8.4.0",
+    "pino-stackdriver": "^3.0.0"
+  }
 }

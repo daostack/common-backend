@@ -1,45 +1,94 @@
-import { LogSeverity, write } from 'firebase-functions/lib/logger';
+import pino from 'pino';
 
-export type logSeverity = 'debug' | 'info' | 'notice' | 'warn' | 'error'| 'critical';
-export type severityLogger = (message: string, context?: Record<string, any>, ...args: any) => void;
+import { LogSeverity } from 'firebase-functions/lib/logger';
 
-export type ILogger = {
-  [key in logSeverity]: severityLogger;
+/**
+https://cloud.google.com/logging/docs/reference/v2/rest/v2/LogEntry#logseverity
+
+DEFAULT	(0) The log entry has no assigned severity level.
+DEBUG	(100) Debug or trace information.
+INFO	(200) Routine information, such as ongoing status or performance.
+NOTICE	(300) Normal but significant events, such as start up, shut down, or a configuration change.
+WARNING	(400) Warning events might cause problems.
+ERROR	(500) Error events are likely to cause problems.
+CRITICAL	(600) Critical events cause more severe problems or outages.
+ALERT	(700) A person must take an action immediately.
+EMERGENCY	(800) One or more systems are unusable.
+*/
+
+const customLevels = {
+  default: 0,
+  debug: 100,
+  info: 200,
+  notice: 300,
+  warn: 400,
+  error: 500,
+  critical: 600,
+  alert: 700,
+  emergency: 800
+}
+
+const pinoLevelToSeverityLookup = {
+  default: "DEFAULT",
+  debug: "DEBUG",
+  info: "INFO",
+  notice: "NOTICE",
+  warn: "WARNING",
+  error: "ERROR",
+  critical: "CRITICAL",
+  alert: "ALERT",
+  emergency: "EMERGENCY"
 };
 
-const createLog = (severity: LogSeverity, message: any, context?: any, args?: any) => {
-  write({
-    severity,
-    message,
-    context: {
-      ...(context || {}),
-      args
+export const logger = pino({
+  messageKey: 'message',
+  customLevels,
+  formatters: {
+    level(label, number) {
+      return {
+        severity: pinoLevelToSeverityLookup[label] || pinoLevelToSeverityLookup['info'],
+        level: number,
+      }
+    },
+    log(message) {
+      return { ...message }
     }
-  });
-};
+  },
+  ...(process.env.NODE_ENV === 'dev' && {
+    transport: {
+      target: 'pino-pretty',
+      options: {
+        messageKey: "message",
+        colorize: true,
+        translateTime: "SYS:dd-mm-yyyy HH:MM:ss",
+        ignore: "pid,hostname",
+      },
+    }
+  })
+})
 
 global.logger = {
   debug: (message, context, args) => {
-    createLog('DEBUG', message, context, args);
+    logger.debug({ message, context, args })
   },
 
   info: (message, context, args) => {
-    createLog('INFO', message, context, args);
+    logger.info({ message, context, args })
   },
 
   notice: (message, context, args) => {
-    createLog('NOTICE', message, context, args);
+    logger.notice({ message, context, args })
   },
 
   warn: (message, context, args) => {
-    createLog('WARNING', message, context, args);
+    logger.warn({ message, context, args })
   },
 
   error: (message, context, args) => {
-    createLog('ERROR', message, context, args);
+    logger.error({ message, context, args })
   },
 
   critical: (message, context, args) => {
-    createLog('CRITICAL', message, context, args);
+    logger.critical({ message, context, args })
   },
 };
