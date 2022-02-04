@@ -12,7 +12,6 @@ exports.watchForNewMessages = functions.firestore
   .document(`/${COLLECTIONS.DiscussionMessage}/{id}`)
   .onCreate(async (snap) => {
     const discussionMessage = snap.data() as IDiscussionMessage;
-
     await forceCommonUpdatedAt(discussionMessage.commonId);
     await countDiscussionMessages(discussionMessage.discussionId, +1);
     await createEvent({
@@ -20,10 +19,6 @@ exports.watchForNewMessages = functions.firestore
       objectId: snap.id,
       type: EVENT_TYPES.MESSAGE_CREATED
     });
-
-    // TEMP - trigger recounting-of-all-discussion-messages migration
-    if ( discussionMessage.text == 'countAllDiscussionMessages' ) countAllDiscussionMessages()
-
   });
 
 exports.watchForDeletedMessages = functions.firestore
