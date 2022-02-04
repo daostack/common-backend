@@ -7,6 +7,8 @@ import { forceCommonUpdatedAt } from '../util/helpers/forceCommonUpdatedAt';
 import { IDiscussion } from '../shared/interfaces/IDiscussion';
 import { discussionDb } from '../discussion/database'
 import { db } from '../util';
+import admin from 'firebase-admin';
+import QuerySnapshot = admin.firestore.QuerySnapshot;
 
 exports.watchForNewMessages = functions.firestore
   .document(`/${COLLECTIONS.DiscussionMessage}/{id}`)
@@ -35,8 +37,6 @@ async function countDiscussionMessages(discussionId : string, v: number) {
   await discussionDb.updateDiscussion( discussion.id, discussion)
 }
 
-import admin from 'firebase-admin';
-import QuerySnapshot = admin.firestore.QuerySnapshot;
 async function countAllDiscussionMessages() {
   let discussions = (await db.collection(COLLECTIONS.Discussion).get() as QuerySnapshot<IDiscussion> ).docs.map( e => e.data() )
   for ( let discussion of discussions ) {
