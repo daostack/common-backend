@@ -1,3 +1,5 @@
+import { firestore } from 'firebase-admin';
+
 import { IBaseProposal } from './IBaseProposal';
 import { IProposalDescription } from './IProposalDescription';
 import { IProposalImage } from './IProposalImage';
@@ -84,4 +86,8 @@ export interface IFundingRequestProposal extends IBaseProposal {
   payoutDocsRejectionReason?: string
 
   invoicesNotUploadedNotificationsCounter?: number;
+
+  withdrawnAt?: firestore.Timestamp,
+
+  trusteeApprovedAt?: firestore.Timestamp,
 }
