@@ -17,6 +17,10 @@
   "payme": {
     "apiUrl": "https://ng.paymeservice.com/api"
   },
+  "redis": {
+    "REDISHOST": "10.77.55.4",
+    "REDISPORT": "6379"
+  },
   "durations": {
     "funding": {
       "countdownPeriod": 259200,
