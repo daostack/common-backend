@@ -1,0 +1,78 @@
+import { validate } from '../../../../util/validate';
+import { createSellerRequestValidationSchema } from '../../../../shared/schemas/createSellerRequestValidationSchema';
+import { getClientKey } from '../../../providers/payme/utils';
+import { ISellerCreationRequest } from '../../../../shared/interfaces/payments/payme/ISellerCreationRequest';
+import { paymePayOutProvider } from '../../../providers/payme/payOut';
+import { ISeller } from '../../../../shared/interfaces/payments/payme/ISeller';
+import { sellerDb } from '../../../db/sellers';
+import { userDb } from '../../../../users/database';
+import { CommonError, NotFoundError } from "../../../../util/errors";
+import { uploadSellerFiles } from '../../../../payments/business/payme/payOut/uploadSellerFiles';
+
+export const createSeller = async (userId: string): Promise<ISeller> => {
+    const user = await userDb.get(userId);
+
+    if (!user) throw new NotFoundError(userId, 'user');
+
+    //getting a seller draft record
+    const seller = await sellerDb.get({ userId });
+
+    const { bankAccountDetails } = seller;
+
+    if (!bankAccountDetails) throw new NotFoundError(`{userId: ${userId}}`, 'bankAccountDetails');
+
+    const sellerRequest: ISellerCreationRequest = {
+        seller_id: seller.id,
+        payme_client_key: await getClientKey(),
+        seller_first_name: user.firstName,
+        seller_last_name: user.lastName,
+        seller_email: user.email,
+        seller_description: `Wallet`,
+        seller_inc: 0,
+        seller_gender: bankAccountDetails.gender,
+        seller_bank_code: bankAccountDetails.bankCode,
+        seller_bank_branch: bankAccountDetails.branchNumber,
+        seller_bank_account_number: bankAccountDetails.accountNumber,
+        seller_address_city: bankAccountDetails.city,
+        seller_address_street: bankAccountDetails.streetAddress,
+        seller_address_street_number: bankAccountDetails.streetNumber,
+        seller_address_country: bankAccountDetails.country,
+        seller_social_id: bankAccountDetails.socialId,
+        seller_phone: bankAccountDetails.phoneNumber,
+        seller_birthdate: bankAccountDetails.birthdate
+    };
+
+    logger.notice("Trying to create a seller (PayMe)...", sellerRequest);
+
+    await validate(sellerRequest, createSellerRequestValidationSchema);
+
+    let res;
+
+    try {
+        res = await paymePayOutProvider.createSeller(sellerRequest);
+    } catch (e) {
+        logger.error("Could not create a seller (PayMe)...", { e });
+        res = e.data.response;
+    }
+
+    if (res?.status_code == 0) {
+        seller.status = 'pending';
+        seller.lastError = '';
+        seller.paymeSellerId = res.seller_payme_id;
+    } else {
+        seller.lastError = res.status_error_details;
+        seller.status = 'failed';
+    }
+
+    await sellerDb.update(seller, userId);
+
+    if (seller.status === 'pending') {
+        const res = await uploadSellerFiles(seller);
+
+        if (res.status_code != '0') {
+            throw new CommonError('seller was submitted successfully, but could not attach uploaded document files to PAYME. error: ' + res.status_error_code + ' ' + res.status_error_details, {});
+        }
+    }
+
+    return seller;
+};

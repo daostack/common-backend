@@ -173,7 +173,6 @@ __generated__
 *.class
 
 # Generated files
-bin/
 gen/
 out/
 #  Uncomment the following line in case you need and you don't have the release build type files in your app
@@ -531,7 +530,8 @@ $RECYCLE.BIN/
 
 **/env/**/adminsdk-keys.json
 **/env/**/env_secrets.json
-**/constants/env
+**/env/**/env_config.json
+**/configs/env
 
 **/firestore/backup
 **/firestore/data/firestore_export
@@ -559,9 +559,6 @@ build
 
 # vercel
 .vercel
-
-
-packages/core/src/domain/constants/secrets/*
 
 
 .env

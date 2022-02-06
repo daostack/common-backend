@@ -1,0 +1,44 @@
+{
+  "environment": "production",
+  "firebase": {
+    "databaseURL": "https://common-daostack.firebaseio.com"
+  },
+  "metadata": {
+    "app": {
+      "currentVersion": "1.9.4",
+      "oldestSupportedVersion": "1.9"
+    }
+  },
+  "mail": {
+    "sender": "support@common.io",
+    "payoutEmail": "payout@common.io",
+    "adminMail": "support@common.io"
+  },
+  "payme": {
+    "apiUrl": "https://ng.paymeservice.com/api"
+  },
+  "redis": {
+    "REDISHOST": "10.77.55.4",
+    "REDISPORT": "6379"
+  },
+  "durations": {
+    "funding": {
+      "countdownPeriod": 259200,
+      "quietEndingPeriod": 10800
+    },
+    "join": {
+      "countdownPeriod": 57600,
+      "quietEndingPeriod": 3600
+    }
+  },
+  "endpoints": {
+    "base": "https://us-central1-common-daostack.cloudfunctions.net",
+    "notifications": "/notifications/ping",
+    "appDomain": "https://common.io"
+  },
+  "secretManagerProject": "common-daostack",
+  "backoffice":{
+    "sheetUrl": "1Dvrg0nfzdLqHOlQTf_2JMhW2DMxDgq7yIA97PDUYeWU"
+  },
+  "local": "http://localhost:5003/common-daostack/us-central1"
+}
