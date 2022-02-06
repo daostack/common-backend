@@ -1,3 +1,5 @@
+import admin from 'firebase-admin';
+
 import { createEvent } from '../../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { proposalDb } from '../../../proposals/database';
@@ -11,7 +13,8 @@ export const trusteeDecisionPayoutDocs = async ({ approved, proposalId, rejectio
     if (approved) {
         await proposalDb.update({
             id: proposalId,
-            fundingProcessStage: FUNDING_PROCESS_STAGE.FUNDS_TRANSFER_IN_PROGRESS
+            fundingProcessStage: FUNDING_PROCESS_STAGE.FUNDS_TRANSFER_IN_PROGRESS,
+            trusteeApprovedAt: admin.firestore.Timestamp.now(),
         })
 
         await createEvent({

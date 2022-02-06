@@ -6,4 +6,4 @@ const host = process.env.NODE_ENV === 'dev' ? 'localhost' : REDISHOST;
 
 export const redis = new Redis(port, host);
 
-redis.on('error', err => console.error('ERR:REDIS:', err));
+redis.on('error', err => logger.error('ERR:REDIS:', err));
