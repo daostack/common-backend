@@ -62,4 +62,14 @@ export interface ICommon extends IBaseEntity {
      * The whitelisting status of the common
      */
     register: CommonRegister;
+
+
+    /**
+     * if the common is active:
+     * less than 2 members
+     * balance is 0
+     * new commons will be considered as active (true),
+     * according to product requirments we'll mark them as inactive
+     */
+    active: boolean;
 }

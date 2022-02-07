@@ -69,7 +69,8 @@ export const createCommon = async (
     },
 
     register: 'na',
-    reservedBalance: 0
+    reservedBalance: 0,
+    active: true
   });
 
   // Broadcast the common created event

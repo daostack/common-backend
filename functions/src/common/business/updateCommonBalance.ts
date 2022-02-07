@@ -28,6 +28,7 @@ export const updateCommonBalance = async (commonId: string, amount: number): Pro
     id: commonId,
 
     balance: FieldValue.increment(amount) as any,
+    active: true
   };
 
   // Modify the total raised value only if the amount
