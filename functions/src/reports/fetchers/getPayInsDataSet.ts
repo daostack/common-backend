@@ -8,7 +8,7 @@ import { userDb } from '../../users/database'
 import { commonDb } from '../../common/database';
 import { subscriptionDb } from '../../subscriptions/database';
 
-export const getPayInsData = async () => {
+export const getPayInsDataSet = async () => {
     const paymentsInData: Array<Record<string, any>> = [];
 
     await Promise.all(

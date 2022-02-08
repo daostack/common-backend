@@ -15,7 +15,7 @@ export const getCommonsSummaries = async () => {
         }
     );
 
-    if(!commons || !commons.length) return [];
+    if(!commons || !commons.length) return null;
 
     const getCommonMembersList = async (userIds: Array<string>) =>
         (await Promise.all(userIds.map(
@@ -40,11 +40,13 @@ export const getCommonsSummaries = async () => {
                         commonId: common.id,
                     }
                 );
+
                 const commonDiscussions = await discussionDb.getDiscussions(
                     {
                         commonId: common.id
                     }
                 );
+
                 const commonMembers = JSON.stringify(
                     await getCommonMembersList(
                         common.members.map((member: any) => member.userId)

@@ -24,7 +24,7 @@ export const getUsersSummaries = async () => {
     
         const bankAccountDetails = await BankAccountDetailsDb.getMany({userId})[0];
     
-        if(!bankAccountDetails) return;
+        if(!bankAccountDetails) return null;
 
         return Object.fromEntries(
             Object.entries(bankAccountDetails).map((entry: Array<any>) => Array.isArray(entry[1]) ? [entry[0], JSON.stringify(entry[1])] : [entry[0], entry[1]])

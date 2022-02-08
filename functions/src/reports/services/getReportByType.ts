@@ -1,18 +1,17 @@
-import { GetReportByTypePayload } from '../../shared/types/GetReportByTypePayload';
 import { REPORTS } from '../../shared/enums/REPORTS';
 import {
-    getPayInsData,
-    getPayOuts,
+    getPayInsDataSet,
+    getPayOutsDataSet,
     getCommonsSummaries,
     getUsersSummaries,
 } from '../fetchers';
 
-export const getReportDataSetByType = async (payload: GetReportByTypePayload): Promise<Array<Record<string, any>>> => {
-    switch(payload.type) {
+export const getReportByType = async (reportType: REPORTS): Promise<Array<Record<string, any>>> => {
+    switch(reportType) {
         case REPORTS.PAYMENTS_IN:
-            return await getPayInsData();
+            return await getPayInsDataSet();
         case REPORTS.PAYMENTS_OUT:
-            return await getPayOuts();
+            return await getPayOutsDataSet();
         case REPORTS.COMMONS:
             return await getCommonsSummaries();
         case REPORTS.COMMONS:

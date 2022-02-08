@@ -1,6 +1,6 @@
 export enum REPORTS {
-    PAYMENTS_IN = 'payins',
-    PAYMENTS_OUT = 'payouts',
+    PAYMENTS_IN = 'pay-ins',
+    PAYMENTS_OUT = 'pay-outs',
     USERS = 'users',
     COMMONS = 'commons',
 }

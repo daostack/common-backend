@@ -1,1 +1,1 @@
-export * from './getReportDataSetByType';
+export * from './getReportByType';

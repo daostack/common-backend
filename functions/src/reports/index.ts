@@ -1,11 +1,11 @@
 import * as functions from 'firebase-functions';
 import { commonApp, commonRouter } from '../util';
 import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
-import { getReportByType } from './controllers';
+import { getReportsArchive } from './controllers';
 
 const router = commonRouter();
 
-router.post('/get-report', getReportByType);
+router.get('/archive', getReportsArchive);
 
 export const reportsApp = functions
     .runWith(RUNTIME_OPTIONS)
@@ -14,7 +14,7 @@ export const reportsApp = functions
         commonApp(
             router,
             {
-                unauthenticatedRoutes: ['/get-report']
+                unauthenticatedRoutes: ['/archive']
             }
         )
     );

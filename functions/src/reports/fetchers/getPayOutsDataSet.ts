@@ -9,7 +9,7 @@ import { sellerDb } from '../../payments/db/sellers';
 import { db } from '../../util';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 
-export const getPayOuts = async () => {
+export const getPayOutsDataSet = async () => {
     const fundedProposals = (await db.collection(COLLECTIONS.Proposals) //proposalsDb.getMany
                     .where('type', '==', 'fundingRequest')
                     .where('state', '==', 'passed')
@@ -18,7 +18,7 @@ export const getPayOuts = async () => {
                     .get()
     ).docs.map((doc) => doc.data());
 
-    if(!fundedProposals.length) return [];
+    if(!fundedProposals.length) return null;
 
     const paymentsOutData: Array<Record<string, any>> = [];
 
