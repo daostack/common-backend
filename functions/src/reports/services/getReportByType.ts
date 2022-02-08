@@ -5,16 +5,25 @@ import {
     getCommonsSummaries,
     getUsersSummaries,
 } from '../fetchers';
+import { convertDataSetToCsvFormat } from '../helpers';
 
 export const getReportByType = async (reportType: REPORTS): Promise<Array<Record<string, any>>> => {
+    let reportDataSet: Array<Record<string, any>>;
+
     switch(reportType) {
         case REPORTS.PAYMENTS_IN:
-            return await getPayInsDataSet();
+            reportDataSet = await getPayInsDataSet();
+            break;
         case REPORTS.PAYMENTS_OUT:
-            return await getPayOutsDataSet();
+            reportDataSet = await getPayOutsDataSet();
+            break;
         case REPORTS.COMMONS:
-            return await getCommonsSummaries();
+            reportDataSet = await getCommonsSummaries();
+            break;
         case REPORTS.COMMONS:
-            return await getUsersSummaries();
+            reportDataSet = await getUsersSummaries();
+            break;
     }
+
+    return convertDataSetToCsvFormat(reportDataSet);
 };
