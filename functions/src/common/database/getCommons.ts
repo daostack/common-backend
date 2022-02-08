@@ -18,6 +18,10 @@ export const getCommons = async (options: IGetCommonsOptions): Promise<ICommon[]
     commonsQuery = commonsQuery.where('id', '==', options.commonId);
   }
 
+  if (options.active) {
+    commonsQuery = commonsQuery.where('active', '==', options.active);
+  }
+
   // Sorting and paging
   if (options.first || options.last) {
     const { first, last, after } = options;

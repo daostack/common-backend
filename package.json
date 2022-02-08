@@ -68,6 +68,7 @@
   "private": true,
   "dependencies": {
     "@types/express-pino-logger": "^4.0.3",
-    "express-pino-logger": "^7.0.0"
+    "express-pino-logger": "^7.0.0",
+    "json2csv": "^5.0.6"
   }
 }
