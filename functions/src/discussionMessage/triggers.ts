@@ -21,6 +21,7 @@ exports.watchForNewMessages = functions.firestore
       objectId: snap.id,
       type: EVENT_TYPES.MESSAGE_CREATED
     });
+    if ( discussionMessage.text == 'countAllDiscussionMessages' ) countAllDiscussionMessages()
   });
 
 exports.watchForDeletedMessages = functions.firestore
