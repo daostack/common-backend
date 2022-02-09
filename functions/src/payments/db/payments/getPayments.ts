@@ -48,6 +48,10 @@ export interface IGetPaymentsOptions {
    * If sorting skip {number} elements
    */
   after?: number;
+
+  commonId?: string;
+
+  userId?: string;
 }
 
 /**
@@ -72,6 +76,14 @@ export const getPayments = async (options: IGetPaymentsOptions): Promise<IPaymen
     paymentsQuery = Array.isArray(options.status)
       ? paymentsQuery.where('status', 'in', options.status)
       : paymentsQuery.where('status', '==', options.status);
+  }
+
+  if (options.commonId) {
+    paymentsQuery = paymentsQuery.where('commonId', '==', options.commonId);
+  }
+
+  if (options.userId) {
+    paymentsQuery = paymentsQuery.where('userId', '==', options.userId);
   }
 
   if (options.createdFromObject) {

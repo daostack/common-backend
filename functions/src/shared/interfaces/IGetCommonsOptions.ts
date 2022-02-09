@@ -17,4 +17,6 @@ export interface IGetCommonsOptions {
      * If sorting skip {number} elements
      */
     after?: number;
+
+    active?: boolean;
 }
