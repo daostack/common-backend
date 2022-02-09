@@ -19,7 +19,7 @@ export const getPayInsDataSet = async () => {
                     const common = await commonDb.get(payment.commonId);
 
                     const is_subscription = !payment.subscriptionId ? 'NO' : 'YES';
-                    const is_active_subscription = is_subscription
+                    const is_active_subscription = !!payment.subscriptionId
                                                     ? ((await subscriptionDb.get(payment.subscriptionId))?.status === 'Active') ? 'YES' : 'NO'
                                                     : 'NO';
 
