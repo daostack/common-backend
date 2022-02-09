@@ -47,6 +47,8 @@ export const addCommonMember = async (common: ICommon, userId: string): Promise<
       joinedAt: Timestamp?.now()
     });
 
+    common.active = true;
+
     await commonDb.update(common);
 
     // Emmit the event
