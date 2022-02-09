@@ -19,6 +19,7 @@ import { discussionApp } from './discussion';
 import { permissionApp } from './permissions';
 import { dailySubscriptionCron } from './subscriptions/cron/dailySubscriptionCron';
 import { moderationApp } from './moderation';
+import { reportsApp } from './reports';
 
 // --- Express apps
 export const users = usersApp;
@@ -31,6 +32,7 @@ export const discussions = discussionApp;
 // export const admin = adminApp;
 export const permissions = permissionApp;
 export const moderation = moderationApp;
+export const reports = reportsApp;
 
 // --- Triggers and Subscriptions
 exports.eventSub = event;

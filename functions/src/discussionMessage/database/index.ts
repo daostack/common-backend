@@ -1,6 +1,10 @@
 import { db } from '../../util';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { getDiscussionMessages, getDiscussionMessagsSnapshot } from './getDiscussionMessages';
+import {
+	getDiscussionMessages, 
+	getDiscussionMessagsSnapshot,
+	getDiscussionMessagesByOptions,
+} from './getDiscussionMessages';
 import { updateDiscussionMessage } from './updateDiscussionMessage';
 
 export const discussionMessageCollection = db.collection(COLLECTIONS.DiscussionMessage);
@@ -8,5 +12,6 @@ export const discussionMessageCollection = db.collection(COLLECTIONS.DiscussionM
 export const discussionMessageDb = {
 	getDiscussionMessages,
 	getDiscussionMessagsSnapshot,
+	getDiscussionMessagesByOptions,
 	updateDiscussionMessage,
 };

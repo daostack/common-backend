@@ -27,6 +27,7 @@
     "googleapis": "^64.0.0",
     "ibantools": "^3.2.1",
     "ioredis": "^4.28.2",
+    "json2csv": "^5.0.6",
     "moment": "^2.29.1",
     "node-fetch": "^2.6.0",
     "pino": "^7.6.5",
@@ -36,7 +37,8 @@
     "rxjs": "^6.6.3",
     "subscriptions-transport-ws": "^0.9.16",
     "uuid": "^8.3.0",
-    "yup": "^0.29.3"
+    "yup": "^0.29.3",
+    "zip-dir": "^2.0.0"
   },
   "devDependencies": {
     "@types/ioredis": "^4.28.2",

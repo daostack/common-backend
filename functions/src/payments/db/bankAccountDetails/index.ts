@@ -4,6 +4,7 @@ import { IBankAccountDetails } from '../../../shared/interfaces/payments/bankAcc
 import { addBankAccountDetails } from './addBankAccountDetails';
 import { updateBankAccountDetails } from './updateBankAccountDetails';
 import { getBankAccountDetails } from './getBankAccountDetails';
+import { getBankAccountDetailsList } from './getBankAccountDetailsList';
 import { deleteBankAccountDetails } from './deleteBankAccountDetails';
 
 export const BankAccountDetailsCollection = db.collection(COLLECTIONS.bankAccountDetails)
@@ -27,6 +28,8 @@ export const BankAccountDetailsDb = {
    * if not found
    */
   get: getBankAccountDetails,
+
+  getMany: getBankAccountDetailsList,
 
   /**
    * Save a BankAccountDetails to the database
