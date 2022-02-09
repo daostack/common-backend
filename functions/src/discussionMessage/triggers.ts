@@ -6,9 +6,6 @@ import { createEvent } from '../util/db/eventDbService';
 import { forceCommonUpdatedAt } from '../util/helpers/forceCommonUpdatedAt';
 import { IDiscussion } from '../shared/interfaces/IDiscussion';
 import { discussionDb } from '../discussion/database'
-import { db } from '../util';
-import admin from 'firebase-admin';
-import QuerySnapshot = admin.firestore.QuerySnapshot;
 
 exports.watchForNewMessages = functions.firestore
   .document(`/${COLLECTIONS.DiscussionMessage}/{id}`)
@@ -21,7 +18,6 @@ exports.watchForNewMessages = functions.firestore
       objectId: snap.id,
       type: EVENT_TYPES.MESSAGE_CREATED
     });
-    if ( discussionMessage.text == 'countAllDiscussionMessages' ) countAllDiscussionMessages()
   });
 
 exports.watchForDeletedMessages = functions.firestore
@@ -37,13 +33,3 @@ async function countDiscussionMessages(discussionId : string, v: number) {
   discussion.messageCount = x + v
   await discussionDb.updateDiscussion( discussion.id, discussion)
 }
-
-async function countAllDiscussionMessages() {
-  let discussions = (await db.collection(COLLECTIONS.Discussion).get() as QuerySnapshot<IDiscussion> ).docs.map( e => e.data() )
-  for ( let discussion of discussions ) {
-    let messages = (await db.collection(COLLECTIONS.DiscussionMessage).where( 'discussionId', '==', discussion.id ).get() as QuerySnapshot<IDiscussionMessage> ).docs.map( e => e.data() )
-    discussion.messageCount = messages.length
-    await discussionDb.updateDiscussion( discussion.id, discussion)
-  }
-}
-
