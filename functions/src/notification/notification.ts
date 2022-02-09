@@ -385,6 +385,7 @@ export const notifyData: Record<string, IEventObject> = {
           templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_ACCEPTED_ADMIN_EN,
           templateName: "FUNDING_REQUEST_ACCEPTED_ADMIN_EN",
           dynamicTemplateData: {
+            testFlag: testFlag(),
             commonName: commonData.name,
             commonLink: Utils.getCommonLink(commonData.id),
             commonBalance: (commonData.balance / 100).toLocaleString(LocaleString.il, { style: 'currency', currency: CURRENCIES.ILS }),
