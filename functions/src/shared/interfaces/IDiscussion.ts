@@ -53,4 +53,10 @@ export interface IDiscussion extends IBaseEntity {
    * Moderation object which holds reasons for reporting/hiding the message
    */
   moderation?: IModeration
+
+  /**
+   * Number of messages in this discussion
+   */
+  messageCount: number;
+
 }
