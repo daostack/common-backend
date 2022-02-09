@@ -4,6 +4,11 @@ import QuerySnapshot = admin.firestore.QuerySnapshot;
 import { discussionMessageCollection } from './index';
 import { IDiscussionMessage } from '../../shared/interfaces/IDiscussionMessage';
 
+interface IGetDiscussionMessagesOptions {
+  commonId?: string;
+  ownerId?: string;
+}
+
 export const getDiscussionMessages = async (discussionId: string, limit = 1, startDoc = null) : Promise<IDiscussionMessage[]> => {
     const discussionMessagesSnapshot = await getDiscussionMessagsSnapshot(discussionId, limit, startDoc);
     return discussionMessagesSnapshot
@@ -24,4 +29,19 @@ export const getDiscussionMessagsSnapshot = async (discussionId: string, limit =
       .limit(limit)
       .get() as QuerySnapshot<IDiscussionMessage>)
       .docs;
+};
+
+export const getDiscussionMessagesByOptions = async (options: IGetDiscussionMessagesOptions): Promise<IDiscussionMessage[]> => {
+  let discussionMessagesQuery: any = discussionMessageCollection;
+
+  if(options.commonId) {
+    discussionMessagesQuery = discussionMessagesQuery.where('commonId', '==', options.commonId);
+  }
+
+  if(options.ownerId) {
+    discussionMessagesQuery = discussionMessagesQuery.where('ownerId', '==', options.ownerId);
+  }
+
+  return (await discussionMessagesQuery.get() as QuerySnapshot<IDiscussionMessage>)
+    .docs.map(x => x.data());
 };
