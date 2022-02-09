@@ -30,44 +30,49 @@ export const getCommonsSummaries = async () => {
                     email: user.email,
                 });
             }
-        ))).filter(member => !!member); 
+        ))); 
 
     return (await Promise.all(
         commons.map(
             async common => {
-                const commonProposals = await proposalDb.getMany(
-                    {
-                        commonId: common.id,
-                    }
-                );
-
-                const commonDiscussions = await discussionDb.getDiscussions(
-                    {
-                        commonId: common.id
-                    }
-                );
-
-                const commonMembers = JSON.stringify(
-                    await getCommonMembersList(
-                        common.members.map((member: any) => member.userId)
-                    )
-                );
-
-                return (
-                    {
-                        id: common.id,
-                        common_name: common.name,
-                        balance: common.balance,
-                        pending_balance: common.reservedBalance,
-                        open_proposals_amount: commonProposals
-                                                .filter(proposal => proposal.state === 'countdown')
-                                                .length,
-                        total_proposals_amount: commonProposals.length,
-                        total_members_amount: common.members.length,
-                        total_discussions_amount: commonDiscussions.length,
-                        members: commonMembers,
-                    }
-                );
+                try {
+                    const commonProposals = await proposalDb.getMany(
+                        {
+                            commonId: common.id,
+                        }
+                    );
+    
+                    const commonDiscussions = await discussionDb.getDiscussions(
+                        {
+                            commonId: common.id
+                        }
+                    );
+    
+                    const commonMembers = JSON.stringify(
+                        await getCommonMembersList(
+                            common.members.map(member => member.userId)
+                        )
+                    );
+    
+                    return (
+                        {
+                            id: common.id,
+                            common_name: common.name,
+                            balance: common.balance,
+                            pending_balance: common.reservedBalance,
+                            open_proposals_amount: commonProposals
+                                                    .filter(proposal => proposal.state === 'countdown')
+                                                    .length,
+                            total_proposals_amount: commonProposals.length,
+                            total_members_amount: common.members.length,
+                            total_discussions_amount: commonDiscussions.length,
+                            members: commonMembers,
+                        }
+                    );
+                } catch(err){
+                    logger.error('[getReportByType getCommonsSummaries] Smth went wrong: ', err);
+                    throw err;
+                }
             }
         )
     )).sort(sortByCommonNames);

@@ -20,7 +20,7 @@ export const getReportByType = async (reportType: REPORTS): Promise<Array<Record
         case REPORTS.COMMONS:
             reportDataSet = await getCommonsSummaries();
             break;
-        case REPORTS.COMMONS:
+        case REPORTS.USERS:
             reportDataSet = await getUsersSummaries();
             break;
     }

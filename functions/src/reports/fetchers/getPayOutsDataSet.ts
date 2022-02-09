@@ -5,18 +5,22 @@ import {
 
 import { userDb } from '../../users/database'
 import { commonDb } from '../../common/database';
+import { proposalDb } from '../../proposals/database';
 import { sellerDb } from '../../payments/db/sellers';
-import { db } from '../../util';
-import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
+
+import { PROPOSAL_TYPES } from '../../shared/enums/PROPOSAL_TYPES';
+import { FUNDING_REQUEST_STATE } from '../../shared/enums/FUNDING_REQUEST_STATE';
+import { PROPOSAL_FUNDING_STATE } from '../../shared/enums/PROPOSAL_FUNDING_STATE';
+import { FUNDING_PROCESS_STAGE } from '../../shared/enums/FUNDING_PROCESS_STAGE';
+import { IFundingRequestProposal } from '../../shared/interfaces';
 
 export const getPayOutsDataSet = async () => {
-    const fundedProposals = (await db.collection(COLLECTIONS.Proposals) //proposalsDb.getMany
-                    .where('type', '==', 'fundingRequest')
-                    .where('state', '==', 'passed')
-                    .where('fundingState', '==', 'funded') //?
-                    .where('fundingProcessStage', '==', 'completed') //?
-                    .get()
-    ).docs.map((doc) => doc.data());
+    const fundedProposals = await proposalDb.getMany({
+        type: PROPOSAL_TYPES.FUNDING_REQUEST,
+        state: FUNDING_REQUEST_STATE.PASSED,
+        fundingState: PROPOSAL_FUNDING_STATE.FUNDED,
+        fundingProcessStage: FUNDING_PROCESS_STAGE.COMPLETED,
+    });
 
     if(!fundedProposals.length) return null;
 
@@ -24,13 +28,11 @@ export const getPayOutsDataSet = async () => {
 
     await Promise.all(
         fundedProposals.map(
-            async proposal => {
+            async (proposal: IFundingRequestProposal) => {
                 try {
                     const common = await commonDb.get(proposal.commonId);
                     const proposer = await userDb.get(proposal.proposerId);
                     const seller = await sellerDb.get({userId: proposal.proposerId});
-
-                    if(!common || !proposer) return;
 
                     paymentsOutData.push(
                         {
@@ -38,21 +40,22 @@ export const getPayOutsDataSet = async () => {
                             proposer_email: proposer.email,
                             sum_requested: proposal.fundingRequest.amount,
                             sum_transferred: proposal.actualAmountFromInvoices,
-                            currency: 'ILS',
-                            bank_account_details: seller.bankAccountDetails, //
-                            proposal_title: proposal.description?.title || proposal.description?.description || '',
+                            bank_account_details: seller.bankAccountDetails,
+                            proposal_title: (proposal.description as any)?.title || (proposal.description as any)?.description || '',
                             invoices_amount: proposal.payoutDocs.length,
-                            invoices_links: proposal.payoutDocs.map((doc: Record<string, any>) => doc.downloadURL),
+                            invoices_links: JSON.stringify(proposal.payoutDocs.map(doc => doc.downloadURL)),
                             approved_at: proposal.approvalDate,
-                            withdrawn_at: proposal.withdrawnAt,//
-                            trustee_approved_at: proposal.trusteeApprovedAt,//
+                            withdrawn_at: proposal.withdrawnAt,
+                            trustee_approved_at: proposal.trusteeApprovedAt,
                             common_name: common.name,
-                            fees: 10, //?
-                            fees_currency: 10, //?
+                            //FIXME
+                            // fees: 10,
+                            // fees_currency: 10,
+                            // currency: 'ILS',
                         }
                     );
                 } catch(err) {
-                    logger.error('[reportsService getPayOuts] Smth went wrong: ', err);
+                    logger.error('[getReportByType getPayOutsDataSet] Smth went wrong: ', err);
                     throw err;
                 }
             }

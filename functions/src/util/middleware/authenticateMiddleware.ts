@@ -4,6 +4,7 @@ import { auth } from 'firebase-admin';
 import { CommonError, UnauthorizedError } from '../errors';
 import { ERROR_CODES } from '../../shared/enums/ERROR_CODES';
 import { STATUS_CODES } from '../../shared/enums/STATUS_CODES';
+import { userDb } from '../../users/database';
 
 export const authenticate: RequestHandler = async (req, res, next) => {
   try {
@@ -18,7 +19,9 @@ export const authenticate: RequestHandler = async (req, res, next) => {
       // claims you added while creating the custom token and adds them
       // to the express request object so they are easily accessible
       // from everywhere
-      req.user = await auth().verifyIdToken(req.headers.authorization);
+      const { uid: userId } = await auth().verifyIdToken(req.headers.authorization);
+
+      req.user = await userDb.get(userId);
 
       return next();
     } catch (error) {

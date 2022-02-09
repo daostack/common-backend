@@ -2,6 +2,8 @@ import admin from 'firebase-admin';
 import Timestamp = admin.firestore.Timestamp;
 
 export const convertDataSetToCsvFormat = (dataSet: Array<Record<string, any>>) => {
+    if (!dataSet) return null;
+
     const flattenData = (rawData: Record<string, any>) => {
         const flattenKeys: Record<string, any> = {};
 

@@ -16,12 +16,7 @@ export const getPayInsDataSet = async () => {
             async payment => {
                 try {
                     const user = await userDb.get(payment.userId);
-
-                    if (!user) return;//throw new Error(`Payment's user wasn't found (payment ID: ${payment.id}, user ID: ${payment.userId})`);
-
                     const common = await commonDb.get(payment.commonId);
-
-                    if (!common) return;//throw new Error(`Payment's common wasn't found (payment ID: ${payment.id}, common ID: ${payment.commonId})`);
 
                     const is_subscription = !payment.subscriptionId ? 'NO' : 'YES';
                     const is_active_subscription = is_subscription
@@ -31,7 +26,7 @@ export const getPayInsDataSet = async () => {
                     paymentsInData.push(
                         {
                             id: payment.id,
-                            created_at: new Date(payment.createdAt.toDate()).toLocaleString(),
+                            created_at: payment.createdAt,
                             user_name: getUserFullName(user),
                             email: user.email,
                             sum: payment.amount.amount * 0.01,
@@ -47,7 +42,7 @@ export const getPayInsDataSet = async () => {
                         }
                     );
                 } catch(err){
-                    logger.error('[reportsService getPayIns] Smth went wrong: ', err);
+                    logger.error('[getReportByType getPayInsDataSet] Smth went wrong: ', err);
                     throw err;
                 }
             }

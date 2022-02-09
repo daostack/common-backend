@@ -2,7 +2,9 @@ import json2csv from 'json2csv';
 import fs from 'fs';
 import path from 'path';
 import zipdir from 'zip-dir';
+import os from 'os';
 
+import { USER_ROLES } from '../../shared/enums/USER_ROLES';
 import { STATUS_CODES } from '../../shared/enums/STATUS_CODES';
 import { REPORTS } from '../../shared/enums/REPORTS';
 import { getReportByType  } from '../services';
@@ -10,15 +12,22 @@ import { getMaxKeysAmountElemIndex } from '../helpers';
 
 export const getReportsArchive = async (req, res, next) => {
     try {
-        const reportsDir = path.join(__dirname, '..', 'generated_reports');
+        if(
+            !req.user.roles
+            || !req.user.roles.includes(USER_ROLES.TRUSTEE)
+        ) res.status(STATUS_CODES.Forbidden).json({ message: 'Only *trustee* has a permission for the requested data.' });
 
-        if (!fs.existsSync(reportsDir)) fs.mkdirSync(reportsDir);
+        const reportsDir = path.join(os.tmpdir());
+
+        if(!fs.existsSync(reportsDir)) fs.mkdirSync(reportsDir);
 
         await Promise.all(
             Object.values(REPORTS)
                 .map(
                     async reportType => {
                         const reportDataSet = await getReportByType(reportType);
+
+                        if(!reportDataSet || !reportDataSet.length) return;
 
                         const csvBuffer = json2csv.parse(
                             reportDataSet,
@@ -27,15 +36,10 @@ export const getReportsArchive = async (req, res, next) => {
                             }
                         );
 
-                        await fs.writeFile(path.join(reportsDir, `${reportType}.csv`), csvBuffer, (err) => {
-                            if(err) throw err;
-                        });
+                        fs.writeFileSync(path.join(reportsDir, `${reportType}.csv`), csvBuffer);
                     }
                 )
         );
-
-        //add *user.roles.includes('trustee')* verification
-        //'The report is successfully generated!'
 
         const buffer = await zipdir(reportsDir);
 
@@ -43,6 +47,12 @@ export const getReportsArchive = async (req, res, next) => {
         res.attachment('reports.zip');
 
         res.status(STATUS_CODES.Ok).send(buffer);
+
+        fs.readdirSync(reportsDir, { withFileTypes: true })
+                    .forEach(
+                        file =>
+                            file.name.includes('.csv') && fs.unlinkSync(path.join(reportsDir, file.name))
+                    );
 
         return next()
     } catch(error){

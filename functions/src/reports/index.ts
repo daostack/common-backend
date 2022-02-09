@@ -5,16 +5,9 @@ import { getReportsArchive } from './controllers';
 
 const router = commonRouter();
 
-router.get('/archive', getReportsArchive);
+router.get('/', getReportsArchive);
 
 export const reportsApp = functions
     .runWith(RUNTIME_OPTIONS)
     .https
-    .onRequest(
-        commonApp(
-            router,
-            {
-                unauthenticatedRoutes: ['/archive']
-            }
-        )
-    );
+    .onRequest(commonApp(router));
