@@ -70,8 +70,8 @@ export const getCommonsSummaries = async () => {
                         }
                     );
                 } catch(err){
-                    logger.error('[getReportByType getCommonsSummaries] Smth went wrong: ', err);
-                    throw err;
+                    logger.error('[getReportByType getCommonsSummaries]', err);
+                    return null;
                 }
             }
         )

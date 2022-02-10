@@ -171,8 +171,8 @@ export const getUsersSummaries = async () => {
 
                         return userSummaries;
                     } catch(err) {
-                        logger.error('[getReportByType getUsersSummaries] Smth went wrong: ', err);
-                        throw err;
+                        logger.error('[getReportByType getUsersSummaries]', err);
+                        return null;
                     }
                 }
     ))).sort(sortByUserNames);
