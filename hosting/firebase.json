@@ -30,8 +30,8 @@
         "type": 302
       },
       {
-        "source": "/common/**",
-        "destination": "https://common.io/", 
+        "source": "/common/:commonId",
+        "destination": "https://common.io/commons/:commonId", 
         "type": 302
       },
       {
