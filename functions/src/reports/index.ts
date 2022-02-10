@@ -8,6 +8,8 @@ const router = commonRouter();
 router.get('/', getReportsArchive);
 
 export const reportsApp = functions
-    .runWith(RUNTIME_OPTIONS)
+    .runWith({
+        ...RUNTIME_OPTIONS, memory: '1GB'
+    })
     .https
     .onRequest(commonApp(router));
