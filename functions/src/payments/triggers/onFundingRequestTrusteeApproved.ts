@@ -21,18 +21,15 @@ export const onFundingRequestTrusteeApproved = functions.firestore
             const { proposerId } = await proposalDb.getFundingRequest(event.objectId);
 
             // check if user already has a seller
-            let seller : ISeller = await sellerDb.get( { userId: proposerId }, false )
-            if ( seller ) {
-                // if seller is pending - do nothing, if approved - fire event
-                if ( seller.status == 'approved' ) {
-                    await createEvent({
-                        objectId: seller.id,
-                        type: EVENT_TYPES.PAYME_SELLER_VALIDATION_APPROVED
-                    });
-                }
+            let seller: ISeller = await sellerDb.get({ userId: proposerId }, false)
+            if (seller?.status == 'approved') {
+                await createEvent({
+                    objectId: seller.id,
+                    type: EVENT_TYPES.PAYME_SELLER_VALIDATION_APPROVED
+                });
             } else {
-              // create new seller
-              await createSeller(proposerId)
+                // create new seller
+                await createSeller(proposerId)
             }
         }
     });
