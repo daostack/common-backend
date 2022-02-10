@@ -56,7 +56,7 @@ export const getPayOutsDataSet = async () => {
                     );
                 } catch(err) {
                     logger.error('[getReportByType getPayOutsDataSet] Smth went wrong: ', err);
-                    throw err;
+                    return null;
                 }
             }
         )

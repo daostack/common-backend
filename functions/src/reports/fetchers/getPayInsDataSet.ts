@@ -43,7 +43,7 @@ export const getPayInsDataSet = async () => {
                     );
                 } catch(err){
                     logger.error('[getReportByType getPayInsDataSet] Smth went wrong: ', err);
-                    throw err;
+                    return null;
                 }
             }
     ));
