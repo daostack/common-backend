@@ -9,6 +9,7 @@ import { createCommon, updateCommon } from './business';
 import * as triggers from './triggers';
 import { commonDb } from './database';
 import { deleteCommon } from './business/deleteCommon';
+import { deactivateCommon } from './business/deactivateCommon';
 
 const router = commonRouter();
 
@@ -71,6 +72,18 @@ router.post('/update', async (req, res, next) => (
       successMessage: 'Common updated successfully'
     })
 ));
+
+router.post('/deactivate', async (req, res, next) => {
+  await responseExecutor(
+    async () => {
+      return deactivateCommon(req.body.commonId as string, req.user.uid as string);
+    }, {
+      req,
+      res,
+      next,
+      successMessage: 'Common deactivated successfully'
+    });
+});
 
 export const commonsApp = functions
   .runWith(RUNTIME_OPTIONS)
