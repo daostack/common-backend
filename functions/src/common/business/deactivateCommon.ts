@@ -6,9 +6,10 @@ import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { hasPermission } from '../../users/business';
 
 /**
- * Updating the common with the new data in commonUpdate
- * @param payload - contains data of user and common updates
- * @return updatedCommon     - the common doc after the update
+ * Deactivating the common with active = false
+ * @param commonId - the common id
+ * @param userId - the current user
+ * @return updatedCommon - the common doc after the update
  */
 
 //curl -H 'authorization: {"uid":"DsFp7lzLWqcsoygIWnZs"}' http://localhost:5003/common-dev-dea4e/us-central1/commons/deactivate -d 'commonId=2bxGi5yAUJeQG4Aqivii'
