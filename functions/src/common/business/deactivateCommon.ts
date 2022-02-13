@@ -19,9 +19,6 @@ export const deactivateCommon = async (commonId: string, userId: string): Promis
     throw new UnauthorizedError();
   }
 
-  console.log('11111111111' + commonId)
-  console.log('22222222222' + userId)
-
   let updatedCommon = await commonDb.update(
     {
       id: commonId,
