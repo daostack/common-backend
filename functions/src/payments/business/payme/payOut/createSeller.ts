@@ -39,7 +39,8 @@ export const createSeller = async (userId: string): Promise<ISeller> => {
         seller_address_country: bankAccountDetails.country,
         seller_social_id: bankAccountDetails.socialId,
         seller_phone: bankAccountDetails.phoneNumber,
-        seller_birthdate: bankAccountDetails.birthdate
+        seller_birthdate: bankAccountDetails.birthdate,
+        seller_social_id_issued: bankAccountDetails.socialIdIssueDate
     };
 
     logger.notice("Trying to create a seller (PayMe)...", sellerRequest);
