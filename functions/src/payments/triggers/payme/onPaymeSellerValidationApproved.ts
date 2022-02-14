@@ -18,6 +18,7 @@ import { FUNDING_REQUEST_STATE } from '../../../shared/enums/FUNDING_REQUEST_STA
 import { IFundingRequestProposal } from '../../../shared/interfaces';
 import { CommonError } from '../../../util/errors';
 import { createEvent } from '../../../util/db/eventDbService';
+import { IPaymeError } from '../../../shared/interfaces/payments/payme/IPaymeError';
 
 
 export const onPaymeSellerValidationApproved = functions.firestore
@@ -53,7 +54,12 @@ export const onPaymeSellerValidationApproved = functions.firestore
                     actualAmountFromInvoices
                 })
 
-                await withdrawBalance(proposerId);
+                const err = await withdrawBalance(proposerId) as IPaymeError;
+
+                if (!err && err.status_code != '0') {
+                    logger.error("could not withdraw funds!", { err, proposal })
+                    return;
+                }
 
                 await updateCommonReservedBalance(commonId, amount, actualAmountFromInvoices);
 

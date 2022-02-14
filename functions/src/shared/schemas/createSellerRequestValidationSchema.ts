@@ -19,5 +19,6 @@ export const createSellerRequestValidationSchema = yup.object({
     seller_address_city: yup.string().required(),
     seller_address_street: yup.string().required(),
     seller_address_street_number: yup.number().required(),
-    seller_address_country: yup.string().required(), // probably always IL at the moment, should be in enum
+    seller_address_country: yup.string().required(),
+    seller_social_id_issued: yup.string().required(), // probably always IL at the moment, should be in enum
 });
