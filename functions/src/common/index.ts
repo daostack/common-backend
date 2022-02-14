@@ -76,7 +76,10 @@ router.post('/update', async (req, res, next) => (
 router.post('/deactivate', async (req, res, next) => {
   await responseExecutor(
     async () => {
-      return deactivateCommon(req.body.commonId as string, req.user.uid as string);
+      return await deactivateCommon({
+        ...req.body,
+        userId: req.user.uid
+      });
     }, {
       req,
       res,
