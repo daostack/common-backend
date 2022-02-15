@@ -10,7 +10,7 @@ const globalDefaultStubs = {
 
 const SENDGRID_APIKEY = 'SENDGRID_APIKEY';
 
-export const setApiKey = async () => {
+const setApiKey = async () => {
   const apiKey = await getSecret(SENDGRID_APIKEY);
   sendgrid.setApiKey(apiKey);
 };
