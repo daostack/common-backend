@@ -20,6 +20,7 @@ import { permissionApp } from './permissions';
 import { dailySubscriptionCron } from './subscriptions/cron/dailySubscriptionCron';
 import { moderationApp } from './moderation';
 import { reportsApp } from './reports';
+import { notificationsApp } from './notification';
 
 // --- Express apps
 export const users = usersApp;
@@ -29,10 +30,10 @@ export const payments = paymentsApp;
 export const proposals = proposalsApp;
 export const subscriptions = subscriptionsApp;
 export const discussions = discussionApp;
-// export const admin = adminApp;
 export const permissions = permissionApp;
 export const moderation = moderationApp;
 export const reports = reportsApp;
+export const notifications = notificationsApp;
 
 // --- Triggers and Subscriptions
 exports.eventSub = event;
