@@ -1,5 +1,5 @@
-import { CreateUserPayload } from '../../shared/types/CreateUserPayload';
+import { IUser } from '../../shared/interfaces';
 import { userDb } from '../database';
 
-export const createUser = async (payload: CreateUserPayload) =>
+export const createUser = async (payload: IUser) =>
     await userDb.add(payload);
