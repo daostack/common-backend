@@ -18,6 +18,6 @@ export const usersApp = functions
   .runWith(RUNTIME_OPTIONS)
   .https.onRequest(commonApp(users, {
     unauthenticatedRoutes: [
-      '/users/create'
+      '/create'
     ]
   }));
