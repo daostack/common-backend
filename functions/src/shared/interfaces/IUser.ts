@@ -5,7 +5,7 @@ import { USER_ROLES } from '../enums/USER_ROLES';
  * The main entity, representing the user
  */
 
- export interface IUser extends IBaseEntity {
+ export interface IUser extends Omit<IBaseEntity, 'id'> {
    uid: string;
 
    email: string;
