@@ -5,6 +5,7 @@ import { commonDb } from '../../common/database';
 import { countVotes } from './countVotes';
 import { IProposal } from '../../shared/interfaces/IProposal';
 import { ICommon } from '../../shared/interfaces/ICommon';
+import { VOTE_OUTCOME } from '../../shared/enums/VOTE_OUTCOME';
 
 /**
  * Checks if proposal has majority for any of the vote options
@@ -26,7 +27,10 @@ export const hasAbsoluteMajority = async (proposal: IProposal, common?: ICommon)
   }
 
   const votes = countVotes(proposal);
-  const votesNeededForMajority = Math.floor(common.members.length / 2) + 1;
+
+  const actualProposalVotes = proposal.votes.filter(vote => vote.voteOutcome !== VOTE_OUTCOME.ABSTAINED);
+
+  const votesNeededForMajority = Math.floor(actualProposalVotes.length / 2) + 1;
 
   return votes.votesAgainst >= votesNeededForMajority
     || votes.votesFor >= votesNeededForMajority;

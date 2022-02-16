@@ -66,7 +66,12 @@ export interface IBaseProposal extends IBaseEntity {
      * The number of votes against the proposal
      */
     votesAgainst: number;
-  
+
+    /**
+     * The number of abstained votes
+     */
+    votesAbstained: number;
+
     /**
      * Moderation object which holds reasons for reporting/hiding the message
      */

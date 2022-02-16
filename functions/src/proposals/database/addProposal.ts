@@ -25,6 +25,7 @@ export const addProposal = async (proposal: SharedOmit<IProposal, OmittedProposa
     votes: [],
     votesFor: 0,
     votesAgainst: 0,
+    votesAbstained: 0,
 
     state: 'countdown',
 
