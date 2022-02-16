@@ -1,0 +1,3 @@
+export enum CLIENT_EMAIL_TYPES {
+    CONTACT_US_ADMIN = 'CONTACT_US_ADMIN',
+}
