@@ -1,16 +1,16 @@
-import { firestore } from 'firebase-admin';
+import { firestore } from "firebase-admin";
 
-import { validate } from '../../util/validate';
-import { hasPermission } from '../../users/business';
-import { UnauthorizedError } from '../../util/errors';
-import { updateEntity } from './updateEntity';
-import { ItemType } from '../../shared/types/ItemType';
-import { IModeration } from '../../shared/interfaces/IModeration';
-import { MODERATION_TYPES } from '../../shared/enums/MODERATION_TYPES';
-import { MODERATION_FLAGS } from '../../shared/enums/MODERATION_FLAGS';
-import { HideContentPayload } from '../../shared/types/HideContentPayload';
-import { hideContentDataValidationScheme } from '../../shared/schemas/hideContentDataValidationScheme';
-import { db } from '../../util';
+import { validate } from "../../util/validate";
+import { hasPermission } from "../../users/business";
+import { UnauthorizedError } from "../../util/errors";
+import { updateEntity } from "./updateEntity";
+import { ItemType } from "../../shared/types/ItemType";
+import { IModeration } from "../../shared/interfaces/IModeration";
+import { MODERATION_TYPES } from "../../shared/enums/MODERATION_TYPES";
+import { MODERATION_FLAGS } from "../../shared/enums/MODERATION_FLAGS";
+import { HideContentPayload } from "../../shared/types/HideContentPayload";
+import { hideContentDataValidationScheme } from "../../shared/schemas/hideContentDataValidationScheme";
+import { db } from "../../util";
 
 /**
  * Handles hiding contents
@@ -19,14 +19,15 @@ import { db } from '../../util';
  *                              'discussion', 'discussionMessage' or 'proposals'
  * @return The item that was updated
  */
-export const hideContent = async (hideContentPayload: HideContentPayload): Promise<ItemType> => {
-
+export const hideContent = async (
+  hideContentPayload: HideContentPayload
+): Promise<ItemType> => {
   await validate<HideContentPayload>(
     hideContentPayload,
-    hideContentDataValidationScheme,
+    hideContentDataValidationScheme
   );
 
-	//Only users with permissions can hide content
+  //Only users with permissions can hide content
   const { itemId, commonId, userId, type } = hideContentPayload;
   const isModerator = await hasPermission(userId, commonId);
 
@@ -39,15 +40,16 @@ export const hideContent = async (hideContentPayload: HideContentPayload): Promi
   let countdownPeriod = null;
 
   if (type === MODERATION_TYPES.proposals) {
-    countdownPeriod = item?.countdownPeriod - (updatedAt.seconds - item.createdAt.seconds);
+    countdownPeriod =
+      item?.countdownPeriod - (updatedAt.seconds - item.createdAt.seconds);
   }
-  
+
   const updatedItem = {
     ...item,
     moderation: {
       flag: MODERATION_FLAGS.hidden,
       reasons: item.moderation?.reasons || [],
-      moderatorNote: item.moderation?.moderatorNote || '',
+      moderatorNote: item.moderation?.moderatorNote || "",
       quietEnding: item.moderation?.quietEnding || null,
       updatedAt,
       countdownPeriod,

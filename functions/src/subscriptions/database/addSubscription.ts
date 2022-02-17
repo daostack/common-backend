@@ -1,10 +1,10 @@
-import { firestore } from 'firebase-admin';
-import { v4 } from 'uuid';
+import { firestore } from "firebase-admin";
+import { v4 } from "uuid";
 
-import { BaseEntity } from '../../shared/types/BaseEntity';
-import { SharedOmit } from '../../shared/types/SharedOmit';
-import { ISubscription } from '../../shared/interfaces/ISubscription';
-import { SubscriptionsCollection } from './index';
+import { BaseEntity } from "../../shared/types/BaseEntity";
+import { SharedOmit } from "../../shared/types/SharedOmit";
+import { ISubscription } from "../../shared/interfaces/ISubscription";
+import { SubscriptionsCollection } from "./index";
 
 /**
  * Prepares the passed subscription for saving and saves it. Please note that
@@ -12,7 +12,9 @@ import { SubscriptionsCollection } from './index';
  *
  * @param subscription - the subscription to be saves
  */
-export const addSubscription = async (subscription: SharedOmit<ISubscription, BaseEntity>): Promise<ISubscription> => {
+export const addSubscription = async (
+  subscription: SharedOmit<ISubscription, BaseEntity>
+): Promise<ISubscription> => {
   const subscriptionDoc: ISubscription = {
     id: v4(),
 
@@ -24,13 +26,11 @@ export const addSubscription = async (subscription: SharedOmit<ISubscription, Ba
     ...(subscription as ISubscription),
   };
 
-  if (process.env.NODE_ENV === 'test') {
-    subscriptionDoc['testCreated'] = true;
+  if (process.env.NODE_ENV === "test") {
+    subscriptionDoc["testCreated"] = true;
   }
 
-  await SubscriptionsCollection
-    .doc(subscriptionDoc.id)
-    .set(subscriptionDoc);
+  await SubscriptionsCollection.doc(subscriptionDoc.id).set(subscriptionDoc);
 
   return subscriptionDoc;
 };

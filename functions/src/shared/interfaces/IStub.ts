@@ -1,4 +1,4 @@
 export interface IStub {
-    required: boolean;
-    default?: string;
+  required: boolean;
+  default?: string;
 }

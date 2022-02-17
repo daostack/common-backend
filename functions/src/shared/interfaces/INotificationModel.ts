@@ -1,7 +1,7 @@
 export interface INotificationModel {
-    userFilter: string[];
-    createdAt: string;
-    eventObjectId: string;
-    eventType: string;
-    eventId: string;
+  userFilter: string[];
+  createdAt: string;
+  eventObjectId: string;
+  eventType: string;
+  eventId: string;
 }

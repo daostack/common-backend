@@ -1,8 +1,8 @@
-import { VoteOutcome } from '../types/VoteOutcome';
+import { VoteOutcome } from "../types/VoteOutcome";
 
 export interface ICalculatedVotes {
-    votesFor: number;
-    votesAgainst: number;
+  votesFor: number;
+  votesAgainst: number;
 
-    outcome: VoteOutcome;
+  outcome: VoteOutcome;
 }

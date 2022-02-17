@@ -1,30 +1,29 @@
-import * as yup from 'yup';
-
+import * as yup from "yup";
 
 export const bankAccountDetailsUpdateValidationSchema = yup.object({
-    /**
-    * Id Number of the bank account holder.
-    */
-    idNummber: yup.number(),
+  /**
+   * Id Number of the bank account holder.
+   */
+  idNummber: yup.number(),
 
-    /**
-     * Bank name.
-    */
+  /**
+   * Bank name.
+   */
 
-    bankName: yup.string(),
+  bankName: yup.string(),
 
-    /**
-     * Branch number.
-    */
-    branchNumber: yup.number(),
+  /**
+   * Branch number.
+   */
+  branchNumber: yup.number(),
 
-    /**
-     * Account number.
-    */
-    accountNumber: yup.number(),
+  /**
+   * Account number.
+   */
+  accountNumber: yup.number(),
 
-    /**
-     * Account holder full name.
-    */
-    accountHolderFullName: yup.string(),
+  /**
+   * Account holder full name.
+   */
+  accountHolderFullName: yup.string(),
 });

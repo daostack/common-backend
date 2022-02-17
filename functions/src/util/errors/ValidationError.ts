@@ -1,16 +1,15 @@
-import * as yup from 'yup';
+import * as yup from "yup";
 
-import { CommonError } from './CommonError';
-import { ERROR_CODES } from '../../shared/enums/ERROR_CODES';
-import { STATUS_CODES } from '../../shared/enums/STATUS_CODES';
-
+import { CommonError } from "./CommonError";
+import { ERROR_CODES } from "../../shared/enums/ERROR_CODES";
+import { STATUS_CODES } from "../../shared/enums/STATUS_CODES";
 
 const handleInner = (err: yup.ValidationError[], includeValues: boolean) => {
-  return err.map(err => ({
+  return err.map((err) => ({
     field: err.path,
     message: err.message,
     value: includeValues && err.value,
-    ...(!(err.inner) && handleInner(err.inner, includeValues))
+    ...(!err.inner && handleInner(err.inner, includeValues)),
   }));
 };
 
@@ -20,13 +19,14 @@ const handleInner = (err: yup.ValidationError[], includeValues: boolean) => {
  */
 export class ValidationError extends CommonError {
   constructor(validationError: yup.ValidationError, includeValues = true) {
-    super('Validation failed', {
-      userMessage: 'The request cannot be processed, because the validation failed',
+    super("Validation failed", {
+      userMessage:
+        "The request cannot be processed, because the validation failed",
       statusCode: STATUS_CODES.UnprocessableEntity,
       errorCode: ERROR_CODES.ValidationError,
 
       errors: validationError.errors,
-      detailedErrors: handleInner(validationError.inner, includeValues)
+      detailedErrors: handleInner(validationError.inner, includeValues),
     });
   }
 }

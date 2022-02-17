@@ -1,21 +1,25 @@
-import * as functions from 'firebase-functions';
+import * as functions from "firebase-functions";
 
-import { commonApp, commonRouter } from '../util';
-import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
-import { paymeRouter, payOutDocsRouter, bankAccountDetailsRouter } from './routers';
+import { commonApp, commonRouter } from "../util";
+import { RUNTIME_OPTIONS } from "../shared/configs/RUNTIME_OPTIONS";
+import {
+  paymeRouter,
+  payOutDocsRouter,
+  bankAccountDetailsRouter,
+} from "./routers";
 
 const payments = commonRouter();
 
-payments.use('/payme', paymeRouter)
+payments.use("/payme", paymeRouter);
 
-payments.use('/payout-docs', payOutDocsRouter);
-payments.use('/bank-account-details', bankAccountDetailsRouter);
+payments.use("/payout-docs", payOutDocsRouter);
+payments.use("/bank-account-details", bankAccountDetailsRouter);
 
-export const paymentsApp = functions
-  .runWith(RUNTIME_OPTIONS)
-  .https.onRequest(commonApp(payments, {
+export const paymentsApp = functions.runWith(RUNTIME_OPTIONS).https.onRequest(
+  commonApp(payments, {
     unauthenticatedRoutes: [
-      '/payme/payin/update-buyer-token-status',
-      '/payme/listener'
-    ]
-  }));
+      "/payme/payin/update-buyer-token-status",
+      "/payme/listener",
+    ],
+  })
+);

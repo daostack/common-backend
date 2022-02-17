@@ -1,5 +1,4 @@
-
 export interface IPaymentError {
-    code: number;
-    details: string;
+  code: number;
+  details: string;
 }

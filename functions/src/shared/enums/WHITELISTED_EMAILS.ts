@@ -1,3 +1,3 @@
 export enum WHITELISTED_EMAILS {
-    'hi@common.io',
+  "hi@common.io",
 }

@@ -1,1 +1,1 @@
-export type OmittedCommonCreationProperties = 'raised' | 'balance';
+export type OmittedCommonCreationProperties = "raised" | "balance";

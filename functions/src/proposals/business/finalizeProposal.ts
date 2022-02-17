@@ -1,18 +1,18 @@
-import { ArgumentError, CommonError } from '../../util/errors';
-import { createEvent } from '../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { PROPOSAL_TYPES } from '../../shared/enums/PROPOSAL_TYPES'
-import { IProposal } from '../../shared/interfaces/IProposal';
-import { updateProposal } from '../database/updateProposal';
+import { ArgumentError, CommonError } from "../../util/errors";
+import { createEvent } from "../../util/db/eventDbService";
+import { EVENT_TYPES } from "../../shared/enums/EVENT_TYPES";
+import { PROPOSAL_TYPES } from "../../shared/enums/PROPOSAL_TYPES";
+import { IProposal } from "../../shared/interfaces/IProposal";
+import { updateProposal } from "../database/updateProposal";
 
-import { countVotes } from './countVotes';
-import { hasAbsoluteMajority } from './hasAbsoluteMajority';
-import { isExpired } from './isExpired';
-import { commonDb } from '../../common/database';
+import { countVotes } from "./countVotes";
+import { hasAbsoluteMajority } from "./hasAbsoluteMajority";
+import { isExpired } from "./isExpired";
+import { commonDb } from "../../common/database";
 
-import { FUNDING_REQUEST_STATE } from '../../shared/enums/FUNDING_REQUEST_STATE';
-import { PROPOSAL_FUNDING_STATE } from '../../shared/enums/PROPOSAL_FUNDING_STATE';
-import { firestore } from 'firebase-admin';
+import { FUNDING_REQUEST_STATE } from "../../shared/enums/FUNDING_REQUEST_STATE";
+import { PROPOSAL_FUNDING_STATE } from "../../shared/enums/PROPOSAL_FUNDING_STATE";
+import { firestore } from "firebase-admin";
 
 /**
  * Finalizes (counts votes, changes status and more) the passed proposal
@@ -23,31 +23,37 @@ import { firestore } from 'firebase-admin';
  *
  * @returns - The finalized proposal
  */
-export const finalizeProposal = async (proposal: IProposal): Promise<IProposal> => {
+export const finalizeProposal = async (
+  proposal: IProposal
+): Promise<IProposal> => {
   if (!proposal) {
-    throw new ArgumentError('proposal', proposal);
+    throw new ArgumentError("proposal", proposal);
   }
 
   // If the proposal does not have a majority and is not expired we should not finalize it
-  if (!await isExpired(proposal) && !(await hasAbsoluteMajority(proposal))) {
-    throw new CommonError('Trying to finalize non expired proposal', { proposal });
+  if (!(await isExpired(proposal)) && !(await hasAbsoluteMajority(proposal))) {
+    throw new CommonError("Trying to finalize non expired proposal", {
+      proposal,
+    });
   }
 
   const votes = countVotes(proposal);
 
   // If the votes for are more than the votes against give it pass (
   proposal.state =
-    votes.votesFor > votes.votesAgainst &&
-    votes.votesFor > 0
-      ? 'passed'
-      : 'failed';
+    votes.votesFor > votes.votesAgainst && votes.votesFor > 0
+      ? "passed"
+      : "failed";
 
   // Check if the proposal is accepted and for funding check if there is actually enough balance for it
-  if (proposal.type === PROPOSAL_TYPES.FUNDING_REQUEST && proposal.state === FUNDING_REQUEST_STATE.PASSED) {
+  if (
+    proposal.type === PROPOSAL_TYPES.FUNDING_REQUEST &&
+    proposal.state === FUNDING_REQUEST_STATE.PASSED
+  ) {
     const common = await commonDb.get(proposal.commonId);
 
     if (common.balance < proposal.fundingRequest.amount) {
-      logger.info('Common lacks the funds required to fund passed proposal', {
+      logger.info("Common lacks the funds required to fund passed proposal", {
         common,
         proposal,
       });
@@ -70,21 +76,23 @@ export const finalizeProposal = async (proposal: IProposal): Promise<IProposal> 
 
   await updateProposal(proposal);
 
-  if (proposal.state === 'passed') {
+  if (proposal.state === "passed") {
     await createEvent({
       objectId: proposal.id,
       userId: proposal.proposerId,
-      type: proposal.type === PROPOSAL_TYPES.JOIN_REQUEST
-        ? EVENT_TYPES.REQUEST_TO_JOIN_ACCEPTED
-        : EVENT_TYPES.FUNDING_REQUEST_ACCEPTED,
+      type:
+        proposal.type === PROPOSAL_TYPES.JOIN_REQUEST
+          ? EVENT_TYPES.REQUEST_TO_JOIN_ACCEPTED
+          : EVENT_TYPES.FUNDING_REQUEST_ACCEPTED,
     });
-  } else if (proposal.state === 'failed') {
+  } else if (proposal.state === "failed") {
     await createEvent({
       objectId: proposal.id,
       userId: proposal.proposerId,
-      type: proposal.type === PROPOSAL_TYPES.JOIN_REQUEST
-        ? EVENT_TYPES.REQUEST_TO_JOIN_REJECTED
-        : EVENT_TYPES.FUNDING_REQUEST_REJECTED,
+      type:
+        proposal.type === PROPOSAL_TYPES.JOIN_REQUEST
+          ? EVENT_TYPES.REQUEST_TO_JOIN_REJECTED
+          : EVENT_TYPES.FUNDING_REQUEST_REJECTED,
     });
   }
 

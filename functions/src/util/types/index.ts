@@ -1,5 +1,5 @@
-import { IEvent } from '../../shared/interfaces/IEvent';
-import { EventContext } from 'firebase-functions/lib/cloud-functions';
+import { IEvent } from "../../shared/interfaces/IEvent";
+import { EventContext } from "firebase-functions/lib/cloud-functions";
 
 export type Promisable<T> = T | Promise<T>;
 
@@ -9,4 +9,7 @@ export type Promisable<T> = T | Promise<T>;
  * @param eventObj - The object containing the event details
  * @param context - Context about the currently executing trigger
  */
-export type IEventTrigger = (eventObj: IEvent, context: EventContext) => void | Promise<void>;
+export type IEventTrigger = (
+  eventObj: IEvent,
+  context: EventContext
+) => void | Promise<void>;

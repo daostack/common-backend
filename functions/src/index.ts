@@ -1,25 +1,25 @@
-import './util/logger';
+import "./util/logger";
 
-import * as cron from './crons';
-import * as event from './event';
-import * as messageTriggers from './discussionMessage/triggers';
-import * as commonTriggers from './common/triggers';
-import * as discussionTriggers from './discussion/triggers';
-import * as permissionTriggers from './permissions/triggers';
-import * as paymentTriggers from './payments/triggers';
+import * as cron from "./crons";
+import * as event from "./event";
+import * as messageTriggers from "./discussionMessage/triggers";
+import * as commonTriggers from "./common/triggers";
+import * as discussionTriggers from "./discussion/triggers";
+import * as permissionTriggers from "./permissions/triggers";
+import * as paymentTriggers from "./payments/triggers";
 
-import { paymentsApp } from './payments';
-import { usersApp } from './users';
-import { commonsApp } from './common';
-import { proposalCrons, proposalTriggers, proposalsApp } from './proposals';
-import { subscriptionsApp } from './subscriptions';
-import { metadataApp } from './metadata';
-import { discussionApp } from './discussion';
-import { permissionApp } from './permissions';
-import { dailySubscriptionCron } from './subscriptions/cron/dailySubscriptionCron';
-import { moderationApp } from './moderation';
-import { reportsApp } from './reports';
-import { notificationsApp, commonNotificationListener } from './notification';
+import { paymentsApp } from "./payments";
+import { usersApp } from "./users";
+import { commonsApp } from "./common";
+import { proposalCrons, proposalTriggers, proposalsApp } from "./proposals";
+import { subscriptionsApp } from "./subscriptions";
+import { metadataApp } from "./metadata";
+import { discussionApp } from "./discussion";
+import { permissionApp } from "./permissions";
+import { dailySubscriptionCron } from "./subscriptions/cron/dailySubscriptionCron";
+import { moderationApp } from "./moderation";
+import { reportsApp } from "./reports";
+import { notificationsApp, commonNotificationListener } from "./notification";
 
 // --- Express apps
 export const users = usersApp;

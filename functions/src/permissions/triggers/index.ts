@@ -1,1 +1,1 @@
-export { onCommonCreated } from './onCommonCreated';
+export { onCommonCreated } from "./onCommonCreated";

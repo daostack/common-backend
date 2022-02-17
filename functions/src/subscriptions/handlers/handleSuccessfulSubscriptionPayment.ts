@@ -1,17 +1,17 @@
-import { firestore } from 'firebase-admin';
-import moment from 'moment';
+import { firestore } from "firebase-admin";
+import moment from "moment";
 
-import { updateCommonBalance } from '../../common/business/updateCommonBalance';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { proposalDb } from '../../proposals/database';
-import { subscriptionDb } from '../database';
+import { updateCommonBalance } from "../../common/business/updateCommonBalance";
+import { EVENT_TYPES } from "../../shared/enums/EVENT_TYPES";
+import { proposalDb } from "../../proposals/database";
+import { subscriptionDb } from "../database";
 
-import { addMonth } from '../../util';
-import { createEvent } from '../../util/db/eventDbService';
-import { ArgumentError, CommonError } from '../../util/errors';
-import { IPayment } from '../../shared/interfaces/payments/IPayment';
-import { ISubscription } from '../../shared/interfaces/ISubscription';
-import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
+import { addMonth } from "../../util";
+import { createEvent } from "../../util/db/eventDbService";
+import { ArgumentError, CommonError } from "../../util/errors";
+import { IPayment } from "../../shared/interfaces/payments/IPayment";
+import { ISubscription } from "../../shared/interfaces/ISubscription";
+import { PAYMENT_STATUSES } from "../../shared/enums/PAYMENT_STATUSES";
 
 /**
  * Clears the state of the subscription and updates the due date on payment success
@@ -22,7 +22,10 @@ import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
  * @throws { CommonError } - If there is no subscription passed (or is null/undefined)
  * @throws { CommonError } - If the due date for the subscription is in the future
  */
-export const handleSuccessfulSubscriptionPayment = async (subscription: ISubscription, payment: IPayment): Promise<void> => {
+export const handleSuccessfulSubscriptionPayment = async (
+  subscription: ISubscription,
+  payment: IPayment
+): Promise<void> => {
   if (!subscription) {
     throw new CommonError(`
       Cannot handle successful payment without providing subscription object!
@@ -37,28 +40,35 @@ export const handleSuccessfulSubscriptionPayment = async (subscription: ISubscri
 
   // Check if the payment has really succeeded
   if (payment.status !== PAYMENT_STATUSES.CONFIRMED) {
-    throw new CommonError('Cannot handle successful payment for payment that is not actually successful', {
-      subscription,
-      payment
-    });
+    throw new CommonError(
+      "Cannot handle successful payment for payment that is not actually successful",
+      {
+        subscription,
+        payment,
+      }
+    );
   }
 
   await createEvent({
     type: EVENT_TYPES.SUBSCRIPTION_PAYMENT_CONFIRMED,
     objectId: payment.id,
-    userId: payment.userId
+    userId: payment.userId,
   });
 
   // Update the date only if it is in the past (it should always be!)
-  if (moment(subscription.dueDate.toDate()).isSameOrBefore(new Date(), 'day')) {
-    subscription.dueDate = firestore.Timestamp.fromDate(addMonth(subscription.dueDate));
+  if (moment(subscription.dueDate.toDate()).isSameOrBefore(new Date(), "day")) {
+    subscription.dueDate = firestore.Timestamp.fromDate(
+      addMonth(subscription.dueDate)
+    );
   } else {
     logger.error(
       `Trying to update due date that is in the future 
       for subscription with id (${subscription.id})! 
-    `, {
-        subscription
-      });
+    `,
+      {
+        subscription,
+      }
+    );
   }
 
   // Update metadata about the subscription
@@ -66,14 +76,17 @@ export const handleSuccessfulSubscriptionPayment = async (subscription: ISubscri
   subscription.lastChargedAt = firestore.Timestamp.now();
 
   // Update the commons balance
-  await updateCommonBalance(subscription.metadata.common.id, subscription.amount);
+  await updateCommonBalance(
+    subscription.metadata.common.id,
+    subscription.amount
+  );
 
   // Save the updated data
   await Promise.all([
     subscriptionDb.update(subscription),
     proposalDb.update({
       id: subscription.proposalId,
-      paymentState: PAYMENT_STATUSES.CONFIRMED
-    })
+      paymentState: PAYMENT_STATUSES.CONFIRMED,
+    }),
   ]);
 };

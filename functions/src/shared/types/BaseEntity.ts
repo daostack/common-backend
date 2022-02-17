@@ -1,1 +1,1 @@
-export type BaseEntity = 'id' | 'createdAt' | 'updatedAt';
+export type BaseEntity = "id" | "createdAt" | "updatedAt";

@@ -1,1 +1,1 @@
-export { updateDiscussion } from './updateDiscussion';
+export { updateDiscussion } from "./updateDiscussion";

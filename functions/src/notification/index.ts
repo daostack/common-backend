@@ -1,22 +1,21 @@
-import * as functions from 'firebase-functions';
+import * as functions from "firebase-functions";
 
-import { commonApp, commonRouter } from '../util';
-import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
-import { INotificationModel } from '../shared/interfaces/INotificationModel';
-import { processNotification } from './business';
-import { sendEmail } from './controllers';
+import { commonApp, commonRouter } from "../util";
+import { RUNTIME_OPTIONS } from "../shared/configs/RUNTIME_OPTIONS";
+import { INotificationModel } from "../shared/interfaces/INotificationModel";
+import { processNotification } from "./business";
+import { sendEmail } from "./controllers";
 
 const notifications = commonRouter();
 
-notifications.post('/send-email', sendEmail);
+notifications.post("/send-email", sendEmail);
 
 export const notificationsApp = functions
   .runWith(RUNTIME_OPTIONS)
   .https.onRequest(commonApp(notifications));
 
-export const commonNotificationListener = functions
-  .firestore
-  .document('/notification/{id}')
+export const commonNotificationListener = functions.firestore
+  .document("/notification/{id}")
   .onCreate(async (snap) => {
     return processNotification(snap.data() as INotificationModel);
   });

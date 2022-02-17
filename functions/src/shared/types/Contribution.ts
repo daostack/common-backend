@@ -1,1 +1,1 @@
-export type Contribution = 'one-time' | 'monthly';
+export type Contribution = "one-time" | "monthly";

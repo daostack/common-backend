@@ -1,31 +1,34 @@
-import { responseExecutor } from '../../../util';
-import { AlreadyExistsError } from '../../../util/errors';
-import { validate } from '../../../util/validate';
-import { bankAccountDetailsValidationSchema } from '../../../shared/schemas/bankAccountsValidationSchema';
-import { bankAccountDetailsService } from '../../services/bankAccountDetails'
-import { BankAccountDetailsDb } from '../../db/bankAccountDetails';
+import { responseExecutor } from "../../../util";
+import { AlreadyExistsError } from "../../../util/errors";
+import { validate } from "../../../util/validate";
+import { bankAccountDetailsValidationSchema } from "../../../shared/schemas/bankAccountsValidationSchema";
+import { bankAccountDetailsService } from "../../services/bankAccountDetails";
+import { BankAccountDetailsDb } from "../../db/bankAccountDetails";
 
 export const addBankAccountDetails = async (req, res, next) =>
-    await responseExecutor(
-        async () => {
-            const { user: { uid: userId } } = req;
+  await responseExecutor(
+    async () => {
+      const {
+        user: { uid: userId },
+      } = req;
 
-            const existingBankAccountDetails = await BankAccountDetailsDb.get(userId);
+      const existingBankAccountDetails = await BankAccountDetailsDb.get(userId);
 
-            if (existingBankAccountDetails) throw new AlreadyExistsError(userId);
+      if (existingBankAccountDetails) throw new AlreadyExistsError(userId);
 
-            await validate(req.body, bankAccountDetailsValidationSchema);
+      await validate(req.body, bankAccountDetailsValidationSchema);
 
-            logger.info(`Adding bank account details`, { userId }, req.body);
+      logger.info(`Adding bank account details`, { userId }, req.body);
 
-            return await bankAccountDetailsService.addBankAccountDetails({
-                ...req.body, userId,
-            });
-        },
-        {
-            req,
-            res,
-            next,
-            successMessage: `Added bank account details`
-        }
-    );
+      return await bankAccountDetailsService.addBankAccountDetails({
+        ...req.body,
+        userId,
+      });
+    },
+    {
+      req,
+      res,
+      next,
+      successMessage: `Added bank account details`,
+    }
+  );

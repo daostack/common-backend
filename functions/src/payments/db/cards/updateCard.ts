@@ -1,8 +1,7 @@
-import { firestore } from 'firebase-admin';
+import { firestore } from "firebase-admin";
 
-import { ICard } from '../../../shared/interfaces/payments/cards/ICard';
-import { CardCollection } from './index';
-
+import { ICard } from "../../../shared/interfaces/payments/cards/ICard";
+import { CardCollection } from "./index";
 
 /**
  * Updates the passed entity in the database. Reference
@@ -17,12 +16,10 @@ export const updateCardInDatabase = async (card: ICard): Promise<ICard> => {
   const cardDoc = {
     ...card,
 
-    updatedAt: firestore.Timestamp.now()
+    updatedAt: firestore.Timestamp.now(),
   };
 
-  await CardCollection
-    .doc(cardDoc.id)
-    .update(cardDoc);
+  await CardCollection.doc(cardDoc.id).update(cardDoc);
 
   return cardDoc;
-}
+};

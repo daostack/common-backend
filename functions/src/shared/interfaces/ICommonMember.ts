@@ -1,7 +1,7 @@
-import { firestore } from 'firebase-admin';
+import { firestore } from "firebase-admin";
 
 export interface ICommonMember {
-    userId: string;
-    joinedAt?: firestore.Timestamp;
-    permission?: string;
+  userId: string;
+  joinedAt?: firestore.Timestamp;
+  permission?: string;
 }

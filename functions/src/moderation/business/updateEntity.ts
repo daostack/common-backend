@@ -1,14 +1,14 @@
-import { ItemType } from '../../shared/types/ItemType';
-import { IProposal } from '../../shared/interfaces/IProposal';
-import { IDiscussion } from '../../shared/interfaces/IDiscussion';
-import { IDiscussionMessage } from '../../shared/interfaces/IDiscussionMessage';
-import { discussionDb } from '../../discussion/database';
-import { discussionMessageDb } from '../../discussionMessage/database';
-import { proposalDb } from '../../proposals/database';
-import { createEvent } from '../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { MODERATION_TYPES } from '../../shared/enums/MODERATION_TYPES';
-import { MODERATION_FLAGS } from '../../shared/enums/MODERATION_FLAGS';
+import { ItemType } from "../../shared/types/ItemType";
+import { IProposal } from "../../shared/interfaces/IProposal";
+import { IDiscussion } from "../../shared/interfaces/IDiscussion";
+import { IDiscussionMessage } from "../../shared/interfaces/IDiscussionMessage";
+import { discussionDb } from "../../discussion/database";
+import { discussionMessageDb } from "../../discussionMessage/database";
+import { proposalDb } from "../../proposals/database";
+import { createEvent } from "../../util/db/eventDbService";
+import { EVENT_TYPES } from "../../shared/enums/EVENT_TYPES";
+import { MODERATION_TYPES } from "../../shared/enums/MODERATION_TYPES";
+import { MODERATION_FLAGS } from "../../shared/enums/MODERATION_FLAGS";
 
 /**
  * Mapping each entity to the corresponsing database update function
@@ -16,8 +16,12 @@ import { MODERATION_FLAGS } from '../../shared/enums/MODERATION_FLAGS';
  * @param  item    - the item with all moderation changes
  * @param  type    - type of the item
  */
-export const updateEntity = async (itemId: string, item: ItemType, type: string): Promise<any> => {
-  let eventType = '';
+export const updateEntity = async (
+  itemId: string,
+  item: ItemType,
+  type: string
+): Promise<any> => {
+  let eventType = "";
 
   switch (type) {
     case MODERATION_TYPES.discussion:
@@ -26,12 +30,15 @@ export const updateEntity = async (itemId: string, item: ItemType, type: string)
       break;
     case MODERATION_TYPES.discussionMessage:
       eventType = EVENT_TYPES.DISCUSSION_MESSAGE_REPORTED;
-      await discussionMessageDb.updateDiscussionMessage(itemId, item as IDiscussionMessage);
+      await discussionMessageDb.updateDiscussionMessage(
+        itemId,
+        item as IDiscussionMessage
+      );
       break;
     case MODERATION_TYPES.proposals:
       eventType = EVENT_TYPES.PROPOSAL_REPORTED;
       await proposalDb.update(item as IProposal);
-      break;    
+      break;
     default:
       break;
   }

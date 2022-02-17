@@ -1,67 +1,67 @@
 export enum EVENT_TYPES {
-    // Common related events
-    COMMON_CREATED = 'commonCreated',
-    COMMON_CREATION_FAILED = 'commonCreationFailed',
-    COMMON_WHITELISTED = 'commonWhitelisted',
-    COMMON_MEMBER_ADDED = 'commonMemberAdded',
-    COMMON_MEMBER_REMOVED = 'commonMemberRemoved',
-    COMMON_UPDATED = 'commonUpdated',
-    COMMON_DEACTIVATED = 'commonDeactivated',
+  // Common related events
+  COMMON_CREATED = "commonCreated",
+  COMMON_CREATION_FAILED = "commonCreationFailed",
+  COMMON_WHITELISTED = "commonWhitelisted",
+  COMMON_MEMBER_ADDED = "commonMemberAdded",
+  COMMON_MEMBER_REMOVED = "commonMemberRemoved",
+  COMMON_UPDATED = "commonUpdated",
+  COMMON_DEACTIVATED = "commonDeactivated",
 
-    // Request to join related events
-    REQUEST_TO_JOIN_CREATED = 'requestToJoinCreated',
-    REQUEST_TO_JOIN_ACCEPTED = 'requestToJoinAccepted',
-    REQUEST_TO_JOIN_REJECTED = 'requestToJoinRejected',
-    REQUEST_TO_JOIN_EXECUTED = 'requestToJoinExecuted',
+  // Request to join related events
+  REQUEST_TO_JOIN_CREATED = "requestToJoinCreated",
+  REQUEST_TO_JOIN_ACCEPTED = "requestToJoinAccepted",
+  REQUEST_TO_JOIN_REJECTED = "requestToJoinRejected",
+  REQUEST_TO_JOIN_EXECUTED = "requestToJoinExecuted",
 
-    // Funding request related event
-    FUNDING_REQUEST_CREATED = 'fundingRequestCreated',
-    FUNDING_REQUEST_REJECTED = 'fundingRequestRejected',
-    FUNDING_REQUEST_ACCEPTED = 'fundingRequestAccepted',
-    FUNDING_REQUEST_ACCEPTED_INSUFFICIENT_FUNDS = 'fundingRequestAcceptedInsufficientFunds',
+  // Funding request related event
+  FUNDING_REQUEST_CREATED = "fundingRequestCreated",
+  FUNDING_REQUEST_REJECTED = "fundingRequestRejected",
+  FUNDING_REQUEST_ACCEPTED = "fundingRequestAccepted",
+  FUNDING_REQUEST_ACCEPTED_INSUFFICIENT_FUNDS = "fundingRequestAcceptedInsufficientFunds",
 
-    FUNDING_REQUEST_INVOICES_UPLOADED = 'fundingRequestInvoicesUploaded',
-    FUNDING_REQUEST_INVOICES_NOT_UPLOADED = 'fundingRequestInvoicesNotUploaded',
-    FUNDING_REQUEST_TRUSTEE_APPROVED = 'fundingRequestTrusteeApproved',
-    FUNDING_REQUEST_TRUSTEE_REJECTED = 'fundingRequestTrusteeRejected',
+  FUNDING_REQUEST_INVOICES_UPLOADED = "fundingRequestInvoicesUploaded",
+  FUNDING_REQUEST_INVOICES_NOT_UPLOADED = "fundingRequestInvoicesNotUploaded",
+  FUNDING_REQUEST_TRUSTEE_APPROVED = "fundingRequestTrusteeApproved",
+  FUNDING_REQUEST_TRUSTEE_REJECTED = "fundingRequestTrusteeRejected",
 
-    FUNDING_REQUEST_TRANSFER_COMPLETED = 'proposerFundingRequestTransferCompleted',
+  FUNDING_REQUEST_TRANSFER_COMPLETED = "proposerFundingRequestTransferCompleted",
 
-    // PayMe Payout related events
-    PAYME_SELLER_VALIDATION_APPROVED = 'paymeSellerValidationApproved',
+  // PayMe Payout related events
+  PAYME_SELLER_VALIDATION_APPROVED = "paymeSellerValidationApproved",
 
-    // Voting related events
-    VOTE_CREATED = 'voteCreated',
-    VOTE_DELETED = 'voteDeleted',
+  // Voting related events
+  VOTE_CREATED = "voteCreated",
+  VOTE_DELETED = "voteDeleted",
 
-    // Payment related events
-    PAYMENT_CREATED = 'paymentCreated',
-    PAYMENT_CONFIRMED = 'paymentConfirmed',
-    PAYMENT_UPDATED = 'paymentConfirmed',
-    PAYMENT_FAILED = 'paymentFailed',
-    PAYMENT_PAID = 'paymentPaid',
+  // Payment related events
+  PAYMENT_CREATED = "paymentCreated",
+  PAYMENT_CONFIRMED = "paymentConfirmed",
+  PAYMENT_UPDATED = "paymentConfirmed",
+  PAYMENT_FAILED = "paymentFailed",
+  PAYMENT_PAID = "paymentPaid",
 
-    // Card related events
-    CARD_CREATED = 'cardCreated',
+  // Card related events
+  CARD_CREATED = "cardCreated",
 
-    // Messaging related events
-    DISCUSSION_CREATED = 'discussionCreated',
-    MESSAGE_CREATED = 'messageCreated',
+  // Messaging related events
+  DISCUSSION_CREATED = "discussionCreated",
+  MESSAGE_CREATED = "messageCreated",
 
-    // Subscriptions
-    SUBSCRIPTION_CREATED = 'subscriptionCreated',
-    SUBSCRIPTION_PAYMENT_CREATED = 'subscriptionPaymentCreated',
-    SUBSCRIPTION_PAYMENT_FAILED = 'subscriptionPaymentFailed',
-    SUBSCRIPTION_PAYMENT_CONFIRMED = 'subscriptionPaymentConfirmed',
-    SUBSCRIPTION_PAYMENT_STUCK = 'subscriptionPaymentStuck',
-    SUBSCRIPTION_CANCELED_BY_USER = 'subscriptionCanceledByUser',
-    SUBSCRIPTION_CANCELED_BY_PAYMENT_FAILURE = 'subscriptionCanceledByPaymentFailure',
+  // Subscriptions
+  SUBSCRIPTION_CREATED = "subscriptionCreated",
+  SUBSCRIPTION_PAYMENT_CREATED = "subscriptionPaymentCreated",
+  SUBSCRIPTION_PAYMENT_FAILED = "subscriptionPaymentFailed",
+  SUBSCRIPTION_PAYMENT_CONFIRMED = "subscriptionPaymentConfirmed",
+  SUBSCRIPTION_PAYMENT_STUCK = "subscriptionPaymentStuck",
+  SUBSCRIPTION_CANCELED_BY_USER = "subscriptionCanceledByUser",
+  SUBSCRIPTION_CANCELED_BY_PAYMENT_FAILURE = "subscriptionCanceledByPaymentFailure",
 
-    // Membership
-    MEMBERSHIP_REVOKED = 'membershipRevoked',
+  // Membership
+  MEMBERSHIP_REVOKED = "membershipRevoked",
 
-    //moderation
-    DISCUSSION_MESSAGE_REPORTED = 'discussionMessageReported',
-    PROPOSAL_REPORTED = 'proposalReported',
-    DISCUSSION_REPORTED = 'discussionReported',
+  //moderation
+  DISCUSSION_MESSAGE_REPORTED = "discussionMessageReported",
+  PROPOSAL_REPORTED = "proposalReported",
+  DISCUSSION_REPORTED = "discussionReported",
 }

@@ -1,8 +1,8 @@
-import { firestore } from 'firebase-admin';
+import { firestore } from "firebase-admin";
 
-import { ISubscription } from '../../shared/interfaces/ISubscription';
-import { ISubscriptionExistsArgs } from '../../shared/interfaces/ISubscriptionExistsArgs';
-import { SubscriptionsCollection } from './index';
+import { ISubscription } from "../../shared/interfaces/ISubscription";
+import { ISubscriptionExistsArgs } from "../../shared/interfaces/ISubscriptionExistsArgs";
+import { SubscriptionsCollection } from "./index";
 
 /**
  * Checks if subscription exists by one of the
@@ -10,15 +10,25 @@ import { SubscriptionsCollection } from './index';
  *
  * @param args - Arguments against we will check
  */
-export const subscriptionExists = async (args: ISubscriptionExistsArgs): Promise<boolean> => {
+export const subscriptionExists = async (
+  args: ISubscriptionExistsArgs
+): Promise<boolean> => {
   let subscription: firestore.DocumentSnapshot<ISubscription>;
 
   if (args.id) {
-    subscription = (await SubscriptionsCollection.doc(args.id).get()) as firestore.DocumentSnapshot<ISubscription>;
+    subscription = (await SubscriptionsCollection.doc(
+      args.id
+    ).get()) as firestore.DocumentSnapshot<ISubscription>;
   }
 
   if (args.proposalId) {
-    return !(await SubscriptionsCollection.where('proposalId', '==', args.proposalId).get()).empty;
+    return !(
+      await SubscriptionsCollection.where(
+        "proposalId",
+        "==",
+        args.proposalId
+      ).get()
+    ).empty;
   }
 
   return subscription ? subscription.exists : false;

@@ -1,5 +1,5 @@
-import { IFundingRequestProposal } from './IFundingRequestProposal';
-import { IJoinRequestProposal } from './IJoinRequestProposal';
+import { IFundingRequestProposal } from "./IFundingRequestProposal";
+import { IJoinRequestProposal } from "./IJoinRequestProposal";
 
 /**
  * The proposal base type. This is advanced typing that will change the

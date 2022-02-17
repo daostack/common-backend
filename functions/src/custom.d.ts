@@ -1,11 +1,11 @@
-import { Logger } from '@types/pino'
+import { Logger } from "@types/pino";
 
 declare global {
   declare namespace Express {
     export interface Request {
       user: {
         uid: string;
-      }
+      };
 
       /**
        * Unique ID for each request made
@@ -20,10 +20,9 @@ declare global {
     }
   }
 
-
   declare namespace NodeJS {
     export interface ProcessEnv {
-      NODE_ENV: 'dev' | 'production' | 'staging' | 'test';
+      NODE_ENV: "dev" | "production" | "staging" | "test";
     }
   }
 

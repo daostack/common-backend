@@ -1,91 +1,105 @@
-import * as functions from 'firebase-functions';
+import * as functions from "firebase-functions";
 
-import { env } from '../shared/configs/env';
-import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
-import { commonApp, commonRouter } from '../util';
-import { responseExecutor } from '../util/responseExecutor';
+import { env } from "../shared/configs/env";
+import { RUNTIME_OPTIONS } from "../shared/configs/RUNTIME_OPTIONS";
+import { commonApp, commonRouter } from "../util";
+import { responseExecutor } from "../util/responseExecutor";
 
-import { createCommon, updateCommon } from './business';
-import * as triggers from './triggers';
-import { commonDb } from './database';
-import { deleteCommon } from './business/deleteCommon';
-import { deactivateCommon } from './business/deactivateCommon';
+import { createCommon, updateCommon } from "./business";
+import * as triggers from "./triggers";
+import { commonDb } from "./database";
+import { deleteCommon } from "./business/deleteCommon";
+import { deactivateCommon } from "./business/deactivateCommon";
 
 const router = commonRouter();
 
-router.get('/search', async (req, res, next) => {
+router.get("/search", async (req, res, next) => {
   await responseExecutor(
     async () => {
       return await commonDb.search(req.query);
-    }, {
+    },
+    {
       req,
       res,
       next,
-      successMessage: 'OK'
-    });
+      successMessage: "OK",
+    }
+  );
 });
 
-router.post('/create', async (req, res, next) => {
+router.post("/create", async (req, res, next) => {
   await responseExecutor(
     async () => {
       return await createCommon({
         ...req.body,
-        userId: req.user.uid
+        userId: req.user.uid,
       });
-    }, {
+    },
+    {
       req,
       res,
       next,
-      successMessage: 'Common created successfully'
-    });
+      successMessage: "Common created successfully",
+    }
+  );
 });
 
-if (env.environment === 'staging' || env.environment === 'dev') {
-  router.delete('/delete', async (req, res, next) => {
+if (env.environment === "staging" || env.environment === "dev") {
+  router.delete("/delete", async (req, res, next) => {
     await responseExecutor(
       async () => {
-        logger.notice(`User ${ req.user.uid } is trying to delete common with ID ${ req.query.commonId }`);
+        logger.notice(
+          `User ${req.user.uid} is trying to delete common with ID ${req.query.commonId}`
+        );
 
         const common = await commonDb.get(req.query.commonId as string);
 
         return deleteCommon(common);
-      }, {
+      },
+      {
         req,
         res,
         next,
-        successMessage: 'Common deleted successfully'
-      });
+        successMessage: "Common deleted successfully",
+      }
+    );
   });
 }
 
-router.post('/update', async (req, res, next) => (
-  await responseExecutor(
-    async () => {
-      return await updateCommon({
-        ...req.body,
-        userId: req.user.uid
-      });
-    }, {
-      req,
-      res,
-      next,
-      successMessage: 'Common updated successfully'
-    })
-));
+router.post(
+  "/update",
+  async (req, res, next) =>
+    await responseExecutor(
+      async () => {
+        return await updateCommon({
+          ...req.body,
+          userId: req.user.uid,
+        });
+      },
+      {
+        req,
+        res,
+        next,
+        successMessage: "Common updated successfully",
+      }
+    )
+);
 
-router.post('/deactivate', async (req, res, next) => {
+router.post("/deactivate", async (req, res, next) => {
   await responseExecutor(
     async () => {
       return await deactivateCommon({
         ...req.body,
-        userId: req.user.uid
+        userId: req.user.uid,
       });
-    }, {
+    },
+    {
       req,
       res,
       next,
-      successMessage: 'Common deactivated successfully'
-    });
+      successMessage: "Common deactivated successfully",
+    }
+  );
 });
 
 export const commonsApp = functions

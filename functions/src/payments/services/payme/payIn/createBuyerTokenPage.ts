@@ -1,15 +1,19 @@
 import { redis } from "../../../../util/redis";
-import { paymePayInProvider } from "../../../providers/payme/payIn"
-import { ICreateBuyerTokenPagePayload } from "../../../../shared/interfaces/payments/payme/ICreateBuyerTokenPage"
+import { paymePayInProvider } from "../../../providers/payme/payIn";
+import { ICreateBuyerTokenPagePayload } from "../../../../shared/interfaces/payments/payme/ICreateBuyerTokenPage";
 
+export const createBuyerTokenPage = async (
+  body: ICreateBuyerTokenPagePayload,
+  { userId, cardId }
+) => {
+  const { sale_url } = await paymePayInProvider.createBuyerTokenPage(body);
 
-export const createBuyerTokenPage = async (body: ICreateBuyerTokenPagePayload, { userId, cardId }) => {
+  await redis.setex(cardId, 1800, userId);
 
-    const { sale_url } = await paymePayInProvider.createBuyerTokenPage(body)
+  logger.notice(
+    `REDIS: [createBuyerToken] new pending transaction, timeout in 30 minutes`,
+    { userId, cardId }
+  );
 
-    await redis.setex(cardId, 1800, userId);
-
-    logger.notice(`REDIS: [createBuyerToken] new pending transaction, timeout in 30 minutes`, { userId, cardId });
-
-    return sale_url;
-}
+  return sale_url;
+};

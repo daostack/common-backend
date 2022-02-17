@@ -1,1 +1,1 @@
-export { addPermission } from './addPermission';
+export { addPermission } from "./addPermission";

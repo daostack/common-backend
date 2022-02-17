@@ -1,3 +1,4 @@
-import { env } from '../../shared/configs/env';
+import { env } from "../../shared/configs/env";
 
-export const testFlag = (): string => env.environment === 'staging' || env.environment === 'dev' ? '[TEST] ' : '';
+export const testFlag = (): string =>
+  env.environment === "staging" || env.environment === "dev" ? "[TEST] " : "";

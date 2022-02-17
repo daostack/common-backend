@@ -1,4 +1,6 @@
-import * as yup from 'yup';
-import { createRequestToJoinValidationSchema } from '../schemas/createRequestToJoinValidationSchema';
+import * as yup from "yup";
+import { createRequestToJoinValidationSchema } from "../schemas/createRequestToJoinValidationSchema";
 
-export type CreateRequestToJoinPayload = yup.InferType<typeof createRequestToJoinValidationSchema>;
+export type CreateRequestToJoinPayload = yup.InferType<
+  typeof createRequestToJoinValidationSchema
+>;

@@ -1,1 +1,1 @@
-export * from './processNotification';
+export * from "./processNotification";

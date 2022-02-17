@@ -1,17 +1,17 @@
-import { firestore } from 'firebase-admin';
-import { v4 } from 'uuid';
-import { createSubscriptionPayment } from '../handlers/createSubscriptionPayment';
-import { addCommonMemberByProposalId } from '../../common/business/addCommonMember';
-import { commonDb } from '../../common/database';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { IProposal } from '../../shared/interfaces/IProposal';
-import { ISubscription } from '../../shared/interfaces/ISubscription';
-import { createEvent } from '../../util/db/eventDbService';
-import { CommonError } from '../../util/errors';
-import { subscriptionDb } from '../database';
-import { cardDb } from '../../payments/db/cards';
-import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
-import { PROPOSAL_TYPES } from '../../shared/enums/PROPOSAL_TYPES';
+import { firestore } from "firebase-admin";
+import { v4 } from "uuid";
+import { createSubscriptionPayment } from "../handlers/createSubscriptionPayment";
+import { addCommonMemberByProposalId } from "../../common/business/addCommonMember";
+import { commonDb } from "../../common/database";
+import { EVENT_TYPES } from "../../shared/enums/EVENT_TYPES";
+import { IProposal } from "../../shared/interfaces/IProposal";
+import { ISubscription } from "../../shared/interfaces/ISubscription";
+import { createEvent } from "../../util/db/eventDbService";
+import { CommonError } from "../../util/errors";
+import { subscriptionDb } from "../database";
+import { cardDb } from "../../payments/db/cards";
+import { PAYMENT_STATUSES } from "../../shared/enums/PAYMENT_STATUSES";
+import { PROPOSAL_TYPES } from "../../shared/enums/PROPOSAL_TYPES";
 
 /**
  * Creates subscription based on proposal
@@ -21,18 +21,26 @@ import { PROPOSAL_TYPES } from '../../shared/enums/PROPOSAL_TYPES';
  * @throws { CommonError } - If the proposal is not provided
  * @throws { CommonError } - If the card, assigned to the proposal, is not found
  */
-export const createSubscription = async (proposal: IProposal): Promise<ISubscription> => {
+export const createSubscription = async (
+  proposal: IProposal
+): Promise<ISubscription> => {
   if (!proposal || !proposal.id) {
-    throw new CommonError('Cannot create subscription without proposal');
+    throw new CommonError("Cannot create subscription without proposal");
   }
 
   if (proposal.type !== PROPOSAL_TYPES.JOIN_REQUEST) {
-    throw new CommonError('Cannot create subscription for proposals that are not join proposals', { proposal });
+    throw new CommonError(
+      "Cannot create subscription for proposals that are not join proposals",
+      { proposal }
+    );
   }
 
   // Check if there is already subscription created for the common
   if (await subscriptionDb.exists({ proposalId: proposal.id })) {
-    throw new CommonError('There is already an active subscription for this proposal', { proposal });
+    throw new CommonError(
+      "There is already an active subscription for this proposal",
+      { proposal }
+    );
   }
 
   // Acquire the required data
@@ -53,7 +61,7 @@ export const createSubscription = async (proposal: IProposal): Promise<ISubscrip
 
     amount: proposal.join.funding,
 
-    status: 'Active',
+    status: "Active",
     revoked: false,
 
     metadata: {
@@ -88,7 +96,10 @@ export const createSubscription = async (proposal: IProposal): Promise<ISubscrip
       objectId: proposal.id,
     });
   } else {
-    logger.warn('Initial subscription payment for subscription failed!', { subscription, payment });
+    logger.warn("Initial subscription payment for subscription failed!", {
+      subscription,
+      payment,
+    });
 
     await subscriptionDb.delete(subscription.id);
   }

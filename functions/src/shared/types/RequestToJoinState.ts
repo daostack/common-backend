@@ -1,1 +1,1 @@
-export type RequestToJoinState = 'countdown' | 'passed' | 'failed';
+export type RequestToJoinState = "countdown" | "passed" | "failed";

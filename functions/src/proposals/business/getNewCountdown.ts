@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { firestore } from "firebase-admin";
 
 /**
  * In case the proposal was hidden during the quiet ending period,
@@ -8,14 +8,16 @@ import { firestore } from 'firebase-admin';
  * @param quietEndingPeriod   - the quiet ending period of the proposal
  * @return                     - New countdown time, or null
  */
-export const getNewCountdown = (currCountdown: number, quietEndingPeriod: number) : number => {
-  const nowMillis = (firestore.Timestamp.now()).toMillis();  
+export const getNewCountdown = (
+  currCountdown: number,
+  quietEndingPeriod: number
+): number => {
+  const nowMillis = firestore.Timestamp.now().toMillis();
   const countdownMillis = currCountdown * 1000;
-  
+
   const diff = (countdownMillis - nowMillis) / 1000 / 60 / 60;
-  
-  if (diff > 0 && diff < quietEndingPeriod / 3600) 
-  {
+
+  if (diff > 0 && diff < quietEndingPeriod / 3600) {
     const newCountdown = new Date();
     newCountdown.setTime(newCountdown.getTime() + quietEndingPeriod * 1000);
     return Date.parse(newCountdown.toString()) / 1000;

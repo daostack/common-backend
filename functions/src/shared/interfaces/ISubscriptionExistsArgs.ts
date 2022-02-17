@@ -1,4 +1,4 @@
 export interface ISubscriptionExistsArgs {
-    id?: string;
-    proposalId?: string;
+  id?: string;
+  proposalId?: string;
 }

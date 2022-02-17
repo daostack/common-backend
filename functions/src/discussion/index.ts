@@ -1,26 +1,30 @@
-import * as functions from 'firebase-functions';
+import * as functions from "firebase-functions";
 
-import { commonApp, commonRouter } from '../util';
-import { responseExecutor } from '../util/responseExecutor';
-import { updateDiscussion } from './business';
-import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
+import { commonApp, commonRouter } from "../util";
+import { responseExecutor } from "../util/responseExecutor";
+import { updateDiscussion } from "./business";
+import { RUNTIME_OPTIONS } from "../shared/configs/RUNTIME_OPTIONS";
 
 const discussions = commonRouter();
 
-discussions.post('/update', async (req, res, next) => (
-  await responseExecutor(
-    async () => {
-      return await updateDiscussion({
-        ...req.body,
-        userId: req.user.uid
-      });
-    }, {
-      req,
-      res,
-      next,
-      successMessage: 'Discussion updated successfully'
-    })
-));
+discussions.post(
+  "/update",
+  async (req, res, next) =>
+    await responseExecutor(
+      async () => {
+        return await updateDiscussion({
+          ...req.body,
+          userId: req.user.uid,
+        });
+      },
+      {
+        req,
+        res,
+        next,
+        successMessage: "Discussion updated successfully",
+      }
+    )
+);
 
 export const discussionApp = functions
   .runWith(RUNTIME_OPTIONS)

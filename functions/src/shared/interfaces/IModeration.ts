@@ -1,7 +1,7 @@
-import { firestore } from 'firebase-admin';
+import { firestore } from "firebase-admin";
 
 export interface IModeration {
-	flag: string;
+  flag: string;
   reasons: string[];
   moderatorNote: string;
   updatedAt: firestore.Timestamp;

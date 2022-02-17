@@ -1,25 +1,25 @@
-import { IBaseEntity } from '../interfaces/IBaseEntity';
-import { VoteOutcome } from '../types/VoteOutcome';
+import { IBaseEntity } from "../interfaces/IBaseEntity";
+import { VoteOutcome } from "../types/VoteOutcome";
 
 export interface IVote extends IBaseEntity {
-    /**
-     * The id of the user who created this vote
-     */
-    voterId: string;
-  
-    /**
-     * The id of the proposal, for witch this vote was created
-     */
-    proposalId: string;
-  
-    /**
-     * The id of the common, for witch the proposal, that
-     * this vote is for, was created
-     */
-    commonId: string;
-  
-    /**
-     * The outcome of this voter of this proposal
-     */
-    outcome: VoteOutcome;
+  /**
+   * The id of the user who created this vote
+   */
+  voterId: string;
+
+  /**
+   * The id of the proposal, for witch this vote was created
+   */
+  proposalId: string;
+
+  /**
+   * The id of the common, for witch the proposal, that
+   * this vote is for, was created
+   */
+  commonId: string;
+
+  /**
+   * The outcome of this voter of this proposal
+   */
+  outcome: VoteOutcome;
 }

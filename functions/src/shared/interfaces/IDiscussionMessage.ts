@@ -1,6 +1,6 @@
-import { firestore } from 'firebase-admin';
+import { firestore } from "firebase-admin";
 
-import { IModeration } from './IModeration';
+import { IModeration } from "./IModeration";
 
 export interface IDiscussionMessage {
   /**
@@ -9,34 +9,34 @@ export interface IDiscussionMessage {
   commonId: string;
 
   /**
-   * ID of the parent discussion of this message, could be a Discussion ID, or a Proposal ID 
+   * ID of the parent discussion of this message, could be a Discussion ID, or a Proposal ID
    */
-	discussionId: string;
+  discussionId: string;
 
   /**
    * The ID of the creator of the message
    */
-	ownerId: string;
+  ownerId: string;
 
   /**
    * The name of the creator of the message
    */
-	ownerName: string;
+  ownerName: string;
 
   /**
    * The content of the message
    */
-	text: string;
+  text: string;
 
   /**
    * Time of creation
    */
-	createTime: firestore.Timestamp;
+  createTime: firestore.Timestamp;
 
   /**
    * Image URLs of the user's avatar
    */
-	ownerAvatar: string;
+  ownerAvatar: string;
 
   /**
    * Moderation object which holds reasons for reporting/hiding the message

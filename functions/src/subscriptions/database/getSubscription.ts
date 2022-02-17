@@ -1,9 +1,9 @@
-import admin from 'firebase-admin';
+import admin from "firebase-admin";
 
-import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { CommonError, NotFoundError } from '../../util/errors';
-import { Nullable } from '../../shared/types/Nullable';
-import { ISubscription } from '../../shared/interfaces/ISubscription';
+import { COLLECTIONS } from "../../shared/enums/COLLECTIONS";
+import { CommonError, NotFoundError } from "../../util/errors";
+import { Nullable } from "../../shared/types/Nullable";
+import { ISubscription } from "../../shared/interfaces/ISubscription";
 
 const db = admin.firestore();
 
@@ -19,17 +19,20 @@ const db = admin.firestore();
  *
  * @returns { ISubscription } - The found subscription
  */
-export const getSubscription = async (subscriptionId: Nullable<string>, throwErr = true): Promise<ISubscription> => {
+export const getSubscription = async (
+  subscriptionId: Nullable<string>,
+  throwErr = true
+): Promise<ISubscription> => {
   if (!subscriptionId) {
-    throw new CommonError('Cannot get subscription without providing the id!');
+    throw new CommonError("Cannot get subscription without providing the id!");
   }
 
-  const subscription = (await db.collection(COLLECTIONS.Subscriptions)
-    .doc(subscriptionId)
-    .get()).data() as Nullable<ISubscription>;
+  const subscription = (
+    await db.collection(COLLECTIONS.Subscriptions).doc(subscriptionId).get()
+  ).data() as Nullable<ISubscription>;
 
   if (!subscription && throwErr) {
-    throw new NotFoundError(subscriptionId, 'subscription');
+    throw new NotFoundError(subscriptionId, "subscription");
   }
 
   return subscription;

@@ -1,4 +1,4 @@
 export enum PERMISSION {
-	founder = 'founder',
-	moderator = 'moderator',
+  founder = "founder",
+  moderator = "moderator",
 }

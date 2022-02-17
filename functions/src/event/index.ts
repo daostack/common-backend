@@ -1,12 +1,12 @@
-import * as functions from 'firebase-functions';
+import * as functions from "firebase-functions";
 
-import { notifyData } from '../notification/notification'
-import { createNotification } from '../util/db/notificationDbService';
-import { eventData } from './event';
-import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES'
-import { proposalDb } from '../proposals/database';
-import { IEventModel } from '../shared/interfaces/IEventModel';
-import { PROPOSAL_TYPES } from '../shared/enums/PROPOSAL_TYPES';
+import { notifyData } from "../notification/notification";
+import { createNotification } from "../util/db/notificationDbService";
+import { eventData } from "./event";
+import { EVENT_TYPES } from "../shared/enums/EVENT_TYPES";
+import { proposalDb } from "../proposals/database";
+import { IEventModel } from "../shared/interfaces/IEventModel";
+import { PROPOSAL_TYPES } from "../shared/enums/PROPOSAL_TYPES";
 
 /**
  * COMMON_MEMBER_ADDED contains the common data and not the requestToJoin, so we
@@ -14,21 +14,24 @@ import { PROPOSAL_TYPES } from '../shared/enums/PROPOSAL_TYPES';
  * @param objectId of the event
  */
 const addMemberNotification = async (event): Promise<string> => {
-   if (event.type === EVENT_TYPES.COMMON_MEMBER_ADDED) {
-     // using getMany, but actually there will only be one join request from that user to this common
-      const requestToJoinArr = await proposalDb.getMany({
-        commonId: event.objectId,
-        proposerId: event.userId,
-        type: PROPOSAL_TYPES.JOIN_REQUEST,
-      });
+  if (event.type === EVENT_TYPES.COMMON_MEMBER_ADDED) {
+    // using getMany, but actually there will only be one join request from that user to this common
+    const requestToJoinArr = await proposalDb.getMany({
+      commonId: event.objectId,
+      proposerId: event.userId,
+      type: PROPOSAL_TYPES.JOIN_REQUEST,
+    });
 
-     return requestToJoinArr[0].id;
-    }
+    return requestToJoinArr[0].id;
+  }
 
-    return event.objectId;
+  return event.objectId;
 };
 
-const processEventObject = async (objectId: string, event: IEventModel): Promise<void> => {
+const processEventObject = async (
+  objectId: string,
+  event: IEventModel
+): Promise<void> => {
   const currNotifyObj = eventData[event.type];
   const currEventObject = await currNotifyObj.eventObject(objectId);
   const userFilter = await currNotifyObj.notifyUserFilter(currEventObject);
@@ -42,7 +45,7 @@ const processEventObject = async (objectId: string, event: IEventModel): Promise
   });
 
   return;
-}
+};
 
 const processEvent = async (event: IEventModel): Promise<void> => {
   // Create Notification object based on event
@@ -53,7 +56,9 @@ const processEvent = async (event: IEventModel): Promise<void> => {
     switch (true) {
       case !!objectIds:
         await Promise.all(
-          objectIds.map(async objectId => await processEventObject(objectId, event))
+          objectIds.map(
+            async (objectId) => await processEventObject(objectId, event)
+          )
         );
 
         return;
@@ -67,9 +72,8 @@ const processEvent = async (event: IEventModel): Promise<void> => {
   }
 };
 
-exports.commonEventListeners = functions
-  .firestore
-  .document('/event/{id}')
+exports.commonEventListeners = functions.firestore
+  .document("/event/{id}")
   .onCreate(async (snap) => {
-    await processEvent(snap.data() as IEventModel)
+    await processEvent(snap.data() as IEventModel);
   });

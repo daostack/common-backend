@@ -1,1 +1,1 @@
-export type PayoutType = 'independent' | 'proposal';
+export type PayoutType = "independent" | "proposal";

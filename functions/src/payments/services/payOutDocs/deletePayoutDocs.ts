@@ -1,11 +1,11 @@
-import { proposalDb } from '../../../proposals/database';
+import { proposalDb } from "../../../proposals/database";
 
 export const deletePayoutDocs = async (proposalID: string) => {
-    const proposalDoc = {
-        id: proposalID,
-        payoutDocs: [],
-        payoutDocsComment: ''
-    };
+  const proposalDoc = {
+    id: proposalID,
+    payoutDocs: [],
+    payoutDocsComment: "",
+  };
 
-    return await proposalDb.update(proposalDoc);
+  return await proposalDb.update(proposalDoc);
 };

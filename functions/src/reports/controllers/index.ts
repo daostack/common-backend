@@ -1,1 +1,1 @@
-export * from './getReportsArchive';
+export * from "./getReportsArchive";

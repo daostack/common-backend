@@ -1,9 +1,9 @@
 export interface IEventModel {
-    id: string;
+  id: string;
 
-    objectId?: string;
-    objectIds?: string[];
+  objectId?: string;
+  objectIds?: string[];
 
-    type: string;
-    createdAt: string;
+  type: string;
+  createdAt: string;
 }

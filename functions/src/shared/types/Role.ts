@@ -1,1 +1,1 @@
-export type Role = 'founder'| 'moderator' | 'other';
+export type Role = "founder" | "moderator" | "other";

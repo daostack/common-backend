@@ -1,7 +1,6 @@
-import { CommonError } from './errors';
-import { sleep } from './sleep';
-import { Promisable } from './types';
-
+import { CommonError } from "./errors";
+import { sleep } from "./sleep";
+import { Promisable } from "./types";
 
 export type IPollAction<T> = () => Promisable<T>;
 export type IPollValidator<T> = (result: T) => Promisable<boolean>;
@@ -33,7 +32,7 @@ export const poll = async <T = any>(
       currentAttempt++;
 
       if (currentAttempt >= maxAttempts) {
-        throw new CommonError('Max polling attempts reached!');
+        throw new CommonError("Max polling attempts reached!");
       }
 
       return (async () => {

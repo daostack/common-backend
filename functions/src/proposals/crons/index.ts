@@ -1,2 +1,2 @@
-export { finalizeProposals } from './finalizeProposalsCron';
-export { checkInvoicesUploading } from './checkInvoicesUploading';
+export { finalizeProposals } from "./finalizeProposalsCron";
+export { checkInvoicesUploading } from "./checkInvoicesUploading";

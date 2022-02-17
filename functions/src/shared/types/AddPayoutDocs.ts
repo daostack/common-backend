@@ -1,4 +1,6 @@
-import * as yup from 'yup';
-import { addPayoutDocsInfoValidationSchema } from '../schemas/addPayoutDocsInfoValidationSchema';
+import * as yup from "yup";
+import { addPayoutDocsInfoValidationSchema } from "../schemas/addPayoutDocsInfoValidationSchema";
 
-export type AddPayoutDocs = yup.InferType<typeof addPayoutDocsInfoValidationSchema>;
+export type AddPayoutDocs = yup.InferType<
+  typeof addPayoutDocsInfoValidationSchema
+>;

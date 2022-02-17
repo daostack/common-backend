@@ -1,10 +1,10 @@
-import * as functions from 'firebase-functions';
-import { IDiscussion } from '../../shared/interfaces/IDiscussion';
+import * as functions from "firebase-functions";
+import { IDiscussion } from "../../shared/interfaces/IDiscussion";
 
-import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { createEvent } from '../../util/db/eventDbService';
-import { forceCommonUpdatedAt } from '../../util/helpers/forceCommonUpdatedAt';
+import { COLLECTIONS } from "../../shared/enums/COLLECTIONS";
+import { EVENT_TYPES } from "../../shared/enums/EVENT_TYPES";
+import { createEvent } from "../../util/db/eventDbService";
+import { forceCommonUpdatedAt } from "../../util/helpers/forceCommonUpdatedAt";
 
 export const onDiscussionCreated = functions.firestore
   .document(`/${COLLECTIONS.Discussion}/{id}`)
@@ -16,6 +16,6 @@ export const onDiscussionCreated = functions.firestore
     createEvent({
       userId: discussion.ownerId,
       objectId: discussionSnap.id,
-      type: EVENT_TYPES.DISCUSSION_CREATED
+      type: EVENT_TYPES.DISCUSSION_CREATED,
     });
   });

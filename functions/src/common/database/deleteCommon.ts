@@ -1,9 +1,9 @@
-import admin from 'firebase-admin';
+import admin from "firebase-admin";
 import WriteResult = admin.firestore.WriteResult;
 
-import { Nullable } from '../../shared/types/Nullable';
-import { ArgumentError } from '../../util/errors';
-import { CommonsCollection } from './index';
+import { Nullable } from "../../shared/types/Nullable";
+import { ArgumentError } from "../../util/errors";
+import { CommonsCollection } from "./index";
 
 /**
  * Deletes common. Use carefully. If you want to cleanly delete the
@@ -13,14 +13,14 @@ import { CommonsCollection } from './index';
  *
  * @throws { CommonError } - If the common ID is not provided
  */
-export const deleteCommonFromDatabase = async (commonId: Nullable<string>): Promise<WriteResult> => {
+export const deleteCommonFromDatabase = async (
+  commonId: Nullable<string>
+): Promise<WriteResult> => {
   if (!commonId) {
-    throw new ArgumentError('commonId');
+    throw new ArgumentError("commonId");
   }
 
   logger.notice(`Deleting common with ID ${commonId}`);
 
-  return (await CommonsCollection
-    .doc(commonId)
-    .delete());
+  return await CommonsCollection.doc(commonId).delete();
 };

@@ -1,5 +1,5 @@
-import { IBaseEntity } from './IBaseEntity';
-import { EVENT_TYPES } from '../enums/EVENT_TYPES';
+import { IBaseEntity } from "./IBaseEntity";
+import { EVENT_TYPES } from "../enums/EVENT_TYPES";
 
 export interface IEvent extends IBaseEntity {
   userId?: string;
@@ -7,5 +7,5 @@ export interface IEvent extends IBaseEntity {
   objectId?: string;
   objectIds?: string[];
 
-  type: EVENT_TYPES
+  type: EVENT_TYPES;
 }

@@ -5,9 +5,9 @@ import { updateBankAccountDetails } from "./updateBankAccountDetails";
 import { updateSellerBankAccountDetails } from "./updateSellerBankAccountDetails";
 
 export const bankAccountDetailsService = {
-    addBankAccountDetails,
-    getBankAccountDetails,
-    deleteBankAccountDetails,
-    updateBankAccountDetails,
-    updateSellerBankAccountDetails,
+  addBankAccountDetails,
+  getBankAccountDetails,
+  deleteBankAccountDetails,
+  updateBankAccountDetails,
+  updateSellerBankAccountDetails,
 };

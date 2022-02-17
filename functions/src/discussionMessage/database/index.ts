@@ -1,17 +1,19 @@
-import { db } from '../../util';
-import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
+import { db } from "../../util";
+import { COLLECTIONS } from "../../shared/enums/COLLECTIONS";
 import {
-	getDiscussionMessages, 
-	getDiscussionMessagsSnapshot,
-	getDiscussionMessagesByOptions,
-} from './getDiscussionMessages';
-import { updateDiscussionMessage } from './updateDiscussionMessage';
+  getDiscussionMessages,
+  getDiscussionMessagsSnapshot,
+  getDiscussionMessagesByOptions,
+} from "./getDiscussionMessages";
+import { updateDiscussionMessage } from "./updateDiscussionMessage";
 
-export const discussionMessageCollection = db.collection(COLLECTIONS.DiscussionMessage);
+export const discussionMessageCollection = db.collection(
+  COLLECTIONS.DiscussionMessage
+);
 
 export const discussionMessageDb = {
-	getDiscussionMessages,
-	getDiscussionMessagsSnapshot,
-	getDiscussionMessagesByOptions,
-	updateDiscussionMessage,
+  getDiscussionMessages,
+  getDiscussionMessagsSnapshot,
+  getDiscussionMessagesByOptions,
+  updateDiscussionMessage,
 };

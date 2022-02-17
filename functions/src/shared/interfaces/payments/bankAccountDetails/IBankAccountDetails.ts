@@ -1,13 +1,17 @@
-import * as yup from 'yup';
-import { firestore } from 'firebase-admin';
-import { bankAccountDetailsValidationSchema } from '../../../schemas/bankAccountsValidationSchema';
+import * as yup from "yup";
+import { firestore } from "firebase-admin";
+import { bankAccountDetailsValidationSchema } from "../../../schemas/bankAccountsValidationSchema";
 
-export interface IBankAccountDetails extends yup.InferType<typeof bankAccountDetailsValidationSchema> {
-    createdAt?: firestore.Timestamp
+export interface IBankAccountDetails
+  extends yup.InferType<typeof bankAccountDetailsValidationSchema> {
+  createdAt?: firestore.Timestamp;
 
-    updatedAt?: firestore.Timestamp
+  updatedAt?: firestore.Timestamp;
 
-    userId: string,
+  userId: string;
 }
 
-export type IOnlyBankAccountDetails = Omit<IBankAccountDetails, 'updatedAt' | 'createdAt' | 'userId'>
+export type IOnlyBankAccountDetails = Omit<
+  IBankAccountDetails,
+  "updatedAt" | "createdAt" | "userId"
+>;

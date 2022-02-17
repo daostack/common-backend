@@ -1,1 +1,1 @@
-export { createCommonHistory } from './createCommonHistory';
+export { createCommonHistory } from "./createCommonHistory";

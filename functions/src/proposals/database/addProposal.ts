@@ -1,13 +1,13 @@
-import admin from 'firebase-admin';
+import admin from "firebase-admin";
 import Timestamp = admin.firestore.Timestamp;
-import { v4 } from 'uuid';
+import { v4 } from "uuid";
 
-import { SharedOmit } from '../../shared/types/SharedOmit';
-import { IProposal } from '../../shared/interfaces/IProposal';
-import { OmittedProposalCreationProperties } from '../../shared/types/OmittedProposalCreationProperties';
-import { PROPOSAL_TYPES } from '../../shared/enums/PROPOSAL_TYPES';
+import { SharedOmit } from "../../shared/types/SharedOmit";
+import { IProposal } from "../../shared/interfaces/IProposal";
+import { OmittedProposalCreationProperties } from "../../shared/types/OmittedProposalCreationProperties";
+import { PROPOSAL_TYPES } from "../../shared/enums/PROPOSAL_TYPES";
 
-import { ProposalsCollection } from './index';
+import { ProposalsCollection } from "./index";
 
 /**
  * Prepares the passed proposal for saving and saves it. Please note that
@@ -15,7 +15,9 @@ import { ProposalsCollection } from './index';
  *
  * @param proposal - the proposal to be saved
  */
-export const addProposal = async (proposal: SharedOmit<IProposal, OmittedProposalCreationProperties>): Promise<IProposal> => {
+export const addProposal = async (
+  proposal: SharedOmit<IProposal, OmittedProposalCreationProperties>
+): Promise<IProposal> => {
   const proposalDoc: IProposal = {
     id: v4(),
 
@@ -26,22 +28,20 @@ export const addProposal = async (proposal: SharedOmit<IProposal, OmittedProposa
     votesFor: 0,
     votesAgainst: 0,
 
-    state: 'countdown',
+    state: "countdown",
 
     ...(proposal.type === PROPOSAL_TYPES.FUNDING_REQUEST && {
-      paymentState: 'notRelevant',
+      paymentState: "notRelevant",
     }),
 
     ...(proposal as IProposal),
   };
 
-  if(process.env.NODE_ENV === 'test') {
-    proposalDoc['testCreated'] = true;
+  if (process.env.NODE_ENV === "test") {
+    proposalDoc["testCreated"] = true;
   }
 
-  await ProposalsCollection
-    .doc(proposalDoc.id)
-    .set(proposalDoc);
+  await ProposalsCollection.doc(proposalDoc.id).set(proposalDoc);
 
   return proposalDoc;
 };

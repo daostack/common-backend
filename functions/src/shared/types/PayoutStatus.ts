@@ -1,1 +1,1 @@
-export type PayoutStatus = 'pending' | 'complete' | 'failed';
+export type PayoutStatus = "pending" | "complete" | "failed";

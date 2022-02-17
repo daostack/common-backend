@@ -1,21 +1,26 @@
-import { db } from '../../../util';
-import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
-import { IBankAccountDetails } from '../../../shared/interfaces/payments/bankAccountDetails/IBankAccountDetails';
-import { addBankAccountDetails } from './addBankAccountDetails';
-import { updateBankAccountDetails } from './updateBankAccountDetails';
-import { getBankAccountDetails } from './getBankAccountDetails';
-import { getBankAccountDetailsList } from './getBankAccountDetailsList';
-import { deleteBankAccountDetails } from './deleteBankAccountDetails';
+import { db } from "../../../util";
+import { COLLECTIONS } from "../../../shared/enums/COLLECTIONS";
+import { IBankAccountDetails } from "../../../shared/interfaces/payments/bankAccountDetails/IBankAccountDetails";
+import { addBankAccountDetails } from "./addBankAccountDetails";
+import { updateBankAccountDetails } from "./updateBankAccountDetails";
+import { getBankAccountDetails } from "./getBankAccountDetails";
+import { getBankAccountDetailsList } from "./getBankAccountDetailsList";
+import { deleteBankAccountDetails } from "./deleteBankAccountDetails";
 
-export const BankAccountDetailsCollection = db.collection(COLLECTIONS.bankAccountDetails)
+export const BankAccountDetailsCollection = db
+  .collection(COLLECTIONS.bankAccountDetails)
   .withConverter<IBankAccountDetails>({
-    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IBankAccountDetails {
+    fromFirestore(
+      snapshot: FirebaseFirestore.QueryDocumentSnapshot
+    ): IBankAccountDetails {
       return snapshot.data() as IBankAccountDetails;
     },
 
-    toFirestore(object: IBankAccountDetails | Partial<IBankAccountDetails>): FirebaseFirestore.DocumentData {
+    toFirestore(
+      object: IBankAccountDetails | Partial<IBankAccountDetails>
+    ): FirebaseFirestore.DocumentData {
       return object;
-    }
+    },
   });
 
 /**
@@ -44,5 +49,5 @@ export const BankAccountDetailsDb = {
   /**
    * Delete BankAccountDetails from the BankAccountDetails collection
    */
-  delete: deleteBankAccountDetails
+  delete: deleteBankAccountDetails,
 };

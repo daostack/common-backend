@@ -1,4 +1,6 @@
-import * as yup from 'yup';
-import { discardVoteValidationScheme } from '../schemas/discardVoteValidationScheme';
+import * as yup from "yup";
+import { discardVoteValidationScheme } from "../schemas/discardVoteValidationScheme";
 
-export type DiscardVotePayload = yup.InferType<typeof discardVoteValidationScheme>;
+export type DiscardVotePayload = yup.InferType<
+  typeof discardVoteValidationScheme
+>;

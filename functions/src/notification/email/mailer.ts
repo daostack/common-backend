@@ -1,14 +1,14 @@
-import sendgrid from '@sendgrid/mail';
+import sendgrid from "@sendgrid/mail";
 
-import { env } from '../../shared/configs/env';
-import { getSecret } from '../../settings';
-import { IDynamicTemplateArgs } from '../../shared/interfaces/ISendTemplatedEmailData';
+import { env } from "../../shared/configs/env";
+import { getSecret } from "../../settings";
+import { IDynamicTemplateArgs } from "../../shared/interfaces/ISendTemplatedEmailData";
 
 const globalDefaultStubs = {
-  supportChatLink: 'https://common.io/help'
+  supportChatLink: "https://common.io/help",
 };
 
-const SENDGRID_APIKEY = 'SENDGRID_APIKEY';
+const SENDGRID_APIKEY = "SENDGRID_APIKEY";
 
 const setApiKey = async () => {
   const apiKey = await getSecret(SENDGRID_APIKEY);
@@ -26,11 +26,11 @@ export const sendMailDynamicTemplate = async (
     bcc = [],
     dynamicTemplateData,
     templateId,
-    templateName
+    templateName,
   } = dynamicTemplateArgs;
 
   if (!templateId)
-    throw new Error('Attempt to send dynamic email without templatedId!');
+    throw new Error("Attempt to send dynamic email without templatedId!");
 
   logger.notice(`Sending ${templateName} (${templateId}) to ${dest}`);
 
@@ -40,11 +40,13 @@ export const sendMailDynamicTemplate = async (
       from,
       bcc,
       templateId,
-      dynamicTemplateData: { ...dynamicTemplateData, ...globalDefaultStubs }
+      dynamicTemplateData: { ...dynamicTemplateData, ...globalDefaultStubs },
     });
 
-    logger.notice(`Successfully sent ${templateName} (${templateId}) to ${dest}`);
+    logger.notice(
+      `Successfully sent ${templateName} (${templateId}) to ${dest}`
+    );
   } catch (e) {
-    logger.error('An error occured sending email', e);
+    logger.error("An error occured sending email", e);
   }
 };

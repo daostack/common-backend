@@ -1,10 +1,10 @@
-import { proposalDb } from '../../proposals/database';
-import { revokeMembership } from '../../subscriptions/business';
-import { updateSubscription } from '../../subscriptions/database/updateSubscription';
-import { CommonError } from '../../util/errors';
-import { IPayment } from '../../shared/interfaces/payments/IPayment';
-import { ISubscription } from '../../shared/interfaces/ISubscription';
-import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
+import { proposalDb } from "../../proposals/database";
+import { revokeMembership } from "../../subscriptions/business";
+import { updateSubscription } from "../../subscriptions/database/updateSubscription";
+import { CommonError } from "../../util/errors";
+import { IPayment } from "../../shared/interfaces/payments/IPayment";
+import { ISubscription } from "../../shared/interfaces/ISubscription";
+import { PAYMENT_STATUSES } from "../../shared/enums/PAYMENT_STATUSES";
 
 /**
  * Handles update for the subscription document on payment failure
@@ -14,16 +14,19 @@ import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
  *
  * @throws { CommonError } - If the subscription status is not 'Active' or 'PaymentFailed'
  */
-export const handleFailedSubscriptionPayment = async (subscription: ISubscription, payment: IPayment): Promise<void> => {
+export const handleFailedSubscriptionPayment = async (
+  subscription: ISubscription,
+  payment: IPayment
+): Promise<void> => {
   const failedPayment = {
     paymentStatus: payment.status,
-    paymentId: payment.id
+    paymentId: payment.id,
   };
 
-  if (subscription.status === 'Active') {
-    subscription.status = 'PaymentFailed';
+  if (subscription.status === "Active") {
+    subscription.status = "PaymentFailed";
     subscription.paymentFailures = [failedPayment];
-  } else if (subscription.status === 'PaymentFailed') {
+  } else if (subscription.status === "PaymentFailed") {
     subscription.paymentFailures.push(failedPayment);
 
     await updateSubscription(subscription);
@@ -47,7 +50,7 @@ export const handleFailedSubscriptionPayment = async (subscription: ISubscriptio
     updateSubscription(subscription),
     await proposalDb.update({
       id: subscription.proposalId,
-      paymentState: PAYMENT_STATUSES.FAILED
-    })
+      paymentState: PAYMENT_STATUSES.FAILED,
+    }),
   ]);
 };

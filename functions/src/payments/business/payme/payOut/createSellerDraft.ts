@@ -1,20 +1,21 @@
-import { ISeller } from '../../../../shared/interfaces/payments/payme/ISeller';
-import { sellerDb } from '../../../db/sellers';
-import { BankAccountDetailsDb } from '../../../../payments/db/bankAccountDetails';
-import { NotFoundError } from '../../../../util/errors/NotFoundError';
+import { ISeller } from "../../../../shared/interfaces/payments/payme/ISeller";
+import { sellerDb } from "../../../db/sellers";
+import { BankAccountDetailsDb } from "../../../../payments/db/bankAccountDetails";
+import { NotFoundError } from "../../../../util/errors/NotFoundError";
 
 export const createSellerDraft = async (userId: string): Promise<ISeller> => {
-    const bankAccountDetails = await BankAccountDetailsDb.get(userId);
+  const bankAccountDetails = await BankAccountDetailsDb.get(userId);
 
-    if(!bankAccountDetails) throw new NotFoundError(`{userId: ${userId}}`, 'bankAccountDetails');
+  if (!bankAccountDetails)
+    throw new NotFoundError(`{userId: ${userId}}`, "bankAccountDetails");
 
-    const sellerDraft = {
-        userId,
-        bankAccountDetails,
-        paymeSellerId: '',
-        status: 'draft',
-        lastError: '',
-    };
+  const sellerDraft = {
+    userId,
+    bankAccountDetails,
+    paymeSellerId: "",
+    status: "draft",
+    lastError: "",
+  };
 
-    return await sellerDb.add(sellerDraft);
+  return await sellerDb.add(sellerDraft);
 };

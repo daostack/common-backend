@@ -1,4 +1,6 @@
-import * as yup from 'yup';
-import { hideContentDataValidationScheme } from '../schemas/hideContentDataValidationScheme';
+import * as yup from "yup";
+import { hideContentDataValidationScheme } from "../schemas/hideContentDataValidationScheme";
 
-export type HideContentPayload = yup.InferType<typeof hideContentDataValidationScheme>;
+export type HideContentPayload = yup.InferType<
+  typeof hideContentDataValidationScheme
+>;

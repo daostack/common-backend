@@ -1,10 +1,10 @@
-import moment from 'moment';
-import { v4 } from 'uuid';
-import { createSubscriptionPayment } from '../handlers/createSubscriptionPayment';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { createEvent } from '../../util/db/eventDbService';
-import { subscriptionDb } from '../database';
-import { ISubscription } from '../../shared/interfaces/ISubscription';
+import moment from "moment";
+import { v4 } from "uuid";
+import { createSubscriptionPayment } from "../handlers/createSubscriptionPayment";
+import { EVENT_TYPES } from "../../shared/enums/EVENT_TYPES";
+import { createEvent } from "../../util/db/eventDbService";
+import { subscriptionDb } from "../database";
+import { ISubscription } from "../../shared/interfaces/ISubscription";
 
 /**
  * Charges one subscription (only if the due date is
@@ -12,10 +12,10 @@ import { ISubscription } from '../../shared/interfaces/ISubscription';
  *
  * @param subscriptionId - the id of the subscription, that we want to charge
  */
-export const chargeSubscriptionById = async (subscriptionId: string): Promise<void> => {
-  await chargeSubscription(
-    await subscriptionDb.get(subscriptionId)
-  );
+export const chargeSubscriptionById = async (
+  subscriptionId: string
+): Promise<void> => {
+  await chargeSubscription(await subscriptionDb.get(subscriptionId));
 };
 
 /**
@@ -24,10 +24,17 @@ export const chargeSubscriptionById = async (subscriptionId: string): Promise<vo
  *
  * @param subscription - the subscription entity
  */
-export const chargeSubscription = async (subscription: ISubscription): Promise<void> => {
+export const chargeSubscription = async (
+  subscription: ISubscription
+): Promise<void> => {
   // Check if the due date is in the past (only the date and not the time)
-  if (!moment(subscription.dueDate.toDate()).isSameOrBefore(new Date(), 'day')) {
-    logger.error(`Trying to charge subscription ${subscription.id}, but the due date is in the future!`, { subscription });
+  if (
+    !moment(subscription.dueDate.toDate()).isSameOrBefore(new Date(), "day")
+  ) {
+    logger.error(
+      `Trying to charge subscription ${subscription.id}, but the due date is in the future!`,
+      { subscription }
+    );
 
     return;
   }
@@ -38,8 +45,8 @@ export const chargeSubscription = async (subscription: ISubscription): Promise<v
       sessionId: v4(),
     });
   } catch (e) {
-    logger.error('Payment for subscription has failed!', {
-      subscriptionId: subscription.id
+    logger.error("Payment for subscription has failed!", {
+      subscriptionId: subscription.id,
     });
 
     await createEvent({

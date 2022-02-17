@@ -1,13 +1,13 @@
-import * as functions from 'firebase-functions';
+import * as functions from "firebase-functions";
 
-import backupUtil from '../util/backup';
+import backupUtil from "../util/backup";
 
 export const backup = functions.pubsub
-  .schedule('0 */3 * * *')
+  .schedule("0 */3 * * *")
   .onRun(async () => {
-    logger.info('🚀 Beginning backup procedure');
+    logger.info("🚀 Beginning backup procedure");
 
     await backupUtil.backup();
 
-    logger.info('✨ Backup procedure done successfully');
+    logger.info("✨ Backup procedure done successfully");
   });

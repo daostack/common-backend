@@ -1,16 +1,16 @@
-import { firestore } from 'firebase-admin';
+import { firestore } from "firebase-admin";
 import Timestamp = firestore.Timestamp;
 
-import { validate } from '../../util/validate';
+import { validate } from "../../util/validate";
 
-import { commonDb } from '../database';
-import { createEvent } from '../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { ICommon } from '../../shared/interfaces/ICommon';
-import { ICommonLink } from '../../shared/interfaces/ICommonLink';
-import { ICommonRule } from '../../shared/interfaces/ICommonRule';
-import { CreateCommonPayload } from '../../shared/types/CreateCommonPayload';
-import { createCommonDataValidationScheme } from '../../shared/schemas/createCommonDataValidationScheme';
+import { commonDb } from "../database";
+import { createEvent } from "../../util/db/eventDbService";
+import { EVENT_TYPES } from "../../shared/enums/EVENT_TYPES";
+import { ICommon } from "../../shared/interfaces/ICommon";
+import { ICommonLink } from "../../shared/interfaces/ICommonLink";
+import { ICommonRule } from "../../shared/interfaces/ICommonRule";
+import { CreateCommonPayload } from "../../shared/types/CreateCommonPayload";
+import { createCommonDataValidationScheme } from "../../shared/schemas/createCommonDataValidationScheme";
 
 /**
  * Creates common for the provided payload. Please note that this is
@@ -52,10 +52,12 @@ export const createCommon = async (
     rules: (rules as ICommonRule[]) || [],
     links: (links as ICommonLink[]) || [],
 
-    members: [{
-      userId,
-      joinedAt: Timestamp.now()
-    }],
+    members: [
+      {
+        userId,
+        joinedAt: Timestamp.now(),
+      },
+    ],
 
     metadata: {
       byline,
@@ -68,16 +70,16 @@ export const createCommon = async (
       searchable,
     },
 
-    register: 'na',
+    register: "na",
     reservedBalance: 0,
-    active: true
+    active: true,
   });
 
   // Broadcast the common created event
   await createEvent({
     userId,
     objectId: common.id,
-    type: EVENT_TYPES.COMMON_CREATED
+    type: EVENT_TYPES.COMMON_CREATED,
   });
 
   return common;

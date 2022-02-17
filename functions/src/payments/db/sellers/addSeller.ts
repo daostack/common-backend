@@ -1,22 +1,20 @@
+import { firestore } from "firebase-admin";
+import { ISeller } from "../../../shared/interfaces/payments/payme/ISeller";
+import { SellersCollection } from "./index";
+import { v4 } from "uuid";
+import { BaseEntity } from "../../../shared/types/BaseEntity";
 
-import { firestore } from 'firebase-admin';
-import { ISeller } from '../../../shared/interfaces/payments/payme/ISeller';
-import { SellersCollection } from './index';
-import { v4 } from 'uuid'
-import { BaseEntity } from '../../../shared/types/BaseEntity';
-
-
-export const addSeller = async (seller: Omit<ISeller,BaseEntity> ): Promise<ISeller> => {
+export const addSeller = async (
+  seller: Omit<ISeller, BaseEntity>
+): Promise<ISeller> => {
   const sellerDoc: ISeller = {
     id: v4(),
     createdAt: firestore.Timestamp.now(),
     updatedAt: firestore.Timestamp.now(),
-    ...seller
+    ...seller,
   };
 
-  await SellersCollection
-    .doc(sellerDoc.id)
-    .set(sellerDoc);
+  await SellersCollection.doc(sellerDoc.id).set(sellerDoc);
 
-  return sellerDoc
+  return sellerDoc;
 };

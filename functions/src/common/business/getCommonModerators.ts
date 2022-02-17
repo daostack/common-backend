@@ -1,7 +1,9 @@
-import { PERMISSION } from '../../shared/enums/PERMISSION';
-import { commonDb } from '../database';
+import { PERMISSION } from "../../shared/enums/PERMISSION";
+import { commonDb } from "../database";
 
-export const getCommonModerators = async (commonId: string): Promise<string[]> => {
+export const getCommonModerators = async (
+  commonId: string
+): Promise<string[]> => {
   const common = await commonDb.get(commonId);
 
   const moderators = common.members

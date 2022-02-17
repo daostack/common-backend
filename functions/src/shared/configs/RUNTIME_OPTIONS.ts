@@ -1,3 +1,3 @@
 export const RUNTIME_OPTIONS = {
-    timeoutSeconds: 540,
+  timeoutSeconds: 540,
 };

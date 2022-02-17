@@ -1,25 +1,25 @@
-import { v4 } from 'uuid';
-import { firestore } from 'firebase-admin';
+import { v4 } from "uuid";
+import { firestore } from "firebase-admin";
 
-import { db } from '../index';
-import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { IEvent } from '../../shared/interfaces/IEvent';
-import { BaseEntity } from '../../shared/types/BaseEntity';
+import { db } from "../index";
+import { COLLECTIONS } from "../../shared/enums/COLLECTIONS";
+import { IEvent } from "../../shared/interfaces/IEvent";
+import { BaseEntity } from "../../shared/types/BaseEntity";
 
 export const eventCollection = db.collection(COLLECTIONS.Events);
 
-export const createEvent = async (doc: Omit<IEvent, BaseEntity>): Promise<IEvent> => {
+export const createEvent = async (
+  doc: Omit<IEvent, BaseEntity>
+): Promise<IEvent> => {
   const eventDoc: IEvent = {
     ...doc,
     id: v4(),
 
     createdAt: firestore.Timestamp.fromDate(new Date()),
-    updatedAt: firestore.Timestamp.fromDate(new Date())
+    updatedAt: firestore.Timestamp.fromDate(new Date()),
   };
 
-  await eventCollection
-    .doc(eventDoc.id)
-    .set(eventDoc);
+  await eventCollection.doc(eventDoc.id).set(eventDoc);
 
   return eventDoc;
 };

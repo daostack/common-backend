@@ -1,1 +1,1 @@
-export * from './getReportByType';
+export * from "./getReportByType";

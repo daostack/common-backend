@@ -1,4 +1,4 @@
-import { CommonError } from './errors';
+import { CommonError } from "./errors";
 
 interface IExternalErrorData {
   errorCode: string;
@@ -9,21 +9,26 @@ interface IExternalErrorData {
   [key: string]: any;
 }
 
-export const externalRequestExecutor = async <T = any>(func: () => T | Promise<T>, data: IExternalErrorData): Promise<T> => {
+export const externalRequestExecutor = async <T = any>(
+  func: () => T | Promise<T>,
+  data: IExternalErrorData
+): Promise<T> => {
   try {
     return await func();
   } catch (err) {
-    logger.warn('External error response: ', {
+    logger.warn("External error response: ", {
       data: err.response?.data,
-      error: err
+      error: err,
     });
 
     throw new CommonError(
-      data.message || `External service failed. ErrorCode: ${data.errorCode}`, {
-      userMessage: 'Request to external service failed. Please try again later',
-      data,
-      response: err.response?.data
-    }
+      data.message || `External service failed. ErrorCode: ${data.errorCode}`,
+      {
+        userMessage:
+          "Request to external service failed. Please try again later",
+        data,
+        response: err.response?.data,
+      }
     );
   }
 };
