@@ -9,7 +9,7 @@ import { IEvent } from '../../shared/interfaces/IEvent';
 
 export const onFundingRequestInvoicesUploaded = functions.firestore
     .document(`/${COLLECTIONS.Events}/{id}`)
-    .onCreate(async (eventSnap, context) => {
+    .onCreate(async (eventSnap, _context) => {
         const event = eventSnap.data() as IEvent;
 
         if (event.type === EVENT_TYPES.FUNDING_REQUEST_INVOICES_UPLOADED) {

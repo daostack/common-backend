@@ -16,7 +16,7 @@ export const cancelSubscription = async (subscription: ISubscription, cancellati
 
   await updateSubscription(subscription);
 
-  // If the subscription is canceled by payment failure we shoukd
+  // If the subscription is canceled by payment failure we should
   if (cancellationReason === CANCELLATION_REASON.CanceledByPaymentFailure) {
     await revokeMembership(subscription);
   }

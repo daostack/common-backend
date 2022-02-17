@@ -1,6 +1,5 @@
 import admin from 'firebase-admin';
 import Timestamp = admin.firestore.Timestamp;
-import { v4 } from 'uuid';
 
 import { IUser } from '../../shared/interfaces/IUser';
 import { UserCollection } from './index';
