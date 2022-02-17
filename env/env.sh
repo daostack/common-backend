@@ -1,4 +1,5 @@
 #!/bin/bash
+cd ..
 
 CURRENTDIR=$(pwd)
 DIRNAME=$(dirname "$0")
