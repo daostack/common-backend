@@ -1,5 +1,0 @@
-{
-    "hooks": {
-        "pre-commit": "cd ./functions; npm run hooks:precommit"
-    }
-}
