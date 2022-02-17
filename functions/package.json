@@ -22,7 +22,7 @@
     "use:production": "firebase use production && ./env/env.sh -prod",
     "deploy:indexes": "npm run use:staging && firebase deploy -only firestore:indexes",
     "deploy:indexes:prod": "npm run use:production && firebase deploy -only firestore:indexes",
-    "hooks:precommit": "bash ../bin/_check-branch-naming.sh"
+    "prepare": "husky install"
   },
   "dependencies": {
     "@google-cloud/secret-manager": "^3.2.1",
