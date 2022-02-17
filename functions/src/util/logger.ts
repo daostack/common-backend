@@ -65,6 +65,7 @@ export const logger = pino({
   })
 })
 
+// @ts-ignore
 global.logger = {
   debug: (message, context, args) => {
     logger.debug({ message, context, args })
