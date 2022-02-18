@@ -1,6 +1,5 @@
 {
-  "hosting": {
-    "public": "public",
+    "public": "hosting/public",
     "ignore": [
       "firebase.json",
       "**/.*",
@@ -50,5 +49,5 @@
         "type": 301
       }
     ]
-  }
 }
+  

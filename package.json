@@ -28,6 +28,7 @@
     "test:watch": "jest --watch",
     "deploy:indexes": "npm run use:staging && firebase deploy -only firestore:indexes",
     "deploy:indexes:prod": "npm run use:production && firebase deploy -only firestore:indexes",
+    "deploy:hosting:prod": "npm run use:production && firebase deploy --only hosting",
     "hooks:precommit": "bash ./bin/_check-branch-naming.sh"
   },
   "devDependencies": {
