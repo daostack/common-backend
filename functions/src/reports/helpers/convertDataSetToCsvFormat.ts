@@ -33,6 +33,10 @@ export const convertDataSetToCsvFormat = (dataSet: Array<Record<string, any>>) =
                                     : (new Timestamp(rawData[i].seconds, rawData[i].nanoseconds)).toDate().toLocaleString();
 
                     continue;
+                } else if(rawData[i]._seconds && rawData[i]._nanoseconds) {
+                    flattenKeys[i] = (new Timestamp(rawData[i]._seconds, rawData[i]._nanoseconds)).toDate().toLocaleString();
+
+                    continue;
                 }
 
                 const flatData = flattenData(rawData[i]);

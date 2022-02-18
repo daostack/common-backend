@@ -13,6 +13,7 @@ import { paymentDb } from '../../payments/db/payments';
 import { BankAccountDetailsDb } from '../../payments/db/bankAccountDetails';
 import { discussionMessageDb } from '../../discussionMessage/database'
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
+import { GENDERS } from '../../shared/enums/GENDERS';
 import { ICommon } from '../../shared/interfaces';
 
 export const getUsersSummaries = async () => {
@@ -21,12 +22,20 @@ export const getUsersSummaries = async () => {
     const nonEmtyCommons = (await commonDb.getMany({})).filter(common => !!common.members.length);
 
     const getUserBankAccountDetails = async (userId: string) => {
-        const bankAccountDetails = await BankAccountDetailsDb.getMany({userId})[0];
-    
+        const bankAccountDetails = (await BankAccountDetailsDb.getMany({userId}))[0];
+
         if(!bankAccountDetails) return null;
 
         return Object.fromEntries(
-            Object.entries(bankAccountDetails).map(entry => Array.isArray(entry[1]) ? [entry[0], JSON.stringify(entry[1])] : [entry[0], entry[1]])
+            Object.entries(bankAccountDetails)
+            .map(
+                entry =>
+                    Array.isArray(entry[1])
+                    ? [entry[0], JSON.stringify(entry[1])]
+                    : entry[0] === 'gender'
+                        ? [entry[0], GENDERS[entry[1]]]
+                        : entry
+            )
         );
     };
 
@@ -171,8 +180,8 @@ export const getUsersSummaries = async () => {
 
                         return userSummaries;
                     } catch(err) {
-                        logger.error('[getReportByType getUsersSummaries] Smth went wrong: ', err);
-                        throw err;
+                        logger.error('[getReportByType getUsersSummaries]', err);
+                        return null;
                     }
                 }
     ))).sort(sortByUserNames);

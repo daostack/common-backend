@@ -1,4 +1,6 @@
 export const sortByCommonNames = (a: Record<string, any>, b: Record<string, any>) => {
+    if (a === null || b === null) return -1;
+
     const commonA = a.common_name.toUpperCase();
     const commonB = b.common_name.toUpperCase();
 
