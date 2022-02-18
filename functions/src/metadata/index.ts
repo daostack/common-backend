@@ -7,7 +7,7 @@ import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
 
 const metadataRouter = commonRouter();
 
-metadataRouter.get('/app', (req, res) => {
+metadataRouter.get('/app', (_req, res) => {
   res
     .status(200)
     .send({
@@ -20,7 +20,7 @@ metadataRouter.get('/headers', async (req, res) => {
   res.send(req.ipAddress);
 });
 
-metadataRouter.get('/addJoinedAt', async (req, res) => {
+metadataRouter.get('/addJoinedAt', async (_req, res) => {
   await addJoinedAtDateToAllCommonMembers();
 
   res

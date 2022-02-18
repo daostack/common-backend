@@ -323,7 +323,6 @@ export const notifyData: Record<string, IEventObject> = {
         proposalData,
         commonData,
         proposalOwnerData: (await getUserById(proposalData.proposerId)).data(),
-        commonOwnerData: (await getUserById(commonData.metadata.founderId)).data(),
         cardMetadata: cards[0]?.metadata
       };
     },
@@ -338,9 +337,8 @@ export const notifyData: Record<string, IEventObject> = {
         path: `ProposalScreen/${commonData.id}/${proposalData.id}`
       };
     },
-    email: ({ proposalOwnerData, commonOwnerData, proposalData, commonData }: {
+    email: ({ proposalOwnerData, proposalData, commonData }: {
       proposalOwnerData: IUser;
-      commonOwnerData: IUser;
       proposalData: IFundingRequestProposal;
       commonData: ICommon;
       cardMetadata: ICardMetadata;

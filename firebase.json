@@ -1,7 +1,7 @@
 {
   "functions": {
     "predeploy": [
-      "npm run build"
+      "cd functions; npm run build"
     ],
     "source": "functions"
   },

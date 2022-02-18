@@ -1,4 +1,4 @@
-import { ILogger } from './util/logger';
+import { Logger } from '@types/pino'
 
 declare global {
   declare namespace Express {
@@ -25,11 +25,7 @@ declare global {
     export interface ProcessEnv {
       NODE_ENV: 'dev' | 'production' | 'staging' | 'test';
     }
-
-    interface Global {
-      logger: ILogger;
-    }
   }
 
-  declare const logger: ILogger;
+  declare const logger: Logger;
 }

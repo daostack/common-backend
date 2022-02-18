@@ -3,7 +3,7 @@ import { firestore } from 'firebase-admin';
 import { ISeller } from '../../../shared/interfaces/payments/payme/ISeller';
 import { SellersCollection } from './index';
 import { v4 } from 'uuid'
-import { BaseEntity } from 'functions/src/shared/types/BaseEntity';
+import { BaseEntity } from '../../../shared/types/BaseEntity';
 
 
 export const addSeller = async (seller: Omit<ISeller,BaseEntity> ): Promise<ISeller> => {

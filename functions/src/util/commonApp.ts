@@ -43,7 +43,7 @@ export const commonApp = (router?: express.Router, options?: ICommonAppOptions):
   }
 
   // Add simple health check
-  app.get('/health', (req, res) => {
+  app.get('/health', (_req, res) => {
     const health = {
       message: 'OK',
       healthy: true,

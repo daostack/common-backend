@@ -1,5 +1,5 @@
 import { responseExecutor } from '../../../util';
-import { ArgumentError, AlreadyExistsError } from '../../../util/errors';
+import { AlreadyExistsError } from '../../../util/errors';
 import { validate } from '../../../util/validate';
 import { bankAccountDetailsValidationSchema } from '../../../shared/schemas/bankAccountsValidationSchema';
 import { bankAccountDetailsService } from '../../services/bankAccountDetails'
