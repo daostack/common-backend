@@ -20,11 +20,9 @@ export const withdrawBalance = async (userId: string): Promise<true | IPaymeErro
         language: 'en'
     }
 
-    let res;
-
     try {
         logger.notice('Trying to withdraw balance', { userId })
-        res = await paymePayOutProvider.withdrawBalance(body);
+        await paymePayOutProvider.withdrawBalance(body);
     } catch (e) {
         logger.error('Could not withdraw balance!', { userId, response: e.data.response })
         return e.data.response as IPaymeError;
