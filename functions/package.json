@@ -22,6 +22,7 @@
     "use:production": "firebase use production && ../env/env.sh -prod",
     "deploy:indexes": "npm run use:staging && firebase deploy -only firestore:indexes",
     "deploy:indexes:prod": "npm run use:production && firebase deploy -only firestore:indexes",
+    "deploy:hosting:prod": "npm run use:production && firebase deploy --only hosting",
     "prepare:hooks": "cd .. ; husky install"
   },
   "lint-staged": {
