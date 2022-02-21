@@ -19,6 +19,7 @@ export interface IEnv {
       sender: string;
       payoutEmail: string;
       adminMail: string;
+      office: string;
     };
 
     payme: {
