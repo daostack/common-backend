@@ -12,7 +12,8 @@
   "mail": {
     "sender": "support@common.io",
     "payoutEmail": "payout@common.io",
-    "adminMail": "support@common.io"
+    "adminMail": "support@common.io",
+    "office": "hi@common.io"
   },
   "payme": {
     "apiUrl": "https://ng.paymeservice.com/api"
