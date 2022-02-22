@@ -28,9 +28,20 @@ export const hasAbsoluteMajority = async (proposal: IProposal, common?: ICommon)
 
   const votes = countVotes(proposal);
 
-  const actualProposalVotes = proposal.votes.filter(vote => vote.voteOutcome !== VOTE_OUTCOME.ABSTAINED);
+  const notAbstainedMembers = common.members.filter(
+    member => {
+      const memberVote = proposal.votes.find(vote => vote.voterId === member.userId);
 
-  const votesNeededForMajority = Math.floor(actualProposalVotes.length / 2) + 1;
+      if(
+        !memberVote
+        || memberVote.voteOutcome !== VOTE_OUTCOME.ABSTAINED
+      ) return true;
+
+      return false;
+    }
+  );
+
+  const votesNeededForMajority = Math.floor(notAbstainedMembers.length / 2) + 1;
 
   return votes.votesAgainst >= votesNeededForMajority
     || votes.votesFor >= votesNeededForMajority;
