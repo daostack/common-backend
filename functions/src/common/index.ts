@@ -10,6 +10,7 @@ import * as triggers from './triggers';
 import { commonDb } from './database';
 import { deleteCommon } from './business/deleteCommon';
 import { deactivateCommon } from './business/deactivateCommon';
+import { fundCommon } from './business/fundCommon';
 
 const router = commonRouter();
 
@@ -86,6 +87,22 @@ router.post('/deactivate', async (req, res, next) => {
       next,
       successMessage: 'Common deactivated successfully'
     });
+});
+
+router.post('/fund', async (req, res, next) => {
+  await responseExecutor(
+    async () => {
+        return await fundCommon({
+          ...req.body,
+          userId: req.user.uid
+        });
+    }, {
+        req,
+        res,
+        next,
+        successMessage: 'Ok!'
+    }
+  );
 });
 
 export const commonsApp = functions

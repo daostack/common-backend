@@ -37,4 +37,3 @@ export interface IUpdateBuyerTokenStatus {
     status_error_code: string
     transaction_id: string
 }
-

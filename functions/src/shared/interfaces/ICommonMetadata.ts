@@ -1,4 +1,4 @@
-import { Contribution } from '../types/Contribution';
+import { CONTRIBUTIONS } from '../enums/CONTRIBUTIONS';
 
 export interface ICommonMetadata {
     byline?: string;
@@ -20,7 +20,7 @@ export interface ICommonMetadata {
      * month, that they are member of the common,
      * or only when they join
      */
-    contributionType: Contribution;
+    contributionType: CONTRIBUTIONS;
   
     /**
      * Allow users to join common with zero contribution

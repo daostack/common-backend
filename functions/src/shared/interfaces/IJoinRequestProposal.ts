@@ -2,7 +2,7 @@ import { IBaseProposal } from './IBaseProposal';
 import { IProposalDescription } from './IProposalDescription';
 
 import { RequestToJoinState } from '../types/RequestToJoinState';
-import { Contribution } from '../types/Contribution';
+import { CONTRIBUTIONS } from '../enums/CONTRIBUTIONS';
 
 import { PAYMENT_STATUSES } from '../enums/PAYMENT_STATUSES';
 import { PROPOSAL_TYPES } from '../enums/PROPOSAL_TYPES';
@@ -45,7 +45,7 @@ import { PROPOSAL_TYPES } from '../enums/PROPOSAL_TYPES';
       /**
        * Whether the contribution will be monthly or one time
        */
-      fundingType: Contribution;
+      fundingType: CONTRIBUTIONS;
   
       /**
        * The card that will be charged if the

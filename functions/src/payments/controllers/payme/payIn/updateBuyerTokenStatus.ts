@@ -6,13 +6,15 @@ import { IUpdateBuyerTokenStatus } from "../../../../shared/interfaces/payments/
 import { redis } from "../../../../util/redis";
 import { PAYME_STATUS } from '../../../../shared/enums/payme/STATUSES';
 import { userDb } from '../../../../users/database';
-
+import { createEvent } from '../../../../util/db/eventDbService';
+import { EVENT_TYPES } from '../../../../shared/enums/EVENT_TYPES';
 
 // Function to recieve updates from PayMe
 // transaction_id is the cardId
 export const updateBuyerTokenStatus = async (req, res, next) =>
     await responseExecutor(
         async () => {
+            const { isCommonFundingProcess } = req.query;
             const { body } = req;
 
             const { 
@@ -49,6 +51,12 @@ export const updateBuyerTokenStatus = async (req, res, next) =>
             }
 
             await paymePayInService.updateBuyerTokenStatus(body, { userId, cardId });
+
+            if (isCommonFundingProcess)
+                await createEvent({
+                    objectId: cardId,
+                    type: EVENT_TYPES.COMMON_FUNDED
+                });
 
             return null;
         },

@@ -17,6 +17,7 @@ import { PAYMENT_STATUSES } from "../../../../shared/enums/PAYMENT_STATUSES";
 import { SALE_STATUS } from "../../../../shared/enums/payme/STATUSES";
 import { IPayment } from "../../../../shared/interfaces/payments/IPayment";
 import { PROPOSAL_TYPES } from '../../../../shared/enums/PROPOSAL_TYPES';
+import { CONTRIBUTIONS } from "../../../../shared/enums/CONTRIBUTIONS";
 import { getPaymentFee } from "./getPaymentFee";
 
 export const chargeBuyerToken = async (proposalId: string, subscriptionId?: string): Promise<IPayment> => {
@@ -84,7 +85,7 @@ export const chargeBuyerToken = async (proposalId: string, subscriptionId?: stri
     const { fee, error: feeError } = await getPaymentFee(payme_sale_id);
 
     const payment = await paymentDb.add({
-        type: 'one-time',
+        type: CONTRIBUTIONS.ONE_TIME,
         status: determinePaymentStatus(payme_sale_status),
         amount: {
             amount: funding,

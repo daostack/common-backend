@@ -5,13 +5,13 @@ import { IPaymentSource } from './IPaymentSource';
 import { Nullable } from '../../types/Nullable';
 import { IPaymentFees } from './IPaymentFees';
 import { PAYMENT_STATUSES } from '../../enums/PAYMENT_STATUSES';
-
+import { CONTRIBUTIONS } from '../../enums/CONTRIBUTIONS';
 
 export interface IPayment extends IBaseEntity {
     /**
      * Whether the payment was one-time payment or result of a subscription
      */
-    type: 'one-time' | 'subscription';
+    type: CONTRIBUTIONS;
 
     /**
      * The current status of the payment
@@ -41,7 +41,7 @@ export interface IPayment extends IBaseEntity {
     /**
      * The ID of the proposal, for which the payment was created
      */
-    proposalId: string;
+    proposalId?: string;
 
     /*
      *  The ID of the common that is the beneficiary of the payment

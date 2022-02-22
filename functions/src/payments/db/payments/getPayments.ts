@@ -5,6 +5,7 @@ import { PaymentsCollection } from './index';
 import Query = admin.firestore.Query;
 import { CommonError } from '../../../util/errors';
 import { PAYMENT_STATUSES } from '../../../shared/enums/PAYMENT_STATUSES';
+import { CONTRIBUTIONS } from '../../../shared/enums/CONTRIBUTIONS'; 
 export interface IGetPaymentsOptions {
   /**
    * Get all payments with ID (should be only one)
@@ -68,7 +69,7 @@ export const getPayments = async (options: IGetPaymentsOptions): Promise<IPaymen
 
   if (options.subscriptionId) {
     paymentsQuery = paymentsQuery
-      .where('type', '==', 'subscription')
+      .where('type', '==', CONTRIBUTIONS.SUBSCRIPTION)
       .where('subscription.id', '==', options.subscriptionId);
   }
 
