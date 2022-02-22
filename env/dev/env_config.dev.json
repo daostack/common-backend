@@ -12,7 +12,8 @@
   "mail": {
     "sender": "team@common.io",
     "payoutEmail": "payout@common.io",
-    "adminMail": "ariel@daostack.io"
+    "adminMail": "ariel@daostack.io",
+    "office": "hi@common.io"
   },
   "payme": {
     "apiUrl": "https://preprod.paymeservice.com/api"
