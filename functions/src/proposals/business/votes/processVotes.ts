@@ -31,6 +31,7 @@ export const processVote = async (vote: IVote, action: String): Promise<void> =>
 
       proposal.votesFor = currentVoteCount.votesFor;
       proposal.votesAgainst = currentVoteCount.votesAgainst;
+      proposal.votesAbstained = currentVoteCount.votesAbstained;
 
       // Check for vote flip (but not on the first vote)
       if (votesBefore.outcome !== currentVoteCount.outcome && proposal.votes.length > 1) {
