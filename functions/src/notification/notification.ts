@@ -343,6 +343,7 @@ export const notifyData: Record<string, IEventObject> = {
       commonData: ICommon;
       cardMetadata: ICardMetadata;
     }): IDynamicTemplateArgs[] => {
+      //payoutlog - pass callback function to mailer, and write the function
       const from = proposalData.fundingRequest.amount === 0 ? env.mail.sender : env.mail.payoutEmail;
       return [
         ...(proposalData.fundingRequest.amount ? [{
@@ -700,6 +701,7 @@ export const notifyData: Record<string, IEventObject> = {
         }
         | null
     ): IDynamicTemplateArgs => {
+      //payoutlog - add callback function
       if (!eventNotifyData) return null;
 
       const { proposerData, proposalData } = eventNotifyData;

@@ -48,13 +48,16 @@ export const onPaymeSellerValidationApproved = functions.firestore
                 const { proposerId, fundingRequest: { amount }, commonId, actualAmountFromInvoices } = proposal.data() as IFundingRequestProposal;
 
                 // this is optimistic atm, need to add error handlers along the way
-                await transferFunds({
+                let transferFundsResponse = await transferFunds({
                     fromSeller: await getTrusteeStoreKey(),
                     toSeller: paymeSellerId,
                     actualAmountFromInvoices
                 })
+                //payoutlog - please check if this function returns correct errors
+                if ( transferFundsResponse != true ) return
 
                 const err = await withdrawBalance(proposerId) as IPaymeError;
+                //payoutlog - please check if this function returns correct errors
 
                 if (!!err && err.status_code != '0') {
                     logger.error("could not withdraw funds!", { err, proposal })

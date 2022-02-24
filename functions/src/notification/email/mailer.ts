@@ -16,6 +16,9 @@ const setApiKey = async () => {
 };
 
 export const sendMailDynamicTemplate = async (
+  
+  //payoutlog - add option to pass optional callback function, and handle success/failure there
+
   dynamicTemplateArgs: IDynamicTemplateArgs
 ) => {
   await setApiKey();

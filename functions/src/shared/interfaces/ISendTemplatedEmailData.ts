@@ -7,4 +7,9 @@ export interface IDynamicTemplateArgs {
   dynamicTemplateData?: { [key: string]: any };
   templateId: EMAIL_TEMPLATE_IDS;
   templateName: string;
+
 }
+
+//payoutlog - add function that will be called: A. before trying to send B. after success C. after failure
+//function must accept the full payload, plus 3 types of ENUMS for the 3 scenarios
+
