@@ -25,7 +25,7 @@ export const createPayoutLog = async (
 
   const payoutLog = await payoutLogDb.add({
     proposalId: payload.proposalId,
-    desc: payload.desc
+    desc: payload.description
   });
 
   return payoutLog;

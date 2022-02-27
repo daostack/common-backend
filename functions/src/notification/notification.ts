@@ -32,6 +32,7 @@ import { NOTIFICATIONS_CONFIG } from '../shared/configs/NOTIFICATIONS_CONFIG';
 import { createEvent } from '../util/db/eventDbService';
 import { EMAIL_TEMPLATE_IDS } from '../shared/enums/EMAIL_TEMPLATES';
 import { testFlag } from './helpers';
+import { payoutEmailLogger } from '../payoutLogs/services'
 
 const messaging = admin.messaging();
 
@@ -343,7 +344,6 @@ export const notifyData: Record<string, IEventObject> = {
       commonData: ICommon;
       cardMetadata: ICardMetadata;
     }): IDynamicTemplateArgs[] => {
-      // payoutlog - pass callback function to mailer, and write the function
       const from = proposalData.fundingRequest.amount === 0 ? env.mail.sender : env.mail.payoutEmail;
       return [
         ...(proposalData.fundingRequest.amount ? [{
@@ -364,7 +364,8 @@ export const notifyData: Record<string, IEventObject> = {
             commonName: commonData.name,
             fromEmail: from,
             uploadInvoicesPageLink: `${env.endpoints.appDomain}/invoices/submission/${proposalData.id}`,
-          }
+          },
+          cbFunction: payoutEmailLogger
         }]: [{
           dest: proposalOwnerData.email,
           from,
@@ -377,7 +378,8 @@ export const notifyData: Record<string, IEventObject> = {
             proposal: (proposalData as any).description.title,
             commonName: commonData.name,
             fromEmail: from
-          }
+          },
+          cbFunction: payoutEmailLogger
         }]),
         {
           dest: env.mail.adminMail,
@@ -400,7 +402,8 @@ export const notifyData: Record<string, IEventObject> = {
             submittedOn: proposalData.createdAt.toDate(),
             passedOn: new Date(),
             log: 'Funding request accepted'
-          }
+          },
+          cbFunction: payoutEmailLogger
         }
       ];
     }
