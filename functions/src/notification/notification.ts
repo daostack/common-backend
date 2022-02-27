@@ -705,7 +705,6 @@ export const notifyData: Record<string, IEventObject> = {
         }
         | null
     ): IDynamicTemplateArgs => {
-      // payoutlog - add callback function
       if (!eventNotifyData) return null;
 
       const { proposerData, proposalData } = eventNotifyData;
@@ -719,8 +718,10 @@ export const notifyData: Record<string, IEventObject> = {
         dynamicTemplateData: {
           proposerName: getNameString(proposerData),
           proposalName: (proposalData as any).description?.title,
+          proposalId: proposalData.id,
           uploadInvoicesPageLink: `${env.endpoints.appDomain}/invoices/submission/${proposalData.id}`,
         },
+        cbFunction: payoutEmailLogger
       }
     }
   },
