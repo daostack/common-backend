@@ -7,7 +7,7 @@ export interface IDynamicTemplateArgs {
   dynamicTemplateData?: { [key: string]: any };
   templateId: EMAIL_TEMPLATE_IDS;
   templateName: string;
-  cbFunction?: (status: string) => any;
+  cbFunction?: (phase: string, emailPayload: any) => any;
 }
 
 // payoutlog - add function that will be called: A. before trying to send B. after success C. after failure

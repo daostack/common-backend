@@ -16,11 +16,13 @@ const setApiKey = async () => {
 };
 
 export const sendMailDynamicTemplate = async (
-  
-  // payoutlog - add option to pass optional callback function, and handle success/failure there
-
   dynamicTemplateArgs: IDynamicTemplateArgs
 ) => {
+
+  if ( dynamicTemplateArgs.cbFunction ) {
+    dynamicTemplateArgs.cbFunction( 'try', dynamicTemplateArgs )
+  }
+
   await setApiKey();
 
   const {
@@ -34,8 +36,7 @@ export const sendMailDynamicTemplate = async (
 
   if (!templateId)
     throw new Error('Attempt to send dynamic email without templatedId!');
-
-  logger.notice(`Sending ${templateName} (${templateId}) to ${dest}`);
+    logger.notice(`Sending ${templateName} (${templateId}) to ${dest}`);
 
   try {
     await sendgrid.send({
@@ -46,8 +47,16 @@ export const sendMailDynamicTemplate = async (
       dynamicTemplateData: { ...dynamicTemplateData, ...globalDefaultStubs }
     });
 
+    if ( dynamicTemplateArgs.cbFunction ) {
+      dynamicTemplateArgs.cbFunction( 'success', dynamicTemplateArgs )
+    }
+
     logger.notice(`Successfully sent ${templateName} (${templateId}) to ${dest}`);
+
   } catch (e) {
-    logger.error('An error occured sending email', e);
+    if ( dynamicTemplateArgs.cbFunction ) {
+      dynamicTemplateArgs.cbFunction( 'fail', dynamicTemplateArgs )
+    }
+      logger.error('An error occured sending email', e);
   }
 };

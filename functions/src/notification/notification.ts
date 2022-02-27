@@ -376,6 +376,7 @@ export const notifyData: Record<string, IEventObject> = {
             testFlag: testFlag(),
             userName: getNameString(proposalOwnerData),
             proposal: (proposalData as any).description.title,
+            proposalId: proposalData.id,
             commonName: commonData.name,
             fromEmail: from
           },
