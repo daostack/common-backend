@@ -53,11 +53,11 @@ export const onPaymeSellerValidationApproved = functions.firestore
                     toSeller: paymeSellerId,
                     actualAmountFromInvoices
                 })
-                //payoutlog - please check if this function returns correct errors
+                // payoutlog - please check if this function returns correct errors
                 if ( transferFundsResponse != true ) return
 
                 const err = await withdrawBalance(proposerId) as IPaymeError;
-                //payoutlog - please check if this function returns correct errors
+                // payoutlog - please check if this function returns correct errors
 
                 if (!!err && err.status_code != '0') {
                     logger.error("could not withdraw funds!", { err, proposal })
