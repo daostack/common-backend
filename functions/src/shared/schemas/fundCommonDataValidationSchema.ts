@@ -2,8 +2,11 @@ import * as yup from 'yup';
 import { CONTRIBUTIONS } from '../enums/CONTRIBUTIONS';
 
 export const fundCommonDataValidationSchema = yup.object({
-              //add paymentId in the req.body
     userId: yup
+      .string()
+      .required(),
+
+    paymentId: yup
       .string()
       .required(),
 

@@ -10,4 +10,10 @@
  * CanceledByUser - The subscription is not active, because the user has canceled it. The membership may
  * still be active, but it will be revoked on the next due date
  */
-export type SubscriptionStatus = 'Pending' | 'Active' | 'CanceledByUser' | 'CanceledByPaymentFailure' | 'PaymentFailed';
+export enum SUBSCRIPTION_STATUSES {
+    PENDING = 'Pending',
+    ACTIVE = 'Active',
+    CANCELED_BY_USER = 'CanceledByUser',
+    CANCELED_BY_PAYMENT_FAILURE = 'CanceledByPaymentFailure',
+    PAYMENT_FAILED = 'PaymentFailed',
+}

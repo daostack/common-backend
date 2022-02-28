@@ -21,5 +21,14 @@ export const subscriptionExists = async (args: ISubscriptionExistsArgs): Promise
     return !(await SubscriptionsCollection.where('proposalId', '==', args.proposalId).get()).empty;
   }
 
+  if (args.commonId && args.userId) {
+    return !(
+      await SubscriptionsCollection
+        .where('userId', '==', args.userId)
+        .where('metadata.common.id', '==', args.commonId)
+        .get()
+    ).empty;
+  }
+
   return subscription ? subscription.exists : false;
 };

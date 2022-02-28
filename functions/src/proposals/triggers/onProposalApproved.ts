@@ -14,6 +14,7 @@ import { proposalDb } from '../database';
 import { chargeBuyerToken } from '../../payments/business/payme/payIn/chargeBuyerToken';
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
 import { CONTRIBUTIONS } from '../../shared/enums/CONTRIBUTIONS';
+import { SUBSCRIPTION_BASE } from '../../shared/enums/SUBSCRIPTION_BASE';
 import { PaymentError } from '../../util/errors';
 import { firestore } from 'firebase-admin';
 
@@ -45,10 +46,24 @@ export const onProposalApproved = functions.firestore
       const proposal = await proposalDb.getJoinRequest(event.objectId);
 
       if (proposal.join.fundingType === CONTRIBUTIONS.MONTHLY) {
-        await createSubscription(proposal);
+        await createSubscription(
+          SUBSCRIPTION_BASE.PROPOSAL,
+          {
+            proposal,
+            fundingAmount: proposal.join.funding,
+            userId: proposal.proposerId,
+            cardId: proposal.join.cardId,
+          }
+        );
       } else {
         if (proposal.join.funding > 0) {
-          const payment = await chargeBuyerToken(proposal.id);
+          const payment = await chargeBuyerToken(
+            SUBSCRIPTION_BASE.PROPOSAL,
+            CONTRIBUTIONS.ONE_TIME,
+            {
+              proposal,
+            }
+          );
 
           await proposalDb.update({
             ...proposal,

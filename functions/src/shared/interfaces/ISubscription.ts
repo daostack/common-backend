@@ -3,9 +3,10 @@ import { firestore } from 'firebase-admin';
 import { IBaseEntity } from './IBaseEntity';
 import { ISubscriptionMetadata } from './ISubscriptionMetadata';
 import { ISubscriptionPayment } from './ISubscriptionPayment';
-import { SubscriptionStatus } from '../types/SubscriptionStatus';
+import { SUBSCRIPTION_STATUSES } from '../enums/SUBSCRIPTION_STATUSES';
 
 export interface ISubscription extends IBaseEntity {
+    //add commonId!!!
     /**
      * Link to the current funding card
      */
@@ -21,7 +22,7 @@ export interface ISubscription extends IBaseEntity {
      * The id of the proposal, from witch the subscription
      * was created
      */
-    proposalId: string;
+    proposalId?: string;
   
     /**
      * When the next payment is going to be created
@@ -31,7 +32,7 @@ export interface ISubscription extends IBaseEntity {
     /**
      * The currents status of the subscription
      */
-    status: SubscriptionStatus;
+    status: SUBSCRIPTION_STATUSES;
   
     /**
      * The amount, that we are going to charge monthly

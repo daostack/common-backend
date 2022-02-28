@@ -14,7 +14,7 @@ import { EVENT_TYPES } from '../../../../shared/enums/EVENT_TYPES';
 export const updateBuyerTokenStatus = async (req, res, next) =>
     await responseExecutor(
         async () => {
-            const { isCommonFundingProcess } = req.query;
+            const { isCommonFundingProcess, paymentId } = req.query;
             const { body } = req;
 
             const { 
@@ -52,9 +52,9 @@ export const updateBuyerTokenStatus = async (req, res, next) =>
 
             await paymePayInService.updateBuyerTokenStatus(body, { userId, cardId });
 
-            if (isCommonFundingProcess)
+            if (isCommonFundingProcess && paymentId)
                 await createEvent({
-                    objectId: cardId,
+                    objectId: paymentId,
                     type: EVENT_TYPES.COMMON_FUNDED
                 });
 

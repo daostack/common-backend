@@ -3,20 +3,8 @@ import { v4 } from 'uuid';
 import { createSubscriptionPayment } from '../handlers/createSubscriptionPayment';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../util/db/eventDbService';
-import { subscriptionDb } from '../database';
 import { ISubscription } from '../../shared/interfaces/ISubscription';
-
-/**
- * Charges one subscription (only if the due date is
- * today or in the past) by the subscription id
- *
- * @param subscriptionId - the id of the subscription, that we want to charge
- */
-export const chargeSubscriptionById = async (subscriptionId: string): Promise<void> => {
-  await chargeSubscription(
-    await subscriptionDb.get(subscriptionId)
-  );
-};
+import { SUBSCRIPTION_BASE } from '../../shared/enums/SUBSCRIPTION_BASE';
 
 /**
  * Charges one subscription (only if the due date is
@@ -33,10 +21,17 @@ export const chargeSubscription = async (subscription: ISubscription): Promise<v
   }
 
   try {
-    await createSubscriptionPayment({
-      subscriptionId: subscription.id,
-      sessionId: v4(),
-    });
+    await createSubscriptionPayment(
+      (
+        subscription.proposalId
+          ? SUBSCRIPTION_BASE.PROPOSAL
+          : SUBSCRIPTION_BASE.COMMON
+      ),
+      {
+        subscriptionId: subscription.id,
+        sessionId: v4(),
+      }
+    );
   } catch (e) {
     logger.error('Payment for subscription has failed!', {
       subscriptionId: subscription.id

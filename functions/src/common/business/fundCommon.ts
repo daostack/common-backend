@@ -47,6 +47,7 @@ export const fundCommon = async (payload: FundCommonPayload): Promise<IFundCommo
         cardId,
         fundingType,
         fundingAmount,
+        paymentId,
     } = payload;
 
     const common = await commonDb.get(commonId);
@@ -70,7 +71,7 @@ export const fundCommon = async (payload: FundCommonPayload): Promise<IFundCommo
             buyer_perform_validation: true,
             product_name: common.name,
             seller_payme_id: await getSellerStoreKey(),
-            sale_callback_url: `${baseUrl}/payments/payme/payin/update-buyer-token-status?isCommonFundingProcess=true`,
+            sale_callback_url: `${baseUrl}/payments/payme/payin/update-buyer-token-status?isCommonFundingProcess=true&paymentId=${paymentId}`,
             sale_return_url: 'https://storage.googleapis.com/common-daostack.appspot.com/public_img/payment_loader.html',
             capture_buyer: 1,
         };
@@ -143,6 +144,7 @@ export const fundCommon = async (payload: FundCommonPayload): Promise<IFundCommo
     const { fee, error: feeError } = await getPaymentFee(payme_sale_id);
 
     const payment = await paymentDb.add({
+        id: paymentId,
         type: CONTRIBUTIONS.ONE_TIME,
         status: determinePaymentStatus(payme_sale_status),
         amount: {
@@ -170,7 +172,6 @@ export const fundCommon = async (payload: FundCommonPayload): Promise<IFundCommo
                 }
             }
         ),
-        //subscriptionId
     });
 
     return { payment };

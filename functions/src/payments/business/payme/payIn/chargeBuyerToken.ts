@@ -3,7 +3,6 @@ import { validate } from '../../../../util/validate';
 import { ArgumentError, UnauthorizedError, NotFoundError, CommonError } from "../../../../util/errors";
 import { paymePayInProvider } from "../../../providers/payme/payIn";
 import { getSellerStoreKey, md5Verification } from '../../../providers/payme/utils';
-import { proposalDb } from "../../../../proposals/database";
 import { userDb } from "../../../../users/database";
 import { paymentDb } from "../../../db/payments";
 import { commonDb } from "../../../../common/database";
@@ -16,41 +15,86 @@ import { chargeBuyerTokenRequestValidationSchema } from '../../../../shared/sche
 import { PAYMENT_STATUSES } from "../../../../shared/enums/PAYMENT_STATUSES";
 import { SALE_STATUS } from "../../../../shared/enums/payme/STATUSES";
 import { IPayment } from "../../../../shared/interfaces/payments/IPayment";
+import { IProposal } from "../../../../shared/interfaces/IProposal";
+import { ICommon } from "../../../../shared/interfaces/ICommon";
 import { PROPOSAL_TYPES } from '../../../../shared/enums/PROPOSAL_TYPES';
 import { CONTRIBUTIONS } from "../../../../shared/enums/CONTRIBUTIONS";
+import { SUBSCRIPTION_BASE } from '../../../../shared/enums/SUBSCRIPTION_BASE';
 import { getPaymentFee } from "./getPaymentFee";
 
-export const chargeBuyerToken = async (proposalId: string, subscriptionId?: string): Promise<IPayment> => {
+interface IChargeBuyerTokenPayload {
+    proposal?: IProposal;
+    common?: ICommon;
+    subscriptionId?: string;
+}
 
-    const proposal = await proposalDb.getProposal(proposalId);
+const determinePaymentStatus = (chargeBuyerTokenResponse, provider_payment_status) => {
+    switch (provider_payment_status) {
+        case SALE_STATUS.COMPLETED:
+            logger.info(`[chargeBuyerToken] Payment confirmed!`, chargeBuyerTokenResponse);
+            return PAYMENT_STATUSES.CONFIRMED
+        default:
+            logger.error(`[chargeBuyerToken] Payment failed!`, chargeBuyerTokenResponse);
+            return PAYMENT_STATUSES.FAILED
+    }
+};
 
-    if (proposal.type !== PROPOSAL_TYPES.JOIN_REQUEST) throw new ArgumentError('Proposal type is not join.');
+export const chargeBuyerToken = async (
+    subscriptionBase: SUBSCRIPTION_BASE,
+    contributionType: CONTRIBUTIONS,
+    payload: IChargeBuyerTokenPayload
+): Promise<IPayment> => {
+    let data: IChargeBuyerTokenRequest;
+    let fundingAmount: number;
+    let userId: string;
+    let cardId: string;
+    let commonId: string;
+    let proposalId: string;
 
-    const { join: { funding, cardId }, commonId, proposerId } = proposal as IJoinRequestProposal;
+    if (subscriptionBase === SUBSCRIPTION_BASE.PROPOSAL) {
+        const { proposal } = payload;
 
-    const { token: buyer_key, ownerId, provider } = await cardDb.get(cardId);
+        if (!proposal || !proposal.id) {
+            throw new CommonError('[chargeBuyerToken]: corresponding proposal isn\'t provided');
+        }
 
-    if (provider !== 'PAYME') throw new CommonError('Can only charge PayMe cards.');
+        if (proposal.type !== PROPOSAL_TYPES.JOIN_REQUEST) throw new ArgumentError('Proposal type is not join.');
 
-    const user = await userDb.get(ownerId);
+        const { join } = proposal as IJoinRequestProposal;
 
-    if (!user) throw new NotFoundError("Card owner", ownerId)
+        fundingAmount = join.funding;
+        cardId = join.cardId;
+        userId = proposal.proposerId;
+        commonId = proposal.commonId;
+        proposalId = proposal.id;
 
-    const { name: commonName } = await commonDb.get(commonId);
+        const { token: buyer_key, ownerId, provider } = await cardDb.get(cardId);
 
-    const data: IChargeBuyerTokenRequest = {
-        seller_payme_id: await getSellerStoreKey(),
-        sale_price: funding,
-        currency: CURRENCIES.ILS,
-        product_name: commonName,
-        buyer_key,
-        transaction_id: v4(),
-        market_fee: 0
+        if (provider !== 'PAYME') throw new CommonError('Can only charge PayMe cards.');
+
+        const user = await userDb.get(ownerId);
+
+        if (!user) throw new NotFoundError("Card owner", ownerId)
+
+        const { name: commonName } = await commonDb.get(commonId);
+
+        data = {
+            seller_payme_id: await getSellerStoreKey(),
+            sale_price: fundingAmount,
+            currency: CURRENCIES.ILS,
+            product_name: commonName,
+            buyer_key,
+            transaction_id: v4(),
+            market_fee: 0
+        };
     }
 
     await validate(data, chargeBuyerTokenRequestValidationSchema);
 
-    logger.notice('Attempting to charge card - Join proposal', { proposalId }, data);
+    logger.notice(
+        `Attempting to charge card - ${subscriptionBase === SUBSCRIPTION_BASE.PROPOSAL ? 'Join proposal' : 'Common\'s funding'}`,
+        data
+    );
 
     const chargeBuyerTokenResponse: IChargeBuyerTokenResponse = await paymePayInProvider.chargeBuyerToken(data);
 
@@ -64,31 +108,18 @@ export const chargeBuyerToken = async (proposalId: string, subscriptionId?: stri
     } = chargeBuyerTokenResponse;
 
     if (!await md5Verification(payme_signature, payme_transaction_id, payme_sale_id)) {
-        logger.error(`[chargeBuyerToken] md5 verification failed, discarding update`,
-            { proposalId }, chargeBuyerTokenResponse);
+        logger.error(`[chargeBuyerToken] md5 verification failed, discarding update`, chargeBuyerTokenResponse);
         throw new UnauthorizedError()
     };
 
-    const determinePaymentStatus = (provider_payment_status) => {
-        switch (provider_payment_status) {
-            case SALE_STATUS.COMPLETED:
-                logger.info(`[chargeBuyerToken] Payment confirmed!`,
-                    { proposalId }, chargeBuyerTokenResponse);
-                return PAYMENT_STATUSES.CONFIRMED
-            default:
-                logger.error(`[chargeBuyerToken] Payment failed!`,
-                    { proposalId }, chargeBuyerTokenResponse);
-                return PAYMENT_STATUSES.FAILED
-        }
-    }
-
     const { fee, error: feeError } = await getPaymentFee(payme_sale_id);
+    const { subscriptionId } = payload;
 
     const payment = await paymentDb.add({
-        type: CONTRIBUTIONS.ONE_TIME,
-        status: determinePaymentStatus(payme_sale_status),
+        type: contributionType,
+        status: determinePaymentStatus(chargeBuyerTokenResponse, payme_sale_status),
         amount: {
-            amount: funding,
+            amount: fundingAmount,
             currency: CURRENCIES.ILS
         },
         fees: {
@@ -101,9 +132,10 @@ export const chargeBuyerToken = async (proposalId: string, subscriptionId?: stri
             saleId: payme_sale_id,
             provider: 'PAYME'
         },
-        proposalId,
+        ...(proposalId && { proposalId }),
+        ...(subscriptionId && { subscriptionId }),
         commonId,
-        userId: proposerId,
+        userId,
         paymentMethod: 'card',
         ...(
             status_error_code && {
@@ -113,7 +145,6 @@ export const chargeBuyerToken = async (proposalId: string, subscriptionId?: stri
                 }
             }
         ),
-        subscriptionId
     });
 
     return payment;
