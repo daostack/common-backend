@@ -1,6 +1,7 @@
 import { ArgumentError } from '../../util/errors';
 import { IProposal } from '../../shared/interfaces/IProposal';
 import { ICalculatedVotes } from '../../shared/interfaces/ICalculatedVotes';
+import { VOTE_OUTCOME } from '../../shared/enums/VOTE_OUTCOME';
 
 /**
  * Calculates the votes for given proposal
@@ -19,20 +20,25 @@ export const countVotes = (proposal: IProposal): ICalculatedVotes => {
   const votes: ICalculatedVotes = {
     votesAgainst: 0,
     votesFor: 0,
+    votesAbstained: 0,
+
     outcome: null
   };
 
   proposal.votes.forEach((vote) => {
-    if (vote.voteOutcome === 'approved') {
-      votes.votesFor += 1;
-    } else {
-      votes.votesAgainst += 1;
+    switch(vote.voteOutcome) {
+      case VOTE_OUTCOME.APPROVED:
+        votes.votesFor += 1; break;
+      case VOTE_OUTCOME.REJECTED:
+        votes.votesAgainst += 1; break;
+      case VOTE_OUTCOME.ABSTAINED:
+        votes.votesAbstained += 1; break;
     }
   });
 
   votes.outcome = votes.votesFor > votes.votesAgainst && votes.votesFor > 0
-    ? 'approved'
-    : 'rejected';
+    ? VOTE_OUTCOME.APPROVED
+    : VOTE_OUTCOME.REJECTED;
 
   return votes;
 };
