@@ -11,7 +11,7 @@ import { finalizeProposal } from '../finalizeProposal';
 import { isExpired } from '../isExpired';
 import { hasVoted } from './hasVoted';
 import { processVote } from './processVotes';
-import { VoteOutcome } from '../../../shared/types/VoteOutcome';
+import { VOTE_OUTCOME } from '../../../shared/enums/VOTE_OUTCOME';
 import { IVote } from '../../../shared/interfaces/IVote';
 import { CreateVotePayload } from '../../../shared/types/CreateVotePayload';
 import { createVoteValidationScheme } from '../../../shared/schemas/createVoteValidationScheme';
@@ -79,7 +79,7 @@ export const createVote = async (payload: CreateVotePayload): Promise<IVote> => 
     commonId: common.id,
     proposalId: proposal.id,
     voterId: payload.voterId,
-    outcome: payload.outcome as VoteOutcome,
+    outcome: payload.outcome as VOTE_OUTCOME,
   });
 
   // Process the vote

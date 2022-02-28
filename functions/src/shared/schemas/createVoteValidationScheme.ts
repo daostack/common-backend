@@ -1,4 +1,5 @@
 import * as yup from 'yup';
+import { VOTE_OUTCOME } from '../enums/VOTE_OUTCOME';
 
 export const createVoteValidationScheme = yup.object({
     voterId: yup.string()
@@ -10,5 +11,5 @@ export const createVoteValidationScheme = yup.object({
   
     outcome: yup.string()
       .required()
-      .oneOf(['rejected', 'approved'])
+      .oneOf(Object.values(VOTE_OUTCOME))
 });

@@ -1,5 +1,5 @@
 import { IBaseEntity } from '../interfaces/IBaseEntity';
-import { VoteOutcome } from '../types/VoteOutcome';
+import { VOTE_OUTCOME } from '../enums/VOTE_OUTCOME';
 
 export interface IVote extends IBaseEntity {
     /**
@@ -21,5 +21,5 @@ export interface IVote extends IBaseEntity {
     /**
      * The outcome of this voter of this proposal
      */
-    outcome: VoteOutcome;
+    outcome: VOTE_OUTCOME;
 }
