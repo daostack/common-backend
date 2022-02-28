@@ -10,6 +10,3 @@ export interface IDynamicTemplateArgs {
   cbFunction?: (phase: string, emailPayload: any) => any;
 }
 
-// payoutlog - add function that will be called: A. before trying to send B. after success C. after failure
-// function must accept the full payload, plus 3 types of ENUMS for the 3 scenarios
-

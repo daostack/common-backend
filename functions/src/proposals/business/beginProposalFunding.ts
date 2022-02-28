@@ -7,12 +7,13 @@ import { FUNDING_REQUEST_STATE } from '../../shared/enums/FUNDING_REQUEST_STATE'
 import { FUNDING_PROCESS_STAGE } from '../../shared/enums/FUNDING_PROCESS_STAGE';
 import { PROPOSAL_FUNDING_STATE } from '../../shared/enums/PROPOSAL_FUNDING_STATE';
 import { PROPOSAL_TYPES } from '../../shared/enums/PROPOSAL_TYPES';
+import { createPayoutLog } from '../../payoutLogs/business'
 
 export const beginProposalFunding = async (proposalId: string): Promise<void> => {
   const proposal = await proposalDb.getProposal(proposalId);
   const common = await commonDb.get(proposal.commonId);
   
-  // payoutlog - begin
+  createPayoutLog( { proposalId, description: 'Begin proposal funding' } )
 
   if (proposal.type !== PROPOSAL_TYPES.FUNDING_REQUEST) {
     throw new CommonError('Only funding proposal can be funded');
@@ -32,12 +33,12 @@ export const beginProposalFunding = async (proposalId: string): Promise<void> =>
     );
   }
 
-  // payoutlog - trying to update common balance
+  createPayoutLog( { proposalId, description: 'Trying to update common balance' } )
 
   await updateCommonBalance(proposal.commonId, proposal.fundingRequest.amount * -1);
 
-  // payoutlog - success / failure in updating common balance
-  
+  createPayoutLog( { proposalId, description: 'Common balance updated successfully' } )
+    
   await proposalDb.update(
     {
       id: proposal.id,
