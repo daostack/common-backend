@@ -16,7 +16,7 @@
     "office": "hi@common.io"
   },
   "payme": {
-    "apiUrl": "https://preprod.paymeservice.com/api"
+    "apiUrl": "https://sandbox.payme.io/api"
   },
   "redis": {
     "REDISHOST": "10.77.55.12",
