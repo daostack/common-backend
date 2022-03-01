@@ -1,11 +1,11 @@
 import { redis } from "../../../../util/redis";
 import { paymePayInProvider } from "../../../providers/payme/payIn"
-import { ICreateBuyerTokenPagePayload } from "../../../../shared/interfaces/payments/payme/ICreateBuyerTokenPage"
+import { ICreatePaymentPage } from "../../../../shared/interfaces/payments/payme/ICreatePaymentPage"
 
 
-export const createBuyerTokenPage = async (body: ICreateBuyerTokenPagePayload, { userId, cardId }) => {
+export const createBuyerTokenPage = async (body: ICreatePaymentPage, { userId, cardId }) => {
 
-    const { sale_url } = await paymePayInProvider.createBuyerTokenPage(body)
+    const { sale_url } = await paymePayInProvider.createPaymentPage(body)
 
     await redis.setex(cardId, 1800, userId);
 

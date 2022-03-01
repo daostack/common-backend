@@ -1,8 +1,8 @@
-import { IUpdateBuyerTokenStatus } from "../../../../shared/interfaces/payments/payme/IUpdateBuyerTokenStatus";
+import { IPaymeCallbackUpdate } from "../../../../shared/interfaces/payments/payme/IPaymeCallbackUpdate";
 import { cardDb } from "../../../db/cards";
 import { CommonError } from "../../../../util/errors";
 
-export const updateBuyerTokenStatus = async (data: IUpdateBuyerTokenStatus, { userId, cardId }) => {
+export const updateBuyerTokenStatus = async (data: IPaymeCallbackUpdate, { userId, cardId }) => {
 
     const {
         buyer_card_mask,
@@ -17,7 +17,7 @@ export const updateBuyerTokenStatus = async (data: IUpdateBuyerTokenStatus, { us
             ownerId: userId,
             metadata: {
                 network: payme_transaction_card_brand.toUpperCase(),
-                digits: buyer_card_mask.substr(12)
+                digits: buyer_card_mask.substring(12)
             }
         }, cardId);
     } catch (e) {

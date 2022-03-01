@@ -2,10 +2,10 @@ import axios from 'axios';
 import { externalRequestExecutor } from '../../../../util';
 import { ERROR_CODES } from '../../../../shared/enums/ERROR_CODES';
 import { paymeApi } from '../../../../settings';
-import { ICreateBuyerTokenPagePayload } from "../../../../shared/interfaces/payments/payme/ICreateBuyerTokenPage"
+import { ICreatePaymentPage } from "../../../../shared/interfaces/payments/payme/ICreatePaymentPage"
 
 
-export const createBuyerTokenPage = async (body: ICreateBuyerTokenPagePayload) => {
+export const createPaymentPage = async (body: ICreatePaymentPage) => {
     const { data } = await externalRequestExecutor(
         async () => {
             const options = {

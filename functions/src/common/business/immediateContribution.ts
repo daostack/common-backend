@@ -1,13 +1,15 @@
-import { CommonError, UnauthorizedError } from '../../util/errors';
+import { ArgumentError, CommonError, UnauthorizedError } from '../../util/errors';
 import { hasPermission } from '../../users/business';
 import { CONTRIBUTION } from '../../shared/enums/CONTRIBUTION';
 import { validate } from '../../util/validate';
 import { immediateContributionValidationSchema } from '../../shared/schemas/immediateContributionValidationSchema';
 import { CardCollection } from '../../payments/db/cards';
 import { createSubscriptionImmediateContribution } from '../../subscriptions/business/createSubscriptionImmediateContribution';
-import { chargeBuyerTokenImmediateContribution } from '../../payments/business/payme/payIn/chargeBuyerTokenImmediateContribution'
+import { chargeBuyerTokenImmediateContribution } from '../../payments/business/payme/payIn/chargeBuyerTokenImmediateContribution';
 import { IPayment } from '../../shared/interfaces/payments/IPayment';
-// import { createPaymentPage } from '../../payments/business/payme/payIn/createPaymentPage'
+import { createPaymentPage } from '../../payments/business/payme/payIn/createPaymentPage';
+import { v4 } from 'uuid';
+
 
 interface ImmediateContributionPayload {
     amount: number
@@ -15,10 +17,11 @@ interface ImmediateContributionPayload {
     saveCard?: boolean
     userId: string
     contributionType: CONTRIBUTION
+    paymentId?: string
 }
 
 
-export const immediateContribution = async (payload: ImmediateContributionPayload): Promise<IPayment> => {
+export const immediateContribution = async (payload: ImmediateContributionPayload): Promise<IPayment | { link: string, paymentId: string }> => {
 
     await validate<ImmediateContributionPayload>(payload, immediateContributionValidationSchema);
 
@@ -29,12 +32,10 @@ export const immediateContribution = async (payload: ImmediateContributionPayloa
     const {
         amount,
         commonId,
-        // saveCard = false,
+        saveCard = false,
         userId,
         contributionType
     } = payload;
-
-    // check if card exists, if it does charge it and update balance
 
     const [card] = (await CardCollection.where('userId', '==', payload.userId).get()).docs;
 
@@ -48,6 +49,8 @@ export const immediateContribution = async (payload: ImmediateContributionPayloa
                 amount,
                 cardId: card.data().id
             })
+
+            // update common balance
         }
 
         if (contributionType === CONTRIBUTION.ONE_TIME) {
@@ -56,19 +59,17 @@ export const immediateContribution = async (payload: ImmediateContributionPayloa
                 amount,
                 userId
             })
+
+            // update common balance
         }
     }
 
+    const paymentId = v4();
+
     if (!card.exists) {
-        // check if saving is needed
+        if (!saveCard && contributionType === CONTRIBUTION.MONTHLY) throw new ArgumentError("cant create a subscription without saving card details");
 
-        // generate payment page with saving or without
-
-        // return the link with payment id
-
-        // in redis check for type of update if it's a that payment update the status
-
-        // save or don't save the card
+        return await createPaymentPage({ amount, paymentId, saveCard, contributionType, commonId });
     }
 
     if (payment.error.code) {

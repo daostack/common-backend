@@ -364,7 +364,7 @@ export const notifyData: Record<string, IEventObject> = {
             fromEmail: from,
             uploadInvoicesPageLink: `${env.endpoints.appDomain}/invoices/submission/${proposalData.id}`,
           }
-        }]: [{
+        }] : [{
           dest: proposalOwnerData.email,
           from,
           bcc: [env.mail.payoutEmail],
