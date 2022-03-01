@@ -1,4 +1,4 @@
-import { VoteOutcome } from '../types/VoteOutcome';
+import { VOTE_OUTCOME } from '../enums/VOTE_OUTCOME';
 
 export interface IProposalVote {
     /**
@@ -15,5 +15,5 @@ export interface IProposalVote {
     /**
      * The outcome of the vote
      */
-    voteOutcome: VoteOutcome;
+    voteOutcome: VOTE_OUTCOME;
 }

@@ -2,7 +2,6 @@ import './util/logger';
 
 import * as cron from './crons';
 import * as event from './event';
-import * as notification from './notification';
 import * as messageTriggers from './discussionMessage/triggers';
 import * as commonTriggers from './common/triggers';
 import * as discussionTriggers from './discussion/triggers';
@@ -20,6 +19,7 @@ import { permissionApp } from './permissions';
 import { dailySubscriptionCron } from './subscriptions/cron/dailySubscriptionCron';
 import { moderationApp } from './moderation';
 import { reportsApp } from './reports';
+import { notificationsApp, commonNotificationListener } from './notification';
 
 // --- Express apps
 export const users = usersApp;
@@ -29,14 +29,14 @@ export const payments = paymentsApp;
 export const proposals = proposalsApp;
 export const subscriptions = subscriptionsApp;
 export const discussions = discussionApp;
-// export const admin = adminApp;
 export const permissions = permissionApp;
 export const moderation = moderationApp;
 export const reports = reportsApp;
+export const notifications = notificationsApp;
 
 // --- Triggers and Subscriptions
 exports.eventSub = event;
-exports.notificationSub = notification;
+exports.notificationSub = commonNotificationListener;
 exports.proposalCrons = proposalCrons;
 exports.messageTriggers = messageTriggers;
 exports.proposalTriggers = proposalTriggers;

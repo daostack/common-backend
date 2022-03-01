@@ -1,7 +1,9 @@
 #!/bin/bash
+cd ..
 
 CURRENTDIR=$(pwd)
-DIRNAME=$(dirname "$0")
+#DIRNAME=$(dirname "$0")
+DIRNAME=env
 OUTPUTDIR="$CURRENTDIR/functions/src/shared/configs/env"
 
 echo "Writing config files to $OUTPUTDIR"

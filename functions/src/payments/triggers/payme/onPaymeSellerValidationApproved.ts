@@ -23,7 +23,7 @@ import { IPaymeError } from '../../../shared/interfaces/payments/payme/IPaymeErr
 
 export const onPaymeSellerValidationApproved = functions.firestore
     .document(`/${COLLECTIONS.Events}/{id}`)
-    .onCreate(async (eventSnap, context) => {
+    .onCreate(async (eventSnap, _context) => {
         const event = eventSnap.data() as IEvent;
 
         if (event.type === EVENT_TYPES.PAYME_SELLER_VALIDATION_APPROVED) {
@@ -56,7 +56,7 @@ export const onPaymeSellerValidationApproved = functions.firestore
 
                 const err = await withdrawBalance(proposerId) as IPaymeError;
 
-                if (!err && err.status_code != '0') {
+                if (!!err && err.status_code != '0') {
                     logger.error("could not withdraw funds!", { err, proposal })
                     return;
                 }

@@ -163,7 +163,7 @@ export const getUsersSummaries = async () => {
                             membering: nonEmtyCommons.length
                                         ? JSON.stringify(
                                             await getCommonsMemberingData(nonEmtyCommons, user.uid),
-                                            (key, value) => {
+                                            (_key, value) => {
                                                 if(
                                                     !!value
                                                     && !!value.seconds

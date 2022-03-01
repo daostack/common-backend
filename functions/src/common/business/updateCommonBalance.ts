@@ -36,7 +36,7 @@ export const updateCommonBalance = async (commonId: string, amount: number): Pro
   if (amount > 0) {
     updatePayload.raised = FieldValue.increment(amount) as any;
   } else if (amount < 0) {
-    updatePayload.reservedBalance = Math.abs(amount);
+    updatePayload.reservedBalance = FieldValue.increment(Math.abs(amount)) as any;
   }
 
   await commonDb.update(updatePayload);
