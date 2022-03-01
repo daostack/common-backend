@@ -11,7 +11,7 @@ import { createEvent } from '../../util/db/eventDbService';
 
 export const onFundingRequestTrusteeApproved = functions.firestore
     .document(`/${COLLECTIONS.Events}/{id}`)
-    .onCreate(async (eventSnap, context) => {
+    .onCreate(async (eventSnap, _context) => {
         const event = eventSnap.data() as IEvent;
 
         if (event.type === EVENT_TYPES.FUNDING_REQUEST_TRUSTEE_APPROVED) {

@@ -18,7 +18,7 @@ import { firestore } from 'firebase-admin';
 
 export const onProposalApproved = functions.firestore
   .document(`/${COLLECTIONS.Events}/{id}`)
-  .onCreate(async (eventSnap, context) => {
+  .onCreate(async (eventSnap, _context) => {
     const event = eventSnap.data() as IEvent;
 
     if (event.type === EVENT_TYPES.FUNDING_REQUEST_ACCEPTED) {

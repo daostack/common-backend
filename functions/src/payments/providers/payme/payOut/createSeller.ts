@@ -3,7 +3,6 @@ import { externalRequestExecutor } from '../../../../util';
 import { ERROR_CODES } from '../../../../shared/enums/ERROR_CODES';
 import { paymeApi } from '../../../../settings';
 import { ISellerCreationRequest } from '../../../../shared/interfaces/payments/payme/ISellerCreationRequest';
-import { ISellerCreationResponse } from '../../../../shared/interfaces/payments/payme/ISellerCreationResponse';
 
 export const createSeller = async (body: ISellerCreationRequest): Promise<any> => {
     const { data } = await externalRequestExecutor(

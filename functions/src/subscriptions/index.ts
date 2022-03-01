@@ -38,7 +38,7 @@ router.post('/cancel', async (req, res, next) => {
 });
 
 if (env.environment !== 'production') {
-  router.get('/subscription/revoke', async (req, res) => {
+  router.get('/subscription/revoke', async (_req, res) => {
     await revokeMemberships();
 
     res.send('Done!');

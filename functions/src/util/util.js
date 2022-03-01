@@ -1,8 +1,6 @@
 const admin = require('firebase-admin');
-const fetch = require('node-fetch');
 
 const { CommonError } = require('./errors');
-const { env } = require('../shared/configs/env');
 
 // That was imported from './error', but was not
 // there so I don't know what is it

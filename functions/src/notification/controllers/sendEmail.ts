@@ -1,3 +1,4 @@
+import { env } from '../../shared/configs/env';
 import { responseExecutor } from '../../util/responseExecutor';
 import { validate } from '../../util/validate';
 import { sendEmailValidationSchema } from '../../shared/schemas/sendEmailValidationSchema';
@@ -12,15 +13,18 @@ export const sendEmail = async (req, res, next) => {
           await validate(req.body, sendEmailValidationSchema);
 
           const {
-            receiver,
+            senderEmail,
+            senderName,
             type,
             text,
           } = req.body;
 
           const emailTemplate: IDynamicTemplateArgs = {
-            dest: receiver,
+            dest: env.mail.office,
+            from: senderEmail,
             dynamicTemplateData: {
-              text
+              userName: senderName,
+              text,
             },
             templateId: EMAIL_TEMPLATE_IDS[CLIENT_EMAIL_TYPES[type]],
             templateName: CLIENT_EMAIL_TYPES[type],

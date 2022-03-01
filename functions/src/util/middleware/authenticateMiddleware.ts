@@ -6,7 +6,7 @@ import { ERROR_CODES } from '../../shared/enums/ERROR_CODES';
 import { STATUS_CODES } from '../../shared/enums/STATUS_CODES';
 import { userDb } from '../../users/database';
 
-export const authenticate: RequestHandler = async (req, res, next) => {
+export const authenticate: RequestHandler = async (req, _res, next) => {
   try {
     if (!req.headers.authorization || typeof req.headers.authorization !== 'string') {
       throw new UnauthorizedError();

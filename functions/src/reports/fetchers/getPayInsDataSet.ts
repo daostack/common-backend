@@ -4,10 +4,10 @@ import {
 } from '../helpers';
 
 import { PaymentsCollection } from '../../payments/db/payments';
-import { UserCollection, userDb } from '../../users/database'
-import { commonDb, CommonsCollection } from '../../common/database';
-import { subscriptionDb, SubscriptionsCollection } from '../../subscriptions/database';
-import { proposalDb, ProposalsCollection } from '../../proposals/database';
+import { UserCollection } from '../../users/database'
+import { CommonsCollection } from '../../common/database';
+import { SubscriptionsCollection } from '../../subscriptions/database';
+import { ProposalsCollection } from '../../proposals/database';
 
 export const getPayInsDataSet = async () => {
     const paymentsInData: Array<Record<string, any>> = [];

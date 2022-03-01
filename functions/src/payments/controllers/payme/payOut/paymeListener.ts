@@ -1,5 +1,5 @@
 import { responseExecutor } from '../../../../util/responseExecutor';
-import { CommonError, UnauthorizedError } from '../../../../util/errors';
+import { CommonError } from '../../../../util/errors';
 import { ISeller } from '../../../../shared/interfaces/payments/payme/ISeller';
 import { sellerDb } from '../../../../payments/db/sellers';
 import { createEvent } from '../../../../util/db/eventDbService';
