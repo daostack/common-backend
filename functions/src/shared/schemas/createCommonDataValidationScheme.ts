@@ -3,6 +3,7 @@ import * as yup from 'yup';
 import { linkValidationSchema } from './linkValidationSchema';
 import { commonRuleValidationSchema } from './commonRuleValidationSchema';
 import { URL_REGEX } from '../constants/URL_REGEX';
+import { CONTRIBUTION } from '../enums/CONTRIBUTION';
 
 // The validation schema for creating commons (and creating typings by inferring them)
 export const createCommonDataValidationScheme = yup.object({
@@ -24,8 +25,8 @@ export const createCommonDataValidationScheme = yup.object({
   
     contributionType: yup
       .string()
-      .oneOf(['one-time', 'monthly'])
-      .default('one-time')
+      .oneOf(Object.values(CONTRIBUTION))
+      .default(CONTRIBUTION.ONE_TIME)
       .required(),
   
     rules: yup.array(commonRuleValidationSchema).optional(),
