@@ -364,7 +364,7 @@ export const notifyData: Record<string, IEventObject> = {
             fromEmail: from,
             uploadInvoicesPageLink: `${env.endpoints.appDomain}/invoices/submission/${proposalData.id}`,
           }
-        }]: [{
+        }] : [{
           dest: proposalOwnerData.email,
           from,
           bcc: [env.mail.payoutEmail],
@@ -665,7 +665,7 @@ export const notifyData: Record<string, IEventObject> = {
       if (proposalData.invoicesNotUploadedNotificationsCounter > NOTIFICATIONS_CONFIG.MAX_INVOICES_NOT_UPLOADED_NOTIFICATIONS_COUNT) {
         await proposalDb.update({
           id: objectId,
-          state: FUNDING_REQUEST_STATE.FAILED,
+          state: FUNDING_REQUEST_STATE.EXPIRED_INVOICES_NOT_UPLOADED,
         });
 
         await createEvent({
