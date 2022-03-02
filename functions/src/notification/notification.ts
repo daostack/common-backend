@@ -33,6 +33,7 @@ import { createEvent } from '../util/db/eventDbService';
 import { EMAIL_TEMPLATE_IDS } from '../shared/enums/EMAIL_TEMPLATES';
 import { testFlag } from './helpers';
 import { payoutEmailLogger } from '../payoutLogs/services'
+import { createPayoutLog } from '../payoutLogs/business'
 
 const messaging = admin.messaging();
 
@@ -660,14 +661,18 @@ export const notifyData: Record<string, IEventObject> = {
   },
   [EVENT_TYPES.FUNDING_REQUEST_INVOICES_NOT_UPLOADED]: {
     data: async (objectId: string): Promise<Record<string, any>> => {
+
       await proposalDb.update({
         id: objectId,
         invoicesNotUploadedNotificationsCounter: (FieldValue.increment(1) as any),
       });
 
+      createPayoutLog({ proposalId: objectId, description: 'Weekly cron: still no invoice uploaded' })
+
       const proposalData = (await proposalDb.getFundingRequest(objectId));
 
       if (proposalData.invoicesNotUploadedNotificationsCounter > NOTIFICATIONS_CONFIG.MAX_INVOICES_NOT_UPLOADED_NOTIFICATIONS_COUNT) {
+        createPayoutLog({ proposalId: objectId, description: 'Weekly cron: time to upload the invoices has expired' })
         await proposalDb.update({
           id: objectId,
           state: FUNDING_REQUEST_STATE.FAILED,

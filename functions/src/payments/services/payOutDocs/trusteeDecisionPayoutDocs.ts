@@ -10,6 +10,8 @@ interface ITrusteeDecision { approved: boolean, proposalId: string, rejectionRea
 
 export const trusteeDecisionPayoutDocs = async ({ approved, proposalId, rejectionReason = "Bad documents." }: ITrusteeDecision) => {
 
+    // payoutlog
+
     if (approved) {
         await proposalDb.update({
             id: proposalId,
