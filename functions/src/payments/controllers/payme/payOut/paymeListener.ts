@@ -5,7 +5,6 @@ import { sellerDb } from '../../../../payments/db/sellers';
 import { createEvent } from '../../../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../../../shared/enums/EVENT_TYPES';
 
-
 export const paymeListener = async (req, res, next) => {
   await responseExecutor(
     async () => {
