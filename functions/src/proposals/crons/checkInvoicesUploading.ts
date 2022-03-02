@@ -23,7 +23,6 @@ export const checkInvoicesUploading = functions.pubsub
 
         if (passedFundingProposalsWithoutInvoices.length === 0) {
             logger.info('[checkInvoicesUploading cron] All the approved funding proposals have a related invoices.');
-
             return;
         }
 
