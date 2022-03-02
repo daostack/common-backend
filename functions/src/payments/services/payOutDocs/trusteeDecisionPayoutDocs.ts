@@ -15,7 +15,7 @@ export const trusteeDecisionPayoutDocs = async ({ approved, proposalId, rejectio
     if (approved) {
         await proposalDb.update({
             id: proposalId,
-            fundingProcessStage: FUNDING_PROCESS_STAGE.FUNDS_TRANSFER_IN_PROGRESS,
+            fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_SELLER_APPROVAL,
             trusteeApprovedAt: admin.firestore.Timestamp.now(),
         })
 

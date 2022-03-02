@@ -17,29 +17,25 @@ export const transferFunds = async ({ fromSeller, toSeller, actualAmountFromInvo
 
     if (seller.items_count) {
 
-        const [sellerPaymeObj] = seller.items;
+        const body: ITransferFundsRequest = {
+            payment: {
+                method: 'funds-transfer',
+                'origin_seller_id': fromSeller
+            },
+            currency: CURRENCIES.ILS,
+            sale_price: actualAmountFromInvoices,
+            product_name: `Transfer between sellers`,
+            seller_payme_id: toSeller
+        }
 
-        if (sellerPaymeObj.seller_wallets.ILS.wallet_releasable < actualAmountFromInvoices) {
-            const body: ITransferFundsRequest = {
-                payment: {
-                    method: 'funds-transfer',
-                    'origin_seller_id': fromSeller
-                },
-                currency: CURRENCIES.ILS,
-                sale_price: actualAmountFromInvoices - sellerPaymeObj.seller_wallets.ILS.wallet_releasable,
-                product_name: `Transfer between sellers`,
-                seller_payme_id: toSeller
-            }
+        try {
+            logger.notice('Trying to transfer funds', { fromSeller, toSeller, actualAmountFromInvoices })
+            const res = await paymePayOutProvider.transferFunds(body);
+            if (res?.errorCode || res?.data?.errorCode) return res
 
-            try {
-                logger.notice('Trying to transfer funds', { fromSeller, toSeller, actualAmountFromInvoices })
-                const res = await paymePayOutProvider.transferFunds(body);
-                if (res?.errorCode || res?.data?.errorCode) return res
-
-            } catch (e) {
-                logger.error('Could not transfer funds!', { fromSeller, toSeller, actualAmountFromInvoices, response: e.data.response })
-                return e.data.response as IPaymeError;
-            }
+        } catch (e) {
+            logger.error('Could not transfer funds!', { fromSeller, toSeller, actualAmountFromInvoices, response: e.data.response })
+            return e.data.response as IPaymeError;
         }
 
         return true;
