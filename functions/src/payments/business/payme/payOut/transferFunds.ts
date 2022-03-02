@@ -24,7 +24,9 @@ export const transferFunds = async ({ fromSeller, toSeller, actualAmountFromInvo
 
     try {
         logger.notice('Trying to transfer funds', { fromSeller, toSeller, actualAmountFromInvoices })
-        await paymePayOutProvider.transferFunds(body);
+        let res = await paymePayOutProvider.transferFunds(body);
+        if ( res?.errorCode || res?.data?.errorCode ) return res
+
     } catch (e) {
         logger.error('Could not transfer funds!', { fromSeller, toSeller, actualAmountFromInvoices, response: e.data.response })
         return e.data.response as IPaymeError;

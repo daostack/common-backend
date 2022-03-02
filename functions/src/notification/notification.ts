@@ -32,6 +32,8 @@ import { NOTIFICATIONS_CONFIG } from '../shared/configs/NOTIFICATIONS_CONFIG';
 import { createEvent } from '../util/db/eventDbService';
 import { EMAIL_TEMPLATE_IDS } from '../shared/enums/EMAIL_TEMPLATES';
 import { testFlag } from './helpers';
+import { payoutEmailLogger } from '../payoutLogs/services'
+import { createPayoutLog } from '../payoutLogs/business'
 
 const messaging = admin.messaging();
 
@@ -363,8 +365,9 @@ export const notifyData: Record<string, IEventObject> = {
             commonName: commonData.name,
             fromEmail: from,
             uploadInvoicesPageLink: `${env.endpoints.appDomain}/invoices/submission/${proposalData.id}`,
-          }
-        }] : [{
+          },
+          cbFunction: payoutEmailLogger
+        }]: [{
           dest: proposalOwnerData.email,
           from,
           bcc: [env.mail.payoutEmail],
@@ -374,9 +377,11 @@ export const notifyData: Record<string, IEventObject> = {
             testFlag: testFlag(),
             userName: getNameString(proposalOwnerData),
             proposal: (proposalData as any).description.title,
+            proposalId: proposalData.id,
             commonName: commonData.name,
             fromEmail: from
-          }
+          },
+          cbFunction: payoutEmailLogger
         }]),
         {
           dest: env.mail.adminMail,
@@ -399,7 +404,8 @@ export const notifyData: Record<string, IEventObject> = {
             submittedOn: proposalData.createdAt.toDate(),
             passedOn: new Date(),
             log: 'Funding request accepted'
-          }
+          },
+          cbFunction: payoutEmailLogger
         }
       ];
     }
@@ -655,14 +661,18 @@ export const notifyData: Record<string, IEventObject> = {
   },
   [EVENT_TYPES.FUNDING_REQUEST_INVOICES_NOT_UPLOADED]: {
     data: async (objectId: string): Promise<Record<string, any>> => {
+
       await proposalDb.update({
         id: objectId,
         invoicesNotUploadedNotificationsCounter: (FieldValue.increment(1) as any),
       });
 
+      createPayoutLog({ proposalId: objectId, description: 'Weekly cron: still no invoice uploaded' })
+
       const proposalData = (await proposalDb.getFundingRequest(objectId));
 
       if (proposalData.invoicesNotUploadedNotificationsCounter > NOTIFICATIONS_CONFIG.MAX_INVOICES_NOT_UPLOADED_NOTIFICATIONS_COUNT) {
+        createPayoutLog({ proposalId: objectId, description: 'Weekly cron: time to upload the invoices has expired' })
         await proposalDb.update({
           id: objectId,
           state: FUNDING_REQUEST_STATE.EXPIRED_INVOICES_NOT_UPLOADED,
@@ -713,8 +723,10 @@ export const notifyData: Record<string, IEventObject> = {
         dynamicTemplateData: {
           proposerName: getNameString(proposerData),
           proposalName: (proposalData as any).description?.title,
+          proposalId: proposalData.id,
           uploadInvoicesPageLink: `${env.endpoints.appDomain}/invoices/submission/${proposalData.id}`,
         },
+        cbFunction: payoutEmailLogger
       }
     }
   },
