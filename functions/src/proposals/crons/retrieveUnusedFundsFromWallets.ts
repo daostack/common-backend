@@ -15,7 +15,7 @@ export const retrieveUnusedFundsFromWallets = functions.pubsub
 
         const sellersWithUnusedFunds = await getSellers({ seller_payme_id: approvedSellers })
 
-        sellersWithUnusedFunds.items.forEach(async seller => {
+        await Promise.all(sellersWithUnusedFunds.items.map(async seller => {
             if (seller.seller_wallets.ILS.wallet_releasable > 0) {
 
                 const body: ITransferFundsRequest = {
@@ -28,13 +28,11 @@ export const retrieveUnusedFundsFromWallets = functions.pubsub
                     product_name: `retrieve unused funds from seller`,
                     seller_payme_id: await getTrusteeStoreKey()
                 }
-
                 try {
                     await transferFunds(body)
                 } catch (e) {
                     logger.error('could not transfer funds', { e, seller })
                 }
             }
-        })
-
+        }))
     });
