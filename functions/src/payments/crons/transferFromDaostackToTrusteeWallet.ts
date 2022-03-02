@@ -15,7 +15,6 @@ export const transferFromDaostackToTrusteeWallet = functions.pubsub
         if (DAOstack.seller_wallets.ILS.wallet_releasable > 0) {
             logger.notice("Trying to transfer funds from DAOstack to trustee wallet");
 
-
             const body: ITransferFundsRequest = {
                 payment: {
                     method: 'funds-transfer',
@@ -29,9 +28,11 @@ export const transferFromDaostackToTrusteeWallet = functions.pubsub
 
             try {
                 await transferFunds(body)
-                logger.notice('transfer to trustee wallet completed successfully');
+                logger.notice('Transfer to trustee wallet completed successfully');
             } catch (e) {
-                logger.error('transfer to trustee wallet failed', e)
+                logger.error('Transfer to trustee wallet failed', e)
             }
+        } else {
+            logger.notice("No funds to transfer from DAOstack to trustee wallet");
         }
     });
