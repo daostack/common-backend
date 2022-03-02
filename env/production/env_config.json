@@ -16,7 +16,7 @@
     "office": "hi@common.io"
   },
   "payme": {
-    "apiUrl": "https://ng.paymeservice.com/api"
+    "apiUrl": "https://live.payme.io/api"
   },
   "redis": {
     "REDISHOST": "10.77.55.4",

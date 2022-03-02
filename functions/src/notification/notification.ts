@@ -675,7 +675,7 @@ export const notifyData: Record<string, IEventObject> = {
         createPayoutLog({ proposalId: objectId, description: 'Weekly cron: time to upload the invoices has expired' })
         await proposalDb.update({
           id: objectId,
-          state: FUNDING_REQUEST_STATE.FAILED,
+          state: FUNDING_REQUEST_STATE.EXPIRED_INVOICES_NOT_UPLOADED,
         });
 
         await createEvent({
