@@ -46,29 +46,29 @@ export const onPaymeSellerValidationApproved = functions.firestore
             await Promise.all(fundingProposals.docs.map(async proposal => {
                 const { proposerId, fundingRequest: { amount }, commonId, actualAmountFromInvoices } = proposal.data() as IFundingRequestProposal;
 
-                createPayoutLog( { proposalId: proposal.id, description: 'Trying to transfer funds' } )
+                createPayoutLog({ proposalId: proposal.id, description: 'Trying to transfer funds' })
 
-                let transferFundsResponse = await transferFunds({
+                const transferFundsResponse = await transferFunds({
                     fromSeller: await getTrusteeStoreKey(),
                     toSeller: paymeSellerId,
                     actualAmountFromInvoices
                 })
 
-                if ( transferFundsResponse == true ) {
-                  createPayoutLog( { proposalId: proposal.id, description: 'Transferred funds successfully' } )
+                if (transferFundsResponse == true) {
+                    createPayoutLog({ proposalId: proposal.id, description: 'Transferred funds successfully' })
                 } else {
-                  createPayoutLog( { proposalId: proposal.id, description: 'Failed to transfer funds' } )
-                  return
+                    createPayoutLog({ proposalId: proposal.id, description: 'Failed to transfer funds' })
+                    return
                 }
 
-                createPayoutLog( { proposalId: proposal.id, description: 'Trying to withdraw balance' } )
+                createPayoutLog({ proposalId: proposal.id, description: 'Trying to withdraw balance' })
                 const withdraw = await withdrawBalance(proposerId) as any;
-                if ( withdraw == true ) {
-                  createPayoutLog( { proposalId: proposal.id, description: 'Transferred funds successfully' } )
+                if (withdraw == true) {
+                    createPayoutLog({ proposalId: proposal.id, description: 'Transferred funds successfully' })
                 } else {
-                  createPayoutLog( { proposalId: proposal.id, description: 'Failed to withdraw balance' } )
-                  logger.error("could not withdraw funds!", { withdraw, proposal })
-                  return
+                    createPayoutLog({ proposalId: proposal.id, description: 'Failed to withdraw balance' })
+                    logger.error("could not withdraw funds!", { withdraw, proposal })
+                    return
                 }
 
                 await updateCommonReservedBalance(commonId, amount, actualAmountFromInvoices);
