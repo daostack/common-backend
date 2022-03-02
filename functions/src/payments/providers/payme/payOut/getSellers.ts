@@ -48,7 +48,7 @@ export const getSellers = async (body: IGetSellers): Promise<IGetSellersResponse
                 payme_client_key: await getClientKey()
             };
 
-            return await axios.post(`${paymeApi}/create-seller`, options)
+            return await axios.post(`${paymeApi}/get-sellers`, options)
         },
         {
             errorCode: ERROR_CODES.PayMeError,
