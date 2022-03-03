@@ -6,6 +6,8 @@ import { paymeRouter, payOutDocsRouter, bankAccountDetailsRouter } from './route
 
 const payments = commonRouter();
 
+import * as crons from './crons';
+
 payments.use('/payme', paymeRouter)
 
 payments.use('/payout-docs', payOutDocsRouter);
@@ -19,3 +21,5 @@ export const paymentsApp = functions
       '/payme/listener'
     ]
   }));
+
+export const paymentsCrons = crons;
