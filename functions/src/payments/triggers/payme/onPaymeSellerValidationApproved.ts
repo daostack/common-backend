@@ -16,7 +16,6 @@ import { withdrawBalance } from '../../business/payme/payOut/withdrawBalance';
 import { updateCommonReservedBalance } from '../../../common/business/updateCommonReservedBalance';
 import { FUNDING_REQUEST_STATE } from '../../../shared/enums/FUNDING_REQUEST_STATE';
 import { IFundingRequestProposal } from '../../../shared/interfaces';
-import { CommonError } from '../../../util/errors';
 import { createEvent } from '../../../util/db/eventDbService';
 import { createPayoutLog } from '../../../payoutLogs/business'
 
@@ -36,15 +35,21 @@ export const onPaymeSellerValidationApproved = functions.firestore
                 .where('state', '==', FUNDING_REQUEST_STATE.PASSED)
                 .where('fundingState', '==', PROPOSAL_FUNDING_STATE.IN_PROGRESS)
                 .where('proposerId', '==', userId)
-                .where('fundingProcessStage', '==', FUNDING_PROCESS_STAGE.FUNDS_TRANSFER_IN_PROGRESS)
+                .where('fundingProcessStage', '==', FUNDING_PROCESS_STAGE.PENDING_SELLER_APPROVAL)
                 .get();
 
             if (fundingProposals.empty) {
-                throw new CommonError('could not find funding proposals to complete!', { userId, paymeSellerId });
+                logger.notice('could not find funding proposals to continue!', { userId, paymeSellerId });
+                return
             }
 
             await Promise.all(fundingProposals.docs.map(async proposal => {
                 const { proposerId, fundingRequest: { amount }, commonId, actualAmountFromInvoices } = proposal.data() as IFundingRequestProposal;
+
+                await proposalDb.update({
+                    id: proposal.id,
+                    fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_WALLET_TRANSFER,
+                })
 
                 createPayoutLog({ proposalId: proposal.id, description: 'Trying to transfer funds' })
 
@@ -56,13 +61,18 @@ export const onPaymeSellerValidationApproved = functions.firestore
 
                 if (transferFundsResponse == true) {
                     createPayoutLog({ proposalId: proposal.id, description: 'Transferred funds successfully' })
+                    await proposalDb.update({
+                        id: proposal.id,
+                        fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_BANK_WITHDRAWAL,
+                    })
+
                 } else {
                     createPayoutLog({ proposalId: proposal.id, description: 'Failed to transfer funds' })
                     return
                 }
 
                 createPayoutLog({ proposalId: proposal.id, description: 'Trying to withdraw balance' })
-                const withdraw = await withdrawBalance(proposerId) as any;
+                const withdraw = await withdrawBalance(proposerId);
                 if (withdraw == true) {
                     createPayoutLog({ proposalId: proposal.id, description: 'Transferred funds successfully' })
                 } else {

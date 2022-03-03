@@ -4,8 +4,9 @@ import { ISeller } from '../../../../shared/interfaces/payments/payme/ISeller';
 import { sellerDb } from '../../../../payments/db/sellers';
 import { createEvent } from '../../../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../../../shared/enums/EVENT_TYPES';
+import { NextFunction, Request, Response } from 'express';
 
-export const paymeListener = async (req, res, next) => {
+export const paymeListener = async (req: Request, res: Response, next: NextFunction) => {
   await responseExecutor(
     async () => {
 
@@ -22,7 +23,7 @@ export const paymeListener = async (req, res, next) => {
       }
 
       // fetch the existing seller from our db
-      let seller = await sellerDb.get({ sellerId: req.body?.seller_id })
+      const seller = await sellerDb.get({ sellerId: req.body?.seller_id })
 
       // throw error if cannot find the seller on our db
       if (!err && !seller) {
@@ -32,7 +33,7 @@ export const paymeListener = async (req, res, next) => {
       // if they return some error, update seller on db, and throw error
       if (!err && req.body?.status_code != '0') {
         err = 'payme updated seller ' + req.body?.seller_id + ' with an error: ' + req.body?.status_error_code + ' ' + req.body?.status_error_details
-        let sellerUpdate: Partial<ISeller> = {
+        const sellerUpdate: Partial<ISeller> = {
           id: seller.id,
           status: 'pending',
           lastError: err
@@ -45,10 +46,10 @@ export const paymeListener = async (req, res, next) => {
         throw new CommonError(err, {});
 
       } else {
-        let sellerUpdate: Partial<ISeller> = {
+        const sellerUpdate: Partial<ISeller> = {
           id: seller.id,
           paymeSellerId: req.body?.seller_payme_id,
-          status: !!Number(req?.body?.seller_approved) ? 'approved' : 'pending',
+          status: Number(req?.body?.seller_approved) ? 'approved' : 'pending',
           lastError: ''
         }
         sellerDb.update(sellerUpdate, seller.userId)
