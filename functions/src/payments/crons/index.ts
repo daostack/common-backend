@@ -1,0 +1,1 @@
+export { transferFromDaostackToTrusteeWallet } from './transferFromDaostackToTrusteeWallet'

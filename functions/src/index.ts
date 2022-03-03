@@ -8,7 +8,7 @@ import * as discussionTriggers from './discussion/triggers';
 import * as permissionTriggers from './permissions/triggers';
 import * as paymentTriggers from './payments/triggers';
 
-import { paymentsApp } from './payments';
+import { paymentsApp, paymentsCrons } from './payments';
 import { usersApp } from './users';
 import { commonsApp } from './common';
 import { proposalCrons, proposalTriggers, proposalsApp } from './proposals';
@@ -38,6 +38,7 @@ export const notifications = notificationsApp;
 exports.eventSub = event;
 exports.notificationSub = commonNotificationListener;
 exports.proposalCrons = proposalCrons;
+exports.paymentsCrons = paymentsCrons;
 exports.messageTriggers = messageTriggers;
 exports.proposalTriggers = proposalTriggers;
 exports.paymentTriggers = paymentTriggers;
