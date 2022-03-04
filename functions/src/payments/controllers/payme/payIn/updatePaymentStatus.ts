@@ -35,7 +35,7 @@ export const updatePaymentStatus = async (req: Request<{ [key: string]: string; 
             const { commonId, userId } = JSON.parse(await redis.getdel(paymentId))
 
             const { saveCard, contributionType } = query as unknown as {
-                saveCard: boolean,
+                saveCard: string,
                 contributionType: CONTRIBUTION
             }
 

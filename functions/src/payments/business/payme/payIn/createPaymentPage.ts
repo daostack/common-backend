@@ -5,6 +5,7 @@ import { ICreatePaymentPage } from '../../../../shared/interfaces/payments/payme
 import { CONTRIBUTION } from "../../../../shared/enums/CONTRIBUTION";
 import { redis } from "../../../../util/redis";
 import { SALE_TYPES } from "../../../../shared/enums/payme/SALE_TYPES";
+import { CURRENCIES } from "../../../../shared/enums/CURRENCIES";
 
 export const createPaymentPage = async ({
     amount,
@@ -26,15 +27,15 @@ export const createPaymentPage = async ({
         transaction_id: paymentId,
         ...(contributionType === CONTRIBUTION.ONE_TIME && { capture_buyer: saveCard ? 1 : 0 }),
         sale_price: amount,
-        buyer_perform_validation: true,
+        currency: CURRENCIES.ILS,
         product_name: 'Contribution to Common',
         seller_payme_id: await getSellerStoreKey(),
-        sale_callback_url: `${baseUrl}/payments/payme/payin/update-payment-status?saveCard=${saveCard}&contributionType=${contributionType}`,
+        sale_callback_url: `${baseUrl}/payments/payme/payin/update-payment-status?saveCard=${Number(saveCard)}&contributionType=${contributionType}`,
         sale_return_url: 'https://storage.googleapis.com/common-daostack.appspot.com/public_img/payment_loader.html',
         ...(contributionType === CONTRIBUTION.MONTHLY && { sale_type: SALE_TYPES.TOKEN })
     }
 
-    logger.notice(`Creating a payment page`, { paymentId });
+    logger.notice(`Creating a payment page`, { paymentId, body });
 
     const { sale_url } = await paymePayInProvider.createPaymentPage(body)
 

@@ -20,7 +20,7 @@ interface UpdatePaymentStatus {
         userId: string
     },
     query: {
-        saveCard: boolean,
+        saveCard: string,
         contributionType: CONTRIBUTION
     }
 }
@@ -38,16 +38,16 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
         price
     }, identifiers: { commonId, paymentId, userId }, query } = payload;
 
-    const { saveCard = false, contributionType } = query;
+    const { saveCard = '0', contributionType } = query;
 
-    if (!saveCard && contributionType === CONTRIBUTION.MONTHLY) throw new ArgumentError("cant create a subscription without saving card details");
+    if (!Number(saveCard) && contributionType === CONTRIBUTION.MONTHLY) throw new ArgumentError("cant create a subscription without saving card details");
 
 
     if (contributionType === CONTRIBUTION.ONE_TIME) {
 
         let card: ICard;
 
-        if (saveCard) {
+        if (Number(saveCard)) {
             try {
                 card = await cardDb.add({
                     token: buyer_key,
@@ -78,7 +78,7 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
                 ...(feeError && { error: feeError })
             },
             source: {
-                id: card.id || 'unsaved',
+                id: card?.id || 'unsaved',
                 saleId: payme_sale_id,
                 provider: 'PAYME'
             },
@@ -96,7 +96,7 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
             contributionSourceType: CONTRIBUTION_SOURCE_TYPE.COMMON_IMMEDIATE
         }, paymentId);
 
-        await updateCommonBalance(commonId, Number(payment.amount));
+        await updateCommonBalance(commonId, Number(payment.amount.amount));
 
         return payment;
     }

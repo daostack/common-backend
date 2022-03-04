@@ -18,7 +18,6 @@ interface ImmediateContributionPayload {
     saveCard?: boolean
     userId: string
     contributionType: CONTRIBUTION
-    paymentId?: string
 }
 
 
@@ -35,23 +34,22 @@ export const immediateContribution = async (payload: ImmediateContributionPayloa
         commonId,
         saveCard = false,
         userId,
-        contributionType
+        contributionType,
+
     } = payload;
 
-    const paymentId = v4();
-
-    const [card] = (await CardCollection.where('userId', '==', payload.userId).get()).docs;
+    const [card] = (await CardCollection.where('ownerId', '==', payload.userId).get()).docs;
 
     let payment: IPayment;
 
-    if (card.exists) {
+    if (card) {
         if (contributionType === CONTRIBUTION.MONTHLY) {
             payment = await createSubscriptionImmediateContribution({
                 commonId,
                 userId,
                 amount,
                 cardId: card.data().id,
-                paymentId
+                paymentId: v4()
             })
 
             // common is updated in the create subscription function
@@ -64,18 +62,18 @@ export const immediateContribution = async (payload: ImmediateContributionPayloa
                 userId
             })
 
-            await updateCommonBalance(commonId, Number(payment.amount));
+            await updateCommonBalance(commonId, Number(payment.amount.amount));
         }
     }
 
 
-    if (!card.exists) {
+    if (!card) {
         if (!saveCard && contributionType === CONTRIBUTION.MONTHLY) throw new ArgumentError("cant create a subscription without saving card details");
 
-        return await createPaymentPage({ amount, paymentId, saveCard, contributionType, commonId, userId });
+        return await createPaymentPage({ amount, paymentId: v4(), saveCard, contributionType, commonId, userId });
     }
 
-    if (payment.error.code) {
+    if (payment?.error?.code) {
         throw new CommonError('could not finalize payment.', { payment });
     }
 

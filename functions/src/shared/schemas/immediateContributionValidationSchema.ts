@@ -14,8 +14,4 @@ export const immediateContributionValidationSchema = yup.object({
         .required(),
 
     userId: yup.string().required(),
-
-    paymentId: yup.string().when('saveCard', (saveCard: boolean) => {
-        saveCard === true
-    }).required()
 });
