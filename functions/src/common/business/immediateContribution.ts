@@ -9,6 +9,7 @@ import { chargeBuyerTokenImmediateContribution } from '../../payments/business/p
 import { IPayment } from '../../shared/interfaces/payments/IPayment';
 import { createPaymentPage } from '../../payments/business/payme/payIn/createPaymentPage';
 import { v4 } from 'uuid';
+import { updateCommonBalance } from '../../common/business/updateCommonBalance';
 
 
 interface ImmediateContributionPayload {
@@ -37,6 +38,8 @@ export const immediateContribution = async (payload: ImmediateContributionPayloa
         contributionType
     } = payload;
 
+    const paymentId = v4();
+
     const [card] = (await CardCollection.where('userId', '==', payload.userId).get()).docs;
 
     let payment: IPayment;
@@ -47,10 +50,11 @@ export const immediateContribution = async (payload: ImmediateContributionPayloa
                 commonId,
                 userId,
                 amount,
-                cardId: card.data().id
+                cardId: card.data().id,
+                paymentId
             })
 
-            // update common balance
+            // common is updated in the create subscription function
         }
 
         if (contributionType === CONTRIBUTION.ONE_TIME) {
@@ -60,16 +64,15 @@ export const immediateContribution = async (payload: ImmediateContributionPayloa
                 userId
             })
 
-            // update common balance
+            await updateCommonBalance(commonId, Number(payment.amount));
         }
     }
 
-    const paymentId = v4();
 
     if (!card.exists) {
         if (!saveCard && contributionType === CONTRIBUTION.MONTHLY) throw new ArgumentError("cant create a subscription without saving card details");
 
-        return await createPaymentPage({ amount, paymentId, saveCard, contributionType, commonId });
+        return await createPaymentPage({ amount, paymentId, saveCard, contributionType, commonId, userId });
     }
 
     if (payment.error.code) {

@@ -16,9 +16,10 @@ interface CreateSubscriptionImmediateContribution {
   userId: string
   amount: number
   cardId: string
+  paymentId: string
 }
 
-export const createSubscriptionImmediateContribution = async ({ commonId, userId, amount, cardId }: CreateSubscriptionImmediateContribution): Promise<IPayment> => {
+export const createSubscriptionImmediateContribution = async ({ commonId, userId, amount, cardId, paymentId }: CreateSubscriptionImmediateContribution): Promise<IPayment> => {
   // Acquire the required data
   const common = await commonDb.get(commonId);
 
@@ -56,6 +57,7 @@ export const createSubscriptionImmediateContribution = async ({ commonId, userId
   // Charge the subscription for the initial payment
   const payment = await createSubscriptionPayment({
     subscriptionId: subscription.id,
+    paymentId,
     sessionId: v4(),
   });
 

@@ -18,6 +18,8 @@ const createSubscriptionPaymentValidationSchema = yup.object({
     .uuid()
     .required(),
 
+  paymentId: yup.string(),
+
   sessionId: yup.string()
     .required()
 });
@@ -32,7 +34,7 @@ export const createSubscriptionPayment = async (payload: yup.InferType<typeof cr
 
   // If this is the initial subscription charge
   // update the proposal as well
-  if (subscription.charges === 0) {
+  if (subscription.charges === 0 && subscription.contributionSourceType === CONTRIBUTION_SOURCE_TYPE.JOIN_PROPOSAL) {
     await proposalDb.update({
       id: subscription.proposalId,
       paymentState: PAYMENT_STATUSES.PENDING
@@ -41,7 +43,7 @@ export const createSubscriptionPayment = async (payload: yup.InferType<typeof cr
 
   let payment;
 
-  if (subscription.contributionSourceType === CONTRIBUTION_SOURCE_TYPE.COMMON_IMMEDIATE) {
+  if (subscription.contributionSourceType === CONTRIBUTION_SOURCE_TYPE.JOIN_PROPOSAL) {
     payment = await chargeBuyerTokenJoinProposal({ proposalId: subscription.proposalId, subscriptionId: payload.subscriptionId, amount: subscription.amount })
   } else {
     payment = await chargeBuyerTokenImmediateContribution({ commonId: subscription.metadata.common.id, subscriptionId: payload.subscriptionId, amount: subscription.amount })

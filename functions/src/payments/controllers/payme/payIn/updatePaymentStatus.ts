@@ -7,14 +7,13 @@ import { IPaymeCallbackUpdate } from "../../../../shared/interfaces/payments/pay
 import { redis } from "../../../../util/redis";
 import { PAYME_STATUS } from '../../../../shared/enums/payme/STATUSES';
 import { commonDb } from '../../../../common/database';
-import { CONTRIBUTION } from '../../../../shared/enums/CONTRIBUTION';
+import { CONTRIBUTION } from "../../../../shared/enums/CONTRIBUTION";
 
-interface Queries {
-    saveCard: boolean,
-    contributionType: CONTRIBUTION
+interface Query {
+    [key: string]: string,
 }
 
-export const updatePaymentStatus = async (req: Request<unknown, unknown, IPaymeCallbackUpdate, Queries>, res: Response, next: NextFunction) =>
+export const updatePaymentStatus = async (req: Request<{ [key: string]: string; }, unknown, IPaymeCallbackUpdate, Query>, res: Response, next: NextFunction) =>
     await responseExecutor(
         async () => {
             const { body, query } = req;
@@ -31,9 +30,14 @@ export const updatePaymentStatus = async (req: Request<unknown, unknown, IPaymeC
                 throw new UnauthorizedError()
             };
 
-            logger.notice(`Recieved update from PayMe`, { paymentId }, { ...body });
+            logger.notice(`Recieved payment update from PayMe`, { paymentId }, { ...body });
 
-            const commonId = await redis.getdel(paymentId)
+            const { commonId, userId } = JSON.parse(await redis.getdel(paymentId))
+
+            const { saveCard, contributionType } = query as unknown as {
+                saveCard: boolean,
+                contributionType: CONTRIBUTION
+            }
 
             if (!commonId) {
                 logger.error(`REDIS: could not find pending transasction, discarding update`, { paymentId, commonId })
@@ -51,7 +55,7 @@ export const updatePaymentStatus = async (req: Request<unknown, unknown, IPaymeC
                 throw new CommonError('Could not save card!')
             }
 
-            await paymePayInService.updatePaymentStatus({ body, identifiers: { paymentId, commonId }, query });
+            await paymePayInService.updatePaymentStatus({ body, identifiers: { paymentId, commonId, userId }, query: { saveCard, contributionType } });
 
             return null;
         },

@@ -34,7 +34,8 @@ export interface IPaymeCallbackUpdate {
     sale_paid_date: Date
     sale_status: SALE_STATUS
     status_code: string
-    status_error_code: string
+    status_error_code: string,
+    status_error_details: string | null
     transaction_id: string
 }
 

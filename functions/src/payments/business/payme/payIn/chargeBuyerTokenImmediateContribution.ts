@@ -11,8 +11,7 @@ import { CURRENCIES } from "../../../../shared/enums/CURRENCIES";
 import { IChargeBuyerTokenResponse } from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenResponse";
 import { IChargeBuyerTokenRequest } from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenRequest";
 import { chargeBuyerTokenRequestValidationSchema } from '../../../../shared/schemas/chargeBuyerTokenRequestValidationSchema';
-import { PAYMENT_STATUSES } from "../../../../shared/enums/PAYMENT_STATUSES";
-import { SALE_STATUS } from "../../../../shared/enums/payme/STATUSES";
+import { determinePaymentStatus } from "../../../utils";
 import { IPayment } from "../../../../shared/interfaces/payments/IPayment";
 import { getPaymentFee } from "./getPaymentFee";
 import { CONTRIBUTION_SOURCE_TYPE } from "../../../../shared/enums/CONTRIBUTION_SOURCE_TYPE";
@@ -72,24 +71,11 @@ export const chargeBuyerTokenImmediateContribution = async ({ subscriptionId, co
         throw new UnauthorizedError()
     };
 
-    const determinePaymentStatus = (provider_payment_status) => {
-        switch (provider_payment_status) {
-            case SALE_STATUS.COMPLETED:
-                logger.info(`[chargeBuyerToken] Payment confirmed!`,
-                    { commonId }, chargeBuyerTokenResponse);
-                return PAYMENT_STATUSES.CONFIRMED
-            default:
-                logger.error(`[chargeBuyerToken] Payment failed!`,
-                    { commonId }, chargeBuyerTokenResponse);
-                return PAYMENT_STATUSES.FAILED
-        }
-    }
-
     const { fee, error: feeError } = await getPaymentFee(payme_sale_id);
 
     return await paymentDb.add({
         type: 'one-time',
-        status: determinePaymentStatus(payme_sale_status),
+        status: determinePaymentStatus({ providerPaymentStatus: payme_sale_status, details: { chargeBuyerTokenResponse, commonId } }),
         amount: {
             amount,
             currency: CURRENCIES.ILS
@@ -116,6 +102,6 @@ export const chargeBuyerTokenImmediateContribution = async ({ subscriptionId, co
             }
         ),
         subscriptionId,
-        contributionSourceType: CONTRIBUTION_SOURCE_TYPE.JOIN_PROPOSAL
+        contributionSourceType: CONTRIBUTION_SOURCE_TYPE.COMMON_IMMEDIATE
     });
 }
