@@ -41,7 +41,7 @@ export const createPaymentPage = async ({
 
     logger.notice(`Payment page created, will expire in 1800 seconds`, { paymentId });
 
-    await redis.setex(paymentId, 1800, JSON.stringify({ userId, commonId }));
+    await redis.setex(paymentId, 1800, JSON.stringify({ userId, commonId, amount }));
 
     return { link: sale_url, paymentId }
 }

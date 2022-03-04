@@ -17,7 +17,8 @@ interface UpdatePaymentStatus {
     identifiers: {
         commonId: string,
         paymentId: string
-        userId: string
+        userId: string,
+        amount: number
     },
     query: {
         saveCard: string,
@@ -35,8 +36,7 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
         buyer_key,
         payme_transaction_card_brand,
         buyer_card_mask,
-        price
-    }, identifiers: { commonId, paymentId, userId }, query } = payload;
+    }, identifiers: { commonId, paymentId, userId, amount }, query } = payload;
 
     const { saveCard = '0', contributionType } = query;
 
@@ -69,7 +69,7 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
             type: 'one-time',
             status: determinePaymentStatus({ providerPaymentStatus: payme_sale_status, details: { payload } }),
             amount: {
-                amount: Number(price),
+                amount,
                 currency: CURRENCIES.ILS
             },
             fees: {
@@ -121,7 +121,7 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
         await createSubscriptionImmediateContribution({
             commonId,
             userId,
-            amount: Number(price),
+            amount,
             cardId: card.id,
             paymentId
         })

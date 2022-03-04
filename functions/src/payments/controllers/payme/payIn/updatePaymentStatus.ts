@@ -32,7 +32,7 @@ export const updatePaymentStatus = async (req: Request<{ [key: string]: string; 
 
             logger.notice(`Recieved payment update from PayMe`, { paymentId }, { ...body });
 
-            const { commonId, userId } = JSON.parse(await redis.getdel(paymentId))
+            const { commonId, userId, amount } = JSON.parse(await redis.getdel(paymentId))
 
             const { saveCard, contributionType } = query as unknown as {
                 saveCard: string,
@@ -55,8 +55,8 @@ export const updatePaymentStatus = async (req: Request<{ [key: string]: string; 
                 throw new CommonError('Could not save card!')
             }
 
-            await paymePayInService.updatePaymentStatus({ body, identifiers: { paymentId, commonId, userId }, query: { saveCard, contributionType } });
 
+            await paymePayInService.updatePaymentStatus({ body, identifiers: { paymentId, commonId, userId, amount: Number(amount) }, query: { saveCard, contributionType } });
             return null;
         },
         {
