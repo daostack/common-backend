@@ -68,12 +68,12 @@ export const handleSuccessfulSubscriptionPayment = async (subscription: ISubscri
   // Update the commons balance
   await updateCommonBalance(subscription.metadata.common.id, subscription.amount);
 
-  // Save the updated data
-  await Promise.all([
-    subscriptionDb.update(subscription),
-    ...(subscription.proposalId && [proposalDb.update({
+  if (subscription.proposalId) {
+    await proposalDb.update({
       id: subscription.proposalId,
       paymentState: PAYMENT_STATUSES.CONFIRMED
-    })])
-  ]);
+    })
+  }
+
+  await subscriptionDb.update(subscription)
 };

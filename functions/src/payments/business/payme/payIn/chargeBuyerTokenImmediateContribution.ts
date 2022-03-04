@@ -26,6 +26,8 @@ interface ChargeCommonImmediateContributionPayload {
 
 export const chargeBuyerTokenImmediateContribution = async ({ subscriptionId, commonId, amount, userId }: ChargeCommonImmediateContributionPayload): Promise<IPayment> => {
 
+    logger.info('xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', { subscriptionId, commonId, amount, userId });
+
     const [card] = (await CardCollection.where('ownerId', '==', userId).get()).docs;
 
     if (!card.exists) throw new NotFoundError('card');

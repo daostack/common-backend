@@ -43,6 +43,7 @@ export const immediateContribution = async (payload: ImmediateContributionPayloa
     let payment: IPayment;
 
     if (card) {
+
         if (contributionType === CONTRIBUTION.MONTHLY) {
             payment = await createSubscriptionImmediateContribution({
                 commonId,

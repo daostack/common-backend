@@ -15,7 +15,6 @@ import { chargeBuyerTokenImmediateContribution } from '../../payments/business/p
 
 const createSubscriptionPaymentValidationSchema = yup.object({
   subscriptionId: yup.string()
-    .uuid()
     .required(),
 
   paymentId: yup.string(),
@@ -41,12 +40,12 @@ export const createSubscriptionPayment = async (payload: yup.InferType<typeof cr
     });
   }
 
-  let payment;
+  let payment: IPayment;
 
   if (subscription.contributionSourceType === CONTRIBUTION_SOURCE_TYPE.JOIN_PROPOSAL) {
     payment = await chargeBuyerTokenJoinProposal({ proposalId: subscription.proposalId, subscriptionId: payload.subscriptionId, amount: subscription.amount })
   } else {
-    payment = await chargeBuyerTokenImmediateContribution({ commonId: subscription.metadata.common.id, subscriptionId: payload.subscriptionId, amount: subscription.amount })
+    payment = await chargeBuyerTokenImmediateContribution({ commonId: subscription.metadata.common.id, subscriptionId: payload.subscriptionId, amount: subscription.amount, userId: subscription.userId })
   }
 
   logger.info(`Charging finished for subscription payment with ID ${payment.id} with status ${payment.status}`, {
