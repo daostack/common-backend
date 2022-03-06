@@ -4,7 +4,7 @@ import { createEvent } from '../../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { proposalDb } from '../../../proposals/database';
 import { FUNDING_PROCESS_STAGE } from '../../../shared/enums/FUNDING_PROCESS_STAGE';
-
+import { createPayoutLog } from '../../../payoutLogs/business'
 
 interface ITrusteeDecision { approved: boolean, proposalId: string, rejectionReason?: string }
 
@@ -23,7 +23,15 @@ export const trusteeDecisionPayoutDocs = async ({ approved, proposalId, rejectio
             objectId: proposalId,
             type: EVENT_TYPES.FUNDING_REQUEST_TRUSTEE_APPROVED
         });
+
+        createPayoutLog({ proposalId: proposalId, description: 'Trustees decision: Approved.' })
+
         return;
+
+    } else {
+
+        createPayoutLog({ proposalId: proposalId, description: 'Trustees decision: Not Approved.' })
+
     }
 
     logger.notice("Trustees rejected payout docs for proposal! deleting the docs...", { proposalId });
