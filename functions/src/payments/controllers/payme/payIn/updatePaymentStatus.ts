@@ -13,6 +13,7 @@ interface Query {
     [key: string]: string,
 }
 
+// recieves updates from payme when creating an immediate charge payment page
 export const updatePaymentStatus = async (req: Request<{ [key: string]: string; }, unknown, IPaymeCallbackUpdate, Query>, res: Response, next: NextFunction) =>
     await responseExecutor(
         async () => {

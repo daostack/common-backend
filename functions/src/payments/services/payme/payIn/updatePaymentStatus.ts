@@ -25,7 +25,6 @@ interface UpdatePaymentStatus {
         contributionType: CONTRIBUTION
     }
 }
-
 export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
 
     const { body: {

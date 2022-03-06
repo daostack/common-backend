@@ -8,7 +8,7 @@ import { PAYME_STATUS } from '../../../../shared/enums/payme/STATUSES';
 import { userDb } from '../../../../users/database';
 
 
-// Function to recieve updates from PayMe
+// Function to recieve updates from PayMe - about buyer token creations, not charging
 // transaction_id is the cardId
 export const updateBuyerTokenStatus = async (req, res, next) =>
     await responseExecutor(

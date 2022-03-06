@@ -7,6 +7,10 @@ import { redis } from "../../../../util/redis";
 import { SALE_TYPES } from "../../../../shared/enums/payme/SALE_TYPES";
 import { CURRENCIES } from "../../../../shared/enums/CURRENCIES";
 
+
+/**
+ * creates a payment page (immediate charge when user enters details) with option to save the card in our systems 
+ */
 export const createPaymentPage = async ({
     amount,
     paymentId,
