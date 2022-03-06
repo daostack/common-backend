@@ -12,16 +12,10 @@ import { subscriptionDb } from '../database';
 import { cardDb } from '../../payments/db/cards';
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
 import { PROPOSAL_TYPES } from '../../shared/enums/PROPOSAL_TYPES';
+import { CONTRIBUTION_SOURCE_TYPE } from '../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
 
-/**
- * Creates subscription based on proposal
- *
- * @param proposal - The proposal for which we want to create the subscription
- *
- * @throws { CommonError } - If the proposal is not provided
- * @throws { CommonError } - If the card, assigned to the proposal, is not found
- */
-export const createSubscription = async (proposal: IProposal): Promise<ISubscription> => {
+
+export const createSubscriptionJoinProposal = async (proposal: IProposal): Promise<ISubscription> => {
   if (!proposal || !proposal.id) {
     throw new CommonError('Cannot create subscription without proposal');
   }
@@ -47,8 +41,8 @@ export const createSubscription = async (proposal: IProposal): Promise<ISubscrip
     proposalId: proposal.id,
     userId: proposal.proposerId,
     cardId: card.id,
+    contributionSourceType: CONTRIBUTION_SOURCE_TYPE.JOIN_PROPOSAL,
 
-    // Using Date().getDate() to ignore the time
     dueDate: firestore.Timestamp.now(),
 
     amount: proposal.join.funding,
@@ -77,7 +71,7 @@ export const createSubscription = async (proposal: IProposal): Promise<ISubscrip
     sessionId: v4(),
   });
 
-  if (payment.status === PAYMENT_STATUSES.CONFIRMED) {
+  if (payment.status === PAYMENT_STATUSES.CONFIRMED && subscription.contributionSourceType === CONTRIBUTION_SOURCE_TYPE.JOIN_PROPOSAL) {
     // Add the member to the common
     await addCommonMemberByProposalId(proposal.id);
 

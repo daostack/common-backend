@@ -18,6 +18,7 @@ export const paymentsApp = functions
   .https.onRequest(commonApp(payments, {
     unauthenticatedRoutes: [
       '/payme/payin/update-buyer-token-status',
+      '/payme/payin/update-payment-status',
       '/payme/listener'
     ]
   }));
