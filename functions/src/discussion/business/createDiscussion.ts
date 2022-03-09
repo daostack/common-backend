@@ -15,7 +15,7 @@ import { IDiscussionImage } from '../../shared/interfaces/IDiscussionImage';
  * @throws { ValidationError } - If there are validation errors in the payload
  * @throws { NotFoundError } - If there was no user found for the user id
  *
- * @param payload - The data from witch the common will be created
+ * @param payload - The data from witch the discussion will be created
  *
  * @returns - The created common
  */
