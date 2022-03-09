@@ -1,0 +1,1 @@
+export { createDiscussionMessage } from './createDiscussionMessage';

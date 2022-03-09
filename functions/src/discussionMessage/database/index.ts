@@ -6,6 +6,7 @@ import {
 	getDiscussionMessagesByOptions,
 } from './getDiscussionMessages';
 import { updateDiscussionMessage } from './updateDiscussionMessage';
+import { addDiscussionMessage } from './addDiscussionMessage';
 
 export const discussionMessageCollection = db.collection(COLLECTIONS.DiscussionMessage);
 
@@ -14,4 +15,5 @@ export const discussionMessageDb = {
 	getDiscussionMessagsSnapshot,
 	getDiscussionMessagesByOptions,
 	updateDiscussionMessage,
+	addDiscussionMessage,
 };
