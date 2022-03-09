@@ -19,6 +19,11 @@ export interface ICard extends IBaseEntity {
     ownerId: string;
 
     /**
+     * This is the full name of the car owner.
+     */
+    fullName: string;
+
+    /**
      * Some metadata, useful for the UI
      */
     metadata: ICardMetadata;

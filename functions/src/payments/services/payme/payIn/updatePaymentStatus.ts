@@ -52,6 +52,7 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
                     token: buyer_key,
                     provider: "PAYME",
                     ownerId: userId,
+                    fullName: payload.body.buyer_name,
                     metadata: {
                         network: payme_transaction_card_brand.toUpperCase(),
                         digits: buyer_card_mask.substring(12)
@@ -108,6 +109,7 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
                 token: buyer_key,
                 provider: "PAYME",
                 ownerId: userId,
+                fullName: payload.body.buyer_name,
                 metadata: {
                     network: payme_transaction_card_brand.toUpperCase(),
                     digits: buyer_card_mask.substring(12)
