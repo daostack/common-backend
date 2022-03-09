@@ -17,7 +17,7 @@ discussionMessages.post('/create', async (req, res, next) => (
       req,
       res,
       next,
-      successMessage: 'Discussion created successfully'
+      successMessage: 'Discussion Message created successfully'
     })
 ));
 
