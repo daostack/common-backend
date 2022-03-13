@@ -3,6 +3,7 @@ import { commonApp, commonRouter } from '../util';
 import { responseExecutor } from '../util/responseExecutor';
 import { createDiscussionMessage } from './business';
 import { updateDiscussionMessage } from './business';
+import { deleteDiscussionMessage } from './business';
 import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
 
 const discussionMessages = commonRouter();
@@ -38,6 +39,21 @@ discussionMessages.post('/update', async (req, res, next) => (
       res,
       next,
       successMessage: 'Discussion Message updated successfully'
+    })
+));
+
+discussionMessages.post('/delete', async (req, res, next) => (
+  await responseExecutor(
+    async () => {
+      return await deleteDiscussionMessage(
+        req.body.id,
+        req.user.uid
+      );
+    }, {
+      req,
+      res,
+      next,
+      successMessage: 'Discussion Message deleted successfully'
     })
 ));
 
