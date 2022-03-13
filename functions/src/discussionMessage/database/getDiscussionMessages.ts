@@ -8,6 +8,7 @@ import { Nullable } from '../../shared/types/Nullable';
 interface IGetDiscussionMessagesOptions {
   commonId?: string;
   ownerId?: string;
+  parentId?: string;
 }
 
 export const getDiscussionMessage = async (discussionMessageId: string) : Promise<IDiscussionMessage> => {
@@ -48,6 +49,10 @@ export const getDiscussionMessagesByOptions = async (options: IGetDiscussionMess
 
   if(options.ownerId) {
     discussionMessagesQuery = discussionMessagesQuery.where('ownerId', '==', options.ownerId);
+  }
+
+  if(options.parentId) {
+    discussionMessagesQuery = discussionMessagesQuery.where('parentId', '==', options.parentId);
   }
 
   return (await discussionMessagesQuery.get() as QuerySnapshot<IDiscussionMessage>)
