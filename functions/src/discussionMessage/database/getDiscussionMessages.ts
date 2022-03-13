@@ -3,11 +3,19 @@ import QuerySnapshot = admin.firestore.QuerySnapshot;
 
 import { discussionMessageCollection } from './index';
 import { IDiscussionMessage } from '../../shared/interfaces/IDiscussionMessage';
+import { Nullable } from '../../shared/types/Nullable';
 
 interface IGetDiscussionMessagesOptions {
   commonId?: string;
   ownerId?: string;
 }
+
+export const getDiscussionMessage = async (discussionMessageId: string) : Promise<IDiscussionMessage> => {
+  const discussionMessage = (await discussionMessageCollection
+    .doc(discussionMessageId)
+    .get()).data() as Nullable<IDiscussionMessage>;
+  return discussionMessage
+};
 
 export const getDiscussionMessages = async (discussionId: string, limit = 1, startDoc = null) : Promise<IDiscussionMessage[]> => {
     const discussionMessagesSnapshot = await getDiscussionMessagsSnapshot(discussionId, limit, startDoc);
