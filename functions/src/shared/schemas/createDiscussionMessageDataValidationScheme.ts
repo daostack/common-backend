@@ -1,4 +1,6 @@
 import * as yup from 'yup';
+import { imageValidationSchema } from './imageValidationSchema';
+import { tagValidationSchema } from './tagValidationSchema';
 
 // The validation schema for creating a discussion
 export const createDiscussionMessageDataValidationScheme = yup.object({
@@ -11,5 +13,10 @@ export const createDiscussionMessageDataValidationScheme = yup.object({
   
   discussionId: yup.string().required(),
 
+  images: yup.array(imageValidationSchema).optional(),
+
+  parentId: yup.string().optional(),
+
+  tags: yup.array(tagValidationSchema).optional(),  
 
 });
