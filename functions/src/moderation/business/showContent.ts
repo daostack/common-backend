@@ -10,7 +10,7 @@ import { IModeration } from '../../shared/interfaces/IModeration';
 import { MODERATION_TYPES } from '../../shared/enums/MODERATION_TYPES';
 import { MODERATION_FLAGS } from '../../shared/enums/MODERATION_FLAGS';
 import { ShowContentPayload } from '../../shared/types/ShowContentPayload';
-import { showContentDataValidationScheme } from '../../shared/schemas/showContentDataValidationScheme';
+import { showContentDataValidationScheme } from '../../shared/schemas/showContent';
 import { db } from '../../util';
 
 /**

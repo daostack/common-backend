@@ -10,7 +10,7 @@ import { ICommon } from '../../shared/interfaces/ICommon';
 import { ICommonLink } from '../../shared/interfaces/ICommonLink';
 import { ICommonRule } from '../../shared/interfaces/ICommonRule';
 import { CreateCommonPayload } from '../../shared/types/CreateCommonPayload';
-import { createCommonDataValidationScheme } from '../../shared/schemas/createCommonDataValidationScheme';
+import { createCommonDataValidationScheme } from '../../shared/schemas/createCommon';
 
 /**
  * Creates common for the provided payload. Please note that this is

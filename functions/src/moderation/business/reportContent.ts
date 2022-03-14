@@ -6,7 +6,7 @@ import { updateEntity } from './updateEntity';
 import { ItemType } from '../../shared/types/ItemType';
 import { MODERATION_FLAGS } from '../../shared/enums/MODERATION_FLAGS';
 import { ReportContentPayload } from '../../shared/types/ReportContentPayload';
-import { reportContentDataValidationScheme } from '../../shared/schemas/reportContentDataValidationScheme';
+import { reportContentDataValidationScheme } from '../../shared/schemas/reportContent';
 import { db } from '../../util';
 
 

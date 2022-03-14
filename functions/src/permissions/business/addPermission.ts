@@ -5,7 +5,7 @@ import { IUpdatableCommon } from '../../shared/interfaces/IUpdatableCommon';
 import { CommonError } from '../../util/errors';
 import { hasPermission } from '../../users/business';
 import { AddPermissionPayload } from '../../shared/types/AddPermissionPayload';
-import { addPermissionDataValidationScheme } from '../../shared/schemas/addPermissionDataValidationScheme';
+import { addPermissionDataValidationScheme } from '../../shared/schemas/addPermission';
 
 /**
  * [async description]

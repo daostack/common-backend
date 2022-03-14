@@ -1,4 +1,4 @@
-import { addPayoutDocsInfoValidationSchema } from '../../../shared/schemas/addPayoutDocsInfoValidationSchema';
+import { addPayoutDocsInfoValidationSchema } from '../../../shared/schemas/addPayoutDocsInfo';
 import { responseExecutor } from '../../../util/responseExecutor';
 import { validate } from '../../../util/validate';
 import { payOutDocsService } from '../../services/payOutDocs';
