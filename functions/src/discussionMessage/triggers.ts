@@ -11,11 +11,7 @@ exports.watchForNewMessages = functions.firestore
   .document(`/${COLLECTIONS.DiscussionMessage}/{id}`)
   .onCreate(async (snap) => {
     const discussionMessage = snap.data() as IDiscussionMessage;
-    try {
-      await countDiscussionMessages(discussionMessage.discussionId, +1);
-    } catch {
-      logger.error("No discussionId");
-    }
+    await countDiscussionMessages(discussionMessage.discussionId, +1);
     await forceCommonUpdatedAt(discussionMessage.commonId);
     await createEvent({
       userId: discussionMessage.ownerId,
@@ -32,8 +28,12 @@ exports.watchForDeletedMessages = functions.firestore
   });
 
 async function countDiscussionMessages(discussionId : string, v: number) {
-  let discussion : IDiscussion = await discussionDb.getDiscussion(discussionId)
-  let x = discussion.messageCount; if ( !x ) x = 0
-  discussion.messageCount = x + v
-  await discussionDb.updateDiscussion( discussionId, discussion)
+  try {
+    let discussion : IDiscussion = await discussionDb.getDiscussion(discussionId)
+    let x = discussion.messageCount; if ( !x ) x = 0
+    discussion.messageCount = x + v
+    await discussionDb.updateDiscussion( discussionId, discussion)
+  } catch {
+    logger.error("No discussionId");
+  }
 }
