@@ -7,5 +7,5 @@ export const imageValidationSchema = yup.object({
       .test('url', 'You must provide a valid URL', (value) => {
         return new RegExp(URL_REGEX).test(value);
       })
-      .required()
+      .optional()
 });

@@ -25,6 +25,9 @@ export const createDiscussionMessage = async ( payload: CreateDiscussionMessageP
     ownerId: payload.ownerId,
     commonId: payload.commonId,
     discussionId: payload.discussionId,
+    images: payload.images,
+    parentId: payload.parentId,
+    tags: payload.tags
   }
 
   const discussionMessage = await discussionMessageDb.addDiscussionMessage(partial)
