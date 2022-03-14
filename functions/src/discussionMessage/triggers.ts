@@ -11,7 +11,11 @@ exports.watchForNewMessages = functions.firestore
   .document(`/${COLLECTIONS.DiscussionMessage}/{id}`)
   .onCreate(async (snap) => {
     const discussionMessage = snap.data() as IDiscussionMessage;
-    await countDiscussionMessages(discussionMessage.discussionId, +1);
+    try {
+      await countDiscussionMessages(discussionMessage.discussionId, +1);
+    } catch {
+      logger.error("No discussionId");
+    }
     await forceCommonUpdatedAt(discussionMessage.commonId);
     await createEvent({
       userId: discussionMessage.ownerId,
