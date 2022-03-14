@@ -1,8 +1,11 @@
 import { firestore } from 'firebase-admin';
 
 import { IModeration } from './IModeration';
+import { IDiscussionMessageImage } from './IDiscussionMessageImage'
+import { IDiscussionMessageTag } from './IDiscussionMessageTag'
 
 export interface IDiscussionMessage {
+
   /**
    * ID of the common which is associated with the parent discussion of this message
    */
@@ -42,4 +45,20 @@ export interface IDiscussionMessage {
    * Moderation object which holds reasons for reporting/hiding the message
    */
   moderation?: IModeration;
+
+  /**
+   * if this message is a reply to another discussionMessage
+   */
+  parentId?: string;
+
+  /**
+   * Collection of images
+   */
+  images?: IDiscussionMessageImage[];
+
+  /**
+   * Collection of user names that are tagged in this message
+   */
+  tags?: IDiscussionMessageTag[];
+
 }

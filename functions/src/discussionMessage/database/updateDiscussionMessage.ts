@@ -4,7 +4,7 @@ import { IDiscussionMessage } from '../../shared/interfaces/IDiscussionMessage';
 
 /**
  * Handles updating a discussion message
- * @param  discussionMessageId 		- the id of the discussion
+ * @param  discussionMessageId 		- the id of the discussion message
  * @param  discussionMessage   		- the discussionMessage with the changes
  * @return The discussionMessage after the changes
  */
