@@ -11,7 +11,7 @@ import { ICommonLink } from '../../shared/interfaces/ICommonLink';
 import { ICommonRule } from '../../shared/interfaces/ICommonRule';
 import { CreateCommonPayload } from '../../shared/types/CreateCommonPayload';
 import { createCommonDataValidationScheme } from '../../shared/schemas/createCommonDataValidationScheme';
-import { CommonError, ArgumentError } from '../../util/errors';
+import { CommonError } from '../../util/errors';
 
 /**
  * Creates common for the provided payload. Please note that this is
@@ -44,8 +44,6 @@ export const createCommon = async (
     contributionAmount,
     zeroContribution,
     searchable,
-    founderContributionAmount,
-    founderСontributionType,
   } = payload;
 
   let isCommonActive = true;
@@ -53,10 +51,6 @@ export const createCommon = async (
   // if the common's owner is trying to create a common where new members will need to donate while joining
   // he must donate it in the first queue
   if (!zeroContribution) {
-    if (!founderContributionAmount) throw new ArgumentError('founderContributionAmount', founderContributionAmount);
-
-    if (!founderСontributionType) throw new ArgumentError('founderСontributionType', founderСontributionType);
-
     if (!(contributionAmount > 0))
       throw new CommonError(
         'Positive contribution amount should be provided upon creating a non-zero-contribution common',
@@ -65,19 +59,6 @@ export const createCommon = async (
         }
       );
 
-    if (founderContributionAmount < contributionAmount) {
-      throw new CommonError(
-        `You must provide (fund) an amount greater then the 'contributionAmount' for the common you're creating`,
-        {
-          founderContributionAmount,
-          founderСontributionType,
-          contributionAmount,
-        }
-      );
-    }
-
-    isCommonActive = false;
-  } else if (founderContributionAmount && founderСontributionType) { // if the common's owner wanna donate regardlessly of the conditions above
     isCommonActive = false;
   }
 
@@ -100,13 +81,6 @@ export const createCommon = async (
 
       founderId: userId,
       minFeeToJoin: contributionAmount,
-      ...(
-        (!isCommonActive)
-        && {
-          founderContributionAmount,
-          founderСontributionType,
-        }
-      ),
       zeroContribution,
       searchable,
     },
@@ -115,15 +89,6 @@ export const createCommon = async (
     reservedBalance: 0,
     active: isCommonActive,
   });
-
-  // remove before merging if won't be needed
-
-  // if (!isCommonActive)
-  //   await createEvent({
-  //     userId,
-  //     objectId: common.id,
-  //     type: EVENT_TYPES.COMMON_OWNER_PENDING_CONTRIBUTION,
-  //   });
 
   // Broadcast the common created event
   await createEvent({

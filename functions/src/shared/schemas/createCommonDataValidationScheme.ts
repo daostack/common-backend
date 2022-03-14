@@ -36,12 +36,4 @@ export const createCommonDataValidationScheme = yup.object({
     zeroContribution: yup.boolean(),
   
     searchable: yup.boolean(), //.default(true),
-
-    // immediate contribution by common's founder (upon creating)
-    founderContributionAmount: yup.number().min(0).optional(),
-
-    founderСontributionType: yup
-      .string()
-      .oneOf(Object.values(CONTRIBUTION))
-      .optional(),
 });

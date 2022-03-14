@@ -31,15 +31,4 @@ export interface ICommonMetadata {
      * Will this common appear in the search results page
      */
     searchable: boolean;
-  
-    /**
-     * The amount (cents) donated by the common's founder upon its creating
-     */
-    founderContributionAmount?: number;
-
-    /**
-     * Whether the common's founder should be charged every
-     * month or only once when creating a common
-     */
-    founderСontributionType?: CONTRIBUTION;
 }
