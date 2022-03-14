@@ -1,5 +1,5 @@
 import * as yup from 'yup';
-import { DocInfoValidationSchema } from './DocInfoValidationSchema';
+import { DocInfoValidationSchema } from './DocInfo';
 
 export const addPayoutDocsInfoValidationSchema = yup.object({
     proposalID: yup.string().required(),

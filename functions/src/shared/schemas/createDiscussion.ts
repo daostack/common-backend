@@ -1,7 +1,7 @@
 import * as yup from 'yup';
 
-import { fileValidationSchema } from './fileValidationSchema';
-import { imageValidationSchema } from './imageValidationSchema';
+import { fileValidationSchema } from './file';
+import { imageValidationSchema } from './image';
 
 // The validation schema for creating a discussion
 export const createDiscussionDataValidationScheme = yup.object({

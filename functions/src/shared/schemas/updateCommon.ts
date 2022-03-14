@@ -1,6 +1,6 @@
 import * as yup from 'yup';
 
-import { commonRuleValidationSchema } from './commonRuleValidationSchema';
+import { commonRuleValidationSchema } from './commonRule';
 import { URL_REGEX } from '../constants/URL_REGEX';
 
 export const updateCommonDataValidationScheme = yup.object({
