@@ -1,9 +1,9 @@
-import { createBuyerTokenPage } from "./createBuyerTokenPage"
+import { createPaymentPage } from "./createPaymentPage"
 import { chargeBuyerToken } from "./chargeBuyerToken"
 import { getPaymentFee } from "./getPaymentFee"
 
 export const paymePayInProvider = {
-    createBuyerTokenPage,
+    createPaymentPage,
     chargeBuyerToken,
-    getPaymentFee
+    getPaymentFee,
 }

@@ -4,6 +4,7 @@ import { getDiscussion } from './getDiscussion';
 import { getDiscussions } from './getDiscussions';
 import { updateLastMessage } from './updateLastMessage';
 import { updateDiscussion } from './updateDiscussion';
+import { addDiscussion } from './addDiscussion';
 
 export const discussionCollection = db.collection(COLLECTIONS.Discussion);
 
@@ -12,4 +13,5 @@ export const discussionDb = {
 	getDiscussions,
 	updateLastMessage,
 	updateDiscussion,
+	addDiscussion
 };

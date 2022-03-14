@@ -10,6 +10,7 @@ import * as triggers from './triggers';
 import { commonDb } from './database';
 import { deleteCommon } from './business/deleteCommon';
 import { deactivateCommon } from './business/deactivateCommon';
+import { immediateContribution } from './business/immediateContribution';
 
 const router = commonRouter();
 
@@ -85,6 +86,21 @@ router.post('/deactivate', async (req, res, next) => {
       res,
       next,
       successMessage: 'Common deactivated successfully'
+    });
+});
+
+router.post('/immediate-contribution', async (req, res, next) => {
+  await responseExecutor(
+    async () => {
+      return await immediateContribution({
+        ...req.body,
+        userId: req.user.uid
+      });
+    }, {
+      req,
+      res,
+      next,
+      successMessage: 'contributition successful'
     });
 });
 

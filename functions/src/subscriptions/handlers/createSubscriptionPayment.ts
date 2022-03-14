@@ -4,17 +4,20 @@ import { validate } from '../../util/validate';
 import { subscriptionDb } from '../database';
 import { proposalDb } from '../../proposals/database';
 import { IPayment } from '../../shared/interfaces/payments/IPayment';
-import { chargeBuyerToken } from '../../payments/business/payme/payIn/chargeBuyerToken';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../util/db/eventDbService';
 import { handleFailedSubscriptionPayment } from './handleFailedSubscriptionPayment'
 import { handleSuccessfulSubscriptionPayment } from './handleSuccessfulSubscriptionPayment'
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
+import { CONTRIBUTION_SOURCE_TYPE } from '../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
+import { chargeBuyerTokenJoinProposal } from '../../payments/business/payme/payIn/chargeBuyerTokenJoinProposal';
+import { chargeBuyerTokenImmediateContribution } from '../../payments/business/payme/payIn/chargeBuyerTokenImmediateContribution';
 
 const createSubscriptionPaymentValidationSchema = yup.object({
   subscriptionId: yup.string()
-    .uuid()
     .required(),
+
+  paymentId: yup.string(),
 
   sessionId: yup.string()
     .required()
@@ -30,25 +33,27 @@ export const createSubscriptionPayment = async (payload: yup.InferType<typeof cr
 
   // If this is the initial subscription charge
   // update the proposal as well
-  if (subscription.charges === 0) {
+  if (subscription.charges === 0 && subscription.contributionSourceType === CONTRIBUTION_SOURCE_TYPE.JOIN_PROPOSAL) {
     await proposalDb.update({
       id: subscription.proposalId,
       paymentState: PAYMENT_STATUSES.PENDING
     });
   }
 
-  // The cardID and if the user is the owner of that card will be validated in that function. Also the Id of the
-  // proposal will be used as idempotency key, so we are insured that only one payment will be made for one proposal
-  // (of one-time type)
-  
-  let payment = await chargeBuyerToken(subscription.proposalId, payload.subscriptionId)
+  let payment: IPayment;
+
+  if (subscription.contributionSourceType === CONTRIBUTION_SOURCE_TYPE.JOIN_PROPOSAL) {
+    payment = await chargeBuyerTokenJoinProposal({ proposalId: subscription.proposalId, subscriptionId: payload.subscriptionId, amount: subscription.amount })
+  } else {
+    payment = await chargeBuyerTokenImmediateContribution({ commonId: subscription.metadata.common.id, subscriptionId: payload.subscriptionId, amount: subscription.amount, userId: subscription.userId })
+  }
 
   logger.info(`Charging finished for subscription payment with ID ${payment.id} with status ${payment.status}`, {
     payment,
     subscription
   });
 
-  if ( payment.status === PAYMENT_STATUSES.CONFIRMED ) {
+  if (payment.status === PAYMENT_STATUSES.CONFIRMED) {
     await handleSuccessfulSubscriptionPayment(subscription, payment);
 
   } else {
@@ -58,8 +63,8 @@ export const createSubscriptionPayment = async (payload: yup.InferType<typeof cr
       userId: subscription.userId
     });
     await handleFailedSubscriptionPayment(subscription, payment);
-  
+
   }
-  
+
   return payment;
 };

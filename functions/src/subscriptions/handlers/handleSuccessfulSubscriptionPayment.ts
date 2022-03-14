@@ -57,8 +57,8 @@ export const handleSuccessfulSubscriptionPayment = async (subscription: ISubscri
       `Trying to update due date that is in the future 
       for subscription with id (${subscription.id})! 
     `, {
-        subscription
-      });
+      subscription
+    });
   }
 
   // Update metadata about the subscription
@@ -68,12 +68,12 @@ export const handleSuccessfulSubscriptionPayment = async (subscription: ISubscri
   // Update the commons balance
   await updateCommonBalance(subscription.metadata.common.id, subscription.amount);
 
-  // Save the updated data
-  await Promise.all([
-    subscriptionDb.update(subscription),
-    proposalDb.update({
+  if (subscription.proposalId) {
+    await proposalDb.update({
       id: subscription.proposalId,
       paymentState: PAYMENT_STATUSES.CONFIRMED
     })
-  ]);
+  }
+
+  await subscriptionDb.update(subscription)
 };

@@ -6,15 +6,15 @@ import { addCommonMemberByProposalId } from '../../common/business/addCommonMemb
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { IEvent } from '../../shared/interfaces/IEvent';
-import { createSubscription } from '../../subscriptions/business';
+import { createSubscriptionJoinProposal } from '../../subscriptions/business';
 import { createEvent } from '../../util/db/eventDbService';
 import { beginProposalFunding } from '../business/beginProposalFunding';
 import { proposalDb } from '../database';
 
-import { chargeBuyerToken } from '../../payments/business/payme/payIn/chargeBuyerToken';
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
 import { PaymentError } from '../../util/errors';
 import { firestore } from 'firebase-admin';
+import { chargeBuyerTokenJoinProposal } from '../../payments/business/payme/payIn/chargeBuyerTokenJoinProposal';
 
 export const onProposalApproved = functions.firestore
   .document(`/${COLLECTIONS.Events}/{id}`)
@@ -44,10 +44,10 @@ export const onProposalApproved = functions.firestore
       const proposal = await proposalDb.getJoinRequest(event.objectId);
 
       if (proposal.join.fundingType === 'monthly') {
-        await createSubscription(proposal);
+        await createSubscriptionJoinProposal(proposal);
       } else {
         if (proposal.join.funding > 0) {
-          const payment = await chargeBuyerToken(proposal.id);
+          const payment = await chargeBuyerTokenJoinProposal({ proposalId: proposal.id, amount: proposal.join.funding });
 
           await proposalDb.update({
             ...proposal,
@@ -69,7 +69,7 @@ export const onProposalApproved = functions.firestore
             userId: payment.userId
           });
 
-          if (payment.status === PAYMENT_STATUSES.FAILED) // need to expend error handling
+          if (payment.status === PAYMENT_STATUSES.FAILED)
             throw new PaymentError('payment failed', {
               ...payment.error,
               proposalId: proposal.id

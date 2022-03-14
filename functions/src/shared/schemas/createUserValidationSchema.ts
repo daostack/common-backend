@@ -13,4 +13,8 @@ export const createUserValidationSchema = yup.object({
     lastName: yup.string().required(),
 
     displayName: yup.string().optional(),
+
+    phoneNumber: yup.string().optional(),
+
+    provider: yup.string().optional(),
 });

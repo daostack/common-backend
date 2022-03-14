@@ -2,6 +2,8 @@ import { firestore } from 'firebase-admin';
 
 import { IBaseEntity } from './IBaseEntity';
 import { IModeration } from './IModeration';
+import { IDiscussionFile } from './IDiscussionFile';
+import { IDiscussionImage } from './IDiscussionImage';
 
 export interface IDiscussion extends IBaseEntity {
   /**
@@ -37,12 +39,12 @@ export interface IDiscussion extends IBaseEntity {
   /**
    * File URLs the discussion owner added in discussion creation
    */
-  files: string[];
+  files: IDiscussionFile[];
 
   /**
    * Image URLs the discussion owner added in discussion creation
    */
-  images: string[];
+  images: IDiscussionImage[];
 
   /**
    * Users who follow this discussion
