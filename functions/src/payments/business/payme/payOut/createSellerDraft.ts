@@ -6,15 +6,27 @@ import { NotFoundError } from '../../../../util/errors/NotFoundError';
 export const createSellerDraft = async (userId: string): Promise<ISeller> => {
     const bankAccountDetails = await BankAccountDetailsDb.get(userId);
 
-    if(!bankAccountDetails) throw new NotFoundError(`{userId: ${userId}}`, 'bankAccountDetails');
+    if (!bankAccountDetails) throw new NotFoundError(`{userId: ${userId}}`, 'bankAccountDetails');
 
-    const sellerDraft = {
-        userId,
-        bankAccountDetails,
-        paymeSellerId: '',
-        status: 'draft',
-        lastError: '',
-    };
+    try {
+        const existingSeller = sellerDb.get({ userId });
 
-    return await sellerDb.add(sellerDraft);
+        if (!existingSeller) {
+            const sellerDraft = {
+                userId,
+                bankAccountDetails,
+                paymeSellerId: '',
+                status: 'draft',
+                lastError: '',
+            };
+
+            return await sellerDb.add(sellerDraft);
+        }
+
+    } catch (e) {
+
+        logger.error("seller already exists", { userId })
+    }
+
+
 };
