@@ -1,5 +1,5 @@
 import { validate } from '../../../../util/validate';
-import { createSellerRequestValidationSchema } from '../../../../shared/schemas/createSellerRequestValidationSchema';
+import { createSellerRequestValidationSchema } from '../../../../shared/schemas/createSellerRequest';
 import { getClientKey } from '../../../providers/payme/utils';
 import { ISellerCreationRequest } from '../../../../shared/interfaces/payments/payme/ISellerCreationRequest';
 import { paymePayOutProvider } from '../../../providers/payme/payOut';

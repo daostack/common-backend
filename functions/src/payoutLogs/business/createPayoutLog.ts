@@ -2,7 +2,7 @@ import { validate } from '../../util/validate';
 import { payoutLogDb } from '../database';
 import { IPayoutLog } from '../../shared/interfaces/IPayoutLog';
 import { CreatePayoutLogPayload } from '../../shared/types/CreatePayoutLogPayload';
-import { createPayoutLogDataValidationScheme } from '../../shared/schemas/createPayoutLogDataValidationScheme';
+import { createPayoutLogDataValidationScheme } from '../../shared/schemas/createPayoutLog';
 
 /**
  * Creates payoutLog for the provided payload.

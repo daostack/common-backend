@@ -1,5 +1,5 @@
 import * as yup from 'yup';
-import { linkValidationSchema } from './linkValidationSchema';
+import { linkValidationSchema } from './link';
 
 export const createRequestToJoinValidationSchema = yup.object({
     commonId: yup.string().uuid().required(),

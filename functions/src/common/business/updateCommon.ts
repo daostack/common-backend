@@ -7,7 +7,7 @@ import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { validate } from '../../util/validate';
 import { hasPermission } from '../../users/business';
-import { updateCommonDataValidationScheme } from '../../shared/schemas/updateCommonDataValidationScheme';
+import { updateCommonDataValidationScheme } from '../../shared/schemas/updateCommon';
 import { UpdateCommonPayload } from '../../shared/types/UpdateCommonPayload';
 
 /**

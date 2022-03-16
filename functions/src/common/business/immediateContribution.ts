@@ -2,7 +2,7 @@ import { ArgumentError, CommonError, UnauthorizedError } from '../../util/errors
 import { hasPermission } from '../../users/business';
 import { CONTRIBUTION } from '../../shared/enums/CONTRIBUTION';
 import { validate } from '../../util/validate';
-import { immediateContributionValidationSchema } from '../../shared/schemas/immediateContributionValidationSchema';
+import { immediateContributionValidationSchema } from '../../shared/schemas/immediateContribution';
 import { CardCollection } from '../../payments/db/cards';
 import { createSubscriptionImmediateContribution } from '../../subscriptions/business/createSubscriptionImmediateContribution';
 import { chargeBuyerTokenImmediateContribution } from '../../payments/business/payme/payIn/chargeBuyerTokenImmediateContribution';

@@ -1,8 +1,8 @@
 import * as yup from 'yup';
 
-import { linkValidationSchema } from './linkValidationSchema';
-import { fileValidationSchema } from './fileValidationSchema';
-import { imageValidationSchema } from './imageValidationSchema';
+import { linkValidationSchema } from './link';
+import { fileValidationSchema } from './file';
+import { imageValidationSchema } from './image';
 
 export const createFundingProposalValidationSchema = yup.object({
     commonId: yup

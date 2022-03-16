@@ -5,7 +5,7 @@ import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { hasPermission } from '../../users/business';
 import { validate } from '../../util/validate';
-import { deactivateCommonDataValidationScheme } from '../../shared/schemas/deactivateCommonDataValidationScheme';
+import { deactivateCommonDataValidationScheme } from '../../shared/schemas/deactivateCommon';
 import { DeactivateCommonPayload } from '../../shared/types/DeactivateCommonPayload';
 /**
  * Deactivating the common with active = false

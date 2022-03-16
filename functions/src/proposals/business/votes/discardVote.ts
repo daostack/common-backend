@@ -13,7 +13,7 @@ import { processVote } from './processVotes';
 import { db } from '../../../settings';
 import { IVote } from '../../../shared/interfaces/IVote';
 import { DiscardVotePayload } from '../../../shared/types/DiscardVotePayload';
-import { discardVoteValidationScheme } from '../../../shared/schemas/discardVoteValidationScheme';
+import { discardVoteValidationScheme } from '../../../shared/schemas/discardVote';
 
 /**
  * Discard a vote for proposal. Please note that where is no authentication check

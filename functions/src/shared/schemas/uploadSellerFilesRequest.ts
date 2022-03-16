@@ -1,5 +1,5 @@
 import * as yup from 'yup';
-import { sellerFileValidationSchema } from './sellerFileValidationSchema';
+import { sellerFileValidationSchema } from './sellerFile';
 import { LANGUAGES } from '../enums/payme/LANGUAGES';
 
 export const uploadSellerFilesRequestValidationSchema = yup.object({

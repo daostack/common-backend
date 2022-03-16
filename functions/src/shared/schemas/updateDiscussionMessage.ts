@@ -1,6 +1,6 @@
 import * as yup from 'yup';
-import { imageValidationSchema } from './imageValidationSchema';
-import { tagValidationSchema } from './tagValidationSchema';
+import { imageValidationSchema } from './image';
+import { tagValidationSchema } from './tag';
 
 // The validation schema for creating a discussion
 export const updateDiscussionMessageDataValidationScheme = yup.object({
