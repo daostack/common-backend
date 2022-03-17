@@ -1,7 +1,7 @@
 import * as yup from 'yup';
 
-import { linkValidationSchema } from './linkValidationSchema';
-import { commonRuleValidationSchema } from './commonRuleValidationSchema';
+import { linkValidationSchema } from './link';
+import { commonRuleValidationSchema } from './commonRule';
 import { URL_REGEX } from '../constants/URL_REGEX';
 import { CONTRIBUTION } from '../enums/CONTRIBUTION';
 

@@ -4,7 +4,7 @@ import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { IDiscussion } from '../../shared/interfaces/IDiscussion';
 import { CreateDiscussionPayload } from '../../shared/types/CreateDiscussionPayload';
-import { createDiscussionDataValidationScheme } from '../../shared/schemas/createDiscussionDataValidationScheme';
+import { createDiscussionDataValidationScheme } from '../../shared/schemas/createDiscussion';
 import { Nullable } from '../../shared/types/Nullable';
 import { IDiscussionFile } from '../../shared/interfaces/IDiscussionFile';
 import { IDiscussionImage } from '../../shared/interfaces/IDiscussionImage';

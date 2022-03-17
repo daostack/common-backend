@@ -1,7 +1,7 @@
 import { env } from '../../shared/configs/env';
 import { responseExecutor } from '../../util/responseExecutor';
 import { validate } from '../../util/validate';
-import { sendEmailValidationSchema } from '../../shared/schemas/sendEmailValidationSchema';
+import { sendEmailValidationSchema } from '../../shared/schemas/sendEmail';
 import { EMAIL_TEMPLATE_IDS } from '../../shared/enums/EMAIL_TEMPLATES';
 import { CLIENT_EMAIL_TYPES } from '../../shared/enums/CLIENT_EMAIL_TYPES';
 import { IDynamicTemplateArgs } from '../../shared/interfaces/ISendTemplatedEmailData';
