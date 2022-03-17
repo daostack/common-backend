@@ -13,7 +13,7 @@ import { IFundingRequestProposal } from '../../shared/interfaces/IFundingRequest
 import { IProposalFile } from '../../shared/interfaces/IProposalFile';
 import { IProposalImage } from '../../shared/interfaces/IProposalImage';
 import { IProposalLink } from '../../shared/interfaces/IProposalLink';
-import { createFundingProposalValidationSchema } from '../../shared/schemas/createFundingProposalValidationSchema';
+import { createFundingProposalValidationSchema } from '../../shared/schemas/createFundingProposal';
 import { CreateFundingProposalPayload } from '../../shared/types/CreateFundingProposalPayload';
 
 export const createFundingRequest = async (payload: CreateFundingProposalPayload): Promise<IFundingRequestProposal> => {

@@ -4,7 +4,7 @@ import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { IDiscussionMessage } from '../../shared/interfaces/IDiscussionMessage';
 import { CreateDiscussionMessagePayload } from '../../shared/types/CreateDiscussionMessagePayload';
-import { createDiscussionMessageDataValidationScheme } from '../../shared/schemas/createDiscussionMessageDataValidationScheme';
+import { createDiscussionMessageDataValidationScheme } from '../../shared/schemas/createDiscussionMessage';
 
 /**
  * Creates discussionMessage for the provided payload.

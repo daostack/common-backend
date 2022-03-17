@@ -13,7 +13,7 @@ import { validate } from '../../util/validate';
 import { proposalDb } from '../database';
 import { IProposalLink } from '../../shared/interfaces/IProposalLink';
 import { IJoinRequestProposal } from '../../shared/interfaces/IJoinRequestProposal';
-import { createRequestToJoinValidationSchema } from '../../shared/schemas/createRequestToJoinValidationSchema';
+import { createRequestToJoinValidationSchema } from '../../shared/schemas/createRequestToJoin';
 import { CreateRequestToJoinPayload } from '../../shared/types/CreateRequestToJoinPayload';
 import { CurrencySymbols } from '../../shared/enums/CURRENCIES';
 

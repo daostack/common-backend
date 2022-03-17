@@ -2,7 +2,7 @@ import {
     responseExecutor,
     validate,
 } from '../../util';
-import { deactivateCommonDataValidationScheme } from '../../shared/schemas/deactivateCommonDataValidationScheme';
+import { deactivateCommonDataValidationScheme } from '../../shared/schemas/deactivateCommon';
 import { commonsServices } from '../services';
 
 export const deactivate = async (req, res, next) => {

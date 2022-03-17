@@ -2,7 +2,7 @@ import {
     responseExecutor,
     validate,
 } from '../../util';
-import { immediateContributionValidationSchema } from '../../shared/schemas/immediateContributionValidationSchema';
+import { immediateContributionValidationSchema } from '../../shared/schemas/immediateContribution';
 import { commonsServices } from '../services';
 
 export const immediateContribution = async (req, res, next) => {

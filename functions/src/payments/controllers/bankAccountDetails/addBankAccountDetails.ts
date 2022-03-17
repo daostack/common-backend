@@ -1,7 +1,7 @@
 import { responseExecutor } from '../../../util';
 import { AlreadyExistsError } from '../../../util/errors';
 import { validate } from '../../../util/validate';
-import { bankAccountDetailsValidationSchema } from '../../../shared/schemas/bankAccountsValidationSchema';
+import { bankAccountDetailsValidationSchema } from '../../../shared/schemas/bankAccounts';
 import { bankAccountDetailsService } from '../../services/bankAccountDetails'
 import { BankAccountDetailsDb } from '../../db/bankAccountDetails';
 

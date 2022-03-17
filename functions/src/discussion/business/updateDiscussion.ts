@@ -4,7 +4,7 @@ import WriteResult = firestore.WriteResult;
 import { discussionDb } from '../database';
 import { CommonError } from '../../util/errors';
 import { validate } from '../../util/validate';
-import { updateDiscussionDataValidationSchema } from '../../shared/schemas/updateDiscussionDataValidationSchema';
+import { updateDiscussionDataValidationSchema } from '../../shared/schemas/updateDiscussion';
 import { UpdateDiscussionPayload } from '../../shared/types/UpdateDiscussionPayload';
 
 export const updateDiscussion = async (payload: UpdateDiscussionPayload) : Promise<WriteResult> => {

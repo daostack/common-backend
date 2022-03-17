@@ -1,7 +1,7 @@
 import { discussionMessageDb } from '../database';
 import { CommonError } from '../../util/errors';
 import { validate } from '../../util/validate';
-import { updateDiscussionMessageDataValidationScheme } from '../../shared/schemas/updateDiscussionMessageDataValidationScheme';
+import { updateDiscussionMessageDataValidationScheme } from '../../shared/schemas/updateDiscussionMessage';
 import { UpdateDiscussionMessagePayload } from '../../shared/types/UpdateDiscussionMessagePayload';
 import { IDiscussionMessage } from '../../shared/interfaces/IDiscussionMessage';
 

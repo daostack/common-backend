@@ -10,7 +10,7 @@ import { CardCollection } from "../../../db/cards";
 import { CURRENCIES } from "../../../../shared/enums/CURRENCIES";
 import { IChargeBuyerTokenResponse } from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenResponse";
 import { IChargeBuyerTokenRequest } from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenRequest";
-import { chargeBuyerTokenRequestValidationSchema } from '../../../../shared/schemas/chargeBuyerTokenRequestValidationSchema';
+import { chargeBuyerTokenRequestValidationSchema } from '../../../../shared/schemas/chargeBuyerTokenRequest';
 import { determinePaymentStatus } from "../../../utils";
 import { IPayment } from "../../../../shared/interfaces/payments/IPayment";
 import { getPaymentFee } from "./getPaymentFee";

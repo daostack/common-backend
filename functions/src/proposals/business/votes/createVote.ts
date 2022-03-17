@@ -14,7 +14,7 @@ import { processVote } from './processVotes';
 import { VOTE_OUTCOME } from '../../../shared/enums/VOTE_OUTCOME';
 import { IVote } from '../../../shared/interfaces/IVote';
 import { CreateVotePayload } from '../../../shared/types/CreateVotePayload';
-import { createVoteValidationScheme } from '../../../shared/schemas/createVoteValidationScheme';
+import { createVoteValidationScheme } from '../../../shared/schemas/createVote';
 
 /**
  * Cast a vote for proposal. Please note that where is no authentication check

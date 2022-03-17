@@ -2,7 +2,7 @@ import {
     responseExecutor,
     validate,
 } from '../../util';
-import { updateCommonDataValidationScheme } from '../../shared/schemas/updateCommonDataValidationScheme';
+import { updateCommonDataValidationScheme } from '../../shared/schemas/updateCommon';
 import { commonsServices } from '../services';
 
 export const update = async (req, res, next) => {
