@@ -4,7 +4,7 @@ import FieldValue = admin.firestore.FieldValue;
 
 import { cardDb } from '../payments/db/cards';
 import { paymentDb } from '../payments/db/payments';
-import { commonDb } from '../common/database';
+import { commonsDb } from '../commons/db';
 import { env } from '../shared/configs/env';
 import { proposalDb } from '../proposals/database';
 import { subscriptionDb } from '../subscriptions/database';
@@ -60,7 +60,7 @@ const notifyModerators = (reporter: IUser, commonData: ICommon, path: string, ty
 export const notifyData: Record<string, IEventObject> = {
   [EVENT_TYPES.COMMON_CREATED]: {
     data: async (objectId: string): Promise<Record<string, any>> => {
-      const commonData = (await commonDb.get(objectId));
+      const commonData = (await commonsDb.get(objectId));
       return {
         commonData,
         userData: (await getUserById(commonData.members[0].userId)).data()
@@ -112,7 +112,7 @@ export const notifyData: Record<string, IEventObject> = {
     data: async (proposalId: string): Promise<Record<string, any>> => {
       const proposalData = (await proposalDb.getProposal(proposalId));
       return {
-        commonData: (await commonDb.get(proposalData.commonId)),
+        commonData: (await commonsDb.get(proposalData.commonId)),
         userData: (await getUserById(proposalData.proposerId)).data(),
         proposalData
       };
@@ -150,7 +150,7 @@ export const notifyData: Record<string, IEventObject> = {
       const proposalData = (await proposalDb.getProposal(objectId));
       return {
         proposalData,
-        commonData: (await commonDb.get(proposalData.commonId)),
+        commonData: (await commonsDb.get(proposalData.commonId)),
         userData: (await getUserById(proposalData.proposerId)).data()
       };
     },
@@ -170,7 +170,7 @@ export const notifyData: Record<string, IEventObject> = {
   },
   [EVENT_TYPES.COMMON_WHITELISTED]: {
     data: async (commonId: string): Promise<Record<string, any>> => {
-      const commonData = (await commonDb.get(commonId));
+      const commonData = (await commonsDb.get(commonId));
       return {
         commonData,
         userData: (await getUserById(commonData.metadata.founderId)).data()
@@ -215,7 +215,7 @@ export const notifyData: Record<string, IEventObject> = {
 
       return {
         reporter: (await getUserById(discussionMessage?.moderation?.reporter)).data(),
-        commonData: (await commonDb.get(commonId)),
+        commonData: (await commonsDb.get(commonId)),
         path
       };
     },
@@ -243,7 +243,7 @@ export const notifyData: Record<string, IEventObject> = {
   [EVENT_TYPES.PROPOSAL_REPORTED]: {
     data: async (proposalId: string): Promise<Record<string, any>> => {
       const proposalData = (await proposalDb.getProposal(proposalId));
-      const commonData = (await commonDb.get(proposalData.commonId));
+      const commonData = (await commonsDb.get(proposalData.commonId));
       const type = proposalData.type === PROPOSAL_TYPES.JOIN_REQUEST ? 'membership request' : 'proposal';
       return {
         reporter: (await getUserById(proposalData?.moderation?.reporter)).data(),
@@ -283,7 +283,7 @@ export const notifyData: Record<string, IEventObject> = {
       return {
         discussion,
         reporter: (await getUserById(discussion?.moderation?.reporter)).data(),
-        commonData: (await commonDb.get(commonId)),
+        commonData: (await commonsDb.get(commonId)),
         path
       };
     },
@@ -319,7 +319,7 @@ export const notifyData: Record<string, IEventObject> = {
           limit: 1
         }
       });
-      const commonData = await commonDb.get(proposalData.commonId);
+      const commonData = await commonsDb.get(proposalData.commonId);
 
       return {
         proposalData,
@@ -413,7 +413,7 @@ export const notifyData: Record<string, IEventObject> = {
   [EVENT_TYPES.FUNDING_REQUEST_ACCEPTED_INSUFFICIENT_FUNDS]: {
     data: async (objectId: string): Promise<any> => {
       const proposal = await proposalDb.getProposal(objectId);
-      const common = await commonDb.get(proposal.commonId);
+      const common = await commonsDb.get(proposal.commonId);
       const user = (await getUserById(proposal.proposerId)).data();
 
       return {
@@ -447,7 +447,7 @@ export const notifyData: Record<string, IEventObject> = {
     data: async (proposalId: string): Promise<Record<string, any>> => {
       const proposalData = (await proposalDb.getProposal(proposalId));
       return {
-        commonData: (await commonDb.get(proposalData.commonId)),
+        commonData: (await commonsDb.get(proposalData.commonId)),
         userData: (await getUserById(proposalData.proposerId)).data()
       };
     },
@@ -482,7 +482,7 @@ export const notifyData: Record<string, IEventObject> = {
     data: async (objectId: string): Promise<Record<string, any>> => {
       const proposalData = (await proposalDb.getProposal(objectId));
       return {
-        commonData: (await commonDb.get(proposalData.commonId))
+        commonData: (await commonsDb.get(proposalData.commonId))
       };
     },
     notification: async ({ commonData }: {
@@ -508,7 +508,7 @@ export const notifyData: Record<string, IEventObject> = {
 
       return {
         sender: (await getUserById(discussionMessage.ownerId)).data(),
-        commonData: (await commonDb.get(commonId)),
+        commonData: (await commonsDb.get(commonId)),
         path
       };
     },
@@ -533,7 +533,7 @@ export const notifyData: Record<string, IEventObject> = {
       return {
         discussion,
         creator: (await getUserById(discussion.ownerId)).data(),
-        commonData: (await commonDb.get(commonId)),
+        commonData: (await commonsDb.get(commonId)),
         path
       };
     },
@@ -555,7 +555,7 @@ export const notifyData: Record<string, IEventObject> = {
     data: async (proposalId: string): Promise<Record<string, any>> => {
       const proposalData = (await proposalDb.getProposal(proposalId));
       return {
-        commonData: (await commonDb.get(proposalData.commonId)),
+        commonData: (await commonsDb.get(proposalData.commonId)),
         userData: (await getUserById(proposalData.proposerId)).data()
       };
     },
@@ -733,7 +733,7 @@ export const notifyData: Record<string, IEventObject> = {
   [EVENT_TYPES.FUNDING_REQUEST_TRANSFER_COMPLETED]: {
     data: async (objectId: string): Promise<Record<string, any>> => {
       const proposalData = await proposalDb.getFundingRequest(objectId);
-      const commonData = await commonDb.get(proposalData.commonId);
+      const commonData = await commonsDb.get(proposalData.commonId);
 
       return {
         proposalOwnerData: (await getUserById(proposalData.proposerId)).data(),

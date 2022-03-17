@@ -7,7 +7,7 @@ import { PROPOSAL_FUNDING_STATE } from '../../shared/enums/PROPOSAL_FUNDING_STAT
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { createPayoutLog } from '../../payoutLogs/business';
 import { withdrawBalance } from '../../payments/business/payme/payOut/withdrawBalance';
-import { updateCommonReservedBalance } from '../../common/business/updateCommonReservedBalance';
+import { updateCommonReservedBalance } from '../../commons/business';
 import { createEvent } from '../../util/db/eventDbService';
 import { IFundingRequestProposal } from '../../shared/interfaces/IFundingRequestProposal';
 

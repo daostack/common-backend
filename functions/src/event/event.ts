@@ -3,7 +3,7 @@ import { IDiscussion } from '../shared/interfaces/IDiscussion';
 import { IDiscussionMessage } from '../shared/interfaces/IDiscussionMessage';
 import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
 import { proposalDb } from '../proposals/database';
-import { commonDb } from '../common/database';
+import { commonsDb } from '../commons/db';
 import { getAllUsers } from '../util/db/userDbService';
 import { subscriptionDb } from '../subscriptions/database';
 import { paymentDb } from '../payments/db/payments';
@@ -11,7 +11,7 @@ import { discussionDb } from '../discussion/database';
 import { discussionMessageDb } from '../discussionMessage/database';
 import { NOTIFICATIONS_CONFIG } from '../shared/configs/NOTIFICATIONS_CONFIG';
 import { IPayment } from '../shared/interfaces/payments/IPayment';
-import { getCommonModerators } from '../common/business';
+import { getCommonModerators } from '../commons/business';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
 import { IProposal } from '../shared/interfaces/IProposal';
 import { ISubscription } from '../shared/interfaces/ISubscription';
@@ -86,14 +86,14 @@ const limitRecipients = async (discussionOwner: string, discussionId: string, di
 
 export const eventData: Record<string, IEventData> = {
   [EVENT_TYPES.COMMON_CREATED]: {
-    eventObject: async (commonId: string): Promise<any> => (await commonDb.get(commonId)),
+    eventObject: async (commonId: string): Promise<any> => (await commonsDb.get(commonId)),
 
     notifyUserFilter: (common: ICommon): string[] => {
       return [common.members[0].userId];
     }
   },
   [EVENT_TYPES.COMMON_CREATION_FAILED]: {
-    eventObject: async (commonId: string): Promise<any> => (await commonDb.get(commonId)),
+    eventObject: async (commonId: string): Promise<any> => (await commonsDb.get(commonId)),
 
     notifyUserFilter: (common: ICommon): string[] => {
       return [common.members[0].userId];
@@ -103,7 +103,7 @@ export const eventData: Record<string, IEventData> = {
     eventObject: async (proposalId: string): Promise<any> => (await proposalDb.getProposal(proposalId)),
 
     notifyUserFilter: async (proposal: IProposal): Promise<string[]> => {
-      const proposalDao = (await commonDb.get(proposal.commonId));
+      const proposalDao = (await commonsDb.get(proposal.commonId));
       const userFilter = proposalDao.members.map(member => {
         return member.userId;
       });
@@ -114,7 +114,7 @@ export const eventData: Record<string, IEventData> = {
     eventObject: async (proposalId: string): Promise<any> => (await proposalDb.getProposal(proposalId)),
 
     notifyUserFilter: async (proposal: IProposal): Promise<string[]> => {
-      const common = (await commonDb.get(proposal.commonId));
+      const common = (await commonsDb.get(proposal.commonId));
       return [
         //proposal.proposerId,
         common.metadata.founderId,
@@ -138,13 +138,13 @@ export const eventData: Record<string, IEventData> = {
     eventObject: async (discussionId: string): Promise<any> => (await discussionDb.getDiscussion(discussionId)),
 
     notifyUserFilter: async (discussion: IDiscussion): Promise<string[]> => {
-            const common = await commonDb.get(discussion.commonId);
+            const common = await commonsDb.get(discussion.commonId);
             const members = common.members.map((member) => member.userId);
             return excludeOwner(members, discussion.ownerId);
         }
   },
   [EVENT_TYPES.COMMON_WHITELISTED]: {
-    eventObject: async (commonId: string): Promise<any> => (await commonDb.get(commonId)),
+    eventObject: async (commonId: string): Promise<any> => (await commonsDb.get(commonId)),
 
     notifyUserFilter: async (common: ICommon): Promise<string[]> => {
       const allUsers = await getAllUsers();

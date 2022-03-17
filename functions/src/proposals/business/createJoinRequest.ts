@@ -1,6 +1,6 @@
 import { isCardOwner } from '../../payments/business/isCardOwner';
-import { isCommonMember } from '../../common/business';
-import { commonDb } from '../../common/database';
+import { isCommonMember } from '../../commons/business';
+import { commonsDb } from '../../commons/db';
 import { env } from '../../shared/configs/env';
 import { STATUS_CODES } from '../../shared/enums/STATUS_CODES';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
@@ -30,7 +30,7 @@ export const createJoinRequest = async (payload: CreateRequestToJoinPayload): Pr
   await validate(payload, createRequestToJoinValidationSchema);
 
   // Acquire the required data
-  const common = await commonDb.get(payload.commonId);
+  const common = await commonsDb.get(payload.commonId);
 
   // @todo Make it work without difference for running in test mode
   // Check if the card is owned by the user (only if not in tests)

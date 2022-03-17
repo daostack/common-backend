@@ -6,7 +6,7 @@ import { getSellerStoreKey, md5Verification } from '../../../providers/payme/uti
 import { proposalDb } from "../../../../proposals/database";
 import { userDb } from "../../../../users/database";
 import { paymentDb } from "../../../db/payments";
-import { commonDb } from "../../../../common/database";
+import { commonsDb } from "../../../../commons/db";
 import { cardDb } from "../../../db/cards";
 import { CURRENCIES } from "../../../../shared/enums/CURRENCIES";
 import { IJoinRequestProposal } from "../../../../shared/interfaces/IJoinRequestProposal";
@@ -43,7 +43,7 @@ export const chargeBuyerTokenJoinProposal = async ({ proposalId, subscriptionId,
 
     if (!user) throw new NotFoundError("Card owner", ownerId)
 
-    const { name: commonName } = await commonDb.get(proposalCommonId);
+    const { name: commonName } = await commonsDb.get(proposalCommonId);
 
     const data: IChargeBuyerTokenRequest = {
         seller_payme_id: await getSellerStoreKey(),

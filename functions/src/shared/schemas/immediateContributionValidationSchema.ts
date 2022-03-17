@@ -6,7 +6,7 @@ export const immediateContributionValidationSchema = yup.object({
 
     commonId: yup.string().required(),
 
-    saveCard: yup.boolean(),
+    saveCard: yup.boolean().optional(),
 
     contributionType: yup
         .string()

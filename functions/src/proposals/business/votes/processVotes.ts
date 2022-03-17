@@ -1,4 +1,4 @@
-import { commonDb } from '../../../common/database';
+import { commonsDb } from '../../../commons/db';
 import { db } from '../../../util';
 import { proposalDb } from '../../database';
 import { countVotes } from '../countVotes';
@@ -8,7 +8,7 @@ import { isInQuietEnding } from '../isInQuietEnding';
 import { IProposal } from '../../../shared/interfaces/IProposal';
 import { IVote } from '../../../shared/interfaces/IVote';
 
-export const processVote = async (vote: IVote, action: String): Promise<void> => {
+export const processVote = async (vote: IVote, action: string): Promise<void> => {
   try {
     const updatedProposal = await db.runTransaction(async (transaction) => {
       let proposal = await proposalDb.transactional.get(transaction, vote.proposalId);
@@ -56,7 +56,7 @@ export const processVote = async (vote: IVote, action: String): Promise<void> =>
       return proposal;
     });
 
-    const common = await commonDb.get(vote.commonId);
+    const common = await commonsDb.get(vote.commonId);
 
     // After the vote is done processing check if there is absolute majority and if there is
     // finalize the proposal

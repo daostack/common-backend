@@ -5,7 +5,7 @@ import {
 
 import { PaymentsCollection } from '../../payments/db/payments';
 import { UserCollection } from '../../users/database'
-import { CommonsCollection } from '../../common/database';
+import { CommonsCollection } from '../../commons/db';
 import { SubscriptionsCollection } from '../../subscriptions/database';
 import { ProposalsCollection } from '../../proposals/database';
 

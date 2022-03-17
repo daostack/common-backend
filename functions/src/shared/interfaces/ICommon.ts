@@ -4,7 +4,7 @@ import { ICommonRule } from './ICommonRule';
 import { ICommonLink } from './ICommonLink';
 import { ICommonMetadata } from './ICommonMetadata';
 
-import { CommonRegister } from '../types/CommonRegister';
+import { COMMON_REGISTERED } from '../enums/COMMON_REGISTERED';
 
 export interface ICommon extends IBaseEntity {
     /**
@@ -61,8 +61,7 @@ export interface ICommon extends IBaseEntity {
     /**
      * The whitelisting status of the common
      */
-    register: CommonRegister;
-
+    register: COMMON_REGISTERED;
 
     /**
      * if the common is active:

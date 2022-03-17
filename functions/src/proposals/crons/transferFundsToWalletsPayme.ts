@@ -11,7 +11,7 @@ import { withdrawBalance } from '../../payments/business/payme/payOut/withdrawBa
 import { IFundingRequestProposal } from '../../shared/interfaces/IFundingRequestProposal';
 import { getTrusteeStoreKey } from '../../payments/providers/payme/utils';
 import { createPayoutLog } from '../../payoutLogs/business';
-import { updateCommonReservedBalance } from '../../common/business/updateCommonReservedBalance';
+import { updateCommonReservedBalance } from '../../commons/business';
 import { createEvent } from '../../util/db/eventDbService';
 
 export const transferFundsToWalletsPayme = functions.pubsub

@@ -1,5 +1,7 @@
+import { ENVIRONMENTS } from '../enums/ENVIRONMENTS';
+
 export interface IEnv {
-    environment: 'staging' | 'production' | 'dev';
+    environment: ENVIRONMENTS;
 
     firebase: {
       databaseURL: string;

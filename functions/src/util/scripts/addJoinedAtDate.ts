@@ -1,10 +1,10 @@
 import { ICommon } from '../../shared/interfaces/ICommon';
-import { commonDb } from '../../common/database';
+import { commonsDb } from '../../commons/db';
 import { eventsDb } from '../../event/database';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 
 export const addJoinedAtDateToAllCommonMembers = async (): Promise<void> => {
-  const commons = await commonDb.getMany({});
+  const commons = await commonsDb.getMany({});
 
   for(const common of commons) {
     try {
@@ -65,7 +65,7 @@ const addJoinedAtDate = async (common: ICommon): Promise<void> => {
     }
   }
 
-  await commonDb.update({
+  await commonsDb.update({
     id: common.id,
     members
   });

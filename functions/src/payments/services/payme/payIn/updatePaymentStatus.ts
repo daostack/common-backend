@@ -10,7 +10,7 @@ import { determinePaymentStatus } from "../../../utils";
 import { getPaymentFee } from "../../../business/payme/payIn/getPaymentFee";
 import { ICard } from "../../../../shared/interfaces/payments/cards/ICard";
 import { createSubscriptionImmediateContribution } from "../../../../subscriptions/business/createSubscriptionImmediateContribution";
-import { updateCommonBalance } from '../../../../common/business/updateCommonBalance';
+import { updateCommonBalance } from '../../../../commons/business';
 
 interface UpdatePaymentStatus {
     body: IPaymeCallbackUpdate,
