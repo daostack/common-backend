@@ -9,6 +9,7 @@ import { ICommonLink } from '../../shared/interfaces/ICommonLink';
 import { ICommonRule } from '../../shared/interfaces/ICommonRule';
 import { COMMON_REGISTERED } from '../../shared/enums/COMMON_REGISTERED';
 import { CreateCommonPayload } from '../../shared/types/CreateCommonPayload';
+import { CommonError } from '../../util/errors';
 
 /**
  * Creates common for the provided payload.
@@ -35,6 +36,22 @@ export const create = async (payload: CreateCommonPayload) => {
         searchable,
     } = payload;
 
+    let isCommonActive = true;
+
+    // if the common's owner is trying to create a common where new members will need to donate while joining
+    // he must donate it in the first queue
+    if (!zeroContribution) {
+        if (!(contributionAmount > 0))
+            throw new CommonError(
+                'Positive contribution amount should be provided upon creating a non-zero-contribution common',
+                {
+                    contributionAmount,
+                }
+            );
+
+        isCommonActive = false;
+    }
+
     const common = await commonsDb.add({
         name,
         image,
@@ -60,7 +77,7 @@ export const create = async (payload: CreateCommonPayload) => {
 
         register: COMMON_REGISTERED.NA,
         reservedBalance: 0,
-        active: true,
+        active: isCommonActive,
     });
 
     // Broadcast the common created event

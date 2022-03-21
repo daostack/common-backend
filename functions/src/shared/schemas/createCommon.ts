@@ -24,7 +24,7 @@ export const createCommonDataValidationScheme = yup.object({
     description: yup.string(),
   
     contributionAmount: yup.number().min(0).required(),
-  
+
     contributionType: yup
       .string()
       .oneOf(Object.values(CONTRIBUTION))
@@ -38,5 +38,4 @@ export const createCommonDataValidationScheme = yup.object({
     zeroContribution: yup.boolean(),
   
     searchable: yup.boolean(), //.default(true),
-  
 });
