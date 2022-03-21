@@ -3,7 +3,7 @@ import Timestamp = admin.firestore.Timestamp;
 
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { ICommon } from '../../shared/interfaces/ICommon';
-import { proposalsDb } from '../../proposals_next/db';
+import { proposalsDb } from '../../proposals/db';
 import { commonsDb } from '../db';
 import { createEvent } from '../../util/db/eventDbService';
 import { CommonError } from '../../util/errors';

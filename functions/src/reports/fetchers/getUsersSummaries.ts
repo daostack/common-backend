@@ -8,7 +8,7 @@ import {
 
 import { userDb } from '../../users/database';
 import { commonsDb } from '../../commons/db';
-import { proposalDb } from '../../proposals/database';
+import { proposalsDb } from '../../proposals/db';
 import { paymentDb } from '../../payments/db/payments';
 import { BankAccountDetailsDb } from '../../payments/db/bankAccountDetails';
 import { discussionMessageDb } from '../../discussionMessage/database'
@@ -78,7 +78,7 @@ export const getUsersSummaries = async () => {
         const getMemberProposalsData = async (commonId: string, userId: string) => {
             if(!commonId || !userId) return null;
 
-            const createdProposals = await proposalDb.getMany({
+            const createdProposals = await proposalsDb.getMany({
                 commonId,
                 proposerId: userId,
             });
@@ -109,7 +109,7 @@ export const getUsersSummaries = async () => {
             const createdProposals = await getMemberProposalsData(commonId, userId);
         
             const memberVotes = (
-                await proposalDb.getMany({ commonId })
+                await proposalsDb.getMany({ commonId })
             )
                 .reduce(
                     (votes, proposal) =>

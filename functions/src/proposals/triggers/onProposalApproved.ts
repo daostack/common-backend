@@ -13,7 +13,7 @@ import { IEvent } from '../../shared/interfaces/IEvent';
 import { createSubscriptionJoinProposal } from '../../subscriptions/business';
 import { createEvent } from '../../util/db/eventDbService';
 import { beginProposalFunding } from '../business';
-import { proposalDb } from '../db';
+import { proposalsDb } from '../db';
 import { chargeBuyerTokenJoinProposal } from '../../payments/business/payme/payIn/chargeBuyerTokenJoinProposal';
 import { PaymentError } from '../../util/errors';
 
@@ -25,7 +25,7 @@ export const onProposalApproved = functions.firestore
     if (event.type === EVENT_TYPES.FUNDING_REQUEST_ACCEPTED) {
       logger.info('Funding request was approved. Initilized funding process');
 
-      await proposalDb.update({
+      await proposalsDb.update({
         id: event.objectId,
         approvalDate: firestore.Timestamp.now(),
         invoicesNotUploadedNotificationsCounter: 0,
@@ -37,12 +37,12 @@ export const onProposalApproved = functions.firestore
     if (event.type === EVENT_TYPES.REQUEST_TO_JOIN_ACCEPTED) {
       logger.info('Join request was approved. Starting to process payment');
 
-      await proposalDb.update({
+      await proposalsDb.update({
         id: event.objectId,
         approvalDate: firestore.Timestamp.now()
       });
 
-      const proposal = await proposalDb.getJoinRequest(event.objectId);
+      const proposal = await proposalsDb.getJoin(event.objectId);
 
       if (proposal.join.fundingType === CONTRIBUTION.MONTHLY) {
         await createSubscriptionJoinProposal(proposal);
@@ -55,7 +55,7 @@ export const onProposalApproved = functions.firestore
             }
           );
 
-          await proposalDb.update({
+          await proposalsDb.update({
             ...proposal,
             paymentState: payment.status,
             join: {

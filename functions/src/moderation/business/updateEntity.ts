@@ -4,7 +4,7 @@ import { IDiscussion } from '../../shared/interfaces/IDiscussion';
 import { IDiscussionMessage } from '../../shared/interfaces/IDiscussionMessage';
 import { discussionDb } from '../../discussion/database';
 import { discussionMessageDb } from '../../discussionMessage/database';
-import { proposalDb } from '../../proposals/database';
+import { proposalsDb } from '../../proposals/db';
 import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { MODERATION_TYPES } from '../../shared/enums/MODERATION_TYPES';
@@ -30,7 +30,7 @@ export const updateEntity = async (itemId: string, item: ItemType, type: string)
       break;
     case MODERATION_TYPES.proposals:
       eventType = EVENT_TYPES.PROPOSAL_REPORTED;
-      await proposalDb.update(item as IProposal);
+      await proposalsDb.update(item as IProposal);
       break;    
     default:
       break;

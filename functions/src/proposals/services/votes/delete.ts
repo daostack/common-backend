@@ -4,12 +4,15 @@ import { DiscardVotePayload } from '../../../shared/types/DiscardVotePayload';
 import { PROPOSAL_FINAL_STATES } from '../../../shared/constants/PROPOSAL_FINAL_STATES';
 import { STATUS_CODES } from '../../../shared/enums/STATUS_CODES';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
+import { PROCESS_VOTE_ACTIONS } from '../../../shared/enums/PROCESS_VOTE_ACTIONS';
 import { proposalsDb } from '../../db';
 import { commonsDb } from '../../../commons/db';
 import { db } from '../../../settings';
-import { finalizeProposal } from '../finalizeProposal';
-import { isExpired } from '../isExpired';
-import { processVote } from './processVotes';
+import {
+    processVote,
+    finalizeProposal,
+    isExpired,
+} from '../../business';
 import { createEvent } from '../../../util/db/eventDbService';
 import { CommonError } from '../../../util/errors';
 
@@ -98,7 +101,7 @@ export const deleteVote = async (payload: DiscardVotePayload): Promise<IVote> =>
     await db.collection('votes').doc(vote.id).delete();
 
     // delete vote from proposal votes array, and process
-    await processVote(vote, 'delete');
+    await processVote(vote, PROCESS_VOTE_ACTIONS.DELETE);
 
     // Emit the vote deleted event
     await createEvent({

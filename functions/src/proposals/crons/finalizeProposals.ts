@@ -1,6 +1,6 @@
 import * as functions from 'firebase-functions';
 
-import { proposalDb } from '../db';
+import { proposalsDb } from '../db';
 import {
   isExpired,
   finalizeProposal,
@@ -9,7 +9,7 @@ import {
 export const finalizeProposals = functions.pubsub
   .schedule('*/5 * * * *') // At every 5th minute
   .onRun(async () => {
-    const proposals = await proposalDb.getMany({ state: 'countdown' });
+    const proposals = await proposalsDb.getMany({ state: 'countdown' });
 
     const promiseArray: Promise<void>[] = [];
 

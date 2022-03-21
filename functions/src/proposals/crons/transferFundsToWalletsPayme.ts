@@ -5,7 +5,7 @@ import { FUNDING_PROCESS_STAGE } from '../../shared/enums/FUNDING_PROCESS_STAGE'
 import { PROPOSAL_FUNDING_STATE } from '../../shared/enums/PROPOSAL_FUNDING_STATE';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { IFundingRequestProposal } from '../../shared/interfaces/IFundingRequestProposal';
-import { proposalDb } from '../db';
+import { proposalsDb } from '../db';
 import { sellerDb } from '../../payments/db/sellers';
 import { transferFunds } from '../../payments/business/payme/payOut/transferFunds';
 import { withdrawBalance } from '../../payments/business/payme/payOut/withdrawBalance';
@@ -17,7 +17,7 @@ import { createEvent } from '../../util/db/eventDbService';
 export const transferFundsToWalletsPayme = functions.pubsub
     .schedule('0 0 * * *') // every day at 00:00
     .onRun(async () => {
-        const pendingWalletTransferProposals = await proposalDb.getMany(
+        const pendingWalletTransferProposals = await proposalsDb.getMany(
             {
                 fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_WALLET_TRANSFER,
             }
@@ -59,7 +59,7 @@ export const transferFundsToWalletsPayme = functions.pubsub
                             }
                         );
 
-                        await proposalDb.update({
+                        await proposalsDb.update({
                             id: proposalId,
                             fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_BANK_WITHDRAWAL,
                         })
@@ -117,7 +117,7 @@ export const transferFundsToWalletsPayme = functions.pubsub
                         proposal
                     );
 
-                    await proposalDb.update({
+                    await proposalsDb.update({
                         id: proposalId,
                         fundingProcessStage: FUNDING_PROCESS_STAGE.COMPLETED,
                         fundingState: PROPOSAL_FUNDING_STATE.FUNDED,

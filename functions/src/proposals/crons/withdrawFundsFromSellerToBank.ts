@@ -1,7 +1,7 @@
 import * as functions from 'firebase-functions';
 import admin from 'firebase-admin';
 
-import { proposalDb } from '../db';
+import { proposalsDb } from '../db';
 import { FUNDING_PROCESS_STAGE } from '../../shared/enums/FUNDING_PROCESS_STAGE';
 import { PROPOSAL_FUNDING_STATE } from '../../shared/enums/PROPOSAL_FUNDING_STATE';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
@@ -14,7 +14,7 @@ import { createEvent } from '../../util/db/eventDbService';
 export const withdrawFundsFromSellerToBank = functions.pubsub
     .schedule('0 0 * * *') // every day at 00:00
     .onRun(async () => {
-        const pendingBankWithdrawalProposals = await proposalDb.getMany(
+        const pendingBankWithdrawalProposals = await proposalsDb.getMany(
             {
                 fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_BANK_WITHDRAWAL,
             }
@@ -65,7 +65,7 @@ export const withdrawFundsFromSellerToBank = functions.pubsub
                             }
                         );
 
-                        await proposalDb.update({
+                        await proposalsDb.update({
                             id: proposalId,
                             fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_WALLET_TRANSFER,
                         });
@@ -80,7 +80,7 @@ export const withdrawFundsFromSellerToBank = functions.pubsub
                         proposal
                     );
 
-                    await proposalDb.update({
+                    await proposalsDb.update({
                         id: proposalId,
                         fundingProcessStage: FUNDING_PROCESS_STAGE.COMPLETED,
                         fundingState: PROPOSAL_FUNDING_STATE.FUNDED,

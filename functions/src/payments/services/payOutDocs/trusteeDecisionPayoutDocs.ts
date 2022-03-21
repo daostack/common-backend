@@ -2,7 +2,7 @@ import admin from 'firebase-admin';
 
 import { createEvent } from '../../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { proposalDb } from '../../../proposals/database';
+import { proposalsDb } from '../../../proposals/db';
 import { FUNDING_PROCESS_STAGE } from '../../../shared/enums/FUNDING_PROCESS_STAGE';
 import { createPayoutLog } from '../../../payoutLogs/business'
 
@@ -13,7 +13,7 @@ export const trusteeDecisionPayoutDocs = async ({ approved, proposalId, rejectio
     // payoutlog
 
     if (approved) {
-        await proposalDb.update({
+        await proposalsDb.update({
             id: proposalId,
             fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_SELLER_APPROVAL,
             trusteeApprovedAt: admin.firestore.Timestamp.now(),
@@ -36,7 +36,7 @@ export const trusteeDecisionPayoutDocs = async ({ approved, proposalId, rejectio
 
     logger.notice("Trustees rejected payout docs for proposal! deleting the docs...", { proposalId });
 
-    await proposalDb.update({
+    await proposalsDb.update({
         id: proposalId,
         fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_INVOICE_UPLOAD,
         payoutDocs: [],

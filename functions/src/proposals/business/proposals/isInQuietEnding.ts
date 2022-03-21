@@ -1,4 +1,4 @@
-import { IProposal } from '../../shared/interfaces/IProposal';
+import { IProposal } from '../../../shared/interfaces/IProposal';
 
 /**
  * Checks if the current proposal is in it's quiet ending period
@@ -10,5 +10,5 @@ export const isInQuietEnding = (proposal: IProposal): boolean => {
   const expiration = new Date(now.getTime() + (proposal.countdownPeriod * 1000));
   const quietEndingStart = new Date(expiration.getTime() - (proposal.quietEndingPeriod * 1000));
 
-  return now < expiration && now > quietEndingStart;
+  return (now < expiration) && (now > quietEndingStart);
 };

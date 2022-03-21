@@ -1,14 +1,12 @@
-import { ArgumentError } from '../../util/errors';
-
-import { commonsDb } from '../../commons/db';
-
-import { countVotes } from './countVotes';
-import { IProposal } from '../../shared/interfaces/IProposal';
-import { ICommon } from '../../shared/interfaces/ICommon';
-import { VOTE_OUTCOME } from '../../shared/enums/VOTE_OUTCOME';
+import { IProposal } from '../../../shared/interfaces/IProposal';
+import { ICommon } from '../../../shared/interfaces/ICommon';
+import { VOTE_OUTCOME } from '../../../shared/enums/VOTE_OUTCOME';
+import { commonsDb } from '../../../commons/db';
+import { countVotes } from '../';
+import { ArgumentError } from '../../../util/errors';
 
 /**
- * Checks if proposal has majority for any of the vote options
+ * Checks if the proposal has majority for any of the vote options
  *
  * @param proposal - The proposal that we want to check for majority
  * @param common - The common, in witch the proposal is created *Optional*
@@ -18,13 +16,11 @@ import { VOTE_OUTCOME } from '../../shared/enums/VOTE_OUTCOME';
  * @returns - Boolean specifying if the proposal has majority in either of the votes
  */
 export const hasAbsoluteMajority = async (proposal: IProposal, common?: ICommon): Promise<boolean> => {
-  if(!proposal) {
+  if (!proposal)
     throw new ArgumentError('proposal', proposal);
-  }
 
-  if(!common) {
+  if (!common)
     common = await commonsDb.get(proposal.commonId);
-  }
 
   const votes = countVotes(proposal);
 
@@ -34,7 +30,7 @@ export const hasAbsoluteMajority = async (proposal: IProposal, common?: ICommon)
 
       if(
         !memberVote
-        || memberVote.voteOutcome !== VOTE_OUTCOME.ABSTAINED
+        || (memberVote.voteOutcome !== VOTE_OUTCOME.ABSTAINED)
       ) return true;
 
       return false;
@@ -43,6 +39,5 @@ export const hasAbsoluteMajority = async (proposal: IProposal, common?: ICommon)
 
   const votesNeededForMajority = Math.floor(notAbstainedMembers.length / 2) + 1;
 
-  return votes.votesAgainst >= votesNeededForMajority
-    || votes.votesFor >= votesNeededForMajority;
+  return (votes.votesAgainst >= votesNeededForMajority) || (votes.votesFor >= votesNeededForMajority);
 };

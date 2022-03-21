@@ -1,5 +1,5 @@
 import { AddPayoutDocs } from '../../../shared/types/AddPayoutDocs';
-import { proposalDb } from '../../../proposals/database';
+import { proposalsDb } from '../../../proposals/db';
 import { createEvent } from '../../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { ArgumentError } from '../../../util/errors';
@@ -15,11 +15,11 @@ export const addPayoutDocs = async (payload: AddPayoutDocs) => {
         actualAmountFromInvoices
     };
 
-    const { fundingRequest: { amount } } = await proposalDb.getFundingRequest(payload.proposalID)
+    const { fundingRequest: { amount } } = await proposalsDb.getFunding(payload.proposalID)
 
     if (actualAmountFromInvoices > amount) throw new ArgumentError("Cant have a higher actual amount from invoices from the initial amount in the proposal");
 
-    const updatedDoc = await proposalDb.update(proposalDoc);
+    const updatedDoc = await proposalsDb.update(proposalDoc);
 
     await createEvent({
         objectId: payload.proposalID,

@@ -2,6 +2,7 @@ import { PROPOSAL_FINAL_STATES } from '../../../shared/constants/PROPOSAL_FINAL_
 import { STATUS_CODES } from '../../../shared/enums/STATUS_CODES';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { VOTE_OUTCOME } from '../../../shared/enums/VOTE_OUTCOME';
+import { PROCESS_VOTE_ACTIONS } from '../../../shared/enums/PROCESS_VOTE_ACTIONS'
 import { IVote } from '../../../shared/interfaces/IVote';
 import { CreateVotePayload } from '../../../shared/types/CreateVotePayload';
 import { isCommonMember } from '../../../commons/business';
@@ -12,10 +13,12 @@ import {
     proposalsDb,
     votesDb,
 } from '../../db';
-import { finalizeProposal } from '../finalizeProposal';
-import { isExpired } from '../isExpired';
-import { hasVoted } from './hasVoted';
-import { processVote } from './processVotes';
+import {
+    finalizeProposal,
+    hasVoted,
+    processVote,
+    isExpired,
+} from '../../business';
 
 /**
  * Cast a vote for proposal. Please note that where is no authentication check
@@ -90,7 +93,7 @@ export const createVote = async (payload: CreateVotePayload): Promise<IVote> => 
     });
 
     // Process the vote
-    await processVote(vote, '');
+    await processVote(vote, PROCESS_VOTE_ACTIONS.DEFAULT);
 
     // Emit the vote created event
     await createEvent({

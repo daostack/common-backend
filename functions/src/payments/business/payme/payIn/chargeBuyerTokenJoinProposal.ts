@@ -3,7 +3,7 @@ import { validate } from '../../../../util/validate';
 import { ArgumentError, UnauthorizedError, NotFoundError, CommonError } from "../../../../util/errors";
 import { paymePayInProvider } from "../../../providers/payme/payIn";
 import { getSellerStoreKey, md5Verification } from '../../../providers/payme/utils';
-import { proposalDb } from "../../../../proposals/database";
+import { proposalsDb } from "../../../../proposals/db";
 import { userDb } from "../../../../users/database";
 import { paymentDb } from "../../../db/payments";
 import { commonsDb } from "../../../../commons/db";
@@ -29,7 +29,7 @@ interface ChargeJoinProposalPayload {
 
 export const chargeBuyerTokenJoinProposal = async ({ proposalId, subscriptionId, amount }: ChargeJoinProposalPayload): Promise<IPayment> => {
 
-    const proposal = await proposalDb.getProposal(proposalId);
+    const proposal = await proposalsDb.get(proposalId);
 
     if (proposal.type !== PROPOSAL_TYPES.JOIN_REQUEST) throw new ArgumentError('Proposal type is not join.');
 
