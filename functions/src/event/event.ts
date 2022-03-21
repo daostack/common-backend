@@ -2,7 +2,7 @@ import { ICommon } from '../shared/interfaces/ICommon';
 import { IDiscussion } from '../shared/interfaces/IDiscussion';
 import { IDiscussionMessage } from '../shared/interfaces/IDiscussionMessage';
 import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
-import { proposalsDb } from '../proposals_next/db';
+import { proposalsDb } from '../proposals/db';
 import { commonsDb } from '../commons/db';
 import { getAllUsers } from '../util/db/userDbService';
 import { subscriptionDb } from '../subscriptions/database';

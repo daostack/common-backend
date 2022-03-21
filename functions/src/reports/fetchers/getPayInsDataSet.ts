@@ -7,7 +7,7 @@ import { PaymentsCollection } from '../../payments/db/payments';
 import { UserCollection } from '../../users/database'
 import { CommonsCollection } from '../../commons/db';
 import { SubscriptionsCollection } from '../../subscriptions/database';
-import { ProposalsCollection } from '../../proposals/database';
+import { ProposalsCollection } from '../../proposals/db';
 
 export const getPayInsDataSet = async () => {
     const paymentsInData: Array<Record<string, any>> = [];
