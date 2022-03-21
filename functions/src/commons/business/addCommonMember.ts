@@ -3,7 +3,7 @@ import Timestamp = admin.firestore.Timestamp;
 
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { ICommon } from '../../shared/interfaces/ICommon';
-import { proposalDb } from '../../proposals/database';
+import { proposalsDb } from '../../proposals_next/db';
 import { commonsDb } from '../db';
 import { createEvent } from '../../util/db/eventDbService';
 import { CommonError } from '../../util/errors';
@@ -45,7 +45,7 @@ export const addCommonMember = async (common: ICommon, userId: string): Promise<
  * @throws { CommonError } - If the passed proposal is not approved
  */
 export const addCommonMemberByProposalId = async (proposalId: string): Promise<void> => {
-  const proposal = await proposalDb.getProposal(proposalId);
+  const proposal = await proposalsDb.get(proposalId);
 
   if (proposal.state !== 'passed')
     throw new CommonError('Cannot add user from proposal, for which the proposal is not approved', { proposalId });

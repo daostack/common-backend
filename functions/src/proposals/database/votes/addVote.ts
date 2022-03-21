@@ -1,9 +1,9 @@
 import { firestore } from 'firebase-admin';
 import { v4 } from 'uuid';
 
-import { BaseEntity } from '../../../shared/types/BaseEntity';
-import { VotesCollection } from '../index';
 import { IVote } from '../../../shared/interfaces/IVote';
+import { BaseEntity } from '../../../shared/types/BaseEntity';
+import { VotesCollection } from '../';
 
 /**
  * Creates a vote document and saves it in the database
@@ -20,13 +20,12 @@ export const addVote = async (vote: Omit<IVote, BaseEntity>): Promise<IVote> => 
     ...vote,
   };
 
-  if (process.env.NODE_ENV === 'test') {
+  if (process.env.NODE_ENV === 'test')
     voteDoc['testCreated'] = true;
-  }
 
   await VotesCollection
-    .doc(voteDoc.id)
-    .set(voteDoc);
+        .doc(voteDoc.id)
+        .set(voteDoc);
 
   return voteDoc;
 };

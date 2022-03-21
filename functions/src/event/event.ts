@@ -2,7 +2,7 @@ import { ICommon } from '../shared/interfaces/ICommon';
 import { IDiscussion } from '../shared/interfaces/IDiscussion';
 import { IDiscussionMessage } from '../shared/interfaces/IDiscussionMessage';
 import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
-import { proposalDb } from '../proposals/database';
+import { proposalsDb } from '../proposals_next/db';
 import { commonsDb } from '../commons/db';
 import { getAllUsers } from '../util/db/userDbService';
 import { subscriptionDb } from '../subscriptions/database';
@@ -100,7 +100,7 @@ export const eventData: Record<string, IEventData> = {
     }
   },
   [EVENT_TYPES.FUNDING_REQUEST_CREATED]: {
-    eventObject: async (proposalId: string): Promise<any> => (await proposalDb.getProposal(proposalId)),
+    eventObject: async (proposalId: string): Promise<any> => (await proposalsDb.get(proposalId)),
 
     notifyUserFilter: async (proposal: IProposal): Promise<string[]> => {
       const proposalDao = (await commonsDb.get(proposal.commonId));
@@ -111,7 +111,7 @@ export const eventData: Record<string, IEventData> = {
     }
   },
   [EVENT_TYPES.REQUEST_TO_JOIN_CREATED]: {
-    eventObject: async (proposalId: string): Promise<any> => (await proposalDb.getProposal(proposalId)),
+    eventObject: async (proposalId: string): Promise<any> => (await proposalsDb.get(proposalId)),
 
     notifyUserFilter: async (proposal: IProposal): Promise<string[]> => {
       const common = (await commonsDb.get(proposal.commonId));
@@ -128,7 +128,7 @@ export const eventData: Record<string, IEventData> = {
             // message can be attached to a discussion or to a proposal (in proposal chat)
             const discussionId = discussionMessage.discussionId;
             const discussion = (await discussionDb.getDiscussion(discussionId, { throwOnFailure: false }))
-                || (await proposalDb.getProposal(discussionId));
+                || (await proposalsDb.get(discussionId));
 
             const discussionOwner = discussion.proposerId || discussion.ownerId;
             return await limitRecipients(discussionOwner, discussionId, discussionMessage.ownerId);
@@ -153,35 +153,35 @@ export const eventData: Record<string, IEventData> = {
     }
   },
   [EVENT_TYPES.FUNDING_REQUEST_ACCEPTED]: {
-    eventObject: async (proposalId: string): Promise<any> => (await proposalDb.getProposal(proposalId)),
+    eventObject: async (proposalId: string): Promise<any> => (await proposalsDb.get(proposalId)),
 
     notifyUserFilter: async (proposal: IProposal): Promise<string[]> => {
       return [proposal.proposerId];
     }
   },
   [EVENT_TYPES.FUNDING_REQUEST_ACCEPTED_INSUFFICIENT_FUNDS]: {
-    eventObject: async (proposalId: string): Promise<any> => (await proposalDb.getProposal(proposalId)),
+    eventObject: async (proposalId: string): Promise<any> => (await proposalsDb.get(proposalId)),
 
     notifyUserFilter: async (proposal: IProposal): Promise<string[]> => {
       return [proposal.proposerId];
     }
   },
   [EVENT_TYPES.FUNDING_REQUEST_REJECTED]: {
-    eventObject: async (proposalId: string): Promise<any> => (await proposalDb.getProposal(proposalId)),
+    eventObject: async (proposalId: string): Promise<any> => (await proposalsDb.get(proposalId)),
 
     notifyUserFilter: async (proposal: IProposal): Promise<string[]> => {
       return [proposal.proposerId];
     }
   },
   [EVENT_TYPES.REQUEST_TO_JOIN_REJECTED]: {
-    eventObject: async (proposalId: string): Promise<any> => (await proposalDb.getProposal(proposalId)),
+    eventObject: async (proposalId: string): Promise<any> => (await proposalsDb.get(proposalId)),
 
     notifyUserFilter: async (proposal: IProposal): Promise<string[]> => {
       return [proposal.proposerId];
     }
   },
   [EVENT_TYPES.PAYMENT_FAILED]: {
-    eventObject: async (proposalId: string): Promise<any> => (await proposalDb.getProposal(proposalId)),
+    eventObject: async (proposalId: string): Promise<any> => (await proposalsDb.get(proposalId)),
 
     notifyUserFilter: async (proposal: IProposal): Promise<string[]> => {
       return [proposal.proposerId];
@@ -209,14 +209,14 @@ export const eventData: Record<string, IEventData> = {
     }
   },
   [EVENT_TYPES.REQUEST_TO_JOIN_EXECUTED]: {
-    eventObject: async (proposalId: string): Promise<any> => (await proposalDb.getProposal(proposalId)),
+    eventObject: async (proposalId: string): Promise<any> => (await proposalsDb.get(proposalId)),
 
     notifyUserFilter: async (proposal: IProposal): Promise<string[]> => {
       return [proposal.proposerId];
     }
   },
   [EVENT_TYPES.COMMON_MEMBER_ADDED]: {
-    eventObject: async (proposalId: string): Promise<any> => (await proposalDb.getProposal(proposalId)),
+    eventObject: async (proposalId: string): Promise<any> => (await proposalsDb.get(proposalId)),
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
     notifyUserFilter: async (proposal: any): Promise<string[]> => {
       return [proposal.proposerId];
@@ -230,7 +230,7 @@ export const eventData: Record<string, IEventData> = {
     }
   },
   [EVENT_TYPES.PROPOSAL_REPORTED]: {
-    eventObject: async (proposalId: string): Promise<any> => (await proposalDb.getProposal(proposalId)),
+    eventObject: async (proposalId: string): Promise<any> => (await proposalsDb.get(proposalId)),
 
     notifyUserFilter: async (proposal: IProposal): Promise<string[]> => {
       return await getCommonModerators(proposal.commonId);
@@ -239,7 +239,7 @@ export const eventData: Record<string, IEventData> = {
   [EVENT_TYPES.DISCUSSION_REPORTED]: {
     eventObject: async (discussionId: string): Promise<any> => 
       (await discussionDb.getDiscussion(discussionId, { throwOnFailure: false }))
-                || (await proposalDb.getProposal(discussionId)),
+                || (await proposalsDb.get(discussionId)),
 
     notifyUserFilter: async (discussion: IDiscussion): Promise<string[]> => {
       return await getCommonModerators(discussion.commonId);
@@ -247,7 +247,7 @@ export const eventData: Record<string, IEventData> = {
   },
   [EVENT_TYPES.FUNDING_REQUEST_INVOICES_NOT_UPLOADED]: {
     eventObject: async (proposalId: string): Promise<any> =>
-      await proposalDb.getFundingRequest(proposalId),
+      await proposalsDb.getFunding(proposalId),
 
     notifyUserFilter: async (proposal: IFundingRequestProposal): Promise<string[]> =>
       (proposal.invoicesNotUploadedNotificationsCounter < NOTIFICATIONS_CONFIG.MAX_INVOICES_NOT_UPLOADED_NOTIFICATIONS_COUNT)
@@ -256,14 +256,14 @@ export const eventData: Record<string, IEventData> = {
   },
   [EVENT_TYPES.FUNDING_REQUEST_TRANSFER_COMPLETED]: {
     eventObject: async (proposalId: string): Promise<any> =>
-      await proposalDb.getFundingRequest(proposalId),
+      await proposalsDb.getFunding(proposalId),
 
     notifyUserFilter: async (proposal: IFundingRequestProposal): Promise<string[]> =>
       [proposal.proposerId],
   },
   [EVENT_TYPES.FUNDING_REQUEST_TRUSTEE_REJECTED]: {
     eventObject: async (proposalId: string): Promise<any> =>
-      await proposalDb.getFundingRequest(proposalId),
+      await proposalsDb.getFunding(proposalId),
 
     notifyUserFilter: async (proposal: IFundingRequestProposal): Promise<string[]> =>
       [proposal.proposerId],

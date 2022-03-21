@@ -1,27 +1,30 @@
 import * as functions from 'firebase-functions';
 import admin from 'firebase-admin';
 
-import { proposalDb } from '../database';
 import { FUNDING_PROCESS_STAGE } from '../../shared/enums/FUNDING_PROCESS_STAGE';
 import { PROPOSAL_FUNDING_STATE } from '../../shared/enums/PROPOSAL_FUNDING_STATE';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { createPayoutLog } from '../../payoutLogs/business';
+import { IFundingRequestProposal } from '../../shared/interfaces/IFundingRequestProposal';
+import { proposalDb } from '../db';
+import { sellerDb } from '../../payments/db/sellers';
+import { transferFunds } from '../../payments/business/payme/payOut/transferFunds';
 import { withdrawBalance } from '../../payments/business/payme/payOut/withdrawBalance';
+import { getTrusteeStoreKey } from '../../payments/providers/payme/utils';
+import { createPayoutLog } from '../../payoutLogs/business';
 import { updateCommonReservedBalance } from '../../commons/business';
 import { createEvent } from '../../util/db/eventDbService';
-import { IFundingRequestProposal } from '../../shared/interfaces/IFundingRequestProposal';
 
-export const withdrawFundsFromSellerToBank = functions.pubsub
+export const transferFundsToWalletsPayme = functions.pubsub
     .schedule('0 0 * * *') // every day at 00:00
     .onRun(async () => {
-        const pendingBankWithdrawalProposals = await proposalDb.getMany(
+        const pendingWalletTransferProposals = await proposalDb.getMany(
             {
-                fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_BANK_WITHDRAWAL,
+                fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_WALLET_TRANSFER,
             }
         );
 
         await Promise.all(
-            pendingBankWithdrawalProposals.map(
+            pendingWalletTransferProposals.map(
                 async (proposal: IFundingRequestProposal) => {
                     const {
                         id: proposalId,
@@ -33,10 +36,49 @@ export const withdrawFundsFromSellerToBank = functions.pubsub
                         commonId
                     } = proposal;
 
+                    const { paymeSellerId } = await sellerDb.get({ userId: proposerId });
+
                     await createPayoutLog(
                         {
                             proposalId,
-                            description: `[withdrawFundsFromSellerToBank cron] Trying to withdraw balance for the proposal: ${proposalId}`
+                            description: `[transferFundsToWalletsPayme cron] Trying to transfer funds for the proposal: ${proposalId}`,
+                        }
+                    );
+
+                    const transferFundsResponse = await transferFunds({
+                        fromSeller: await getTrusteeStoreKey(),
+                        toSeller: paymeSellerId,
+                        actualAmountFromInvoices,
+                    });
+
+                    if (transferFundsResponse === true) {
+                        await createPayoutLog(
+                            {
+                                proposalId,
+                                description: `[transferFundsToWalletsPayme cron] Successfully transferred funds for the proposal: ${proposalId}`,
+                            }
+                        );
+
+                        await proposalDb.update({
+                            id: proposalId,
+                            fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_BANK_WITHDRAWAL,
+                        })
+
+                    } else {
+                        await createPayoutLog(
+                            {
+                                proposalId,
+                                description: `[transferFundsToWalletsPayme cron] Failed to transfer funds for the proposal: ${proposalId}`
+                            }
+                        );
+
+                        return;
+                    }
+
+                    await createPayoutLog(
+                        {
+                            proposalId,
+                            description: `[transferFundsToWalletsPayme cron] Trying to withdraw balance for the proposal: ${proposalId}`
                         }
                     );
 
@@ -46,14 +88,14 @@ export const withdrawFundsFromSellerToBank = functions.pubsub
                         await createPayoutLog(
                             {
                                 proposalId,
-                                description: `[withdrawFundsFromSellerToBank cron] Successfully withdrawn balance for the proposal: ${proposalId}`,
+                                description: `[transferFundsToWalletsPayme cron] Successfully withdrawn balance for the proposal: ${proposalId}`,
                             }
                         );
                     } else {
                         await createPayoutLog(
                             {
                                 proposalId,
-                                description: `[withdrawFundsFromSellerToBank cron] Failed to withdraw balance for the proposal: ${proposalId}`
+                                description: `[transferFundsToWalletsPayme cron] Failed to withdraw balance for the proposal: ${proposalId}`
                             }
                         );
 
@@ -65,18 +107,13 @@ export const withdrawFundsFromSellerToBank = functions.pubsub
                             }
                         );
 
-                        await proposalDb.update({
-                            id: proposalId,
-                            fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_WALLET_TRANSFER,
-                        });
-
                         return;
                     }
 
                     await updateCommonReservedBalance(commonId, fundingAmount, actualAmountFromInvoices);
 
                     logger.info(
-                        '[withdrawFundsFromSellerToBank cron] Marking proposal as completed...',
+                        '[transferFundsToWalletsPayme cron] Marking proposal as completed...',
                         proposal
                     );
 
@@ -92,6 +129,5 @@ export const withdrawFundsFromSellerToBank = functions.pubsub
                         type: EVENT_TYPES.FUNDING_REQUEST_TRANSFER_COMPLETED,
                     });
                 }
-            )
-        );
+        ));
     });
