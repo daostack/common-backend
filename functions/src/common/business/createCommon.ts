@@ -11,6 +11,7 @@ import { ICommonLink } from '../../shared/interfaces/ICommonLink';
 import { ICommonRule } from '../../shared/interfaces/ICommonRule';
 import { CreateCommonPayload } from '../../shared/types/CreateCommonPayload';
 import { createCommonDataValidationScheme } from '../../shared/schemas/createCommon';
+import { CommonError } from '../../util/errors';
 
 /**
  * Creates common for the provided payload. Please note that this is
@@ -45,6 +46,22 @@ export const createCommon = async (
     searchable,
   } = payload;
 
+  let isCommonActive = true;
+
+  // if the common's owner is trying to create a common where new members will need to donate while joining
+  // he must donate it in the first queue
+  if (!zeroContribution) {
+    if (!(contributionAmount > 0))
+      throw new CommonError(
+        'Positive contribution amount should be provided upon creating a non-zero-contribution common',
+        {
+          contributionAmount,
+        }
+      );
+
+    isCommonActive = false;
+  }
+
   const common = await commonDb.add({
     name,
     image,
@@ -70,14 +87,14 @@ export const createCommon = async (
 
     register: 'na',
     reservedBalance: 0,
-    active: true
+    active: isCommonActive,
   });
 
   // Broadcast the common created event
   await createEvent({
     userId,
     objectId: common.id,
-    type: EVENT_TYPES.COMMON_CREATED
+    type: EVENT_TYPES.COMMON_CREATED,
   });
 
   return common;

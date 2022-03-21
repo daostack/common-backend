@@ -31,5 +31,4 @@ export interface ICommonMetadata {
      * Will this common appear in the search results page
      */
     searchable: boolean;
-  
 }
