@@ -1,6 +1,6 @@
 import { ArgumentError } from '../../util/errors';
 
-import { commonDb } from '../../common/database';
+import { commonsDb } from '../../commons/db';
 
 import { countVotes } from './countVotes';
 import { IProposal } from '../../shared/interfaces/IProposal';
@@ -23,7 +23,7 @@ export const hasAbsoluteMajority = async (proposal: IProposal, common?: ICommon)
   }
 
   if(!common) {
-    common = await commonDb.get(proposal.commonId);
+    common = await commonsDb.get(proposal.commonId);
   }
 
   const votes = countVotes(proposal);

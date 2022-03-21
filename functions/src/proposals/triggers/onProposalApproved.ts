@@ -1,7 +1,7 @@
 import * as functions from 'firebase-functions';
 
-import { updateCommonBalance } from '../../common/business/updateCommonBalance';
-import { addCommonMemberByProposalId } from '../../common/business/addCommonMember';
+import { updateCommonBalance } from '../../commons/business';
+import { addCommonMemberByProposalId } from '../../commons/business';
 
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';

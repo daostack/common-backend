@@ -13,7 +13,7 @@ import { transferFunds } from '../../business/payme/payOut/transferFunds';
 import { sellerDb } from '../../db/sellers';
 import { getTrusteeStoreKey } from '../../providers/payme/utils';
 import { withdrawBalance } from '../../business/payme/payOut/withdrawBalance';
-import { updateCommonReservedBalance } from '../../../common/business/updateCommonReservedBalance';
+import { updateCommonReservedBalance } from '../../../commons/business';
 import { FUNDING_REQUEST_STATE } from '../../../shared/enums/FUNDING_REQUEST_STATE';
 import { IFundingRequestProposal } from '../../../shared/interfaces';
 import { createEvent } from '../../../util/db/eventDbService';

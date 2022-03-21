@@ -7,7 +7,7 @@ import {
 } from '../helpers';
 
 import { userDb } from '../../users/database';
-import { commonDb } from '../../common/database';
+import { commonsDb } from '../../commons/db';
 import { proposalDb } from '../../proposals/database';
 import { paymentDb } from '../../payments/db/payments';
 import { BankAccountDetailsDb } from '../../payments/db/bankAccountDetails';
@@ -19,7 +19,7 @@ import { ICommon } from '../../shared/interfaces';
 export const getUsersSummaries = async () => {
     const users = await userDb.getMany({});
 
-    const nonEmtyCommons = (await commonDb.getMany({})).filter(common => !!common.members.length);
+    const nonEmtyCommons = (await commonsDb.getMany({})).filter(common => !!common.members.length);
 
     const getUserBankAccountDetails = async (userId: string) => {
         const bankAccountDetails = (await BankAccountDetailsDb.getMany({userId}))[0];

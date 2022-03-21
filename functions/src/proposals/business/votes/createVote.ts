@@ -1,5 +1,5 @@
-import { isCommonMember } from '../../../common/business';
-import { commonDb } from '../../../common/database';
+import { isCommonMember } from '../../../commons/business';
+import { commonsDb } from '../../../commons/db';
 import { PROPOSAL_FINAL_STATES } from '../../../shared/constants/PROPOSAL_FINAL_STATES';
 import { STATUS_CODES } from '../../../shared/enums/STATUS_CODES';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
@@ -35,7 +35,7 @@ export const createVote = async (payload: CreateVotePayload): Promise<IVote> => 
 
   // Get the required data
   const proposal = await proposalDb.getProposal(payload.proposalId);
-  const common = await commonDb.get(proposal.commonId);
+  const common = await commonsDb.get(proposal.commonId);
 
   // Check if the user is in that common
   if (!isCommonMember(common, payload.voterId)) {

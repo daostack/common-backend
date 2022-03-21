@@ -4,7 +4,7 @@ import {
 } from '../helpers';
 
 import { userDb } from '../../users/database'
-import { commonDb } from '../../common/database';
+import { commonsDb } from '../../commons/db';
 import { proposalDb } from '../../proposals/database';
 import { sellerDb } from '../../payments/db/sellers';
 
@@ -30,7 +30,7 @@ export const getPayOutsDataSet = async () => {
         fundedProposals.map(
             async (proposal: IFundingRequestProposal) => {
                 try {
-                    const common = await commonDb.get(proposal.commonId);
+                    const common = await commonsDb.get(proposal.commonId);
                     const proposer = await userDb.get(proposal.proposerId);
                     const seller = await sellerDb.get({userId: proposal.proposerId});
 

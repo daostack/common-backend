@@ -8,7 +8,7 @@ import { updateProposal } from '../database/updateProposal';
 import { countVotes } from './countVotes';
 import { hasAbsoluteMajority } from './hasAbsoluteMajority';
 import { isExpired } from './isExpired';
-import { commonDb } from '../../common/database';
+import { commonsDb } from '../../commons/db';
 
 import { FUNDING_REQUEST_STATE } from '../../shared/enums/FUNDING_REQUEST_STATE';
 import { PROPOSAL_FUNDING_STATE } from '../../shared/enums/PROPOSAL_FUNDING_STATE';
@@ -44,7 +44,7 @@ export const finalizeProposal = async (proposal: IProposal): Promise<IProposal> 
 
   // Check if the proposal is accepted and for funding check if there is actually enough balance for it
   if (proposal.type === PROPOSAL_TYPES.FUNDING_REQUEST && proposal.state === FUNDING_REQUEST_STATE.PASSED) {
-    const common = await commonDb.get(proposal.commonId);
+    const common = await commonsDb.get(proposal.commonId);
 
     if (common.balance < proposal.fundingRequest.amount) {
       logger.info('Common lacks the funds required to fund passed proposal', {

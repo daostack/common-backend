@@ -6,7 +6,7 @@ import { md5Verification } from '../../../providers/payme/utils';
 import { IPaymeCallbackUpdate } from "../../../../shared/interfaces/payments/payme/IPaymeCallbackUpdate";
 import { redis } from "../../../../util/redis";
 import { PAYME_STATUS } from '../../../../shared/enums/payme/STATUSES';
-import { commonDb } from '../../../../common/database';
+import { commonsDb } from '../../../../commons/db';
 import { CONTRIBUTION } from "../../../../shared/enums/CONTRIBUTION";
 
 interface Query {
@@ -45,7 +45,7 @@ export const updatePaymentStatus = async (req: Request<{ [key: string]: string; 
                 throw new NotFoundError(paymentId, 'pending transasction')
             }
 
-            if (!await commonDb.get(commonId)) {
+            if (!await commonsDb.get(commonId)) {
                 logger.error(`Could not find common!`, { commonId, paymentId }, body);
                 throw new UnauthorizedError()
             }

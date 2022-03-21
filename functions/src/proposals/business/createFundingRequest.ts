@@ -1,5 +1,5 @@
-import { isCommonMember } from '../../common/business';
-import { commonDb } from '../../common/database';
+import { isCommonMember } from '../../commons/business';
+import { commonsDb } from '../../commons/db';
 import { env } from '../../shared/configs/env';
 import { STATUS_CODES } from '../../shared/enums/STATUS_CODES';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
@@ -20,7 +20,7 @@ export const createFundingRequest = async (payload: CreateFundingProposalPayload
   await validate<CreateFundingProposalPayload>(payload, createFundingProposalValidationSchema);
 
   // Acquire the necessary data
-  const common = await commonDb.get(payload.commonId);
+  const common = await commonsDb.get(payload.commonId);
 
   // Check if user is member of the common
   if (!isCommonMember(common, payload.proposerId)) {
