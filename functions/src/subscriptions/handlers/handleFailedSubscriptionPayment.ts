@@ -1,4 +1,4 @@
-import { proposalDb } from '../../proposals/database';
+import { proposalsDb } from '../../proposals/db';
 import { revokeMembership } from '../../subscriptions/business';
 import { updateSubscription } from '../../subscriptions/database/updateSubscription';
 import { CommonError } from '../../util/errors';
@@ -45,7 +45,7 @@ export const handleFailedSubscriptionPayment = async (subscription: ISubscriptio
 
   await Promise.all([
     updateSubscription(subscription),
-    await proposalDb.update({
+    await proposalsDb.update({
       id: subscription.proposalId,
       paymentState: PAYMENT_STATUSES.FAILED
     })

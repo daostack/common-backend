@@ -1,5 +1,6 @@
 import * as functions from 'firebase-functions';
-import { ProposalsCollection } from '../../proposals/database';
+
+import { ProposalsCollection } from '../db';
 import { FUNDING_REQUEST_STATE } from '../../shared/enums/FUNDING_REQUEST_STATE';
 import { PROPOSAL_TYPES } from '../../shared/enums/PROPOSAL_TYPES';
 import { PROPOSAL_FUNDING_STATE } from '../../shared/enums/PROPOSAL_FUNDING_STATE';
@@ -23,15 +24,15 @@ export const checkInvoicesUploading = functions.pubsub
 
         if (passedFundingProposalsWithoutInvoices.length === 0) {
             logger.info('[checkInvoicesUploading cron] All the approved funding proposals have a related invoices.');
+
             return;
         }
 
         logger.info('[checkInvoicesUploading cron] Notifying a proposers about their haven\'t uploaded invoice docs...');
 
-        //dispatch the corresponding event
         await createEvent({
             objectIds: passedFundingProposalsWithoutInvoices
                         .map(proposal => proposal.id),
             type: EVENT_TYPES.FUNDING_REQUEST_INVOICES_NOT_UPLOADED
         });
-});
+    });

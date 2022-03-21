@@ -4,7 +4,7 @@ import {
 } from '../helpers';
 
 import { commonsDb } from '../../commons/db';
-import { proposalDb } from '../../proposals/database';
+import { proposalsDb } from '../../proposals/db';
 import { userDb } from '../../users/database';
 import { discussionDb } from '../../discussion/database';
 
@@ -36,7 +36,7 @@ export const getCommonsSummaries = async () => {
         commons.map(
             async common => {
                 try {
-                    const commonProposals = await proposalDb.getMany(
+                    const commonProposals = await proposalsDb.getMany(
                         {
                             commonId: common.id,
                         }

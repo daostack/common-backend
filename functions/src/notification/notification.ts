@@ -6,7 +6,7 @@ import { cardDb } from '../payments/db/cards';
 import { paymentDb } from '../payments/db/payments';
 import { commonsDb } from '../commons/db';
 import { env } from '../shared/configs/env';
-import { proposalDb } from '../proposals/database';
+import { proposalsDb } from '../proposals/db';
 import { subscriptionDb } from '../subscriptions/database';
 import { userDb } from '../users/database';
 import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
@@ -110,7 +110,7 @@ export const notifyData: Record<string, IEventObject> = {
   },
   [EVENT_TYPES.REQUEST_TO_JOIN_CREATED]: {
     data: async (proposalId: string): Promise<Record<string, any>> => {
-      const proposalData = (await proposalDb.getProposal(proposalId));
+      const proposalData = (await proposalsDb.get(proposalId));
       return {
         commonData: (await commonsDb.get(proposalData.commonId)),
         userData: (await getUserById(proposalData.proposerId)).data(),
@@ -147,7 +147,7 @@ export const notifyData: Record<string, IEventObject> = {
   },
   [EVENT_TYPES.FUNDING_REQUEST_CREATED]: {
     data: async (objectId: string): Promise<Record<string, any>> => {
-      const proposalData = (await proposalDb.getProposal(objectId));
+      const proposalData = (await proposalsDb.get(objectId));
       return {
         proposalData,
         commonData: (await commonsDb.get(proposalData.commonId)),
@@ -207,7 +207,7 @@ export const notifyData: Record<string, IEventObject> = {
     data: async (messageId: string): Promise<Record<string, any>> => {
       const discussionMessage = (await getDiscussionMessageById(messageId)).data();
       const commonId = discussionMessage.commonId
-        || (await proposalDb.getProposal(discussionMessage.discussionId))?.commonId;
+        || (await proposalsDb.get(discussionMessage.discussionId))?.commonId;
 
       const path = discussionMessage.commonId
         ? `Discussions/${commonId}/${discussionMessage.discussionId}`
@@ -242,7 +242,7 @@ export const notifyData: Record<string, IEventObject> = {
   },
   [EVENT_TYPES.PROPOSAL_REPORTED]: {
     data: async (proposalId: string): Promise<Record<string, any>> => {
-      const proposalData = (await proposalDb.getProposal(proposalId));
+      const proposalData = (await proposalsDb.get(proposalId));
       const commonData = (await commonsDb.get(proposalData.commonId));
       const type = proposalData.type === PROPOSAL_TYPES.JOIN_REQUEST ? 'membership request' : 'proposal';
       return {
@@ -310,7 +310,7 @@ export const notifyData: Record<string, IEventObject> = {
   },
   [EVENT_TYPES.FUNDING_REQUEST_ACCEPTED]: {
     data: async (objectId: string): Promise<Record<string, any>> => {
-      const proposalData = (await proposalDb.getProposal(objectId));
+      const proposalData = (await proposalsDb.get(objectId));
       const cards = await cardDb.getMany({
         ownerId: proposalData.proposerId,
 
@@ -412,7 +412,7 @@ export const notifyData: Record<string, IEventObject> = {
   },
   [EVENT_TYPES.FUNDING_REQUEST_ACCEPTED_INSUFFICIENT_FUNDS]: {
     data: async (objectId: string): Promise<any> => {
-      const proposal = await proposalDb.getProposal(objectId);
+      const proposal = await proposalsDb.get(objectId);
       const common = await commonsDb.get(proposal.commonId);
       const user = (await getUserById(proposal.proposerId)).data();
 
@@ -445,7 +445,7 @@ export const notifyData: Record<string, IEventObject> = {
   },
   [EVENT_TYPES.COMMON_MEMBER_ADDED]: {
     data: async (proposalId: string): Promise<Record<string, any>> => {
-      const proposalData = (await proposalDb.getProposal(proposalId));
+      const proposalData = (await proposalsDb.get(proposalId));
       return {
         commonData: (await commonsDb.get(proposalData.commonId)),
         userData: (await getUserById(proposalData.proposerId)).data()
@@ -480,7 +480,7 @@ export const notifyData: Record<string, IEventObject> = {
   },
   [EVENT_TYPES.REQUEST_TO_JOIN_REJECTED]: {
     data: async (objectId: string): Promise<Record<string, any>> => {
-      const proposalData = (await proposalDb.getProposal(objectId));
+      const proposalData = (await proposalsDb.get(objectId));
       return {
         commonData: (await commonsDb.get(proposalData.commonId))
       };
@@ -500,7 +500,7 @@ export const notifyData: Record<string, IEventObject> = {
     data: async (messageId: string): Promise<Record<string, any>> => {
       const discussionMessage = (await getDiscussionMessageById(messageId)).data();
       const commonId = discussionMessage.commonId
-        || (await proposalDb.getProposal(discussionMessage.discussionId))?.commonId;
+        || (await proposalsDb.get(discussionMessage.discussionId))?.commonId;
 
       const path = discussionMessage.commonId
         ? `Discussions/${commonId}/${discussionMessage.discussionId}`
@@ -553,7 +553,7 @@ export const notifyData: Record<string, IEventObject> = {
   },
   [EVENT_TYPES.PAYMENT_FAILED]: {
     data: async (proposalId: string): Promise<Record<string, any>> => {
-      const proposalData = (await proposalDb.getProposal(proposalId));
+      const proposalData = (await proposalsDb.get(proposalId));
       return {
         commonData: (await commonsDb.get(proposalData.commonId)),
         userData: (await getUserById(proposalData.proposerId)).data()
@@ -662,18 +662,18 @@ export const notifyData: Record<string, IEventObject> = {
   [EVENT_TYPES.FUNDING_REQUEST_INVOICES_NOT_UPLOADED]: {
     data: async (objectId: string): Promise<Record<string, any>> => {
 
-      await proposalDb.update({
+      await proposalsDb.update({
         id: objectId,
         invoicesNotUploadedNotificationsCounter: (FieldValue.increment(1) as any),
       });
 
       createPayoutLog({ proposalId: objectId, description: 'Weekly cron: still no invoice uploaded' })
 
-      const proposalData = (await proposalDb.getFundingRequest(objectId));
+      const proposalData = (await proposalsDb.getFunding(objectId));
 
       if (proposalData.invoicesNotUploadedNotificationsCounter > NOTIFICATIONS_CONFIG.MAX_INVOICES_NOT_UPLOADED_NOTIFICATIONS_COUNT) {
         createPayoutLog({ proposalId: objectId, description: 'Weekly cron: time to upload the invoices has expired' })
-        await proposalDb.update({
+        await proposalsDb.update({
           id: objectId,
           state: FUNDING_REQUEST_STATE.EXPIRED_INVOICES_NOT_UPLOADED,
         });
@@ -732,7 +732,7 @@ export const notifyData: Record<string, IEventObject> = {
   },
   [EVENT_TYPES.FUNDING_REQUEST_TRANSFER_COMPLETED]: {
     data: async (objectId: string): Promise<Record<string, any>> => {
-      const proposalData = await proposalDb.getFundingRequest(objectId);
+      const proposalData = await proposalsDb.getFunding(objectId);
       const commonData = await commonsDb.get(proposalData.commonId);
 
       return {
@@ -788,7 +788,7 @@ export const notifyData: Record<string, IEventObject> = {
   },
   [EVENT_TYPES.FUNDING_REQUEST_TRUSTEE_REJECTED]: {
     data: async (objectId: string): Promise<Record<string, any>> => {
-      const proposalData = (await proposalDb.getProposal(objectId));
+      const proposalData = (await proposalsDb.get(objectId));
 
       return {
         proposalData,

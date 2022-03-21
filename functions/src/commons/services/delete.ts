@@ -1,5 +1,5 @@
-import { proposalDb } from '../../proposals/database';
-import { deleteProposal } from '../../proposals/business/deleteProposal';
+import { proposalsDb } from '../../proposals/db';
+import { deleteProposal } from '../../proposals/business';
 import { commonsDb } from '../db';
 
 export const deleteCommon = async (commonId: string) => {
@@ -7,7 +7,7 @@ export const deleteCommon = async (commonId: string) => {
     const common = await commonsDb.get(commonId);
 
     // Find and delete all proposals for the common
-    const proposals = await proposalDb.getMany({ commonId });
+    const proposals = await proposalsDb.getMany({ commonId });
 
     await Promise.all(
         proposals.map(async proposal => await deleteProposal(proposal))

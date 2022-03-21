@@ -4,7 +4,7 @@ import { notifyData } from '../notification/notification'
 import { createNotification } from '../util/db/notificationDbService';
 import { eventData } from './event';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES'
-import { proposalDb } from '../proposals/database';
+import { proposalsDb } from '../proposals/db';
 import { IEventModel } from '../shared/interfaces/IEventModel';
 import { PROPOSAL_TYPES } from '../shared/enums/PROPOSAL_TYPES';
 
@@ -16,7 +16,7 @@ import { PROPOSAL_TYPES } from '../shared/enums/PROPOSAL_TYPES';
 const addMemberNotification = async (event): Promise<string> => {
    if (event.type === EVENT_TYPES.COMMON_MEMBER_ADDED) {
      // using getMany, but actually there will only be one join request from that user to this common
-      const requestToJoinArr = await proposalDb.getMany({
+      const requestToJoinArr = await proposalsDb.getMany({
         commonId: event.objectId,
         proposerId: event.userId,
         type: PROPOSAL_TYPES.JOIN_REQUEST,

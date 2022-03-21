@@ -1,5 +1,5 @@
 import * as functions from 'firebase-functions';
-import { proposalDb } from '../../proposals/database';
+import { proposalsDb } from '../../proposals/db';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { IEvent } from '../../shared/interfaces/IEvent';
@@ -19,7 +19,7 @@ export const onFundingRequestTrusteeApproved = functions.firestore
 
             logger.notice("Trustees approved payout docs for proposal!", { proposalId: event.objectId });
 
-            const { proposerId } = await proposalDb.getFundingRequest(event.objectId);
+            const { proposerId } = await proposalsDb.getFunding(event.objectId);
 
             // check if user already has a seller
             const seller: ISeller = await sellerDb.get({ userId: proposerId }, false)

@@ -5,7 +5,7 @@ import {
 
 import { userDb } from '../../users/database'
 import { commonsDb } from '../../commons/db';
-import { proposalDb } from '../../proposals/database';
+import { proposalsDb } from '../../proposals/db';
 import { sellerDb } from '../../payments/db/sellers';
 
 import { PROPOSAL_TYPES } from '../../shared/enums/PROPOSAL_TYPES';
@@ -15,7 +15,7 @@ import { FUNDING_PROCESS_STAGE } from '../../shared/enums/FUNDING_PROCESS_STAGE'
 import { IFundingRequestProposal } from '../../shared/interfaces';
 
 export const getPayOutsDataSet = async () => {
-    const fundedProposals = await proposalDb.getMany({
+    const fundedProposals = await proposalsDb.getMany({
         type: PROPOSAL_TYPES.FUNDING_REQUEST,
         state: FUNDING_REQUEST_STATE.PASSED,
         fundingState: PROPOSAL_FUNDING_STATE.FUNDED,

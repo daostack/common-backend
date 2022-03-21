@@ -1,5 +1,5 @@
 import * as functions from 'firebase-functions';
-import { proposalDb } from '../../proposals/database';
+import { proposalsDb } from '../../proposals/db';
 import { FUNDING_PROCESS_STAGE } from '../../shared/enums/FUNDING_PROCESS_STAGE';
 
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
@@ -12,7 +12,7 @@ export const onFundingRequestInvoicesUploaded = functions.firestore
     .onCreate(async (eventSnap, _context) => {
         const event = eventSnap.data() as IEvent;
         if (event.type === EVENT_TYPES.FUNDING_REQUEST_INVOICES_UPLOADED) {
-            await proposalDb.update({
+            await proposalsDb.update({
                 id: event.objectId,
                 fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_INVOICE_APPROVAL
             })

@@ -1,7 +1,7 @@
 import * as functions from 'firebase-functions';
 import admin from 'firebase-admin';
 
-import { ProposalsCollection, proposalDb } from '../../../proposals/database';
+import { ProposalsCollection, proposalsDb } from '../../../proposals/db';
 import { FUNDING_PROCESS_STAGE } from '../../../shared/enums/FUNDING_PROCESS_STAGE';
 
 import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
@@ -46,7 +46,7 @@ export const onPaymeSellerValidationApproved = functions.firestore
             await Promise.all(fundingProposals.docs.map(async proposal => {
                 const { proposerId, fundingRequest: { amount }, commonId, actualAmountFromInvoices } = proposal.data() as IFundingRequestProposal;
 
-                await proposalDb.update({
+                await proposalsDb.update({
                     id: proposal.id,
                     fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_WALLET_TRANSFER,
                 })
@@ -61,7 +61,7 @@ export const onPaymeSellerValidationApproved = functions.firestore
 
                 if (transferFundsResponse == true) {
                     createPayoutLog({ proposalId: proposal.id, description: 'Transferred funds successfully' })
-                    await proposalDb.update({
+                    await proposalsDb.update({
                         id: proposal.id,
                         fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_BANK_WITHDRAWAL,
                     })
@@ -85,7 +85,7 @@ export const onPaymeSellerValidationApproved = functions.firestore
 
                 logger.info('Marking proposal as completed...', proposal);
 
-                await proposalDb.update({
+                await proposalsDb.update({
                     id: proposal.id,
                     fundingProcessStage: FUNDING_PROCESS_STAGE.COMPLETED,
                     fundingState: PROPOSAL_FUNDING_STATE.FUNDED,
