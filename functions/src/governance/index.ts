@@ -2,12 +2,12 @@ import * as functions from 'firebase-functions';
 
 import { commonApp, commonRouter } from '../util';
 import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
-import { governanceRouter } from './routers';
 
-const governance = commonRouter();
+import { create } from './controllers';
 
-governance.use('/', governanceRouter)
 
-export const governanceApp = functions
-    .runWith(RUNTIME_OPTIONS)
-    .https.onRequest(commonApp(governance));
+export const governanceRouter = commonRouter();
+
+governanceRouter.post('/create', create);
+
+export const governanceApp = functions.runWith(RUNTIME_OPTIONS).https.onRequest(commonApp(governanceRouter));
