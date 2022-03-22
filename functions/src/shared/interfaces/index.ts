@@ -1,8 +1,6 @@
 export * from './IBaseEntity';
 export * from './IBaseProposal';
 export * from './ICalculatedVotes';
-export * from './IDiscussion';
-export * from './IDiscussionMessage';
 export * from './IEmailTemplate';
 export * from './IEnv';
 export * from './IEvent';
@@ -10,7 +8,6 @@ export * from './IEventData';
 export * from './IEventModel';
 export * from './IEventObject';
 export * from './IFundingRequestProposal';
-export * from './IGetDiscussionOptions';
 export * from './IGetEventsOptions';
 export * from './IGetProposalsOptions';
 export * from './IGetSubscriptionsOptions';

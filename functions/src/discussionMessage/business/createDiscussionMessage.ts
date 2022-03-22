@@ -2,7 +2,7 @@ import { validate } from '../../util/validate';
 import { discussionMessageDb } from '../database';
 import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { IDiscussionMessage } from '../../shared/interfaces/IDiscussionMessage';
+import { IDiscussionMessage } from '../../shared/interfaces/discussions/IDiscussionMessage';
 import { CreateDiscussionMessagePayload } from '../../shared/types/CreateDiscussionMessagePayload';
 import { createDiscussionMessageDataValidationScheme } from '../../shared/schemas/createDiscussionMessage';
 
@@ -16,11 +16,11 @@ import { createDiscussionMessageDataValidationScheme } from '../../shared/schema
  *
  * @returns - The created common
  */
-export const createDiscussionMessage = async ( payload: CreateDiscussionMessagePayload ) : Promise<IDiscussionMessage> => {
+export const createDiscussionMessage = async (payload: CreateDiscussionMessagePayload): Promise<IDiscussionMessage> => {
 
-  await validate<CreateDiscussionMessagePayload>( payload, createDiscussionMessageDataValidationScheme );
+  await validate<CreateDiscussionMessagePayload>(payload, createDiscussionMessageDataValidationScheme);
 
-  let partial = {
+  const partial = {
     text: payload.text,
     ownerId: payload.ownerId,
     commonId: payload.commonId,
@@ -31,7 +31,7 @@ export const createDiscussionMessage = async ( payload: CreateDiscussionMessageP
   }
 
   const discussionMessage = await discussionMessageDb.addDiscussionMessage(partial)
-  
+
   // Broadcast the discussion created event
   await createEvent({
     userId: discussionMessage.ownerId,

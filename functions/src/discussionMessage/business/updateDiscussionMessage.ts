@@ -3,19 +3,19 @@ import { CommonError } from '../../util/errors';
 import { validate } from '../../util/validate';
 import { updateDiscussionMessageDataValidationScheme } from '../../shared/schemas/updateDiscussionMessage';
 import { UpdateDiscussionMessagePayload } from '../../shared/types/UpdateDiscussionMessagePayload';
-import { IDiscussionMessage } from '../../shared/interfaces/IDiscussionMessage';
+import { IDiscussionMessage } from '../../shared/interfaces/discussions/IDiscussionMessage';
 
-export const updateDiscussionMessage = async (discussionMessageId: string, payload: UpdateDiscussionMessagePayload) : Promise<IDiscussionMessage> => {
-	
-  await validate<UpdateDiscussionMessagePayload>(payload, updateDiscussionMessageDataValidationScheme); 
-  
-  let curr : IDiscussionMessage = await discussionMessageDb.getDiscussionMessage(discussionMessageId)
+export const updateDiscussionMessage = async (discussionMessageId: string, payload: UpdateDiscussionMessagePayload): Promise<IDiscussionMessage> => {
 
-  if ( !curr || curr.ownerId != payload.ownerId ) {
+  await validate<UpdateDiscussionMessagePayload>(payload, updateDiscussionMessageDataValidationScheme);
+
+  const curr: IDiscussionMessage = await discussionMessageDb.getDiscussionMessage(discussionMessageId)
+
+  if (!curr || curr.ownerId != payload.ownerId) {
     throw new CommonError('You cannot update this discussion message');
-	}
+  }
 
-  let discussionMessage : IDiscussionMessage = {
+  const discussionMessage: IDiscussionMessage = {
     commonId: curr.commonId,
     discussionId: curr.discussionId,
     ownerId: curr.ownerId,
@@ -28,7 +28,7 @@ export const updateDiscussionMessage = async (discussionMessageId: string, paylo
     images: payload.images,
     tags: payload.tags,
   }
-  
+
   return discussionMessageDb.updateDiscussionMessage(discussionMessageId, discussionMessage)
-  
+
 };

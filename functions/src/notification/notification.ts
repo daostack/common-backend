@@ -15,7 +15,7 @@ import { discussionDb } from '../discussion/database';
 import { Utils } from '../util/util';
 import { ICommon } from '../shared/interfaces/commons/ICommon';
 import { IProposal } from '../shared/interfaces/IProposal';
-import { IDiscussion } from '../shared/interfaces/IDiscussion';
+import { IDiscussion } from '../shared/interfaces/discussions/IDiscussion';
 import { ICard } from '../shared/interfaces/payments/cards/ICard';
 import { IFundingRequestProposal } from '../shared/interfaces/IFundingRequestProposal';
 import { ISubscription } from '../shared/interfaces/ISubscription';

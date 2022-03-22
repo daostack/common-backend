@@ -1,6 +1,6 @@
 import { ICommon } from '../shared/interfaces/commons/ICommon';
-import { IDiscussion } from '../shared/interfaces/IDiscussion';
-import { IDiscussionMessage } from '../shared/interfaces/IDiscussionMessage';
+import { IDiscussion } from '../shared/interfaces/discussions/IDiscussion';
+import { IDiscussionMessage } from '../shared/interfaces/discussions/IDiscussionMessage';
 import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
 import { proposalsDb } from '../proposals/db';
 import { commonsDb } from '../commons/db';
