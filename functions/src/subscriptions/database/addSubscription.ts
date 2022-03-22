@@ -3,7 +3,7 @@ import { v4 } from 'uuid';
 
 import { BaseEntity } from '../../shared/types/BaseEntity';
 import { SharedOmit } from '../../shared/types/SharedOmit';
-import { ISubscription } from '../../shared/interfaces/ISubscription';
+import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
 import { SubscriptionsCollection } from './index';
 
 /**

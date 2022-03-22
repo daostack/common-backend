@@ -12,7 +12,7 @@ import { PROPOSAL_TYPES } from '../../shared/enums/PROPOSAL_TYPES';
 import { FUNDING_REQUEST_STATE } from '../../shared/enums/FUNDING_REQUEST_STATE';
 import { PROPOSAL_FUNDING_STATE } from '../../shared/enums/PROPOSAL_FUNDING_STATE';
 import { FUNDING_PROCESS_STAGE } from '../../shared/enums/FUNDING_PROCESS_STAGE';
-import { IFundingRequestProposal } from '../../shared/interfaces';
+import { IFundingRequestProposal } from '../../shared/interfaces/proposals/IFundingRequestProposal';
 
 export const getPayOutsDataSet = async () => {
     const fundedProposals = await proposalsDb.getMany({
@@ -22,7 +22,7 @@ export const getPayOutsDataSet = async () => {
         fundingProcessStage: FUNDING_PROCESS_STAGE.COMPLETED,
     });
 
-    if(!fundedProposals.length) return null;
+    if (!fundedProposals.length) return null;
 
     const paymentsOutData: Array<Record<string, any>> = [];
 
@@ -32,7 +32,7 @@ export const getPayOutsDataSet = async () => {
                 try {
                     const common = await commonsDb.get(proposal.commonId);
                     const proposer = await userDb.get(proposal.proposerId);
-                    const seller = await sellerDb.get({userId: proposal.proposerId});
+                    const seller = await sellerDb.get({ userId: proposal.proposerId });
 
                     paymentsOutData.push(
                         {
@@ -54,7 +54,7 @@ export const getPayOutsDataSet = async () => {
                             // currency: 'ILS',
                         }
                     );
-                } catch(err) {
+                } catch (err) {
                     logger.error('[getReportByType getPayOutsDataSet]', err);
                     return null;
                 }

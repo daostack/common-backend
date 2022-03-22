@@ -1,7 +1,7 @@
 import { firestore } from 'firebase-admin';
 
-import { ISubscription } from '../../shared/interfaces/ISubscription';
-import { IGetSubscriptionsOptions } from '../../shared/interfaces/IGetSubscriptionsOptions';
+import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
+import { IGetSubscriptionsOptions } from '../../shared/interfaces/subscriptions/IGetSubscriptionsOptions';
 import { SubscriptionsCollection } from './index';
 
 /**
@@ -12,7 +12,7 @@ import { SubscriptionsCollection } from './index';
 export const getSubscriptions = async (options: IGetSubscriptionsOptions): Promise<ISubscription[]> => {
   let subscriptionsQuery: firestore.Query<ISubscription> = SubscriptionsCollection;
 
-  if(options.userId) {
+  if (options.userId) {
     subscriptionsQuery = subscriptionsQuery.where('userId', '==', options.userId);
   }
 

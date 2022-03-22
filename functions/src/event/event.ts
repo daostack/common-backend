@@ -14,9 +14,9 @@ import { IPayment } from '../shared/interfaces/payments/IPayment';
 import { getCommonModerators } from '../commons/business';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
 import { IProposal } from '../shared/interfaces/proposals/IProposal';
-import { ISubscription } from '../shared/interfaces/ISubscription';
+import { ISubscription } from '../shared/interfaces/subscriptions/ISubscription';
 import { IEventData } from '../shared/interfaces/events/IEventData';
-import { IFundingRequestProposal } from '../shared/interfaces';
+import { IFundingRequestProposal } from '../shared/interfaces/proposals/IFundingRequestProposal';
 
 /**
  * [handleUserFilter      - handles adding users to the userFilter of the notification]

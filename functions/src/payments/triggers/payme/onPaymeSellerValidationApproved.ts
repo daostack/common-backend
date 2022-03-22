@@ -15,7 +15,7 @@ import { getTrusteeStoreKey } from '../../providers/payme/utils';
 import { withdrawBalance } from '../../business/payme/payOut/withdrawBalance';
 import { updateCommonReservedBalance } from '../../../commons/business';
 import { FUNDING_REQUEST_STATE } from '../../../shared/enums/FUNDING_REQUEST_STATE';
-import { IFundingRequestProposal } from '../../../shared/interfaces';
+import { IFundingRequestProposal } from '../../../shared/interfaces/proposals/IFundingRequestProposal';
 import { createEvent } from '../../../util/db/eventDbService';
 import { createPayoutLog } from '../../../payoutLogs/business'
 

@@ -18,7 +18,7 @@ import { IProposal } from '../shared/interfaces/proposals/IProposal';
 import { IDiscussion } from '../shared/interfaces/discussions/IDiscussion';
 import { ICard } from '../shared/interfaces/payments/cards/ICard';
 import { IFundingRequestProposal } from '../shared/interfaces/proposals/IFundingRequestProposal';
-import { ISubscription } from '../shared/interfaces/ISubscription';
+import { ISubscription } from '../shared/interfaces/subscriptions/ISubscription';
 import { IUser } from '../shared/interfaces/IUser';
 import { IEventObject } from '../shared/interfaces/events/IEventObject';
 import { INotification } from '../shared/interfaces/INotification';
