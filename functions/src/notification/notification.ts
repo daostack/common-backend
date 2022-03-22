@@ -13,7 +13,7 @@ import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
 import { getUserById } from '../util/db/userDbService';
 import { discussionDb } from '../discussion/database';
 import { Utils } from '../util/util';
-import { ICommon } from '../shared/interfaces/ICommon';
+import { ICommon } from '../shared/interfaces/commons/ICommon';
 import { IProposal } from '../shared/interfaces/IProposal';
 import { IDiscussion } from '../shared/interfaces/IDiscussion';
 import { ICard } from '../shared/interfaces/payments/cards/ICard';

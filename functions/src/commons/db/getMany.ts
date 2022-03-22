@@ -1,6 +1,6 @@
 import { CommonsCollection } from './';
-import { ICommon } from '../../shared/interfaces/ICommon';
-import { IGetCommonsOptions } from '../../shared/interfaces/IGetCommonsOptions';
+import { ICommon } from '../../shared/interfaces/commons/ICommon';
+import { IGetCommonsOptions } from '../../shared/interfaces/commons/IGetCommonsOptions';
 import { CommonError } from '../../util/errors';
 
 /**

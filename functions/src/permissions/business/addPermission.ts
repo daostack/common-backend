@@ -1,7 +1,7 @@
 import { validate } from '../../util/validate';
 import { commonsDb } from '../../commons/db';
 import { Role } from '../../shared/types/Role';
-import { IUpdatableCommon } from '../../shared/interfaces/IUpdatableCommon';
+import { IUpdatableCommon } from '../../shared/interfaces/commons/IUpdatableCommon';
 import { CommonError } from '../../util/errors';
 import { hasPermission } from '../../users/business';
 import { AddPermissionPayload } from '../../shared/types/AddPermissionPayload';
@@ -54,11 +54,11 @@ export const addPermission = async (permissionPayload: AddPermissionPayload): Pr
     addPermissionDataValidationScheme
   );
 
-  const {commonId, role, userId, requestByUserId} = permissionPayload;
+  const { commonId, role, userId, requestByUserId } = permissionPayload;
   const canGrantPermission = await hasPermission(requestByUserId, commonId);
 
   if (canGrantPermission) {
-      return await setPermission(commonId, role as Role, userId);
+    return await setPermission(commonId, role as Role, userId);
   }
 
   return null;

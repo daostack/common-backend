@@ -1,6 +1,6 @@
 import { firestore } from 'firebase-admin';
 
-import { IUpdatableCommon } from '../../shared/interfaces/IUpdatableCommon';
+import { IUpdatableCommon } from '../../shared/interfaces/commons/IUpdatableCommon';
 import { CommonsCollection } from './';
 
 /**
