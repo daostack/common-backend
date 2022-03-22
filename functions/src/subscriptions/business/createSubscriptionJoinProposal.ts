@@ -4,8 +4,8 @@ import { createSubscriptionPayment } from '../handlers/createSubscriptionPayment
 import { addCommonMemberByProposalId } from '../../commons/business';
 import { commonsDb } from '../../commons/db';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { IProposal } from '../../shared/interfaces/IProposal';
-import { ISubscription } from '../../shared/interfaces/ISubscription';
+import { IProposal } from '../../shared/interfaces/proposals/IProposal';
+import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
 import { createEvent } from '../../util/db/eventDbService';
 import { CommonError } from '../../util/errors';
 import { subscriptionDb } from '../database';

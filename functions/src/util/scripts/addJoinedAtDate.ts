@@ -1,4 +1,4 @@
-import { ICommon } from '../../shared/interfaces/ICommon';
+import { ICommon } from '../../shared/interfaces/commons/ICommon';
 import { commonsDb } from '../../commons/db';
 import { eventsDb } from '../../event/database';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
@@ -6,11 +6,11 @@ import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 export const addJoinedAtDateToAllCommonMembers = async (): Promise<void> => {
   const commons = await commonsDb.getMany({});
 
-  for(const common of commons) {
+  for (const common of commons) {
     try {
       // eslint-disable-next-line no-await-in-loop
       await addJoinedAtDate(common);
-    } catch(err) {
+    } catch (err) {
       logger.error('An error occurred while adding joined at dates', {
         error: err.message
       });
@@ -28,7 +28,7 @@ const addJoinedAtDate = async (common: ICommon): Promise<void> => {
   for (const memberIndex in members) {
     const memberId = members[memberIndex].userId;
 
-    if(!memberId) {
+    if (!memberId) {
       logger.error('No member id', { common });
 
       return;
@@ -39,7 +39,7 @@ const addJoinedAtDate = async (common: ICommon): Promise<void> => {
         userId: memberId,
         joinedAt: common.createdAt
       }
-    } else if(!members[memberIndex].joinedAt) {
+    } else if (!members[memberIndex].joinedAt) {
 
       // eslint-disable-next-line no-await-in-loop
       const joinEvents = await eventsDb.getMany({
@@ -48,7 +48,7 @@ const addJoinedAtDate = async (common: ICommon): Promise<void> => {
         objectId: common.id
       });
 
-      if(!joinEvents.length) {
+      if (!joinEvents.length) {
         logger.warn('Cannot find the join event for member', {
           memberId,
           commonId: common.id,

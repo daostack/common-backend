@@ -1,4 +1,4 @@
-import { IUpdatableCommon } from '../../shared/interfaces/IUpdatableCommon';
+import { IUpdatableCommon } from '../../shared/interfaces/commons/IUpdatableCommon';
 import { commonsDb } from '../db';
 import { UnauthorizedError } from '../../util/errors';
 import { createEvent } from '../../util/db/eventDbService';

@@ -1,13 +1,13 @@
 import { ArgumentError } from '../../util/errors';
 import { Nullable } from '../../shared/types/Nullable';
-import { IDiscussion } from '../../shared/interfaces/IDiscussion';
+import { IDiscussion } from '../../shared/interfaces/discussions/IDiscussion';
 import { NotFoundError } from '../../util/errors';
 import { discussionCollection } from './index';
-import { IGetDiscussionOptions } from '../../shared/interfaces/IGetDiscussionOptions';
+import { IGetDiscussionOptions } from '../../shared/interfaces/discussions/IGetDiscussionOptions';
 
 // discussion can be an Discussion doc or a discussion from a Proposal doc
-export const getDiscussion = async (discussionId: string, customOptions?: Partial<IGetDiscussionOptions>) : Promise<any> => {
-  if(!discussionId) {
+export const getDiscussion = async (discussionId: string, customOptions?: Partial<IGetDiscussionOptions>): Promise<any> => {
+  if (!discussionId) {
     throw new ArgumentError('discussionId', discussionId);
   }
 

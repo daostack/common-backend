@@ -1,4 +1,4 @@
-import { IBaseEntity } from './IBaseEntity';
+import { IBaseEntity } from '../IBaseEntity';
 import { IUpdatableCommon } from './IUpdatableCommon';
 
 export interface ICommonEditHistory extends IBaseEntity {

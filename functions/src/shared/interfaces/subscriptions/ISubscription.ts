@@ -1,10 +1,10 @@
 import { firestore } from 'firebase-admin';
 
-import { IBaseEntity } from './IBaseEntity';
+import { IBaseEntity } from '../IBaseEntity';
 import { ISubscriptionMetadata } from './ISubscriptionMetadata';
 import { ISubscriptionPayment } from './ISubscriptionPayment';
-import { SubscriptionStatus } from '../types/SubscriptionStatus';
-import { CONTRIBUTION_SOURCE_TYPE } from '../enums/CONTRIBUTION_SOURCE_TYPE';
+import { SubscriptionStatus } from '../../types/SubscriptionStatus';
+import { CONTRIBUTION_SOURCE_TYPE } from '../../enums/CONTRIBUTION_SOURCE_TYPE';
 
 
 export interface ISubscription extends IBaseEntity {

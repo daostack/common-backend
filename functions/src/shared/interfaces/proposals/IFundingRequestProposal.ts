@@ -4,12 +4,12 @@ import { IBaseProposal } from './IBaseProposal';
 import { IProposalDescription } from './IProposalDescription';
 import { IProposalImage } from './IProposalImage';
 import { IProposalFile } from './IProposalFile';
-import { IDocInfo } from './payments/IDocInfo';
+import { IDocInfo } from '../payments/IDocInfo';
 
-import { PROPOSAL_FUNDING_STATE } from '../enums/PROPOSAL_FUNDING_STATE'
-import { FUNDING_REQUEST_STATE } from '../enums/FUNDING_REQUEST_STATE';
-import { FUNDING_PROCESS_STAGE } from '../enums/FUNDING_PROCESS_STAGE';
-import { PROPOSAL_TYPES } from '../enums/PROPOSAL_TYPES';
+import { PROPOSAL_FUNDING_STATE } from '../../enums/PROPOSAL_FUNDING_STATE'
+import { FUNDING_REQUEST_STATE } from '../../enums/FUNDING_REQUEST_STATE';
+import { FUNDING_PROCESS_STAGE } from '../../enums/FUNDING_PROCESS_STAGE';
+import { PROPOSAL_TYPES } from '../../enums/PROPOSAL_TYPES';
 
 /**
  * The extended version of the proposal including

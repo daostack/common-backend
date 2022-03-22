@@ -1,5 +1,5 @@
-import { ICommonUpdate } from '../../shared/interfaces/ICommonUpdate';
-import { IUpdatableCommon } from '../../shared/interfaces/IUpdatableCommon';
+import { ICommonUpdate } from '../../shared/interfaces/commons/ICommonUpdate';
+import { IUpdatableCommon } from '../../shared/interfaces/commons/IUpdatableCommon';
 import { commonsDb } from '../db';
 import { createCommonHistory } from '../../commonEditHistory/business';
 import { UnauthorizedError } from '../../util/errors';
@@ -22,8 +22,8 @@ export const update = async (payload: UpdateCommonPayload): Promise<IUpdatableCo
 
     // the doc that was saved in the commonEditHistory collection
     const commonHistoryRecord = await createCommonHistory(
-                                    payload as ICommonUpdate,
-                                    existedCommon
+        payload as ICommonUpdate,
+        existedCommon
     );
 
     const updatedCommon = await commonsDb.update(

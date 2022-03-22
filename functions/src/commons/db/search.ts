@@ -1,6 +1,6 @@
 import { CommonError } from '../../util/errors';
-import { ICommon } from '../../shared/interfaces/ICommon';
-import { ISearchCommonsOptions } from '../../shared/interfaces/ISearchCommonsOptions';
+import { ICommon } from '../../shared/interfaces/commons/ICommon';
+import { ISearchCommonsOptions } from '../../shared/interfaces/commons/ISearchCommonsOptions';
 import { CommonsCollection } from './';
 
 /**
@@ -24,17 +24,17 @@ export const search = async (options: ISearchCommonsOptions): Promise<ICommon[]>
 
         if (first)
             commonsQuery = commonsQuery
-                            .orderBy('createdAt', 'asc')
-                            .limit(first);
+                .orderBy('createdAt', 'asc')
+                .limit(first);
 
         if (last)
             commonsQuery = commonsQuery
-                            .orderBy('createdAt', 'desc')
-                            .limit(last);
+                .orderBy('createdAt', 'desc')
+                .limit(last);
 
         if (after)
             commonsQuery = commonsQuery
-                            .offset(after);
+                .offset(after);
     } else {
         commonsQuery = commonsQuery.orderBy('createdAt', 'desc')
     }

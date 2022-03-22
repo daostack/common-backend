@@ -1,5 +1,5 @@
 import * as functions from 'firebase-functions';
-import { IDiscussion } from '../../shared/interfaces/IDiscussion';
+import { IDiscussion } from '../../shared/interfaces/discussions/IDiscussion';
 
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';

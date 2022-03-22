@@ -10,7 +10,7 @@ import { addMonth } from '../../util';
 import { createEvent } from '../../util/db/eventDbService';
 import { ArgumentError, CommonError } from '../../util/errors';
 import { IPayment } from '../../shared/interfaces/payments/IPayment';
-import { ISubscription } from '../../shared/interfaces/ISubscription';
+import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
 
 /**

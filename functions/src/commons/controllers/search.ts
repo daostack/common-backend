@@ -1,6 +1,6 @@
 import { responseExecutor } from '../../util';
 import { commonsDb } from '../db';
-import { ISearchCommonsOptions } from '../../shared/interfaces/ISearchCommonsOptions';
+import { ISearchCommonsOptions } from '../../shared/interfaces/commons/ISearchCommonsOptions';
 import { ArgumentError } from '../../util/errors';
 
 export const search = async (req, res, next) => {

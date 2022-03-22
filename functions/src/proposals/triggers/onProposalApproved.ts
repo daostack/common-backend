@@ -4,12 +4,12 @@ import { firestore } from 'firebase-admin';
 import {
   updateCommonBalance,
   addCommonMemberByProposalId,
- } from '../../commons/business';
+} from '../../commons/business';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { CONTRIBUTION } from '../../shared/enums/CONTRIBUTION';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
-import { IEvent } from '../../shared/interfaces/IEvent';
+import { IEvent } from '../../shared/interfaces/events/IEvent';
 import { createSubscriptionJoinProposal } from '../../subscriptions/business';
 import { createEvent } from '../../util/db/eventDbService';
 import { beginProposalFunding } from '../business';

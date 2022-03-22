@@ -1,7 +1,7 @@
 import { v4 } from 'uuid';
 import { firestore } from 'firebase-admin';
 
-import { IDiscussion } from '../../shared/interfaces/IDiscussion';
+import { IDiscussion } from '../../shared/interfaces/discussions/IDiscussion';
 import { SharedOmit } from '../../shared/types/SharedOmit';
 import { discussionCollection } from './index';
 import { OmittedDiscussionCreationProperties } from '../../shared/types/OmittedDiscussionCreationProperties';

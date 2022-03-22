@@ -1,4 +1,4 @@
-import { IProposal } from '../../../shared/interfaces/IProposal';
+import { IProposal } from '../../../shared/interfaces/proposals/IProposal';
 import {
   proposalsDb,
   votesDb,

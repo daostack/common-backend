@@ -1,6 +1,6 @@
-import { ICommon } from '../shared/interfaces/ICommon';
-import { IDiscussion } from '../shared/interfaces/IDiscussion';
-import { IDiscussionMessage } from '../shared/interfaces/IDiscussionMessage';
+import { ICommon } from '../shared/interfaces/commons/ICommon';
+import { IDiscussion } from '../shared/interfaces/discussions/IDiscussion';
+import { IDiscussionMessage } from '../shared/interfaces/discussions/IDiscussionMessage';
 import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
 import { proposalsDb } from '../proposals/db';
 import { commonsDb } from '../commons/db';
@@ -13,10 +13,10 @@ import { NOTIFICATIONS_CONFIG } from '../shared/configs/NOTIFICATIONS_CONFIG';
 import { IPayment } from '../shared/interfaces/payments/IPayment';
 import { getCommonModerators } from '../commons/business';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
-import { IProposal } from '../shared/interfaces/IProposal';
-import { ISubscription } from '../shared/interfaces/ISubscription';
-import { IEventData } from '../shared/interfaces/IEventData';
-import { IFundingRequestProposal } from '../shared/interfaces';
+import { IProposal } from '../shared/interfaces/proposals/IProposal';
+import { ISubscription } from '../shared/interfaces/subscriptions/ISubscription';
+import { IEventData } from '../shared/interfaces/events/IEventData';
+import { IFundingRequestProposal } from '../shared/interfaces/proposals/IFundingRequestProposal';
 
 /**
  * [handleUserFilter      - handles adding users to the userFilter of the notification]
@@ -26,20 +26,20 @@ import { IFundingRequestProposal } from '../shared/interfaces';
  *                          false: when we didn't hit 'break' and we need 'limitRecipients' to keep running
  */
 const handleUserFilter = (userIDs: string[], userFilter: string[]): boolean => {
-    const discussionMessageOwner = userIDs[0];
-    for (let i = 1, limitCounter = userFilter.length; i < userIDs.length && limitCounter <= NOTIFICATIONS_CONFIG.MAX_NOTIFICATIONS_COUNT; i++) {
-      if (discussionMessageOwner === userIDs[1] && limitCounter === 0) {
-        // don't notify any users, this is a consecutive comment of the same user
-        return true;
-      }
-      if (!userFilter.includes(userIDs[i])
-          && userIDs[i] !== discussionMessageOwner) {
-          userFilter.push(userIDs[i]);
-      }
-      // increment counter for each messageOwner in users, including duplicates, but excluding consecutive duplicates 
-      if (userIDs[i] !== userIDs[i - 1]) {
-        limitCounter ++;
-      }
+  const discussionMessageOwner = userIDs[0];
+  for (let i = 1, limitCounter = userFilter.length; i < userIDs.length && limitCounter <= NOTIFICATIONS_CONFIG.MAX_NOTIFICATIONS_COUNT; i++) {
+    if (discussionMessageOwner === userIDs[1] && limitCounter === 0) {
+      // don't notify any users, this is a consecutive comment of the same user
+      return true;
+    }
+    if (!userFilter.includes(userIDs[i])
+      && userIDs[i] !== discussionMessageOwner) {
+      userFilter.push(userIDs[i]);
+    }
+    // increment counter for each messageOwner in users, including duplicates, but excluding consecutive duplicates 
+    if (userIDs[i] !== userIDs[i - 1]) {
+      limitCounter++;
+    }
   }
   return false;
 };
@@ -64,24 +64,24 @@ const excludeOwner = (membersId: string[], ownerId: string): string[] => (
  * @param  discussionId           - id of the discussion/proposal
  * @return userFilter             - array of users that should be notified about this comment
  */
-const limitRecipients = async (discussionOwner: string, discussionId: string, discussionMessageOwner: string): Promise<string[]> => {   
-    let users = [], lastDoc = null, didBreak = false;
-    const userFilter = [];
+const limitRecipients = async (discussionOwner: string, discussionId: string, discussionMessageOwner: string): Promise<string[]> => {
+  let users = [], lastDoc = null, didBreak = false;
+  const userFilter = [];
 
-    do {
-      // eslint-disable-next-line no-await-in-loop
-      const messages = await discussionMessageDb.getDiscussionMessagsSnapshot(discussionId, NOTIFICATIONS_CONFIG.MESSAGES_LIMIT, lastDoc);
-      // the last doc from which to start counting the next batch of messages
-      lastDoc = messages[messages.length - 1];
-      users = messages.map(message => (message.data() as IDiscussionMessage).ownerId);
-      // when this is the first comment, users will be empty, discussionOwner should get this notification, if we get here after a few baches, it's fine
-      messages.length < NOTIFICATIONS_CONFIG.MESSAGES_LIMIT && users.push(discussionOwner);
-      didBreak = handleUserFilter(users, userFilter);
-    } while (userFilter.length <= NOTIFICATIONS_CONFIG.MAX_NOTIFICATIONS_COUNT
-        && users.length >= NOTIFICATIONS_CONFIG.MESSAGES_LIMIT
-        && !didBreak);
+  do {
+    // eslint-disable-next-line no-await-in-loop
+    const messages = await discussionMessageDb.getDiscussionMessagsSnapshot(discussionId, NOTIFICATIONS_CONFIG.MESSAGES_LIMIT, lastDoc);
+    // the last doc from which to start counting the next batch of messages
+    lastDoc = messages[messages.length - 1];
+    users = messages.map(message => (message.data() as IDiscussionMessage).ownerId);
+    // when this is the first comment, users will be empty, discussionOwner should get this notification, if we get here after a few baches, it's fine
+    messages.length < NOTIFICATIONS_CONFIG.MESSAGES_LIMIT && users.push(discussionOwner);
+    didBreak = handleUserFilter(users, userFilter);
+  } while (userFilter.length <= NOTIFICATIONS_CONFIG.MAX_NOTIFICATIONS_COUNT
+  && users.length >= NOTIFICATIONS_CONFIG.MESSAGES_LIMIT
+    && !didBreak);
 
-    return excludeOwner(userFilter, discussionMessageOwner);
+  return excludeOwner(userFilter, discussionMessageOwner);
 }
 
 export const eventData: Record<string, IEventData> = {
@@ -125,23 +125,23 @@ export const eventData: Record<string, IEventData> = {
     eventObject: async (discussionMessageId: string): Promise<any> => (await getDiscussionMessageById(discussionMessageId)).data(),
 
     notifyUserFilter: async (discussionMessage: IDiscussionMessage): Promise<string[]> => {
-            // message can be attached to a discussion or to a proposal (in proposal chat)
-            const discussionId = discussionMessage.discussionId;
-            const discussion = (await discussionDb.getDiscussion(discussionId, { throwOnFailure: false }))
-                || (await proposalsDb.get(discussionId));
+      // message can be attached to a discussion or to a proposal (in proposal chat)
+      const discussionId = discussionMessage.discussionId;
+      const discussion = (await discussionDb.getDiscussion(discussionId, { throwOnFailure: false }))
+        || (await proposalsDb.get(discussionId));
 
-            const discussionOwner = discussion.proposerId || discussion.ownerId;
-            return await limitRecipients(discussionOwner, discussionId, discussionMessage.ownerId);
-        }
+      const discussionOwner = discussion.proposerId || discussion.ownerId;
+      return await limitRecipients(discussionOwner, discussionId, discussionMessage.ownerId);
+    }
   },
   [EVENT_TYPES.DISCUSSION_CREATED]: {
     eventObject: async (discussionId: string): Promise<any> => (await discussionDb.getDiscussion(discussionId)),
 
     notifyUserFilter: async (discussion: IDiscussion): Promise<string[]> => {
-            const common = await commonsDb.get(discussion.commonId);
-            const members = common.members.map((member) => member.userId);
-            return excludeOwner(members, discussion.ownerId);
-        }
+      const common = await commonsDb.get(discussion.commonId);
+      const members = common.members.map((member) => member.userId);
+      return excludeOwner(members, discussion.ownerId);
+    }
   },
   [EVENT_TYPES.COMMON_WHITELISTED]: {
     eventObject: async (commonId: string): Promise<any> => (await commonsDb.get(commonId)),
@@ -237,9 +237,9 @@ export const eventData: Record<string, IEventData> = {
     }
   },
   [EVENT_TYPES.DISCUSSION_REPORTED]: {
-    eventObject: async (discussionId: string): Promise<any> => 
+    eventObject: async (discussionId: string): Promise<any> =>
       (await discussionDb.getDiscussion(discussionId, { throwOnFailure: false }))
-                || (await proposalsDb.get(discussionId)),
+      || (await proposalsDb.get(discussionId)),
 
     notifyUserFilter: async (discussion: IDiscussion): Promise<string[]> => {
       return await getCommonModerators(discussion.commonId);

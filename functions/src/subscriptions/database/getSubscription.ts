@@ -3,7 +3,7 @@ import admin from 'firebase-admin';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { CommonError, NotFoundError } from '../../util/errors';
 import { Nullable } from '../../shared/types/Nullable';
-import { ISubscription } from '../../shared/interfaces/ISubscription';
+import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
 
 const db = admin.firestore();
 
