@@ -20,7 +20,7 @@ import { ICard } from '../shared/interfaces/payments/cards/ICard';
 import { IFundingRequestProposal } from '../shared/interfaces/IFundingRequestProposal';
 import { ISubscription } from '../shared/interfaces/ISubscription';
 import { IUser } from '../shared/interfaces/IUser';
-import { IEventObject } from '../shared/interfaces/IEventObject';
+import { IEventObject } from '../shared/interfaces/events/IEventObject';
 import { INotification } from '../shared/interfaces/INotification';
 import { ICardMetadata } from '../shared/interfaces/payments/cards/ICardMetadata';
 import { IDynamicTemplateArgs } from '../shared/interfaces/ISendTemplatedEmailData';

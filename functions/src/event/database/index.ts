@@ -1,4 +1,4 @@
-import { IEvent } from '../../shared/interfaces/IEvent';
+import { IEvent } from '../../shared/interfaces/events/IEvent';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { db } from '../../util';
 import { getEvents } from './getEvents';

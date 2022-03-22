@@ -7,7 +7,7 @@ import { FUNDING_PROCESS_STAGE } from '../../../shared/enums/FUNDING_PROCESS_STA
 import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { PROPOSAL_TYPES } from '../../../shared/enums/PROPOSAL_TYPES';
-import { IEvent } from '../../../shared/interfaces/IEvent';
+import { IEvent } from '../../../shared/interfaces/events/IEvent';
 import { PROPOSAL_FUNDING_STATE } from '../../../shared/enums/PROPOSAL_FUNDING_STATE';
 import { transferFunds } from '../../business/payme/payOut/transferFunds';
 import { sellerDb } from '../../db/sellers';

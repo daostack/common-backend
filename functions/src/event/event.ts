@@ -15,7 +15,7 @@ import { getCommonModerators } from '../commons/business';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
 import { IProposal } from '../shared/interfaces/IProposal';
 import { ISubscription } from '../shared/interfaces/ISubscription';
-import { IEventData } from '../shared/interfaces/IEventData';
+import { IEventData } from '../shared/interfaces/events/IEventData';
 import { IFundingRequestProposal } from '../shared/interfaces';
 
 /**

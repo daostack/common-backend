@@ -3,7 +3,7 @@ import { firestore } from 'firebase-admin';
 
 import { db } from '../index';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { IEvent } from '../../shared/interfaces/IEvent';
+import { IEvent } from '../../shared/interfaces/events/IEvent';
 import { BaseEntity } from '../../shared/types/BaseEntity';
 
 export const eventCollection = db.collection(COLLECTIONS.Events);
