@@ -23,13 +23,12 @@ export const leave = async (payload: LeaveCommonPayload): Promise<boolean> => {
     
     // cancel all my subscriptions for this common's proposals
     // ..this would have been so much easier if we had subscription.commonId
+
     const commonProposals : IProposal[] = await proposalsDb.getMany( { commonId } )
     const commonProposalIds : string[] = commonProposals.map( e => e.id )
-    let mySubs : ISubscription[] = await subscriptionDb.getMany( { userId } )
-    mySubs = mySubs.filter( e => commonProposalIds.includes( e.proposalId ) )
-    for ( let sub of mySubs ) {
-       //sub.status = 'CanceledByUser'
-       //await subscriptionDb.update(sub)
+    const userSubs : ISubscription[] = await subscriptionDb.getMany( { userId } )
+    const userCommonSubs = userSubs.filter( e => commonProposalIds.includes( e.proposalId ) )
+    for ( const sub of userCommonSubs ) {
        await cancelSubscription( sub, CANCELLATION_REASON.CanceledByUser)
     }
 
