@@ -3,8 +3,8 @@ import { proposalsDb } from '../../db';
 import { env } from '../../../shared/configs/env';
 import { CreateRequestToJoinPayload } from '../../../shared/types/CreateRequestToJoinPayload';
 import { Nullable } from '../../../shared/types/Nullable';
-import { IJoinRequestProposal } from '../../../shared/interfaces/IJoinRequestProposal';
-import { IProposalLink } from '../../../shared/interfaces/IProposalLink';
+import { IJoinRequestProposal } from '../../../shared/interfaces/proposals/IJoinRequestProposal';
+import { IProposalLink } from '../../../shared/interfaces/proposals/IProposalLink';
 import { STATUS_CODES } from '../../../shared/enums/STATUS_CODES';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { CurrencySymbols } from '../../../shared/enums/CURRENCIES';
@@ -43,11 +43,11 @@ export const createJoinProposal = async (payload: CreateRequestToJoinPayload): P
     // @todo Make it work without difference for running in test mode
     // Check if the card is owned by the user (only if not in tests)
     if (cardId)
-    if (
-        !isTest &&
-        funding > 0 &&
-        !(await isCardOwner(proposerId, cardId))
-    ) throw new NotFoundError(cardId, 'card');// Dont let them know if that card exists. It is just 'NotFound' even
+        if (
+            !isTest &&
+            funding > 0 &&
+            !(await isCardOwner(proposerId, cardId))
+        ) throw new NotFoundError(cardId, 'card');// Dont let them know if that card exists. It is just 'NotFound' even
 
     // Check if the user is already member of that common
     if (isCommonMember(common, proposerId))
@@ -70,7 +70,7 @@ export const createJoinProposal = async (payload: CreateRequestToJoinPayload): P
     ) throw new CommonError(
         'The funding cannot be less than the minimum required funding',
         {
-            userMessage: `Your join request cannot be created, because the min fee to join is ${CurrencySymbols.SHEKEL}${(common.metadata.minFeeToJoin/100).toFixed(2)}, but you provided ${CurrencySymbols.SHEKEL}${(funding/100).toFixed(2)}`,
+            userMessage: `Your join request cannot be created, because the min fee to join is ${CurrencySymbols.SHEKEL}${(common.metadata.minFeeToJoin / 100).toFixed(2)}, but you provided ${CurrencySymbols.SHEKEL}${(funding / 100).toFixed(2)}`,
             statusCode: STATUS_CODES.BadRequest,
 
             payload,

@@ -3,7 +3,7 @@ import {
     CommonError,
     NotFoundError,
 } from '../../../util/errors';
-import { IFundingRequestProposal } from '../../../shared/interfaces/IFundingRequestProposal';
+import { IFundingRequestProposal } from '../../../shared/interfaces/proposals/IFundingRequestProposal';
 import { PROPOSAL_TYPES } from '../../../shared/enums/PROPOSAL_TYPES';
 import { ProposalsCollection } from '../';
 

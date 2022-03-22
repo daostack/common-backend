@@ -1,5 +1,5 @@
 import { ItemType } from '../../shared/types/ItemType';
-import { IProposal } from '../../shared/interfaces/IProposal';
+import { IProposal } from '../../shared/interfaces/proposals/IProposal';
 import { IDiscussion } from '../../shared/interfaces/discussions/IDiscussion';
 import { IDiscussionMessage } from '../../shared/interfaces/discussions/IDiscussionMessage';
 import { discussionDb } from '../../discussion/database';

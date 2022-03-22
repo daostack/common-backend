@@ -7,7 +7,7 @@ import {
   hasAbsoluteMajority,
   isInQuietEnding,
 } from '../';
-import { IProposal } from '../../../shared/interfaces/IProposal';
+import { IProposal } from '../../../shared/interfaces/proposals/IProposal';
 import { IVote } from '../../../shared/interfaces/IVote';
 import { PROCESS_VOTE_ACTIONS } from '../../../shared/enums/PROCESS_VOTE_ACTIONS';
 

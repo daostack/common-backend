@@ -1,6 +1,6 @@
 import { firestore } from 'firebase-admin';
 
-import { IProposal } from '../../../shared/interfaces/IProposal';
+import { IProposal } from '../../../shared/interfaces/proposals/IProposal';
 import { ProposalsCollection } from '../';
 import {
     ArgumentError,
@@ -19,7 +19,7 @@ import {
  * @returns - The found proposal
  */
 export const getProposal = async (proposalId: string, throwErr = true): Promise<IProposal> => {
-    if(!proposalId)
+    if (!proposalId)
         throw new ArgumentError('proposalId', proposalId);
 
     const proposal = (

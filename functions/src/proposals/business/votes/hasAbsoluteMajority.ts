@@ -1,4 +1,4 @@
-import { IProposal } from '../../../shared/interfaces/IProposal';
+import { IProposal } from '../../../shared/interfaces/proposals/IProposal';
 import { ICommon } from '../../../shared/interfaces/commons/ICommon';
 import { VOTE_OUTCOME } from '../../../shared/enums/VOTE_OUTCOME';
 import { commonsDb } from '../../../commons/db';

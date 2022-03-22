@@ -1,4 +1,4 @@
-import { VOTE_OUTCOME } from '../enums/VOTE_OUTCOME';
+import { VOTE_OUTCOME } from '../../enums/VOTE_OUTCOME';
 
 export interface IProposalVote {
     /**
@@ -6,12 +6,12 @@ export interface IProposalVote {
      * collection
      */
     voteId: string;
-  
+
     /**
      * The id of the user, who voted
      */
     voterId: string;
-  
+
     /**
      * The outcome of the vote
      */

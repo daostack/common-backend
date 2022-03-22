@@ -13,7 +13,7 @@ import { NOTIFICATIONS_CONFIG } from '../shared/configs/NOTIFICATIONS_CONFIG';
 import { IPayment } from '../shared/interfaces/payments/IPayment';
 import { getCommonModerators } from '../commons/business';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
-import { IProposal } from '../shared/interfaces/IProposal';
+import { IProposal } from '../shared/interfaces/proposals/IProposal';
 import { ISubscription } from '../shared/interfaces/ISubscription';
 import { IEventData } from '../shared/interfaces/events/IEventData';
 import { IFundingRequestProposal } from '../shared/interfaces';
