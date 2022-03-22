@@ -5,26 +5,26 @@ import { MATH } from "../../enums/MATH"
 export interface Consequences {
     [CONSEQUENCES.CORRECT_VOTE]: {
         tokens: number,
-        action: MATH.ADD
+        action: MATH
     },
     [CONSEQUENCES.POST_REPORTED]: {
         tokens: number,
-        action: MATH.SUBTRACT
+        action: MATH
     },
     [CONSEQUENCES.PROPOSAL_ACCEPTED]: {
         tokens: number,
-        action: MATH.ADD
+        action: MATH
     },
     [CONSEQUENCES.PROPOSAL_REJECTED]: {
         tokens: number,
-        action: MATH.SUBTRACT
+        action: MATH
     },
     [CONSEQUENCES.CORRECT_VOTE]: {
         tokens: number,
-        action: MATH.ADD
+        action: MATH
     },
     [CONSEQUENCES.WRONG_VOTE]: {
         tokens: number,
-        action: MATH.SUBTRACT
+        action: MATH
     }
 }

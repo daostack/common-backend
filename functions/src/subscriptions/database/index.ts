@@ -6,7 +6,7 @@ import { subscriptionExists } from './subscriptionExists';
 import { deleteSubscription } from './deleteSubscription';
 import { getSubscriptions } from './getSubscriptions';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { ISubscription } from '../../shared/interfaces/ISubscription';
+import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
 
 export const SubscriptionsCollection = db.collection(COLLECTIONS.Subscriptions)
   .withConverter<ISubscription>({

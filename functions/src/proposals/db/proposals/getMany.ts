@@ -1,5 +1,5 @@
-import { IProposal } from '../../../shared/interfaces/IProposal';
-import { IGetProposalsOptions } from '../../../shared/interfaces/IGetProposalsOptions'
+import { IProposal } from '../../../shared/interfaces/proposals/IProposal';
+import { IGetProposalsOptions } from '../../../shared/interfaces/proposals/IGetProposalsOptions'
 import { CommonError } from '../../../util/errors';
 import { ProposalsCollection } from '../';
 
@@ -26,7 +26,7 @@ export const getProposals = async (options: IGetProposalsOptions): Promise<IProp
     } = options;
 
     // Sorting and paging
-    switch(true) {
+    switch (true) {
         case !!state:
             proposalsQuery = proposalsQuery.where(
                 'state',
@@ -63,18 +63,18 @@ export const getProposals = async (options: IGetProposalsOptions): Promise<IProp
                 proposalsQuery = proposalsQuery
                     .orderBy('createdAt', 'asc')
                     .limit(first);
-            
+
             if (last)
                 proposalsQuery = proposalsQuery
                     .orderBy('createdAt', 'desc')
                     .limit(last);
-            
+
             if (after && after > 0)
                 proposalsQuery = proposalsQuery
                     .offset(after);
-            
+
             break;
-        
+
     }
 
     return (await proposalsQuery.get()).docs.map(x => x.data());

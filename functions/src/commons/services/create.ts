@@ -5,8 +5,8 @@ import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { commonsDb } from '../db';
 
-import { ICommonLink } from '../../shared/interfaces/ICommonLink';
-import { ICommonRule } from '../../shared/interfaces/ICommonRule';
+import { ICommonLink } from '../../shared/interfaces/commons/ICommonLink';
+import { ICommonRule } from '../../shared/interfaces/commons/ICommonRule';
 import { COMMON_REGISTERED } from '../../shared/enums/COMMON_REGISTERED';
 import { CreateCommonPayload } from '../../shared/types/CreateCommonPayload';
 import { CommonError } from '../../util/errors';

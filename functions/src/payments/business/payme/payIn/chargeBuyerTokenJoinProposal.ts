@@ -9,7 +9,7 @@ import { paymentDb } from "../../../db/payments";
 import { commonsDb } from "../../../../commons/db";
 import { cardDb } from "../../../db/cards";
 import { CURRENCIES } from "../../../../shared/enums/CURRENCIES";
-import { IJoinRequestProposal } from "../../../../shared/interfaces/IJoinRequestProposal";
+import { IJoinRequestProposal } from "../../../../shared/interfaces/proposals/IJoinRequestProposal";
 import { IChargeBuyerTokenResponse } from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenResponse";
 import { IChargeBuyerTokenRequest } from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenRequest";
 import { chargeBuyerTokenRequestValidationSchema } from '../../../../shared/schemas/chargeBuyerTokenRequest';

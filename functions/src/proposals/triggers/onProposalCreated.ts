@@ -2,7 +2,7 @@ import * as functions from 'firebase-functions';
 
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { PROPOSAL_TYPES } from '../../shared/enums/PROPOSAL_TYPES';
-import { IProposal } from '../../shared/interfaces/IProposal';
+import { IProposal } from '../../shared/interfaces/proposals/IProposal';
 import { forceCommonUpdatedAt } from '../../util/helpers/forceCommonUpdatedAt';
 import { createSellerDraft } from '../../payments/business/payme/payOut/createSellerDraft';
 

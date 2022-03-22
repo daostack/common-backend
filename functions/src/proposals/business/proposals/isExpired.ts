@@ -1,6 +1,6 @@
 import { firestore } from 'firebase-admin';
 
-import { IProposal } from '../../../shared/interfaces/IProposal';
+import { IProposal } from '../../../shared/interfaces/proposals/IProposal';
 import { MODERATION_FLAGS } from '../../../shared/enums/MODERATION_FLAGS';
 import { ArgumentError } from '../../../util/errors';
 

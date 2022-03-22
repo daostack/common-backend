@@ -2,12 +2,12 @@ import { validate } from '../../util/validate';
 import { discussionDb } from '../database';
 import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { IDiscussion } from '../../shared/interfaces/IDiscussion';
+import { IDiscussion } from '../../shared/interfaces/discussions/IDiscussion';
 import { CreateDiscussionPayload } from '../../shared/types/CreateDiscussionPayload';
 import { createDiscussionDataValidationScheme } from '../../shared/schemas/createDiscussion';
 import { Nullable } from '../../shared/types/Nullable';
-import { IDiscussionFile } from '../../shared/interfaces/IDiscussionFile';
-import { IDiscussionImage } from '../../shared/interfaces/IDiscussionImage';
+import { IDiscussionFile } from '../../shared/interfaces/discussions/IDiscussionFile';
+import { IDiscussionImage } from '../../shared/interfaces/discussions/IDiscussionImage';
 
 /**
  * Creates discussion for the provided payload.
@@ -19,9 +19,9 @@ import { IDiscussionImage } from '../../shared/interfaces/IDiscussionImage';
  *
  * @returns - The created common
  */
-export const createDiscussion = async ( payload: CreateDiscussionPayload ) : Promise<IDiscussion> => {
+export const createDiscussion = async (payload: CreateDiscussionPayload): Promise<IDiscussion> => {
 
-  await validate<CreateDiscussionPayload>( payload, createDiscussionDataValidationScheme );
+  await validate<CreateDiscussionPayload>(payload, createDiscussionDataValidationScheme);
 
   let p = {
     title: payload.title,
@@ -33,7 +33,7 @@ export const createDiscussion = async ( payload: CreateDiscussionPayload ) : Pro
   }
 
   const discussion = await discussionDb.addDiscussion(p)
-  
+
   // Broadcast the discussion created event
   await createEvent({
     userId: discussion.ownerId,

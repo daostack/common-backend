@@ -1,6 +1,6 @@
 import { firestore } from 'firebase-admin';
 
-import { IProposal } from '../../../shared/interfaces/IProposal';
+import { IProposal } from '../../../shared/interfaces/proposals/IProposal';
 import { FUNDING_REQUEST_STATE } from '../../../shared/enums/FUNDING_REQUEST_STATE';
 import { PROPOSAL_FUNDING_STATE } from '../../../shared/enums/PROPOSAL_FUNDING_STATE';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
@@ -36,11 +36,11 @@ export const finalizeProposal = async (proposal: IProposal): Promise<IProposal> 
     (!(await isExpired(proposal)))
     && !(await hasAbsoluteMajority(proposal))
   ) throw new CommonError(
-      'Trying to finalize non expired proposal',
-      {
-        proposal,
-      },
-    );
+    'Trying to finalize non expired proposal',
+    {
+      proposal,
+    },
+  );
 
   const votes = countVotes(proposal);
 
@@ -94,16 +94,16 @@ export const finalizeProposal = async (proposal: IProposal): Promise<IProposal> 
       objectId: proposal.id,
       userId: proposal.proposerId,
       type: (proposal.type === PROPOSAL_TYPES.JOIN_REQUEST)
-            ? EVENT_TYPES.REQUEST_TO_JOIN_ACCEPTED
-            : EVENT_TYPES.FUNDING_REQUEST_ACCEPTED,
+        ? EVENT_TYPES.REQUEST_TO_JOIN_ACCEPTED
+        : EVENT_TYPES.FUNDING_REQUEST_ACCEPTED,
     });
   } else if (proposal.state === 'failed') {
     await createEvent({
       objectId: proposal.id,
       userId: proposal.proposerId,
       type: (proposal.type === PROPOSAL_TYPES.JOIN_REQUEST)
-            ? EVENT_TYPES.REQUEST_TO_JOIN_REJECTED
-            : EVENT_TYPES.FUNDING_REQUEST_REJECTED,
+        ? EVENT_TYPES.REQUEST_TO_JOIN_REJECTED
+        : EVENT_TYPES.FUNDING_REQUEST_REJECTED,
     });
   }
 

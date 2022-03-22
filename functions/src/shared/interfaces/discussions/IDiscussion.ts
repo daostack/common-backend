@@ -1,7 +1,7 @@
 import { firestore } from 'firebase-admin';
 
-import { IBaseEntity } from './IBaseEntity';
-import { IModeration } from './IModeration';
+import { IBaseEntity } from '../IBaseEntity';
+import { IModeration } from '../IModeration';
 import { IDiscussionFile } from './IDiscussionFile';
 import { IDiscussionImage } from './IDiscussionImage';
 

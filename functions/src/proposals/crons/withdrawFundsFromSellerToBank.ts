@@ -5,7 +5,7 @@ import { proposalsDb } from '../db';
 import { FUNDING_PROCESS_STAGE } from '../../shared/enums/FUNDING_PROCESS_STAGE';
 import { PROPOSAL_FUNDING_STATE } from '../../shared/enums/PROPOSAL_FUNDING_STATE';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { IFundingRequestProposal } from '../../shared/interfaces/IFundingRequestProposal';
+import { IFundingRequestProposal } from '../../shared/interfaces/proposals/IFundingRequestProposal';
 import { createPayoutLog } from '../../payoutLogs/business';
 import { withdrawBalance } from '../../payments/business/payme/payOut/withdrawBalance';
 import { updateCommonReservedBalance } from '../../commons/business';
