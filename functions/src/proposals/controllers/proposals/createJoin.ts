@@ -9,9 +9,9 @@ export const createJoinProposal = async (req, res, next) => {
     await responseExecutor(
         async () => {
             const payload = {
+                ...req.body,
                 proposerId: req.user.uid,
                 ipAddress: req.ipAddress,
-                ...req.body,
             };
 
             await validate(payload, createRequestToJoinValidationSchema);
