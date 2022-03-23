@@ -4,7 +4,7 @@ import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { IDiscussionMessage } from '../../shared/interfaces/IDiscussionMessage';
 import { CreateDiscussionMessagePayload } from '../../shared/types/CreateDiscussionMessagePayload';
-import { createDiscussionMessageDataValidationScheme } from '../../shared/schemas/createDiscussionMessageDataValidationScheme';
+import { createDiscussionMessageDataValidationScheme } from '../../shared/schemas/createDiscussionMessage';
 
 /**
  * Creates discussionMessage for the provided payload.
@@ -25,6 +25,9 @@ export const createDiscussionMessage = async ( payload: CreateDiscussionMessageP
     ownerId: payload.ownerId,
     commonId: payload.commonId,
     discussionId: payload.discussionId,
+    images: payload.images,
+    parentId: payload.parentId,
+    tags: payload.tags
   }
 
   const discussionMessage = await discussionMessageDb.addDiscussionMessage(partial)

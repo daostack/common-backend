@@ -3,13 +3,13 @@ import {
     sortByCommonNames,
 } from '../helpers';
 
-import { commonDb } from '../../common/database';
-import { proposalDb } from '../../proposals/database';
+import { commonsDb } from '../../commons/db';
+import { proposalsDb } from '../../proposals/db';
 import { userDb } from '../../users/database';
 import { discussionDb } from '../../discussion/database';
 
 export const getCommonsSummaries = async () => {
-    const commons = await commonDb.getMany(
+    const commons = await commonsDb.getMany(
         {
             active: true,
         }
@@ -36,7 +36,7 @@ export const getCommonsSummaries = async () => {
         commons.map(
             async common => {
                 try {
-                    const commonProposals = await proposalDb.getMany(
+                    const commonProposals = await proposalsDb.getMany(
                         {
                             commonId: common.id,
                         }

@@ -1,6 +1,6 @@
 import * as yup from 'yup';
 import { firestore } from 'firebase-admin';
-import { bankAccountDetailsValidationSchema } from '../../../schemas/bankAccountsValidationSchema';
+import { bankAccountDetailsValidationSchema } from '../../../schemas/bankAccounts';
 
 export interface IBankAccountDetails extends yup.InferType<typeof bankAccountDetailsValidationSchema> {
     createdAt?: firestore.Timestamp

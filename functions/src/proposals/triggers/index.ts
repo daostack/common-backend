@@ -1,2 +1,2 @@
-export { onProposalApproved } from  './onProposalApproved';
-export { onProposalCreated } from './onProposalCreated';
+export * from  './onProposalApproved';
+export * from './onProposalCreated';

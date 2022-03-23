@@ -6,9 +6,9 @@ import { CommonError } from '../util/errors';
 import { responseExecutor } from '../util/responseExecutor';
 import { cancelSubscription, revokeMemberships } from './business';
 import { CANCELLATION_REASON } from '../shared/enums/CANCELLATION_REASON';
+import { ENVIRONMENTS } from '../shared/enums/ENVIRONMENTS';
 import { subscriptionDb } from './database';
 import { env } from '../shared/configs/env';
-
 
 const router = commonRouter();
 
@@ -37,7 +37,7 @@ router.post('/cancel', async (req, res, next) => {
   });
 });
 
-if (env.environment !== 'production') {
+if (env.environment !== ENVIRONMENTS.PRODUCTION) {
   router.get('/subscription/revoke', async (_req, res) => {
     await revokeMemberships();
 

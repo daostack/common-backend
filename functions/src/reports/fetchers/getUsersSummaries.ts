@@ -7,8 +7,8 @@ import {
 } from '../helpers';
 
 import { userDb } from '../../users/database';
-import { commonDb } from '../../common/database';
-import { proposalDb } from '../../proposals/database';
+import { commonsDb } from '../../commons/db';
+import { proposalsDb } from '../../proposals/db';
 import { paymentDb } from '../../payments/db/payments';
 import { BankAccountDetailsDb } from '../../payments/db/bankAccountDetails';
 import { discussionMessageDb } from '../../discussionMessage/database'
@@ -19,7 +19,7 @@ import { ICommon } from '../../shared/interfaces';
 export const getUsersSummaries = async () => {
     const users = await userDb.getMany({});
 
-    const nonEmtyCommons = (await commonDb.getMany({})).filter(common => !!common.members.length);
+    const nonEmtyCommons = (await commonsDb.getMany({})).filter(common => !!common.members.length);
 
     const getUserBankAccountDetails = async (userId: string) => {
         const bankAccountDetails = (await BankAccountDetailsDb.getMany({userId}))[0];
@@ -78,7 +78,7 @@ export const getUsersSummaries = async () => {
         const getMemberProposalsData = async (commonId: string, userId: string) => {
             if(!commonId || !userId) return null;
 
-            const createdProposals = await proposalDb.getMany({
+            const createdProposals = await proposalsDb.getMany({
                 commonId,
                 proposerId: userId,
             });
@@ -109,7 +109,7 @@ export const getUsersSummaries = async () => {
             const createdProposals = await getMemberProposalsData(commonId, userId);
         
             const memberVotes = (
-                await proposalDb.getMany({ commonId })
+                await proposalsDb.getMany({ commonId })
             )
                 .reduce(
                     (votes, proposal) =>

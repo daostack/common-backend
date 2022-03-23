@@ -3,8 +3,8 @@ import { ISellerFile } from '../../../../shared/interfaces/payments/payme/ISelle
 import { IDocInfo } from '../../../../shared/interfaces/payments/IDocInfo';
 import { LANGUAGES } from '../../../../shared/enums/payme/LANGUAGES';
 import { validate } from '../../../../util/validate';
-import { uploadSellerFilesRequestValidationSchema } from '../../../../shared/schemas/uploadSellerFilesRequestValidationSchema';
-import { sellerFileValidationSchema } from '../../../../shared/schemas/sellerFileValidationSchema';
+import { uploadSellerFilesRequestValidationSchema } from '../../../../shared/schemas/uploadSellerFilesRequest';
+import { sellerFileValidationSchema } from '../../../../shared/schemas/sellerFile';
 import { getClientKey } from '../../../providers/payme/utils';
 import { paymePayOutProvider } from '../../../providers/payme/payOut';
 import { BankAccountDetailsDb } from '../../../db/bankAccountDetails';

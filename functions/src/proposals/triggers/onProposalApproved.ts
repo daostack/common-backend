@@ -1,20 +1,21 @@
 import * as functions from 'firebase-functions';
+import { firestore } from 'firebase-admin';
 
-import { updateCommonBalance } from '../../common/business/updateCommonBalance';
-import { addCommonMemberByProposalId } from '../../common/business/addCommonMember';
-
+import {
+  updateCommonBalance,
+  addCommonMemberByProposalId,
+ } from '../../commons/business';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
+import { CONTRIBUTION } from '../../shared/enums/CONTRIBUTION';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
+import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
 import { IEvent } from '../../shared/interfaces/IEvent';
 import { createSubscriptionJoinProposal } from '../../subscriptions/business';
 import { createEvent } from '../../util/db/eventDbService';
-import { beginProposalFunding } from '../business/beginProposalFunding';
-import { proposalDb } from '../database';
-
-import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
-import { PaymentError } from '../../util/errors';
-import { firestore } from 'firebase-admin';
+import { beginProposalFunding } from '../business';
+import { proposalsDb } from '../db';
 import { chargeBuyerTokenJoinProposal } from '../../payments/business/payme/payIn/chargeBuyerTokenJoinProposal';
+import { PaymentError } from '../../util/errors';
 
 export const onProposalApproved = functions.firestore
   .document(`/${COLLECTIONS.Events}/{id}`)
@@ -24,11 +25,11 @@ export const onProposalApproved = functions.firestore
     if (event.type === EVENT_TYPES.FUNDING_REQUEST_ACCEPTED) {
       logger.info('Funding request was approved. Initilized funding process');
 
-      await proposalDb.update({
+      await proposalsDb.update({
         id: event.objectId,
         approvalDate: firestore.Timestamp.now(),
         invoicesNotUploadedNotificationsCounter: 0,
-      })
+      });
 
       await beginProposalFunding(event.objectId);
     }
@@ -36,29 +37,34 @@ export const onProposalApproved = functions.firestore
     if (event.type === EVENT_TYPES.REQUEST_TO_JOIN_ACCEPTED) {
       logger.info('Join request was approved. Starting to process payment');
 
-      await proposalDb.update({
+      await proposalsDb.update({
         id: event.objectId,
         approvalDate: firestore.Timestamp.now()
-      })
+      });
 
-      const proposal = await proposalDb.getJoinRequest(event.objectId);
+      const proposal = await proposalsDb.getJoin(event.objectId);
 
-      if (proposal.join.fundingType === 'monthly') {
+      if (proposal.join.fundingType === CONTRIBUTION.MONTHLY) {
         await createSubscriptionJoinProposal(proposal);
       } else {
         if (proposal.join.funding > 0) {
-          const payment = await chargeBuyerTokenJoinProposal({ proposalId: proposal.id, amount: proposal.join.funding });
+          const payment = await chargeBuyerTokenJoinProposal(
+            {
+              proposalId: proposal.id,
+              amount: proposal.join.funding,
+            }
+          );
 
-          await proposalDb.update({
+          await proposalsDb.update({
             ...proposal,
             paymentState: payment.status,
             join: {
               ...proposal.join,
               payments: [
                 ...(proposal.join.payments || []),
-                payment.id
-              ]
-            }
+                payment.id,
+              ],
+            },
           });
 
           await createEvent({
@@ -66,14 +72,17 @@ export const onProposalApproved = functions.firestore
               ? EVENT_TYPES.PAYMENT_CONFIRMED
               : EVENT_TYPES.PAYMENT_FAILED,
             objectId: payment.id,
-            userId: payment.userId
+            userId: payment.userId,
           });
 
           if (payment.status === PAYMENT_STATUSES.FAILED)
-            throw new PaymentError('payment failed', {
-              ...payment.error,
-              proposalId: proposal.id
-            })
+            throw new PaymentError(
+              'payment failed',
+              {
+                ...payment.error,
+                proposalId: proposal.id,
+              }
+            );
 
           // Add the user as member of the common
           await addCommonMemberByProposalId(proposal.id);

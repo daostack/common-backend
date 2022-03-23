@@ -4,13 +4,13 @@ import { validate } from '../../util/validate';
 import { hasPermission } from '../../users/business';
 import { UnauthorizedError } from '../../util/errors';
 import { updateEntity } from './updateEntity';
-import { getNewCountdown } from '../../proposals/business/getNewCountdown';
+import { getNewCountdown } from '../../util/helpers/getNewCountdown';
 import { ItemType } from '../../shared/types/ItemType';
 import { IModeration } from '../../shared/interfaces/IModeration';
 import { MODERATION_TYPES } from '../../shared/enums/MODERATION_TYPES';
 import { MODERATION_FLAGS } from '../../shared/enums/MODERATION_FLAGS';
 import { ShowContentPayload } from '../../shared/types/ShowContentPayload';
-import { showContentDataValidationScheme } from '../../shared/schemas/showContentDataValidationScheme';
+import { showContentDataValidationScheme } from '../../shared/schemas/showContent';
 import { db } from '../../util';
 
 /**

@@ -1,4 +1,4 @@
-import { commonDb } from '../../common/database';
+import { commonsDb } from '../../commons/db';
 import { PERMISSION } from '../../shared/enums/PERMISSION';
 
 /**
@@ -8,7 +8,7 @@ import { PERMISSION } from '../../shared/enums/PERMISSION';
  * @return boolean  - indicating whether the user has permission or not
  */
 export const hasPermission = async (userId: string, commonId: string): Promise<boolean> => {
-  const common = await commonDb.get(commonId);
+  const common = await commonsDb.get(commonId);
   const memberObj = common.members.find((member) => member.userId === userId);
   return (memberObj && memberObj?.permission === PERMISSION.moderator) || common.metadata.founderId === userId;
 };

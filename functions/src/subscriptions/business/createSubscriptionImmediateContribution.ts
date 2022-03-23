@@ -1,7 +1,7 @@
 import { firestore } from 'firebase-admin';
 import { v4 } from 'uuid';
 import { createSubscriptionPayment } from '../handlers/createSubscriptionPayment';
-import { commonDb } from '../../common/database';
+import { commonsDb } from '../../commons/db';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { ISubscription } from '../../shared/interfaces/ISubscription';
 import { createEvent } from '../../util/db/eventDbService';
@@ -21,7 +21,7 @@ interface CreateSubscriptionImmediateContribution {
 
 export const createSubscriptionImmediateContribution = async ({ commonId, userId, amount, cardId, paymentId }: CreateSubscriptionImmediateContribution): Promise<IPayment> => {
   // Acquire the required data
-  const common = await commonDb.get(commonId);
+  const common = await commonsDb.get(commonId);
 
   // Save the created subscription
   const subscription: ISubscription = await subscriptionDb.add({

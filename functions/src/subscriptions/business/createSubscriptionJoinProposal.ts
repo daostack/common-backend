@@ -1,8 +1,8 @@
 import { firestore } from 'firebase-admin';
 import { v4 } from 'uuid';
 import { createSubscriptionPayment } from '../handlers/createSubscriptionPayment';
-import { addCommonMemberByProposalId } from '../../common/business/addCommonMember';
-import { commonDb } from '../../common/database';
+import { addCommonMemberByProposalId } from '../../commons/business';
+import { commonsDb } from '../../commons/db';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { IProposal } from '../../shared/interfaces/IProposal';
 import { ISubscription } from '../../shared/interfaces/ISubscription';
@@ -31,7 +31,7 @@ export const createSubscriptionJoinProposal = async (proposal: IProposal): Promi
 
   // Acquire the required data
   const card = await cardDb.get(proposal.join.cardId);
-  const common = await commonDb.get(proposal.commonId);
+  const common = await commonsDb.get(proposal.commonId);
 
   // Save the created subscription
   const subscription: ISubscription = await subscriptionDb.add({

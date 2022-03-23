@@ -3,16 +3,16 @@ import { validate } from '../../../../util/validate';
 import { ArgumentError, UnauthorizedError, NotFoundError, CommonError } from "../../../../util/errors";
 import { paymePayInProvider } from "../../../providers/payme/payIn";
 import { getSellerStoreKey, md5Verification } from '../../../providers/payme/utils';
-import { proposalDb } from "../../../../proposals/database";
+import { proposalsDb } from "../../../../proposals/db";
 import { userDb } from "../../../../users/database";
 import { paymentDb } from "../../../db/payments";
-import { commonDb } from "../../../../common/database";
+import { commonsDb } from "../../../../commons/db";
 import { cardDb } from "../../../db/cards";
 import { CURRENCIES } from "../../../../shared/enums/CURRENCIES";
 import { IJoinRequestProposal } from "../../../../shared/interfaces/IJoinRequestProposal";
 import { IChargeBuyerTokenResponse } from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenResponse";
 import { IChargeBuyerTokenRequest } from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenRequest";
-import { chargeBuyerTokenRequestValidationSchema } from '../../../../shared/schemas/chargeBuyerTokenRequestValidationSchema';
+import { chargeBuyerTokenRequestValidationSchema } from '../../../../shared/schemas/chargeBuyerTokenRequest';
 import { PAYMENT_STATUSES } from "../../../../shared/enums/PAYMENT_STATUSES";
 import { SALE_STATUS } from "../../../../shared/enums/payme/STATUSES";
 import { IPayment } from "../../../../shared/interfaces/payments/IPayment";
@@ -29,7 +29,7 @@ interface ChargeJoinProposalPayload {
 
 export const chargeBuyerTokenJoinProposal = async ({ proposalId, subscriptionId, amount }: ChargeJoinProposalPayload): Promise<IPayment> => {
 
-    const proposal = await proposalDb.getProposal(proposalId);
+    const proposal = await proposalsDb.get(proposalId);
 
     if (proposal.type !== PROPOSAL_TYPES.JOIN_REQUEST) throw new ArgumentError('Proposal type is not join.');
 
@@ -43,7 +43,7 @@ export const chargeBuyerTokenJoinProposal = async ({ proposalId, subscriptionId,
 
     if (!user) throw new NotFoundError("Card owner", ownerId)
 
-    const { name: commonName } = await commonDb.get(proposalCommonId);
+    const { name: commonName } = await commonsDb.get(proposalCommonId);
 
     const data: IChargeBuyerTokenRequest = {
         seller_payme_id: await getSellerStoreKey(),

@@ -5,12 +5,12 @@ import { paymePayInProvider } from "../../../providers/payme/payIn";
 import { getSellerStoreKey, md5Verification } from '../../../providers/payme/utils';
 import { userDb } from "../../../../users/database";
 import { paymentDb } from "../../../db/payments";
-import { commonDb } from "../../../../common/database";
+import { commonsDb } from "../../../../commons/db";
 import { CardCollection } from "../../../db/cards";
 import { CURRENCIES } from "../../../../shared/enums/CURRENCIES";
 import { IChargeBuyerTokenResponse } from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenResponse";
 import { IChargeBuyerTokenRequest } from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenRequest";
-import { chargeBuyerTokenRequestValidationSchema } from '../../../../shared/schemas/chargeBuyerTokenRequestValidationSchema';
+import { chargeBuyerTokenRequestValidationSchema } from '../../../../shared/schemas/chargeBuyerTokenRequest';
 import { determinePaymentStatus } from "../../../utils";
 import { IPayment } from "../../../../shared/interfaces/payments/IPayment";
 import { getPaymentFee } from "./getPaymentFee";
@@ -38,7 +38,7 @@ export const chargeBuyerTokenImmediateContribution = async ({ subscriptionId, co
 
     if (!user) throw new NotFoundError("Card owner", userId)
 
-    const { name: commonName } = await commonDb.get(commonId);
+    const { name: commonName } = await commonsDb.get(commonId);
 
     const data: IChargeBuyerTokenRequest = {
         seller_payme_id: await getSellerStoreKey(),

@@ -1,7 +1,7 @@
 import { responseExecutor } from '../../../util';
 import { NotFoundError } from '../../../util/errors';
 import { validate } from '../../../util/validate';
-import { bankAccountDetailsUpdateValidationSchema } from '../../../shared/schemas/bankAccountDetailsUpdateValidationSchema';
+import { bankAccountDetailsUpdateValidationSchema } from '../../../shared/schemas/bankAccountDetailsUpdate';
 import { BankAccountDetailsDb } from '../../db/bankAccountDetails';
 import { bankAccountDetailsService } from '../../services/bankAccountDetails/index';
 import { sellerDb } from '../../db/sellers';
