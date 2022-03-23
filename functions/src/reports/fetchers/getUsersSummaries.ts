@@ -14,7 +14,7 @@ import { BankAccountDetailsDb } from '../../payments/db/bankAccountDetails';
 import { discussionMessageDb } from '../../discussionMessage/database'
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
 import { GENDERS } from '../../shared/enums/GENDERS';
-import { ICommon } from '../../shared/interfaces';
+import { ICommon } from '../../shared/interfaces/commons/ICommon';
 
 export const getUsersSummaries = async () => {
     const users = await userDb.getMany({});
@@ -22,20 +22,20 @@ export const getUsersSummaries = async () => {
     const nonEmtyCommons = (await commonsDb.getMany({})).filter(common => !!common.members.length);
 
     const getUserBankAccountDetails = async (userId: string) => {
-        const bankAccountDetails = (await BankAccountDetailsDb.getMany({userId}))[0];
+        const bankAccountDetails = (await BankAccountDetailsDb.getMany({ userId }))[0];
 
-        if(!bankAccountDetails) return null;
+        if (!bankAccountDetails) return null;
 
         return Object.fromEntries(
             Object.entries(bankAccountDetails)
-            .map(
-                entry =>
-                    Array.isArray(entry[1])
-                    ? [entry[0], JSON.stringify(entry[1])]
-                    : entry[0] === 'gender'
-                        ? [entry[0], GENDERS[entry[1]]]
-                        : entry
-            )
+                .map(
+                    entry =>
+                        Array.isArray(entry[1])
+                            ? [entry[0], JSON.stringify(entry[1])]
+                            : entry[0] === 'gender'
+                                ? [entry[0], GENDERS[entry[1]]]
+                                : entry
+                )
         );
     };
 
@@ -43,7 +43,7 @@ export const getUsersSummaries = async () => {
         const commonMembers = commons.filter(common => !!common.members.filter(member => (member.userId === userId)).length);
 
         const getMemberPayedSumsByCurrencies = async (commonId: string, userId: string) => {
-            if(!commonId || !userId) return null;
+            if (!commonId || !userId) return null;
 
             const payments = await paymentDb.getMany(
                 {
@@ -53,22 +53,22 @@ export const getUsersSummaries = async () => {
                 }
             );
 
-            if(!payments.length) return null;
-        
+            if (!payments.length) return null;
+
             return payments.reduce(
                 (paymentsByCurrencies, payment) => {
-                    if(
+                    if (
                         payment.amount
                         && payment.amount?.currency
                         && (payment.amount?.amount || payment.amount?.amount === 0)
                     ) {
                         const key = `total_${payment.amount?.currency}`;
-        
-                        if(paymentsByCurrencies[key] === undefined) paymentsByCurrencies[key] = 0;
-        
+
+                        if (paymentsByCurrencies[key] === undefined) paymentsByCurrencies[key] = 0;
+
                         paymentsByCurrencies[key] += payment.amount?.amount * 0.01;
                     }
-        
+
                     return paymentsByCurrencies;
                 },
                 {}
@@ -76,28 +76,28 @@ export const getUsersSummaries = async () => {
         };
 
         const getMemberProposalsData = async (commonId: string, userId: string) => {
-            if(!commonId || !userId) return null;
+            if (!commonId || !userId) return null;
 
             const createdProposals = await proposalsDb.getMany({
                 commonId,
                 proposerId: userId,
             });
 
-            if(!createdProposals.length) return null;
+            if (!createdProposals.length) return null;
 
             return createdProposals.map(
                 proposal =>
-                    (
-                        {
-                            proposal_id: proposal.id,
-                            proposal_title: (proposal.description as any)?.title || (proposal.description as any)?.description || '',
-                        }
-                    )
+                (
+                    {
+                        proposal_id: proposal.id,
+                        proposal_title: (proposal.description as any)?.title || (proposal.description as any)?.description || '',
+                    }
+                )
             );
         };
 
         const getMemberActivities = async (commonId: string, userId: string) => {
-            if(!commonId || !userId) return null;
+            if (!commonId || !userId) return null;
 
             const createdPosts = await discussionMessageDb.getDiscussionMessagesByOptions(
                 {
@@ -107,21 +107,21 @@ export const getUsersSummaries = async () => {
             );
 
             const createdProposals = await getMemberProposalsData(commonId, userId);
-        
+
             const memberVotes = (
                 await proposalsDb.getMany({ commonId })
             )
                 .reduce(
                     (votes, proposal) =>
-                        (
-                            proposal.votes.length
+                    (
+                        proposal.votes.length
                             ? proposal.votes.map(vote => (vote.voterId === userId) && votes.push(vote)) && votes
                             : votes
-                        ),
+                    ),
                     []
                 );
 
-            if(
+            if (
                 !createdPosts.length
                 && !createdProposals
                 && !memberVotes.length
@@ -138,14 +138,14 @@ export const getUsersSummaries = async () => {
 
         return await Promise.all(commonMembers.map(
             async common => (
-                    {
-                        common_id: common.id,
-                        common_name: common.name,
-                        joined_at: common.members.find(member => member.userId === userId).joinedAt,
-                        payments: await getMemberPayedSumsByCurrencies(common.id, userId),
-                        activities: await getMemberActivities(common.id, userId),
-                        proposals: await getMemberProposalsData(common.id, userId)
-                    }
+                {
+                    common_id: common.id,
+                    common_name: common.name,
+                    joined_at: common.members.find(member => member.userId === userId).joinedAt,
+                    payments: await getMemberPayedSumsByCurrencies(common.id, userId),
+                    activities: await getMemberActivities(common.id, userId),
+                    proposals: await getMemberProposalsData(common.id, userId)
+                }
             )
         ));
     };
@@ -161,28 +161,28 @@ export const getUsersSummaries = async () => {
                             email: user.email,
                             bank: await getUserBankAccountDetails(user.uid),
                             membering: nonEmtyCommons.length
-                                        ? JSON.stringify(
-                                            await getCommonsMemberingData(nonEmtyCommons, user.uid),
-                                            (_key, value) => {
-                                                if(
-                                                    !!value
-                                                    && !!value.seconds
-                                                    && !!value.nanoseconds
-                                                ) return value.toDate
-                                                        ? String(new Date(value.toDate()).toLocaleString())
-                                                        : String((new Timestamp(value.seconds, value.nanoseconds)).toDate().toLocaleString());
+                                ? JSON.stringify(
+                                    await getCommonsMemberingData(nonEmtyCommons, user.uid),
+                                    (_key, value) => {
+                                        if (
+                                            !!value
+                                            && !!value.seconds
+                                            && !!value.nanoseconds
+                                        ) return value.toDate
+                                            ? String(new Date(value.toDate()).toLocaleString())
+                                            : String((new Timestamp(value.seconds, value.nanoseconds)).toDate().toLocaleString());
 
-                                                return value;
-                                            }
-                                        )
-                                        : null,
+                                        return value;
+                                    }
+                                )
+                                : null,
                         };
 
                         return userSummaries;
-                    } catch(err) {
+                    } catch (err) {
                         logger.error('[getReportByType getUsersSummaries]', err);
                         return null;
                     }
                 }
-    ))).sort(sortByUserNames);
+            ))).sort(sortByUserNames);
 };

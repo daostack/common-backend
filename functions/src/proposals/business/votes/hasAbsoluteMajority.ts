@@ -1,5 +1,5 @@
-import { IProposal } from '../../../shared/interfaces/IProposal';
-import { ICommon } from '../../../shared/interfaces/ICommon';
+import { IProposal } from '../../../shared/interfaces/proposals/IProposal';
+import { ICommon } from '../../../shared/interfaces/commons/ICommon';
 import { VOTE_OUTCOME } from '../../../shared/enums/VOTE_OUTCOME';
 import { commonsDb } from '../../../commons/db';
 import { countVotes } from '../';
@@ -28,7 +28,7 @@ export const hasAbsoluteMajority = async (proposal: IProposal, common?: ICommon)
     member => {
       const memberVote = proposal.votes.find(vote => vote.voterId === member.userId);
 
-      if(
+      if (
         !memberVote
         || (memberVote.voteOutcome !== VOTE_OUTCOME.ABSTAINED)
       ) return true;

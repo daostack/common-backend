@@ -2,7 +2,7 @@ import admin from 'firebase-admin';
 import Timestamp = admin.firestore.Timestamp;
 
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { ICommon } from '../../shared/interfaces/ICommon';
+import { ICommon } from '../../shared/interfaces/commons/ICommon';
 import { proposalsDb } from '../../proposals/db';
 import { commonsDb } from '../db';
 import { createEvent } from '../../util/db/eventDbService';
@@ -23,15 +23,15 @@ export const addCommonMember = async (common: ICommon, userId: string): Promise<
       joinedAt: Timestamp.now(),
     });
 
-  common.active = true;
+    common.active = true;
 
-  await commonsDb.update(common);
+    await commonsDb.update(common);
 
-  await createEvent({
-    userId,
-    objectId: common.id,
-    type: EVENT_TYPES.COMMON_MEMBER_ADDED,
-  });
+    await createEvent({
+      userId,
+      objectId: common.id,
+      type: EVENT_TYPES.COMMON_MEMBER_ADDED,
+    });
   }
 
   return common;

@@ -1,6 +1,6 @@
 import { firestore } from 'firebase-admin';
 
-import { ISubscription } from '../../shared/interfaces/ISubscription';
+import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 
 const db = firestore();

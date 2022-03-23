@@ -1,4 +1,4 @@
-import { ICommon } from '../../shared/interfaces/ICommon';
+import { ICommon } from '../../shared/interfaces/commons/ICommon';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { commonsDb } from '../db';
 import { createEvent } from '../../util/db/eventDbService';

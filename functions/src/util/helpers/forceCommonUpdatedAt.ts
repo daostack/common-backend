@@ -1,4 +1,4 @@
-import { ICommon } from '../../shared/interfaces/ICommon';
+import { ICommon } from '../../shared/interfaces/commons/ICommon';
 import { commonsDb } from '../../commons/db';
 
 // Force updating of updatedAt field of the common specified

@@ -8,10 +8,10 @@ import { createEvent } from '../../../util/db/eventDbService';
 import { CommonError } from '../../../util/errors';
 import { Nullable } from '../../../shared/types/Nullable';
 import { proposalsDb } from '../../db';
-import { IFundingRequestProposal } from '../../../shared/interfaces/IFundingRequestProposal';
-import { IProposalFile } from '../../../shared/interfaces/IProposalFile';
-import { IProposalImage } from '../../../shared/interfaces/IProposalImage';
-import { IProposalLink } from '../../../shared/interfaces/IProposalLink';
+import { IFundingRequestProposal } from '../../../shared/interfaces/proposals/IFundingRequestProposal';
+import { IProposalFile } from '../../../shared/interfaces/proposals/IProposalFile';
+import { IProposalImage } from '../../../shared/interfaces/proposals/IProposalImage';
+import { IProposalLink } from '../../../shared/interfaces/proposals/IProposalLink';
 import { CreateFundingProposalPayload } from '../../../shared/types/CreateFundingProposalPayload';
 
 export const createFundingProposal = async (payload: CreateFundingProposalPayload): Promise<IFundingRequestProposal> => {

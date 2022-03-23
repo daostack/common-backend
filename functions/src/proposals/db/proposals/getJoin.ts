@@ -3,7 +3,7 @@ import {
     CommonError,
     NotFoundError,
 } from '../../../util/errors';
-import { IJoinRequestProposal } from '../../../shared/interfaces/IJoinRequestProposal';
+import { IJoinRequestProposal } from '../../../shared/interfaces/proposals/IJoinRequestProposal';
 import { PROPOSAL_TYPES } from '../../../shared/enums/PROPOSAL_TYPES';
 import { ProposalsCollection } from '..';
 

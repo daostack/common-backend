@@ -1,6 +1,6 @@
 import { db } from '../../util';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { IProposal } from '../../shared/interfaces/IProposal';
+import { IProposal } from '../../shared/interfaces/proposals/IProposal';
 import { IVote } from '../../shared/interfaces/IVote';
 import { firestoreConverterOptions } from '../../shared/configs/firestoreConverterOptions';
 
@@ -23,12 +23,12 @@ import {
 } from './votes';
 
 export const ProposalsCollection = db
-                                .collection(COLLECTIONS.Proposals)
-                                .withConverter(firestoreConverterOptions<IProposal>());
+    .collection(COLLECTIONS.Proposals)
+    .withConverter(firestoreConverterOptions<IProposal>());
 
 export const VotesCollection = db
-                                .collection(COLLECTIONS.Votes)
-                                .withConverter(firestoreConverterOptions<IVote>());
+    .collection(COLLECTIONS.Votes)
+    .withConverter(firestoreConverterOptions<IVote>());
 export const proposalsDb = {
     add: addProposal,
     get: getProposal,
@@ -39,8 +39,8 @@ export const proposalsDb = {
     delete: deleteProposal,
 
     transactional: {
-      get: getProposalTransactional,
-      update: updateProposalTransactional,
+        get: getProposalTransactional,
+        update: updateProposalTransactional,
     },
 };
 
@@ -48,6 +48,6 @@ export const votesDb = {
     add: addVote,
     get: getVote,
     getMany: getAllProposalVotes,
-  
+
     delete: deleteVote,
 };

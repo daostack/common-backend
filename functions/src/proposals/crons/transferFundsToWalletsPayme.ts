@@ -4,7 +4,7 @@ import admin from 'firebase-admin';
 import { FUNDING_PROCESS_STAGE } from '../../shared/enums/FUNDING_PROCESS_STAGE';
 import { PROPOSAL_FUNDING_STATE } from '../../shared/enums/PROPOSAL_FUNDING_STATE';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { IFundingRequestProposal } from '../../shared/interfaces/IFundingRequestProposal';
+import { IFundingRequestProposal } from '../../shared/interfaces/proposals/IFundingRequestProposal';
 import { proposalsDb } from '../db';
 import { sellerDb } from '../../payments/db/sellers';
 import { transferFunds } from '../../payments/business/payme/payOut/transferFunds';
@@ -129,5 +129,5 @@ export const transferFundsToWalletsPayme = functions.pubsub
                         type: EVENT_TYPES.FUNDING_REQUEST_TRANSFER_COMPLETED,
                     });
                 }
-        ));
+            ));
     });

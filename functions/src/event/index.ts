@@ -5,7 +5,7 @@ import { createNotification } from '../util/db/notificationDbService';
 import { eventData } from './event';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES'
 import { proposalsDb } from '../proposals/db';
-import { IEventModel } from '../shared/interfaces/IEventModel';
+import { IEventModel } from '../shared/interfaces/events/IEventModel';
 import { PROPOSAL_TYPES } from '../shared/enums/PROPOSAL_TYPES';
 
 /**
@@ -14,18 +14,18 @@ import { PROPOSAL_TYPES } from '../shared/enums/PROPOSAL_TYPES';
  * @param objectId of the event
  */
 const addMemberNotification = async (event): Promise<string> => {
-   if (event.type === EVENT_TYPES.COMMON_MEMBER_ADDED) {
-     // using getMany, but actually there will only be one join request from that user to this common
-      const requestToJoinArr = await proposalsDb.getMany({
-        commonId: event.objectId,
-        proposerId: event.userId,
-        type: PROPOSAL_TYPES.JOIN_REQUEST,
-      });
+  if (event.type === EVENT_TYPES.COMMON_MEMBER_ADDED) {
+    // using getMany, but actually there will only be one join request from that user to this common
+    const requestToJoinArr = await proposalsDb.getMany({
+      commonId: event.objectId,
+      proposerId: event.userId,
+      type: PROPOSAL_TYPES.JOIN_REQUEST,
+    });
 
-     return requestToJoinArr[0].id;
-    }
+    return requestToJoinArr[0].id;
+  }
 
-    return event.objectId;
+  return event.objectId;
 };
 
 const processEventObject = async (objectId: string, event: IEventModel): Promise<void> => {

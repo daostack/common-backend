@@ -4,7 +4,7 @@ import { createSubscriptionPayment } from '../handlers/createSubscriptionPayment
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../util/db/eventDbService';
 import { subscriptionDb } from '../database';
-import { ISubscription } from '../../shared/interfaces/ISubscription';
+import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
 
 /**
  * Charges one subscription (only if the due date is

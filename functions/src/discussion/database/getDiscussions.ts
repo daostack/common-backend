@@ -1,6 +1,6 @@
 import admin from 'firebase-admin';
 import QuerySnapshot = admin.firestore.QuerySnapshot;
-import { IDiscussion } from '../../shared/interfaces';
+import { IDiscussion } from '../../shared/interfaces/discussions/IDiscussion';
 import { discussionCollection } from './';
 
 interface IGetDiscussionsOptions {
@@ -15,5 +15,5 @@ export const getDiscussions = async (options: IGetDiscussionsOptions): Promise<I
     }
 
     return (await discussionsQuery.get() as QuerySnapshot<IDiscussion>)
-      .docs.map(x => x.data());
+        .docs.map(x => x.data());
 };

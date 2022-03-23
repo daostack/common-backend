@@ -2,7 +2,7 @@ import { firestore } from 'firebase-admin';
 
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { chargeSubscription } from './chargeSubscription';
-import { ISubscription } from '../../shared/interfaces/ISubscription';
+import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
 
 const db = firestore();
 

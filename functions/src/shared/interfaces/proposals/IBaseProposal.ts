@@ -1,7 +1,7 @@
-import { IBaseEntity } from './IBaseEntity';
+import { IBaseEntity } from '../IBaseEntity';
 import { IProposalVote } from './IProposalVote';
-import { IModeration } from './IModeration';
-import { PROPOSAL_TYPES } from '../enums/PROPOSAL_TYPES';
+import { IModeration } from '../IModeration';
+import { PROPOSAL_TYPES } from '../../enums/PROPOSAL_TYPES';
 import { firestore } from 'firebase-admin';
 
 /**
@@ -13,24 +13,24 @@ export interface IBaseProposal extends IBaseEntity {
      * The id of the user, who created the proposal
      */
     proposerId: string;
-  
+
     /**
      * The common for witch the
      * proposal was created
      */
     commonId: string;
-  
+
     /**
      * The type of the proposal: fundingRequest or join
      */
     type: PROPOSAL_TYPES;
-  
+
     /**
      * Collection with some of the vote information
      * for this proposal
      */
     votes: IProposalVote[];
-  
+
     /**
      * The current state of the proposal.
      *
@@ -45,23 +45,23 @@ export interface IBaseProposal extends IBaseEntity {
      *    to fund this proposal
      */
     state: string;
-  
+
     /**
      * The countdown period in seconds relative to the creation date
      */
     countdownPeriod: number;
-  
+
     /**
      * This is the period at the end of the voting in which if
      * vote flip occurs the countdown period will be extended
      */
     quietEndingPeriod: number;
-  
+
     /**
      * The number of votes for the proposal
      */
     votesFor: number;
-  
+
     /**
      * The number of votes against the proposal
      */
@@ -77,5 +77,5 @@ export interface IBaseProposal extends IBaseEntity {
      */
     moderation?: IModeration;
 
-    approvalDate? :firestore.Timestamp
+    approvalDate?: firestore.Timestamp
 }

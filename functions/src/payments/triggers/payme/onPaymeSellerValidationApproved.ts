@@ -7,7 +7,7 @@ import { FUNDING_PROCESS_STAGE } from '../../../shared/enums/FUNDING_PROCESS_STA
 import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { PROPOSAL_TYPES } from '../../../shared/enums/PROPOSAL_TYPES';
-import { IEvent } from '../../../shared/interfaces/IEvent';
+import { IEvent } from '../../../shared/interfaces/events/IEvent';
 import { PROPOSAL_FUNDING_STATE } from '../../../shared/enums/PROPOSAL_FUNDING_STATE';
 import { transferFunds } from '../../business/payme/payOut/transferFunds';
 import { sellerDb } from '../../db/sellers';
@@ -15,7 +15,7 @@ import { getTrusteeStoreKey } from '../../providers/payme/utils';
 import { withdrawBalance } from '../../business/payme/payOut/withdrawBalance';
 import { updateCommonReservedBalance } from '../../../commons/business';
 import { FUNDING_REQUEST_STATE } from '../../../shared/enums/FUNDING_REQUEST_STATE';
-import { IFundingRequestProposal } from '../../../shared/interfaces';
+import { IFundingRequestProposal } from '../../../shared/interfaces/proposals/IFundingRequestProposal';
 import { createEvent } from '../../../util/db/eventDbService';
 import { createPayoutLog } from '../../../payoutLogs/business'
 

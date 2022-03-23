@@ -1,4 +1,4 @@
-import { IEvent } from '../../shared/interfaces/IEvent';
+import { IEvent } from '../../shared/interfaces/events/IEvent';
 import { EventContext } from 'firebase-functions/lib/cloud-functions';
 
 export type Promisable<T> = T | Promise<T>;

@@ -1,7 +1,7 @@
 import { firestore } from 'firebase-admin';
 
-import { ISubscription } from '../../shared/interfaces/ISubscription';
-import { ISubscriptionExistsArgs } from '../../shared/interfaces/ISubscriptionExistsArgs';
+import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
+import { ISubscriptionExistsArgs } from '../../shared/interfaces/subscriptions/ISubscriptionExistsArgs';
 import { SubscriptionsCollection } from './index';
 
 /**

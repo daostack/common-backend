@@ -1,10 +1,10 @@
-import { IBaseEntity } from './IBaseEntity';
+import { IBaseEntity } from '../IBaseEntity';
 import { ICommonMember } from './ICommonMember';
 import { ICommonRule } from './ICommonRule';
 import { ICommonLink } from './ICommonLink';
 import { ICommonMetadata } from './ICommonMetadata';
 
-import { COMMON_REGISTERED } from '../enums/COMMON_REGISTERED';
+import { COMMON_REGISTERED } from '../../enums/COMMON_REGISTERED';
 
 export interface ICommon extends IBaseEntity {
     /**
