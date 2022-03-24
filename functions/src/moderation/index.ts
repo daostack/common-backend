@@ -17,11 +17,11 @@ router.post('/report', async (req, res, next) => {
         userId: req.user.uid
       });
     }, {
-      req,
-      res,
-      next,
-      successMessage: 'Your report was accepted'
-    });
+    req,
+    res,
+    next,
+    successMessage: 'Your report was accepted'
+  });
 });
 
 router.post('/hide', async (req, res, next) => {
@@ -32,11 +32,11 @@ router.post('/hide', async (req, res, next) => {
         userId: req.user.uid
       });
     }, {
-      req,
-      res,
-      next,
-      successMessage: `Your ${req.body.type} was successfully hidden`
-    });
+    req,
+    res,
+    next,
+    successMessage: `Your ${req.body.type} was successfully hidden`
+  });
 });
 
 router.post('/show', async (req, res, next) => {
@@ -47,13 +47,17 @@ router.post('/show', async (req, res, next) => {
         userId: req.user.uid
       });
     }, {
-      req,
-      res,
-      next,
-      successMessage: 'Content is now visible'
-    });
+    req,
+    res,
+    next,
+    successMessage: 'Content is now visible'
+  });
 });
 
 export const moderationApp = functions
   .runWith(RUNTIME_OPTIONS)
-  .https.onRequest(commonApp(router));
+  .https.onRequest(commonApp(router, {
+    unauthenticatedRoutes: [
+      "/report"
+    ]
+  }));
