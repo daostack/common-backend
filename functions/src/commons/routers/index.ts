@@ -19,4 +19,6 @@ commonsRouter.post('/deactivate', commonsControllers.deactivate);
 
 commonsRouter.post('/immediate-contribution', commonsControllers.immediateContribution);
 
+commonsRouter.post('/leave', commonsControllers.leave);
+
 export default commonsRouter;
