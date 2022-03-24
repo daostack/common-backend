@@ -1,9 +1,17 @@
 import { IPaymeCallbackUpdate } from "../../../../shared/interfaces/payments/payme/IPaymeCallbackUpdate";
 import { cardDb } from "../../../db/cards";
+import { createEvent } from "../../../../util/db/eventDbService";
+import { EVENT_TYPES } from "../../../../shared/enums/EVENT_TYPES";
 import { CommonError } from "../../../../util/errors";
 
-export const updateBuyerTokenStatus = async (data: IPaymeCallbackUpdate, { userId, cardId }) => {
-
+export const updateBuyerTokenStatus = async (
+    data: IPaymeCallbackUpdate,
+    {
+        userId,
+        cardId,
+        isCardUpdating,
+    }
+) => {
     const {
         buyer_card_mask,
         buyer_name,
@@ -22,6 +30,13 @@ export const updateBuyerTokenStatus = async (data: IPaymeCallbackUpdate, { userI
                 digits: buyer_card_mask.substring(12)
             }
         }, cardId);
+
+        if (isCardUpdating)
+            await createEvent({
+                userId,
+                objectId: cardId,
+                type: EVENT_TYPES.CARD_UPDATED,
+            });
     } catch (e) {
         throw new CommonError('could not save card!', { userId, cardId, ...data },)
     }

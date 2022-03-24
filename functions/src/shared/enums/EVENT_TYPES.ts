@@ -44,6 +44,7 @@ export enum EVENT_TYPES {
 
     // Card related events
     CARD_CREATED = 'cardCreated',
+    CARD_UPDATED = 'cardUpdated',
 
     // Messaging related events
     DISCUSSION_CREATED = 'discussionCreated',

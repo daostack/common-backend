@@ -1,7 +1,7 @@
 import {
     createJoinProposal,
     createFundingProposal,
-} from './create';
+} from './proposals';
 import {
     createVote,
     deleteVote,

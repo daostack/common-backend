@@ -839,6 +839,17 @@ export const notifyData: Record<string, IEventObject> = {
       ];
     }
   },
+  [EVENT_TYPES.CARD_UPDATED]: {
+    data: () => true,
+    notification: (): Record<string, any> => ( //FIXME (see below)
+      {
+        title: 'Payment method updated',
+        body: null, //omitted according to the design
+        image: null, //is the image will be set on the client (since we have it in the design)?
+        path: null, //shouldn't redirect to somewhere else (stay on the same page), so how this parameter must be initialized then?
+      }
+    ),
+  },
 };
 
 export default new class Notification implements INotification {

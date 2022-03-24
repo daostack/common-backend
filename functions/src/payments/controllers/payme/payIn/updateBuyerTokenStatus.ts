@@ -7,13 +7,12 @@ import { redis } from "../../../../util/redis";
 import { PAYME_STATUS } from '../../../../shared/enums/payme/STATUSES';
 import { userDb } from '../../../../users/database';
 
-
 // Function to recieve updates from PayMe - about buyer token creations, not charging
 // transaction_id is the cardId
 export const updateBuyerTokenStatus = async (req, res, next) =>
     await responseExecutor(
         async () => {
-            const { body } = req;
+            const { body, query, } = req;
 
             const {
                 payme_transaction_id,
@@ -21,6 +20,10 @@ export const updateBuyerTokenStatus = async (req, res, next) =>
                 payme_sale_id,
                 payme_status,
                 transaction_id: cardId } = body as IPaymeCallbackUpdate;
+            
+            const { updateCard } = query as {
+                updateCard: string;
+            };
 
             if (!await md5Verification(payme_signature, payme_transaction_id, payme_sale_id)) {
                 logger.error(`md5 verification failed, discarding update`, { cardId }, body);
@@ -47,7 +50,14 @@ export const updateBuyerTokenStatus = async (req, res, next) =>
                 throw new CommonError('Could not save card!')
             }
 
-            await paymePayInService.updateBuyerTokenStatus(body, { userId, cardId });
+            await paymePayInService.updateBuyerTokenStatus(
+                body,
+                {
+                    userId,
+                    cardId,
+                    isCardUpdating: !!Number(updateCard),
+                }
+            );
 
             return null;
         },
