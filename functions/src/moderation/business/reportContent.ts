@@ -35,7 +35,7 @@ export const reportContent = async (reportContentPayload: ReportContentPayload):
       moderatorNote: moderationData.moderatorNote || '',
       updatedAt: firestore.Timestamp.now(),
       moderator: '',
-      reporter: userId
+      reporter: userId || "anonymous"
     } as IModeration,
   };
 
