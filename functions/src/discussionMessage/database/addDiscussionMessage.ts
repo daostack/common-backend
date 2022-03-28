@@ -6,7 +6,7 @@ import { SharedOmit } from '../../shared/types/SharedOmit';
 import { discussionMessageCollection } from './index';
 import { OmittedDiscussionMessageCreationProperties } from '../../shared/types/OmittedDiscussionMessageCreationProperties';
 
-import { userDb } from '../../users/database';
+import { userDb } from '../../users/db';
 
 /**
  * Add the discussionMessage object to the database

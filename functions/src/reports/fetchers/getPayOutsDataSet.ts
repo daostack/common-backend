@@ -3,7 +3,7 @@ import {
     sortByCommonNames,
 } from '../helpers';
 
-import { userDb } from '../../users/database'
+import { userDb } from '../../users/db'
 import { commonsDb } from '../../commons/db';
 import { proposalsDb } from '../../proposals/db';
 import { sellerDb } from '../../payments/db/sellers';
