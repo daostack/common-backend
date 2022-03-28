@@ -5,7 +5,7 @@ import { md5Verification } from '../../../providers/payme/utils';
 import { IPaymeCallbackUpdate } from "../../../../shared/interfaces/payments/payme/IPaymeCallbackUpdate";
 import { redis } from "../../../../util/redis";
 import { PAYME_STATUS } from '../../../../shared/enums/payme/STATUSES';
-import { userDb } from '../../../../users/database';
+import { userDb } from '../../../../users/db';
 
 
 // Function to recieve updates from PayMe - about buyer token creations, not charging

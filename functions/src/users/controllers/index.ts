@@ -1,3 +1,3 @@
-export { createUser } from './createUser';
-export { updateUser } from './updateUser';
-export { deleteUser } from './deleteUser';
+export { createUser } from './create';
+export { updateUser } from './update';
+export { deleteUser } from './delete';
