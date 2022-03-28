@@ -1,5 +1,5 @@
 import { commonsDb } from '../../../commons/db';
-import { proposalsDb } from '../../db';
+import { ProposalsCollection, proposalsDb } from '../../db';
 import { env } from '../../../shared/configs/env';
 import { CreateRequestToJoinPayload } from '../../../shared/types/CreateRequestToJoinPayload';
 import { Nullable } from '../../../shared/types/Nullable';
@@ -78,19 +78,20 @@ export const createJoinProposal = async (payload: CreateRequestToJoinPayload): P
     );
 
     // Check if the user has ongoing join request
-    const activeUserJoinRequest = await proposalsDb.getMany({
-        proposerId,
-        commonId,
-        state: 'countdown',
-        type: PROPOSAL_TYPES.JOIN_REQUEST,
-    });
+    const activeUserJoinRequest = await ProposalsCollection.
+        where('proposerId', '==', proposerId)
+        .where('commonId', '==', commonId)
+        .where('state', '==', 'countdown')
+        .where('type', '==', PROPOSAL_TYPES.JOIN_REQUEST)
+        .get();
 
-    if (activeUserJoinRequest.length)
+    if (!activeUserJoinRequest.empty)
         throw new CommonError(
             'User with ongoing join request tried to create new one',
             {
                 userMessage: 'You can only have one active join request per common',
                 statusCode: STATUS_CODES.BadRequest,
+                activeUserJoinRequest
             }
         );
 
