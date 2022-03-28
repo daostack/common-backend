@@ -8,7 +8,7 @@ import { commonsDb } from '../commons/db';
 import { env } from '../shared/configs/env';
 import { proposalsDb } from '../proposals/db';
 import { subscriptionDb } from '../subscriptions/database';
-import { userDb } from '../users/database';
+import { userDb } from '../users/db';
 import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
 import { getUserById } from '../util/db/userDbService';
 import { discussionDb } from '../discussion/database';

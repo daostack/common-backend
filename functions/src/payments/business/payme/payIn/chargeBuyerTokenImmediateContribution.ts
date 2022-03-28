@@ -3,7 +3,7 @@ import { validate } from '../../../../util/validate';
 import { UnauthorizedError, NotFoundError, CommonError } from "../../../../util/errors";
 import { paymePayInProvider } from "../../../providers/payme/payIn";
 import { getSellerStoreKey, md5Verification } from '../../../providers/payme/utils';
-import { userDb } from "../../../../users/database";
+import { userDb } from "../../../../users/db";
 import { paymentDb } from "../../../db/payments";
 import { commonsDb } from "../../../../commons/db";
 import { CardCollection } from "../../../db/cards";

@@ -1,7 +1,7 @@
 import { IUser } from '../../shared/interfaces/IUser';
 import { UserCollection } from './index';
 import { CommonError } from '../../util/errors';
-import { getUser } from './getUser';
+import { getUser } from './get';
 
 export const deleteUser = async (userId: string): Promise<IUser> => {
     let userRecord: IUser;

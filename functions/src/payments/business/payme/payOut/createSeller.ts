@@ -5,7 +5,7 @@ import { ISellerCreationRequest } from '../../../../shared/interfaces/payments/p
 import { paymePayOutProvider } from '../../../providers/payme/payOut';
 import { ISeller } from '../../../../shared/interfaces/payments/payme/ISeller';
 import { sellerDb } from '../../../db/sellers';
-import { userDb } from '../../../../users/database';
+import { userDb } from '../../../../users/db';
 import { CommonError, NotFoundError } from "../../../../util/errors";
 import { uploadSellerFiles } from '../../../../payments/business/payme/payOut/uploadSellerFiles';
 

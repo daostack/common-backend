@@ -2,12 +2,12 @@
 import { db } from '../../util';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 
-import { addUser } from './addUser';
-import { getUser } from './getUser';
-import { getUsers } from './getUsers';
-import { getUserByEmail } from './getUserByEmail';
-import { updateUser } from './updateUser';
-import { deleteUser } from './deleteUser';
+import { addUser } from './add';
+import { getUser } from './get';
+import { getUsers } from './getMany';
+import { getUserByEmail } from './getByEmail';
+import { updateUser } from './update';
+import { deleteUser } from './delete';
 import { IUser } from '../../shared/interfaces/IUser';
 
 export const UserCollection = db.collection(COLLECTIONS.Users)
