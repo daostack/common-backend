@@ -6,7 +6,7 @@ import {
     sortByUserNames,
 } from '../helpers';
 
-import { userDb } from '../../users/database';
+import { userDb } from '../../users/db';
 import { commonsDb } from '../../commons/db';
 import { proposalsDb } from '../../proposals/db';
 import { paymentDb } from '../../payments/db/payments';
