@@ -5,7 +5,7 @@ import { CardCollection } from '../../payments/db/cards';
 import { chargeBuyerTokenImmediateContribution } from '../../payments/business/payme/payIn/chargeBuyerTokenImmediateContribution';
 import { createPaymentPage } from '../../payments/business/payme/payIn/createPaymentPage';
 import { updateCommonBalance } from '../business';
-import { createSubscriptionImmediateContribution } from '../../subscriptions/business/createSubscriptionImmediateContribution';
+import { createSubscriptionImmediateContribution } from '../../subscriptions/business/createImmediateContribution';
 import { CONTRIBUTION } from '../../shared/enums/CONTRIBUTION';
 import { ImmediateContributionPayload } from '../../shared/types/ImmediateContributionPayload';
 import { IPayment } from '../../shared/interfaces/payments/IPayment';
