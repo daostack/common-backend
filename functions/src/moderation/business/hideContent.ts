@@ -21,12 +21,12 @@ import { db } from '../../util';
  */
 export const hideContent = async (hideContentPayload: HideContentPayload): Promise<ItemType> => {
 
-  await validate<HideContentPayload>(
+  await validate(
     hideContentPayload,
     hideContentDataValidationScheme,
   );
 
-	//Only users with permissions can hide content
+  //Only users with permissions can hide content
   const { itemId, commonId, userId, type } = hideContentPayload;
   const isModerator = await hasPermission(userId, commonId);
 
@@ -41,7 +41,7 @@ export const hideContent = async (hideContentPayload: HideContentPayload): Promi
   if (type === MODERATION_TYPES.proposals) {
     countdownPeriod = item?.countdownPeriod - (updatedAt.seconds - item.createdAt.seconds);
   }
-  
+
   const updatedItem = {
     ...item,
     moderation: {

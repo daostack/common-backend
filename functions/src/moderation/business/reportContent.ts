@@ -16,7 +16,7 @@ import { db } from '../../util';
  * @return The item that was updated
  */
 export const reportContent = async (reportContentPayload: ReportContentPayload): Promise<ItemType> => {
-  await validate<ReportContentPayload>(
+  await validate(
     reportContentPayload,
     reportContentDataValidationScheme,
   );

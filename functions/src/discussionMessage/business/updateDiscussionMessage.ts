@@ -7,7 +7,7 @@ import { IDiscussionMessage } from '../../shared/interfaces/discussions/IDiscuss
 
 export const updateDiscussionMessage = async (discussionMessageId: string, payload: UpdateDiscussionMessagePayload): Promise<IDiscussionMessage> => {
 
-  await validate<UpdateDiscussionMessagePayload>(payload, updateDiscussionMessageDataValidationScheme);
+  await validate(payload, updateDiscussionMessageDataValidationScheme);
 
   const curr: IDiscussionMessage = await discussionMessageDb.getDiscussionMessage(discussionMessageId)
 

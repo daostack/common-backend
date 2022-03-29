@@ -7,5 +7,6 @@ export interface MemberAdmittanceArgs {
 }
 
 export interface MemberAdmittance extends BaseProposal {
+    limitations: Record<string, unknown>,
     args: MemberAdmittanceArgs
 }

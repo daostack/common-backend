@@ -17,7 +17,7 @@ import { createPayoutLogDataValidationScheme } from '../../shared/schemas/create
 export const createPayoutLog = async (
   payload: CreatePayoutLogPayload
 ): Promise<IPayoutLog> => {
-  await validate<CreatePayoutLogPayload>(
+  await validate(
     payload,
     createPayoutLogDataValidationScheme
   );

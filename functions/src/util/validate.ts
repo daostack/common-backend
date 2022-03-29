@@ -17,9 +17,13 @@ import { CommonError, ValidationError } from './errors';
  *
  * @returns Promise
  */
-export const validate = async <T extends Record<string, any>>(payload: T, schema: ObjectSchema<T>): Promise<void> => {
+type InferUtil<T> = T extends ObjectSchema<infer K> ? K : T
+
+
+export const validate = async <T extends ObjectSchema>(payload: unknown, schema: T): Promise<InferUtil<T>> => {
   try {
-    await schema
+    // @ts-ignore
+    return await schema
       .test('no-unknown', 'No unknown keys are allowed', function (value) {
         const providedKeys = Object.keys(value);
         // eslint-disable-next-line @typescript-eslint/ban-ts-comment

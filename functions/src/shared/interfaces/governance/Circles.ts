@@ -2,14 +2,15 @@ import { ACTIONS } from "../../enums/governance/ACTIONS"
 import { PROPOSALS } from "../../enums/governance/PROPOSALS"
 import { Reputation } from "./Reputation"
 
-export interface Roles {
+// i.e role
+export interface Circles {
     [key: string]: {
         reputation: Partial<Reputation>, // each property will be mapped to a validation function that recieves the value, i.e: minContribution(number) => number > minContributionNumber
         allowedActions: {
-            [key in ACTIONS]: true
+            [key in ACTIONS]?: true
         },
         allowedProposals: {
-            [key in PROPOSALS]: true
+            [key in PROPOSALS]?: true
         }
     }
 }

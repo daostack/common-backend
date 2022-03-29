@@ -1,20 +1,17 @@
 
-import { Consequences } from "./Consequences"
-import { Roles } from "./Roles"
-
-import { Proposals } from "./proposals"
-import { Actions } from "./actions"
-import { IBaseEntity } from "../IBaseEntity"
-
+import { ACTIONS } from "../../enums/governance/ACTIONS"
+import { IBaseEntity } from '../IBaseEntity';
+import { Proposals } from "./proposals";
+import { Circles } from "./Circles";
+import { Consequences } from "./Consequences";
+import { UnstructuredRules } from './UnstructuredRules';
 
 export interface Governance extends IBaseEntity {
-    actions: Partial<Actions>,
+    actions: Partial<{ [key in ACTIONS]: Record<string, unknown> }>,
     proposals: Partial<Proposals>,
-    roles: Roles,
-    tokens: number,
-    unstructuredRules: {
-        [key: string]: string
-    },
+    circles: Circles,
+    tokenPool: number,
+    unstructuredRules: UnstructuredRules,
     consequences: Partial<Consequences>,
     commonId: string
 }

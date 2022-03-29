@@ -20,7 +20,7 @@ import { db } from '../../util';
  */
 export const showContent = async (showContentPayload: ShowContentPayload): Promise<ItemType> => {
 
-  await validate<ShowContentPayload>(
+  await validate(
     showContentPayload,
     showContentDataValidationScheme,
   );

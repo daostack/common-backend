@@ -49,7 +49,7 @@ const setPermission = async (commonId: string, role: Role, userId: string): Prom
  *                           * for other operations, it will be id of the user who sent the http request
  */
 export const addPermission = async (permissionPayload: AddPermissionPayload): Promise<IUpdatableCommon> => {
-  await validate<AddPermissionPayload>(
+  await validate(
     permissionPayload,
     addPermissionDataValidationScheme
   );

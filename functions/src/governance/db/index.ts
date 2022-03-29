@@ -2,6 +2,7 @@ import { db } from '../../util';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { Governance } from "../../shared/interfaces/governance/Governance";
 import { create } from './create';
+import { get } from './get';
 
 
 export const GovernanceCollection = db.collection(COLLECTIONS.Governance)
@@ -15,4 +16,4 @@ export const GovernanceCollection = db.collection(COLLECTIONS.Governance)
         }
     });
 
-export const GovernanceDb = { create }
+export const GovernanceDb = { create, get }
