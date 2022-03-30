@@ -1,13 +1,13 @@
 import * as yup from 'yup';
 
 import { validate } from '../../util/validate';
-import { subscriptionDb } from '../database';
+import { subscriptionDb } from '../db';
 import { proposalsDb } from '../../proposals/db';
 import { IPayment } from '../../shared/interfaces/payments/IPayment';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../util/db/eventDbService';
-import { handleFailedSubscriptionPayment } from './handleFailedSubscriptionPayment'
-import { handleSuccessfulSubscriptionPayment } from './handleSuccessfulSubscriptionPayment'
+import { handleFailedSubscriptionPayment } from './handleFailedPayment'
+import { handleSuccessfulSubscriptionPayment } from './handleSuccessfulPayment'
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
 import { CONTRIBUTION_SOURCE_TYPE } from '../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
 import { chargeBuyerTokenJoinProposal } from '../../payments/business/payme/payIn/chargeBuyerTokenJoinProposal';

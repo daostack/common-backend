@@ -3,7 +3,7 @@ import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { LeaveCommonPayload } from '../../shared/types/LeaveCommonPayload';
 import { commonsDb } from '../db';
 import { proposalsDb } from '../../proposals/db';
-import { subscriptionDb } from '../../subscriptions/database';
+import { subscriptionDb } from '../../subscriptions/db';
 import { removeCommonMember } from '../business/removeCommonMember'
 import { cancelSubscription } from '../../subscriptions/business';
 import { CANCELLATION_REASON } from '../../shared/enums/CANCELLATION_REASON';
