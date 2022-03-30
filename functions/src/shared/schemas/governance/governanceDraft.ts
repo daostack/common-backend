@@ -9,7 +9,7 @@ import { MATH } from '../../enums/MATH';
 const globalProposalRules = object({
     duration: number().required(),
     quorum: array(object(
-        { circle: string(), weight: number().required().min(0).max(100) }
+        { circleId: string(), }
     ).required()).required(),
     forMin: number().min(0).max(100).required(),
     againstMax: number().min(0).max(100).required()
@@ -58,7 +58,7 @@ export const governanceSchema = object({
 
     proposals: object({ [PROPOSALS.MEMBER_ADMITTANCE]: memberAdmittance }).required(),
 
-    circles: array(circle).required(),
+    circles: object({ id: string().uuid().required(), }).required(),
 
     unstructuredRules: array().of(unstructuredRule).required(),
 
