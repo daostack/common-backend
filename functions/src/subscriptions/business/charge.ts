@@ -1,9 +1,9 @@
 import moment from 'moment';
 import { v4 } from 'uuid';
-import { createSubscriptionPayment } from '../handlers/createSubscriptionPayment';
+import { createSubscriptionPayment } from '../handlers/createPayment';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../util/db/eventDbService';
-import { subscriptionDb } from '../database';
+import { subscriptionDb } from '../db';
 import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
 
 /**

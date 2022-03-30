@@ -1,10 +1,10 @@
-import { getSubscription } from './getSubscription';
-import { updateSubscription } from './updateSubscription';
+import { getSubscription } from './get';
+import { updateSubscription } from './update';
 import { db } from '../../util';
-import { addSubscription } from './addSubscription';
-import { subscriptionExists } from './subscriptionExists';
-import { deleteSubscription } from './deleteSubscription';
-import { getSubscriptions } from './getSubscriptions';
+import { addSubscription } from './add';
+import { subscriptionExists } from './exists';
+import { deleteSubscription } from './delete';
+import { getSubscriptions } from './getMany';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
 

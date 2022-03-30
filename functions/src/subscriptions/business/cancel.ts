@@ -1,7 +1,7 @@
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { CANCELLATION_REASON } from '../../shared/enums/CANCELLATION_REASON';
 import { createEvent } from '../../util/db/eventDbService';
-import { updateSubscription } from '../database/updateSubscription';
+import { updateSubscription } from '../db/update';
 import { revokeMembership } from './revokeMembership';
 import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
 

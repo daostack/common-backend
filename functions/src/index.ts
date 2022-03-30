@@ -17,7 +17,7 @@ import { metadataApp } from './metadata';
 import { discussionApp } from './discussion';
 import { discussionMessagesApp } from './discussionMessage';
 import { permissionApp } from './permissions';
-import { dailySubscriptionCron } from './subscriptions/cron/dailySubscriptionCron';
+import { dailySubscriptionCron } from './subscriptions/cron/daily';
 import { moderationApp } from './moderation';
 import { reportsApp } from './reports';
 import { notificationsApp, commonNotificationListener } from './notification';

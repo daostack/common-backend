@@ -5,7 +5,7 @@ import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
 import { proposalsDb } from '../proposals/db';
 import { commonsDb } from '../commons/db';
 import { getAllUsers } from '../util/db/userDbService';
-import { subscriptionDb } from '../subscriptions/database';
+import { subscriptionDb } from '../subscriptions/db';
 import { paymentDb } from '../payments/db/payments';
 import { discussionDb } from '../discussion/database';
 import { discussionMessageDb } from '../discussionMessage/database';

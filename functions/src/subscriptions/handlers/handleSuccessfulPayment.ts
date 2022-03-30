@@ -4,7 +4,7 @@ import moment from 'moment';
 import { updateCommonBalance } from '../../commons/business';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { proposalsDb } from '../../proposals/db';
-import { subscriptionDb } from '../database';
+import { subscriptionDb } from '../db';
 
 import { addMonth } from '../../util';
 import { createEvent } from '../../util/db/eventDbService';

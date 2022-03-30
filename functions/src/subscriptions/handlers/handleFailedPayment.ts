@@ -1,6 +1,6 @@
 import { proposalsDb } from '../../proposals/db';
-import { revokeMembership } from '../../subscriptions/business';
-import { updateSubscription } from '../../subscriptions/database/updateSubscription';
+import { revokeMembership } from '../business';
+import { updateSubscription } from '../db/update';
 import { CommonError } from '../../util/errors';
 import { IPayment } from '../../shared/interfaces/payments/IPayment';
 import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
