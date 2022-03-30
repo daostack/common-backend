@@ -65,9 +65,25 @@ export const withdrawFundsFromSellerToBank = functions.pubsub
                             }
                         );
 
+                        if (withdrawnBalanceResponse.status_error_details === "Seller not validated") {
+                            await proposalsDb.update({
+                                id: proposalId,
+                                fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_SELLER_APPROVAL,
+                            });
+                        }
+
+
+
+                        if (Number(withdrawnBalanceResponse.status_error_code) === 352) {
+                            await proposalsDb.update({
+                                id: proposalId,
+                                fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_WALLET_TRANSFER,
+                            });
+                        }
+
                         await proposalsDb.update({
                             id: proposalId,
-                            fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_WALLET_TRANSFER,
+                            fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_BANK_WITHDRAWAL,
                         });
 
                         return;
