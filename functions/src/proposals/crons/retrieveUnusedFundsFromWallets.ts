@@ -11,7 +11,7 @@ export const retrieveUnusedFundsFromWallets = functions.pubsub
     .schedule('0 0 * * 0') // once a week at 00:00
     .onRun(async () => {
         const approvedSellers = (
-            await SellersCollection.where("status", '==', 'approved').get()
+            await SellersCollection.get()
         ).docs.map(seller => seller.data().paymeSellerId);
 
         const sellersWithUnusedFunds = await getSellers({ seller_payme_id: approvedSellers });

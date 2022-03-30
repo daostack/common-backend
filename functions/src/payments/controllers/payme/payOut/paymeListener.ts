@@ -56,12 +56,17 @@ export const paymeListener = async (req: Request, res: Response, next: NextFunct
 
         logger.notice("Seller updated succesfully", { userId: seller.userId, reqBody: req.body, seller: sellerUpdate });
 
-        await createEvent({
-          objectId: seller.id,
-          type: EVENT_TYPES.PAYME_SELLER_VALIDATION_APPROVED
-        });
+        if (sellerUpdate.status === 'approved') {
 
-        return { message: "seller approved" }
+          await createEvent({
+            objectId: seller.id,
+            type: EVENT_TYPES.PAYME_SELLER_VALIDATION_APPROVED
+          });
+
+          return { message: "seller approved" }
+        }
+
+        return { message: "Seller pending" }
       }
 
     }, {
