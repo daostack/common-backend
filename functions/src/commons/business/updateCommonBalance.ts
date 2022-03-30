@@ -2,7 +2,7 @@ import admin from 'firebase-admin';
 import FieldValue = admin.firestore.FieldValue;
 
 import { commonsDb } from '../db';
-import { IUpdatableCommon } from '../../shared/interfaces/IUpdatableCommon';
+import { IUpdatableCommon } from '../../shared/interfaces/commons/IUpdatableCommon';
 import { ArgumentError } from '../../util/errors';
 
 /**

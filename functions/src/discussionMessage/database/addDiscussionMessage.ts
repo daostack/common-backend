@@ -1,12 +1,12 @@
 import { v4 } from 'uuid';
 import { firestore } from 'firebase-admin';
 
-import { IDiscussionMessage } from '../../shared/interfaces/IDiscussionMessage';
+import { IDiscussionMessage } from '../../shared/interfaces/discussions/IDiscussionMessage';
 import { SharedOmit } from '../../shared/types/SharedOmit';
 import { discussionMessageCollection } from './index';
 import { OmittedDiscussionMessageCreationProperties } from '../../shared/types/OmittedDiscussionMessageCreationProperties';
 
-import { userDb } from '../../users/database';
+import { userDb } from '../../users/db';
 
 /**
  * Add the discussionMessage object to the database
@@ -25,7 +25,7 @@ export const addDiscussionMessage = async (discussionMessage: SharedOmit<IDiscus
     createTime: firestore.Timestamp.fromDate(new Date()),
     ownerAvatar: user.photoURL,
     ownerName: user.firstName + ' ' + user.lastName,
-    
+
   };
 
   await discussionMessageCollection

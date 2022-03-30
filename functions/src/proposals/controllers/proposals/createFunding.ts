@@ -9,8 +9,8 @@ export const createFundingProposal = async (req, res, next) => {
     await responseExecutor(
         async () => {
             const payload = {
-                proposerId: req.user.uid,
                 ...req.body,
+                proposerId: req.user.uid,
             };
 
             await validate(payload, createFundingProposalValidationSchema);

@@ -4,18 +4,18 @@ import { v4 } from 'uuid';
 
 import { SharedOmit } from '../../../shared/types/SharedOmit';
 import { BaseEntity } from '../../../shared/types/BaseEntity';
-import { IProposal } from '../../../shared/interfaces/IProposal';
+import { IProposal } from '../../../shared/interfaces/proposals/IProposal';
 import { PROPOSAL_TYPES } from '../../../shared/enums/PROPOSAL_TYPES';
 
 import { ProposalsCollection } from '../';
 
 type OmittedProposalCreationProperties = BaseEntity
-                                        | 'votes'
-                                        | 'state'
-                                        | 'paymentState'
-                                        | 'votesFor'
-                                        | 'votesAgainst'
-                                        | 'votesAbstained';
+    | 'votes'
+    | 'state'
+    | 'paymentState'
+    | 'votesFor'
+    | 'votesAgainst'
+    | 'votesAbstained';
 
 /**
  * Prepares the passed proposal for saving and saves it. Please note that
@@ -52,7 +52,7 @@ export const addProposal = async (
         ...(proposal as IProposal),
     };
 
-    if(process.env.NODE_ENV === 'test')
+    if (process.env.NODE_ENV === 'test')
         proposalDoc['testCreated'] = true;
 
     await ProposalsCollection

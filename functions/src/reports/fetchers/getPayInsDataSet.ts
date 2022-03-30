@@ -4,9 +4,9 @@ import {
 } from '../helpers';
 
 import { PaymentsCollection } from '../../payments/db/payments';
-import { UserCollection } from '../../users/database'
+import { UserCollection } from '../../users/db'
 import { CommonsCollection } from '../../commons/db';
-import { SubscriptionsCollection } from '../../subscriptions/database';
+import { SubscriptionsCollection } from '../../subscriptions/db';
 import { ProposalsCollection } from '../../proposals/db';
 
 export const getPayInsDataSet = async () => {

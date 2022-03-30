@@ -1,7 +1,7 @@
 import { ArgumentError, NotFoundError } from '../../util/errors';
 import { EventsCollection } from './index';
 import { Nullable } from '../../shared/types/Nullable';
-import { IEvent } from '../../shared/interfaces/IEvent';
+import { IEvent } from '../../shared/interfaces/events/IEvent';
 
 /**
  * Gets event by id

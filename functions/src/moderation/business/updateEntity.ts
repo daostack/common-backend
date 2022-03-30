@@ -1,7 +1,7 @@
 import { ItemType } from '../../shared/types/ItemType';
-import { IProposal } from '../../shared/interfaces/IProposal';
-import { IDiscussion } from '../../shared/interfaces/IDiscussion';
-import { IDiscussionMessage } from '../../shared/interfaces/IDiscussionMessage';
+import { IProposal } from '../../shared/interfaces/proposals/IProposal';
+import { IDiscussion } from '../../shared/interfaces/discussions/IDiscussion';
+import { IDiscussionMessage } from '../../shared/interfaces/discussions/IDiscussionMessage';
 import { discussionDb } from '../../discussion/database';
 import { discussionMessageDb } from '../../discussionMessage/database';
 import { proposalsDb } from '../../proposals/db';
@@ -31,7 +31,7 @@ export const updateEntity = async (itemId: string, item: ItemType, type: string)
     case MODERATION_TYPES.proposals:
       eventType = EVENT_TYPES.PROPOSAL_REPORTED;
       await proposalsDb.update(item as IProposal);
-      break;    
+      break;
     default:
       break;
   }

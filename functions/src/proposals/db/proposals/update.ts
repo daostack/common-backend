@@ -1,7 +1,7 @@
 import admin, { firestore } from 'firebase-admin';
 import Transaction = admin.firestore.Transaction;
 
-import { IProposal } from '../../../shared/interfaces/IProposal';
+import { IProposal } from '../../../shared/interfaces/proposals/IProposal';
 import { WithRequired } from '../../../shared/types/WithRequired';
 import { getProposal } from './';
 import { ProposalsCollection } from '../';

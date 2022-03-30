@@ -1,6 +1,6 @@
-import { createUser } from './createUser';
-import { updateUser } from './updateUser';
-import { deleteUser } from './deleteUser';
+import { createUser } from './create';
+import { updateUser } from './update';
+import { deleteUser } from './delete';
 
 export const usersService = {
     create: createUser,

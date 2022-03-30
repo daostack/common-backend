@@ -1,8 +1,8 @@
 import admin from 'firebase-admin';
 import Query = admin.firestore.Query;
 
-import { IEvent } from '../../shared/interfaces/IEvent';
-import { IGetEventsOptions } from '../../shared/interfaces/IGetEventsOptions';
+import { IEvent } from '../../shared/interfaces/events/IEvent';
+import { IGetEventsOptions } from '../../shared/interfaces/events/IGetEventsOptions';
 import { EventsCollection } from './index';
 import { CommonError } from '../../util/errors';
 

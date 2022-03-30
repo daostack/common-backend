@@ -4,12 +4,12 @@ import { ArgumentError, UnauthorizedError, NotFoundError, CommonError } from "..
 import { paymePayInProvider } from "../../../providers/payme/payIn";
 import { getSellerStoreKey, md5Verification } from '../../../providers/payme/utils';
 import { proposalsDb } from "../../../../proposals/db";
-import { userDb } from "../../../../users/database";
+import { userDb } from "../../../../users/db";
 import { paymentDb } from "../../../db/payments";
 import { commonsDb } from "../../../../commons/db";
 import { cardDb } from "../../../db/cards";
 import { CURRENCIES } from "../../../../shared/enums/CURRENCIES";
-import { IJoinRequestProposal } from "../../../../shared/interfaces/IJoinRequestProposal";
+import { IJoinRequestProposal } from "../../../../shared/interfaces/proposals/IJoinRequestProposal";
 import { IChargeBuyerTokenResponse } from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenResponse";
 import { IChargeBuyerTokenRequest } from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenRequest";
 import { chargeBuyerTokenRequestValidationSchema } from '../../../../shared/schemas/chargeBuyerTokenRequest';

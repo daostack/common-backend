@@ -1,4 +1,4 @@
-import { IProposal } from '../../../shared/interfaces/IProposal';
+import { IProposal } from '../../../shared/interfaces/proposals/IProposal';
 
 /**
  * Checks if the current proposal is in it's quiet ending period

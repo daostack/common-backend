@@ -2,7 +2,7 @@ import * as functions from 'firebase-functions';
 import { proposalsDb } from '../../proposals/db';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { IEvent } from '../../shared/interfaces/IEvent';
+import { IEvent } from '../../shared/interfaces/events/IEvent';
 import { createSeller } from '../business/payme/payOut/createSeller';
 
 import { ISeller } from '../../shared/interfaces/payments/payme/ISeller';

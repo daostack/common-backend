@@ -1,4 +1,4 @@
-import { IProposal } from '../../../shared/interfaces/IProposal';
+import { IProposal } from '../../../shared/interfaces/proposals/IProposal';
 
 /**
  * Check if the user is voter for the proposal

@@ -5,7 +5,7 @@ import {
 
 import { commonsDb } from '../../commons/db';
 import { proposalsDb } from '../../proposals/db';
-import { userDb } from '../../users/database';
+import { userDb } from '../../users/db';
 import { discussionDb } from '../../discussion/database';
 
 export const getCommonsSummaries = async () => {

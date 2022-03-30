@@ -9,8 +9,8 @@ export const immediateContribution = async (req, res, next) => {
     await responseExecutor(
         async () => {
             const payload = {
-                userId: req.user.uid,
                 ...req.body,
+                userId: req.user.uid,
             };
 
             await validate(payload, immediateContributionValidationSchema);

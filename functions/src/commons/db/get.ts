@@ -1,5 +1,5 @@
 import { Nullable } from '../../shared/types/Nullable';
-import { ICommon } from '../../shared/interfaces/ICommon';
+import { ICommon } from '../../shared/interfaces/commons/ICommon';
 import { CommonsCollection } from './index';
 import { ArgumentError, NotFoundError } from '../../util/errors';
 
@@ -18,8 +18,8 @@ export const get = async (commonId: string): Promise<ICommon> => {
 
     const common = (
         await CommonsCollection
-        .doc(commonId)
-        .get()
+            .doc(commonId)
+            .get()
     ).data() as Nullable<ICommon>;
 
     if (!common) throw new NotFoundError(commonId, 'common');

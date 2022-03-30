@@ -4,7 +4,7 @@ import { auth } from 'firebase-admin';
 import { CommonError, UnauthorizedError } from '../errors';
 import { ERROR_CODES } from '../../shared/enums/ERROR_CODES';
 import { STATUS_CODES } from '../../shared/enums/STATUS_CODES';
-import { userDb } from '../../users/database';
+import { userDb } from '../../users/db';
 
 export const authenticate: RequestHandler = async (req, _res, next) => {
   try {

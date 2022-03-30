@@ -7,20 +7,20 @@ import { paymentDb } from '../payments/db/payments';
 import { commonsDb } from '../commons/db';
 import { env } from '../shared/configs/env';
 import { proposalsDb } from '../proposals/db';
-import { subscriptionDb } from '../subscriptions/database';
-import { userDb } from '../users/database';
+import { subscriptionDb } from '../subscriptions/db';
+import { userDb } from '../users/db';
 import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
 import { getUserById } from '../util/db/userDbService';
 import { discussionDb } from '../discussion/database';
 import { Utils } from '../util/util';
-import { ICommon } from '../shared/interfaces/ICommon';
-import { IProposal } from '../shared/interfaces/IProposal';
-import { IDiscussion } from '../shared/interfaces/IDiscussion';
+import { ICommon } from '../shared/interfaces/commons/ICommon';
+import { IProposal } from '../shared/interfaces/proposals/IProposal';
+import { IDiscussion } from '../shared/interfaces/discussions/IDiscussion';
 import { ICard } from '../shared/interfaces/payments/cards/ICard';
-import { IFundingRequestProposal } from '../shared/interfaces/IFundingRequestProposal';
-import { ISubscription } from '../shared/interfaces/ISubscription';
+import { IFundingRequestProposal } from '../shared/interfaces/proposals/IFundingRequestProposal';
+import { ISubscription } from '../shared/interfaces/subscriptions/ISubscription';
 import { IUser } from '../shared/interfaces/IUser';
-import { IEventObject } from '../shared/interfaces/IEventObject';
+import { IEventObject } from '../shared/interfaces/events/IEventObject';
 import { INotification } from '../shared/interfaces/INotification';
 import { ICardMetadata } from '../shared/interfaces/payments/cards/ICardMetadata';
 import { IDynamicTemplateArgs } from '../shared/interfaces/ISendTemplatedEmailData';
@@ -785,6 +785,29 @@ export const notifyData: Record<string, IEventObject> = {
         }
       ];
     }
+  },
+  [EVENT_TYPES.FUNDING_REQUEST_REJECTED]: {
+    data: async (objectId: string): Promise<Record<string, any>> => {
+      const proposalData = (await proposalsDb.get(objectId));
+
+      return {
+        proposalData,
+        commonData: (await commonsDb.get(proposalData.commonId)),
+        proposerData: (await getUserById(proposalData.proposerId)).data(),
+      };
+    },
+    notification: async ({ proposalData, commonData }: {
+      proposalData: IFundingRequestProposal;
+      commonData: ICommon
+    }): Promise<Record<string, any>> => {
+      return {
+        title: 'Your funding proposal was declined!',
+        body: `A funding proposal for ${CurrencySymbols.SHEKEL}${proposalData.fundingRequest.amount / 100} was declined.`,
+        image: commonData.image || '',
+        path: `ProposalScreen/${commonData.id}/${proposalData.id}`,
+        type: EVENT_TYPES.FUNDING_REQUEST_REJECTED
+      };
+    },
   },
   [EVENT_TYPES.FUNDING_REQUEST_TRUSTEE_REJECTED]: {
     data: async (objectId: string): Promise<Record<string, any>> => {
