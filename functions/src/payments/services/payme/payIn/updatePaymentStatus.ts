@@ -11,6 +11,7 @@ import { getPaymentFee } from "../../../business/payme/payIn/getPaymentFee";
 import { ICard } from "../../../../shared/interfaces/payments/cards/ICard";
 import { createSubscriptionImmediateContribution } from "../../../../subscriptions/business/createImmediateContribution";
 import { updateCommonBalance } from '../../../../commons/business';
+import { throneCard } from "./throneCard";
 
 interface UpdatePaymentStatus {
     body: IPaymeCallbackUpdate,
@@ -58,6 +59,9 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
                         digits: buyer_card_mask.substring(12)
                     }
                 }, v4());
+
+                await throneCard(card)
+
             } catch (e) {
                 throw new CommonError('could not save card!', { payload })
             }
@@ -115,6 +119,9 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
                     digits: buyer_card_mask.substring(12)
                 }
             }, v4());
+
+            await throneCard(card)
+
         } catch (e) {
             throw new CommonError('could not save card!', { payload })
         }
