@@ -9,6 +9,7 @@ export const updateBuyerTokenStatus = async (data: IPaymeCallbackUpdate, { userI
         buyer_name,
         payme_transaction_card_brand,
         buyer_key,
+        buyer_card_exp
     } = data;
 
     try {
@@ -19,7 +20,8 @@ export const updateBuyerTokenStatus = async (data: IPaymeCallbackUpdate, { userI
             fullName: buyer_name,
             metadata: {
                 network: payme_transaction_card_brand.toUpperCase(),
-                digits: buyer_card_mask.substring(12)
+                digits: buyer_card_mask.substring(12),
+                expiration: buyer_card_exp
             }
         }, cardId);
     } catch (e) {
