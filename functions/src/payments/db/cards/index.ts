@@ -2,10 +2,11 @@ import { db } from '../../../util';
 import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
 import { ICard } from '../../../shared/interfaces/payments/cards/ICard';
 
-import { addCard } from './addCard';
-import { getCard } from './getCard';
-import { getCards } from './getCards';
-import { updateCardInDatabase } from './updateCard';
+import { addCard } from './add';
+import { getCard } from './get';
+import { getCards } from './getMany';
+import { deleteCard } from './delete';
+import { updateCardInDatabase } from './update';
 
 export const CardCollection = db.collection(COLLECTIONS.Cards)
   .withConverter<ICard>({
@@ -38,5 +39,8 @@ export const cardDb = {
    */
   getMany: getCards,
 
-  update: updateCardInDatabase
+  update: updateCardInDatabase,
+
+  delete: deleteCard,
+
 };

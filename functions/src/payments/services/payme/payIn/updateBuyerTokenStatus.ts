@@ -1,6 +1,7 @@
 import { IPaymeCallbackUpdate } from "../../../../shared/interfaces/payments/payme/IPaymeCallbackUpdate";
 import { cardDb } from "../../../db/cards";
 import { CommonError } from "../../../../util/errors";
+import { throneCard } from "./throneCard";
 
 export const updateBuyerTokenStatus = async (data: IPaymeCallbackUpdate, { userId, cardId }) => {
 
@@ -13,7 +14,7 @@ export const updateBuyerTokenStatus = async (data: IPaymeCallbackUpdate, { userI
     } = data;
 
     try {
-        await cardDb.add({
+        let card = await cardDb.add({
             token: buyer_key,
             provider: "PAYME",
             ownerId: userId,
@@ -24,7 +25,11 @@ export const updateBuyerTokenStatus = async (data: IPaymeCallbackUpdate, { userI
                 expiration: buyer_card_exp
             }
         }, cardId);
+
+        await throneCard( card )
+
     } catch (e) {
         throw new CommonError('could not save card!', { userId, cardId, ...data },)
     }
+
 }
