@@ -1,7 +1,7 @@
 
 import { cardDb } from "../../../db/cards";
 import { CommonError } from "../../../../util/errors";
-import { subscriptionDb } from "src/subscriptions/db";
+import { subscriptionDb } from "../../../../subscriptions/db";
 import { ICard } from "src/shared/interfaces/payments/cards/ICard";
 import { ISubscription } from "src/shared/interfaces";
 
