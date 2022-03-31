@@ -2,8 +2,8 @@
 import { cardDb } from "../../../db/cards";
 import { CommonError } from "../../../../util/errors";
 import { subscriptionDb } from "../../../../subscriptions/db";
-import { ICard } from "src/shared/interfaces/payments/cards/ICard";
-import { ISubscription } from "src/shared/interfaces";
+import { ICard } from "../../../../shared/interfaces/payments/cards/ICard";
+import { ISubscription } from "../../../../shared/interfaces";
 
 // since we only support one card per user:
 // after the user creates a new card, connect all his subscriptions to the new card,
