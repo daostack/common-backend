@@ -36,6 +36,7 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
         buyer_key,
         payme_transaction_card_brand,
         buyer_card_mask,
+        buyer_card_exp
     }, identifiers: { commonId, paymentId, userId, amount }, query } = payload;
 
     const { saveCard = '0', contributionType } = query;
@@ -56,7 +57,8 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
                     fullName: payload.body.buyer_name,
                     metadata: {
                         network: payme_transaction_card_brand.toUpperCase(),
-                        digits: buyer_card_mask.substring(12)
+                        digits: buyer_card_mask.substring(12),
+                        expiration: buyer_card_exp
                     }
                 }, v4());
 
@@ -116,7 +118,8 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
                 fullName: payload.body.buyer_name,
                 metadata: {
                     network: payme_transaction_card_brand.toUpperCase(),
-                    digits: buyer_card_mask.substring(12)
+                    digits: buyer_card_mask.substring(12),
+                    expiration: buyer_card_exp
                 }
             }, v4());
 
