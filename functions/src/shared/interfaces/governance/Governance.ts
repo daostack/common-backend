@@ -13,5 +13,5 @@ export interface Governance extends IBaseEntity {
     tokenPool: number,
     unstructuredRules: UnstructuredRules,
     consequences: Partial<Consequences>,
-    commonId: string
+    commonId: Readonly<string>
 }

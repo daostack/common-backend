@@ -6,8 +6,6 @@ import { governanceService } from '../services';
 import { GovernanceDb } from '../db';
 import { Governance } from '../../shared/interfaces/governance/Governance';
 import { v4 } from 'uuid';
-import { UnstructuredRules } from '../../shared/interfaces/governance/UnstructuredRules';
-import { Proposals } from '../../shared/interfaces/governance/proposals';
 
 type GovernanceCreationRequest = Request<{ [key in string] }, unknown, { governanceDraft: GovernanceDraft }>
 

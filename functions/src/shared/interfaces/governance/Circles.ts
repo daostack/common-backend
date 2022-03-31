@@ -5,6 +5,7 @@ import { Reputation } from "./Reputation"
 // i.e role
 export interface Circles {
     [key: string]: {
+        id: Readonly<string>
         reputation: Partial<Reputation>, // each property will be mapped to a validation function that recieves the value, i.e: minContribution(number) => number > minContributionNumber
         allowedActions: {
             [key in ACTIONS]?: true

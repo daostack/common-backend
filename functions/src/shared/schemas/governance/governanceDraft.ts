@@ -6,11 +6,13 @@ import { MATH } from '../../enums/MATH';
 
 // Used only to validate governance creation arguments
 
+// for some reason, TS is inferring that all of the nested objects are optional,
+// if this becomes an issue in dev, we'll need to infer types with Required as was done for the governance schema type
+
+
 const globalProposalRules = object({
     duration: number().required(),
-    quorum: array(object(
-        { circleId: string(), }
-    ).required()).required(),
+    quorum: array().of(object({ circleId: string().uuid().required(), amount: number().required() }).required()).required(),
     forMin: number().min(0).max(100).required(),
     againstMax: number().min(0).max(100).required()
 })
@@ -32,6 +34,7 @@ const reputation = object({
 })
 
 const circle = object({
+    id: string().uuid().required(),
     name: string().required(),
     reputation: reputation.required(),
     allowedActions: object({ [typeof ACTIONS]: boolean().oneOf([true]) }).required(),
@@ -48,17 +51,12 @@ const consequence = object({
     action: mixed<MATH>().oneOf(Object.values(MATH))
 })
 
-/**
- * circles & consequences might have unknown keys, 
- * they will be accepted as arrays, validated,
- * and transformed to objects before adding to db 
- */
 export const governanceSchema = object({
     actions: object({ [typeof ACTIONS]: boolean().oneOf([true]) }).required(),
 
     proposals: object({ [PROPOSALS.MEMBER_ADMITTANCE]: memberAdmittance }).required(),
 
-    circles: object({ id: string().uuid().required(), }).required(),
+    circles: array().of(circle).required(),
 
     unstructuredRules: array().of(unstructuredRule).required(),
 
@@ -69,4 +67,4 @@ export const governanceSchema = object({
     tokenPool: number().required()
 })
 
-export type GovernanceDraft = InferType<typeof governanceSchema>;
+export type GovernanceDraft = Required<InferType<typeof governanceSchema>>;
