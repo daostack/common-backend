@@ -18,7 +18,7 @@ export const payoutEmailLogger = async (phase: string, emailPayload: any) => {
     description = 'Failed to send email - ' + templateName
   }
 
-  createPayoutLog( { proposalId, description } )
+  createPayoutLog( { proposalId, description, data: { emailPayload } } )
     
   return;
 };

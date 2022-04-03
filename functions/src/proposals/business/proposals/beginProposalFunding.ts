@@ -16,44 +16,54 @@ export const beginProposalFunding = async (proposalId: string): Promise<void> =>
     {
       proposalId,
       description: 'Begin proposal funding',
+      data: { proposal },
     }
   );
 
-  if (proposal.type !== PROPOSAL_TYPES.FUNDING_REQUEST)
-    throw new CommonError('Only funding proposal can be funded');
-
-  if (proposal.state !== FUNDING_REQUEST_STATE.PASSED)
-    throw new CommonError('Only passed proposal can be funded');
-
-  if (proposal.fundingRequest.funded)
-    throw new CommonError('The proposal is already funded');
-
-  if (common.balance < proposal.fundingRequest.amount)
-    throw new CommonError(
-      `Proposal with id ${proposal.id} cannot be funded, because the common does not have enough balance!`
-    );
-
+  let error = ''
+  
+  if (proposal.type !== PROPOSAL_TYPES.FUNDING_REQUEST) {
+    error = 'Only funding proposal can be funded'
+  
+  } else if (proposal.state !== FUNDING_REQUEST_STATE.PASSED) {
+    error = 'Only passed proposal can be funded'
+  
+  } else if (proposal.fundingRequest.funded) {
+    error = 'The proposal is already funded'
+  
+  } else if (common.balance < proposal.fundingRequest.amount) {
+    error = `Proposal with id ${proposal.id} cannot be funded, because the common does not have enough balance!`
+  
+  }
+  
   createPayoutLog(
     {
       proposalId,
       description: 'Trying to update common balance',
+      data: { proposal, error }
     }
   );
+
+  if ( error ) throw new CommonError(error)
+
+  if (proposal.type !== PROPOSAL_TYPES.FUNDING_REQUEST) return // this will never happen. exited before. just for the tsc to calm down before next lines
 
   await updateCommonBalance(proposal.commonId, proposal.fundingRequest.amount * -1);
 
-  createPayoutLog(
-    {
-      proposalId,
-      description: 'Common balance updated successfully',
-    }
-  );
-
-  await proposalsDb.update(
+  let updatedProposal = await proposalsDb.update(
     {
       id: proposal.id,
       fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_INVOICE_UPLOAD,
       fundingState: PROPOSAL_FUNDING_STATE.IN_PROGRESS,
     }
   );
+
+  createPayoutLog(
+    {
+      proposalId,
+      description: 'Common balance updated successfully',
+      data: { proposal: updatedProposal }
+    }
+  );
+
 };

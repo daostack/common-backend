@@ -662,17 +662,17 @@ export const notifyData: Record<string, IEventObject> = {
   [EVENT_TYPES.FUNDING_REQUEST_INVOICES_NOT_UPLOADED]: {
     data: async (objectId: string): Promise<Record<string, any>> => {
 
-      await proposalsDb.update({
+      let proposal = await proposalsDb.update({
         id: objectId,
         invoicesNotUploadedNotificationsCounter: (FieldValue.increment(1) as any),
       });
 
-      createPayoutLog({ proposalId: objectId, description: 'Weekly cron: still no invoice uploaded' })
+      createPayoutLog({ proposalId: objectId, description: 'Weekly cron: still no invoice uploaded', data: { proposal } })
 
-      const proposalData = (await proposalsDb.getFunding(objectId));
+      const fundProposal = await proposalsDb.getFunding(objectId);
 
-      if (proposalData.invoicesNotUploadedNotificationsCounter > NOTIFICATIONS_CONFIG.MAX_INVOICES_NOT_UPLOADED_NOTIFICATIONS_COUNT) {
-        createPayoutLog({ proposalId: objectId, description: 'Weekly cron: time to upload the invoices has expired' })
+      if (fundProposal.invoicesNotUploadedNotificationsCounter > NOTIFICATIONS_CONFIG.MAX_INVOICES_NOT_UPLOADED_NOTIFICATIONS_COUNT) {
+        createPayoutLog({ proposalId: objectId, description: 'Weekly cron: time to upload the invoices has expired', data: { fundProposal } })
         await proposalsDb.update({
           id: objectId,
           state: FUNDING_REQUEST_STATE.EXPIRED_INVOICES_NOT_UPLOADED,
@@ -680,7 +680,7 @@ export const notifyData: Record<string, IEventObject> = {
 
         await createEvent({
           objectId,
-          userId: proposalData.proposerId,
+          userId: fundProposal.proposerId,
           type: EVENT_TYPES.FUNDING_REQUEST_REJECTED,
         });
 
@@ -688,8 +688,8 @@ export const notifyData: Record<string, IEventObject> = {
       }
 
       return {
-        proposalData,
-        proposerData: (await getUserById(proposalData.proposerId)).data(),
+        proposalData: fundProposal,
+        proposerData: (await getUserById(fundProposal.proposerId)).data(),
       };
     },
     notification: async ({ proposalData }: {

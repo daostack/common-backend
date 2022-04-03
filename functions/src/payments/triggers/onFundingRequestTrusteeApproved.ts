@@ -19,13 +19,14 @@ export const onFundingRequestTrusteeApproved = functions.firestore
 
             logger.notice("Trustees approved payout docs for proposal!", { proposalId: event.objectId });
 
-            const { proposerId } = await proposalsDb.getFunding(event.objectId);
+            const fundProposal = await proposalsDb.getFunding(event.objectId);
+            const proposerId = fundProposal.proposerId
 
             // check if user already has a seller
             const seller: ISeller = await sellerDb.get({ userId: proposerId }, false)
             if (seller?.status == 'approved') {
 
-                createPayoutLog({ proposalId: event.objectId, description: `found an approved seller for ${proposerId}` })
+                createPayoutLog( { proposalId: event.objectId, description: `found an approved seller for ${proposerId}`, data: { fundProposal } } )
                 await createEvent({
                     objectId: seller.id,
                     type: EVENT_TYPES.PAYME_SELLER_VALIDATION_APPROVED
@@ -33,14 +34,14 @@ export const onFundingRequestTrusteeApproved = functions.firestore
 
             } else {
 
-                createPayoutLog({ proposalId: event.objectId, description: 'Trying to create a new seller' })
-
+                createPayoutLog( { proposalId: event.objectId, description: 'Trying to create a new seller', data: { fundProposal } } )
+                
                 // create new seller
                 try {
-                    await createSeller(proposerId)
-                    createPayoutLog({ proposalId: event.objectId, description: 'Seller created successfuly' })
+                    let seller = await createSeller(proposerId)
+                    createPayoutLog( { proposalId: event.objectId, description: 'Seller created successfuly', data: { seller } } )
                 } catch (e) {
-                    createPayoutLog({ proposalId: event.objectId, description: 'Seller creation failed' })
+                    createPayoutLog( { proposalId: event.objectId, description: 'Seller creation failed', data: { proposerId } } )
                 }
 
 
