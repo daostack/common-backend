@@ -12,13 +12,7 @@ export const beginProposalFunding = async (proposalId: string): Promise<void> =>
   const proposal = await proposalsDb.get(proposalId);
   const common = await commonsDb.get(proposal.commonId);
 
-  createPayoutLog(
-    {
-      proposalId,
-      description: 'Begin proposal funding',
-      data: { proposal },
-    }
-  );
+  createPayoutLog( { proposalId, description: 'Begin proposal funding', data: { proposal } } )
 
   let error = ''
   
@@ -36,15 +30,10 @@ export const beginProposalFunding = async (proposalId: string): Promise<void> =>
   
   }
   
-  createPayoutLog(
-    {
-      proposalId,
-      description: 'Trying to update common balance',
-      data: { proposal, error }
-    }
-  );
-
-  if ( error ) throw new CommonError(error)
+  if ( error ) { 
+    createPayoutLog( { proposalId,  description: 'update common balance error', data: { error } } )
+    throw new CommonError(error)
+  }
 
   if (proposal.type !== PROPOSAL_TYPES.FUNDING_REQUEST) return // this will never happen. exited before. just for the tsc to calm down before next lines
 
@@ -58,12 +47,6 @@ export const beginProposalFunding = async (proposalId: string): Promise<void> =>
     }
   );
 
-  createPayoutLog(
-    {
-      proposalId,
-      description: 'Common balance updated successfully',
-      data: { proposal: updatedProposal }
-    }
-  );
+  createPayoutLog( { proposalId, description: 'Common balance updated successfully', data: { proposal: updatedProposal } } )
 
 };
