@@ -4,4 +4,5 @@ import * as yup from 'yup';
 export const createPayoutLogDataValidationScheme = yup.object({
     proposalId: yup.string().required(),
     description: yup.string().required(),
+    data: yup.object(),
 });

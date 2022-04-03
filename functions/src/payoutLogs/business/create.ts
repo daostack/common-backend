@@ -1,5 +1,5 @@
 import { validate } from '../../util/validate';
-import { payoutLogDb } from '../database';
+import { payoutLogDb } from '../db';
 import { IPayoutLog } from '../../shared/interfaces/IPayoutLog';
 import { CreatePayoutLogPayload } from '../../shared/types/CreatePayoutLogPayload';
 import { createPayoutLogDataValidationScheme } from '../../shared/schemas/createPayoutLog';
@@ -24,7 +24,8 @@ export const createPayoutLog = async (
 
   const payoutLog = await payoutLogDb.add({
     proposalId: payload.proposalId,
-    description: payload.description
+    description: payload.description,
+    data: payload.data
   });
 
   return payoutLog;
