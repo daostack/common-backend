@@ -36,7 +36,8 @@ export const withdrawFundsFromSellerToBank = functions.pubsub
                     await createPayoutLog(
                         {
                             proposalId,
-                            description: `[withdrawFundsFromSellerToBank cron] Trying to withdraw balance for the proposal: ${proposalId}`
+                            description: `[withdrawFundsFromSellerToBank cron] Trying to withdraw balance for the proposal: ${proposalId}`,
+                            data: { proposal }
                         }
                     );
 
@@ -47,13 +48,15 @@ export const withdrawFundsFromSellerToBank = functions.pubsub
                             {
                                 proposalId,
                                 description: `[withdrawFundsFromSellerToBank cron] Successfully withdrawn balance for the proposal: ${proposalId}`,
+                                data: { withdrawnBalanceResponse }
                             }
                         );
                     } else {
                         await createPayoutLog(
                             {
                                 proposalId,
-                                description: `[withdrawFundsFromSellerToBank cron] Failed to withdraw balance for the proposal: ${proposalId}`
+                                description: `[withdrawFundsFromSellerToBank cron] Failed to withdraw balance for the proposal: ${proposalId}`,
+                                data: { withdrawnBalanceResponse }
                             }
                         );
 

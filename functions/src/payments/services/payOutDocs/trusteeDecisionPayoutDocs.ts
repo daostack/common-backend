@@ -13,7 +13,7 @@ export const trusteeDecisionPayoutDocs = async ({ approved, proposalId, rejectio
     // payoutlog
 
     if (approved) {
-        await proposalsDb.update({
+        let proposal = await proposalsDb.update({
             id: proposalId,
             fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_SELLER_APPROVAL,
             trusteeApprovedAt: admin.firestore.Timestamp.now(),
@@ -24,13 +24,13 @@ export const trusteeDecisionPayoutDocs = async ({ approved, proposalId, rejectio
             type: EVENT_TYPES.FUNDING_REQUEST_TRUSTEE_APPROVED
         });
 
-        createPayoutLog({ proposalId: proposalId, description: 'Trustees decision: Approved.' })
+        createPayoutLog( { proposalId, description: 'Trustees decision: Approved.', data: { proposal } } )
 
         return;
 
     } else {
 
-        createPayoutLog({ proposalId: proposalId, description: 'Trustees decision: Not Approved.' })
+        createPayoutLog( { proposalId, description: 'Trustees decision: Not Approved.' } )
 
     }
 

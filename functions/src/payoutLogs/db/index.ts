@@ -1,7 +1,7 @@
 import { db } from '../../util';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 
-import { addPayoutLog } from './addPayoutLog';
+import { addPayoutLog } from './add';
 import { IPayoutLog } from '../../shared/interfaces/IPayoutLog';
 
 export const PayoutLogCollection = db.collection(COLLECTIONS.PayoutLogs)

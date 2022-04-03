@@ -12,5 +12,9 @@ export interface IPayoutLog extends IBaseEntity {
      */
     description: string;
 
+    /**
+     * additional data for this log
+     */
+    data: object;
 
 }
