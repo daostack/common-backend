@@ -1,38 +1,53 @@
 import { NextFunction, Request, Response } from 'express';
 import { responseExecutor } from '../../util';
 import { validate } from '../../util';
-import { GovernanceDraft, governanceSchema } from '../../shared/schemas/governance/governanceDraft'
+import { governanceSchema } from '../../shared/schemas/governance/governanceDraft'
 import { governanceService } from '../services';
-import { GovernanceDb } from '../db';
+import { governanceDb } from '../db';
 import { Governance } from '../../shared/interfaces/governance/Governance';
 import { v4 } from 'uuid';
+import { BaseEntity } from '../../shared/types/BaseEntity';
+import { commonsDb } from '../../commons/db';
 
-type GovernanceCreationRequest = Request<{ [key in string] }, unknown, { governanceDraft: GovernanceDraft }>
 
 /**
  * The assumption is the common already exists as draft
  */
-export const create = async (req: GovernanceCreationRequest, res: Response, next: NextFunction) =>
+export const create = async (req: Request, res: Response, next: NextFunction) =>
     await responseExecutor(
         async () => {
             // const { user: { uid: userId } } = req;
 
-            const { governanceDraft } = req.body;
+            const validatedGovernanceDraft = await validate(req.body, governanceSchema);
 
-            const validatedGovernanceDraft = await validate(governanceDraft, governanceSchema);
+            // await commonsDb.get(validatedGovernanceDraft.commonId);
 
             try {
-                GovernanceDb.get({ commonId: governanceDraft.commonId })
+                governanceDb.get({ commonId: validatedGovernanceDraft.commonId })
             } catch (e) {
-                logger.notice("could not find governance, creating...", governanceDraft)
+                logger.notice("could not find governance, creating...", validatedGovernanceDraft)
             }
 
             const { proposals, actions, circles, tokenPool, consequences, commonId, unstructuredRules } = validatedGovernanceDraft;
 
             const formattedUnstructuredRules = unstructuredRules.reduce((prev, next) => ({ ...prev, [v4()]: next }), {})
 
-            const structuredGovernance: Governance = {
-                proposals,
+            const formattedProposals = {};
+
+            Object.keys(proposals).forEach(proposalKey => {
+                formattedProposals[proposalKey] = {
+                    limitiations: proposals[proposalKey].limitations,
+                    global: {
+                        ...proposals[proposalKey].global,
+                        quorum: proposals[proposalKey].global.quorum.reduce((prev, next) => ({ ...prev, [next.circleId]: { amount: next.amount } }), {})
+                    }
+                }
+            })
+
+            const formattedCircles = circles.reduce((prev, next) => ({ ...prev, [next.id]: next }), {})
+
+            const structuredGovernance: Omit<Governance, BaseEntity> = {
+                proposals: formattedProposals,
                 circles: formattedCircles,
                 unstructuredRules: formattedUnstructuredRules,
                 actions,

@@ -16,4 +16,4 @@ export const GovernanceCollection = db.collection(COLLECTIONS.Governance)
         }
     });
 
-export const GovernanceDb = { create, get }
+export const governanceDb = { create, get }

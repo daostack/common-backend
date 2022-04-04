@@ -22,6 +22,8 @@ export const get = async (commonId: string): Promise<ICommon> => {
             .get()
     ).data() as Nullable<ICommon>;
 
+    logger.info(common)
+
     if (!common) throw new NotFoundError(commonId, 'common');
 
     return common;

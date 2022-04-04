@@ -4,15 +4,12 @@ import { PROPOSALS } from '../../enums/governance/PROPOSALS';
 import { CONSEQUENCES } from '../../enums/governance/CONSEQUENCES';
 import { MATH } from '../../enums/MATH';
 
+
 // Used only to validate governance creation arguments
-
-// for some reason, TS is inferring that all of the nested objects are optional,
-// if this becomes an issue in dev, we'll need to infer types with Required as was done for the governance schema type
-
 
 const globalProposalRules = object({
     duration: number().required(),
-    quorum: array().of(object({ circleId: string().uuid().required(), amount: number().required() }).required()).required(),
+    quorum: array().of(object({ circleId: string().uuid().required(), amount: number().required() })).required(),
     forMin: number().min(0).max(100).required(),
     againstMax: number().min(0).max(100).required()
 })
@@ -37,8 +34,8 @@ const circle = object({
     id: string().uuid().required(),
     name: string().required(),
     reputation: reputation.required(),
-    allowedActions: object({ [typeof ACTIONS]: boolean().oneOf([true]) }).required(),
-    allowedProposals: object({ [typeof PROPOSALS]: boolean().oneOf([true]) }).required()
+    allowedActions: object({ [typeof ACTIONS]: boolean().oneOf([true]) }),
+    allowedProposals: object({ [typeof PROPOSALS]: boolean().oneOf([true]) })
 })
 
 const unstructuredRule = object({
@@ -47,7 +44,7 @@ const unstructuredRule = object({
 })
 
 const consequence = object({
-    tokens: number().required(),
+    tokens: number(),
     action: mixed<MATH>().oneOf(Object.values(MATH))
 })
 
