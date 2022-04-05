@@ -11,7 +11,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "tab:types:functions": "ttab -t 'Function Types compilation' npx tsc -w",
-    "tab:start": "ttab -t 'Firebase emulators' NODE_ENV=dev firebase emulators:start",
+    "tab:start": "ttab -t 'Firebase emulators' NODE_ENV=local firebase emulators:start",
     "dev": "npm run tab:start && npm run tab:types:functions",
     "shell": "firebase functions:shell",
     "deploy:dev": "npm run use:dev && ../env/env.sh -check && firebase deploy --only functions",
