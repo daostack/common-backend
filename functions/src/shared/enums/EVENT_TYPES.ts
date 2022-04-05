@@ -57,6 +57,7 @@ export enum EVENT_TYPES {
     SUBSCRIPTION_PAYMENT_STUCK = 'subscriptionPaymentStuck',
     SUBSCRIPTION_CANCELED_BY_USER = 'subscriptionCanceledByUser',
     SUBSCRIPTION_CANCELED_BY_PAYMENT_FAILURE = 'subscriptionCanceledByPaymentFailure',
+    SUBSCRIPTION_UPDATED = 'subscriptionUpdated',
 
     // Membership
     MEMBERSHIP_REVOKED = 'membershipRevoked',
