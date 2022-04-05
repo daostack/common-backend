@@ -3,7 +3,7 @@ import { MATH } from "../../enums/MATH"
 
 
 export interface Consequences {
-    [CONSEQUENCES.CORRECT_VOTE]: {
+    [CONSEQUENCES.SUCCESSFUL_INVITATION]: {
         tokens: number,
         action: MATH
     },

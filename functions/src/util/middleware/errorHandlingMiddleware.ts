@@ -32,10 +32,7 @@ export const errorHandling = async (err: Error, req: express.Request, res: expre
 
     createErrorResponse(req, res, new CommonError(
       err.message || err as unknown as string || 'Something bad happened',
-      {
-        error: err,
-        errorString: JSON.stringify(err)
-      }
+      err
     ));
   }
 

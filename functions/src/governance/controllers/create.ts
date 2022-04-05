@@ -1,6 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
 import { responseExecutor } from '../../util';
-import { validate } from '../../util';
 import { governanceSchema } from '../../shared/schemas/governance/governanceDraft'
 import { governanceService } from '../services';
 import { governanceDb } from '../db';
@@ -8,6 +7,8 @@ import { Governance } from '../../shared/interfaces/governance/Governance';
 import { v4 } from 'uuid';
 import { BaseEntity } from '../../shared/types/BaseEntity';
 import { commonsDb } from '../../commons/db';
+import { Proposals } from '../../shared/interfaces/governance/proposals';
+import { PROPOSALS } from '../../shared/enums/governance/PROPOSALS';
 
 
 /**
@@ -18,12 +19,12 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
         async () => {
             // const { user: { uid: userId } } = req;
 
-            const validatedGovernanceDraft = await validate(req.body, governanceSchema);
+            const validatedGovernanceDraft = await governanceSchema.validate(req.body, { abortEarly: false })
 
             // await commonsDb.get(validatedGovernanceDraft.commonId);
 
             try {
-                governanceDb.get({ commonId: validatedGovernanceDraft.commonId })
+                await governanceDb.get({ commonId: validatedGovernanceDraft.commonId })
             } catch (e) {
                 logger.notice("could not find governance, creating...", validatedGovernanceDraft)
             }
@@ -34,7 +35,7 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
 
             const formattedProposals = {};
 
-            Object.keys(proposals).forEach(proposalKey => {
+            (Object.keys(proposals) as Array<keyof typeof proposals>).forEach((proposalKey: PROPOSALS) => {
                 formattedProposals[proposalKey] = {
                     limitiations: proposals[proposalKey].limitations,
                     global: {
@@ -47,7 +48,7 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
             const formattedCircles = circles.reduce((prev, next) => ({ ...prev, [next.id]: next }), {})
 
             const structuredGovernance: Omit<Governance, BaseEntity> = {
-                proposals: formattedProposals,
+                proposals: formattedProposals as Partial<Proposals>,
                 circles: formattedCircles,
                 unstructuredRules: formattedUnstructuredRules,
                 actions,
