@@ -1,13 +1,16 @@
 import * as functions from 'firebase-functions';
-
+import { env } from '../shared/configs/env';
+import { ENVIRONMENTS } from '../shared/enums/ENVIRONMENTS';
 import backupUtil from '../util/backup';
 
 export const backup = functions.pubsub
   .schedule('0 */3 * * *')
   .onRun(async () => {
-    logger.info('🚀 Beginning backup procedure');
+    if (env.environment === ENVIRONMENTS.PRODUCTION) {
+      logger.info('🚀 Beginning backup procedure');
 
-    await backupUtil.backup();
+      await backupUtil.backup();
 
-    logger.info('✨ Backup procedure done successfully');
+      logger.info('✨ Backup procedure done successfully');
+    }
   });
