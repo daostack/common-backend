@@ -37,16 +37,16 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
 
             const { proposals, actions, circles, tokenPool, consequences, commonId, unstructuredRules } = validatedGovernanceDraft;
 
-            const existingProposals = Object.keys(proposals)
-            const existingActions = Object.keys(actions)
+            const governanceActions = Object.keys(actions)
+            const governanceProposals = Object.keys(proposals)
 
             const formattedCircles = circles.reduce((prev, next) => {
 
                 const allowedActions = Object.keys(next.allowedActions);
                 const allowedProposals = Object.keys(next.allowedProposals);
 
-                const actionsContained = allowedActions.every(action => existingActions.includes(action));
-                const proposalsContained = allowedProposals.every(proposal => existingProposals.includes(proposal));
+                const actionsContained = allowedActions.every(action => governanceActions.includes(action));
+                const proposalsContained = allowedProposals.every(proposal => governanceProposals.includes(proposal));
 
                 if (!actionsContained) throw new ArgumentError("actions in circle are not contained in the governance definition", next)
                 if (!proposalsContained) throw new ArgumentError("proposals in circle are not contained in the governance definition", next)
