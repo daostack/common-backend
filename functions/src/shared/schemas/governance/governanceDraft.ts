@@ -52,13 +52,13 @@ const globalProposalRules = object({
     againstMax: number().min(0).max(100).required()
 }).strict(true).noUnknown(true)
 
-const memberAdmittance = object({
+const proposal = object({
     global: globalProposalRules.required(),
     limitations: object({}).required()
 }).default(undefined).strict(true).noUnknown(true)
 
 const proposals = object({
-    [PROPOSALS.MEMBER_ADMITTANCE]: memberAdmittance
+    [PROPOSALS.MEMBER_ADMITTANCE]: proposal
 }).strict(true).noUnknown(true)
 
 

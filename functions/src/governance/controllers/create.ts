@@ -1,14 +1,16 @@
 import { NextFunction, Request, Response } from 'express';
+import { v4 } from 'uuid';
+import { governanceDb } from '../db';
+import { commonsDb } from '../../commons/db';
+import { governanceService } from '../services';
+import { BaseEntity } from '../../shared/types/BaseEntity';
+import { ArgumentError } from '../../util/errors';
 import { responseExecutor } from '../../util';
 import { governanceSchema } from '../../shared/schemas/governance/governanceDraft'
-import { governanceService } from '../services';
-import { governanceDb } from '../db';
 import { Governance } from '../../shared/interfaces/governance/Governance';
-import { v4 } from 'uuid';
-import { BaseEntity } from '../../shared/types/BaseEntity';
-import { commonsDb } from '../../commons/db';
 import { Proposals } from '../../shared/interfaces/governance/proposals';
 import { PROPOSALS } from '../../shared/enums/governance/PROPOSALS';
+
 
 
 /**
@@ -21,17 +23,36 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
 
             const validatedGovernanceDraft = await governanceSchema.validate(req.body, { abortEarly: false })
 
-            // await commonsDb.get(validatedGovernanceDraft.commonId);
+            await commonsDb.get(validatedGovernanceDraft.commonId);
+
+            let existingGovernance: Governance | undefined;
 
             try {
-                await governanceDb.get({ commonId: validatedGovernanceDraft.commonId })
+                existingGovernance = await governanceDb.get({ commonId: validatedGovernanceDraft.commonId })
             } catch (e) {
                 logger.notice("could not find governance, creating...", validatedGovernanceDraft)
             }
 
+            if (existingGovernance) throw new ArgumentError("Governance for common already exists", { commonId: validatedGovernanceDraft.commonId })
+
             const { proposals, actions, circles, tokenPool, consequences, commonId, unstructuredRules } = validatedGovernanceDraft;
 
-            const formattedUnstructuredRules = unstructuredRules.reduce((prev, next) => ({ ...prev, [v4()]: next }), {})
+            const existingProposals = Object.keys(proposals)
+            const existingActions = Object.keys(actions)
+
+            const formattedCircles = circles.reduce((prev, next) => {
+
+                const allowedActions = Object.keys(next.allowedActions);
+                const allowedProposals = Object.keys(next.allowedProposals);
+
+                const actionsContained = allowedActions.every(action => existingActions.includes(action));
+                const proposalsContained = allowedProposals.every(proposal => existingProposals.includes(proposal));
+
+                if (!actionsContained) throw new ArgumentError("actions in circle are not contained in the governance definition", next)
+                if (!proposalsContained) throw new ArgumentError("proposals in circle are not contained in the governance definition", next)
+
+                return ({ ...prev, [next.id]: next });
+            }, {})
 
             const formattedProposals = {};
 
@@ -40,12 +61,12 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
                     limitiations: proposals[proposalKey].limitations,
                     global: {
                         ...proposals[proposalKey].global,
-                        quorum: proposals[proposalKey].global.quorum.reduce((prev, next) => ({ ...prev, [next.circleId]: { amount: next.amount } }), {})
+                        quorum: proposals[proposalKey].global.quorum.reduce((prev: Partial<Proposals>, next: { circleId: string; amount: number; }) => ({ ...prev, [next.circleId]: { amount: next.amount } }), {})
                     }
                 }
             })
 
-            const formattedCircles = circles.reduce((prev, next) => ({ ...prev, [next.id]: next }), {})
+            const formattedUnstructuredRules = unstructuredRules.reduce((prev, next) => ({ ...prev, [v4()]: next }), {})
 
             const structuredGovernance: Omit<Governance, BaseEntity> = {
                 proposals: formattedProposals as Partial<Proposals>,
