@@ -10,6 +10,10 @@ export const paymeListener = async (req: Request, res: Response, next: NextFunct
   await responseExecutor(
     async () => {
 
+      if (req.body?.notify_type === 'sale-complete') {
+        return;
+      }
+
       let err = ''
 
       // check if we get seller_id in the payload

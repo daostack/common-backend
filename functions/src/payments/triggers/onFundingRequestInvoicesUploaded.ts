@@ -12,10 +12,10 @@ export const onFundingRequestInvoicesUploaded = functions.firestore
     .onCreate(async (eventSnap, _context) => {
         const event = eventSnap.data() as IEvent;
         if (event.type === EVENT_TYPES.FUNDING_REQUEST_INVOICES_UPLOADED) {
-            await proposalsDb.update({
+            let proposal = await proposalsDb.update({
                 id: event.objectId,
                 fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_INVOICE_APPROVAL
             })
-            createPayoutLog({ proposalId: event.objectId, description: 'Invoices Uploaded' })
+            createPayoutLog( { proposalId: event.objectId, description: 'Invoices Uploaded', data: { proposal } } )
         }
     });

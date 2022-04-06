@@ -36,26 +36,31 @@ export const transferFundsToWalletsPayme = functions.pubsub
                         commonId
                     } = proposal;
 
-                    const { paymeSellerId } = await sellerDb.get({ userId: proposerId });
+                    let seller = await sellerDb.get({ userId: proposerId });
+                    const paymeSellerId = seller.paymeSellerId
+
+                    const tramsferFundsRequest = {
+                        fromSeller: await getTrusteeStoreKey(),
+                        toSeller: paymeSellerId,
+                        actualAmountFromInvoices,
+                    }
 
                     await createPayoutLog(
                         {
                             proposalId,
                             description: `[transferFundsToWalletsPayme cron] Trying to transfer funds for the proposal: ${proposalId}`,
+                            data: { proposal, seller, tramsferFundsRequest }
                         }
                     );
 
-                    const transferFundsResponse = await transferFunds({
-                        fromSeller: await getTrusteeStoreKey(),
-                        toSeller: paymeSellerId,
-                        actualAmountFromInvoices,
-                    });
+                    const transferFundsResponse = await transferFunds(tramsferFundsRequest);
 
                     if (transferFundsResponse === true) {
                         await createPayoutLog(
                             {
                                 proposalId,
                                 description: `[transferFundsToWalletsPayme cron] Successfully transferred funds for the proposal: ${proposalId}`,
+                                data: { transferFundsResponse }
                             }
                         );
 
@@ -68,7 +73,8 @@ export const transferFundsToWalletsPayme = functions.pubsub
                         await createPayoutLog(
                             {
                                 proposalId,
-                                description: `[transferFundsToWalletsPayme cron] Failed to transfer funds for the proposal: ${proposalId}`
+                                description: `[transferFundsToWalletsPayme cron] Failed to transfer funds for the proposal: ${proposalId}`,
+                                data: { transferFundsResponse }
                             }
                         );
 
@@ -78,7 +84,8 @@ export const transferFundsToWalletsPayme = functions.pubsub
                     await createPayoutLog(
                         {
                             proposalId,
-                            description: `[transferFundsToWalletsPayme cron] Trying to withdraw balance for the proposal: ${proposalId}`
+                            description: `[transferFundsToWalletsPayme cron] Trying to withdraw balance for the proposal: ${proposalId}`,
+                            data: { proposerId }
                         }
                     );
 
@@ -89,13 +96,15 @@ export const transferFundsToWalletsPayme = functions.pubsub
                             {
                                 proposalId,
                                 description: `[transferFundsToWalletsPayme cron] Successfully withdrawn balance for the proposal: ${proposalId}`,
+                                data: { withdrawnBalanceResponse }
                             }
                         );
                     } else {
                         await createPayoutLog(
                             {
                                 proposalId,
-                                description: `[transferFundsToWalletsPayme cron] Failed to withdraw balance for the proposal: ${proposalId}`
+                                description: `[transferFundsToWalletsPayme cron] Failed to withdraw balance for the proposal: ${proposalId}`,
+                                data: { withdrawnBalanceResponse }
                             }
                         );
 

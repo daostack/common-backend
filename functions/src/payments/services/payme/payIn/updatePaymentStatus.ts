@@ -11,6 +11,7 @@ import { getPaymentFee } from "../../../business/payme/payIn/getPaymentFee";
 import { ICard } from "../../../../shared/interfaces/payments/cards/ICard";
 import { createSubscriptionImmediateContribution } from "../../../../subscriptions/business/createImmediateContribution";
 import { updateCommonBalance } from '../../../../commons/business';
+import { throneCard } from "./throneCard";
 
 interface UpdatePaymentStatus {
     body: IPaymeCallbackUpdate,
@@ -35,6 +36,7 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
         buyer_key,
         payme_transaction_card_brand,
         buyer_card_mask,
+        buyer_card_exp
     }, identifiers: { commonId, paymentId, userId, amount }, query } = payload;
 
     const { saveCard = '0', contributionType } = query;
@@ -55,9 +57,13 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
                     fullName: payload.body.buyer_name,
                     metadata: {
                         network: payme_transaction_card_brand.toUpperCase(),
-                        digits: buyer_card_mask.substring(12)
+                        digits: buyer_card_mask.substring(12),
+                        expiration: buyer_card_exp
                     }
                 }, v4());
+
+                await throneCard(card)
+
             } catch (e) {
                 throw new CommonError('could not save card!', { payload })
             }
@@ -112,9 +118,13 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
                 fullName: payload.body.buyer_name,
                 metadata: {
                     network: payme_transaction_card_brand.toUpperCase(),
-                    digits: buyer_card_mask.substring(12)
+                    digits: buyer_card_mask.substring(12),
+                    expiration: buyer_card_exp
                 }
             }, v4());
+
+            await throneCard(card)
+
         } catch (e) {
             throw new CommonError('could not save card!', { payload })
         }
