@@ -19,9 +19,10 @@ export const processVote = async (vote: IVote, action: PROCESS_VOTE_ACTIONS): Pr
 
         const votesBefore = countVotes(proposal);
 
-        if (action === PROCESS_VOTE_ACTIONS.DELETE) {
+        if (action === PROCESS_VOTE_ACTIONS.DELETE || action === PROCESS_VOTE_ACTIONS.UPDATE) {
           proposal.votes = proposal.votes.filter(x => x.voterId != vote.voterId);
-        } else {
+        }
+        if (action === PROCESS_VOTE_ACTIONS.DEFAULT || action === PROCESS_VOTE_ACTIONS.UPDATE) {
           // Update the votes in the proposal document
           proposal.votes.push(
             {
