@@ -2,7 +2,7 @@ import admin from 'firebase-admin';
 import Timestamp = admin.firestore.Timestamp;
 
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { ICommon } from '../../shared/interfaces/commons/ICommon';
+import { Common } from '../../shared/interfaces/commons/Common';
 import { proposalsDb } from '../../proposals/db';
 import { commonsDb } from '../db';
 import { createEvent } from '../../util/db/eventDbService';
@@ -16,7 +16,7 @@ import { isCommonMember } from './';
  * @param common - The common, to which the user will be added
  * @param userId - The ID of the user, that will be added
  */
-export const addCommonMember = async (common: ICommon, userId: string): Promise<ICommon> => {
+export const addCommonMember = async (common: Common, userId: string): Promise<Common> => {
   if (!isCommonMember(common, userId)) {
     common.members.push({
       userId,

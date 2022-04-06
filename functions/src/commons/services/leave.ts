@@ -8,7 +8,7 @@ import { removeCommonMember } from '../business/removeCommonMember'
 import { cancelSubscription } from '../../subscriptions/business';
 import { CANCELLATION_REASON } from '../../shared/enums/CANCELLATION_REASON';
 import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
-import { ICommon } from '../../shared/interfaces/commons/ICommon';
+import { Common } from '../../shared/interfaces/commons/Common';
 import { IProposal } from '../../shared/interfaces/proposals/IProposal';
 
 /**
@@ -33,7 +33,7 @@ export const leave = async (payload: LeaveCommonPayload): Promise<boolean> => {
     }
 
     // remove member from common
-    const common: ICommon = await commonsDb.get(commonId)
+    const common: Common = await commonsDb.get(commonId)
     await removeCommonMember(common, userId)
 
     // fire the event

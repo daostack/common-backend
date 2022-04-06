@@ -1,5 +1,5 @@
 import { Nullable } from '../../shared/types/Nullable';
-import { ICommon } from '../../shared/interfaces/commons/ICommon';
+import { Common } from '../../shared/interfaces/commons/Common';
 import { CommonsCollection } from './index';
 import { ArgumentError, NotFoundError } from '../../util/errors';
 
@@ -13,14 +13,14 @@ import { ArgumentError, NotFoundError } from '../../util/errors';
  *
  * @returns - The found common
  */
-export const get = async (commonId: string): Promise<ICommon> => {
+export const get = async (commonId: string): Promise<Common> => {
     if (!commonId) throw new ArgumentError('commonId', commonId);
 
     const common = (
         await CommonsCollection
             .doc(commonId)
             .get()
-    ).data() as Nullable<ICommon>;
+    ).data() as Nullable<Common>;
 
     logger.info(common)
 

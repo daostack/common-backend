@@ -1,5 +1,5 @@
 import { IProposal } from '../../../shared/interfaces/proposals/IProposal';
-import { ICommon } from '../../../shared/interfaces/commons/ICommon';
+import { Common } from '../../../shared/interfaces/commons/Common';
 import { VOTE_OUTCOME } from '../../../shared/enums/VOTE_OUTCOME';
 import { commonsDb } from '../../../commons/db';
 import { countVotes } from '../';
@@ -15,7 +15,7 @@ import { ArgumentError } from '../../../util/errors';
  *
  * @returns - Boolean specifying if the proposal has majority in either of the votes
  */
-export const hasAbsoluteMajority = async (proposal: IProposal, common?: ICommon): Promise<boolean> => {
+export const hasAbsoluteMajority = async (proposal: IProposal, common?: Common): Promise<boolean> => {
   if (!proposal)
     throw new ArgumentError('proposal', proposal);
 

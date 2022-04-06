@@ -1,4 +1,4 @@
-import { ICommon } from '../shared/interfaces/commons/ICommon';
+import { Common } from '../shared/interfaces/commons/Common';
 import { IDiscussion } from '../shared/interfaces/discussions/IDiscussion';
 import { IDiscussionMessage } from '../shared/interfaces/discussions/IDiscussionMessage';
 import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
@@ -88,14 +88,14 @@ export const eventData: Record<string, IEventData> = {
   [EVENT_TYPES.COMMON_CREATED]: {
     eventObject: async (commonId: string): Promise<any> => (await commonsDb.get(commonId)),
 
-    notifyUserFilter: (common: ICommon): string[] => {
+    notifyUserFilter: (common: Common): string[] => {
       return [common.members[0].userId];
     }
   },
   [EVENT_TYPES.COMMON_CREATION_FAILED]: {
     eventObject: async (commonId: string): Promise<any> => (await commonsDb.get(commonId)),
 
-    notifyUserFilter: (common: ICommon): string[] => {
+    notifyUserFilter: (common: Common): string[] => {
       return [common.members[0].userId];
     }
   },
@@ -146,7 +146,7 @@ export const eventData: Record<string, IEventData> = {
   [EVENT_TYPES.COMMON_WHITELISTED]: {
     eventObject: async (commonId: string): Promise<any> => (await commonsDb.get(commonId)),
 
-    notifyUserFilter: async (common: ICommon): Promise<string[]> => {
+    notifyUserFilter: async (common: Common): Promise<string[]> => {
       const allUsers = await getAllUsers();
       const usersId = allUsers.map((user) => user.uid);
       return excludeOwner(usersId, common.members[0].userId);

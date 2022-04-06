@@ -1,11 +1,13 @@
 import { IBaseEntity } from '../IBaseEntity';
-import { ICommonMember } from './ICommonMember';
-import { ICommonLink } from './ICommonLink';
-import { ICommonMetadata } from './ICommonMetadata';
-
+import { CommonMember } from './CommonMember';
+import { CommonLink } from './CommonLink';
+import { CommonMetadata } from './CommonMetadata';
+import { COMMON_STATE } from '../../enums/COMMON_STATE';
 import { COMMON_REGISTERED } from '../../enums/COMMON_REGISTERED';
+import { firestore } from 'firebase-admin';
 
-export interface ICommon extends IBaseEntity {
+
+export interface Common extends IBaseEntity {
     /**
      * The name of the common showed in the app and
      * other places (email, notification etc.)
@@ -17,6 +19,16 @@ export interface ICommon extends IBaseEntity {
      * the common profile page
      */
     image: string;
+
+    /**
+     * List of links, that the common provided
+     */
+    links: CommonLink[];
+
+    /**
+     * The common metadata properties
+     */
+    metadata: CommonMetadata;
 
     /**
      * The currently available funds of
@@ -36,20 +48,6 @@ export interface ICommon extends IBaseEntity {
      */
     raised: number;
 
-    /**
-     * List of all users, that are members of this common
-     */
-    members: ICommonMember[];
-
-    /**
-     * List of links, that the common provided
-     */
-    links: ICommonLink[];
-
-    /**
-     * The common metadata properties
-     */
-    metadata: ICommonMetadata;
 
     /**
      * The whitelisting status of the common
@@ -57,11 +55,9 @@ export interface ICommon extends IBaseEntity {
     register: COMMON_REGISTERED;
 
     /**
-     * if the common is active:
-     * less than 2 members
-     * balance is 0
-     * new commons will be considered as active (true),
-     * according to product requirments we'll mark them as inactive
+     * Subcollection of users, since a collection cant exist and be empty, it might be null until members are added.
      */
-    active: boolean;
+    members: firestore.CollectionReference<CommonMember> | null;
+
+    state: COMMON_STATE;
 }

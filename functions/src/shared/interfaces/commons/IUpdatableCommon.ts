@@ -1,5 +1,5 @@
-import { ICommon } from './ICommon';
+import { Common } from './Common';
 
-export interface IUpdatableCommon extends Partial<ICommon> {
+export interface IUpdatableCommon extends Partial<Common> {
     id: string;
 }

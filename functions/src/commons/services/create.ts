@@ -5,7 +5,7 @@ import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { commonsDb } from '../db';
 
-import { ICommonLink } from '../../shared/interfaces/commons/ICommonLink';
+import { CommonLink } from '../../shared/interfaces/commons/CommonLink';
 import { COMMON_REGISTERED } from '../../shared/enums/COMMON_REGISTERED';
 import { CreateCommonPayload } from '../../shared/types/CreateCommonPayload';
 import { CommonError } from '../../util/errors';
@@ -54,12 +54,9 @@ export const create = async (payload: CreateCommonPayload) => {
         name,
         image,
 
-        links: (links as ICommonLink[]) || [],
+        links: (links as CommonLink[]) || [],
 
-        members: [{
-            userId,
-            joinedAt: Timestamp.now(),
-        }],
+        members: null,
 
         metadata: {
             byline,
@@ -73,6 +70,8 @@ export const create = async (payload: CreateCommonPayload) => {
         },
 
         register: COMMON_REGISTERED.NA,
+        raised: 0,
+        balance: 0,
         reservedBalance: 0,
         active: isCommonActive,
     });

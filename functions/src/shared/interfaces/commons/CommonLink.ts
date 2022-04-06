@@ -1,9 +1,9 @@
-export interface ICommonLink {
+export interface CommonLink {
     /**
      * The title of the link
      */
     title: string;
-  
+
     /**
      * The address, to which the link is pointing
      */

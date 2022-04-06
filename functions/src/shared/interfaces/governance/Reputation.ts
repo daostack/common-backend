@@ -7,5 +7,5 @@ export interface Reputation {
     successfulInvitations: number
     failedVoting: number
     successfulVoting: number
-    timeInCommon: Date
+    timeInCommon: number
 }

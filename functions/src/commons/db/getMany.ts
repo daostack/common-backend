@@ -1,5 +1,5 @@
 import { CommonsCollection } from './';
-import { ICommon } from '../../shared/interfaces/commons/ICommon';
+import { Common } from '../../shared/interfaces/commons/Common';
 import { IGetCommonsOptions } from '../../shared/interfaces/commons/IGetCommonsOptions';
 import { CommonError } from '../../util/errors';
 
@@ -8,7 +8,7 @@ import { CommonError } from '../../util/errors';
  *
  * @param options - List of params that all of the returned common must match
  */
-export const getMany = async (options: IGetCommonsOptions): Promise<ICommon[]> => {
+export const getMany = async (options: IGetCommonsOptions): Promise<Common[]> => {
     const {
         commonId,
         active,

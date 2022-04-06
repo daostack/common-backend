@@ -3,7 +3,7 @@ import { v4 } from 'uuid';
 
 import { commonHistoryCollection } from './index';
 import { ICommonEditHistory } from '../../shared/interfaces/commons/ICommonEditHistory';
-import { ICommon } from '../../shared/interfaces/commons/ICommon';
+import { Common } from '../../shared/interfaces/commons/Common';
 import { IUpdatableCommon } from '../../shared/interfaces/commons/IUpdatableCommon';
 
 /**
@@ -13,7 +13,7 @@ import { IUpdatableCommon } from '../../shared/interfaces/commons/IUpdatableComm
  * @param commonUpdate     - info of the common that needs to be updated includeing
  *                           the new common to save and the user responsible for the changes
  */
-export const addCommonHistory = async (originalCommon: ICommon, changes: IUpdatableCommon, userId: string): Promise<ICommonEditHistory> => {
+export const addCommonHistory = async (originalCommon: Common, changes: IUpdatableCommon, userId: string): Promise<ICommonEditHistory> => {
   const commonHistoryRecordDoc: ICommonEditHistory = {
     id: v4(),
     createdAt: firestore.Timestamp.now(),
@@ -21,7 +21,7 @@ export const addCommonHistory = async (originalCommon: ICommon, changes: IUpdata
     commonId: originalCommon.id,
     changedBy: userId,
     originalDocument: originalCommon,
-    newDocument: changes as ICommon,
+    newDocument: changes as Common,
   };
 
   await commonHistoryCollection

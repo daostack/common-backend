@@ -1,4 +1,4 @@
-import { ICommon } from '../../shared/interfaces/commons/ICommon';
+import { Common } from '../../shared/interfaces/commons/Common';
 import { commonsDb } from '../../commons/db';
 import { eventsDb } from '../../event/database';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
@@ -18,7 +18,7 @@ export const addJoinedAtDateToAllCommonMembers = async (): Promise<void> => {
   }
 }
 
-const addJoinedAtDate = async (common: ICommon): Promise<void> => {
+const addJoinedAtDate = async (common: Common): Promise<void> => {
   const members = common.members;
 
   common['membersBackup'] = {

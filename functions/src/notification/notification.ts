@@ -13,7 +13,7 @@ import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
 import { getUserById } from '../util/db/userDbService';
 import { discussionDb } from '../discussion/database';
 import { Utils } from '../util/util';
-import { ICommon } from '../shared/interfaces/commons/ICommon';
+import { Common } from '../shared/interfaces/commons/Common';
 import { IProposal } from '../shared/interfaces/proposals/IProposal';
 import { IDiscussion } from '../shared/interfaces/discussions/IDiscussion';
 import { ICard } from '../shared/interfaces/payments/cards/ICard';
@@ -50,7 +50,7 @@ const getNameString = (userData): string =>
  * @param  path       - the path for the notification navigation
  * @param  type       - the type of the item -> discussion, comment, proposals
  */
-const notifyModerators = (reporter: IUser, commonData: ICommon, path: string, type: string): Record<string, string> => ({
+const notifyModerators = (reporter: IUser, commonData: Common, path: string, type: string): Record<string, string> => ({
   title: `A ${type} was reported`,
   body: `The member ${getNameString(reporter)} reported a ${type} in "${commonData.name}"`,
   image: commonData.image || '',
@@ -67,7 +67,7 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     email: ({ commonData, userData }: {
-      commonData: ICommon;
+      commonData: Common;
       userData: IUser;
     }): IDynamicTemplateArgs[] => {
       return [
@@ -118,7 +118,7 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     notification: async ({ commonData, proposalData }: {
-      commonData: ICommon,
+      commonData: Common,
       proposalData: IProposal
     }): Promise<Record<string, any>> => {
       return {
@@ -129,7 +129,7 @@ export const notifyData: Record<string, IEventObject> = {
       }
     },
     email: ({ commonData, userData }: {
-      commonData: ICommon,
+      commonData: Common,
       userData: IUser,
     }): IDynamicTemplateArgs => {
       return {
@@ -156,7 +156,7 @@ export const notifyData: Record<string, IEventObject> = {
     },
     notification: async ({ proposalData, commonData, userData }: {
       proposalData: IFundingRequestProposal;
-      commonData: ICommon;
+      commonData: Common;
       userData: IUser;
     }): Promise<Record<string, any>> => {
       return {
@@ -177,7 +177,7 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     notification: async ({ commonData }: {
-      commonData: ICommon;
+      commonData: Common;
     }): Promise<Record<string, any>> => {
       return {
         title: 'A new Common was just featured!',
@@ -187,7 +187,7 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     email: ({ commonData, userData }: {
-      commonData: ICommon;
+      commonData: Common;
       userData: IUser;
     }): IDynamicTemplateArgs => {
       return {
@@ -221,7 +221,7 @@ export const notifyData: Record<string, IEventObject> = {
     },
     notification: async ({ reporter, commonData, path }): Promise<Record<string, string>> => notifyModerators(reporter, commonData, path, 'comment'),
     email: ({ commonData, reporter }: {
-      commonData: ICommon;
+      commonData: Common;
       reporter: IUser;
     }): IDynamicTemplateArgs => {
       return {
@@ -254,7 +254,7 @@ export const notifyData: Record<string, IEventObject> = {
     },
     notification: async ({ reporter, commonData, path, type }): Promise<Record<string, string>> => notifyModerators(reporter, commonData, path, type),
     email: ({ commonData, reporter }: {
-      commonData: ICommon;
+      commonData: Common;
       reporter: IUser;
     }): IDynamicTemplateArgs => {
       return {
@@ -289,7 +289,7 @@ export const notifyData: Record<string, IEventObject> = {
     },
     notification: async ({ reporter, commonData, path }): Promise<Record<string, string>> => notifyModerators(reporter, commonData, path, 'post'),
     email: ({ commonData, reporter }: {
-      commonData: ICommon;
+      commonData: Common;
       reporter: IUser;
     }): IDynamicTemplateArgs => {
       return {
@@ -330,7 +330,7 @@ export const notifyData: Record<string, IEventObject> = {
     },
     notification: async ({ proposalData, commonData }: { //FIXME: actualize the notification with a corresponding business requirements (change 'approved by' etc.)
       proposalData: IFundingRequestProposal;
-      commonData: ICommon;
+      commonData: Common;
     }): Promise<Record<string, any>> => {
       return {
         title: 'Your funding proposal was approved!',
@@ -342,7 +342,7 @@ export const notifyData: Record<string, IEventObject> = {
     email: ({ proposalOwnerData, proposalData, commonData }: {
       proposalOwnerData: IUser;
       proposalData: IFundingRequestProposal;
-      commonData: ICommon;
+      commonData: Common;
       cardMetadata: ICardMetadata;
     }): IDynamicTemplateArgs[] => {
       const from = proposalData.fundingRequest.amount === 0 ? env.mail.sender : env.mail.payoutEmail;
@@ -425,7 +425,7 @@ export const notifyData: Record<string, IEventObject> = {
     email: ({ user, proposal, common }: {
       user: IUser;
       proposal: IFundingRequestProposal;
-      common: ICommon;
+      common: Common;
     }): IDynamicTemplateArgs => ({
       dest: user.email,
       templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_ACCEPTED_INSUFFICIENT_FUNDS_USER_EN,
@@ -452,7 +452,7 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     notification: async ({ commonData }: {
-      commonData: ICommon;
+      commonData: Common;
     }): Promise<Record<string, string>> => {
       return {
         title: 'Congrats!',
@@ -462,7 +462,7 @@ export const notifyData: Record<string, IEventObject> = {
       }
     },
     email: ({ commonData, userData }: {
-      commonData: ICommon;
+      commonData: Common;
       userData: IUser;
     }): IDynamicTemplateArgs => {
       return {
@@ -486,7 +486,7 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     notification: async ({ commonData }: {
-      commonData: ICommon;
+      commonData: Common;
     }): Promise<Record<string, string>> => {
       return {
         title: `Bad news, your request to join "${commonData.name}" was rejected.`,
@@ -514,7 +514,7 @@ export const notifyData: Record<string, IEventObject> = {
     },
     notification: async ({ sender, commonData, path }: {
       sender: IUser;
-      commonData: ICommon;
+      commonData: Common;
       path: string;
     }): Promise<Record<string, string>> => (
       {
@@ -540,7 +540,7 @@ export const notifyData: Record<string, IEventObject> = {
     notification: async ({ discussion, creator, commonData, path }: {
       discussion: IDiscussion;
       creator: IUser;
-      commonData: ICommon;
+      commonData: Common;
       path: string;
     }): Promise<Record<string, string>> => (
       {
@@ -560,7 +560,7 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     email: ({ commonData, userData }: {
-      commonData: ICommon;
+      commonData: Common;
       userData: IUser;
     }): IDynamicTemplateArgs => {
       return {
@@ -798,7 +798,7 @@ export const notifyData: Record<string, IEventObject> = {
     },
     notification: async ({ proposalData, commonData }: {
       proposalData: IFundingRequestProposal;
-      commonData: ICommon
+      commonData: Common
     }): Promise<Record<string, any>> => {
       return {
         title: 'Your funding proposal was declined!',

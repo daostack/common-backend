@@ -1,4 +1,4 @@
-import { ICommon } from '../../shared/interfaces/commons/ICommon';
+import { Common } from '../../shared/interfaces/commons/Common';
 import { CommonError } from '../../util/errors';
 
 /**
@@ -11,7 +11,7 @@ import { CommonError } from '../../util/errors';
  *
  * @throws { CommonError } - If the user is not part of the common and the *throws* param is `true`
  */
-export const isCommonMember = (common: ICommon, userId: string, throws = false): boolean => {
+export const isCommonMember = (common: Common, userId: string, throws = false): boolean => {
   if (
     !common.members.find(member => member.userId === userId)
   ) {

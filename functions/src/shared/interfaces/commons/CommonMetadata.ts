@@ -1,6 +1,6 @@
 import { CONTRIBUTION } from '../../enums/CONTRIBUTION';
 
-export interface ICommonMetadata {
+export interface CommonMetadata {
     byline?: string;
     description?: string;
 

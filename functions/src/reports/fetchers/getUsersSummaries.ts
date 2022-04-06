@@ -14,7 +14,7 @@ import { BankAccountDetailsDb } from '../../payments/db/bankAccountDetails';
 import { discussionMessageDb } from '../../discussionMessage/database'
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
 import { GENDERS } from '../../shared/enums/GENDERS';
-import { ICommon } from '../../shared/interfaces/commons/ICommon';
+import { Common } from '../../shared/interfaces/commons/Common';
 
 export const getUsersSummaries = async () => {
     const users = await userDb.getMany({});
@@ -39,7 +39,7 @@ export const getUsersSummaries = async () => {
         );
     };
 
-    const getCommonsMemberingData = async (commons: Array<ICommon>, userId: string) => {
+    const getCommonsMemberingData = async (commons: Array<Common>, userId: string) => {
         const commonMembers = commons.filter(common => !!common.members.filter(member => (member.userId === userId)).length);
 
         const getMemberPayedSumsByCurrencies = async (commonId: string, userId: string) => {

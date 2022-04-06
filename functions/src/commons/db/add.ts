@@ -1,11 +1,9 @@
 import { v4 } from 'uuid';
 import { firestore } from 'firebase-admin';
 
-import { ICommon } from '../../shared/interfaces/commons/ICommon';
+import { Common } from '../../shared/interfaces/commons/Common';
 import { BaseEntity } from '../../shared/types/BaseEntity';
 import { CommonsCollection } from './';
-
-type OmittedCommonCreationProperties = 'raised' | 'balance';
 
 /**
  * Add the id to the passed common object and
@@ -13,32 +11,20 @@ type OmittedCommonCreationProperties = 'raised' | 'balance';
  *
  * @param common - The common that we want to save
  */
-export const add = async (
-  common: Omit<
-    ICommon,
-    (BaseEntity | OmittedCommonCreationProperties)
-  >
-): Promise<ICommon> => {
-  const commonDoc: ICommon = {
-    id: v4(),
+export const add = async (common: Omit<Common, BaseEntity>): Promise<Common> => {
+  const commonDoc = {
+    createdAt: firestore.Timestamp.now(),
+    updatedAt: firestore.Timestamp.now(),
 
-    createdAt: firestore.Timestamp.fromDate(new Date()),
-    updatedAt: firestore.Timestamp.fromDate(new Date()),
-
-    raised: 0,
-    balance: 0,
-    reservedBalance: 0,
 
     ...common,
   };
 
-  if (process.env.NODE_ENV === 'test') { //rethink
-    commonDoc['testCreated'] = true;
-  }
+  const id = v4();
 
-  await CommonsCollection
-    .doc(commonDoc.id)
-    .set(commonDoc);
+  const commonRef = CommonsCollection.doc(id);
 
-  return commonDoc;
+  await commonRef.set(commonDoc)
+
+  return { ...createdCommon, id };
 };
