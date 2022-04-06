@@ -57,28 +57,28 @@ export const onPaymeSellerValidationApproved = functions.firestore
                     actualAmountFromInvoices
                 }
 
-                createPayoutLog( { proposalId: proposal.id, description: 'Trying to transfer funds', data: { proposal: updatedProposal, transferFundsRequest } } )
+                createPayoutLog({ proposalId: proposal.id, description: 'Trying to transfer funds', data: { proposal: updatedProposal, transferFundsRequest } })
 
                 const transferFundsResponse = await transferFunds(transferFundsRequest)
 
                 if (transferFundsResponse == true) {
-                    createPayoutLog( { proposalId: proposal.id, description: 'Transferred funds successfully', data: { transferFundsResponse } } )
+                    createPayoutLog({ proposalId: proposal.id, description: 'Transferred funds successfully', data: { transferFundsResponse } })
                     await proposalsDb.update({
                         id: proposal.id,
                         fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_BANK_WITHDRAWAL,
                     })
 
                 } else {
-                    createPayoutLog( { proposalId: proposal.id, description: 'Failed to transfer funds', data: { transferFundsResponse } } )
+                    createPayoutLog({ proposalId: proposal.id, description: 'Failed to transfer funds', data: { transferFundsResponse } })
                     return
                 }
 
-                createPayoutLog( { proposalId: proposal.id, description: 'Trying to withdraw balance', data: { proposerId } } )
+                createPayoutLog({ proposalId: proposal.id, description: 'Trying to withdraw balance', data: { proposerId } })
                 const withdraw = await withdrawBalance(proposerId);
                 if (withdraw == true) {
-                    createPayoutLog( { proposalId: proposal.id, description: 'Transferred funds successfully', data: { withdraw } } )
+                    createPayoutLog({ proposalId: proposal.id, description: 'withdrawn balance successfully', data: { withdraw } })
                 } else {
-                    createPayoutLog( { proposalId: proposal.id, description: 'Failed to withdraw balance', data: { withdraw } } )
+                    createPayoutLog({ proposalId: proposal.id, description: 'Failed to withdraw balance', data: { withdraw } })
                     logger.error("could not withdraw funds!", { withdraw, proposal })
                     return
                 }
