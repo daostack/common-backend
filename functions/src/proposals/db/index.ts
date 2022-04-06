@@ -18,6 +18,7 @@ import {
 import {
     addVote,
     getVote,
+    updateVote,
     getAllProposalVotes,
     deleteVote,
 } from './votes';
@@ -47,6 +48,7 @@ export const proposalsDb = {
 export const votesDb = {
     add: addVote,
     get: getVote,
+    update: updateVote,
     getMany: getAllProposalVotes,
 
     delete: deleteVote,
