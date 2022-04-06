@@ -1,24 +1,13 @@
-import { PROPOSAL_FINAL_STATES } from '../../../shared/constants/PROPOSAL_FINAL_STATES';
-import { STATUS_CODES } from '../../../shared/enums/STATUS_CODES';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { VOTE_OUTCOME } from '../../../shared/enums/VOTE_OUTCOME';
 import { PROCESS_VOTE_ACTIONS } from '../../../shared/enums/PROCESS_VOTE_ACTIONS'
 import { IVote } from '../../../shared/interfaces/IVote';
 import { CreateVotePayload } from '../../../shared/types/CreateVotePayload';
-import { isCommonMember } from '../../../commons/business';
 import { commonsDb } from '../../../commons/db';
 import { createEvent } from '../../../util/db/eventDbService';
-import { CommonError } from '../../../util/errors';
-import {
-    proposalsDb,
-    votesDb,
-} from '../../db';
-import {
-    finalizeProposal,
-    hasVoted,
-    processVote,
-    isExpired,
-} from '../../business';
+import { checkVote } from './checkVote'
+import { proposalsDb, votesDb } from '../../db';
+import { processVote } from '../../business';
 
 /**
  * Cast a vote for proposal. Please note that where is no authentication check
@@ -44,45 +33,7 @@ export const createVote = async (payload: CreateVotePayload): Promise<IVote> => 
     const proposal = await proposalsDb.get(proposalId);
     const common = await commonsDb.get(proposal.commonId);
 
-    // Check if the user is in that common
-    if (!isCommonMember(common, voterId))
-        throw new CommonError(
-            'Cannot vote for proposals in commons that you are not member of',
-            {
-                statusCode: STATUS_CODES.Forbidden,
-                payload,
-                common,
-            }
-        );
-
-    // Check if the user has voted
-    if (await hasVoted(proposal, voterId))
-        throw new CommonError(
-            'Only one vote from one user is allowed on one proposal',
-            {
-                userMessage: 'You can only cast one vote per proposal',
-                statusCode: STATUS_CODES.UnprocessableEntity,
-                common,
-                payload,
-                proposal,
-            }
-        );
-
-    // Check if the proposal is expired
-    if (await isExpired(proposal)) {
-        // If the proposal is not in final state finalize it
-        if (!PROPOSAL_FINAL_STATES.includes(proposal.state))
-            await finalizeProposal(proposal);
-
-        throw new CommonError(
-            'Vote was tried to be cast on expired proposal',
-            {
-                userMessage: 'Cannot vote on expired proposals!',
-                statusCode: STATUS_CODES.UnprocessableEntity,
-                proposal,
-            }
-        );
-    }
+    await checkVote( proposal.id, voterId, PROCESS_VOTE_ACTIONS.DEFAULT )
 
     // Save the vote in the votes collection
     const vote = await votesDb.add({
