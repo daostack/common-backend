@@ -31,7 +31,7 @@ export const updateVote = async (payload: UpdateVotePayload, userId: string): Pr
         );
     }
 
-    await checkVote( vote.proposalId, vote.voterId )
+    await checkVote( vote.proposalId, vote.voterId, PROCESS_VOTE_ACTIONS.UPDATE )
 
     vote.outcome = payload.outcome
     

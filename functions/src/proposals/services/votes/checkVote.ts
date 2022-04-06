@@ -5,6 +5,7 @@ import { commonsDb } from '../../../commons/db';
 import { CommonError } from '../../../util/errors';
 import { proposalsDb } from '../../db';
 import { finalizeProposal, hasVoted, isExpired } from '../../business';
+import { PROCESS_VOTE_ACTIONS } from '../../../shared/enums/PROCESS_VOTE_ACTIONS'
 
 /**
  * Check before voting or updating a vote
@@ -18,7 +19,7 @@ import { finalizeProposal, hasVoted, isExpired } from '../../business';
  * @returns - nothing, just throws errors when there are problems.
  */
 
-export const checkVote = async (proposalId, voterId): Promise<void> => {
+export const checkVote = async (proposalId, voterId, voteAction): Promise<void> => {
 
     // Get the required data
     const proposal = await proposalsDb.get(proposalId);
@@ -34,7 +35,7 @@ export const checkVote = async (proposalId, voterId): Promise<void> => {
         );
 
     // Check if the user has voted
-    if (await hasVoted(proposal, voterId))
+    if ( voteAction == PROCESS_VOTE_ACTIONS.DEFAULT && await hasVoted(proposal, voterId) )
         throw new CommonError(
             'Only one vote from one user is allowed on one proposal',
             {
