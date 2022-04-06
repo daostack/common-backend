@@ -1,6 +1,5 @@
 import { IBaseEntity } from '../IBaseEntity';
 import { ICommonMember } from './ICommonMember';
-import { ICommonRule } from './ICommonRule';
 import { ICommonLink } from './ICommonLink';
 import { ICommonMetadata } from './ICommonMetadata';
 
@@ -41,12 +40,6 @@ export interface ICommon extends IBaseEntity {
      * List of all users, that are members of this common
      */
     members: ICommonMember[];
-
-    /**
-     * List of the rules, that a member must agree
-     * to be a part if the common
-     */
-    rules: ICommonRule[];
 
     /**
      * List of links, that the common provided

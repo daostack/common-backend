@@ -6,7 +6,6 @@ import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { commonsDb } from '../db';
 
 import { ICommonLink } from '../../shared/interfaces/commons/ICommonLink';
-import { ICommonRule } from '../../shared/interfaces/commons/ICommonRule';
 import { COMMON_REGISTERED } from '../../shared/enums/COMMON_REGISTERED';
 import { CreateCommonPayload } from '../../shared/types/CreateCommonPayload';
 import { CommonError } from '../../util/errors';
@@ -25,7 +24,6 @@ export const create = async (payload: CreateCommonPayload) => {
     const {
         name,
         image,
-        rules,
         links,
         userId,
         byline,
@@ -56,7 +54,6 @@ export const create = async (payload: CreateCommonPayload) => {
         name,
         image,
 
-        rules: (rules as ICommonRule[]) || [],
         links: (links as ICommonLink[]) || [],
 
         members: [{
