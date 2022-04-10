@@ -1,10 +1,13 @@
-import { IUpdatableCommon } from '../../shared/interfaces/commons/IUpdatableCommon';
+
+
 import { commonsDb } from '../db';
 import { UnauthorizedError } from '../../util/errors';
 import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { hasPermission } from '../../users/business';
 import { DeactivateCommonPayload } from '../../shared/types/DeactivateCommonPayload';
+import { COMMON_STATE } from '../../shared/enums/COMMON_STATE';
+import { CommonUpdate } from '../../shared/interfaces/commons/Common';
 
 /**
  * Deactivating the common with active = false
@@ -12,22 +15,17 @@ import { DeactivateCommonPayload } from '../../shared/types/DeactivateCommonPayl
  * @param userId - the current user
  * @return updatedCommon - the common doc after the update
  */
-export const deactivate = async (payload: DeactivateCommonPayload): Promise<IUpdatableCommon> => {
+export const deactivate = async (payload: DeactivateCommonPayload): Promise<CommonUpdate> => {
     const {
         userId,
         commonId,
     } = payload;
 
     if (
-        !(await hasPermission(userId, commonId))
+        !(await hasPermission())
     ) throw new UnauthorizedError();
 
-    const updatedCommon = await commonsDb.update(
-        {
-            id: commonId,
-            active: false,
-        }
-    );
+    const updatedCommon = await commonsDb.update({ state: COMMON_STATE.INACTIVE }, commonId);
 
     await createEvent({
         userId,

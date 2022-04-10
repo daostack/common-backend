@@ -2,7 +2,6 @@ import * as yup from 'yup';
 
 import { linkValidationSchema } from './link';
 import { URL_REGEX } from '../constants/URL_REGEX';
-import { CONTRIBUTION } from '../enums/CONTRIBUTION';
 
 // The validation schema for creating commons (and creating typings by inferring them)
 export const createCommonDataValidationScheme = yup.object({
@@ -22,17 +21,7 @@ export const createCommonDataValidationScheme = yup.object({
 
   description: yup.string(),
 
-  contributionAmount: yup.number().min(0).required(),
-
-  contributionType: yup
-    .string()
-    .oneOf(Object.values(CONTRIBUTION))
-    .default(CONTRIBUTION.ONE_TIME)
-    .required(),
-
   links: yup.array(linkValidationSchema).optional(),
-
-  zeroContribution: yup.boolean(),
 
   searchable: yup.boolean(), //.default(true),
 });

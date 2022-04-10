@@ -3,7 +3,6 @@ import { IDiscussionMessage } from '../shared/interfaces/discussions/IDiscussion
 import { COLLECTIONS } from '../shared/enums/COLLECTIONS';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
 import { createEvent } from '../util/db/eventDbService';
-import { forceCommonUpdatedAt } from '../util/helpers/forceCommonUpdatedAt';
 import { IDiscussion } from '../shared/interfaces/discussions/IDiscussion';
 import { discussionDb } from '../discussion/database'
 
@@ -12,7 +11,6 @@ exports.watchForNewMessages = functions.firestore
   .onCreate(async (snap) => {
     const discussionMessage = snap.data() as IDiscussionMessage;
     await countDiscussionMessages(discussionMessage.discussionId, +1);
-    await forceCommonUpdatedAt(discussionMessage.commonId);
     await createEvent({
       userId: discussionMessage.ownerId,
       objectId: snap.id,
@@ -29,7 +27,7 @@ exports.watchForDeletedMessages = functions.firestore
 
 async function countDiscussionMessages(discussionId: string, v: number) {
   try {
-    let discussion: IDiscussion = await discussionDb.getDiscussion(discussionId)
+    const discussion: IDiscussion = await discussionDb.getDiscussion(discussionId)
     let x = discussion.messageCount; if (!x) x = 0
     discussion.messageCount = x + v
     await discussionDb.updateDiscussion(discussionId, discussion)

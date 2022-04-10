@@ -1,12 +1,12 @@
 import { firestore } from 'firebase-admin';
 import { GovernanceCollection } from '.';
-import { BaseEntity } from '../../shared/types/BaseEntity';
+import { BaseEntity } from '../../shared/interfaces';
 import { Governance } from '../../shared/interfaces/governance/Governance';
 import { CommonError } from '../../util/errors';
 import { v4 } from 'uuid';
 
 
-export const create = async (governance: Omit<Governance, BaseEntity>): Promise<Governance> => {
+export const create = async (governance: Omit<Governance, keyof BaseEntity>): Promise<Governance> => {
 
     const governanceDoc: Omit<Governance, 'id'> = {
         createdAt: firestore.Timestamp.now(),

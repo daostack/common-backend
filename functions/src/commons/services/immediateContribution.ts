@@ -17,7 +17,7 @@ import {
 
 export const immediateContribution = async (payload: ImmediateContributionPayload) => {
     if (
-        !(await hasPermission(payload.userId, payload.commonId))
+        !(await hasPermission())
     ) throw new UnauthorizedError();
 
     const {
@@ -28,7 +28,7 @@ export const immediateContribution = async (payload: ImmediateContributionPayloa
         contributionType,
     } = payload;
 
-    const [ card ] = (await CardCollection.where('ownerId', '==', payload.userId).get()).docs;
+    const [card] = (await CardCollection.where('ownerId', '==', payload.userId).get()).docs;
 
     if (!card) {
         if (
@@ -73,6 +73,6 @@ export const immediateContribution = async (payload: ImmediateContributionPayloa
 
     if (payment?.error?.code)
         throw new CommonError('Could not finalize payment.', { payment });
-    
+
     return payment;
 };

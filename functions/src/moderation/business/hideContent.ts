@@ -27,8 +27,8 @@ export const hideContent = async (hideContentPayload: HideContentPayload): Promi
   );
 
   //Only users with permissions can hide content
-  const { itemId, commonId, userId, type } = hideContentPayload;
-  const isModerator = await hasPermission(userId, commonId);
+  const { itemId, userId, type } = hideContentPayload;
+  const isModerator = await hasPermission();
 
   if (!isModerator) {
     throw new UnauthorizedError();

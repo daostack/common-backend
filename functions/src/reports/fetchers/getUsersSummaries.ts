@@ -19,7 +19,7 @@ import { Common } from '../../shared/interfaces/commons/Common';
 export const getUsersSummaries = async () => {
     const users = await userDb.getMany({});
 
-    const nonEmtyCommons = (await commonsDb.getMany({})).filter(common => !!common.members.length);
+    const nonEmtyCommons = (await commonsDb.getMany({})).filter(common => common.members);
 
     const getUserBankAccountDetails = async (userId: string) => {
         const bankAccountDetails = (await BankAccountDetailsDb.getMany({ userId }))[0];
@@ -40,7 +40,7 @@ export const getUsersSummaries = async () => {
     };
 
     const getCommonsMemberingData = async (commons: Array<Common>, userId: string) => {
-        const commonMembers = commons.filter(common => !!common.members.filter(member => (member.userId === userId)).length);
+        const commonMembers = commons.filter(common => common.members);
 
         const getMemberPayedSumsByCurrencies = async (commonId: string, userId: string) => {
             if (!commonId || !userId) return null;
@@ -141,7 +141,7 @@ export const getUsersSummaries = async () => {
                 {
                     common_id: common.id,
                     common_name: common.name,
-                    joined_at: common.members.find(member => member.userId === userId).joinedAt,
+                    joined_at: (await common.members.doc(userId).get()).data().joinedAt,
                     payments: await getMemberPayedSumsByCurrencies(common.id, userId),
                     activities: await getMemberActivities(common.id, userId),
                     proposals: await getMemberProposalsData(common.id, userId)

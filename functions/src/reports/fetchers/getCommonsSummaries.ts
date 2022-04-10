@@ -7,30 +7,31 @@ import { commonsDb } from '../../commons/db';
 import { proposalsDb } from '../../proposals/db';
 import { userDb } from '../../users/db';
 import { discussionDb } from '../../discussion/database';
+import { COMMON_STATE } from '../../shared/enums/COMMON_STATE';
 
 export const getCommonsSummaries = async () => {
     const commons = await commonsDb.getMany(
         {
-            active: true,
+            state: COMMON_STATE.ACTIVE,
         }
     );
 
-    if(!commons || !commons.length) return null;
+    if (!commons || !commons.length) return null;
 
     const getCommonMembersList = async (userIds: Array<string>) =>
-        (await Promise.all(userIds.map(
-            async userId => {
-                const user = await userDb.get(userId);
+    (await Promise.all(userIds.map(
+        async userId => {
+            const user = await userDb.get(userId);
 
-                if(!user) return;
+            if (!user) return;
 
-                return ({
-                    id: user.uid,
-                    userName: getUserFullName(user),
-                    email: user.email,
-                });
-            }
-        ))); 
+            return ({
+                id: user.uid,
+                userName: getUserFullName(user),
+                email: user.email,
+            });
+        }
+    )));
 
     return (await Promise.all(
         commons.map(
@@ -41,19 +42,19 @@ export const getCommonsSummaries = async () => {
                             commonId: common.id,
                         }
                     );
-    
+
                     const commonDiscussions = await discussionDb.getDiscussions(
                         {
                             commonId: common.id
                         }
                     );
-    
+
                     const commonMembers = JSON.stringify(
                         await getCommonMembersList(
-                            common.members.map(member => member.userId)
+                            (await common.members.get()).docs.map(doc => doc.id)
                         )
                     );
-    
+
                     return (
                         {
                             id: common.id,
@@ -61,15 +62,15 @@ export const getCommonsSummaries = async () => {
                             balance: common.balance,
                             pending_balance: common.reservedBalance,
                             open_proposals_amount: commonProposals
-                                                    .filter(proposal => proposal.state === 'countdown')
-                                                    .length,
+                                .filter(proposal => proposal.state === 'countdown')
+                                .length,
                             total_proposals_amount: commonProposals.length,
-                            total_members_amount: common.members.length,
+                            total_members_amount: common.members || (await common.members.get()).docs.length,
                             total_discussions_amount: commonDiscussions.length,
                             members: commonMembers,
                         }
                     );
-                } catch(err){
+                } catch (err) {
                     logger.error('[getReportByType getCommonsSummaries]', err);
                     return null;
                 }

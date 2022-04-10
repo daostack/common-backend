@@ -2,8 +2,10 @@ import admin from 'firebase-admin';
 import FieldValue = admin.firestore.FieldValue;
 
 import { commonsDb } from '../db';
-import { IUpdatableCommon } from '../../shared/interfaces/commons/IUpdatableCommon';
+
+
 import { ArgumentError } from '../../util/errors';
+import { CommonUpdate } from '../../shared/interfaces/commons/Common';
 
 export const updateCommonReservedBalance = async (
   commonId: string,
@@ -25,12 +27,11 @@ export const updateCommonReservedBalance = async (
       }
     );
 
-  const updatePayload: IUpdatableCommon = {
-    id: commonId,
+  const updatePayload: CommonUpdate = {
 
     reservedBalance: FieldValue.increment(amount * -1) as any,
     balance: FieldValue.increment(amount - actualAmountFromInvoices) as any,
   };
 
-  await commonsDb.update(updatePayload);
+  await commonsDb.update(updatePayload, commonId);
 };

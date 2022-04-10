@@ -1,18 +1,21 @@
-import { IBaseEntity } from '../IBaseEntity';
+import { BaseEntity } from '../BaseEntity';
 import { CommonMember } from './CommonMember';
 import { CommonLink } from './CommonLink';
-import { CommonMetadata } from './CommonMetadata';
 import { COMMON_STATE } from '../../enums/COMMON_STATE';
 import { COMMON_REGISTERED } from '../../enums/COMMON_REGISTERED';
 import { firestore } from 'firebase-admin';
 
 
-export interface Common extends IBaseEntity {
+export interface Common extends BaseEntity {
     /**
      * The name of the common showed in the app and
      * other places (email, notification etc.)
      */
     name: string;
+
+    byline: string;
+
+    description: string;
 
     /**
      * The URL of the image, used as header for
@@ -26,9 +29,9 @@ export interface Common extends IBaseEntity {
     links: CommonLink[];
 
     /**
-     * The common metadata properties
-     */
-    metadata: CommonMetadata;
+    * Will this common appear in the search results page
+    */
+    searchable: boolean;
 
     /**
      * The currently available funds of
@@ -57,7 +60,11 @@ export interface Common extends IBaseEntity {
     /**
      * Subcollection of users, since a collection cant exist and be empty, it might be null until members are added.
      */
-    members: firestore.CollectionReference<CommonMember> | null;
+    readonly members: firestore.CollectionReference<CommonMember> | null;
+
+    readonly founderId: string;
 
     state: COMMON_STATE;
 }
+
+export type CommonUpdate = Partial<Omit<Common, keyof BaseEntity | 'founderId' | 'members'>>

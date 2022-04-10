@@ -1,6 +1,5 @@
 import { firestore } from 'firebase-admin';
-
-import { BaseEntity } from '../../../shared/types/BaseEntity';
+import { BaseEntity } from '../../../shared/interfaces';
 import { SharedOmit } from '../../../shared/types/SharedOmit';
 
 import { ICard } from '../../../shared/interfaces/payments/cards/ICard';
@@ -12,7 +11,7 @@ import { CardCollection } from './index';
  *
  * @param card - the card to be saved
  */
-export const addCard = async (card: SharedOmit<ICard, BaseEntity>, cardId: string): Promise<ICard> => {
+export const addCard = async (card: SharedOmit<ICard, keyof BaseEntity>, cardId: string): Promise<ICard> => {
   const cardDoc: ICard = {
     id: cardId,
 

@@ -1,4 +1,4 @@
-import { IBaseEntity } from '../IBaseEntity';
+import { BaseEntity } from '../BaseEntity';
 import { IProposalVote } from './IProposalVote';
 import { IModeration } from '../IModeration';
 import { PROPOSAL_TYPES } from '../../enums/PROPOSAL_TYPES';
@@ -8,7 +8,7 @@ import { firestore } from 'firebase-admin';
  * The base proposal fields, that will be available
  * to all proposal regardless of their type
  */
-export interface IBaseProposal extends IBaseEntity {
+export interface IBaseProposal extends BaseEntity {
     /**
      * The id of the user, who created the proposal
      */

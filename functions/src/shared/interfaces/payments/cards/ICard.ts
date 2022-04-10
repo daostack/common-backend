@@ -1,7 +1,7 @@
-import { IBaseEntity } from '../../IBaseEntity';
+import { BaseEntity } from '../../BaseEntity';
 import { ICardMetadata } from './ICardMetadata';
 
-export interface ICard extends IBaseEntity {
+export interface ICard extends BaseEntity {
     /**
      * This is the token of the card. When creating
      * charge request we should pass this token to the provider

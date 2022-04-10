@@ -1,4 +1,4 @@
-import { IBaseEntity } from '../IBaseEntity';
+import { BaseEntity } from '../BaseEntity';
 import { IPaymentAmount } from './IPaymentAmount';
 import { IPaymentError } from './IPaymentError';
 import { IPaymentSource } from './IPaymentSource';
@@ -8,7 +8,7 @@ import { PAYMENT_STATUSES } from '../../enums/PAYMENT_STATUSES';
 import { CONTRIBUTION_SOURCE_TYPE } from '../../enums/CONTRIBUTION_SOURCE_TYPE';
 
 
-export interface IPayment extends IBaseEntity {
+export interface IPayment extends BaseEntity {
     /**
      * Whether the payment was one-time payment or result of a subscription
      */

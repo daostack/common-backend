@@ -1,3 +1,3 @@
-import { BaseEntity } from './BaseEntity';
+import { BaseEntity } from "../interfaces"
 
-export type OmittedDiscussionCreationProperties = BaseEntity | 'createTime' | 'lastMessage' | 'messageCount' | 'followers' | 'moderation'
+export type OmittedDiscussionCreationProperties = keyof BaseEntity | 'createTime' | 'lastMessage' | 'messageCount' | 'followers' | 'moderation'

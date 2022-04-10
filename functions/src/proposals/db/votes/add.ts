@@ -1,7 +1,7 @@
 import { firestore } from 'firebase-admin';
 import { v4 } from 'uuid';
 
-import { BaseEntity } from '../../../shared/types/BaseEntity';
+import { BaseEntity } from '../../../shared/interfaces';
 import { IVote } from '../../../shared/interfaces/IVote';
 import { VotesCollection } from '../';
 
@@ -10,7 +10,7 @@ import { VotesCollection } from '../';
  *
  * @param vote - the vote object, from witch the document will be constructed
  */
-export const addVote = async (vote: Omit<IVote, BaseEntity>): Promise<IVote> => {
+export const addVote = async (vote: Omit<IVote, keyof BaseEntity>): Promise<IVote> => {
     const voteDoc: IVote = {
         id: v4(),
 

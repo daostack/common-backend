@@ -1,11 +1,11 @@
 import { firestore } from 'firebase-admin';
 
-import { IBaseEntity } from '../IBaseEntity';
+import { BaseEntity } from '../BaseEntity';
 import { IModeration } from '../IModeration';
 import { IDiscussionFile } from './IDiscussionFile';
 import { IDiscussionImage } from './IDiscussionImage';
 
-export interface IDiscussion extends IBaseEntity {
+export interface IDiscussion extends BaseEntity {
   /**
    * Title of the discussion
    */

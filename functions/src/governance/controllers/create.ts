@@ -3,7 +3,7 @@ import { v4 } from 'uuid';
 import { governanceDb } from '../db';
 import { commonsDb } from '../../commons/db';
 import { governanceService } from '../services';
-import { BaseEntity } from '../../shared/types/BaseEntity';
+import { BaseEntity } from '../../shared/interfaces';
 import { ArgumentError } from '../../util/errors';
 import { responseExecutor } from '../../util';
 import { governanceSchema } from '../../shared/schemas/governance/governanceDraft'
@@ -68,7 +68,7 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
 
             const formattedUnstructuredRules = unstructuredRules.reduce((prev, next) => ({ ...prev, [v4()]: next }), {})
 
-            const structuredGovernance: Omit<Governance, BaseEntity> = {
+            const structuredGovernance: Omit<Governance, keyof BaseEntity> = {
                 proposals: formattedProposals as Partial<Proposals>,
                 circles: formattedCircles,
                 unstructuredRules: formattedUnstructuredRules,

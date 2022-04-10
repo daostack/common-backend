@@ -1,41 +1,25 @@
-import { ICommonUpdate } from '../../shared/interfaces/commons/ICommonUpdate';
-import { IUpdatableCommon } from '../../shared/interfaces/commons/IUpdatableCommon';
 import { commonsDb } from '../db';
-import { createCommonHistory } from '../../commonEditHistory/business';
 import { UnauthorizedError } from '../../util/errors';
 import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { hasPermission } from '../../users/business';
-import { UpdateCommonPayload } from '../../shared/types/UpdateCommonPayload';
+import { CommonUpdatePayload } from '../../shared/types/CommonUpdatePayload';
+import { CommonUpdate } from '../../shared/interfaces/commons/Common';
 
 /**
  * Updating the common with the new data
  * @param payload - contains data of user and common updates
  * @return updatedCommon - the common doc after the update
  */
-export const update = async (payload: UpdateCommonPayload): Promise<IUpdatableCommon> => {
-    const existedCommon = await commonsDb.get(payload.commonId);
+export const update = async (payload: CommonUpdatePayload): Promise<CommonUpdate> => {
 
-    const isHasPermission = await hasPermission(payload.userId, payload.commonId);
+    if (!await hasPermission()) throw new UnauthorizedError();
 
-    if (!isHasPermission) throw new UnauthorizedError();
-
-    // the doc that was saved in the commonEditHistory collection
-    const commonHistoryRecord = await createCommonHistory(
-        payload as ICommonUpdate,
-        existedCommon
-    );
-
-    const updatedCommon = await commonsDb.update(
-        {
-            id: payload.commonId,
-            ...payload.changes
-        } as IUpdatableCommon
-    );
+    const updatedCommon = await commonsDb.update(payload.changes, payload.commonId);
 
     await createEvent({
-        userId: commonHistoryRecord.changedBy,
-        objectId: commonHistoryRecord.commonId,
+        userId: payload.userId,
+        objectId: payload.commonId,
         type: EVENT_TYPES.COMMON_UPDATED,
     });
 

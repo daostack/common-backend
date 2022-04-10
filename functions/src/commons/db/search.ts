@@ -1,6 +1,6 @@
 import { CommonError } from '../../util/errors';
 import { Common } from '../../shared/interfaces/commons/Common';
-import { ISearchCommonsOptions } from '../../shared/interfaces/commons/ISearchCommonsOptions';
+import { SearchCommonsOptions } from '../../shared/interfaces/commons/SearchCommonsOptions';
 import { CommonsCollection } from './';
 
 /**
@@ -8,7 +8,7 @@ import { CommonsCollection } from './';
  *
  * @param options - List of params that all of the returned common must match
  */
-export const search = async (options: ISearchCommonsOptions): Promise<Common[]> => {
+export const search = async (options: SearchCommonsOptions): Promise<Common[]> => {
     let commonsQuery: any = CommonsCollection;
 
     commonsQuery = commonsQuery.where('metadata.searchable', '==', true);

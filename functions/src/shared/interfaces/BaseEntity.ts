@@ -1,6 +1,6 @@
 import { firestore } from 'firebase-admin';
 
-export interface IBaseEntity {
+export interface BaseEntity {
   /**
    * The main identifier of the common
    */

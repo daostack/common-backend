@@ -11,10 +11,10 @@ import { CommonError } from '../../util/errors';
  *
  * @throws { CommonError } - If the user is not part of the common and the *throws* param is `true`
  */
-export const isCommonMember = (common: Common, userId: string, throws = false): boolean => {
-  if (
-    !common.members.find(member => member.userId === userId)
-  ) {
+export const isCommonMember = async (common: Common, userId: string, throws = false): Promise<boolean> => {
+  const members = await common.members.where("userId", "==", userId).get()
+
+  if (!members.docs.length) {
     if (throws) {
       throw new CommonError(`User (${userId}) is not part of common (${common})`);
     } else {

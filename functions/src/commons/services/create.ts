@@ -1,6 +1,3 @@
-import { firestore } from 'firebase-admin';
-import Timestamp = firestore.Timestamp;
-
 import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { commonsDb } from '../db';
@@ -8,18 +5,9 @@ import { commonsDb } from '../db';
 import { CommonLink } from '../../shared/interfaces/commons/CommonLink';
 import { COMMON_REGISTERED } from '../../shared/enums/COMMON_REGISTERED';
 import { CreateCommonPayload } from '../../shared/types/CreateCommonPayload';
-import { CommonError } from '../../util/errors';
+import { COMMON_STATE } from '../../shared/enums/COMMON_STATE';
 
-/**
- * Creates common for the provided payload.
- *
- * @throws { ValidationError } - If there are validation errors in the payload
- * @throws { NotFoundError } - If there was no user found for the user id
- *
- * @param payload - The data from witch the common will be created
- *
- * @returns - The created common
- */
+
 export const create = async (payload: CreateCommonPayload) => {
     const {
         name,
@@ -28,55 +16,31 @@ export const create = async (payload: CreateCommonPayload) => {
         userId,
         byline,
         description,
-        contributionType,
-        contributionAmount,
-        zeroContribution,
         searchable,
     } = payload;
 
-    let isCommonActive = true;
+    let state: COMMON_STATE;
 
-    // if the common's owner is trying to create a common where new members will need to donate while joining
-    // he must donate it in the first queue
-    if (!zeroContribution) {
-        if (!(contributionAmount > 0))
-            throw new CommonError(
-                'Positive contribution amount should be provided upon creating a non-zero-contribution common',
-                {
-                    contributionAmount,
-                }
-            );
-
-        isCommonActive = false;
-    }
 
     const common = await commonsDb.add({
         name,
         image,
-
+        byline,
+        description,
+        founderId: userId,
+        searchable,
         links: (links as CommonLink[]) || [],
 
-        members: null,
-
-        metadata: {
-            byline,
-            description,
-            contributionType,
-
-            founderId: userId,
-            minFeeToJoin: contributionAmount,
-            zeroContribution,
-            searchable,
-        },
-
-        register: COMMON_REGISTERED.NA,
         raised: 0,
         balance: 0,
         reservedBalance: 0,
-        active: isCommonActive,
+        register: COMMON_REGISTERED.NA,
+
+        members: null,
+
+        state
     });
 
-    // Broadcast the common created event
     await createEvent({
         userId,
         objectId: common.id,

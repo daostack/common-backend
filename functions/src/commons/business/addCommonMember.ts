@@ -1,5 +1,4 @@
-import admin from 'firebase-admin';
-import Timestamp = admin.firestore.Timestamp;
+import { firestore } from 'firebase-admin';
 
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { Common } from '../../shared/interfaces/commons/Common';
@@ -8,24 +7,23 @@ import { commonsDb } from '../db';
 import { createEvent } from '../../util/db/eventDbService';
 import { CommonError } from '../../util/errors';
 import { isCommonMember } from './';
+import { COMMON_STATE } from '../../shared/enums/COMMON_STATE';
+import { Reputation } from '../../shared/interfaces/governance/Reputation';
 
-/**
- * Adds a user to the members of the passed common. There is no validation
- * being done here and you should more than likely use `addCommonMemberByProposalId`
- *
- * @param common - The common, to which the user will be added
- * @param userId - The ID of the user, that will be added
- */
-export const addCommonMember = async (common: Common, userId: string): Promise<Common> => {
+
+export const addCommonMember = async (common: Common, userId: string, circles: { [key in string]: true }, reputation: Partial<Reputation>): Promise<Common> => {
   if (!isCommonMember(common, userId)) {
-    common.members.push({
+    await common.members.doc(userId).set({
       userId,
-      joinedAt: Timestamp.now(),
+      joinedAt: firestore.Timestamp.now(),
+      tokenBalance: 0,
+      circles,
+      reputation
     });
 
-    common.active = true;
+    common.state = COMMON_STATE.ACTIVE;
 
-    await commonsDb.update(common);
+    await commonsDb.update(common, common.id);
 
     await createEvent({
       userId,
@@ -37,13 +35,7 @@ export const addCommonMember = async (common: Common, userId: string): Promise<C
   return common;
 };
 
-/**
- * Adds user to the common
- *
- * @param proposalId - The approved proposal
- *
- * @throws { CommonError } - If the passed proposal is not approved
- */
+// based on proposal id, member should be added with the circle
 export const addCommonMemberByProposalId = async (proposalId: string): Promise<void> => {
   const proposal = await proposalsDb.get(proposalId);
 
@@ -61,5 +53,6 @@ export const addCommonMemberByProposalId = async (proposalId: string): Promise<v
     }
   );
 
-  await addCommonMember(common, proposal.proposerId);
+  // SHOULD BE BASED ON MEMBER ADDMITANCE VALUES, placeholders
+  await addCommonMember(common, proposal.proposerId, { 'x': true }, {});
 };

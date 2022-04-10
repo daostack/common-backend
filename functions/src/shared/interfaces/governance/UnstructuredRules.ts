@@ -1,6 +1,6 @@
 export interface UnstructuredRules {
     [key: string]: {
-        id: Readonly<string>
+        readonly id: string
         title: string
         definition: string
     }

@@ -95,8 +95,8 @@ export const notifyData: Record<string, IEventObject> = {
             logInfo: 'Successfully created common',
             commonId: commonData.id,
             commonName: commonData.name,
-            tagline: commonData.metadata.byline,
-            about: commonData.metadata.description,
+            tagline: commonData.byline,
+            about: commonData.description,
             paymentType: commonData.metadata.contributionType,
             minContribution: (commonData.metadata.minFeeToJoin / 100)
               .toLocaleString(LocaleString.il, {
@@ -173,7 +173,7 @@ export const notifyData: Record<string, IEventObject> = {
       const commonData = (await commonsDb.get(commonId));
       return {
         commonData,
-        userData: (await getUserById(commonData.metadata.founderId)).data()
+        userData: (await getUserById(commonData.founderId)).data()
       };
     },
     notification: async ({ commonData }: {
@@ -737,7 +737,7 @@ export const notifyData: Record<string, IEventObject> = {
 
       return {
         proposalOwnerData: (await getUserById(proposalData.proposerId)).data(),
-        commonOwnerData: (await getUserById(commonData.metadata.founderId)).data(),
+        commonOwnerData: (await getUserById(commonData.founderId)).data(),
         proposalData
       };
     },

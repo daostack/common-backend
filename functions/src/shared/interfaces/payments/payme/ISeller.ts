@@ -1,7 +1,7 @@
-import { IBaseEntity } from '../../IBaseEntity';
+import { BaseEntity } from '../../BaseEntity';
 import { IBankAccountDetails } from '../bankAccountDetails/IBankAccountDetails';
 
-export interface ISeller extends IBaseEntity {
+export interface ISeller extends BaseEntity {
     userId: string,
     bankAccountDetails: IBankAccountDetails,
     paymeSellerId: string,

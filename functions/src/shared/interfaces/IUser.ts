@@ -1,19 +1,19 @@
-import { IBaseEntity } from './IBaseEntity';
+import { BaseEntity } from './BaseEntity';
 import { USER_ROLES } from '../enums/USER_ROLES';
 
 /**
  * The main entity, representing the user
  */
 
- export interface IUser extends Omit<IBaseEntity, 'id'> {
-   uid: string;
+export interface IUser extends Omit<BaseEntity, 'id'> {
+  uid: string;
 
-   email: string;
-   photoURL: string;
+  email: string;
+  photoURL: string;
 
-   firstName: string;
-   lastName: string;
-   displayName?: string;
+  firstName: string;
+  lastName: string;
+  displayName?: string;
 
-   roles?: USER_ROLES[]
+  roles?: USER_ROLES[]
 }

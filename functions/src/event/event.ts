@@ -103,10 +103,8 @@ export const eventData: Record<string, IEventData> = {
     eventObject: async (proposalId: string): Promise<any> => (await proposalsDb.get(proposalId)),
 
     notifyUserFilter: async (proposal: IProposal): Promise<string[]> => {
-      const proposalDao = (await commonsDb.get(proposal.commonId));
-      const userFilter = proposalDao.members.map(member => {
-        return member.userId;
-      });
+      const common = (await commonsDb.get(proposal.commonId));
+      const userFilter = (await common.members.get()).docs.map(member => member.id);
       return excludeOwner(userFilter, proposal.proposerId);
     }
   },
@@ -117,7 +115,7 @@ export const eventData: Record<string, IEventData> = {
       const common = (await commonsDb.get(proposal.commonId));
       return [
         //proposal.proposerId,
-        common.metadata.founderId,
+        common.founderId,
       ];
     }
   },
@@ -139,7 +137,7 @@ export const eventData: Record<string, IEventData> = {
 
     notifyUserFilter: async (discussion: IDiscussion): Promise<string[]> => {
       const common = await commonsDb.get(discussion.commonId);
-      const members = common.members.map((member) => member.userId);
+      const members = (await common.members.get()).docs.map(member => member.id);
       return excludeOwner(members, discussion.ownerId);
     }
   },

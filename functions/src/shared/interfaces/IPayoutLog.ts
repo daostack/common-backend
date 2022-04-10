@@ -1,6 +1,6 @@
-import { IBaseEntity } from './IBaseEntity';
+import { BaseEntity } from './BaseEntity';
 
-export interface IPayoutLog extends IBaseEntity {
+export interface IPayoutLog extends BaseEntity {
 
     /**
     * The id of the proposal, from witch the payout log was created for

@@ -2,8 +2,11 @@ import admin from 'firebase-admin';
 import FieldValue = admin.firestore.FieldValue;
 
 import { commonsDb } from '../db';
-import { IUpdatableCommon } from '../../shared/interfaces/commons/IUpdatableCommon';
+
+
 import { ArgumentError } from '../../util/errors';
+import { CommonUpdate } from '../../shared/interfaces/commons/Common';
+import { COMMON_STATE } from '../../shared/enums/COMMON_STATE';
 
 /**
  * Update the common balance and total raised value
@@ -20,14 +23,11 @@ import { ArgumentError } from '../../util/errors';
  * @returns Promise
  */
 export const updateCommonBalance = async (commonId: string, amount: number): Promise<void> => {
-  if (!amount)
-    throw new ArgumentError('amount', amount);
+  if (!amount) throw new ArgumentError('amount', amount);
 
-  const updatePayload: IUpdatableCommon = {
-    id: commonId,
-
+  const updatePayload: CommonUpdate = {
     balance: FieldValue.increment(amount) as any,
-    active: true,
+    state: COMMON_STATE.ACTIVE,
   };
 
   // Modify the total raised value only if the amount
@@ -38,5 +38,5 @@ export const updateCommonBalance = async (commonId: string, amount: number): Pro
     updatePayload.reservedBalance = FieldValue.increment(Math.abs(amount)) as any;
   }
 
-  await commonsDb.update(updatePayload);
+  await commonsDb.update(updatePayload, commonId);
 };

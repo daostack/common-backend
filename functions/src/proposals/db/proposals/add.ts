@@ -3,13 +3,13 @@ import Timestamp = admin.firestore.Timestamp;
 import { v4 } from 'uuid';
 
 import { SharedOmit } from '../../../shared/types/SharedOmit';
-import { BaseEntity } from '../../../shared/types/BaseEntity';
+import { BaseEntity } from '../../../shared/interfaces';
 import { IProposal } from '../../../shared/interfaces/proposals/IProposal';
 import { PROPOSAL_TYPES } from '../../../shared/enums/PROPOSAL_TYPES';
 
 import { ProposalsCollection } from '../';
 
-type OmittedProposalCreationProperties = BaseEntity
+type OmittedProposalCreationProperties = keyof BaseEntity
     | 'votes'
     | 'state'
     | 'paymentState'

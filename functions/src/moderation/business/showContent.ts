@@ -26,8 +26,8 @@ export const showContent = async (showContentPayload: ShowContentPayload): Promi
   );
 
   //Only users with permissions can make content visible
-  const { itemId, commonId, userId, type } = showContentPayload;
-  const isModerator = await hasPermission(userId, commonId);
+  const { itemId, userId, type } = showContentPayload;
+  const isModerator = await hasPermission();
 
   if (!isModerator) {
     throw new UnauthorizedError();

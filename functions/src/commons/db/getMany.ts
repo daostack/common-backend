@@ -1,6 +1,6 @@
 import { CommonsCollection } from './';
 import { Common } from '../../shared/interfaces/commons/Common';
-import { IGetCommonsOptions } from '../../shared/interfaces/commons/IGetCommonsOptions';
+import { GetCommonsOptions } from '../../shared/interfaces/commons/GetCommonsOptions';
 import { CommonError } from '../../util/errors';
 
 /**
@@ -8,10 +8,10 @@ import { CommonError } from '../../util/errors';
  *
  * @param options - List of params that all of the returned common must match
  */
-export const getMany = async (options: IGetCommonsOptions): Promise<Common[]> => {
+export const getMany = async (options: GetCommonsOptions): Promise<Common[]> => {
     const {
         commonId,
-        active,
+        state,
         first,
         last,
         after,
@@ -22,8 +22,8 @@ export const getMany = async (options: IGetCommonsOptions): Promise<Common[]> =>
     if (commonId)
         commonsQuery = commonsQuery.where('id', '==', commonId);
 
-    if (active)
-        commonsQuery = commonsQuery.where('active', '==', active);
+    if (state)
+        commonsQuery = commonsQuery.where('state', '==', state);
 
     // Sorting and paging
     if (first || last) {
