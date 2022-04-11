@@ -10,7 +10,8 @@ import { USER_ROLES } from '../enums/USER_ROLES';
 
    email: string;
    photoURL: string;
-
+   intro: string;
+   
    firstName: string;
    lastName: string;
    displayName?: string;
