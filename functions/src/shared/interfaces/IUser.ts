@@ -10,6 +10,7 @@ export interface IUser extends Omit<BaseEntity, 'id'> {
 
   email: string;
   photoURL: string;
+  intro: string;
 
   firstName: string;
   lastName: string;
