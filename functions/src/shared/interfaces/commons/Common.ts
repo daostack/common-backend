@@ -62,9 +62,10 @@ export interface Common extends BaseEntity {
      */
     readonly members: firestore.CollectionReference<CommonMember> | null;
 
+    readonly governanceId: string | null;
+
     readonly founderId: string;
 
-    readonly governanceId: string;
 
     state: COMMON_STATE;
 }
