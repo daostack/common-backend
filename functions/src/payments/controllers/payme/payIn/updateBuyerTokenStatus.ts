@@ -29,14 +29,14 @@ export const updateBuyerTokenStatus = async (req, res, next) =>
 
             logger.notice(`Recieved update from PayMe`, { cardId }, { ...body });
 
-            const userString = await redis.getdel(cardId)
+            const dataString = await redis.getdel(cardId)
 
-            if (!userString) {
+            if (!dataString) {
                 logger.error(`REDIS: could not find pending transasction, discarding update`, { cardId })
                 throw new NotFoundError(cardId, 'pending transasction')
             }
 
-            const user = JSON.parse(userString)
+            const user = JSON.parse(dataString)
             const userId = user.userId
 
             if (!await userDb.get(userId)) {
