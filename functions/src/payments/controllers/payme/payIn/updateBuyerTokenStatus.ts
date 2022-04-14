@@ -36,10 +36,10 @@ export const updateBuyerTokenStatus = async (req, res, next) =>
                 throw new NotFoundError(cardId, 'pending transasction')
             }
 
-            let userId
+            let userId : string
             if ( dataString.startsWith('{') ) {
-                const user = JSON.parse(dataString)
-                userId = user.userId
+                const data = JSON.parse(dataString)
+                userId = data.userId
             } else {
                 userId = dataString
             }
