@@ -2,6 +2,7 @@ import { paymePayInProvider } from "../../../providers/payme/payIn";
 import { getSellerStoreKey } from '../../../providers/payme/utils';
 import { baseUrl } from '../../../../settings';
 import { ICreatePaymentPage } from '../../../../shared/interfaces/payments/payme/ICreatePaymentPage';
+import { ICreatePaymentPageRedisRecord } from '../../../../shared/interfaces/payments/payme/ICreatePaymentPageRedisRecord';
 import { CONTRIBUTION } from "../../../../shared/enums/CONTRIBUTION";
 import { redis } from "../../../../util/redis";
 import { SALE_TYPES } from "../../../../shared/enums/payme/SALE_TYPES";
@@ -45,7 +46,9 @@ export const createPaymentPage = async ({
 
     logger.notice(`Payment page created, will expire in 1800 seconds`, { paymentId });
 
-    await redis.setex(paymentId, 1800, JSON.stringify({ userId, commonId, amount }));
+    const redisRecord : ICreatePaymentPageRedisRecord = { userId, commonId, amount }
+
+    await redis.setex('payment-' + paymentId, 1800, JSON.stringify(redisRecord));
 
     return { link: sale_url, paymentId }
 }
