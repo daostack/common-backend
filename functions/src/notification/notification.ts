@@ -97,12 +97,6 @@ export const notifyData: Record<string, IEventObject> = {
             commonName: commonData.name,
             tagline: commonData.byline,
             about: commonData.description,
-            paymentType: commonData.metadata.contributionType,
-            minContribution: (commonData.metadata.minFeeToJoin / 100)
-              .toLocaleString(LocaleString.il, {
-                style: 'currency',
-                currency: CURRENCIES.ILS
-              })
           }
         }
       ];
