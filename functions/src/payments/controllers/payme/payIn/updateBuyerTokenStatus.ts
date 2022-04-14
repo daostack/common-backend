@@ -36,8 +36,13 @@ export const updateBuyerTokenStatus = async (req, res, next) =>
                 throw new NotFoundError(cardId, 'pending transasction')
             }
 
-            const user = JSON.parse(dataString)
-            const userId = user.userId
+            let userId
+            if ( dataString.startsWith('{') ) {
+                const user = JSON.parse(dataString)
+                userId = user.userId
+            } else {
+                userId = dataString
+            }
 
             if (!await userDb.get(userId)) {
                 logger.error(`Could not find user!`, { cardId, userId }, body);
