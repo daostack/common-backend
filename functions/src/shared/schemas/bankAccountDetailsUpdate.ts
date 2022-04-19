@@ -5,7 +5,7 @@ export const bankAccountDetailsUpdateValidationSchema = yup.object({
     /**
     * Id Number of the bank account holder.
     */
-    idNummber: yup.number(),
+    idNumber: yup.number(),
 
     /**
      * Bank name.
