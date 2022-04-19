@@ -335,7 +335,6 @@ export const notifyData: Record<string, IEventObject> = {
       return {
         title: 'New mention',
         body: 'Your proposal was approved!',
-        //body: `A funding proposal for ${CurrencySymbols.SHEKEL}${proposalData.fundingRequest.amount / 100} was approved by "${commonData.name}".`,
         image: commonData.image || '',
         path: `Explore/${commonData.id}/${proposalData.id}`
       };
@@ -804,7 +803,6 @@ export const notifyData: Record<string, IEventObject> = {
       return {
         title: 'New mention',
         body: 'Your proposal was rejected!',
-        //body: `A funding proposal for ${CurrencySymbols.SHEKEL}${proposalData.fundingRequest.amount / 100} was declined.`,
         image: commonData.image || '',
         path: `Explore/${commonData.id}/${proposalData.id}`,
         type: EVENT_TYPES.FUNDING_REQUEST_REJECTED
