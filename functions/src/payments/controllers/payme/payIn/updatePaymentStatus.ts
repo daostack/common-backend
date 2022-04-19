@@ -18,7 +18,6 @@ export const updatePaymentStatus = async (req: Request<{ [key: string]: string; 
     await responseExecutor(
         async () => {
             const { body, query } = req;
-
             const {
                 payme_transaction_id,
                 payme_signature,
@@ -33,7 +32,7 @@ export const updatePaymentStatus = async (req: Request<{ [key: string]: string; 
 
             logger.notice(`Recieved payment update from PayMe`, { paymentId }, { ...body });
 
-            const { commonId, userId, amount } = JSON.parse(await redis.getdel(paymentId))
+            const { commonId, userId, amount } = JSON.parse(await redis.getdel('payment-' + paymentId))
 
             const { saveCard, contributionType } = query as unknown as {
                 saveCard: string,
