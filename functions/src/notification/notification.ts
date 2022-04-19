@@ -333,10 +333,10 @@ export const notifyData: Record<string, IEventObject> = {
       commonData: ICommon;
     }): Promise<Record<string, any>> => {
       return {
-        title: 'Your funding proposal was approved!',
-        body: `A funding proposal for ${CurrencySymbols.SHEKEL}${proposalData.fundingRequest.amount / 100} was approved by "${commonData.name}".`,
+        title: 'New mention',
+        body: 'Your proposal was approved!',
         image: commonData.image || '',
-        path: `ProposalScreen/${commonData.id}/${proposalData.id}`
+        path: `Explore/${commonData.id}/${proposalData.id}`
       };
     },
     email: ({ proposalOwnerData, proposalData, commonData }: {
@@ -801,10 +801,10 @@ export const notifyData: Record<string, IEventObject> = {
       commonData: ICommon
     }): Promise<Record<string, any>> => {
       return {
-        title: 'Your funding proposal was declined!',
-        body: `A funding proposal for ${CurrencySymbols.SHEKEL}${proposalData.fundingRequest.amount / 100} was declined.`,
+        title: 'New mention',
+        body: 'Your proposal was rejected!',
         image: commonData.image || '',
-        path: `ProposalScreen/${commonData.id}/${proposalData.id}`,
+        path: `Explore/${commonData.id}/${proposalData.id}`,
         type: EVENT_TYPES.FUNDING_REQUEST_REJECTED
       };
     },
