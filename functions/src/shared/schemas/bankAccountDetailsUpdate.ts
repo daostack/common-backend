@@ -31,4 +31,12 @@ export const bankAccountDetailsUpdateValidationSchema = yup.object({
      * Account holder full name.
     */
     accountHolderFullName: yup.string(),
+
+    /**
+    * Id Number of the bank account holder.
+    */
+    socialId: yup.number(),
+
+    socialIdIssueDate: yup.string(),
+
 });
