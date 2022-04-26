@@ -27,6 +27,7 @@ export const createSubscriptionImmediateContribution = async ({ commonId, userId
   const subscription: ISubscription = await subscriptionDb.add({
     charges: 0,
     lastChargedAt: undefined,
+    canceledAt: undefined,
 
     userId,
     cardId,

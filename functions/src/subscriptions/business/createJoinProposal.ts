@@ -37,6 +37,7 @@ export const createSubscriptionJoinProposal = async (proposal: IProposal): Promi
   const subscription: ISubscription = await subscriptionDb.add({
     charges: 0,
     lastChargedAt: undefined,
+    canceledAt: undefined,
 
     proposalId: proposal.id,
     userId: proposal.proposerId,
