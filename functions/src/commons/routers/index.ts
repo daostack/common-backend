@@ -33,6 +33,8 @@ import { ISeller } from '../../shared/interfaces/payments/payme/ISeller'
 import { firestore } from 'firebase-admin';
 import { BankAccountDetailsDb } from '../../payments/db/bankAccountDetails'
 import { CommonError } from '../../util/errors';
+import { createEvent } from '../../util/db/eventDbService';
+import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 
 commonsRouter.post('/test', async (req, res) => {
     console.log('+++' + req.body)
@@ -51,8 +53,9 @@ commonsRouter.post('/test', async (req, res) => {
             bankAccount.identificationDocs = []
             await BankAccountDetailsDb.update( bankAccount, userId )
 
-            // emit the PAYME_SELLER_VALIDATION_REJECTED event
-
+            // emit the event
+            await createEvent( { userId, type: EVENT_TYPES.PAYME_SELLER_VALIDATION_REJECTED } );
+      
         }
     }
     res.end('111\n')
