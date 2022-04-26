@@ -24,22 +24,31 @@ commonsRouter.post('/leave', commonsControllers.leave);
 
 
 //////////////////////////////////////////////
-// temporarily here, just for the test. will be moved to functions/src/payments/crons/checkPendingSellerStatus.ts
+// temporarily here, just for testing. will be moved to functions/src/payments/crons/checkPendingSellerStatus.ts
 //////////////////////////////////////////////
 import { getSellers } from '../../payments/providers/payme/payOut/getSellers';
 import { getSellerStoreKey } from '../../payments/providers/payme/utils';
 import { sellerDb  } from '../../payments/db/sellers/index'
 import { ISeller } from '../../shared/interfaces/payments/payme/ISeller'
 import { firestore } from 'firebase-admin';
+import { BankAccountDetailsDb } from '../../payments/db/bankAccountDetails'
+import { CommonError } from '../../util/errors';
+
 commonsRouter.post('/test', async (req, res) => {
     console.log('+++' + req.body)
+
     let sellers : ISeller[] = await sellerDb.getMany( { status: 'pending' } )
     const paymeSellers = (await getSellers({ seller_payme_id: [await getSellerStoreKey()] })).items
     for ( let seller of sellers ) {
         let paymeSeller = paymeSellers.find( e => e.seller_payme_id = seller.paymeSellerId )
         let secondsSinceCreated = firestore.Timestamp.now().seconds - seller.createdAt.seconds
-        if ( secondsSinceCreated > 7 * 86400 && !paymeSeller?.seller_approved ) {
-            // deletePayoutDocs ?
+        if ( secondsSinceCreated > 7 * 86400 && !paymeSeller?.seller_approved ) { // 7 days
+
+            // clear bankAccount.identificationDocs array
+            let bankAccount = await BankAccountDetailsDb.get( req.body.userId )
+            if ( !bankAccount ) throw new CommonError( 'User does not have a bank account record', { userId: req.body.userId } );
+            bankAccount.identificationDocs = []
+            await BankAccountDetailsDb.update( bankAccount, req.body.userId )
 
         }
     }
