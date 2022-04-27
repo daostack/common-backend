@@ -4,6 +4,7 @@ import {
 } from './proposals';
 import {
     createVote,
+    updateVote,
     deleteVote,
 } from './votes';
 
@@ -14,6 +15,7 @@ export const proposalsControllers = {
     },
     votes: {
         create: createVote,
+        update: updateVote,
         delete: deleteVote,
     },
 };

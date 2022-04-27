@@ -4,6 +4,7 @@ import { createEvent } from '../../util/db/eventDbService';
 import { updateSubscription } from '../db/update';
 import { revokeMembership } from './revokeMembership';
 import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
+import { firestore } from 'firebase-admin';
 
 /**
  * Cancel recurring payment so the user is not charged again. Does not revoke memberships!
@@ -13,6 +14,7 @@ import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscripti
  */
 export const cancelSubscription = async (subscription: ISubscription, cancellationReason: CANCELLATION_REASON): Promise<void> => {
   subscription.status = cancellationReason;
+  subscription.canceledAt = firestore.Timestamp.now();
 
   await updateSubscription(subscription);
 

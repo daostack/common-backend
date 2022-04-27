@@ -14,7 +14,7 @@ router.post('/report', async (req, res, next) => {
     async () => {
       return await reportContent({
         ...req.body,
-        userId: req.user.uid
+        userId: req.user?.uid
       });
     }, {
     req,

@@ -33,6 +33,7 @@ export enum EVENT_TYPES {
 
     // Voting related events
     VOTE_CREATED = 'voteCreated',
+    VOTE_UPDATED = 'voteUpdated',
     VOTE_DELETED = 'voteDeleted',
 
     // Payment related events
