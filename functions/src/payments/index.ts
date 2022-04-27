@@ -43,6 +43,7 @@ testRouter.post('/test', async (req, res) => {
         let secondsSinceCreated = firestore.Timestamp.now().seconds - seller.createdAt.seconds
         if ( secondsSinceCreated > 7 * 86400 && !paymeSeller?.seller_approved ) { // 7 days
 
+          
             // clear bankAccount identification docs
             let bankAccount = await BankAccountDetailsDb.get( userId )
             if ( !bankAccount ) throw new CommonError( 'User does not have a bank account record', { userId } );
