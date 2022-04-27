@@ -9,7 +9,7 @@ import { paymentDb } from "../../../db/payments";
 import { commonsDb } from "../../../../commons/db";
 import { cardDb } from "../../../db/cards";
 import { CURRENCIES } from "../../../../shared/enums/CURRENCIES";
-import { IJoinRequestProposal } from "../../../../shared/interfaces/proposals/IJoinRequestProposal";
+import { MemberAdmittance } from "../../../../shared/interfaces/governance/proposals/MemberAdmittance";
 import { IChargeBuyerTokenResponse } from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenResponse";
 import { IChargeBuyerTokenRequest } from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenRequest";
 import { chargeBuyerTokenRequestValidationSchema } from '../../../../shared/schemas/chargeBuyerTokenRequest';
@@ -33,7 +33,7 @@ export const chargeBuyerTokenJoinProposal = async ({ proposalId, subscriptionId,
 
     if (proposal.type !== PROPOSAL_TYPES.JOIN_REQUEST) throw new ArgumentError('Proposal type is not join.');
 
-    const { join: { cardId }, commonId: proposalCommonId, proposerId } = proposal as IJoinRequestProposal;
+    const { join: { cardId }, commonId: proposalCommonId, proposerId } = proposal as MemberAdmittance;
 
     const { token: buyer_key, ownerId, provider } = await cardDb.get(cardId);
 

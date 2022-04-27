@@ -9,7 +9,7 @@ import { cancelSubscription } from '../../subscriptions/business';
 import { CANCELLATION_REASON } from '../../shared/enums/CANCELLATION_REASON';
 import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
 import { Common } from '../../shared/interfaces/commons/Common';
-import { IProposal } from '../../shared/interfaces/proposals/IProposal';
+import { Proposal } from '../../shared/interfaces/proposals/Proposal';
 
 /**
  * Leave the common
@@ -24,7 +24,7 @@ export const leave = async (payload: LeaveCommonPayload): Promise<boolean> => {
     // cancel all my subscriptions for this common's proposals
     // ..this would have been so much easier if we had subscription.commonId
 
-    const commonProposals: IProposal[] = await proposalsDb.getMany({ commonId })
+    const commonProposals: Proposal[] = await proposalsDb.getMany({ commonId })
     const commonProposalIds: string[] = commonProposals.map(e => e.id)
     const userSubs: ISubscription[] = await subscriptionDb.getMany({ userId })
     const userCommonSubs = userSubs.filter(e => commonProposalIds.includes(e.proposalId))

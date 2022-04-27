@@ -2,7 +2,7 @@ import { responseExecutor, validate } from '../../../util';
 import { updateVoteValidationScheme } from '../../../shared/schemas/updateVote';
 import { proposalsServices } from '../../services';
 
-export const updateVote = async (req, res, next) => {
+export const update = async (req, res, next) => {
     await responseExecutor(
         async () => {
             const payload = {
@@ -11,7 +11,7 @@ export const updateVote = async (req, res, next) => {
             };
 
             await validate(payload, updateVoteValidationScheme);
-        
+
             return await proposalsServices.votes.update(payload, req.user.uid);
         },
         {

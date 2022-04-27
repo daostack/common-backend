@@ -14,7 +14,7 @@ import { getUserById } from '../util/db/userDbService';
 import { discussionDb } from '../discussion/database';
 import { Utils } from '../util/util';
 import { Common } from '../shared/interfaces/commons/Common';
-import { IProposal } from '../shared/interfaces/proposals/IProposal';
+import { Proposal } from '../shared/interfaces/proposals/Proposal';
 import { IDiscussion } from '../shared/interfaces/discussions/IDiscussion';
 import { ICard } from '../shared/interfaces/payments/cards/ICard';
 import { IFundingRequestProposal } from '../shared/interfaces/proposals/IFundingRequestProposal';
@@ -113,7 +113,7 @@ export const notifyData: Record<string, IEventObject> = {
     },
     notification: async ({ commonData, proposalData }: {
       commonData: Common,
-      proposalData: IProposal
+      proposalData: Proposal
     }): Promise<Record<string, any>> => {
       return {
         title: `New members want to join ${commonData.name}`,

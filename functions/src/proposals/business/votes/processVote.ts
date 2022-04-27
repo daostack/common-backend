@@ -5,9 +5,8 @@ import {
   finalizeProposal,
   countVotes,
   hasAbsoluteMajority,
-  isInQuietEnding,
 } from '../';
-import { IProposal } from '../../../shared/interfaces/proposals/IProposal';
+import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
 import { IVote } from '../../../shared/interfaces/IVote';
 import { PROCESS_VOTE_ACTIONS } from '../../../shared/enums/PROCESS_VOTE_ACTIONS';
 
@@ -46,21 +45,10 @@ export const processVote = async (vote: IVote, action: PROCESS_VOTE_ACTIONS): Pr
           && (proposal.votes.length > 1)
         ) {
           logger.info(`A vote flip occurred after vote ${vote.id}`);
-
-          // If the proposal is in the quiet ending stage and
-          // there was a vote flip extend the countdown
-          if (isInQuietEnding(proposal)) {
-            logger.info(
-              `Extending the countdown period of proposal (${proposal.id}) 
-              because there was a vote flip during the quiet ending period.`
-            );
-
-            proposal.countdownPeriod += proposal.quietEndingPeriod;
-          }
         }
 
         // Save all changes to the database
-        proposal = (await proposalsDb.transactional.update(transaction, proposal)) as IProposal;
+        proposal = (await proposalsDb.transactional.update(transaction, proposal)) as Proposal;
 
         // Return the snapshot of the common and the proposal
         return proposal;

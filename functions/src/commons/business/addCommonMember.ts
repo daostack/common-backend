@@ -7,8 +7,30 @@ import { commonsDb } from '../db';
 import { createEvent } from '../../util/db/eventDbService';
 import { CommonError } from '../../util/errors';
 import { isCommonMember } from './';
-import { COMMON_STATE } from '../../shared/enums/COMMON_STATE';
 import { Reputation } from '../../shared/interfaces/governance/Reputation';
+import { MemberAdmittance } from '../../shared/interfaces/governance/proposals/MemberAdmittance';
+import { PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
+
+
+export const addCommonMemberByProposalId = async (proposalId: string): Promise<void> => {
+  const proposal = await proposalsDb.get(proposalId) as MemberAdmittance;
+
+  if (proposal.state !== PROPOSAL_STATE.PASSED && !proposal.local.optimisticAdmittance)
+    throw new CommonError('Cannot add user from proposal, for which the proposal is not approved and member and member admittance is not optimistic', { proposalId });
+
+  const common = await commonsDb.get(proposal.args.commonId);
+
+  logger.info(
+    'Adding a new member to the common',
+    {
+      common,
+      proposal,
+      newMemberId: proposal.args.proposerId,
+    }
+  );
+
+  await addCommonMember(common, proposal.args.proposerId, { [proposal.args.circle || proposal.local.defaultCircle]: true }, {});
+};
 
 
 export const addCommonMember = async (common: Common, userId: string, circles: { [key in string]: true }, reputation: Partial<Reputation>): Promise<Common> => {
@@ -21,8 +43,6 @@ export const addCommonMember = async (common: Common, userId: string, circles: {
       reputation
     });
 
-    common.state = COMMON_STATE.ACTIVE;
-
     await commonsDb.update(common, common.id);
 
     await createEvent({
@@ -33,26 +53,4 @@ export const addCommonMember = async (common: Common, userId: string, circles: {
   }
 
   return common;
-};
-
-// based on proposal id, member should be added with the circle
-export const addCommonMemberByProposalId = async (proposalId: string): Promise<void> => {
-  const proposal = await proposalsDb.get(proposalId);
-
-  if (proposal.state !== 'passed')
-    throw new CommonError('Cannot add user from proposal, for which the proposal is not approved', { proposalId });
-
-  const common = await commonsDb.get(proposal.commonId);
-
-  logger.info(
-    'Adding a new member to the common',
-    {
-      common,
-      proposal,
-      newMemberId: proposal.proposerId,
-    }
-  );
-
-  // SHOULD BE BASED ON MEMBER ADDMITANCE VALUES, placeholders
-  await addCommonMember(common, proposal.proposerId, { 'x': true }, {});
 };

@@ -1,32 +1,23 @@
 import { BaseEntity } from '../BaseEntity';
 import { IProposalVote } from './IProposalVote';
 import { IModeration } from '../IModeration';
-import { PROPOSAL_TYPES } from '../../enums/PROPOSAL_TYPES';
 import { firestore } from 'firebase-admin';
+import { PROPOSALS, PROPOSAL_STATE } from '../../enums/governance/PROPOSALS';
 
 /**
  * The base proposal fields, that will be available
  * to all proposal regardless of their type
  */
 export interface IBaseProposal extends BaseEntity {
-    /**
-     * The id of the user, who created the proposal
-     */
-    proposerId: string;
+
+    readonly proposerId: string;
+
+    readonly commonId: string;
+
+    type: PROPOSALS;
 
     /**
-     * The common for witch the
-     * proposal was created
-     */
-    commonId: string;
-
-    /**
-     * The type of the proposal: fundingRequest or join
-     */
-    type: PROPOSAL_TYPES;
-
-    /**
-     * Collection with some of the vote information
+     * ARRAY with some of the vote information
      * for this proposal
      */
     votes: IProposalVote[];
@@ -44,7 +35,7 @@ export interface IBaseProposal extends BaseEntity {
      *    however there were not enough funds in the common balance at the time of the approval
      *    to fund this proposal
      */
-    state: string;
+    state: PROPOSAL_STATE;
 
     /**
      * The countdown period in seconds relative to the creation date

@@ -3,7 +3,7 @@ import {
     CommonError,
     NotFoundError,
 } from '../../../util/errors';
-import { IJoinRequestProposal } from '../../../shared/interfaces/proposals/IJoinRequestProposal';
+import { MemberAdmittance } from '../../../shared/interfaces/governance/proposals/MemberAdmittance';
 import { PROPOSAL_TYPES } from '../../../shared/enums/PROPOSAL_TYPES';
 import { ProposalsCollection } from '..';
 
@@ -18,7 +18,7 @@ import { ProposalsCollection } from '..';
  *
  * @returns - The found proposal
  */
-export const getJoinRequest = async (proposalId: string): Promise<IJoinRequestProposal> => {
+export const getJoinRequest = async (proposalId: string): Promise<MemberAdmittance> => {
     if (!proposalId)
         throw new ArgumentError('proposalId', proposalId);
 

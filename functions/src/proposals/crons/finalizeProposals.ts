@@ -5,11 +5,12 @@ import {
   isExpired,
   finalizeProposal,
 } from '../business';
+import { PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
 
 export const finalizeProposals = functions.pubsub
   .schedule('*/5 * * * *') // At every 5th minute
   .onRun(async () => {
-    const proposals = await proposalsDb.getMany({ state: 'countdown' });
+    const proposals = await proposalsDb.getMany({ state: PROPOSAL_STATE.COUNTDOWN });
 
     const promiseArray: Promise<void>[] = [];
 

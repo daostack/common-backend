@@ -13,7 +13,7 @@ export const cancel = async (req, res, next) => {
     }
 
     const subscription = await subscriptionDb.get(subscriptionId as string);
-   
+
     if (subscription.userId !== req.user.uid) {
       throw new CommonError(`Cannot cancel subscription that is not yours`);
     }

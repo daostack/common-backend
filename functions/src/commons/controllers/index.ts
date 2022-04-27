@@ -1,17 +1,7 @@
-import { create } from './create';
-import { search } from './search';
-import { update } from './update';
-import { deleteCommon } from './delete';
-import { deactivate } from './deactivate';
-import { immediateContribution } from './immediateContribution';
-import { leave } from './leave';
-
-export const commonsControllers = {
-    create,
-    update,
-    search,
-    delete: deleteCommon,
-    deactivate,
-    immediateContribution,
-    leave,
-};
+export { create } from './create';
+export { search } from './search';
+export { update } from './update';
+export { deleteCommon } from './delete';
+export { deactivate } from './deactivate';
+export { immediateContribution } from './immediateContribution';
+export { leave } from './leave';

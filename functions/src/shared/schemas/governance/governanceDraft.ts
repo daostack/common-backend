@@ -1,8 +1,9 @@
-import { object, number, string, array, mixed, InferType } from 'yup';
+import { object, number, string, array, mixed, InferType, boolean } from 'yup';
 import { ACTIONS } from '../../enums/governance/ACTIONS';
 import { PROPOSALS } from '../../enums/governance/PROPOSALS';
 import { CONSEQUENCES } from '../../enums/governance/CONSEQUENCES';
 import { MATH } from '../../enums/MATH';
+import { FUNDING_TYPES } from '../../interfaces/governance/proposals/FundsRequest';
 
 
 // Used only to validate governance creation arguments
@@ -52,13 +53,30 @@ const globalProposalRules = object({
     againstMax: number().min(0).max(100).required()
 }).strict(true).noUnknown(true)
 
+// generic proposal structure, used for proposals without local/limitations
 const proposal = object({
     global: globalProposalRules.required(),
+    local: object({}).required(),
     limitations: object({}).required()
 }).default(undefined).strict(true).noUnknown(true)
 
+const fundsRequestProposal = object({
+    global: globalProposalRules.required(),
+    local: object({
+        allowedPaymentTypes: object({
+            [FUNDING_TYPES.MONTHLY]: boolean().required(),
+            [FUNDING_TYPES.SINGLE]: boolean().required()
+        }).required()
+    }).required(),
+    limitations: object({
+        minAmount: number().min(0),
+        maxAmount: number().min(0)
+    }).required()
+}).default(undefined).strict(true).noUnknown(true)
+
 const proposals = object({
-    [PROPOSALS.MEMBER_ADMITTANCE]: proposal
+    [PROPOSALS.MEMBER_ADMITTANCE]: proposal,
+    [PROPOSALS.FUNDS_REQUEST]: fundsRequestProposal
 }).strict(true).noUnknown(true)
 
 

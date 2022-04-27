@@ -3,7 +3,6 @@ import moment from 'moment';
 
 import { updateCommonBalance } from '../../commons/business';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { proposalsDb } from '../../proposals/db';
 import { subscriptionDb } from '../db';
 
 import { addMonth } from '../../util';
@@ -67,13 +66,6 @@ export const handleSuccessfulSubscriptionPayment = async (subscription: ISubscri
 
   // Update the commons balance
   await updateCommonBalance(subscription.metadata.common.id, subscription.amount);
-
-  if (subscription.proposalId) {
-    await proposalsDb.update({
-      id: subscription.proposalId,
-      paymentState: PAYMENT_STATUSES.CONFIRMED
-    })
-  }
 
   await subscriptionDb.update(subscription)
 };

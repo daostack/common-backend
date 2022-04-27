@@ -1,5 +1,9 @@
+import { firestore } from "firebase-admin"
+import { PROPOSALS, PROPOSAL_STATE } from "../../../enums/governance/PROPOSALS"
+import { BaseEntity } from "../../BaseEntity"
+import { IVote } from "../../IVote"
 
-export interface BaseProposal {
+export interface BaseProposal extends BaseEntity {
     global: {
         duration: number
         quorum: {
@@ -10,4 +14,22 @@ export interface BaseProposal {
         forMin: number
         againstMax: number
     }
+
+    local: Record<string, unknown>
+
+    limitations: Record<string, unknown>
+
+    votes: {
+        for: number
+
+        against: number
+
+        abstained: number
+
+        readonly collection: firestore.CollectionReference<IVote> | null;
+    }
+
+    state: PROPOSAL_STATE
+
+    type: PROPOSALS
 }

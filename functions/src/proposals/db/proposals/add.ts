@@ -4,7 +4,7 @@ import { v4 } from 'uuid';
 
 import { SharedOmit } from '../../../shared/types/SharedOmit';
 import { BaseEntity } from '../../../shared/interfaces';
-import { IProposal } from '../../../shared/interfaces/proposals/IProposal';
+import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
 import { PROPOSAL_TYPES } from '../../../shared/enums/PROPOSAL_TYPES';
 
 import { ProposalsCollection } from '../';
@@ -25,11 +25,11 @@ type OmittedProposalCreationProperties = keyof BaseEntity
  */
 export const addProposal = async (
     proposal: SharedOmit<
-        IProposal,
+        Proposal,
         OmittedProposalCreationProperties
     >
-): Promise<IProposal> => {
-    const proposalDoc: IProposal = {
+): Promise<Proposal> => {
+    const proposalDoc: Proposal = {
         id: v4(),
 
         createdAt: Timestamp.now(),
@@ -49,7 +49,7 @@ export const addProposal = async (
             }
         ),
 
-        ...(proposal as IProposal),
+        ...(proposal as Proposal),
     };
 
     if (process.env.NODE_ENV === 'test')

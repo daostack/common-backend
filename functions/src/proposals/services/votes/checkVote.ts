@@ -1,4 +1,4 @@
-import { PROPOSAL_FINAL_STATES } from '../../../shared/constants/PROPOSAL_FINAL_STATES';
+import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 import { STATUS_CODES } from '../../../shared/enums/STATUS_CODES';
 import { isCommonMember } from '../../../commons/business';
 import { commonsDb } from '../../../commons/db';
@@ -35,7 +35,7 @@ export const checkVote = async (proposalId, voterId, voteAction): Promise<void> 
         );
 
     // Check if the user has voted
-    if ( voteAction == PROCESS_VOTE_ACTIONS.DEFAULT && await hasVoted(proposal, voterId) )
+    if (voteAction == PROCESS_VOTE_ACTIONS.DEFAULT && await hasVoted(proposal, voterId))
         throw new CommonError(
             'Only one vote from one user is allowed on one proposal',
             {
@@ -47,8 +47,7 @@ export const checkVote = async (proposalId, voterId, voteAction): Promise<void> 
     // Check if the proposal is expired
     if (await isExpired(proposal)) {
         // If the proposal is not in final state finalize it
-        if (!PROPOSAL_FINAL_STATES.includes(proposal.state))
-            await finalizeProposal(proposal);
+        if (proposal.state === PROPOSAL_STATE.COUNTDOWN) await finalizeProposal(proposal);
 
         throw new CommonError(
             'Vote was tried to be cast on expired proposal',

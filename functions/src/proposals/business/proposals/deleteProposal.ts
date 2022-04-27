@@ -1,4 +1,4 @@
-import { IProposal } from '../../../shared/interfaces/proposals/IProposal';
+import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
 import {
   proposalsDb,
   votesDb,
@@ -9,7 +9,7 @@ import {
  *
  * @param proposal - The proposal to delete
  */
-export const deleteProposal = async (proposal: IProposal): Promise<void> => {
+export const deleteProposal = async (proposal: Proposal): Promise<void> => {
   // Find and delete all votes that this proposal owns
   const deleteProposalVotesPromiseArr: Promise<any>[] = [];
   const votes = await votesDb.getMany(proposal.id);

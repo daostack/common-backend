@@ -1,4 +1,4 @@
-import { IProposal } from '../../../shared/interfaces/proposals/IProposal';
+import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
 import { IGetProposalsOptions } from '../../../shared/interfaces/proposals/IGetProposalsOptions'
 import { CommonError } from '../../../util/errors';
 import { ProposalsCollection } from '../';
@@ -8,7 +8,7 @@ import { ProposalsCollection } from '../';
  *
  * @param options - List of params that all of the returned proposal must match
  */
-export const getProposals = async (options: IGetProposalsOptions): Promise<IProposal[]> => {
+export const getProposals = async (options: IGetProposalsOptions): Promise<Proposal[]> => {
     let proposalsQuery: any = ProposalsCollection;
 
     const {

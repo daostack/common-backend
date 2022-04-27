@@ -2,7 +2,6 @@ import * as yup from 'yup';
 
 import { validate } from '../../util/validate';
 import { subscriptionDb } from '../db';
-import { proposalsDb } from '../../proposals/db';
 import { IPayment } from '../../shared/interfaces/payments/IPayment';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../util/db/eventDbService';
@@ -30,15 +29,6 @@ export const createSubscriptionPayment = async (payload: yup.InferType<typeof cr
 
   // Find the subscription and the proposal for it
   const subscription = await subscriptionDb.get(payload.subscriptionId);
-
-  // If this is the initial subscription charge
-  // update the proposal as well
-  if (subscription.charges === 0 && subscription.contributionSourceType === CONTRIBUTION_SOURCE_TYPE.JOIN_PROPOSAL) {
-    await proposalsDb.update({
-      id: subscription.proposalId,
-      paymentState: PAYMENT_STATUSES.PENDING
-    });
-  }
 
   let payment: IPayment;
 

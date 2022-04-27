@@ -5,7 +5,7 @@ import {
 import { createVoteValidationScheme } from '../../../shared/schemas/createVote';
 import { proposalsServices } from '../../services';
 
-export const createVote = async (req, res, next) => {
+export const create = async (req, res, next) => {
     await responseExecutor(
         async () => {
             const payload = {
@@ -15,8 +15,8 @@ export const createVote = async (req, res, next) => {
             };
 
             await validate(payload, createVoteValidationScheme);
-        
-            return await proposalsServices.votes.create(payload);   
+
+            return await proposalsServices.votes.create(payload);
         },
         {
             req,

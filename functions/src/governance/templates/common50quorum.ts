@@ -26,7 +26,11 @@ export const common50QuorumTemplate: GovernanceDraft = {
                 againstMax: 0,
                 duration: 24
             },
-            limitations: {}
+            limitations: {},
+            local: {
+                defaultCircle: circleIds[LOCAL_ATTRIBUTES.FOLLOWER],
+                optimisticAdmittance: true
+            }
         },
     },
     actions: { CREATE_PROPOSAL: { cost: 50 } },

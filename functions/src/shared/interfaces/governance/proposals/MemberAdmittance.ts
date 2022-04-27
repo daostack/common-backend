@@ -2,11 +2,16 @@ import { BaseProposal } from "./BaseProposal"
 
 
 export interface MemberAdmittanceArgs {
-    userId: string
-    role: string
+    readonly userId: string
+    readonly proposerId: string
+    readonly commonId: string
+    circle?: string
 }
 
 export interface MemberAdmittance extends BaseProposal {
-    limitations: Record<string, unknown>,
     args: MemberAdmittanceArgs
+    local: {
+        defaultCircle: string
+        optimisticAdmittance: boolean
+    }
 }

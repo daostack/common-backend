@@ -1,6 +1,6 @@
 import { firestore } from 'firebase-admin';
 
-import { IProposal } from '../../../shared/interfaces/proposals/IProposal';
+import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
 import { FUNDING_REQUEST_STATE } from '../../../shared/enums/FUNDING_REQUEST_STATE';
 import { PROPOSAL_FUNDING_STATE } from '../../../shared/enums/PROPOSAL_FUNDING_STATE';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
@@ -17,6 +17,7 @@ import {
   CommonError,
 } from '../../../util/errors';
 import { createEvent } from '../../../util/db/eventDbService';
+import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 
 /**
  * Finalizes (counts votes, changes status and more) the passed proposal
@@ -27,7 +28,7 @@ import { createEvent } from '../../../util/db/eventDbService';
  *
  * @returns - The finalized proposal
  */
-export const finalizeProposal = async (proposal: IProposal): Promise<IProposal> => {
+export const finalizeProposal = async (proposal: Proposal): Promise<Proposal> => {
   if (!proposal)
     throw new ArgumentError('proposal', proposal);
 
@@ -74,7 +75,7 @@ export const finalizeProposal = async (proposal: IProposal): Promise<IProposal> 
 
       await createEvent({
         objectId: proposal.id,
-        userId: proposal.proposerId,
+        userId: proposal.args.proposerId,
         type: EVENT_TYPES.FUNDING_REQUEST_ACCEPTED_INSUFFICIENT_FUNDS,
       });
     }
@@ -89,19 +90,19 @@ export const finalizeProposal = async (proposal: IProposal): Promise<IProposal> 
 
   await proposalsDb.update(proposal);
 
-  if (proposal.state === 'passed') {
+  if (proposal.state === PROPOSAL_STATE.PASSED) {
     await createEvent({
       objectId: proposal.id,
-      userId: proposal.proposerId,
-      type: (proposal.type === PROPOSAL_TYPES.JOIN_REQUEST)
+      userId: proposal.args.proposerId,
+      type: (proposal.type === PROPOSALS.MEMBER_ADMITTANCE)
         ? EVENT_TYPES.REQUEST_TO_JOIN_ACCEPTED
         : EVENT_TYPES.FUNDING_REQUEST_ACCEPTED,
     });
-  } else if (proposal.state === 'failed') {
+  } else if (proposal.state === PROPOSAL_STATE.FAILED) {
     await createEvent({
       objectId: proposal.id,
-      userId: proposal.proposerId,
-      type: (proposal.type === PROPOSAL_TYPES.JOIN_REQUEST)
+      userId: proposal.args.proposerId,
+      type: (proposal.type === PROPOSALS.FUNDS_REQUEST)
         ? EVENT_TYPES.REQUEST_TO_JOIN_REJECTED
         : EVENT_TYPES.FUNDING_REQUEST_REJECTED,
     });

@@ -1,4 +1,4 @@
-import { IProposal } from '../../../shared/interfaces/proposals/IProposal';
+import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
 import { ICalculatedVotes } from '../../../shared/interfaces/ICalculatedVotes';
 import { VOTE_OUTCOME } from '../../../shared/enums/VOTE_OUTCOME';
 import { ArgumentError } from '../../../util/errors';
@@ -12,7 +12,7 @@ import { ArgumentError } from '../../../util/errors';
  *
  * @returns The counted votes and the voting outcome
  */
-export const countVotes = (proposal: IProposal): ICalculatedVotes => {
+export const countVotes = (proposal: Proposal): ICalculatedVotes => {
   if (!proposal)
     throw new ArgumentError('proposal', proposal);
 

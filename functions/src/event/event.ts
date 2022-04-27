@@ -13,7 +13,7 @@ import { NOTIFICATIONS_CONFIG } from '../shared/configs/NOTIFICATIONS_CONFIG';
 import { IPayment } from '../shared/interfaces/payments/IPayment';
 import { getCommonModerators } from '../commons/business';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
-import { IProposal } from '../shared/interfaces/proposals/IProposal';
+import { Proposal } from '../shared/interfaces/proposals/Proposal';
 import { ISubscription } from '../shared/interfaces/subscriptions/ISubscription';
 import { IEventData } from '../shared/interfaces/events/IEventData';
 import { IFundingRequestProposal } from '../shared/interfaces/proposals/IFundingRequestProposal';
@@ -102,7 +102,7 @@ export const eventData: Record<string, IEventData> = {
   [EVENT_TYPES.FUNDING_REQUEST_CREATED]: {
     eventObject: async (proposalId: string): Promise<any> => (await proposalsDb.get(proposalId)),
 
-    notifyUserFilter: async (proposal: IProposal): Promise<string[]> => {
+    notifyUserFilter: async (proposal: Proposal): Promise<string[]> => {
       const common = (await commonsDb.get(proposal.commonId));
       const userFilter = (await common.members.get()).docs.map(member => member.id);
       return excludeOwner(userFilter, proposal.proposerId);
@@ -111,7 +111,7 @@ export const eventData: Record<string, IEventData> = {
   [EVENT_TYPES.REQUEST_TO_JOIN_CREATED]: {
     eventObject: async (proposalId: string): Promise<any> => (await proposalsDb.get(proposalId)),
 
-    notifyUserFilter: async (proposal: IProposal): Promise<string[]> => {
+    notifyUserFilter: async (proposal: Proposal): Promise<string[]> => {
       const common = (await commonsDb.get(proposal.commonId));
       return [
         //proposal.proposerId,
@@ -153,35 +153,35 @@ export const eventData: Record<string, IEventData> = {
   [EVENT_TYPES.FUNDING_REQUEST_ACCEPTED]: {
     eventObject: async (proposalId: string): Promise<any> => (await proposalsDb.get(proposalId)),
 
-    notifyUserFilter: async (proposal: IProposal): Promise<string[]> => {
+    notifyUserFilter: async (proposal: Proposal): Promise<string[]> => {
       return [proposal.proposerId];
     }
   },
   [EVENT_TYPES.FUNDING_REQUEST_ACCEPTED_INSUFFICIENT_FUNDS]: {
     eventObject: async (proposalId: string): Promise<any> => (await proposalsDb.get(proposalId)),
 
-    notifyUserFilter: async (proposal: IProposal): Promise<string[]> => {
+    notifyUserFilter: async (proposal: Proposal): Promise<string[]> => {
       return [proposal.proposerId];
     }
   },
   [EVENT_TYPES.FUNDING_REQUEST_REJECTED]: {
     eventObject: async (proposalId: string): Promise<any> => (await proposalsDb.get(proposalId)),
 
-    notifyUserFilter: async (proposal: IProposal): Promise<string[]> => {
+    notifyUserFilter: async (proposal: Proposal): Promise<string[]> => {
       return [proposal.proposerId];
     }
   },
   [EVENT_TYPES.REQUEST_TO_JOIN_REJECTED]: {
     eventObject: async (proposalId: string): Promise<any> => (await proposalsDb.get(proposalId)),
 
-    notifyUserFilter: async (proposal: IProposal): Promise<string[]> => {
+    notifyUserFilter: async (proposal: Proposal): Promise<string[]> => {
       return [proposal.proposerId];
     }
   },
   [EVENT_TYPES.PAYMENT_FAILED]: {
     eventObject: async (proposalId: string): Promise<any> => (await proposalsDb.get(proposalId)),
 
-    notifyUserFilter: async (proposal: IProposal): Promise<string[]> => {
+    notifyUserFilter: async (proposal: Proposal): Promise<string[]> => {
       return [proposal.proposerId];
     }
   },
@@ -209,7 +209,7 @@ export const eventData: Record<string, IEventData> = {
   [EVENT_TYPES.REQUEST_TO_JOIN_EXECUTED]: {
     eventObject: async (proposalId: string): Promise<any> => (await proposalsDb.get(proposalId)),
 
-    notifyUserFilter: async (proposal: IProposal): Promise<string[]> => {
+    notifyUserFilter: async (proposal: Proposal): Promise<string[]> => {
       return [proposal.proposerId];
     }
   },
@@ -230,7 +230,7 @@ export const eventData: Record<string, IEventData> = {
   [EVENT_TYPES.PROPOSAL_REPORTED]: {
     eventObject: async (proposalId: string): Promise<any> => (await proposalsDb.get(proposalId)),
 
-    notifyUserFilter: async (proposal: IProposal): Promise<string[]> => {
+    notifyUserFilter: async (proposal: Proposal): Promise<string[]> => {
       return await getCommonModerators(proposal.commonId);
     }
   },

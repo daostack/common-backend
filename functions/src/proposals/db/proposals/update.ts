@@ -1,12 +1,12 @@
 import admin, { firestore } from 'firebase-admin';
 import Transaction = admin.firestore.Transaction;
 
-import { IProposal } from '../../../shared/interfaces/proposals/IProposal';
+import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
 import { WithRequired } from '../../../shared/types/WithRequired';
 import { getProposal } from './';
 import { ProposalsCollection } from '../';
 
-type IdentifiablePartialProposal = WithRequired<Partial<IProposal>, 'id'>;
+type IdentifiablePartialProposal = WithRequired<Partial<Proposal>, 'id'>;
 
 /**
  * Updates the proposal in the backing store
@@ -14,8 +14,8 @@ type IdentifiablePartialProposal = WithRequired<Partial<IProposal>, 'id'>;
  * @param proposal - The updated proposal
  */
 export const updateProposal = async (
-    proposal: WithRequired<IProposal, 'id'> | IProposal
-): Promise<WithRequired<IProposal, 'id'>> => {
+    proposal: WithRequired<Proposal, 'id'> | Proposal
+): Promise<WithRequired<Proposal, 'id'>> => {
     await getProposal(proposal.id); // Will automatically throw a NotFoundError(...) if doesn't exist
 
     const proposalDoc = {
