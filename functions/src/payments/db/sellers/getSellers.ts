@@ -17,7 +17,7 @@ export const getSellers = async ( options : getSellersOptions , throwErr = true)
   let sellersQuery: any = SellersCollection;
 
   if (options.status) {
-    sellersQuery = sellersQuery.where('status', '==', status);
+    sellersQuery = sellersQuery.where('status', '==', options.status);
   }
 
   try {
