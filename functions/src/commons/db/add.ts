@@ -5,7 +5,7 @@ import { ICommon } from '../../shared/interfaces/commons/ICommon';
 import { BaseEntity } from '../../shared/types/BaseEntity';
 import { CommonsCollection } from './';
 
-type OmittedCommonCreationProperties = 'raised' | 'balance';
+type OmittedCommonCreationProperties = 'raised' | 'balance' | 'proposalCount' | 'discussionCount' | 'messageCount';
 
 /**
  * Add the id to the passed common object and
@@ -28,6 +28,9 @@ export const add = async (
     raised: 0,
     balance: 0,
     reservedBalance: 0,
+    proposalCount: 0,
+    discussionCount: 0,
+    messageCount: 0,
 
     ...common,
   };
