@@ -11,11 +11,10 @@ export const onProposalCreated = functions.firestore
   .document(`/${COLLECTIONS.Proposals}/{id}`)
   .onCreate(async (proposalSnap) => {
     const proposal = proposalSnap.data() as IProposal;
-
     if (proposal.type === PROPOSAL_TYPES.FUNDING_REQUEST) {
+      await countProposals(proposal.commonId, +1)
       await createSellerDraft(proposal.proposerId);
-
       await forceCommonUpdatedAt(proposal.commonId);
     }
-    await countProposals(proposal.commonId, +1)
+    
   });
