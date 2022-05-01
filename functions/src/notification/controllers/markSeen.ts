@@ -22,7 +22,7 @@ export const markSeen = async (req, res, next) => {
             throw new CommonError('Notification does not belong to you', { userId: req.user.uid, notificationId: req.body.id });
           }
 
-          return await markSeenDb(req.body.id);
+          return await markSeenDb(req.body.id, notification);
         }, {
           req,
           res,
