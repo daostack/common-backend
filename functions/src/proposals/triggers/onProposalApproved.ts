@@ -12,6 +12,6 @@ export const onProposalApproved = functions.firestore
 
     if (event.type === EVENT_TYPES.REQUEST_TO_JOIN_ACCEPTED) {
       // Add the user as member
-      await addCommonMemberByProposalId();
+      await addCommonMemberByProposalId(event.objectId);
     }
   });

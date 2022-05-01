@@ -17,7 +17,6 @@ import { discussionApp } from './discussion';
 import { discussionMessagesApp } from './discussionMessage';
 import { dailySubscriptionCron } from './subscriptions/cron/daily';
 import { moderationApp } from './moderation';
-import { reportsApp } from './reports';
 import { notificationsApp, commonNotificationListener } from './notification';
 import { governanceApp } from './governance';
 
@@ -31,7 +30,6 @@ export const subscriptions = subscriptionsApp;
 export const discussions = discussionApp;
 export const discussionMessages = discussionMessagesApp;
 export const moderation = moderationApp;
-export const reports = reportsApp;
 export const notifications = notificationsApp;
 export const governance = governanceApp;
 

@@ -18,18 +18,18 @@ export const addCommonMemberByProposalId = async (proposalId: string): Promise<v
   if (proposal.state !== PROPOSAL_STATE.PASSED && !proposal.local.optimisticAdmittance)
     throw new CommonError('Cannot add user from proposal, for which the proposal is not approved and member and member admittance is not optimistic', { proposalId });
 
-  const common = await commonsDb.get(proposal.args.commonId);
+  const common = await commonsDb.get(proposal.data.args.commonId);
 
   logger.info(
     'Adding a new member to the common',
     {
       common,
       proposal,
-      newMemberId: proposal.args.proposerId,
+      newMemberId: proposal.data.args.proposerId,
     }
   );
 
-  await addCommonMember(common, proposal.args.proposerId, { [proposal.args.circle || proposal.local.defaultCircle]: true }, {});
+  await addCommonMember(common, proposal.data.args.proposerId, { [proposal.data.args.circle || proposal.local.defaultCircle]: true }, {});
 };
 
 

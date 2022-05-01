@@ -3,26 +3,34 @@ import { proposalsDb } from '../../../proposals/db';
 import { createEvent } from '../../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { ArgumentError } from '../../../util/errors';
+import { FundsAllocation } from '../../../shared/interfaces/governance/proposals/FundsAllocation';
+import { PROPOSALS } from '../../../shared/enums/governance/PROPOSALS';
 
 export const addPayoutDocs = async (payload: AddPayoutDocs) => {
-    const actualAmountFromInvoices = payload.payoutDocs.reduce((prev, curr) => prev + curr.amount, 0);
+    const totalInvoicesAmount = payload.payoutDocs.reduce((prev, curr) => prev + curr.amount, 0);
 
-    const proposalDoc = {
-        id: payload.proposalID,
-        payoutDocs: payload.payoutDocs,
-        payoutDocsComment: payload.payoutDocsComment,
-        payoutDocsRejectionReason: '',
-        actualAmountFromInvoices
-    };
+    const { data: { args: { amount } }, type } = await proposalsDb.get(payload.proposalId) as FundsAllocation
 
-    const { fundingRequest: { amount } } = await proposalsDb.getFunding(payload.proposalID)
+    if (type !== PROPOSALS.FUNDS_ALLOCATION) throw new ArgumentError("cant add payout docs to non funds allocation proposal")
 
-    if (actualAmountFromInvoices > amount) throw new ArgumentError("Cant have a higher actual amount from invoices from the initial amount in the proposal");
+    if (totalInvoicesAmount > amount) throw new ArgumentError("Cant have a higher actual amount from invoices from the initial amount in the proposal");
 
-    const updatedDoc = await proposalsDb.update(proposalDoc);
+    const updatedDoc = await proposalsDb.update(
+        payload.proposalId,
+        {
+            data: {
+                legal: {
+                    payoutDocs: payload.payoutDocs,
+                    payoutDocsUserComment: payload.payoutDocsComment,
+                    payoutDocsRejectionReason: null,
+                    totalInvoicesAmount
+                },
+            }
+        }
+    );
 
     await createEvent({
-        objectId: payload.proposalID,
+        objectId: payload.proposalId,
         type: EVENT_TYPES.FUNDING_REQUEST_INVOICES_UPLOADED
     });
 

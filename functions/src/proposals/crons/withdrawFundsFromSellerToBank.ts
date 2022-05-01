@@ -2,10 +2,9 @@ import * as functions from 'firebase-functions';
 import admin from 'firebase-admin';
 
 import { proposalsDb } from '../db';
-import { FUNDING_PROCESS_STAGE } from '../../shared/enums/FUNDING_PROCESS_STAGE';
-import { PROPOSAL_FUNDING_STATE } from '../../shared/enums/PROPOSAL_FUNDING_STATE';
+import { FUNDING_ALLOCATION_STATUS } from '../../shared/enums/FUNDING_ALLOCATION_STATUS';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { IFundingRequestProposal } from '../../shared/interfaces/proposals/IFundingRequestProposal';
+import { FundsAllocation } from '../../shared/interfaces/governance/proposals/FundsAllocation';
 import { createPayoutLog } from '../../payoutLogs/business';
 import { withdrawBalance } from '../../payments/business/payme/payOut/withdrawBalance';
 import { updateCommonReservedBalance } from '../../commons/business';
@@ -16,21 +15,25 @@ export const withdrawFundsFromSellerToBank = functions.pubsub
     .onRun(async () => {
         const pendingBankWithdrawalProposals = await proposalsDb.getMany(
             {
-                fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_BANK_WITHDRAWAL,
+                fundingProcessStage: FUNDING_ALLOCATION_STATUS.PENDING_BANK_WITHDRAWAL,
             }
         );
 
         await Promise.all(
             pendingBankWithdrawalProposals.map(
-                async (proposal: IFundingRequestProposal) => {
+                async (proposal: FundsAllocation) => {
                     const {
                         id: proposalId,
-                        proposerId,
-                        fundingRequest: {
-                            amount: fundingAmount,
-                        },
-                        actualAmountFromInvoices,
-                        commonId
+                        data: {
+                            args: {
+                                proposerId,
+                                commonId,
+                                amount: fundingAmount
+                            },
+                            legal: {
+                                totalInvoicesAmount
+                            }
+                        }
                     } = proposal;
 
                     await createPayoutLog(
@@ -69,42 +72,61 @@ export const withdrawFundsFromSellerToBank = functions.pubsub
                         );
 
                         if (withdrawnBalanceResponse.status_error_details === "Seller not validated") {
-                            await proposalsDb.update({
-                                id: proposalId,
-                                fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_SELLER_APPROVAL,
-                            });
+                            await proposalsDb.update(proposalId,
+                                {
+                                    data: {
+                                        tracker: {
+                                            status: FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL
+                                        }
+                                    }
+                                }
+                            ) as FundsAllocation;
                         }
 
 
 
                         if (Number(withdrawnBalanceResponse.status_error_code) === 352) {
-                            await proposalsDb.update({
-                                id: proposalId,
-                                fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_WALLET_TRANSFER,
-                            });
+                            await proposalsDb.update(proposalId,
+                                {
+                                    data: {
+                                        tracker: {
+                                            status: FUNDING_ALLOCATION_STATUS.PENDING_WALLET_TRANSFER
+                                        }
+                                    }
+                                }
+                            ) as FundsAllocation;
                         }
 
-                        await proposalsDb.update({
-                            id: proposalId,
-                            fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_BANK_WITHDRAWAL,
-                        });
+                        await proposalsDb.update(proposalId,
+                            {
+                                data: {
+                                    tracker: {
+                                        status: FUNDING_ALLOCATION_STATUS.PENDING_BANK_WITHDRAWAL
+                                    }
+                                }
+                            }
+                        ) as FundsAllocation;
 
                         return;
                     }
 
-                    await updateCommonReservedBalance(commonId, fundingAmount, actualAmountFromInvoices);
+                    await updateCommonReservedBalance(commonId, fundingAmount, totalInvoicesAmount);
 
                     logger.info(
                         '[withdrawFundsFromSellerToBank cron] Marking proposal as completed...',
                         proposal
                     );
 
-                    await proposalsDb.update({
-                        id: proposalId,
-                        fundingProcessStage: FUNDING_PROCESS_STAGE.COMPLETED,
-                        fundingState: PROPOSAL_FUNDING_STATE.FUNDED,
-                        withdrawnAt: admin.firestore.Timestamp.now(),
-                    });
+                    await proposalsDb.update(proposalId,
+                        {
+                            data: {
+                                tracker: {
+                                    status: FUNDING_ALLOCATION_STATUS.COMPLETED,
+                                    withdrawnAt: admin.firestore.Timestamp.now()
+                                }
+                            }
+                        }
+                    ) as FundsAllocation;
 
                     await createEvent({
                         objectId: proposalId,

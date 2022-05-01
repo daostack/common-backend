@@ -2,7 +2,6 @@ import { firestore } from "firebase-admin"
 import { PROPOSALS, PROPOSAL_STATE } from "../../../enums/governance/PROPOSALS"
 import { BaseEntity } from "../../BaseEntity"
 import { IVote } from "../../IVote"
-
 export interface BaseProposal extends BaseEntity {
     global: {
         duration: number
@@ -30,6 +29,8 @@ export interface BaseProposal extends BaseEntity {
     }
 
     state: PROPOSAL_STATE
+
+    data: Record<string, unknown>
 
     type: PROPOSALS
 }

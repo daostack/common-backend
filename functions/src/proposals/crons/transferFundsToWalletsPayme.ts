@@ -1,10 +1,9 @@
 import * as functions from 'firebase-functions';
 import admin from 'firebase-admin';
 
-import { FUNDING_PROCESS_STAGE } from '../../shared/enums/FUNDING_PROCESS_STAGE';
-import { PROPOSAL_FUNDING_STATE } from '../../shared/enums/PROPOSAL_FUNDING_STATE';
+import { FUNDING_ALLOCATION_STATUS } from '../../shared/enums/FUNDING_ALLOCATION_STATUS';
+import { FundsAllocation } from '../../shared/interfaces/governance/proposals/FundsAllocation';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { IFundingRequestProposal } from '../../shared/interfaces/proposals/IFundingRequestProposal';
 import { proposalsDb } from '../db';
 import { sellerDb } from '../../payments/db/sellers';
 import { transferFunds } from '../../payments/business/payme/payOut/transferFunds';
@@ -19,41 +18,45 @@ export const transferFundsToWalletsPayme = functions.pubsub
     .onRun(async () => {
         const pendingWalletTransferProposals = await proposalsDb.getMany(
             {
-                fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_WALLET_TRANSFER,
+                fundingProcessStage: FUNDING_ALLOCATION_STATUS.PENDING_WALLET_TRANSFER,
             }
         );
 
         await Promise.all(
             pendingWalletTransferProposals.map(
-                async (proposal: IFundingRequestProposal) => {
+                async (proposal: FundsAllocation) => {
                     const {
                         id: proposalId,
-                        proposerId,
-                        fundingRequest: {
-                            amount: fundingAmount,
-                        },
-                        actualAmountFromInvoices,
-                        commonId
+                        data: {
+                            args: {
+                                proposerId,
+                                commonId,
+                                amount: fundingAmount
+                            },
+                            legal: {
+                                totalInvoicesAmount
+                            }
+                        }
                     } = proposal;
 
-                    let seller = await sellerDb.get({ userId: proposerId });
+                    const seller = await sellerDb.get({ userId: proposerId });
                     const paymeSellerId = seller.paymeSellerId
 
-                    const tramsferFundsRequest = {
+                    const transferFundsRequest = {
                         fromSeller: await getTrusteeStoreKey(),
                         toSeller: paymeSellerId,
-                        actualAmountFromInvoices,
+                        totalInvoicesAmount,
                     }
 
                     await createPayoutLog(
                         {
                             proposalId,
                             description: `[transferFundsToWalletsPayme cron] Trying to transfer funds for the proposal: ${proposalId}`,
-                            data: { proposal, seller, tramsferFundsRequest }
+                            data: { proposal, seller, transferFundsRequest }
                         }
                     );
 
-                    const transferFundsResponse = await transferFunds(tramsferFundsRequest);
+                    const transferFundsResponse = await transferFunds(transferFundsRequest);
 
                     if (transferFundsResponse === true) {
                         await createPayoutLog(
@@ -64,10 +67,16 @@ export const transferFundsToWalletsPayme = functions.pubsub
                             }
                         );
 
-                        await proposalsDb.update({
-                            id: proposalId,
-                            fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_BANK_WITHDRAWAL,
-                        })
+                        await proposalsDb.update(proposalId,
+                            {
+                                data: {
+                                    tracker: {
+                                        status: FUNDING_ALLOCATION_STATUS.PENDING_BANK_WITHDRAWAL
+                                    }
+                                }
+                            }
+                        ) as FundsAllocation;
+
 
                     } else {
                         await createPayoutLog(
@@ -119,19 +128,23 @@ export const transferFundsToWalletsPayme = functions.pubsub
                         return;
                     }
 
-                    await updateCommonReservedBalance(commonId, fundingAmount, actualAmountFromInvoices);
+                    await updateCommonReservedBalance(commonId, fundingAmount, totalInvoicesAmount);
 
                     logger.info(
                         '[transferFundsToWalletsPayme cron] Marking proposal as completed...',
                         proposal
                     );
 
-                    await proposalsDb.update({
-                        id: proposalId,
-                        fundingProcessStage: FUNDING_PROCESS_STAGE.COMPLETED,
-                        fundingState: PROPOSAL_FUNDING_STATE.FUNDED,
-                        withdrawnAt: admin.firestore.Timestamp.now(),
-                    });
+                    await proposalsDb.update(proposalId,
+                        {
+                            data: {
+                                tracker: {
+                                    status: FUNDING_ALLOCATION_STATUS.COMPLETED,
+                                    withdrawnAt: admin.firestore.Timestamp.now()
+                                }
+                            }
+                        }
+                    ) as FundsAllocation;
 
                     await createEvent({
                         objectId: proposalId,

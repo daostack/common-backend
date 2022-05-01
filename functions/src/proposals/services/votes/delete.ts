@@ -30,13 +30,13 @@ import { CommonError } from '../../../util/errors';
  * @returns - The created vote entity as is in the *Votes* collection
  */
 export const deleteVote = async (payload: DiscardVotePayload): Promise<IVote> => {
-    const { 
+    const {
         proposalId,
         voterId,
     } = payload;
 
     const proposal = await proposalsDb.get(proposalId);
-    const common = await commonsDb.get(proposal.commonId);
+    const common = await commonsDb.get(proposal.data.args.commonId);
 
     // Check if the user is in that common
     if (!isCommonMember(common, voterId))
@@ -68,9 +68,9 @@ export const deleteVote = async (payload: DiscardVotePayload): Promise<IVote> =>
     // Fetch my current vote (from main votes collection)
     const votesData = (
         await db.collection('votes')
-                .where('proposalId', '==', proposal.id)
-                .where('voterId', '==', voterId)
-                .get()
+            .where('proposalId', '==', proposal.id)
+            .where('voterId', '==', voterId)
+            .get()
     ).docs.map(x => x.data());
 
     if (votesData.length < 1)

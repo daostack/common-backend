@@ -1,13 +1,13 @@
 import { responseExecutor } from '../../../util';
-import { createRequestToJoinValidationSchema } from '../../../shared/schemas/createRequestToJoin';
 import { proposalsServices } from '../../services';
+import { basicArgsProposal } from '../../../shared/schemas/governance/basicArgsProposal';
 
 export const create = async (req, res, next) => {
     await responseExecutor(
         async () => {
-            const validatedPayload = await createRequestToJoinValidationSchema.validate({ ...req.body, proposerId: req.user.uid })
+            const validatedPayload = await basicArgsProposal.validate({ ...req.body, proposerId: req.user.uid })
 
-            return await proposalsServices.create.join(validatedPayload);
+            return proposalsServices.create.join(validatedPayload);
         },
         {
             req,

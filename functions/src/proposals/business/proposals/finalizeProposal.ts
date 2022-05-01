@@ -75,7 +75,7 @@ export const finalizeProposal = async (proposal: Proposal): Promise<Proposal> =>
 
       await createEvent({
         objectId: proposal.id,
-        userId: proposal.args.proposerId,
+        userId: proposal.data.args.proposerId,
         type: EVENT_TYPES.FUNDING_REQUEST_ACCEPTED_INSUFFICIENT_FUNDS,
       });
     }
@@ -93,7 +93,7 @@ export const finalizeProposal = async (proposal: Proposal): Promise<Proposal> =>
   if (proposal.state === PROPOSAL_STATE.PASSED) {
     await createEvent({
       objectId: proposal.id,
-      userId: proposal.args.proposerId,
+      userId: proposal.data.args.proposerId,
       type: (proposal.type === PROPOSALS.MEMBER_ADMITTANCE)
         ? EVENT_TYPES.REQUEST_TO_JOIN_ACCEPTED
         : EVENT_TYPES.FUNDING_REQUEST_ACCEPTED,
@@ -101,7 +101,7 @@ export const finalizeProposal = async (proposal: Proposal): Promise<Proposal> =>
   } else if (proposal.state === PROPOSAL_STATE.FAILED) {
     await createEvent({
       objectId: proposal.id,
-      userId: proposal.args.proposerId,
+      userId: proposal.data.args.proposerId,
       type: (proposal.type === PROPOSALS.FUNDS_REQUEST)
         ? EVENT_TYPES.REQUEST_TO_JOIN_REJECTED
         : EVENT_TYPES.FUNDING_REQUEST_REJECTED,

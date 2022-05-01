@@ -3,20 +3,20 @@ import { ArgumentError } from '../../../util/errors';
 import { payOutDocsService } from '../../services/payOutDocs'
 
 export const deletePayoutDocs = async (req, res, next) => {
-    await responseExecutor(
-      async () => {
-        const { proposalID } = req.body;
+  await responseExecutor(
+    async () => {
+      const { proposalId } = req.body;
 
-        if (!proposalID) {
-          logger.error('Missing proposalID query parameter.', { proposalID });
-          throw new ArgumentError('proposalID', proposalID);
-        }
+      if (!proposalId) {
+        logger.error('Missing proposalId query parameter.', { proposalId });
+        throw new ArgumentError('proposalId', proposalId);
+      }
 
-        return await payOutDocsService.deletePayoutDocs(proposalID);
-      }, {
-        req,
-        res,
-        next,
-        successMessage: 'Payout docs successfully deleted!',
-      });
+      return await payOutDocsService.deletePayoutDocs(proposalId);
+    }, {
+    req,
+    res,
+    next,
+    successMessage: 'Payout docs successfully deleted!',
+  });
 };

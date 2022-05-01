@@ -23,7 +23,7 @@ export const checkVote = async (proposalId, voterId, voteAction): Promise<void> 
 
     // Get the required data
     const proposal = await proposalsDb.get(proposalId);
-    const common = await commonsDb.get(proposal.commonId);
+    const common = await commonsDb.get(proposal.data.args.commonId);
 
     // Check if the user is in that common
     if (!isCommonMember(common, voterId))

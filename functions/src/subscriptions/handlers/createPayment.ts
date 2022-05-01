@@ -8,8 +8,6 @@ import { createEvent } from '../../util/db/eventDbService';
 import { handleFailedSubscriptionPayment } from './handleFailedPayment'
 import { handleSuccessfulSubscriptionPayment } from './handleSuccessfulPayment'
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
-import { CONTRIBUTION_SOURCE_TYPE } from '../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
-import { chargeBuyerTokenJoinProposal } from '../../payments/business/payme/payIn/chargeBuyerTokenJoinProposal';
 import { chargeBuyerTokenImmediateContribution } from '../../payments/business/payme/payIn/chargeBuyerTokenImmediateContribution';
 
 const createSubscriptionPaymentValidationSchema = yup.object({
@@ -30,13 +28,7 @@ export const createSubscriptionPayment = async (payload: yup.InferType<typeof cr
   // Find the subscription and the proposal for it
   const subscription = await subscriptionDb.get(payload.subscriptionId);
 
-  let payment: IPayment;
-
-  if (subscription.contributionSourceType === CONTRIBUTION_SOURCE_TYPE.JOIN_PROPOSAL) {
-    payment = await chargeBuyerTokenJoinProposal({ proposalId: subscription.proposalId, subscriptionId: payload.subscriptionId, amount: subscription.amount })
-  } else {
-    payment = await chargeBuyerTokenImmediateContribution({ commonId: subscription.metadata.common.id, subscriptionId: payload.subscriptionId, amount: subscription.amount, userId: subscription.userId })
-  }
+  const payment = await chargeBuyerTokenImmediateContribution({ commonId: subscription.metadata.common.id, subscriptionId: payload.subscriptionId, amount: subscription.amount, userId: subscription.userId });
 
   logger.info(`Charging finished for subscription payment with ID ${payment.id} with status ${payment.status}`, {
     payment,

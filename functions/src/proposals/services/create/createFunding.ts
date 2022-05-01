@@ -1,33 +1,30 @@
 import { isCommonMember } from '../../../commons/business';
 import { commonsDb } from '../../../commons/db';
-import { env } from '../../../shared/configs/env';
 import { STATUS_CODES } from '../../../shared/enums/STATUS_CODES';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { PROPOSAL_TYPES } from '../../../shared/enums/PROPOSAL_TYPES';
 import { createEvent } from '../../../util/db/eventDbService';
 import { CommonError } from '../../../util/errors';
-import { Nullable } from '../../../shared/types/Nullable';
 import { proposalsDb } from '../../db';
-import { IFundingRequestProposal } from '../../../shared/interfaces/proposals/IFundingRequestProposal';
-import { IProposalFile } from '../../../shared/interfaces/proposals/IProposalFile';
-import { IProposalImage } from '../../../shared/interfaces/proposals/IProposalImage';
-import { IProposalLink } from '../../../shared/interfaces/proposals/IProposalLink';
-import { CreateFundingProposalPayload } from '../../../shared/types/CreateFundingProposalPayload';
+import { FundsAllocation, FundsAllocationArgs } from '../../../shared/interfaces/governance/proposals/FundsAllocation';
+import { PROPOSALS } from '../../../shared/enums/governance/PROPOSALS';
+import { FUNDING_ALLOCATION_STATUS } from '../../../shared/enums/FUNDING_ALLOCATION_STATUS';
+import { governanceDb } from '../../../governance/db';
 
-export const createFundingProposal = async (payload: CreateFundingProposalPayload): Promise<IFundingRequestProposal> => {
+export const createFundingProposal = async (payload: FundsAllocationArgs): Promise<FundsAllocation> => {
     const {
         commonId,
         proposerId,
+        amount,
         title,
         description,
-        links,
         images,
-        files,
-        amount,
+        files
     } = payload;
 
     // Acquire the necessary data
     const common = await commonsDb.get(commonId);
+
+    const { proposals: { FUNDS_ALLOCATION: { global, limitations, local } } } = await governanceDb.get({ commonId })
 
     // Check if user is member of the common
     if (!isCommonMember(common, proposerId))
@@ -42,35 +39,41 @@ export const createFundingProposal = async (payload: CreateFundingProposalPayloa
         );
 
     // Create the funding proposal
-    const fundingProposal = await proposalsDb.add({
-        proposerId,
-        commonId,
-
-        type: PROPOSAL_TYPES.FUNDING_REQUEST,
-
-        description: {
-            title,
-            description,
-            links: links as Nullable<IProposalLink[]> || [],
-            images: images as Nullable<IProposalImage[]> || [],
-            files: files as Nullable<IProposalFile[]> || [],
+    const fundingAllocation = await proposalsDb.add({
+        data: {
+            args: {
+                commonId,
+                proposerId,
+                amount,
+                title,
+                description,
+                images,
+                files
+            },
+            legal: {
+                payoutDocs: [],
+                payoutDocsUserComment: null,
+                totalInvoicesAmount: null,
+                payoutDocsRejectionReason: null
+            },
+            tracker: {
+                status: FUNDING_ALLOCATION_STATUS.PENDING_PROPOSAL_APPROVAL,
+                invoicesNotUploadedNotificationsCounter: 0,
+                trusteeApprovedAt: null,
+                withdrawnAt: null
+            },
         },
-
-        fundingRequest: {
-            amount,
-            funded: false,
-        },
-
-        countdownPeriod: env.durations.funding.countdownPeriod,
-        quietEndingPeriod: env.durations.funding.quietEndingPeriod,
-        payoutDocs: [],
-    });
+        type: PROPOSALS.FUNDS_ALLOCATION,
+        global,
+        local,
+        limitations
+    }) as FundsAllocation;
 
     await createEvent({
         userId: proposerId,
-        objectId: fundingProposal.id,
+        objectId: fundingAllocation.id,
         type: EVENT_TYPES.FUNDING_REQUEST_CREATED,
     });
 
-    return fundingProposal as IFundingRequestProposal;
+    return fundingAllocation;
 };

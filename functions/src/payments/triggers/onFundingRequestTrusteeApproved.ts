@@ -9,6 +9,7 @@ import { ISeller } from '../../shared/interfaces/payments/payme/ISeller';
 import { sellerDb } from '../db/sellers';
 import { createEvent } from '../../util/db/eventDbService';
 import { createPayoutLog } from '../../payoutLogs/business'
+import { FundsAllocation } from '../../shared/interfaces/governance/proposals/FundsAllocation';
 
 export const onFundingRequestTrusteeApproved = functions.firestore
     .document(`/${COLLECTIONS.Events}/{id}`)
@@ -19,14 +20,14 @@ export const onFundingRequestTrusteeApproved = functions.firestore
 
             logger.notice("Trustees approved payout docs for proposal!", { proposalId: event.objectId });
 
-            const fundProposal = await proposalsDb.getFunding(event.objectId);
-            const proposerId = fundProposal.proposerId
+            const fundsAllocationProposal = await proposalsDb.get(event.objectId) as FundsAllocation;
+            const proposerId = fundsAllocationProposal.data.args.proposerId
 
             // check if user already has a seller
             const seller: ISeller = await sellerDb.get({ userId: proposerId }, false)
             if (seller?.status == 'approved') {
 
-                createPayoutLog( { proposalId: event.objectId, description: `found an approved seller for ${proposerId}`, data: { fundProposal } } )
+                createPayoutLog({ proposalId: event.objectId, description: `found an approved seller for ${proposerId}`, data: { fundsAllocationProposal } })
                 await createEvent({
                     objectId: seller.id,
                     type: EVENT_TYPES.PAYME_SELLER_VALIDATION_APPROVED
@@ -34,14 +35,14 @@ export const onFundingRequestTrusteeApproved = functions.firestore
 
             } else {
 
-                createPayoutLog( { proposalId: event.objectId, description: 'Trying to create a new seller', data: { fundProposal } } )
-                
+                createPayoutLog({ proposalId: event.objectId, description: 'Trying to create a new seller', data: { fundsAllocationProposal } })
+
                 // create new seller
                 try {
-                    let seller = await createSeller(proposerId)
-                    createPayoutLog( { proposalId: event.objectId, description: 'Seller created successfuly', data: { seller } } )
+                    const seller = await createSeller(proposerId)
+                    createPayoutLog({ proposalId: event.objectId, description: 'Seller created successfuly', data: { seller } })
                 } catch (e) {
-                    createPayoutLog( { proposalId: event.objectId, description: 'Seller creation failed', data: { proposerId } } )
+                    createPayoutLog({ proposalId: event.objectId, description: 'Seller creation failed', data: { proposerId } })
                 }
 
 

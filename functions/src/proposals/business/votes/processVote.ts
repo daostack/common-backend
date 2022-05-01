@@ -1,11 +1,7 @@
 import { db } from '../../../util';
 import { proposalsDb } from '../../db';
 import { commonsDb } from '../../../commons/db';
-import {
-  finalizeProposal,
-  countVotes,
-  hasAbsoluteMajority,
-} from '../';
+import { finalizeProposal, countVotes, hasAbsoluteMajority } from '../';
 import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
 import { IVote } from '../../../shared/interfaces/IVote';
 import { PROCESS_VOTE_ACTIONS } from '../../../shared/enums/PROCESS_VOTE_ACTIONS';
@@ -35,9 +31,9 @@ export const processVote = async (vote: IVote, action: PROCESS_VOTE_ACTIONS): Pr
         // After the integrity is verified update the votesFor and votesAgainst
         const currentVoteCount = countVotes(proposal);
 
-        proposal.votesFor = currentVoteCount.votesFor;
-        proposal.votesAgainst = currentVoteCount.votesAgainst;
-        proposal.votesAbstained = currentVoteCount.votesAbstained;
+        proposal.votes.for = currentVoteCount.votesFor;
+        proposal.votes.against = currentVoteCount.votesAgainst;
+        proposal.votes.abstained = currentVoteCount.votesAbstained;
 
         // Check for a vote flip (but not on the first vote)
         if (
@@ -48,7 +44,7 @@ export const processVote = async (vote: IVote, action: PROCESS_VOTE_ACTIONS): Pr
         }
 
         // Save all changes to the database
-        proposal = (await proposalsDb.transactional.update(transaction, proposal)) as Proposal;
+        proposal = (await proposalsDb.transactional.update(transaction, proposal.id, proposalUpdate)) as Proposal;
 
         // Return the snapshot of the common and the proposal
         return proposal;

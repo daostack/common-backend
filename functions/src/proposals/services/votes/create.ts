@@ -31,9 +31,9 @@ export const createVote = async (payload: CreateVotePayload): Promise<IVote> => 
 
     // Get the required data
     const proposal = await proposalsDb.get(proposalId);
-    const common = await commonsDb.get(proposal.commonId);
+    const common = await commonsDb.get(proposal.data.args.commonId);
 
-    await checkVote( proposal.id, voterId, PROCESS_VOTE_ACTIONS.DEFAULT )
+    await checkVote(proposal.id, voterId, PROCESS_VOTE_ACTIONS.DEFAULT)
 
     // Save the vote in the votes collection
     const vote = await votesDb.add({

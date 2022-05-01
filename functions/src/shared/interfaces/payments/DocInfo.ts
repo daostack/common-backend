@@ -1,4 +1,4 @@
 import * as yup from 'yup';
 import { DocInfoValidationSchema } from '../../schemas/DocInfo';
 
-export interface IDocInfo extends yup.InferType<typeof DocInfoValidationSchema> {};
+export type DocInfo = yup.InferType<typeof DocInfoValidationSchema>;

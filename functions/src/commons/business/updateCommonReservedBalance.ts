@@ -10,18 +10,18 @@ import { CommonUpdate } from '../../shared/interfaces/commons/Common';
 export const updateCommonReservedBalance = async (
   commonId: string,
   amount: number,
-  actualAmountFromInvoices: number,
+  totalInvoicesAmount: number,
 ): Promise<void> => {
   if (
     !amount
-    || !actualAmountFromInvoices
+    || !totalInvoicesAmount
   ) throw new ArgumentError('amount', amount);
 
-  if (actualAmountFromInvoices > amount)
+  if (totalInvoicesAmount > amount)
     throw new ArgumentError(
       'Cannot have a higher actual amount from invoices from the initial amount in the proposal!',
       {
-        actualAmountFromInvoices,
+        totalInvoicesAmount,
         amount,
         commonId,
       }
@@ -30,7 +30,7 @@ export const updateCommonReservedBalance = async (
   const updatePayload: CommonUpdate = {
 
     reservedBalance: FieldValue.increment(amount * -1) as any,
-    balance: FieldValue.increment(amount - actualAmountFromInvoices) as any,
+    balance: FieldValue.increment(amount - totalInvoicesAmount) as any,
   };
 
   await commonsDb.update(updatePayload, commonId);

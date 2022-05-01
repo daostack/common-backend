@@ -1,9 +1,11 @@
 import { PROPOSALS } from "../../../enums/governance/PROPOSALS"
 import { BaseEntity } from "../../BaseEntity"
+import { FundsAllocation } from "./FundsAllocation";
 import { FundsRequest } from "./FundsRequest"
 import { MemberAdmittance } from "./MemberAdmittance"
+import { BasicArgsProposal } from '../../../schemas/governance/basicArgsProposal'
 
-type ProposalInProgressKeys = 'args' | 'state' | 'votes' | 'type' | keyof BaseEntity;
+type ProposalInProgressKeys = 'data' | 'state' | 'votes' | 'type' | keyof BaseEntity | keyof BasicArgsProposal;
 
 /**
  * Rules derived from Governance collection based on proposal keys
@@ -11,5 +13,6 @@ type ProposalInProgressKeys = 'args' | 'state' | 'votes' | 'type' | keyof BaseEn
 export interface Proposals {
     [PROPOSALS.MEMBER_ADMITTANCE]: Omit<MemberAdmittance, ProposalInProgressKeys>
     [PROPOSALS.FUNDS_REQUEST]: Omit<FundsRequest, ProposalInProgressKeys>
+    [PROPOSALS.FUNDS_ALLOCATION]: Omit<FundsAllocation, ProposalInProgressKeys>
     // Expended for each proposal
 }
