@@ -13,7 +13,7 @@ exports.watchForNewMessages = functions.firestore
   .document(`/${COLLECTIONS.DiscussionMessage}/{id}`)
   .onCreate(async (snap) => {
     const discussionMessage = snap.data() as IDiscussionMessage;
-    await countDiscussionMessages(discussionMessage.discussionId, +1);
+    await countDiscussionMessages(discussionMessage, +1);
     await forceCommonUpdatedAt(discussionMessage.commonId);
     await createEvent({
       userId: discussionMessage.ownerId,
@@ -26,10 +26,11 @@ exports.watchForDeletedMessages = functions.firestore
   .document(`/${COLLECTIONS.DiscussionMessage}/{id}`)
   .onDelete(async (snap) => {
     const discussionMessage = snap.data() as IDiscussionMessage;
-    await countDiscussionMessages(discussionMessage.discussionId, -1);
+    await countDiscussionMessages(discussionMessage, -1);
   });
 
-async function countDiscussionMessages(discussionId: string, v: number) {
+async function countDiscussionMessages(discussionMessage: IDiscussionMessage, v: number) {
+  const discussionId = discussionMessage.discussionId
   let commonId : string
   try {
     let discussion: IDiscussion = await discussionDb.getDiscussion( discussionId )
@@ -38,7 +39,7 @@ async function countDiscussionMessages(discussionId: string, v: number) {
     discussion.messageCount = x + v
     await discussionDb.updateDiscussion( discussionId, discussion )
   } catch {
-    logger.error("No discussionId");
+    logger.error("Message is not connected to a discussion.", { discussionMessage } );
   }
   if ( commonId ) {
     try {
@@ -47,7 +48,7 @@ async function countDiscussionMessages(discussionId: string, v: number) {
       common.messageCount = x + v
       await commonsDb.update( common )
     } catch {
-      logger.error("error updating common.messageCount");
+      logger.error("error updating common.messageCount", { commonId });
     }
   }
 }

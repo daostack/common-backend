@@ -29,17 +29,17 @@ export const onDiscussionDeleted = functions.firestore
     await countDiscussions(discussion.commonId, -1);
   });
 
-async function countDiscussions(commonId: string, v: number) {
+const countDiscussions = async (commonId: string, v: number) => {
+  if ( commonId ) {
     try {
-        if ( commonId ) {
-            let common: ICommon = await commonsDb.get( commonId )
-            let x : number = common.discussionCount; if ( !x ) x = 0
-            common.discussionCount = x + v
-            await commonsDb.update( common )
-        }
+      let common: ICommon = await commonsDb.get( commonId )
+      let x : number = common.discussionCount; if ( !x ) x = 0
+      common.discussionCount = x + v
+      await commonsDb.update( common )
     } catch {
-        logger.error("error updating common.discussionCount");
+      logger.error("error updating common.discussionCount", { commonId } );
     }
+  }
 
 }
   

@@ -1,7 +1,7 @@
 import { ICommon } from '../../shared/interfaces/commons/ICommon';
 import { commonsDb } from '../../commons/db'
 
-export async function countProposals(commonId: string, v: number) {
+export const countProposals = async (commonId: string, v: number) => {
     try {
         if ( commonId ) {
             let common: ICommon = await commonsDb.get( commonId )
@@ -10,6 +10,6 @@ export async function countProposals(commonId: string, v: number) {
             await commonsDb.update( common )
         }
     } catch {
-        logger.error("error updating common.discussionCount");
+        logger.error("error updating common.discussionCount", { commonId } );
     }
 }
