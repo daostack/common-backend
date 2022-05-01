@@ -5,12 +5,14 @@ import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
 import { createEvent } from '../util/db/eventDbService';
 import { IDiscussion } from '../shared/interfaces/discussions/IDiscussion';
 import { discussionDb } from '../discussion/database'
+import { Common } from '../shared/interfaces/commons/Common';
+import { commonsDb } from '../commons/db'
 
 exports.watchForNewMessages = functions.firestore
   .document(`/${COLLECTIONS.DiscussionMessage}/{id}`)
   .onCreate(async (snap) => {
     const discussionMessage = snap.data() as IDiscussionMessage;
-    await countDiscussionMessages(discussionMessage.discussionId, +1);
+    await countDiscussionMessages(discussionMessage, +1);
     await createEvent({
       userId: discussionMessage.ownerId,
       objectId: snap.id,
@@ -22,16 +24,29 @@ exports.watchForDeletedMessages = functions.firestore
   .document(`/${COLLECTIONS.DiscussionMessage}/{id}`)
   .onDelete(async (snap) => {
     const discussionMessage = snap.data() as IDiscussionMessage;
-    await countDiscussionMessages(discussionMessage.discussionId, -1);
+    await countDiscussionMessages(discussionMessage, -1);
   });
 
-async function countDiscussionMessages(discussionId: string, v: number) {
+async function countDiscussionMessages(discussionMessage: IDiscussionMessage, v: number) {
+  const discussionId = discussionMessage.discussionId
+  let commonId: string
   try {
     const discussion: IDiscussion = await discussionDb.getDiscussion(discussionId)
-    let x = discussion.messageCount; if (!x) x = 0
+    let x: number = discussion.messageCount; if (!x) x = 0
+    commonId = discussion.commonId
     discussion.messageCount = x + v
     await discussionDb.updateDiscussion(discussionId, discussion)
   } catch {
-    logger.error("No discussionId");
+    logger.error("Message is not connected to a discussion.", { discussionMessage });
+  }
+  if (commonId) {
+    try {
+      const common: Common = await commonsDb.get(commonId)
+      let x: number = common.messageCount; if (!x) x = 0
+      common.messageCount = x + v
+      await commonsDb.update(common, common.id)
+    } catch {
+      logger.error("error updating common.messageCount", { commonId });
+    }
   }
 }

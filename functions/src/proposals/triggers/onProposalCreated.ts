@@ -4,6 +4,7 @@ import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { Proposal } from '../../shared/interfaces/proposals/Proposal';
 import { createSellerDraft } from '../../payments/business/payme/payOut/createSellerDraft';
 import { PROPOSALS } from '../../shared/enums/governance/PROPOSALS';
+import { countProposals } from './updateCommonProposalCount';
 
 export const onProposalCreated = functions.firestore
   .document(`/${COLLECTIONS.Proposals}/{id}`)
@@ -11,6 +12,7 @@ export const onProposalCreated = functions.firestore
     const proposal = proposalSnap.data() as Proposal;
 
     if (proposal.type === PROPOSALS.FUNDS_ALLOCATION) {
+      await countProposals(proposal.data.args.commonId, +1)
       await createSellerDraft(proposal.data.args.proposerId);
     }
   });

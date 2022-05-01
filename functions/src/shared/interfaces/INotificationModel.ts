@@ -4,4 +4,5 @@ export interface INotificationModel {
     eventObjectId: string;
     eventType: string;
     eventId: string;
+    seen: boolean;
 }
