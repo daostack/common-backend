@@ -1,7 +1,6 @@
 import { firestore } from 'firebase-admin';
 import { CommonError } from '../../../util/errors';
 import { ISeller } from '../../../shared/interfaces/payments/payme/ISeller';
-import { SellersCollection } from './index';
 import { sellerDb } from '../../db/sellers';
 import { uploadSellerFiles } from '../../../payments/business/payme/payOut/uploadSellerFiles';
 
