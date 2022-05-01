@@ -6,6 +6,8 @@ import { createEvent } from '../util/db/eventDbService';
 import { forceCommonUpdatedAt } from '../util/helpers/forceCommonUpdatedAt';
 import { IDiscussion } from '../shared/interfaces/discussions/IDiscussion';
 import { discussionDb } from '../discussion/database'
+import { ICommon } from '../shared/interfaces/commons/ICommon';
+import { commonsDb } from '../commons/db'
 
 exports.watchForNewMessages = functions.firestore
   .document(`/${COLLECTIONS.DiscussionMessage}/{id}`)
@@ -28,12 +30,24 @@ exports.watchForDeletedMessages = functions.firestore
   });
 
 async function countDiscussionMessages(discussionId: string, v: number) {
+  let commonId : string
   try {
-    let discussion: IDiscussion = await discussionDb.getDiscussion(discussionId)
-    let x = discussion.messageCount; if (!x) x = 0
+    let discussion: IDiscussion = await discussionDb.getDiscussion( discussionId )
+    let x : number = discussion.messageCount; if ( !x ) x = 0
+    commonId = discussion.commonId
     discussion.messageCount = x + v
-    await discussionDb.updateDiscussion(discussionId, discussion)
+    await discussionDb.updateDiscussion( discussionId, discussion )
   } catch {
     logger.error("No discussionId");
+  }
+  if ( commonId ) {
+    try {
+      let common: ICommon = await commonsDb.get( commonId )
+      let x : number = common.messageCount; if ( !x ) x = 0
+      common.messageCount = x + v
+      await commonsDb.update( common )
+    } catch {
+      logger.error("error updating common.messageCount");
+    }
   }
 }
