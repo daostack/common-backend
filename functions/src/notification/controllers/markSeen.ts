@@ -9,18 +9,19 @@ import { CommonError } from '../../util/errors';
 
 export const markSeen = async (req, res, next) => {
 
-    if ( !req.body?.id ) {
-      throw new CommonError('Must specify notification id', { userId: req.user.uid, notificationId: req.body.id } );
-    }
-    
-    let notification : INotificationModel = (await db.collection(COLLECTIONS.Notification).doc(req.body.id).get()).data() as INotificationModel;
-
-    if ( !notification.userFilter?.includes( req.user.uid )) {
-      throw new CommonError('Notification does not belong to you', { userId: req.user.uid, notificationId: req.body.id });
-    }
-
     await responseExecutor(
         async () => {
+
+          if ( !req.body?.id ) {
+            throw new CommonError('Must specify notification id', { userId: req.user.uid, notificationId: req.body.id } );
+          }
+
+          let notification : INotificationModel = (await db.collection(COLLECTIONS.Notification).doc(req.body.id).get()).data() as INotificationModel;
+
+          if ( !notification.userFilter?.includes( req.user.uid )) {
+            throw new CommonError('Notification does not belong to you', { userId: req.user.uid, notificationId: req.body.id });
+          }
+
           return await markSeenDb(req.body.id);
         }, {
           req,
