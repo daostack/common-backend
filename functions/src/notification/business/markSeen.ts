@@ -1,18 +1,13 @@
 const admin = require('firebase-admin');
 const db = admin.firestore();
 
+import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { INotificationModel } from '../../shared/interfaces/INotificationModel';
-import { CommonError } from '../../util/errors';
-const COLLECTION_NAME = 'notification';
 
-export const markSeen = async (id: string, userId: string) => {
-  let notification : INotificationModel = (await db.collection(COLLECTION_NAME).doc(id).get()).data() as INotificationModel;
-
-  if ( !notification.userFilter.includes( userId )) {
-    throw new CommonError('Notification does not belong to you', { });
-  }
+export const markSeen = async (id: string) => {
+  let notification : INotificationModel = (await db.collection(COLLECTIONS.Notification).doc(id).get()).data() as INotificationModel;
 
   notification.seen = true
-  await db.collection(COLLECTION_NAME).doc(id).update(notification)
+  await db.collection(COLLECTIONS.Notification).doc(id).update(notification)
   return true   
 }
