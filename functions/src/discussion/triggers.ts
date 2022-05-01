@@ -6,7 +6,7 @@ import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
 import { createEvent } from '../util/db/eventDbService';
 import { forceCommonUpdatedAt } from '../util/helpers/forceCommonUpdatedAt';
 
-import { ICommon } from '../shared/interfaces/commons/ICommon';
+import { Common } from '../shared/interfaces/commons/Common';
 import { commonsDb } from '../commons/db'
 
 export const onDiscussionCreated = functions.firestore
@@ -30,16 +30,15 @@ export const onDiscussionDeleted = functions.firestore
   });
 
 const countDiscussions = async (commonId: string, v: number) => {
-  if ( commonId ) {
+  if (commonId) {
     try {
-      let common: ICommon = await commonsDb.get( commonId )
-      let x : number = common.discussionCount; if ( !x ) x = 0
+      let common: Common = await commonsDb.get(commonId)
+      let x: number = common.discussionCount; if (!x) x = 0
       common.discussionCount = x + v
-      await commonsDb.update( common )
+      await commonsDb.update(common)
     } catch {
-      logger.error("error updating common.discussionCount", { commonId } );
+      logger.error("error updating common.discussionCount", { commonId });
     }
   }
 
 }
-  
