@@ -1,5 +1,5 @@
-import { Common } from '../../shared/interfaces/commons/Common';
 import { CommonError } from '../../util/errors';
+import { commonsDb } from '../db';
 
 /**
  * Check if the user is part of the common
@@ -11,7 +11,9 @@ import { CommonError } from '../../util/errors';
  *
  * @throws { CommonError } - If the user is not part of the common and the *throws* param is `true`
  */
-export const isCommonMember = async (common: Common, userId: string, throws = false): Promise<boolean> => {
+export const isCommonMember = async (commonId: string, userId: string, throws = false): Promise<boolean> => {
+  const common = await commonsDb.get(commonId);
+
   const members = await common.members.where("userId", "==", userId).get()
 
   if (!members.docs.length) {

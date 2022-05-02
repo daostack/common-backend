@@ -1,7 +1,6 @@
 import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 import { STATUS_CODES } from '../../../shared/enums/STATUS_CODES';
 import { isCommonMember } from '../../../commons/business';
-import { commonsDb } from '../../../commons/db';
 import { CommonError } from '../../../util/errors';
 import { proposalsDb } from '../../db';
 import { finalizeProposal, hasVoted, isExpired } from '../../business';
@@ -23,10 +22,9 @@ export const checkVote = async (proposalId, voterId, voteAction): Promise<void> 
 
     // Get the required data
     const proposal = await proposalsDb.get(proposalId);
-    const common = await commonsDb.get(proposal.data.args.commonId);
 
     // Check if the user is in that common
-    if (!isCommonMember(common, voterId))
+    if (!isCommonMember(proposal.data.args.commonId, voterId))
         throw new CommonError(
             'Cannot vote for proposals in commons that you are not member of',
             {

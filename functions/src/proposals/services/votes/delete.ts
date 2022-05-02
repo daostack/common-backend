@@ -39,9 +39,9 @@ export const deleteVote = async (payload: DiscardVotePayload): Promise<IVote> =>
     const common = await commonsDb.get(proposal.data.args.commonId);
 
     // Check if the user is in that common
-    if (!isCommonMember(common, voterId))
+    if (!isCommonMember(proposal.data.args.commonId, voterId))
         throw new CommonError(
-            'Cannot vote for proposals in commons that you are not member of',
+            'Cannot delete for proposals in commons that you are not member of',
             {
                 statusCode: STATUS_CODES.Forbidden,
                 payload,

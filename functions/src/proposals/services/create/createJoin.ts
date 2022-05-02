@@ -1,4 +1,3 @@
-import { commonsDb } from '../../../commons/db';
 import { ProposalsCollection, proposalsDb } from '../../db';
 import { MemberAdmittance } from '../../../shared/interfaces/governance/proposals/MemberAdmittance';
 import { STATUS_CODES } from '../../../shared/enums/STATUS_CODES';
@@ -15,11 +14,10 @@ import { governanceDb } from '../../../governance/db';
 export const createJoinProposal = async (payload: BasicArgsProposal): Promise<MemberAdmittance> => {
     const { commonId, proposerId, title, description, images, files } = payload;
 
-    const common = await commonsDb.get(commonId);
 
     const { proposals: { MEMBER_ADMITTANCE: { global, local: { defaultCircle, optimisticAdmittance }, limitations } } } = await governanceDb.get({ commonId })
 
-    if (isCommonMember(common, proposerId))
+    if (isCommonMember(commonId, proposerId))
         throw new CommonError(
             'User tried to create join request in common, that is a member of',
             {

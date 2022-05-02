@@ -5,7 +5,6 @@ import { Common } from '../../shared/interfaces/commons/Common';
 import { add } from './add';
 import { update } from './update';
 import { get } from './get';
-import { getMany } from './getMany';
 import { deleteCommon } from './delete';
 import { search } from './search';
 
@@ -25,6 +24,5 @@ export const commonsDb = {
     update,
     search,
     get,
-    getMany,
     delete: deleteCommon,
 };

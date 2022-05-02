@@ -1,7 +1,6 @@
 import { IEvent } from '../../shared/interfaces/events/IEvent';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { db } from '../../util';
-import { getEvents } from './getEvents';
 import { getEvent } from './getEvent';
 
 export const EventsCollection = db.collection(COLLECTIONS.Events)
@@ -15,6 +14,5 @@ export const EventsCollection = db.collection(COLLECTIONS.Events)
   });
 
 export const eventsDb = {
-  getMany: getEvents,
   get: getEvent
 };

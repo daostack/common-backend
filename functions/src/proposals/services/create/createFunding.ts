@@ -27,7 +27,7 @@ export const createFundingProposal = async (payload: FundsAllocationArgs): Promi
     const { proposals: { FUNDS_ALLOCATION: { global, limitations, local } } } = await governanceDb.get({ commonId })
 
     // Check if user is member of the common
-    if (!isCommonMember(common, proposerId))
+    if (!isCommonMember(commonId, proposerId))
         throw new CommonError(
             'User tried to create funding request in common, that he is not part of',
             {

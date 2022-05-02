@@ -34,7 +34,7 @@ export const addCommonMemberByProposalId = async (proposalId: string): Promise<v
 
 
 export const addCommonMember = async (common: Common, userId: string, circles: { [key in string]: true }, reputation: Partial<Reputation>): Promise<Common> => {
-  if (!isCommonMember(common, userId)) {
+  if (!isCommonMember(common.id, userId)) {
     await common.members.doc(userId).set({
       userId,
       joinedAt: firestore.Timestamp.now(),
@@ -42,8 +42,6 @@ export const addCommonMember = async (common: Common, userId: string, circles: {
       circles,
       reputation
     });
-
-    await commonsDb.update(common, common.id);
 
     await createEvent({
       userId,
