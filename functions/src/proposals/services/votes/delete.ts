@@ -1,7 +1,6 @@
 import { isCommonMember } from '../../../commons/business';
 import { IVote } from '../../../shared/interfaces/IVote';
 import { DiscardVotePayload } from '../../../shared/types/DiscardVotePayload';
-import { PROPOSAL_FINAL_STATES } from '../../../shared/constants/PROPOSAL_FINAL_STATES';
 import { STATUS_CODES } from '../../../shared/enums/STATUS_CODES';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { PROCESS_VOTE_ACTIONS } from '../../../shared/enums/PROCESS_VOTE_ACTIONS';
@@ -15,6 +14,7 @@ import {
 } from '../../business';
 import { createEvent } from '../../../util/db/eventDbService';
 import { CommonError } from '../../../util/errors';
+import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 
 /**
  * Discard a vote for the proposal. Please note that where is no authentication check
@@ -52,7 +52,7 @@ export const deleteVote = async (payload: DiscardVotePayload): Promise<IVote> =>
     // Check if the proposal is expired
     if (await isExpired(proposal)) {
         // If the proposal is not in final state finalize it
-        if (!PROPOSAL_FINAL_STATES.includes(proposal.state))
+        if (PROPOSAL_STATE.COUNTDOWN)
             await finalizeProposal(proposal);
 
         throw new CommonError(
