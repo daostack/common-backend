@@ -7,11 +7,7 @@ export enum FUNDING_TYPES {
     SINGLE = "SINGLE"
 }
 
-export interface FundsRequestArgs extends BasicArgsProposal {
-    readonly userId: string
-    readonly proposerId: string
-    readonly commonId: string
-}
+export type FundsRequestArgs = BasicArgsProposal;
 
 
 export interface FundsRequest extends BaseProposal {

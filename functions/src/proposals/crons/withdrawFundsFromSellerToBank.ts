@@ -9,15 +9,18 @@ import { createPayoutLog } from '../../payoutLogs/business';
 import { withdrawBalance } from '../../payments/business/payme/payOut/withdrawBalance';
 import { updateCommonReservedBalance } from '../../commons/business';
 import { createEvent } from '../../util/db/eventDbService';
+import { genericWhere } from '../../util/db/genericWhere';
+import { Proposal } from '../../shared/interfaces/proposals/Proposal';
+import { ProposalsCollection } from '../db';
 
 export const withdrawFundsFromSellerToBank = functions.pubsub
     .schedule('0 0 * * *') // every day at 00:00
     .onRun(async () => {
-        const pendingBankWithdrawalProposals = await proposalsDb.getMany(
-            {
-                fundingProcessStage: FUNDING_ALLOCATION_STATUS.PENDING_BANK_WITHDRAWAL,
-            }
-        );
+
+        const pendingBankWithdrawalProposals = await genericWhere<Proposal>(ProposalsCollection,
+            { data: { tracker: { status: FUNDING_ALLOCATION_STATUS.PENDING_BANK_WITHDRAWAL } } }) as FundsAllocation[]
+
+
 
         await Promise.all(
             pendingBankWithdrawalProposals.map(

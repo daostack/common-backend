@@ -6,8 +6,6 @@ import { firestore } from "firebase-admin"
 import { BasicArgsProposal } from "../../../schemas/governance/basicArgsProposal"
 
 export interface FundsAllocationArgs extends BasicArgsProposal {
-    readonly proposerId: string
-    readonly commonId: string
     amount: number
 }
 
@@ -36,4 +34,3 @@ export interface FundsAllocation extends BaseProposal {
     },
     type: PROPOSALS.FUNDS_ALLOCATION
 }
-

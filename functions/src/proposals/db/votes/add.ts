@@ -1,9 +1,9 @@
 import { firestore } from 'firebase-admin';
-import { v4 } from 'uuid';
 
 import { BaseEntity } from '../../../shared/interfaces';
 import { IVote } from '../../../shared/interfaces/IVote';
-import { VotesCollection } from '../';
+import { proposalsDb } from '../';
+import { v4 } from 'uuid';
 
 /**
  * Creates a vote document and saves it in the database
@@ -11,21 +11,14 @@ import { VotesCollection } from '../';
  * @param vote - the vote object, from witch the document will be constructed
  */
 export const addVote = async (vote: Omit<IVote, keyof BaseEntity>): Promise<IVote> => {
-    const voteDoc: IVote = {
+    const voteDoc = {
         id: v4(),
-
         createdAt: firestore.Timestamp.fromDate(new Date()),
         updatedAt: firestore.Timestamp.fromDate(new Date()),
-
         ...vote,
     };
 
-    if (process.env.NODE_ENV === 'test')
-        voteDoc['testCreated'] = true;
-
-    await VotesCollection
-        .doc(voteDoc.id)
-        .set(voteDoc);
+    await (await proposalsDb.get(vote.proposalId)).votes.collection.doc(voteDoc.id).set(voteDoc)
 
     return voteDoc;
 };

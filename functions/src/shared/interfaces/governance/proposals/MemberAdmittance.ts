@@ -3,8 +3,6 @@ import { BaseProposal } from "./BaseProposal"
 import { BasicArgsProposal } from "../../../schemas/governance/basicArgsProposal"
 
 export interface MemberAdmittanceArgs extends BasicArgsProposal {
-    readonly proposerId: string
-    readonly commonId: string
     circle?: string
 }
 

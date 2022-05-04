@@ -1,21 +1,13 @@
 import { firestore } from 'firebase-admin';
-
 import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
 import { FUNDING_REQUEST_STATE } from '../../../shared/enums/FUNDING_REQUEST_STATE';
 import { PROPOSAL_FUNDING_STATE } from '../../../shared/enums/PROPOSAL_FUNDING_STATE';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { PROPOSAL_TYPES } from '../../../shared/enums/PROPOSAL_TYPES';
-import {
-  countVotes,
-  hasAbsoluteMajority,
-  isExpired,
-} from '../';
+import { countVotes, hasAbsoluteMajority, isExpired } from '../';
 import { commonsDb } from '../../../commons/db';
 import { proposalsDb } from '../../db';
-import {
-  ArgumentError,
-  CommonError,
-} from '../../../util/errors';
+import { ArgumentError, CommonError } from '../../../util/errors';
 import { createEvent } from '../../../util/db/eventDbService';
 import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 
@@ -29,8 +21,7 @@ import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROP
  * @returns - The finalized proposal
  */
 export const finalizeProposal = async (proposal: Proposal): Promise<Proposal> => {
-  if (!proposal)
-    throw new ArgumentError('proposal', proposal);
+  if (!proposal) throw new ArgumentError('proposal', proposal);
 
   // If the proposal does not have a majority and is not expired we should not finalize it
   if (
@@ -102,7 +93,7 @@ export const finalizeProposal = async (proposal: Proposal): Promise<Proposal> =>
     await createEvent({
       objectId: proposal.id,
       userId: proposal.data.args.proposerId,
-      type: (proposal.type === PROPOSALS.FUNDS_REQUEST)
+      type: (proposal.type === PROPOSALS.MEMBER_ADMITTANCE)
         ? EVENT_TYPES.REQUEST_TO_JOIN_REJECTED
         : EVENT_TYPES.FUNDING_REQUEST_REJECTED,
     });

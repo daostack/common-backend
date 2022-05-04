@@ -5,22 +5,12 @@ import { commonsDb } from '../../../commons/db';
 import { countVotes } from '../';
 import { ArgumentError } from '../../../util/errors';
 
-/**
- * Checks if the proposal has majority for any of the vote options
- *
- * @param proposal - The proposal that we want to check for majority
- * @param common - The common, in witch the proposal is created *Optional*
- *
- * @throws { ArgumentError } - If the passed proposal is with falsy value
- *
- * @returns - Boolean specifying if the proposal has majority in either of the votes
- */
-export const hasAbsoluteMajority = async (proposal: Proposal, common?: Common): Promise<boolean> => {
-  if (!proposal)
-    throw new ArgumentError('proposal', proposal);
 
-  if (!common)
-    common = await commonsDb.get(proposal.commonId);
+
+export const hasAbsoluteMajority = async (proposal: Proposal, common?: Common) => {
+  if (!proposal) throw new ArgumentError('proposal', proposal);
+
+  if (!common) common = await commonsDb.get(proposal.data.args.commonId);
 
   const votes = countVotes(proposal);
 

@@ -1,9 +1,5 @@
-import { VotesCollection } from '../index';
-import { IVote } from '../../../shared/interfaces/IVote';
-import {
-    ArgumentError,
-    NotFoundError,
-} from '../../../util/errors';
+import { ArgumentError, NotFoundError } from '../../../util/errors';
+import { proposalsDb } from '../index';
 
 /**
  * Gets vote by id
@@ -15,18 +11,13 @@ import {
  *
  * @returns - The found vote
  */
-export const getVote = async (voteId: string): Promise<IVote> => {
-    if (!voteId)
-        throw new ArgumentError('voteId', voteId);
+export const getVote = async (voteId: string, proposalId: string) => {
+    if (!voteId) throw new ArgumentError('voteId', voteId);
+    if (!proposalId) throw new ArgumentError('proposalId', proposalId);
 
-    const vote = (
-        await VotesCollection
-            .doc(voteId)
-            .get()
-    ).data();
+    const vote = (await (await proposalsDb.get(proposalId)).votes.collection.doc(voteId).get()).data()
 
-    if (!vote)
-        throw new NotFoundError(voteId, 'vote');
+    if (!vote) throw new NotFoundError(voteId, 'vote');
 
     return vote;
 };

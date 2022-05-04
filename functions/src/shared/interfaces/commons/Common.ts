@@ -81,7 +81,6 @@ export interface Common extends BaseEntity {
 
     readonly founderId: string;
 
-
     state: COMMON_STATE;
 }
 

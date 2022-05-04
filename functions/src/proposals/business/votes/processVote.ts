@@ -35,14 +35,6 @@ export const processVote = async (vote: IVote, action: PROCESS_VOTE_ACTIONS): Pr
         proposal.votes.against = currentVoteCount.votesAgainst;
         proposal.votes.abstained = currentVoteCount.votesAbstained;
 
-        // Check for a vote flip (but not on the first vote)
-        if (
-          (votesBefore.outcome !== currentVoteCount.outcome)
-          && (proposal.votes.length > 1)
-        ) {
-          logger.info(`A vote flip occurred after vote ${vote.id}`);
-        }
-
         // Save all changes to the database
         proposal = (await proposalsDb.transactional.update(transaction, proposal.id, proposalUpdate)) as Proposal;
 

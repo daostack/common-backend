@@ -12,19 +12,21 @@ import { getTrusteeStoreKey } from '../../payments/providers/payme/utils';
 import { createPayoutLog } from '../../payoutLogs/business';
 import { updateCommonReservedBalance } from '../../commons/business';
 import { createEvent } from '../../util/db/eventDbService';
+import { genericWhere } from '../../util/db/genericWhere';
+import { Proposal } from '../../shared/interfaces/proposals/Proposal';
+import { ProposalsCollection } from '../db';
 
 export const transferFundsToWalletsPayme = functions.pubsub
     .schedule('0 0 * * *') // every day at 00:00
     .onRun(async () => {
-        const pendingWalletTransferProposals = await proposalsDb.getMany(
-            {
-                fundingProcessStage: FUNDING_ALLOCATION_STATUS.PENDING_WALLET_TRANSFER,
-            }
-        );
+
+        const pendingWalletTransferProposals = await genericWhere<Proposal>(ProposalsCollection,
+            { data: { tracker: { status: FUNDING_ALLOCATION_STATUS.PENDING_WALLET_TRANSFER } } }) as FundsAllocation[]
+
 
         await Promise.all(
             pendingWalletTransferProposals.map(
-                async (proposal: FundsAllocation) => {
+                async (proposal) => {
                     const {
                         id: proposalId,
                         data: {
