@@ -1,16 +1,16 @@
 import { isCommonMember } from '../../../commons/business';
 import { commonsDb } from '../../../commons/db';
-import { STATUS_CODES } from '../../../shared/enums/STATUS_CODES';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../../util/db/eventDbService';
 import { CommonError } from '../../../util/errors';
 import { proposalsDb } from '../../db';
-import { FundsAllocation, FundsAllocationArgs } from '../../../shared/interfaces/governance/proposals/FundsAllocation';
+import { FundsAllocation } from '../../../shared/interfaces/governance/proposals/FundsAllocation';
+import { FundsAllocationArgs } from '../../../shared/schemas/governance/fundsAllocation';
 import { PROPOSALS } from '../../../shared/enums/governance/PROPOSALS';
 import { FUNDING_ALLOCATION_STATUS } from '../../../shared/enums/FUNDING_ALLOCATION_STATUS';
 import { governanceDb } from '../../../governance/db';
 
-export const createFundingProposal = async (payload: FundsAllocationArgs): Promise<FundsAllocation> => {
+export const createFundsAllocation = async (payload: FundsAllocationArgs): Promise<FundsAllocation> => {
     const {
         commonId,
         proposerId,
@@ -31,10 +31,9 @@ export const createFundingProposal = async (payload: FundsAllocationArgs): Promi
         throw new CommonError(
             'User tried to create funding request in common, that he is not part of',
             {
-                statusCode: STATUS_CODES.Forbidden,
-                userMessage: 'You can only create funding requests in commons, that you are part of',
                 commonId: common.id,
                 userId: proposerId,
+                payload
             }
         );
 

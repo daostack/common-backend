@@ -3,11 +3,7 @@ import { FUNDING_ALLOCATION_STATUS } from "../../../enums/FUNDING_ALLOCATION_STA
 import { BaseProposal } from "./BaseProposal"
 import { DocInfo } from "../../payments/DocInfo"
 import { firestore } from "firebase-admin"
-import { BasicArgsProposal } from "../../../schemas/governance/basicArgsProposal"
-
-export interface FundsAllocationArgs extends BasicArgsProposal {
-    amount: number
-}
+import { FundsAllocationArgs } from "../../../schemas/governance/fundsAllocation"
 
 
 export interface FundsAllocation extends BaseProposal {

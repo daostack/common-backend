@@ -11,7 +11,7 @@ import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROP
 import { governanceDb } from '../../../governance/db';
 
 
-export const createJoinProposal = async (payload: BasicArgsProposal): Promise<MemberAdmittance> => {
+export const createMemberAdmittance = async (payload: BasicArgsProposal): Promise<MemberAdmittance> => {
     const { commonId, proposerId, title, description, images, files } = payload;
 
 

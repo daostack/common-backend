@@ -1,6 +1,6 @@
 import { BaseAction } from "./BaseAction";
 import { PROPOSALS } from "../../../enums/governance/PROPOSALS";
-import { MemberAdmittanceArgs } from "../proposals/MemberAdmittance";
+import { MemberAdmittanceArgs } from "../../../schemas/governance/memberAdmittance";
 import { FundsRequestArgs } from "../proposals/FundsRequest";
 
 
