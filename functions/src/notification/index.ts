@@ -13,9 +13,14 @@ notifications.post('/send-email', sendEmail);
 
 notifications.post('/seen', markSeen);
 
+const options = {
+ unauthenticatedRoutes: [
+   '/send-email'
+ ] 
+}
 export const notificationsApp = functions
   .runWith(RUNTIME_OPTIONS)
-  .https.onRequest(commonApp(notifications));
+  .https.onRequest(commonApp(notifications, options));
 
 export const commonNotificationListener = functions
   .firestore
