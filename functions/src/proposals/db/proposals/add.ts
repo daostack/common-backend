@@ -8,7 +8,7 @@ import { ProposalsCollection } from '../';
 import { BaseEntity } from '../../../shared/interfaces';
 import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 
-type OmittedConstantProposalKeys = Omit<Proposal, keyof BaseEntity | 'votes' | 'state'>
+type OmittedConstantProposalKeys = Omit<Proposal, keyof BaseEntity | 'votes' | 'state' | 'approvalDate'>
 
 export const addProposal = async (proposal: OmittedConstantProposalKeys) => {
     const id = v4();
@@ -17,6 +17,7 @@ export const addProposal = async (proposal: OmittedConstantProposalKeys) => {
         id,
         createdAt: Timestamp.now(),
         updatedAt: Timestamp.now(),
+        approvalDate: null,
         votes: {
             for: 0,
             against: 0,

@@ -1,4 +1,4 @@
-export * from './finalizeProposals';
+export * from './finalizeExpiredProposals';
 export * from './checkInvoicesUploading';
 export * from './retrieveUnusedFundsFromWallets';
 export * from './transferFundsToWalletsPayme';

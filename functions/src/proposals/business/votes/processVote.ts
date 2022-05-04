@@ -5,6 +5,7 @@ import { finalizeProposal, countVotes, hasAbsoluteMajority } from '../';
 import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
 import { IVote } from '../../../shared/interfaces/IVote';
 import { PROCESS_VOTE_ACTIONS } from '../../../shared/enums/PROCESS_VOTE_ACTIONS';
+import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 
 export const processVote = async (vote: IVote, action: PROCESS_VOTE_ACTIONS): Promise<void> => {
   try {
@@ -50,7 +51,7 @@ export const processVote = async (vote: IVote, action: PROCESS_VOTE_ACTIONS): Pr
     if (await hasAbsoluteMajority(updatedProposal, common)) {
       logger.info(`After vote (${vote.id}) proposal (${updatedProposal.id}) has majority. Finalizing.`);
 
-      await finalizeProposal(updatedProposal);
+      await finalizeProposal(updatedProposal, PROPOSAL_STATE.PASSED);
     }
   } catch (err) {
     logger.error(

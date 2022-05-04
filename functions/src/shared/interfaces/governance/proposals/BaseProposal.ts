@@ -28,9 +28,11 @@ export interface BaseProposal extends BaseEntity {
         readonly collection: firestore.CollectionReference<IVote> | null;
     }
 
+    data: Record<string, unknown>
+
     state: PROPOSAL_STATE
 
-    data: Record<string, unknown>
+    approvalDate: firestore.Timestamp | null
 
     type: PROPOSALS
 }

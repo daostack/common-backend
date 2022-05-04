@@ -15,6 +15,7 @@ import {
 import { createEvent } from '../../../util/db/eventDbService';
 import { CommonError } from '../../../util/errors';
 import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
+import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
 
 /**
  * Discard a vote for the proposal. Please note that where is no authentication check
@@ -52,8 +53,7 @@ export const deleteVote = async (payload: DiscardVotePayload): Promise<IVote> =>
     // Check if the proposal is expired
     if (await isExpired(proposal)) {
         // If the proposal is not in final state finalize it
-        if (PROPOSAL_STATE.COUNTDOWN)
-            await finalizeProposal(proposal);
+        if (PROPOSAL_STATE.COUNTDOWN) await finalizeProposal(proposal, PROPOSAL_STATE.FAILED);
 
         throw new CommonError(
             'Vote was tried to be discarded on expired proposal',
@@ -67,7 +67,7 @@ export const deleteVote = async (payload: DiscardVotePayload): Promise<IVote> =>
 
     // Fetch my current vote (from main votes collection)
     const votesData = (
-        await db.collection('votes')
+        await db.collection(COLLECTIONS.Votes)
             .where('proposalId', '==', proposal.id)
             .where('voterId', '==', voterId)
             .get()
@@ -98,7 +98,7 @@ export const deleteVote = async (payload: DiscardVotePayload): Promise<IVote> =>
     };
 
     // delete vote from main votes collection
-    await db.collection('votes').doc(vote.id).delete();
+    await db.collection(COLLECTIONS.Votes).doc(vote.id).delete();
 
     // delete vote from proposal votes array, and process
     await processVote(vote, PROCESS_VOTE_ACTIONS.DELETE);

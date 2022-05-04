@@ -45,7 +45,7 @@ export const checkVote = async (proposalId, voterId, voteAction): Promise<void> 
     // Check if the proposal is expired
     if (await isExpired(proposal)) {
         // If the proposal is not in final state finalize it
-        if (proposal.state === PROPOSAL_STATE.COUNTDOWN) await finalizeProposal(proposal);
+        if (proposal.state === PROPOSAL_STATE.COUNTDOWN) await finalizeProposal(proposal, PROPOSAL_STATE.FAILED);
 
         throw new CommonError(
             'Vote was tried to be cast on expired proposal',

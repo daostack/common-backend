@@ -1,103 +1,96 @@
 import { firestore } from 'firebase-admin';
-import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
-import { FUNDING_REQUEST_STATE } from '../../../shared/enums/FUNDING_REQUEST_STATE';
-import { PROPOSAL_FUNDING_STATE } from '../../../shared/enums/PROPOSAL_FUNDING_STATE';
+import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { PROPOSAL_TYPES } from '../../../shared/enums/PROPOSAL_TYPES';
-import { countVotes, hasAbsoluteMajority, isExpired } from '../';
 import { commonsDb } from '../../../commons/db';
 import { proposalsDb } from '../../db';
-import { ArgumentError, CommonError } from '../../../util/errors';
+import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
 import { createEvent } from '../../../util/db/eventDbService';
-import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
+import { ArgumentError } from '../../../util/errors';
+import { FundsAllocation } from '../../../shared/interfaces/governance/proposals/FundsAllocation';
+import { MemberAdmittance } from '../../../shared/interfaces/governance/proposals/MemberAdmittance';
+
 
 /**
- * Finalizes (counts votes, changes status and more) the passed proposal
- *
- * @param proposal - The proposal to finalize
- *
- * @throws { ArgumentError } - If the proposal is with falsy value
- *
- * @returns - The finalized proposal
+ * Does not perform validations if the proposal SHOULD be finalized
  */
-export const finalizeProposal = async (proposal: Proposal): Promise<Proposal> => {
-  if (!proposal) throw new ArgumentError('proposal', proposal);
+export const finalizeProposal = async (proposal: Proposal, state: PROPOSAL_STATE.FAILED | PROPOSAL_STATE.PASSED) => {
+  if (!proposal) throw new ArgumentError('proposal', { proposal });
+  if (state !== PROPOSAL_STATE.FAILED && state !== PROPOSAL_STATE.PASSED) throw new ArgumentError('state', { state, proposal });
+  if (!Object.values(PROPOSALS).includes(proposal.type)) throw new ArgumentError("Unknown type", { proposal })
 
-  // If the proposal does not have a majority and is not expired we should not finalize it
-  if (
-    (!(await isExpired(proposal)))
-    && !(await hasAbsoluteMajority(proposal))
-  ) throw new CommonError(
-    'Trying to finalize non expired proposal',
-    {
-      proposal,
-    },
-  );
 
-  const votes = countVotes(proposal);
+  if (proposal.type === PROPOSALS.FUNDS_ALLOCATION) {
+    const { data: { args: { commonId, amount, proposerId } } } = proposal as FundsAllocation
+    const common = await commonsDb.get(commonId);
 
-  // If the votes for are more than the votes against give it pass
-  proposal.state = (
-    (votes.votesFor > votes.votesAgainst)
-    && (votes.votesFor > 0)
-  ) ? 'passed'
-    : 'failed';
+    if (state === PROPOSAL_STATE.PASSED) {
+      if (common.balance < amount) {
+        logger.info('Common lacks the funds required to fund passed proposal', { common, proposal, });
 
-  // Check if the proposal is accepted and for funding check if there is actually enough balance for it
-  if (
-    (proposal.type === PROPOSAL_TYPES.FUNDING_REQUEST)
-    && (proposal.state === FUNDING_REQUEST_STATE.PASSED)
-  ) {
-    const common = await commonsDb.get(proposal.commonId);
+        proposalsDb.update(proposal.id, {
+          state: PROPOSAL_STATE.FAILED
+        })
 
-    if (common.balance < proposal.fundingRequest.amount) {
-      logger.info(
-        'Common lacks the funds required to fund passed proposal',
-        {
-          common,
-          proposal,
-        }
-      );
+        await createEvent({
+          objectId: proposal.id,
+          userId: proposerId,
+          type: EVENT_TYPES.FUNDING_REQUEST_ACCEPTED_INSUFFICIENT_FUNDS,
+        });
 
-      // Change the state of the proposal
-      proposal.state = FUNDING_REQUEST_STATE.PASSED_INSUFFICIENT_BALANCE;
-      proposal.fundingState = PROPOSAL_FUNDING_STATE.IN_PROGRESS;
-      proposal.approvalDate = firestore.Timestamp.now();
+        return;
+      }
+
+      proposalsDb.update(proposal.id, {
+        state: PROPOSAL_STATE.PASSED,
+        approvalDate: firestore.Timestamp.now()
+      })
 
       await createEvent({
         objectId: proposal.id,
-        userId: proposal.data.args.proposerId,
-        type: EVENT_TYPES.FUNDING_REQUEST_ACCEPTED_INSUFFICIENT_FUNDS,
+        userId: proposerId,
+        type: EVENT_TYPES.FUNDING_REQUEST_ACCEPTED,
       });
+
+      return;
     }
-  }
 
-  logger.info(
-    `Proposal finalized with ${proposal.state}`,
-    {
-      proposal,
-    }
-  );
+    proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED, })
 
-  await proposalsDb.update(proposal);
-
-  if (proposal.state === PROPOSAL_STATE.PASSED) {
     await createEvent({
       objectId: proposal.id,
-      userId: proposal.data.args.proposerId,
-      type: (proposal.type === PROPOSALS.MEMBER_ADMITTANCE)
-        ? EVENT_TYPES.REQUEST_TO_JOIN_ACCEPTED
-        : EVENT_TYPES.FUNDING_REQUEST_ACCEPTED,
-    });
-  } else if (proposal.state === PROPOSAL_STATE.FAILED) {
-    await createEvent({
-      objectId: proposal.id,
-      userId: proposal.data.args.proposerId,
-      type: (proposal.type === PROPOSALS.MEMBER_ADMITTANCE)
-        ? EVENT_TYPES.REQUEST_TO_JOIN_REJECTED
-        : EVENT_TYPES.FUNDING_REQUEST_REJECTED,
+      userId: proposerId,
+      type: EVENT_TYPES.FUNDING_REQUEST_REJECTED,
     });
   }
 
-  return proposal;
+  if (proposal.type === PROPOSALS.MEMBER_ADMITTANCE) {
+    const { data: { args: { proposerId } }, id } = proposal as MemberAdmittance
+
+    if (state === PROPOSAL_STATE.PASSED) {
+
+      proposalsDb.update(proposal.id, {
+        state: PROPOSAL_STATE.PASSED,
+        approvalDate: firestore.Timestamp.now()
+      })
+
+      await createEvent({
+        objectId: id,
+        userId: proposerId,
+        type: EVENT_TYPES.REQUEST_TO_JOIN_ACCEPTED,
+      });
+
+      return;
+    }
+
+    proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED, })
+
+    await createEvent({
+      objectId: id,
+      userId: proposerId,
+      type: EVENT_TYPES.REQUEST_TO_JOIN_REJECTED,
+    });
+    return;
+  }
+
+  throw new ArgumentError("Could not finalize proposal", { proposal, state })
 };

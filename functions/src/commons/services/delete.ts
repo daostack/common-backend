@@ -1,5 +1,4 @@
-import { ProposalsCollection } from '../../proposals/db';
-import { deleteProposal } from '../../proposals/business';
+import { ProposalsCollection, proposalsDb } from '../../proposals/db';
 import { commonsDb } from '../db';
 import { genericWhere } from '../../util/db/genericWhere';
 import { Proposal } from '../../shared/interfaces/proposals/Proposal';
@@ -10,9 +9,7 @@ export const deleteCommon = async (commonId: string) => {
 
     const proposals = await genericWhere<Proposal>(ProposalsCollection, { data: { args: { commonId } } })
 
-    await Promise.all(
-        proposals.map(async proposal => await deleteProposal(proposal))
-    );
+    await Promise.all(proposals.map(async proposal => await proposalsDb.delete(proposal.id)));
 
     await commonsDb.delete(commonId);
 
