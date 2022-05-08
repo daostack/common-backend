@@ -6,7 +6,7 @@ export const commonScores = functions.pubsub
   .schedule('29 */4 * * *') // every 4 hours at the 29th minute
   .onRun(async () => {
 
-    let commons = await commonsDb.getMany( {active: true }) 
+    const commons = await commonsDb.getMany( {active: true }) 
 
     for ( let common of commons ) {
         common.score = 0
