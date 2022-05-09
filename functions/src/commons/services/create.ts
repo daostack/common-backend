@@ -78,6 +78,7 @@ export const create = async (payload: CreateCommonPayload) => {
         register: COMMON_REGISTERED.NA,
         reservedBalance: 0,
         active: isCommonActive,
+        score: 0,
     });
 
     // Broadcast the common created event
