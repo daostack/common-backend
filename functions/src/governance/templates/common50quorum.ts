@@ -22,8 +22,8 @@ export const common50QuorumTemplate: GovernanceDraft = {
                     { circleId: circleIds[LOCAL_ATTRIBUTES.STANDARD_MEMBER], amount: 0 },
                     { circleId: circleIds[LOCAL_ATTRIBUTES.COMMON_LEADER], amount: 0 },
                 ],
-                forMin: 50,
-                againstMax: 0,
+                minApprove: 50,
+                maxReject: 0,
                 duration: 24
             },
             limitations: {},

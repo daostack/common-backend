@@ -5,7 +5,7 @@ import { FundsRequest } from "./FundsRequest"
 import { MemberAdmittance } from "./MemberAdmittance"
 import { BasicArgsProposal } from '../../../schemas/governance/basicArgsProposal'
 
-type ProposalInProgressKeys = 'data' | 'state' | 'votes' | 'type' | 'approvalDate' | keyof BaseEntity | keyof BasicArgsProposal;
+type ProposalInProgressKeys = 'data' | 'state' | 'votes' | 'type' | 'approvalDate' | 'moderation' | keyof BaseEntity | keyof BasicArgsProposal;
 
 /**
  * Rules derived from Governance collection based on proposal keys

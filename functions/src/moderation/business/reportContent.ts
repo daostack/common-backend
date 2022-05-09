@@ -1,9 +1,6 @@
 import { firestore } from 'firebase-admin';
 
-import { validate } from '../../util/validate';
-import { IModeration } from '../../shared/interfaces/IModeration';
 import { updateEntity } from './updateEntity';
-import { ItemType } from '../../shared/types/ItemType';
 import { MODERATION_FLAGS } from '../../shared/enums/MODERATION_FLAGS';
 import { ReportContentPayload } from '../../shared/types/ReportContentPayload';
 import { reportContentDataValidationScheme } from '../../shared/schemas/reportContent';
@@ -12,18 +9,16 @@ import { db } from '../../util';
 
 /**
  * Handles reporting proposals/membership requests/discussions/comments
+ * 
+ * Any member can report (doesnt matter if member in common\
+ *
  * @param  reportContentPayload   - contains details of the items that needs to be reported
  * @return The item that was updated
  */
-export const reportContent = async (reportContentPayload: ReportContentPayload): Promise<ItemType> => {
-  await validate(
-    reportContentPayload,
-    reportContentDataValidationScheme,
-  );
+export const reportContent = async (reportContentPayload: ReportContentPayload) => {
+  const validatedReportContentPayloadawait = await reportContentDataValidationScheme.validate(reportContentPayload);
 
-  const { moderationData, userId, type } = reportContentPayload;
-
-  // all common users should be able to report
+  const { moderationData, userId, type } = validatedReportContentPayloadawait;
 
   const item = (await db.collection(type).doc(moderationData.itemId).get()).data();
 
@@ -34,10 +29,10 @@ export const reportContent = async (reportContentPayload: ReportContentPayload):
       reasons: moderationData.reasons.split(',') || [],
       moderatorNote: moderationData.moderatorNote || '',
       updatedAt: firestore.Timestamp.now(),
-      moderator: '',
+      moderator: [''],
       reporter: userId || "anonymous"
-    } as IModeration,
+    },
   };
 
-  return await updateEntity(moderationData.itemId, updatedItem as ItemType, type);
+  return await updateEntity(moderationData.itemId, updatedItem, type);
 }

@@ -8,19 +8,18 @@ import { BaseEntity } from '../../shared/interfaces';
 
 
 export const add = async (common: Omit<Common, keyof BaseEntity>): Promise<Common> => {
+  const id = v4();
+
   const commonDoc = {
     createdAt: firestore.Timestamp.now(),
     updatedAt: firestore.Timestamp.now(),
-
+    id,
 
     ...common,
   };
 
-  const id = v4();
 
-  const commonRef = CommonsCollection.doc(id);
+  await CommonsCollection.doc(id).set(commonDoc);
 
-  await commonRef.set(commonDoc)
-
-  return { ...commonDoc, id };
+  return { ...commonDoc };
 };

@@ -49,8 +49,8 @@ const quorum = object({
 const globalProposalRules = object({
     duration: number().required(),
     quorum: array().of(quorum).min(1).required(),
-    forMin: number().min(0).max(100).required(),
-    againstMax: number().min(0).max(100).required()
+    minApprove: number().min(0).max(100).required(),
+    maxReject: number().min(0).max(100).required()
 }).strict(true).noUnknown(true)
 
 // generic proposal structure, used for proposals without local/limitations

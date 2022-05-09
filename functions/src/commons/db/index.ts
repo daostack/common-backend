@@ -9,9 +9,9 @@ import { deleteCommon } from './delete';
 import { search } from './search';
 
 export const CommonsCollection = db.collection(COLLECTIONS.Commons)
-    .withConverter<Omit<Common, 'id'>>({
+    .withConverter<Common>({
         fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot<Common>): Common {
-            return { ...snapshot.data(), id: snapshot.id };
+            return snapshot.data()
         },
 
         toFirestore(object: Partial<Common>): FirebaseFirestore.DocumentData {

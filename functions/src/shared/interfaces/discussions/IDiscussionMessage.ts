@@ -1,6 +1,6 @@
 import { firestore } from 'firebase-admin';
 
-import { IModeration } from '../IModeration';
+import { Moderation } from '../Moderation';
 import { IDiscussionMessageImage } from './IDiscussionMessageImage'
 import { IDiscussionMessageTag } from './IDiscussionMessageTag'
 
@@ -44,7 +44,7 @@ export interface IDiscussionMessage {
   /**
    * Moderation object which holds reasons for reporting/hiding the message
    */
-  moderation?: IModeration;
+  moderation?: Moderation;
 
   /**
    * if this message is a reply to another discussionMessage

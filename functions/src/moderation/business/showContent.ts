@@ -1,37 +1,32 @@
 import { firestore } from 'firebase-admin';
 
-import { validate } from '../../util/validate';
-import { hasPermission } from '../../users/business';
 import { UnauthorizedError } from '../../util/errors';
 import { updateEntity } from './updateEntity';
 import { getNewCountdown } from '../../util/helpers/getNewCountdown';
 import { ItemType } from '../../shared/types/ItemType';
-import { IModeration } from '../../shared/interfaces/IModeration';
+import { Moderation } from '../../shared/interfaces/Moderation';
 import { MODERATION_TYPES } from '../../shared/enums/MODERATION_TYPES';
 import { MODERATION_FLAGS } from '../../shared/enums/MODERATION_FLAGS';
 import { ShowContentPayload } from '../../shared/types/ShowContentPayload';
 import { showContentDataValidationScheme } from '../../shared/schemas/showContent';
 import { db } from '../../util';
+import { getCommonModerators } from '../../commons/business';
 
 /**
  * Handles making content visible again
  * @param  showContentPayload   - contains details of the item that needs to be visible again
  * @return The item that was updated
  */
-export const showContent = async (showContentPayload: ShowContentPayload): Promise<ItemType> => {
+export const showContent = async (showContentPayload: ShowContentPayload) => {
 
-  await validate(
-    showContentPayload,
-    showContentDataValidationScheme,
-  );
+  const validatedShowContentPayload = await showContentDataValidationScheme.validate(showContentPayload);
 
   //Only users with permissions can make content visible
-  const { itemId, userId, type } = showContentPayload;
-  const isModerator = await hasPermission();
+  const { itemId, userId, type } = validatedShowContentPayload;
 
-  if (!isModerator) {
-    throw new UnauthorizedError();
-  }
+  const [moderator] = await getCommonModerators(showContentPayload.commonId)
+
+  if (moderator !== userId) throw new UnauthorizedError()
 
   const item = (await db.collection(type).doc(itemId).get()).data();
 
@@ -52,7 +47,7 @@ export const showContent = async (showContentPayload: ShowContentPayload): Promi
       updatedAt: firestore.Timestamp.now(),
       quietEnding,
       moderator: userId,
-    } as IModeration,
+    } as Moderation,
   };
 
   return await updateEntity(itemId, updatedItem as ItemType, type);

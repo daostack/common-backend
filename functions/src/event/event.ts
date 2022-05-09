@@ -121,10 +121,9 @@ export const eventData: Record<string, IEventData> = {
     notifyUserFilter: async (discussionMessage: IDiscussionMessage) => {
       // message can be attached to a discussion or to a proposal (in proposal chat)
       const discussionId = discussionMessage.discussionId;
-      const discussion = (await discussionDb.getDiscussion(discussionId, { throwOnFailure: false }))
-        || (await proposalsDb.get(discussionId));
+      const discussion = (await discussionDb.getDiscussion(discussionId, { throwOnFailure: false }));
 
-      const discussionOwner = discussion.proposerId || discussion.ownerId;
+      const discussionOwner = discussion.ownerId;
       return await limitRecipients(discussionOwner, discussionId, discussionMessage.ownerId);
     }
   },

@@ -2,16 +2,14 @@ import { firestore } from "firebase-admin"
 import { PROPOSALS, PROPOSAL_STATE } from "../../../enums/governance/PROPOSALS"
 import { BaseEntity } from "../../BaseEntity"
 import { IVote } from "../../IVote"
+import { Moderation } from "../../Moderation"
 export interface BaseProposal extends BaseEntity {
     global: {
-        duration: number
-        quorum: {
-            [key: string]: {
-                amount: number
-            }
-        }
-        forMin: number
-        againstMax: number
+        duration: number    // time in hours
+        quorum: number      // required percentage of common member votes (any vote)
+        weight: Record<string, unknown>
+        minApprove: number  // weight based percentage
+        maxReject: number   // weight based percentage
     }
 
     local: Record<string, unknown>
@@ -35,4 +33,6 @@ export interface BaseProposal extends BaseEntity {
     approvalDate: firestore.Timestamp | null
 
     type: PROPOSALS
+
+    moderation: Moderation
 }

@@ -9,6 +9,7 @@ import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { MODERATION_TYPES } from '../../shared/enums/MODERATION_TYPES';
 import { MODERATION_FLAGS } from '../../shared/enums/MODERATION_FLAGS';
+import { RecursivePartial } from '../../shared/utils/RecursivePartial';
 
 /**
  * Mapping each entity to the corresponsing database update function
@@ -16,7 +17,7 @@ import { MODERATION_FLAGS } from '../../shared/enums/MODERATION_FLAGS';
  * @param  item    - the item with all moderation changes
  * @param  type    - type of the item
  */
-export const updateEntity = async (itemId: string, item: ItemType, type: string): Promise<any> => {
+export const updateEntity = async (itemId: string, item: RecursivePartial<ItemType>, type: string) => {
   let eventType = '';
 
   switch (type) {
@@ -30,7 +31,7 @@ export const updateEntity = async (itemId: string, item: ItemType, type: string)
       break;
     case MODERATION_TYPES.proposals:
       eventType = EVENT_TYPES.PROPOSAL_REPORTED;
-      await proposalsDb.update(item as Proposal);
+      await proposalsDb.update(itemId, item as Proposal);
       break;
     default:
       break;

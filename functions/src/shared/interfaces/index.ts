@@ -3,7 +3,7 @@ export * from './ICalculatedVotes';
 export * from './IEmailTemplate';
 export * from './IEnv';
 export * from './IGetUsersOptions';
-export * from './IModeration';
+export * from './Moderation';
 export * from './INotification';
 export * from './INotificationModel';
 export * from './ISendTemplatedEmailData';

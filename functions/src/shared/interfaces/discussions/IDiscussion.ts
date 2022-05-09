@@ -1,7 +1,7 @@
 import { firestore } from 'firebase-admin';
 
 import { BaseEntity } from '../BaseEntity';
-import { IModeration } from '../IModeration';
+import { Moderation } from '../Moderation';
 import { IDiscussionFile } from './IDiscussionFile';
 import { IDiscussionImage } from './IDiscussionImage';
 
@@ -54,7 +54,7 @@ export interface IDiscussion extends BaseEntity {
   /**
    * Moderation object which holds reasons for reporting/hiding the message
    */
-  moderation?: IModeration
+  moderation?: Moderation
 
   /**
    * Number of messages in this discussion
