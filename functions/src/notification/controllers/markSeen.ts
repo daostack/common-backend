@@ -16,7 +16,7 @@ export const markSeen = async (req, res, next) => {
             throw new CommonError('Must specify id', { userId: req.user.uid, notificationId: req.body.id } );
           }
 
-          const notification : INotificationModel = (await db.collection(COLLECTIONS.Notification).doc(req.body.id).get()).data() as INotificationModel;
+          const notification = (await db.collection(COLLECTIONS.Notification).doc(req.body.id).get()).data() as INotificationModel;
           if ( !notification ) {
             throw new CommonError('Notification not found', { userId: req.user.uid, notificationId: req.body.id });
           }
