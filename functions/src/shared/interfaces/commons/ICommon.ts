@@ -87,4 +87,8 @@ export interface ICommon extends IBaseEntity {
      */
     messageCount: number;
 
+    /**
+     * Score of common for prioritization purposes
+     */
+    score: number;
 }
