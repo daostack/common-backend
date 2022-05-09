@@ -22,7 +22,6 @@ import { INotification } from '../shared/interfaces/INotification';
 import { ICardMetadata } from '../shared/interfaces/payments/cards/ICardMetadata';
 import { IDynamicTemplateArgs } from '../shared/interfaces/ISendTemplatedEmailData';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
-import { PROPOSAL_TYPES } from '../shared/enums/PROPOSAL_TYPES';
 import { CURRENCIES, LocaleString, CurrencySymbols } from '../shared/enums/CURRENCIES';
 import { NOTIFICATIONS_CONFIG } from '../shared/configs/NOTIFICATIONS_CONFIG';
 import { createEvent } from '../util/db/eventDbService';
@@ -234,10 +233,10 @@ export const notifyData: Record<string, IEventObject> = {
     }
   },
   [EVENT_TYPES.PROPOSAL_REPORTED]: {
-    data: async (proposalId: string): Promise<Record<string, any>> => {
+    data: async (proposalId: string) => {
       const proposalData = (await proposalsDb.get(proposalId));
-      const commonData = (await commonsDb.get(proposalData.commonId));
-      const type = proposalData.type === PROPOSAL_TYPES.JOIN_REQUEST ? 'membership request' : 'proposal';
+      const commonData = (await commonsDb.get(proposalData.data.args.commonId));
+      const type = proposalData.type.toString().replace(/_/g, ' ').toLowerCase()
       return {
         reporter: (await getUserById(proposalData?.moderation?.reporter)).data(),
         commonData,
