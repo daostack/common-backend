@@ -8,7 +8,7 @@ import { INotificationModel } from '../../shared/interfaces/INotificationModel';
 import { CommonError } from '../../util/errors';
 
 export const markSeen = async (req, res, next) => {
-  
+
     await responseExecutor(
         async () => {
 
