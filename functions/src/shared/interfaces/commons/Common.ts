@@ -82,6 +82,10 @@ export interface Common extends BaseEntity {
     readonly founderId: string;
 
     state: COMMON_STATE;
+    /**
+     * Score of common for prioritization purposes
+     */
+    score: number;
 }
 
 export type CommonUpdate = Partial<Omit<Common, keyof BaseEntity | 'founderId' | 'members'>>

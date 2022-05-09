@@ -42,7 +42,9 @@ export const create = async (payload: CreateCommonPayload) => {
         members: null,
 
         state,
-        governanceId: null
+        governanceId: null,
+        score: 0,
+
     });
 
     await createEvent({
