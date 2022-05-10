@@ -15,7 +15,9 @@ export const createSeller = async (userId: string): Promise<ISeller> => {
     if (!user) throw new NotFoundError(userId, 'user');
 
     //getting a seller draft record
-    const seller = await sellerDb.get({ userId });
+    const seller = await sellerDb.get({ userId }, false);
+
+    if (!seller) throw new CommonError("Seller draft wasnt found", { userId })
 
     const { bankAccountDetails } = seller;
 
