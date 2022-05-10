@@ -10,7 +10,7 @@ import { v4 } from 'uuid';
  *
  * @param vote - the vote object, from witch the document will be constructed
  */
-export const addVote = async (vote: Omit<IVote, keyof BaseEntity>): Promise<IVote> => {
+export const addVote = async (vote: Omit<IVote, keyof BaseEntity>, proposalId: string): Promise<IVote> => {
     const voteDoc = {
         id: v4(),
         createdAt: firestore.Timestamp.fromDate(new Date()),
@@ -18,7 +18,7 @@ export const addVote = async (vote: Omit<IVote, keyof BaseEntity>): Promise<IVot
         ...vote,
     };
 
-    await (await proposalsDb.get(vote.proposalId)).votes.collection.doc(voteDoc.id).set(voteDoc)
+    await (await proposalsDb.get(proposalId)).votes.collection.doc(voteDoc.id).set(voteDoc)
 
     return voteDoc;
 };

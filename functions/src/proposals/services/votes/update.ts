@@ -1,30 +1,19 @@
-import { STATUS_CODES } from '../../../shared/enums/STATUS_CODES';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { PROCESS_VOTE_ACTIONS } from '../../../shared/enums/PROCESS_VOTE_ACTIONS'
 import { UpdateVotePayload } from '../../../shared/types/UpdateVotePayload';
 import { createEvent } from '../../../util/db/eventDbService';
-import { CommonError } from '../../../util/errors';
 import { processVote } from '../../business';
 import { checkVote } from './checkVote'
 import { getVote } from '../../db/votes';
 
 
-export const updateVote = async ({ proposalId, voteId, outcome }: UpdateVotePayload, userId: string) => {
+export const updateVote = async ({ proposalId, outcome }: UpdateVotePayload, userId: string) => {
 
-  const vote = await getVote(voteId, proposalId)
+  const vote = await getVote(proposalId, userId)
 
-  if (vote.voterId != userId) {
-    throw new CommonError('Trying to update a vote that is not yours',
-      {
-        userMessage: 'Trying to update a vote that is not yours',
-        statusCode: STATUS_CODES.Forbidden,
-      }
-    );
-  }
+  await checkVote(proposalId, vote.voterId)
 
-  await checkVote(vote.proposalId, vote.voterId, PROCESS_VOTE_ACTIONS.UPDATE)
-
-  const updatedVote = await updateVote({ proposalId, outcome, voteId }, userId);
+  const updatedVote = await updateVote({ proposalId, outcome }, userId);
 
   await processVote(vote, PROCESS_VOTE_ACTIONS.UPDATE);
 

@@ -11,13 +11,13 @@ import { proposalsDb } from '../index';
  *
  * @returns - The found vote
  */
-export const getVote = async (voteId: string, proposalId: string) => {
-    if (!voteId) throw new ArgumentError('voteId', voteId);
+export const getVote = async (proposalId: string, userId: string, throws = true) => {
     if (!proposalId) throw new ArgumentError('proposalId', proposalId);
+    if (!userId) throw new ArgumentError('userId', userId);
 
-    const vote = (await (await proposalsDb.get(proposalId)).votes.collection.doc(voteId).get()).data()
+    const vote = (await (await proposalsDb.get(proposalId)).votes.collection.doc(userId).get()).data()
 
-    if (!vote) throw new NotFoundError(voteId, 'vote');
+    if (!vote && throws) throw new NotFoundError(`Could not find vote for user ${userId} on proposal ${proposalId}!`);
 
     return vote;
 };

@@ -3,22 +3,10 @@ import { STATUS_CODES } from '../../../shared/enums/STATUS_CODES';
 import { isCommonMember } from '../../../commons/business';
 import { CommonError } from '../../../util/errors';
 import { proposalsDb } from '../../db';
-import { finalizeProposal, hasVoted, isExpired } from '../../business';
-import { PROCESS_VOTE_ACTIONS } from '../../../shared/enums/PROCESS_VOTE_ACTIONS'
+import { finalizeProposal, isExpired } from '../../business';
 
-/**
- * Check before voting or updating a vote
- *
- * @param payload - The payload from which the vote's proposal will be checked
- *
- * @throws { CommonError } - If the user is not part of the common, for witch the proposal was created
- * @throws { CommonError } - If the user has already casted a vote for this proposal
- * @throws { CommonError } - If the proposal is expired
- *
- * @returns - nothing, just throws errors when there are problems.
- */
 
-export const checkVote = async (proposalId, voterId, voteAction): Promise<void> => {
+export const checkVote = async (proposalId: string, voterId: string) => {
 
     // Get the required data
     const proposal = await proposalsDb.get(proposalId);
@@ -29,16 +17,6 @@ export const checkVote = async (proposalId, voterId, voteAction): Promise<void> 
             'Cannot vote for proposals in commons that you are not member of',
             {
                 statusCode: STATUS_CODES.Forbidden,
-            }
-        );
-
-    // Check if the user has voted
-    if (voteAction == PROCESS_VOTE_ACTIONS.DEFAULT && await hasVoted(proposal, voterId))
-        throw new CommonError(
-            'Only one vote from one user is allowed on one proposal',
-            {
-                userMessage: 'You can only cast one vote per proposal',
-                statusCode: STATUS_CODES.UnprocessableEntity,
             }
         );
 
@@ -55,6 +33,4 @@ export const checkVote = async (proposalId, voterId, voteAction): Promise<void> 
             }
         );
     }
-
-    return;
 };

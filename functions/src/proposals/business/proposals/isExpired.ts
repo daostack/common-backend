@@ -3,6 +3,7 @@ import { firestore } from 'firebase-admin';
 import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
 import { MODERATION_FLAGS } from '../../../shared/enums/MODERATION_FLAGS';
 import { ArgumentError } from '../../../util/errors';
+import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 
 /**
  * Returns whether the passed proposal has expired or
@@ -15,13 +16,12 @@ import { ArgumentError } from '../../../util/errors';
  *
  * @returns - Promise resolved in boolean, the result
  */
-export const isExpired = async (proposal: Proposal): Promise<boolean> => {
-  if (!proposal)
-    throw new ArgumentError('proposal', proposal);
+export const isExpired = async (proposal: Proposal) => {
+  if (!proposal) throw new ArgumentError('proposal', proposal);
 
   const { moderation } = proposal;
 
-  if (['passed', 'failed'].includes(proposal.state)) return true;
+  if ([PROPOSAL_STATE.PASSED, PROPOSAL_STATE.FAILED].includes(proposal.state)) return true;
 
   const now = (firestore.Timestamp.now()).toDate();
 
