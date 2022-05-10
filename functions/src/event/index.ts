@@ -39,6 +39,7 @@ const processEventObject = async (objectId: string, event: IEventModel): Promise
     eventObjectId: objectId,
     userFilter,
     createdAt: new Date(),
+    seen: false,
   });
 
   return;

@@ -16,5 +16,6 @@ export enum COLLECTIONS {
     billingDetails = 'billingDetails',
     bankAccountDetails = 'bankAccountDetails',
     Sellers = 'sellers',
-    PayoutLogs = 'payoutLogs'
+    PayoutLogs = 'payoutLogs',
+    Notification = 'notification'
 }
