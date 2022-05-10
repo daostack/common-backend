@@ -71,4 +71,24 @@ export interface ICommon extends IBaseEntity {
      * according to product requirments we'll mark them as inactive
      */
     active: boolean;
+
+    /**
+     * Number of proposals in common
+     */
+    proposalCount: number;
+
+    /**
+     * Number of discussions in common
+     */
+    discussionCount: number;
+
+    /**
+     * Number of messages in all the discussions of the common
+     */
+    messageCount: number;
+
+    /**
+     * Score of common for prioritization purposes
+     */
+    score: number;
 }

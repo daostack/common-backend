@@ -5,14 +5,22 @@ import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
 import { INotificationModel } from '../shared/interfaces/INotificationModel';
 import { processNotification } from './business';
 import { sendEmail } from './controllers';
+import { markSeen } from './controllers';
 
 const notifications = commonRouter();
 
 notifications.post('/send-email', sendEmail);
 
+notifications.post('/seen', markSeen);
+
+const options = {
+ unauthenticatedRoutes: [
+   '/send-email'
+ ] 
+}
 export const notificationsApp = functions
   .runWith(RUNTIME_OPTIONS)
-  .https.onRequest(commonApp(notifications));
+  .https.onRequest(commonApp(notifications, options));
 
 export const commonNotificationListener = functions
   .firestore
@@ -20,3 +28,4 @@ export const commonNotificationListener = functions
   .onCreate(async (snap) => {
     return processNotification(snap.data() as INotificationModel);
   });
+
