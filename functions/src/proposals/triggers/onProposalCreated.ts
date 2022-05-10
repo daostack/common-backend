@@ -16,5 +16,4 @@ export const onProposalCreated = functions.firestore
       await createSellerDraft(proposal.proposerId);
       await forceCommonUpdatedAt(proposal.commonId);
     }
-    
   });

@@ -1,6 +1,5 @@
-import { ArgumentError, NotFoundError, CommonError } from '../../../util/errors';
+import { ArgumentError, NotFoundError } from '../../../util/errors';
 
-import { ISeller } from '../../../shared/interfaces/payments/payme/ISeller';
 import { SellersCollection } from './index';
 
 
@@ -9,27 +8,30 @@ interface IGetSellerArgs {
   sellerId?: string
 }
 
-export const getSeller = async ({ userId, sellerId }: IGetSellerArgs, throwErr = true): Promise<ISeller> => {
+export const getSeller = async ({ userId, sellerId }: IGetSellerArgs, throwErr = true) => {
   if (!userId && !sellerId) {
-    throw new ArgumentError('Missing args (getSeller)');
+    throw new ArgumentError('Missing args (getSeller)', { userId, sellerId });
   }
 
   if (sellerId) {
     const seller = (await SellersCollection
       .doc(sellerId)
       .get()).data();
-  
+
     if (!seller && throwErr) {
-      throw new NotFoundError(userId, 'seller');
+      throw new NotFoundError(sellerId, 'seller');
     }
 
     return seller;
   }
 
-  try {
-    const res = await SellersCollection.where('userId', '==', userId).get();
-    return res.docs[0]?.data();
-  } catch (e) {
-    throw new CommonError('Could not get Seller', e);
+  const res = await SellersCollection.where('userId', '==', userId).get();
+
+  const seller = res.docs[0]?.data();
+
+  if (!seller && throwErr) {
+    throw new NotFoundError(userId, 'seller');
   }
+
+  return seller
 };
