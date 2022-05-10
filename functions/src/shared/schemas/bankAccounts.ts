@@ -47,7 +47,7 @@ export const bankAccountDetailsValidationSchema = yup.object({
 
     birthdate: yup.string().required(),
 
-    gender: yup.number().oneOf([0, 1]).required(),
+    gender: yup.number().oneOf([0, 1]).required(), // Seller's gender ( 0- Male, 1- Female)
 
     phoneNumber: yup.string().required(),
 

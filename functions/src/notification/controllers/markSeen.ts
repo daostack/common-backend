@@ -16,7 +16,10 @@ export const markSeen = async (req, res, next) => {
             throw new CommonError('Must specify id', { userId: req.user.uid, notificationId: req.body.id } );
           }
 
-          let notification : INotificationModel = (await db.collection(COLLECTIONS.Notification).doc(req.body.id).get()).data() as INotificationModel;
+          const notification = (await db.collection(COLLECTIONS.Notification).doc(req.body.id).get()).data() as INotificationModel;
+          if ( !notification ) {
+            throw new CommonError('Notification not found', { userId: req.user.uid, notificationId: req.body.id });
+          }
 
           if ( !notification.userFilter || !notification.userFilter.includes( req.user.uid )) {
             throw new CommonError('Notification does not belong to you', { userId: req.user.uid, notificationId: req.body.id });

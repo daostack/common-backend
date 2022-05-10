@@ -5,7 +5,6 @@ import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { IEvent } from '../../shared/interfaces/events/IEvent';
 import { createSeller } from '../business/payme/payOut/createSeller';
 
-import { ISeller } from '../../shared/interfaces/payments/payme/ISeller';
 import { sellerDb } from '../db/sellers';
 import { createEvent } from '../../util/db/eventDbService';
 import { createPayoutLog } from '../../payoutLogs/business'
@@ -24,7 +23,7 @@ export const onFundingRequestTrusteeApproved = functions.firestore
             const proposerId = fundsAllocationProposal.data.args.proposerId
 
             // check if user already has a seller
-            const seller: ISeller = await sellerDb.get({ userId: proposerId }, false)
+            const seller = await sellerDb.get({ userId: proposerId }, false)
             if (seller?.status == 'approved') {
 
                 createPayoutLog({ proposalId: event.objectId, description: `found an approved seller for ${proposerId}`, data: { fundsAllocationProposal } })
@@ -34,7 +33,6 @@ export const onFundingRequestTrusteeApproved = functions.firestore
                 });
 
             } else {
-
                 createPayoutLog({ proposalId: event.objectId, description: 'Trying to create a new seller', data: { fundsAllocationProposal } })
 
                 // create new seller
@@ -44,8 +42,6 @@ export const onFundingRequestTrusteeApproved = functions.firestore
                 } catch (e) {
                     createPayoutLog({ proposalId: event.objectId, description: 'Seller creation failed', data: { proposerId } })
                 }
-
-
             }
         }
     });
