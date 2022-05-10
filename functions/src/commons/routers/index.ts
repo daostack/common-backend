@@ -21,5 +21,4 @@ commonsRouter.post('/immediate-contribution', commonsControllers.immediateContri
 
 commonsRouter.post('/leave', commonsControllers.leave);
 
-
 export default commonsRouter;
