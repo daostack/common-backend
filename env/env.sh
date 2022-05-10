@@ -60,7 +60,7 @@ if [[ $1 = "-prod" ]]; then
 fi
 
 if [[ $1 = "-dev" ]]; then
-  echo "🚀 Switching $(tput setaf 2) development/testing $(tput sgr0) environment ..."
+  echo "🚀 Switching $(tput setaf 2) dev $(tput sgr0) environment ..."
 
   cp -f "$devENV" "$currentENV"
   cp -f "$devCONFIG" "$currentCONFIG"
