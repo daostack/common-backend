@@ -8,25 +8,19 @@ export const createSellerDraft = async (userId: string): Promise<ISeller> => {
 
     if (!bankAccountDetails) throw new NotFoundError(`{userId: ${userId}}`, 'bankAccountDetails');
 
-    try {
-        const existingSeller = sellerDb.get({ userId });
+    const existingSeller = sellerDb.get({ userId }, false);
 
-        if (!existingSeller) {
-            const sellerDraft = {
-                userId,
-                bankAccountDetails,
-                paymeSellerId: '',
-                status: 'draft',
-                lastError: '',
-            };
+    if (!existingSeller) {
+        const sellerDraft = {
+            userId,
+            bankAccountDetails,
+            paymeSellerId: '',
+            status: 'draft',
+            lastError: '',
+        };
 
-            return await sellerDb.add(sellerDraft);
-        }
-
-    } catch (e) {
-
-        logger.error("seller already exists", { userId })
+        return await sellerDb.add(sellerDraft);
+    } else {
+        logger.notice("[createSellerDraft] not created seller as it already exists", { userId })
     }
-
-
 };

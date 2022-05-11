@@ -13,6 +13,7 @@ import { IProposalFile } from '../../../shared/interfaces/proposals/IProposalFil
 import { IProposalImage } from '../../../shared/interfaces/proposals/IProposalImage';
 import { IProposalLink } from '../../../shared/interfaces/proposals/IProposalLink';
 import { CreateFundingProposalPayload } from '../../../shared/types/CreateFundingProposalPayload';
+import { BankAccountDetailsDb } from '../../../payments/db/bankAccountDetails';
 
 export const createFundingProposal = async (payload: CreateFundingProposalPayload): Promise<IFundingRequestProposal> => {
     const {
@@ -40,6 +41,10 @@ export const createFundingProposal = async (payload: CreateFundingProposalPayloa
                 userId: proposerId,
             }
         );
+
+    const bankAccountDetails = await BankAccountDetailsDb.get(proposerId)
+
+    if (!bankAccountDetails) throw new CommonError("cant create funding proposal without bank account details", { payload })
 
     // Create the funding proposal
     const fundingProposal = await proposalsDb.add({
