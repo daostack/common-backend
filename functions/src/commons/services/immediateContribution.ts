@@ -1,10 +1,9 @@
 import { v4 } from 'uuid';
 
-import { hasPermission } from '../../users/business';
 import { CardCollection } from '../../payments/db/cards';
 import { chargeBuyerTokenImmediateContribution } from '../../payments/business/payme/payIn/chargeBuyerTokenImmediateContribution';
 import { createPaymentPage } from '../../payments/business/payme/payIn/createPaymentPage';
-import { updateCommonBalance } from '../business';
+import { isCommonMember, updateCommonBalance } from '../business';
 import { createSubscriptionImmediateContribution } from '../../subscriptions/business/createImmediateContribution';
 import { CONTRIBUTION } from '../../shared/enums/CONTRIBUTION';
 import { ImmediateContributionPayload } from '../../shared/types/ImmediateContributionPayload';
@@ -12,13 +11,14 @@ import { IPayment } from '../../shared/interfaces/payments/IPayment';
 import {
     ArgumentError,
     CommonError,
-    UnauthorizedError,
 } from '../../util/errors';
+import { commonsDb } from '../db';
 
 export const immediateContribution = async (payload: ImmediateContributionPayload) => {
-    if (
-        !(await hasPermission())
-    ) throw new UnauthorizedError();
+
+    const common = await commonsDb.get(payload.commonId);
+
+    isCommonMember(common, payload.userId, true)
 
     const {
         amount,
