@@ -9,6 +9,7 @@ import { FundsAllocationArgs } from '../../../shared/schemas/governance/fundsAll
 import { PROPOSALS } from '../../../shared/enums/governance/PROPOSALS';
 import { FUNDING_ALLOCATION_STATUS } from '../../../shared/enums/FUNDING_ALLOCATION_STATUS';
 import { governanceDb } from '../../../governance/db';
+import { BankAccountDetailsDb } from '../../../payments/db/bankAccountDetails';
 
 export const createFundsAllocation = async (payload: FundsAllocationArgs): Promise<FundsAllocation> => {
     const {
@@ -36,6 +37,11 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs): Promi
                 payload
             }
         );
+
+    const bankAccountDetails = await BankAccountDetailsDb.get(proposerId)
+
+    if (!bankAccountDetails) throw new CommonError("cant create funding proposal without bank account details", { payload })
+
 
     // Create the funding proposal
     const fundingAllocation = await proposalsDb.add({
