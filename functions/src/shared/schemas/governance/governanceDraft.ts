@@ -1,4 +1,4 @@
-import { object, number, string, array, mixed, InferType, boolean } from 'yup';
+import { object, number, string, array, mixed, boolean } from 'yup';
 import { ACTIONS } from '../../enums/governance/ACTIONS';
 import { PROPOSALS } from '../../enums/governance/PROPOSALS';
 import { CONSEQUENCES } from '../../enums/governance/CONSEQUENCES';
@@ -117,5 +117,3 @@ export const governanceSchema = object({
 
     commonId: string().uuid().required()
 }).strict(true).noUnknown(true)
-
-export type GovernanceDraft = Required<InferType<typeof governanceSchema>>;

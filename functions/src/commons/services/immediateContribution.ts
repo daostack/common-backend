@@ -12,13 +12,10 @@ import {
     ArgumentError,
     CommonError,
 } from '../../util/errors';
-import { commonsDb } from '../db';
 
 export const immediateContribution = async (payload: ImmediateContributionPayload) => {
 
-    const common = await commonsDb.get(payload.commonId);
-
-    isCommonMember(common, payload.userId, true)
+    isCommonMember(payload.commonId, payload.userId, true)
 
     const {
         amount,

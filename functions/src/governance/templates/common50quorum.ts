@@ -1,5 +1,8 @@
 import { v4 } from "uuid"
-import { GovernanceDraft } from "../../shared/schemas/governance/governanceDraft"
+import { InferType } from "yup";
+import { governanceSchema } from "../../shared/schemas/governance/governanceDraft"
+
+type GovernanceDraft = InferType<typeof governanceSchema>;
 
 enum LOCAL_ATTRIBUTES {
     FOLLOWER = 'FOLLOWER',

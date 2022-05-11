@@ -3,14 +3,11 @@ import { v4 } from 'uuid';
 import { governanceDb } from '../db';
 import { commonsDb } from '../../commons/db';
 import { governanceService } from '../services';
-import { BaseEntity } from '../../shared/interfaces';
 import { ArgumentError } from '../../util/errors';
 import { responseExecutor } from '../../util';
 import { governanceSchema } from '../../shared/schemas/governance/governanceDraft'
 import { Governance } from '../../shared/interfaces/governance/Governance';
 import { Proposals } from '../../shared/interfaces/governance/proposals';
-import { PROPOSALS } from '../../shared/enums/governance/PROPOSALS';
-
 
 
 /**
@@ -56,7 +53,7 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
 
             const formattedProposals = {};
 
-            (Object.keys(proposals) as Array<keyof typeof proposals>).forEach((proposalKey: PROPOSALS) => {
+            (Object.keys(proposals) as Array<keyof typeof proposals>).forEach((proposalKey) => {
                 formattedProposals[proposalKey] = {
                     limitiations: proposals[proposalKey].limitations,
                     global: {
@@ -68,7 +65,7 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
 
             const formattedUnstructuredRules = unstructuredRules.reduce((prev, next) => ({ ...prev, [v4()]: next }), {})
 
-            const structuredGovernance: Omit<Governance, keyof BaseEntity> = {
+            const structuredGovernance = {
                 proposals: formattedProposals as Partial<Proposals>,
                 circles: formattedCircles,
                 unstructuredRules: formattedUnstructuredRules,
