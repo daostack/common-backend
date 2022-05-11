@@ -7,7 +7,7 @@ export interface BaseProposal extends BaseEntity {
     global: {
         duration: number    // time in hours
         quorum: number      // required percentage of common member votes (any vote)
-        weight: Record<string, unknown>
+        weight: Record<string, number>  // { [circleId]: weightPercentage } - total 100%
         minApprove: number  // weight based percentage
         maxReject: number   // weight based percentage
     }
