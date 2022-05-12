@@ -1,31 +1,21 @@
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { PROCESS_VOTE_ACTIONS } from '../../../shared/enums/PROCESS_VOTE_ACTIONS'
-import { IVote } from '../../../shared/interfaces/IVote';
-import { CreateVotePayload } from '../../../shared/types/CreateVotePayload';
+import { VOTE_OUTCOME } from '../../../shared/enums/VOTE_OUTCOME';
 import { createEvent } from '../../../util/db/eventDbService';
-import { checkVote } from './checkVote'
-import { proposalsDb } from '../../db';
-import { processVote } from '../../business';
 import { addVote } from '../../db/votes';
 
+interface CreateVote {
+    voterId: string;
+    outcome: VOTE_OUTCOME;
+    proposalId: string;
+}
 
-export const createVote = async (payload: CreateVotePayload): Promise<IVote> => {
-    const { proposalId, voterId, outcome } = payload;
+export const createVote = async ({ proposalId, voterId, outcome }: CreateVote) => {
+    const vote = await addVote({ vote: { outcome, voterId }, proposalId });
 
-    const proposal = await proposalsDb.get(proposalId);
-
-    await checkVote(proposal.id, voterId)
-
-    const vote = await addVote({ voterId, outcome }, proposal.id);
-
-    // Process the vote
-    await processVote(vote, PROCESS_VOTE_ACTIONS.DEFAULT);
-
-    // Emit the vote created event
     await createEvent({
-        type: EVENT_TYPES.VOTE_CREATED,
-        objectId: vote.id,
-        userId: vote.voterId,
+        type: EVENT_TYPES.PROCESS_VOTE,
+        objectIds: [vote.id, proposalId],
+        userId: vote.voterId
     });
 
     return vote;

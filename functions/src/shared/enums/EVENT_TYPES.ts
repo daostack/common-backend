@@ -31,10 +31,7 @@ export enum EVENT_TYPES {
     // PayMe Payout related events
     PAYME_SELLER_VALIDATION_APPROVED = 'paymeSellerValidationApproved',
 
-    // Voting related events
-    VOTE_CREATED = 'voteCreated',
-    VOTE_UPDATED = 'voteUpdated',
-    VOTE_DELETED = 'voteDeleted',
+    PROCESS_VOTE = 'processVote',
 
     // Payment related events
     PAYMENT_CREATED = 'paymentCreated',

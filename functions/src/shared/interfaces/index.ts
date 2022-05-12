@@ -11,4 +11,4 @@ export * from './IStub';
 export * from './subscriptions/ISubscription';
 export * from './ITemplatedEmail';
 export * from './IUser';
-export * from './IVote';
+export * from './Vote';

@@ -20,14 +20,15 @@ export const common50QuorumTemplate: GovernanceDraft = {
     proposals: {
         MEMBER_ADMITTANCE: {
             global: {
-                quorum: [
-                    { circleId: circleIds[LOCAL_ATTRIBUTES.FOLLOWER], amount: 0 },
-                    { circleId: circleIds[LOCAL_ATTRIBUTES.STANDARD_MEMBER], amount: 0 },
-                    { circleId: circleIds[LOCAL_ATTRIBUTES.COMMON_LEADER], amount: 0 },
+                duration: 24,
+                quorum: 15,
+                weights: [
+                    { circleId: circleIds[LOCAL_ATTRIBUTES.FOLLOWER], value: 0 },
+                    { circleId: circleIds[LOCAL_ATTRIBUTES.STANDARD_MEMBER], value: 0 },
+                    { circleId: circleIds[LOCAL_ATTRIBUTES.COMMON_LEADER], value: 0 },
                 ],
                 minApprove: 50,
                 maxReject: 0,
-                duration: 24
             },
             limitations: {},
             local: {

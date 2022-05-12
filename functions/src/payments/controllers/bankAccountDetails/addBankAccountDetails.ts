@@ -5,6 +5,7 @@ import { bankAccountDetailsValidationSchema } from '../../../shared/schemas/bank
 import { bankAccountDetailsService } from '../../services/bankAccountDetails'
 import { BankAccountDetailsDb } from '../../db/bankAccountDetails';
 
+
 export const addBankAccountDetails = async (req, res, next) =>
     await responseExecutor(
         async () => {
@@ -18,9 +19,7 @@ export const addBankAccountDetails = async (req, res, next) =>
 
             logger.info(`Adding bank account details`, { userId }, req.body);
 
-            return await bankAccountDetailsService.addBankAccountDetails({
-                ...req.body, userId,
-            });
+            return await bankAccountDetailsService.addBankAccountDetails({ ...req.body, userId });
         },
         {
             req,

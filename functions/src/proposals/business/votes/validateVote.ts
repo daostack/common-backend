@@ -1,12 +1,11 @@
-import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 import { STATUS_CODES } from '../../../shared/enums/STATUS_CODES';
 import { isCommonMember } from '../../../commons/business';
 import { CommonError } from '../../../util/errors';
 import { proposalsDb } from '../../db';
-import { finalizeProposal, isExpired } from '../../business';
+import { isExpired } from '..';
 
 
-export const checkVote = async (proposalId: string, voterId: string) => {
+export const validateVote = async (proposalId: string, voterId: string) => {
 
     // Get the required data
     const proposal = await proposalsDb.get(proposalId);
@@ -22,9 +21,6 @@ export const checkVote = async (proposalId: string, voterId: string) => {
 
     // Check if the proposal is expired
     if (await isExpired(proposal)) {
-        // If the proposal is not in final state finalize it
-        if (proposal.state === PROPOSAL_STATE.COUNTDOWN) await finalizeProposal(proposal, PROPOSAL_STATE.FAILED);
-
         throw new CommonError(
             'Vote was tried to be cast on expired proposal',
             {

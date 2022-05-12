@@ -1,7 +1,7 @@
-import { BaseEntity } from '../interfaces/BaseEntity';
+import { BaseEntity } from './BaseEntity';
 import { VOTE_OUTCOME } from '../enums/VOTE_OUTCOME';
 
-export interface IVote extends BaseEntity {
+export interface Vote extends BaseEntity {
     /**
      * The id of the user who created this vote
      */

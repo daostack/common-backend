@@ -1,9 +1,11 @@
 import { responseExecutor } from '../../../util';
 import { createVoteValidationScheme } from '../../../shared/schemas/createVote';
-import { proposalsServices } from '../../services';
+import { createVote } from '../../services/votes/create';
 import { NextFunction, Request, Response } from 'express';
 import { proposalsDb } from '../../db';
-import { isCommonMember } from '../../../commons/business';
+import { validateVote } from '../../business/votes/validateVote';
+import { CommonError } from '../../../util/errors';
+import { votesSubcollection } from '../../db';
 
 export const create = async (req: Request, res: Response, next: NextFunction) => {
     await responseExecutor(
@@ -14,13 +16,17 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
                 outcome: req.body.outcome,
             };
 
-            const validatedPayload = await createVoteValidationScheme.validate(payload);
+            const { voterId, proposalId, outcome } = await createVoteValidationScheme.validate(payload);
 
-            const { data: { args: { commonId } } } = await proposalsDb.get(validatedPayload.proposalId);
+            const { data: { args: { commonId } } } = await proposalsDb.get(proposalId);
 
-            await isCommonMember(commonId, validatedPayload.voterId, true);
+            if (await votesSubcollection.get({ proposalId: proposalId, userId: voterId }))
+                throw new CommonError("Vote already exists", { voterId, proposalId })
 
-            return proposalsServices.votes.create(validatedPayload);
+            await validateVote(commonId, voterId);
+
+
+            return await createVote({ voterId, proposalId, outcome });
         },
         {
             req,

@@ -41,14 +41,15 @@ const actions = object({
 
 
 
-const quorum = object({
+const weight = object({
     circleId: string().uuid().required(),
-    amount: number().min(0).max(100).required()
+    value: number().min(0).max(100).required()
 }).strict(true).noUnknown(true);
 
 const globalProposalRules = object({
     duration: number().required(),
-    quorum: array().of(quorum).min(1).required(),
+    weights: array().of(weight).min(1).required(),
+    quorum: number().min(0).max(100).required(),
     minApprove: number().min(0).max(100).required(),
     maxReject: number().min(0).max(100).required()
 }).strict(true).noUnknown(true)

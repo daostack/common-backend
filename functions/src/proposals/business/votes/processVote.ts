@@ -3,31 +3,15 @@ import { proposalsDb } from '../../db';
 import { commonsDb } from '../../../commons/db';
 import { finalizeProposal, countVotes, hasAbsoluteMajority } from '../';
 import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
-import { IVote } from '../../../shared/interfaces/IVote';
-import { PROCESS_VOTE_ACTIONS } from '../../../shared/enums/PROCESS_VOTE_ACTIONS';
 import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 
-export const processVote = async (vote: IVote, action: PROCESS_VOTE_ACTIONS): Promise<void> => {
+export const processVote = async (voteId: string, proposalId: string): Promise<void> => {
   try {
     const updatedProposal = await db.runTransaction(
       async (transaction) => {
-        let proposal = await proposalsDb.transactional.get(transaction, vote.proposalId);
+        let proposal = await proposalsDb.transactional.get(transaction, proposalId);
 
         const votesBefore = countVotes(proposal);
-
-        if (action === PROCESS_VOTE_ACTIONS.DELETE || action === PROCESS_VOTE_ACTIONS.UPDATE) {
-          proposal.votes = proposal.votes.filter(x => x.voterId != vote.voterId);
-        }
-        if (action === PROCESS_VOTE_ACTIONS.DEFAULT || action === PROCESS_VOTE_ACTIONS.UPDATE) {
-          // Update the votes in the proposal document
-          proposal.votes.push(
-            {
-              voteId: vote.id,
-              voterId: vote.voterId,
-              voteOutcome: vote.outcome,
-            }
-          );
-        };
 
         // After the integrity is verified update the votesFor and votesAgainst
         const currentVoteCount = countVotes(proposal);

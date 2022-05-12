@@ -1,25 +1,19 @@
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { PROCESS_VOTE_ACTIONS } from '../../../shared/enums/PROCESS_VOTE_ACTIONS'
-import { UpdateVotePayload } from '../../../shared/types/UpdateVotePayload';
+import { VOTE_OUTCOME } from '../../../shared/enums/VOTE_OUTCOME';
 import { createEvent } from '../../../util/db/eventDbService';
-import { processVote } from '../../business';
-import { checkVote } from './checkVote'
-import { getVote } from '../../db/votes';
+import { votesSubcollection } from '../../db';
 
+interface UpdateVote { proposalId: string, outcome: VOTE_OUTCOME, voterId: string }
 
-export const updateVote = async ({ proposalId, outcome }: UpdateVotePayload, userId: string) => {
+export const updateVote = async ({ proposalId, outcome, voterId }: UpdateVote) => {
 
-  const vote = await getVote(proposalId, userId)
+  const vote = await votesSubcollection.get({ proposalId, userId: voterId })
 
-  await checkVote(proposalId, vote.voterId)
-
-  const updatedVote = await updateVote({ proposalId, outcome }, userId);
-
-  await processVote(vote, PROCESS_VOTE_ACTIONS.UPDATE);
+  const updatedVote = await votesSubcollection.update({ vote: { outcome }, proposalId, voteId: vote.id });
 
   await createEvent({
-    type: EVENT_TYPES.VOTE_UPDATED,
-    objectId: vote.id,
+    type: EVENT_TYPES.PROCESS_VOTE,
+    objectIds: [vote.id, proposalId],
     userId: vote.voterId,
   });
 

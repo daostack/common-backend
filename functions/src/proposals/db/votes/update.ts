@@ -1,16 +1,17 @@
 import { firestore } from 'firebase-admin';
 import { BaseEntity } from '../../../shared/interfaces';
-import { IVote } from '../../../shared/interfaces/IVote';
+import { Vote } from '../../../shared/interfaces/Vote';
 import { ArgumentError } from '../../../util/errors';
 import { proposalsDb } from '..';
 
-/**
- * Creates a vote document and saves it in the database
- *
- * @param vote - the vote object, from witch the document will be constructed
- */
+interface UpdateVote {
+    vote: Partial<Omit<Vote, keyof BaseEntity>>
+    voteId: string
+    proposalId: string
+}
 
-export const updateVote = async (vote: Partial<Omit<IVote, keyof BaseEntity>>, voteId: string, proposalId: string) => {
+
+export const updateVote = async ({ vote, voteId, proposalId }: UpdateVote) => {
     if (!vote) throw new ArgumentError('vote', vote);
     if (!proposalId) throw new ArgumentError('proposalId', proposalId);
 

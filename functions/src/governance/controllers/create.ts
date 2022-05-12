@@ -58,7 +58,7 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
                     limitiations: proposals[proposalKey].limitations,
                     global: {
                         ...proposals[proposalKey].global,
-                        quorum: proposals[proposalKey].global.quorum.reduce((prev: Partial<Proposals>, next: { circleId: string; amount: number; }) => ({ ...prev, [next.circleId]: { amount: next.amount } }), {})
+                        weights: proposals[proposalKey].global.weights.sort((a, b) => -a.value + b.value)
                     }
                 }
             })
