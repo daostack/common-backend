@@ -12,23 +12,27 @@ async function main() {
   const commons = (await db.collection('daos').limit(1).get()).docs
   let c = 0
   for ( let commonSnap of commons ) {
-    let common = commonSnap.data(); common.id = commonSnap.id
-    c++; console.log(c + '/' + commons.length + ' ' + common.name)
+    const common = commonSnap.data(); common.id = commonSnap.id
+    c++;
+    console.log(c + '/' + commons.length + ' ' + common.name)
     const proposals = (await db.collection('proposals').where( "commonId", "==", common.id ).get()).docs
     const discussions = (await db.collection('discussion').where( "commonId", "==", common.id ).get()).docs
     let messageCount = 0
     for ( let discussionSnap of discussions ) {
-      let discussion = discussionSnap.data(); discussion.id = discussionSnap.id
+      const discussion = discussionSnap.data(); discussion.id = discussionSnap.id
       const messages = (await db.collection('discussionMessage').where( "discussionId", "==", discussion.id ).get()).docs.map( e => e.data() )
+      const up = { messageCount: messages.length }
+      console.log('Discussion - ' + discussion.title + ' --- ' + JSON.stringify(up))
+      //await db.collection('discussion').doc(discussion.id).update(up);
       messageCount += messages.length
-      discussion.messageCount = messages.length
-      //await db.collection('discussion').doc(discussion.id).update(discussion);
     }
-    common.proposalCount = proposals.length
-    common.discussionCount = discussions.length
-    common.messageCount = messageCount
-    console.log(JSON.stringify(common))
-    //await db.collection('daos').doc(common.id).update(common);
+    const up = {
+      proposalCount: proposals.length,
+      discussionCount: discussions.length,
+      messageCount: messageCount,
+    } 
+    console.log('Common - ' + common.name + ' --- ' + JSON.stringify(up))
+    //await db.collection('daos').doc(common.id).update(up);
   }
   process.exit()
 }
