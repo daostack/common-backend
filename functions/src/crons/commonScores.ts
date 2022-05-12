@@ -16,9 +16,9 @@ export const commonScores = functions.pubsub
         common.score += num(common.proposalCount) * 30
         common.score += num(common.discussionCount) * 10
         common.score += num(common.messageCount) * 1
-        if ( common.updatedAt.seconds ) common.score += ( firestore.Timestamp.now().seconds - common.updatedAt.seconds ) / 86400 * -100
-        if ( common.createdAt.seconds ) common.score += ( firestore.Timestamp.now().seconds - common.createdAt.seconds ) / 86400 * -2
-        common.score = Math.floor(common.score)
+        if ( common.updatedAt?.seconds ) common.score += ( firestore.Timestamp.now().seconds - common.updatedAt.seconds ) / 86400 * -100
+        if ( common.createdAt?.seconds ) common.score += ( firestore.Timestamp.now().seconds - common.createdAt.seconds ) / 86400 * -2
+        common.score = num(Math.floor(common.score))
         console.log( 'COMMON ' + common.name + ' SCORE ' + common.score )
         await commonsDb.update( { id: common.id, score: common.score } )
     }
@@ -31,6 +31,5 @@ export const commonScores = functions.pubsub
       if (isNumeric(s)) return Number(s)
       return 0
     }
-
     
   });
