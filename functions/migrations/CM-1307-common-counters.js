@@ -39,8 +39,8 @@ async function main() {
     score += num(up.proposalCount) * 30
     score += num(up.discussionCount) * 10
     score += num(up.messageCount) * 1
-    if ( common.updatedAt.seconds ) score += ( admin.firestore.Timestamp.now().seconds - common.updatedAt.seconds ) / 86400 * -100
-    if ( common.createdAt.seconds ) score += ( admin.firestore.Timestamp.now().seconds - common.createdAt.seconds ) / 86400 * -2
+    if ( common.updatedAt?.seconds ) score += ( admin.firestore.Timestamp.now().seconds - common.updatedAt.seconds ) / 86400 * -100
+    if ( common.createdAt?.seconds ) score += ( admin.firestore.Timestamp.now().seconds - common.createdAt.seconds ) / 86400 * -2
     score = num(Math.floor(common.score))
     up.score = score
 
