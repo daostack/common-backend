@@ -30,13 +30,18 @@
       "type": 302
     },
     {
-      "source": "/proposal/**",
-      "destination": "https://common.io/",
+      "source": "/proposal/:proposalId",
+      "destination": "https://common.io/proposals/:proposalId",
       "type": 302
     },
     {
-      "source": "/discussionMessage/**",
-      "destination": "https://common.io/",
+      "source": "/discussion/:discussionId",
+      "destination": "https://common.io/discussions/:discussionId",
+      "type": 302
+    },
+    {
+      "source": "/discussionMessage/:discussionMessageId",
+      "destination": "https://common.io/discussion-messages/:discussionMessageId",
       "type": 302
     },
     {
