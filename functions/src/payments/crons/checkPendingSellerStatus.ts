@@ -6,30 +6,47 @@ import { sellerDb  } from '../../payments/db/sellers/index'
 import { ISeller } from '../../shared/interfaces/payments/payme/ISeller'
 import { firestore } from 'firebase-admin';
 import { BankAccountDetailsDb } from '../../payments/db/bankAccountDetails'
-import { CommonError } from '../../util/errors';
+//import { CommonError } from '../../util/errors';
 import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 
-export const checkPendingSellerStatus = functions.pubsub
-    .schedule('15 1 * * *') // every day at 01:15
-    .onRun(async () => {
-        const sellers : ISeller[] = await sellerDb.getMany( { status: 'pending' } )
-        const paymeSellers = (await getSellers({ seller_payme_id: [await getSellerStoreKey()] })).items
-        for ( let seller of sellers ) {
-            const userId = seller.userId
-            let paymeSeller = paymeSellers.find( e => e.seller_payme_id = seller.paymeSellerId )
-            let secondsSinceCreated = firestore.Timestamp.now().seconds - seller.createdAt.seconds
-            if ( secondsSinceCreated > 7 * 86400 && !paymeSeller?.seller_approved ) { // 7 days
-    
-                // clear bankAccount identification docs
-                let bankAccount = await BankAccountDetailsDb.get( userId )
-                if ( !bankAccount ) throw new CommonError( 'User does not have a bank account record', { userId } );
-                bankAccount.identificationDocs = []
-                await BankAccountDetailsDb.update( bankAccount, userId )
-    
-                // emit the event
-                await createEvent( { userId, type: EVENT_TYPES.PAYME_SELLER_VALIDATION_REJECTED } );
-            
-            }
+export const checkPendingSellerStatus = async () => {
+    const sellers : ISeller[] = await sellerDb.getMany( { status: 'pending' } )
+    const paymeSellers = (await getSellers({ seller_payme_id: [await getSellerStoreKey()] })).items
+
+    for ( const seller of sellers ) {
+        const userId = seller.userId
+        const paymeSeller = paymeSellers.find( e => e.seller_payme_id = seller.paymeSellerId )
+        const secondsSinceCreated = firestore.Timestamp.now().seconds - seller.createdAt.seconds
+
+        if ( paymeSeller?.seller_approved ) {
+            const sellerUpdate: Partial<ISeller> = {
+                id: seller.id,
+                paymeSellerId: paymeSeller.seller_payme_id,
+                status: 'approved',
+                lastError: ''
+              }
+              sellerDb.update(sellerUpdate, userId)
+              await createEvent({ objectId: seller.id, type: EVENT_TYPES.PAYME_SELLER_VALIDATION_APPROVED });
         }
-    });
+
+        if ( secondsSinceCreated > 7 * 86400 && !paymeSeller?.seller_approved ) { // 7 days
+
+            // clear bankAccount identification docs
+            const bankAccount = await BankAccountDetailsDb.get( userId )
+            if ( bankAccount ) {
+              bankAccount.identificationDocs = []
+              await BankAccountDetailsDb.update( bankAccount, userId )
+            }
+
+            // emit the event
+            await createEvent( { userId, type: EVENT_TYPES.PAYME_SELLER_VALIDATION_REJECTED } );
+        
+        }
+    }
+}
+
+export const checkPendingSellerStatusCron = functions.pubsub
+    .schedule('15 1 * * *') // every day at 01:15
+    .onRun( checkPendingSellerStatus );
+

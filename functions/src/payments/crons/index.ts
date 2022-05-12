@@ -1,2 +1,2 @@
 export { transferFromDaostackToTrusteeWallet } from './transferFromDaostackToTrusteeWallet'
-export { checkPendingSellerStatus } from './checkPendingSellerStatus'
+export { checkPendingSellerStatusCron } from './checkPendingSellerStatus'
