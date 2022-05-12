@@ -9,7 +9,7 @@ async function main() {
   })
   let db = admin.firestore()
 
-  const commons = (await db.collection('daos').limit(1000000).get()).docs
+  const commons = (await db.collection('daos').limit(1000000).where('active', '==', true).get()).docs
   let c = 0
   for ( let commonSnap of commons ) {
     const common = commonSnap.data(); common.id = commonSnap.id
