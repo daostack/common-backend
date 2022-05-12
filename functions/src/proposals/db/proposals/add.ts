@@ -9,6 +9,7 @@ import { BaseEntity } from '../../../shared/interfaces';
 import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 import { MODERATION_FLAGS } from '../../../shared/enums/MODERATION_FLAGS'
 
+
 type OmittedConstantProposalKeys = Omit<Proposal, keyof BaseEntity | 'votes' | 'state' | 'approvalDate' | 'moderation'>
 
 export const addProposal = async (proposal: OmittedConstantProposalKeys) => {
@@ -20,9 +21,7 @@ export const addProposal = async (proposal: OmittedConstantProposalKeys) => {
         updatedAt: Timestamp.now(),
         approvalDate: null,
         votes: {
-            for: 0,
-            against: 0,
-            abstained: 0,
+            circles: {},
             collection: null
         },
         moderation: {

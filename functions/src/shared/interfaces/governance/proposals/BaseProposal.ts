@@ -17,11 +17,13 @@ export interface BaseProposal extends BaseEntity {
     limitations: Record<string, unknown>
 
     votes: {
-        for: number
+        circles: Record<string, {
+            for: number
 
-        against: number
+            against: number
 
-        abstained: number
+            abstained: number
+        }>
 
         readonly collection: firestore.CollectionReference<IVote> | null;
     }
