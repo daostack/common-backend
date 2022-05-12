@@ -9,7 +9,7 @@ async function main() {
   })
   let db = admin.firestore()
 
-  const commons = (await db.collection('daos').limit(1).get()).docs
+  const commons = (await db.collection('daos').limit(1000000).get()).docs
   let c = 0
   for ( let commonSnap of commons ) {
     const common = commonSnap.data(); common.id = commonSnap.id
@@ -23,7 +23,7 @@ async function main() {
       const messages = (await db.collection('discussionMessage').where( "discussionId", "==", discussion.id ).get()).docs.map( e => e.data() )
       const up = { messageCount: messages.length }
       console.log('Discussion - ' + discussion.title + ' --- ' + JSON.stringify(up))
-      //await db.collection('discussion').doc(discussion.id).update(up);
+      await db.collection('discussion').doc(discussion.id).update(up);
       messageCount += messages.length
     }
     const up = {
@@ -31,10 +31,32 @@ async function main() {
       discussionCount: discussions.length,
       messageCount: messageCount,
     } 
+
+    let score = 0
+    if( Array.isArray(common.members) ) score += common.members.length * 100
+    score += num(common.balance) * 20
+    score += num(common.raised) * 5
+    score += num(up.proposalCount) * 30
+    score += num(up.discussionCount) * 10
+    score += num(up.messageCount) * 1
+    if ( common.updatedAt.seconds ) score += ( admin.firestore.Timestamp.now().seconds - common.updatedAt.seconds ) / 86400 * -100
+    if ( common.createdAt.seconds ) score += ( admin.firestore.Timestamp.now().seconds - common.createdAt.seconds ) / 86400 * -2
+    score = num(Math.floor(common.score))
+    up.score = score
+
     console.log('Common - ' + common.name + ' --- ' + JSON.stringify(up))
-    //await db.collection('daos').doc(common.id).update(up);
+    await db.collection('daos').doc(common.id).update(up);
   }
   process.exit()
 }
 
+function isNumeric(n) {
+  return !isNaN(parseFloat(n)) && isFinite(n);
+}
+
+function num(s) {
+  if (isNumeric(s)) return Number(s)
+  return 0
+}
+    
 
