@@ -1,48 +1,55 @@
 import { db } from '../../../util';
-import { proposalsDb } from '../../db';
-import { commonsDb } from '../../../commons/db';
-import { finalizeProposal, countVotes, hasAbsoluteMajority } from '../';
-import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
+import { proposalsDb, votesSubcollection } from '../../db';
 import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
+import { CommonError } from '../../../util/errors';
+import { commonsDb } from '../../../commons/db';
 
-export const processVote = async (voteId: string, proposalId: string): Promise<void> => {
+interface ProcessVote {
+  voteId: string
+  proposalId: string
+}
+
+export const processVote = async ({ voteId, proposalId }: ProcessVote) => {
   try {
-    const updatedProposal = await db.runTransaction(
+    await db.runTransaction(
       async (transaction) => {
-        let proposal = await proposalsDb.transactional.get(transaction, proposalId);
+        const proposal = await proposalsDb.transactional.get(transaction, proposalId, true);
 
-        const votesBefore = countVotes(proposal);
+        if (proposal.state !== PROPOSAL_STATE.COUNTDOWN) throw new CommonError("Unable to process vote for finalized proposal", { voteId, proposalId })
 
-        // After the integrity is verified update the votesFor and votesAgainst
-        const currentVoteCount = countVotes(proposal);
+        const vote = await votesSubcollection.get({ proposalId, voteId }, true);
+        const common = await commonsDb.get(proposal.data.args.commonId);
 
-        proposal.votes.for = currentVoteCount.votesFor;
-        proposal.votes.against = currentVoteCount.votesAgainst;
-        proposal.votes.abstained = currentVoteCount.votesAbstained;
+        const commonMember = (await common.members.doc(vote.voterId).get()).data()
 
-        // Save all changes to the database
-        proposal = (await proposalsDb.transactional.update(transaction, proposal.id, proposalUpdate)) as Proposal;
+        let circleVotedWith: string
 
-        // Return the snapshot of the common and the proposal
-        return proposal;
+        proposal.global.weights.find(({ circles }) => circles.find(circle => {
+          if (commonMember.circles[circle]) {
+            circleVotedWith = circle;
+            return true
+          }
+        }))
+
+        const prevCircleOutcomeCount = proposal.votes.circles[circleVotedWith][vote.outcome];
+
+        await proposalsDb.transactional.update(
+          transaction,
+          proposalId,
+          {
+            votes: {
+              circles: {
+                [circleVotedWith]: {
+                  [vote.outcome]: prevCircleOutcomeCount + 1 || 1
+                }
+              }
+            }
+          }
+        )
+
       }
     );
-
-    const common = await commonsDb.get(vote.commonId);
-
-    // After the vote is done processing check if there is absolute majority and if there is
-    // finalize the proposal
-    if (await hasAbsoluteMajority(updatedProposal, common)) {
-      logger.info(`After vote (${vote.id}) proposal (${updatedProposal.id}) has majority. Finalizing.`);
-
-      await finalizeProposal(updatedProposal, PROPOSAL_STATE.PASSED);
-    }
   } catch (err) {
-    logger.error(
-      'An error occurred while doing the process vote transaction',
-      {
-        error: err,
-      }
-    );
+    logger.error('An error occurred while doing the process vote transaction', err);
   }
 };

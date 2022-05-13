@@ -3,11 +3,21 @@ import { PROPOSALS, PROPOSAL_STATE } from "../../../enums/governance/PROPOSALS"
 import { BaseEntity } from "../../BaseEntity"
 import { Vote } from "../../Vote"
 import { Moderation } from "../../Moderation"
+import { VOTE_OUTCOME } from "../../../enums/VOTE_OUTCOME"
+
+export interface VoteTracker {
+    [key: string]: {
+        [VOTE_OUTCOME.APPROVED]: number
+        [VOTE_OUTCOME.ABSTAINED]: number
+        [VOTE_OUTCOME.REJECTED]: number
+    }
+}
+
 export interface BaseProposal extends BaseEntity {
     global: {
         duration: number    // time in hours
         quorum: number      // required percentage of common member votes (any vote)
-        weights: [{ circleId: string, value: number }, ...[{ circleId: string, value: number }]]  // sum of values is 100%, ordered array by value (descending)
+        weights: [{ circles: [string, ...string[]], value: number }, ...[]]  // sum of values is 100%, ordered array by value (descending)
         minApprove: number  // weight based percentage
         maxReject: number   // weight based percentage
     }
@@ -17,13 +27,13 @@ export interface BaseProposal extends BaseEntity {
     limitations: Record<string, unknown>
 
     votes: {
-        circles: Record<string, {
-            for: number
+        circles: VoteTracker
 
-            against: number
+        totalWeightedApproved: number,
 
-            abstained: number
-        }>
+        totalWeightedAbstained: number,
+
+        totalWeightedRejected: number,
 
         readonly collection: firestore.CollectionReference<Vote> | null;
     }

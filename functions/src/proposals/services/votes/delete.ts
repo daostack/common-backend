@@ -16,7 +16,6 @@ export const deleteVote = async ({ voterId, proposalId }: DeleteVote) => {
 
     await validateVote(proposal.data.args.commonId, voterId);
 
-
     const vote = await votesSubcollection.get({ proposalId, userId: voterId })
 
     if (vote) throw new CommonError('You did not yet vote for this proposal', { voterId, proposalId });

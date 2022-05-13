@@ -13,6 +13,9 @@ export const finalizeExpiredProposals = functions.pubsub
 
     Promise.all(proposals.map(async proposal => {
       if (await isExpired(proposal)) {
+
+        // CHECK IF PROPOSAL PASSED VOTE COUNT AND PASS IF TRUE
+
         logger.info(`Finalizing expired proposal with ID: ${proposal.id}`, { proposal });
 
         return await finalizeProposal(proposal, PROPOSAL_STATE.FAILED);

@@ -5,23 +5,13 @@ import { MODERATION_FLAGS } from '../../../shared/enums/MODERATION_FLAGS';
 import { ArgumentError } from '../../../util/errors';
 import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 
-/**
- * Returns whether the passed proposal has expired or
- * not. If the proposal is expired, but not
- * finalized it will be finalized
- *
- * @param proposal - The proposal to check
- *
- * @throws { ArgumentError } - If the passed proposal is with falsy value
- *
- * @returns - Promise resolved in boolean, the result
- */
+
 export const isExpired = async (proposal: Proposal) => {
   if (!proposal) throw new ArgumentError('proposal', proposal);
 
   const { moderation } = proposal;
 
-  if ([PROPOSAL_STATE.PASSED, PROPOSAL_STATE.FAILED].includes(proposal.state)) return true;
+  if (proposal.state !== PROPOSAL_STATE.COUNTDOWN) return true;
 
   const now = (firestore.Timestamp.now()).toDate();
 
