@@ -85,14 +85,14 @@ export const eventData: Record<string, IEventData> = {
     eventObject: async (commonId: string) => (await commonsDb.get(commonId)),
 
     notifyUserFilter: (common: Common) => {
-      return [common.members[0].userId];
+      return [common.founderId];
     }
   },
   [EVENT_TYPES.COMMON_CREATION_FAILED]: {
     eventObject: async (commonId: string) => (await commonsDb.get(commonId)),
 
     notifyUserFilter: (common: Common) => {
-      return [common.members[0].userId];
+      return [common.founderId];
     }
   },
   [EVENT_TYPES.FUNDING_REQUEST_CREATED]: {
@@ -142,7 +142,7 @@ export const eventData: Record<string, IEventData> = {
     notifyUserFilter: async (common: Common) => {
       const allUsers = await getAllUsers();
       const usersId = allUsers.map((user) => user.uid);
-      return excludeOwner(usersId, common.members[0].userId);
+      return excludeOwner(usersId, common.founderId);
     }
   },
   [EVENT_TYPES.FUNDING_REQUEST_ACCEPTED]: {

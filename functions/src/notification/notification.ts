@@ -61,7 +61,7 @@ export const notifyData: Record<string, IEventObject> = {
       const commonData = (await commonsDb.get(objectId));
       return {
         commonData,
-        userData: (await getUserById(commonData.members[0].userId)).data()
+        userData: (await getUserById(commonData.founderId)).data()
       };
     },
     email: ({ commonData, userData }: {

@@ -19,9 +19,6 @@ export const create = async (payload: CreateCommonPayload) => {
         searchable,
     } = payload;
 
-    let state: COMMON_STATE;
-
-
     const common = await commonsDb.add({
         name,
         image,
@@ -41,7 +38,7 @@ export const create = async (payload: CreateCommonPayload) => {
 
         members: null,
 
-        state,
+        state: COMMON_STATE.DRAFT,
         governanceId: null,
         score: 0,
 
