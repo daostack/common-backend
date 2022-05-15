@@ -30,6 +30,7 @@ export const checkPendingSellerStatus = async () => {
               await createEvent({ objectId: seller.id, type: EVENT_TYPES.PAYME_SELLER_VALIDATION_APPROVED });
         }
 
+        // TODO:
         // after 1 week - email
         // after 2 weeks - email
         // after 3 weeks - email
