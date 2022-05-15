@@ -15,9 +15,9 @@ export const createMemberAdmittance = async (payload: BasicArgsProposal): Promis
     const { commonId, proposerId, title, description, images, files } = payload;
 
 
-    const { proposals: { MEMBER_ADMITTANCE: { global, local: { defaultCircle, optimisticAdmittance }, limitations } } } = await governanceDb.get({ commonId })
+    const { proposals: { MEMBER_ADMITTANCE: { global, local: { defaultCircle = null, optimisticAdmittance }, limitations } } } = await governanceDb.get({ commonId })
 
-    if (isCommonMember(commonId, proposerId))
+    if (await isCommonMember(commonId, proposerId))
         throw new CommonError(
             'User tried to create join request in common, that is a member of',
             {

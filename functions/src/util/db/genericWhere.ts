@@ -44,7 +44,6 @@ export const genericWhere = async <T>(collection: firestore.CollectionReference<
     const compoundQuery = collection;
 
     Object.entries(formattedQueries).forEach(([key, value]) => {
-        logger.notice(key, value)
         compoundQuery.where(key, "==", value)
     });
 

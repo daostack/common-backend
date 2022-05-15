@@ -57,7 +57,7 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
 
             (Object.keys(proposals) as Array<keyof typeof proposals>).forEach((proposalKey) => {
                 formattedProposals[proposalKey] = {
-                    limitiations: proposals[proposalKey].limitations,
+                    ...proposals[proposalKey],
                     global: {
                         ...proposals[proposalKey].global,
                         weights: proposals[proposalKey].global.weights.sort((a, b) => -a.value + b.value)
