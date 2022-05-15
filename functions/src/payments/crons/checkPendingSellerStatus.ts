@@ -11,7 +11,7 @@ import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 
 export const checkPendingSellerStatus = async () => {
-    const sellers : ISeller[] = await sellerDb.getMany( { status: 'pending' } )
+    const sellers = await sellerDb.getMany( { status: 'pending' } )
     const paymeSellers = (await getSellers({ seller_payme_id: [await getSellerStoreKey()] })).items
 
     for ( const seller of sellers ) {
@@ -29,6 +29,12 @@ export const checkPendingSellerStatus = async () => {
               sellerDb.update(sellerUpdate, userId)
               await createEvent({ objectId: seller.id, type: EVENT_TYPES.PAYME_SELLER_VALIDATION_APPROVED });
         }
+
+        // after 1 week - email
+        // after 2 weeks - email
+        // after 3 weeks - email
+        // after 4 weeks - set seller.status to 'rejected', and all his pending funding proposals status = 'failed'
+        // * when opening a new proposal - block rejected sellers
 
         if ( secondsSinceCreated > 7 * 86400 && !paymeSeller?.seller_approved ) { // 7 days
 
