@@ -43,10 +43,9 @@ export const genericWhere = async <T>(collection: firestore.CollectionReference<
 
     const compoundQuery = collection;
 
-    formattedQueries.forEach(q => {
-        logger.notice(q, "ju9tdfhnu9dfnhfdnhidfnihndijhndfjkhndfjihnjkdfhjkdfhdfnhijdfhn")
-        const key = Object.keys(q)[0]
-        compoundQuery.where(key, "==", q[key])
+    Object.entries(formattedQueries).forEach(([key, value]) => {
+        logger.notice(key, value)
+        compoundQuery.where(key, "==", value)
     });
 
     // Sorting and paging

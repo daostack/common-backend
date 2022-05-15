@@ -29,7 +29,7 @@ const addMemberNotification = async (event): Promise<string> => {
 
 
 
-    return memberAdmittance[0].id;
+    return memberAdmittance[0]?.id;
   }
 
   return event.objectId;
