@@ -7,14 +7,13 @@ import { uploadSellerFilesRequestValidationSchema } from '../../../../shared/sch
 import { sellerFileValidationSchema } from '../../../../shared/schemas/sellerFile';
 import { getClientKey } from '../../../providers/payme/utils';
 import { paymePayOutProvider } from '../../../providers/payme/payOut';
-import { BankAccountDetailsDb } from '../../../db/bankAccountDetails';
 import { ISeller } from '../../../../shared/interfaces/payments/payme/ISeller';
 
 export const uploadSellerFiles = async (seller: Partial<ISeller>) => {
     if ( !seller.userId ) return
     if ( !seller.paymeSellerId ) return
 
-    const { identificationDocs } = await BankAccountDetailsDb.get(seller.userId);
+    const identificationDocs = seller.bankAccountDetails.identificationDocs
     if (identificationDocs.length === 0) throw new NotImplementedError('The user has not any legal docs.');
 
     const sellerFiles: ISellerFile[] = [];
