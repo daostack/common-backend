@@ -3,7 +3,7 @@ import { v4 } from 'uuid';
 import { governanceDb } from '../db';
 import { commonsDb } from '../../commons/db';
 import { governanceService } from '../services';
-import { ArgumentError } from '../../util/errors';
+import { ArgumentError, CommonError } from '../../util/errors';
 import { responseExecutor } from '../../util';
 import { governanceSchema } from '../../shared/schemas/governance/governanceDraft'
 import { Governance } from '../../shared/interfaces/governance/Governance';
@@ -16,11 +16,13 @@ import { Proposals } from '../../shared/interfaces/governance/proposals';
 export const create = async (req: Request, res: Response, next: NextFunction) =>
     await responseExecutor(
         async () => {
-            // const { user: { uid: userId } } = req;
+            const { user: { uid: userId } } = req;
 
             const validatedGovernanceDraft = await governanceSchema.validate(req.body, { abortEarly: false })
 
-            await commonsDb.get(validatedGovernanceDraft.commonId);
+            const common = await commonsDb.get(validatedGovernanceDraft.commonId);
+
+            if (common.founderId !== userId) throw new CommonError("not founder of common, cant create governance", { userId, commonId: validatedGovernanceDraft.commonId })
 
             let existingGovernance: Governance | undefined;
 

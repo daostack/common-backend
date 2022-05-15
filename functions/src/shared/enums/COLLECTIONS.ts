@@ -19,3 +19,8 @@ export enum COLLECTIONS {
     Governance = 'governance',
     Notification = 'notification'
 }
+
+export enum SUBCOLLECTIONS {
+    Members = 'members',
+    Votes = 'votes'
+}

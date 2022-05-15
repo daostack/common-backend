@@ -42,7 +42,7 @@ const actions = object({
 
 
 const weight = object({
-    circleId: string().uuid().required(),
+    circles: array().of(string().uuid()).min(1).required(),
     value: number().min(0).max(100).required()
 }).strict(true).noUnknown(true);
 
@@ -54,10 +54,22 @@ const globalProposalRules = object({
     maxReject: number().min(0).max(100).required()
 }).strict(true).noUnknown(true)
 
-// generic proposal structure, used for proposals without local/limitations
-const proposal = object({
+// // generic proposal structure, used for proposals without local/limitations
+// const proposal = object({
+//     global: globalProposalRules.required(),
+//     local: object({}).required(),
+//     limitations: object({}).required()
+// }).default(undefined).strict(true).noUnknown(true)
+
+const fundingAllocationProposal = object({
     global: globalProposalRules.required(),
     local: object({}).required(),
+    limitations: object({}).required()
+}).default(undefined).strict(true).noUnknown(true)
+
+const memberAdmittanceProposal = object({
+    global: globalProposalRules.required(),
+    local: object({ defaultCircle: string().default(null), optimisticAdmittance: boolean() }).required(),
     limitations: object({}).required()
 }).default(undefined).strict(true).noUnknown(true)
 
@@ -76,7 +88,8 @@ const fundsRequestProposal = object({
 }).default(undefined).strict(true).noUnknown(true)
 
 const proposals = object({
-    [PROPOSALS.MEMBER_ADMITTANCE]: proposal,
+    [PROPOSALS.MEMBER_ADMITTANCE]: memberAdmittanceProposal,
+    [PROPOSALS.FUNDS_ALLOCATION]: fundingAllocationProposal,
     [PROPOSALS.FUNDS_REQUEST]: fundsRequestProposal
 }).strict(true).noUnknown(true)
 

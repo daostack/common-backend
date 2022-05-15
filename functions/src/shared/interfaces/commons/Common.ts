@@ -1,11 +1,12 @@
 import { BaseEntity } from '../BaseEntity';
-import { CommonMember } from './CommonMember';
 import { CommonLink } from './CommonLink';
 import { COMMON_STATE } from '../../enums/COMMON_STATE';
 import { COMMON_REGISTERED } from '../../enums/COMMON_REGISTERED';
-import { firestore } from 'firebase-admin';
 
 
+/**
+ * contains a "members" subcollection
+ */
 export interface Common extends BaseEntity {
     /**
      * The name of the common showed in the app and
@@ -71,11 +72,6 @@ export interface Common extends BaseEntity {
      * The whitelisting status of the common
      */
     register: COMMON_REGISTERED;
-
-    /**
-     * Subcollection of users, since a collection cant exist and be empty, it might be null until members are added.
-     */
-    readonly members: firestore.CollectionReference<CommonMember> | null;
 
     readonly governanceId: string | null;
 

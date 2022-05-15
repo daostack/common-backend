@@ -23,12 +23,12 @@ export const common50QuorumTemplate: GovernanceDraft = {
                 duration: 24,
                 quorum: 15,
                 weights: [
-                    { circleId: circleIds[LOCAL_ATTRIBUTES.FOLLOWER], value: 0 },
-                    { circleId: circleIds[LOCAL_ATTRIBUTES.STANDARD_MEMBER], value: 0 },
-                    { circleId: circleIds[LOCAL_ATTRIBUTES.COMMON_LEADER], value: 0 },
+                    { circles: [], value: 10 },
+                    { circles: [], value: 30 },
+                    { circles: [], value: 60 },
                 ],
                 minApprove: 50,
-                maxReject: 0,
+                maxReject: 20,
             },
             limitations: {},
             local: {

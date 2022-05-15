@@ -18,6 +18,7 @@ import { ISubscription } from '../shared/interfaces/subscriptions/ISubscription'
 import { IEventData } from '../shared/interfaces/events/IEventData';
 import { MemberAdmittance } from '../shared/interfaces/governance/proposals/MemberAdmittance';
 import { FundsAllocation } from '../shared/interfaces/governance/proposals/FundsAllocation';
+import { CommonMembersSubcollection } from '../commons/db/commonMembers';
 
 /**
  * [handleUserFilter      - handles adding users to the userFilter of the notification]
@@ -100,7 +101,7 @@ export const eventData: Record<string, IEventData> = {
 
     notifyUserFilter: async (proposal: FundsAllocation) => {
       const common = (await commonsDb.get(proposal.data.args.commonId));
-      const userFilter = (await common.members.get()).docs.map(member => member.id);
+      const userFilter = (await CommonMembersSubcollection(common.id).get()).docs.map(member => member.id);
       return excludeOwner(userFilter, proposal.data.args.proposerId);
     }
   },
@@ -132,7 +133,7 @@ export const eventData: Record<string, IEventData> = {
 
     notifyUserFilter: async (discussion: IDiscussion) => {
       const common = await commonsDb.get(discussion.commonId);
-      const members = (await common.members.get()).docs.map(member => member.id);
+      const members = (await CommonMembersSubcollection(common.id).get()).docs.map(member => member.id);
       return excludeOwner(members, discussion.ownerId);
     }
   },

@@ -2,10 +2,11 @@ import { Common } from '../../shared/interfaces/commons/Common';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../util/db/eventDbService';
 import { CommonError } from '../../util/errors';
+import { CommonMembersSubcollection } from '../db/commonMembers';
 
 
 export const removeCommonMember = async (common: Common, userId: string): Promise<void> => {
-  const commonMember = await common.members.doc(userId).get()
+  const commonMember = await CommonMembersSubcollection(common.id).doc(userId).get()
 
   if (!commonMember.exists) {
     throw new CommonError('Cant remove a user that is not a member in common',

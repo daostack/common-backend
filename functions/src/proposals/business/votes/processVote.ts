@@ -3,6 +3,7 @@ import { proposalsDb, votesSubcollection } from '../../db';
 import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 import { CommonError } from '../../../util/errors';
 import { commonsDb } from '../../../commons/db';
+import { CommonMembersSubcollection } from '../../../commons/db/commonMembers';
 
 interface ProcessVote {
   voteId: string
@@ -20,7 +21,7 @@ export const processVote = async ({ voteId, proposalId }: ProcessVote) => {
         const vote = await votesSubcollection.get({ proposalId, voteId }, true);
         const common = await commonsDb.get(proposal.data.args.commonId);
 
-        const commonMember = (await common.members.doc(vote.voterId).get()).data()
+        const commonMember = (await CommonMembersSubcollection(common.id).doc(vote.voterId).get()).data()
 
         let circleVotedWith: string
 

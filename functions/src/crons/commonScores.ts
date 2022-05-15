@@ -4,6 +4,7 @@ import { CommonsCollection, commonsDb } from '../commons/db'
 import { Common } from '../shared/interfaces/commons/Common';
 import { genericWhere } from '../util/db/genericWhere';
 import { COMMON_STATE } from '../shared/enums/COMMON_STATE';
+import { CommonMembersSubcollection } from '../commons/db/commonMembers';
 
 export const commonScores = functions.pubsub
   .schedule('29 */4 * * *') // every 4 hours at the 29th minute
@@ -11,9 +12,13 @@ export const commonScores = functions.pubsub
 
     const commons = await genericWhere<Common>(CommonsCollection, { state: COMMON_STATE.ACTIVE })
 
-    for (const common of commons) {
+    for await (const common of commons) {
+
+      const commonMembers = (await CommonMembersSubcollection(common.id).get()).docs
+
       common.score = 0
-      if (Array.isArray(common.members)) common.score += common.members.length * 100
+      if (Array.isArray(commonMembers)) common.score += commonMembers.length * 100
+
       common.score += num(common.balance) * 20
       common.score += num(common.raised) * 5
       common.score += num(common.proposalCount) * 30

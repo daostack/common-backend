@@ -5,14 +5,15 @@ import { Common } from '../../shared/interfaces/commons/Common';
 import { proposalsDb } from '../../proposals/db';
 import { commonsDb } from '../db';
 import { createEvent } from '../../util/db/eventDbService';
-import { CommonError } from '../../util/errors';
+import { ArgumentError, CommonError } from '../../util/errors';
 import { isCommonMember } from './';
 import { Reputation } from '../../shared/interfaces/governance/Reputation';
 import { MemberAdmittance } from '../../shared/interfaces/governance/proposals/MemberAdmittance';
 import { PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
+import { CommonMembersSubcollection } from '../db/commonMembers';
 
 
-export const addCommonMemberByProposalId = async (proposalId: string): Promise<void> => {
+export const addCommonMemberByProposalId = async (proposalId: string) => {
   const proposal = await proposalsDb.get(proposalId) as MemberAdmittance;
 
   if (proposal.state !== PROPOSAL_STATE.PASSED && !proposal.local.optimisticAdmittance)
@@ -33,22 +34,28 @@ export const addCommonMemberByProposalId = async (proposalId: string): Promise<v
 };
 
 
-export const addCommonMember = async (common: Common, userId: string, circles: { [key in string]: true }, reputation: Partial<Reputation>): Promise<Common> => {
-  if (!isCommonMember(common.id, userId)) {
-    await common.members.doc(userId).set({
-      userId,
-      joinedAt: firestore.Timestamp.now(),
-      tokenBalance: 0,
-      circles,
-      reputation
-    });
+export const addCommonMember = async (
+  common: Common,
+  userId: string,
+  circles: { [key in string]: true },
+  reputation: Partial<Reputation>
+) => {
 
-    await createEvent({
-      userId,
-      objectId: common.id,
-      type: EVENT_TYPES.COMMON_MEMBER_ADDED,
-    });
-  }
+  if (await isCommonMember(common.id, userId)) throw new ArgumentError("Already a common member", userId)
+
+  await CommonMembersSubcollection(common.id).doc(userId).set({
+    userId,
+    joinedAt: firestore.Timestamp.now(),
+    tokenBalance: 0,
+    circles,
+    reputation
+  });
+
+  await createEvent({
+    userId,
+    objectId: common.id,
+    type: EVENT_TYPES.COMMON_MEMBER_ADDED,
+  });
 
   return common;
 };

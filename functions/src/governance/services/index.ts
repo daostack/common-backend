@@ -1,5 +1,3 @@
 import { create } from './create'
 
-export const governanceService = {
-    create
-}
+export const governanceService = { create }

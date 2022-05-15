@@ -25,7 +25,6 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
 
             await validateVote(commonId, voterId);
 
-
             return await createVote({ voterId, proposalId, outcome });
         },
         {

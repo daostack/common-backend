@@ -7,7 +7,7 @@ import triggers from './triggers';
 import { commonRouter } from '../util';
 import { env } from '../shared/configs/env';
 import { ENVIRONMENTS } from '../shared/enums/ENVIRONMENTS';
-import { create, deleteCommon, leave, update, search, deactivate, immediateContribution } from './controllers';
+import { create, deleteCommon, leave, update, search, deactivate, immediateContribution, addFounderToCommonMembers } from './controllers';
 
 const commonsRouter = commonRouter();
 
@@ -24,6 +24,8 @@ commonsRouter.get('/search', search);
 commonsRouter.post('/deactivate', deactivate);
 
 commonsRouter.post('/immediate-contribution', immediateContribution);
+
+commonsRouter.post('/add-founder-to-members', addFounderToCommonMembers)
 
 commonsRouter.post('/leave', leave);
 

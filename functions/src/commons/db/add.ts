@@ -11,13 +11,11 @@ export const add = async (common: Omit<Common, keyof BaseEntity>): Promise<Commo
   const id = v4();
 
   const commonDoc = {
+    ...common,
     createdAt: firestore.Timestamp.now(),
     updatedAt: firestore.Timestamp.now(),
-    id,
-
-    ...common,
+    id
   };
-
 
   await CommonsCollection.doc(id).set(commonDoc);
 
