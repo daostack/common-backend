@@ -1,5 +1,6 @@
 import { db } from '../../../util';
-import { proposalsDb, votesSubcollection } from '../../db';
+import { proposalsDb } from '../../db';
+import { votesSubcollectionDb } from '../../db/votes';
 import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 import { CommonError } from '../../../util/errors';
 import { commonsDb } from '../../../commons/db';
@@ -18,7 +19,7 @@ export const processVote = async ({ voteId, proposalId }: ProcessVote) => {
 
         if (proposal.state !== PROPOSAL_STATE.COUNTDOWN) throw new CommonError("Unable to process vote for finalized proposal", { voteId, proposalId })
 
-        const vote = await votesSubcollection.get({ proposalId, voteId }, true);
+        const vote = await votesSubcollectionDb.get({ proposalId, voteId }, true);
         const common = await commonsDb.get(proposal.data.args.commonId);
 
         const commonMember = (await CommonMembersSubcollection(common.id).doc(vote.voterId).get()).data()

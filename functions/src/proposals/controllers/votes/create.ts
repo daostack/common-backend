@@ -5,7 +5,7 @@ import { NextFunction, Request, Response } from 'express';
 import { proposalsDb } from '../../db';
 import { validateVote } from '../../business/votes/validateVote';
 import { CommonError } from '../../../util/errors';
-import { votesSubcollection } from '../../db';
+import { votesSubcollectionDb } from '../../db/votes';
 
 export const create = async (req: Request, res: Response, next: NextFunction) => {
     await responseExecutor(
@@ -20,7 +20,7 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
 
             const { data: { args: { commonId } } } = await proposalsDb.get(proposalId);
 
-            if (await votesSubcollection.get({ proposalId: proposalId, userId: voterId }))
+            if (await votesSubcollectionDb.get({ proposalId, userId: voterId }))
                 throw new CommonError("Vote already exists", { voterId, proposalId })
 
             await validateVote(commonId, voterId);

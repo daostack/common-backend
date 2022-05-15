@@ -1,5 +1,6 @@
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { proposalsDb, votesSubcollection } from '../../db';
+import { proposalsDb } from '../../db';
+import { votesSubcollectionDb } from '../../db/votes';
 import { createEvent } from '../../../util/db/eventDbService';
 import { CommonError } from '../../../util/errors';
 import { validateVote } from '../../business/votes/validateVote';
@@ -16,11 +17,11 @@ export const deleteVote = async ({ voterId, proposalId }: DeleteVote) => {
 
     await validateVote(proposal.data.args.commonId, voterId);
 
-    const vote = await votesSubcollection.get({ proposalId, userId: voterId })
+    const vote = await votesSubcollectionDb.get({ proposalId, userId: voterId })
 
     if (vote) throw new CommonError('You did not yet vote for this proposal', { voterId, proposalId });
 
-    await votesSubcollection.delete({ proposalId, voteId: vote.id })
+    await votesSubcollectionDb.delete({ proposalId, voteId: vote.id })
 
     await createEvent({
         type: EVENT_TYPES.PROCESS_VOTE,

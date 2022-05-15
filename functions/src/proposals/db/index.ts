@@ -11,12 +11,6 @@ import {
     deleteProposal,
 } from './proposals';
 
-import {
-    getVote,
-    updateVote,
-    deleteVote,
-    addVote
-} from './votes'
 
 import { RecursivePartial } from '../../shared/utils/RecursivePartial';
 
@@ -43,10 +37,3 @@ export const proposalsDb = {
         update: updateProposalTransactional,
     },
 };
-
-export const votesSubcollection = {
-    add: addVote,
-    get: getVote,
-    update: updateVote,
-    delete: deleteVote
-}

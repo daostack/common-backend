@@ -25,7 +25,6 @@ export const addProposal = async (proposal: OmittedConstantProposalKeys) => {
             totalWeightedApproved: 0,
             totalWeightedAbstained: 0,
             totalWeightedRejected: 0,
-            collection: null
         },
         moderation: {
             flag: MODERATION_FLAGS.visible,

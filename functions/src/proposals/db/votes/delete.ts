@@ -1,6 +1,6 @@
 
 import { ArgumentError } from '../../../util/errors';
-import { proposalsDb } from '../';
+import { VotesSubcollection } from "../votes/"
 
 interface DeleteVote {
     voteId?: string
@@ -14,6 +14,6 @@ export const deleteVote = async ({ voteId, userId, proposalId }: DeleteVote) => 
 
     logger.notice(`Deleting vote with ID: ${voteId}`, { voteId, proposalId });
 
-    if (voteId) (await (await proposalsDb.get(proposalId)).votes.collection.doc(voteId).get()).ref.delete()
-    else (await (await proposalsDb.get(proposalId)).votes.collection.where('voterId', '==', userId).get()).docs[0]?.ref.delete()
+    if (voteId) (await VotesSubcollection(proposalId).doc(voteId).get()).ref.delete()
+    else (await VotesSubcollection(proposalId).where('voterId', '==', userId).get()).docs[0]?.ref.delete()
 };

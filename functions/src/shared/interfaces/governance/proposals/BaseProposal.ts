@@ -1,7 +1,6 @@
 import { firestore } from "firebase-admin"
 import { PROPOSALS, PROPOSAL_STATE } from "../../../enums/governance/PROPOSALS"
 import { BaseEntity } from "../../BaseEntity"
-import { Vote } from "../../Vote"
 import { Moderation } from "../../Moderation"
 import { VOTE_OUTCOME } from "../../../enums/VOTE_OUTCOME"
 
@@ -34,8 +33,6 @@ export interface BaseProposal extends BaseEntity {
         totalWeightedAbstained: number,
 
         totalWeightedRejected: number,
-
-        readonly collection: firestore.CollectionReference<Vote> | null;
     }
 
     data: Record<string, unknown>

@@ -2,9 +2,9 @@ import { firestore } from 'firebase-admin';
 
 import { BaseEntity } from '../../../shared/interfaces';
 import { Vote } from '../../../shared/interfaces/Vote';
-import { proposalsDb } from '../';
 import { v4 } from 'uuid';
 import { ArgumentError } from '../../../util/errors';
+import { VotesSubcollection } from '.';
 
 interface AddVote {
     vote: Omit<Vote, keyof BaseEntity>,
@@ -21,7 +21,7 @@ export const addVote = async ({ vote, proposalId }: AddVote) => {
         ...vote,
     };
 
-    await (await proposalsDb.get(proposalId)).votes.collection.doc(voteDoc.id).set(voteDoc)
+    await VotesSubcollection(proposalId).doc(voteDoc.id).set(voteDoc)
 
     return voteDoc;
 };

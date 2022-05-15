@@ -1,15 +1,15 @@
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { VOTE_OUTCOME } from '../../../shared/enums/VOTE_OUTCOME';
 import { createEvent } from '../../../util/db/eventDbService';
-import { votesSubcollection } from '../../db';
+import { votesSubcollectionDb } from '../../db/votes';
 
 interface UpdateVote { proposalId: string, outcome: VOTE_OUTCOME, voterId: string }
 
 export const updateVote = async ({ proposalId, outcome, voterId }: UpdateVote) => {
 
-  const vote = await votesSubcollection.get({ proposalId, userId: voterId })
+  const vote = await votesSubcollectionDb.get({ proposalId, userId: voterId })
 
-  const updatedVote = await votesSubcollection.update({ vote: { outcome }, proposalId, voteId: vote.id });
+  const updatedVote = await votesSubcollectionDb.update({ vote: { outcome }, proposalId, voteId: vote.id });
 
   await createEvent({
     type: EVENT_TYPES.PROCESS_VOTE,

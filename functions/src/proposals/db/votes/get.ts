@@ -1,6 +1,6 @@
 import { Vote } from '../../../shared/interfaces';
 import { ArgumentError, NotFoundError } from '../../../util/errors';
-import { proposalsDb } from '../index';
+import { VotesSubcollection } from "../votes/"
 
 interface GetVote {
     proposalId: string
@@ -15,8 +15,8 @@ export const getVote = async ({ proposalId, userId, voteId }: GetVote, throws = 
 
     let vote: Vote;
 
-    if (voteId) vote = (await (await proposalsDb.get(proposalId)).votes.collection.doc(voteId).get()).data()
-    else vote = (await (await proposalsDb.get(proposalId)).votes.collection.where('voterId', '==', userId).get()).docs[0]?.data()
+    if (voteId) vote = (await VotesSubcollection(proposalId).doc(voteId).get()).data()
+    else vote = (await VotesSubcollection(proposalId).where('voterId', '==', userId).get()).docs[0]?.data()
 
     if (!vote && throws) throw new NotFoundError(`Could not find vote for user ${userId} on proposal ${proposalId}!`);
 

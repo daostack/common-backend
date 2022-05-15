@@ -1,4 +1,28 @@
-export * from './add';
-export * from './get';
-export * from './update';
-export * from './delete';
+
+import { COLLECTIONS, SUBCOLLECTIONS } from '../../../shared/enums/COLLECTIONS';
+import { Vote } from '../../../shared/interfaces';
+import { db } from '../../../util';
+import { addVote } from './add';
+import { deleteVote } from './delete';
+import { getVote } from './get';
+import { updateVote } from './update';
+
+
+export const VotesSubcollection = (proposalId: string) =>
+    db.collection(COLLECTIONS.Proposals).doc(proposalId).collection(SUBCOLLECTIONS.Votes)
+        .withConverter<Vote>({
+            fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot<Vote>): Vote {
+                return snapshot.data()
+            },
+
+            toFirestore(object: Partial<Vote>): FirebaseFirestore.DocumentData {
+                return object;
+            }
+        });
+
+export const votesSubcollectionDb = {
+    add: addVote,
+    get: getVote,
+    update: updateVote,
+    delete: deleteVote
+}

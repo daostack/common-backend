@@ -2,7 +2,7 @@ import { firestore } from 'firebase-admin';
 import { BaseEntity } from '../../../shared/interfaces';
 import { Vote } from '../../../shared/interfaces/Vote';
 import { ArgumentError } from '../../../util/errors';
-import { proposalsDb } from '..';
+import { VotesSubcollection } from "../votes/"
 
 interface UpdateVote {
     vote: Partial<Omit<Vote, keyof BaseEntity>>
@@ -20,7 +20,7 @@ export const updateVote = async ({ vote, voteId, proposalId }: UpdateVote) => {
         updatedAt: firestore.Timestamp.fromDate(new Date()),
     };
 
-    await (await proposalsDb.get(proposalId)).votes.collection.doc(voteId).update(voteDoc)
+    await VotesSubcollection(proposalId).doc(voteId).update(voteDoc)
 
     return voteDoc;
 };
