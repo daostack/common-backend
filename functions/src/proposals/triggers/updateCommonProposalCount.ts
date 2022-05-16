@@ -1,15 +1,13 @@
-import { ICommon } from '../../shared/interfaces/commons/ICommon';
 import { commonsDb } from '../../commons/db'
+import { num } from '../../util/helpers/numeric'
 
 export const countProposals = async (commonId: string, v: number) => {
     try {
         if ( commonId ) {
-            let common: ICommon = await commonsDb.get( commonId )
-            let x : number = common.proposalCount; if ( !x ) x = 0
-            common.proposalCount = x + v
-            await commonsDb.update( common )
+            const common = await commonsDb.get( commonId )
+            await commonsDb.update( { id: commonId, proposalCount: num(common.proposalCount) + v } )
         }
     } catch {
-        logger.error("error updating common.discussionCount", { commonId } );
+        logger.error("error updating common.proposalCount", { commonId } );
     }
 }

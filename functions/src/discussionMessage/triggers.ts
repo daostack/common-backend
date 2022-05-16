@@ -33,7 +33,7 @@ async function countDiscussionMessages(discussionMessage: IDiscussionMessage, v:
   const discussionId = discussionMessage.discussionId
   let commonId : string
   try {
-    let discussion: IDiscussion = await discussionDb.getDiscussion( discussionId )
+    const discussion: IDiscussion = await discussionDb.getDiscussion( discussionId )
     let x : number = discussion.messageCount; if ( !x ) x = 0
     commonId = discussion.commonId
     discussion.messageCount = x + v
@@ -43,7 +43,7 @@ async function countDiscussionMessages(discussionMessage: IDiscussionMessage, v:
   }
   if ( commonId ) {
     try {
-      let common: ICommon = await commonsDb.get( commonId )
+      const common: ICommon = await commonsDb.get( commonId )
       let x : number = common.messageCount; if ( !x ) x = 0
       common.messageCount = x + v
       await commonsDb.update( common )
