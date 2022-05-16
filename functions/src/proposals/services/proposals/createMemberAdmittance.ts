@@ -1,3 +1,5 @@
+import { firestore } from 'firebase-admin';
+import dayjs from 'dayjs';
 import { ProposalsCollection, proposalsDb } from '../../db';
 import { MemberAdmittance } from '../../../shared/interfaces/governance/proposals/MemberAdmittance';
 import { STATUS_CODES } from '../../../shared/enums/STATUS_CODES';
@@ -48,6 +50,7 @@ export const createMemberAdmittance = async (payload: BasicArgsProposal): Promis
     // Create the document and save it
     const memberAdmittance = await proposalsDb.add({
         data: {
+            expiresOn: firestore.Timestamp.fromDate(dayjs().add(global.duration, 'h').toDate()),
             args: {
                 commonId,
                 proposerId,

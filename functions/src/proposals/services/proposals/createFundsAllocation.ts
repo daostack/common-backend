@@ -1,3 +1,5 @@
+import { firestore } from 'firebase-admin';
+import dayjs from 'dayjs';
 import { isCommonMember } from '../../../commons/business';
 import { commonsDb } from '../../../commons/db';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
@@ -42,10 +44,10 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs): Promi
 
     if (!bankAccountDetails) throw new CommonError("cant create funding proposal without bank account details", { payload })
 
-
     // Create the funding proposal
     const fundingAllocation = await proposalsDb.add({
         data: {
+            expiresOn: firestore.Timestamp.fromDate(dayjs().add(global.duration, 'h').toDate()),
             args: {
                 commonId,
                 proposerId,

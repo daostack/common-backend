@@ -1,6 +1,7 @@
 import { PROPOSALS } from "../../../enums/governance/PROPOSALS"
 import { BaseProposal } from "./BaseProposal"
 import { BasicArgsProposal } from "../../../schemas/governance/basicArgsProposal"
+import { firestore } from "firebase-admin";
 
 export enum FUNDING_TYPES {
     MONTHLY = "MONTHLY",
@@ -12,7 +13,7 @@ export type FundsRequestArgs = BasicArgsProposal;
 
 export interface FundsRequest extends BaseProposal {
     type: PROPOSALS.FUNDS_REQUEST,
-    data: { args: FundsRequestArgs },
+    data: { args: FundsRequestArgs, expiresOn: firestore.Timestamp },
     limitations: {
         minAmount: number
         maxAmount: number

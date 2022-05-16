@@ -35,7 +35,7 @@ export interface BaseProposal extends BaseEntity {
         totalWeightedRejected: number,
     }
 
-    data: Record<string, unknown>
+    data: { expiresOn: firestore.Timestamp } & Record<string, unknown>
 
     state: PROPOSAL_STATE
 
