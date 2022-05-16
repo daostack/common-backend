@@ -5,8 +5,10 @@ import { getSellerStoreKey } from '../../payments/providers/payme/utils';
 import { sellerDb  } from '../../payments/db/sellers/index'
 import { ISeller } from '../../shared/interfaces/payments/payme/ISeller'
 import { firestore } from 'firebase-admin';
+import { BankAccountDetailsDb } from '../../payments/db/bankAccountDetails'
 import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
+import { num } from '../../util/helpers/numeric'
 
 export const checkPendingSellerStatus = async () => {
     const sellers = await sellerDb.getMany( { status: 'pending' } )
@@ -29,24 +31,43 @@ export const checkPendingSellerStatus = async () => {
         }
 
         // TODO:
-        // * remove bankaccountdetails collection. all shoulb be inside the seller.
-        // after 1 week - email
-        // after 2 weeks - email
-        // after 3 weeks - email
-        // after 4 weeks - set seller.status to 'rejected', and all his pending funding proposals status = 'failed'
         // * when opening a new proposal - block rejected sellers
         // * when status is approved - don't allow changes to seller.bankaccountdetails...
+        // * when fail - delete all seller.bankaccountdetails and not only the docs
 
-        if ( secondsSinceCreated > 7 * 86400 && !paymeSeller?.seller_approved ) { // 7 days
-            const sellerUpdate: Partial<ISeller> = {
-                id: seller.id,
-                bankAccountDetails: { userId }
+        const warn = num(seller.warningCounter) + 1;
+
+        if ( secondsSinceCreated > warn * 7 * 86400 && !paymeSeller?.seller_approved ) { // weeks
+
+            if ( warn <=  3 ) {
+                const sellerUpdate: Partial<ISeller> = {
+                    id: seller.id,
+                    warningCounter: warn
+                }
+                sellerDb.update(sellerUpdate, userId)
+                await createEvent( { userId, type: EVENT_TYPES.PAYME_SELLER_VALIDATION_WARNING } );
+                
+            } else {
+                // clear seller.bankAccountDetails
+                const sellerUpdate: Partial<ISeller> = {
+                    id: seller.id,
+                    status: 'rejected',
+                    warningCounter: warn,
+                    bankAccountDetails: { userId }
+                }
+                sellerDb.update(sellerUpdate, userId)
+    
+                // clear bankAccount identification docs
+                const bankAccount = await BankAccountDetailsDb.get( userId )
+                if ( bankAccount ) {
+                bankAccount.identificationDocs = []
+                await BankAccountDetailsDb.update( bankAccount, userId )
+                }
+
+                // emit the event
+                await createEvent( { userId, type: EVENT_TYPES.PAYME_SELLER_VALIDATION_REJECTED } );
+
             }
-            sellerDb.update(sellerUpdate, userId)
-
-            // emit the event
-            await createEvent( { userId, type: EVENT_TYPES.PAYME_SELLER_VALIDATION_REJECTED } );
-        
         }
     }
 }
