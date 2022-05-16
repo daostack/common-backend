@@ -33,6 +33,8 @@ export interface BaseProposal extends BaseEntity {
         totalWeightedAbstained: number,
 
         totalWeightedRejected: number,
+
+        totalVotes: number
     }
 
     data: { expiresOn: firestore.Timestamp } & Record<string, unknown>

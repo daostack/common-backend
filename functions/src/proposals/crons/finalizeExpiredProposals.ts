@@ -5,6 +5,7 @@ import { Proposal } from '../../shared/interfaces/proposals/Proposal';
 import { ProposalsCollection } from '../db';
 import { genericWhere } from '../../util/db/genericWhere';
 import { isExpired, finalizeProposal } from '../business';
+import { calculateFinalState } from '../business/proposals/calculateFinalState';
 
 export const finalizeExpiredProposals = functions.pubsub
   .schedule('*/5 * * * *') // every 5 min
@@ -14,11 +15,11 @@ export const finalizeExpiredProposals = functions.pubsub
     Promise.all(proposals.map(async proposal => {
       if (await isExpired(proposal)) {
 
-        // CHECK IF PROPOSAL PASSED VOTE COUNT AND PASS IF TRUE
+        const finalState = await calculateFinalState(proposal);
 
-        logger.info(`Finalizing expired proposal with ID: ${proposal.id}`, { proposal });
+        logger.info(`Finalizing expired proposal with ID: ${proposal.id} as ${finalState}`, { proposal });
 
-        return await finalizeProposal(proposal, PROPOSAL_STATE.FAILED);
+        return await finalizeProposal(proposal, finalState);
       }
     }))
   });

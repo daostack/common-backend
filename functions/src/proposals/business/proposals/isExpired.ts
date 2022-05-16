@@ -22,8 +22,9 @@ export const isExpired = async (proposal: Proposal) => {
   ) ? moderation?.updatedAt?.toDate().getTime()
     : proposal.createdAt.toDate().getTime();
 
-  const expiration = new Date(startTime + (proposal.global.duration * 1000));
+  const originalEndTime = proposal.data.expiresOn.toDate().getTime()
 
-  // If the expiration is in the past it is therefore expired
+  const expiration = new Date(startTime + originalEndTime);
+
   return (expiration < now);
 };

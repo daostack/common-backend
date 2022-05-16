@@ -32,6 +32,7 @@ export const processVote = async ({ voteId, proposalId }: ProcessVote) => {
     }))
 
     const prevCircleOutcomeCount = proposal.votes.circles?.[circleVotedWith]?.[vote.outcome];
+    const prevTotalVoteCount = proposal.votes.totalVotes;
 
     await proposalsDb.update(
       proposalId,
@@ -41,7 +42,8 @@ export const processVote = async ({ voteId, proposalId }: ProcessVote) => {
             [circleVotedWith]: {
               [vote.outcome]: prevCircleOutcomeCount ? prevCircleOutcomeCount + 1 : 1
             }
-          }
+          },
+          totalVotes: prevTotalVoteCount + 1
         }
 
       }
