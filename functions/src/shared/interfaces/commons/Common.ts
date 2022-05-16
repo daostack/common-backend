@@ -67,6 +67,8 @@ export interface Common extends BaseEntity {
      */
     messageCount: number;
 
+    memberCount: number;
+
 
     /**
      * The whitelisting status of the common

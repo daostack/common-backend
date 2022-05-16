@@ -3,6 +3,7 @@ import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../util/db/eventDbService';
 import { CommonError } from '../../util/errors';
 import { CommonMembersSubcollection } from '../db/commonMembers';
+import { commonsDb } from '../db';
 
 
 export const removeCommonMember = async (common: Common, userId: string): Promise<void> => {
@@ -25,6 +26,10 @@ export const removeCommonMember = async (common: Common, userId: string): Promis
   );
 
   await commonMember.ref.delete()
+
+  const memberCount = common.memberCount > 1 ? common.memberCount - 1 : 0
+
+  await commonsDb.update({ memberCount }, common.id)
 
   await createEvent({
     userId: userId,

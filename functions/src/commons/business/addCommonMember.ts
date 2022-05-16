@@ -51,6 +51,8 @@ export const addCommonMember = async (
     reputation
   });
 
+  await commonsDb.update({ memberCount: common.memberCount + 1 }, common.id)
+
   await createEvent({
     userId,
     objectId: common.id,

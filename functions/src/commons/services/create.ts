@@ -34,6 +34,7 @@ export const create = async (payload: CreateCommonPayload) => {
         proposalCount: 0,
         discussionCount: 0,
         messageCount: 0,
+        memberCount: 0,
         register: COMMON_REGISTERED.NA,
 
         state: COMMON_STATE.DRAFT,
