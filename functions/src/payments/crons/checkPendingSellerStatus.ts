@@ -31,11 +31,14 @@ export const checkPendingSellerStatus = async () => {
         }
 
         // TODO:
+        // * remove bankaccountdetails collection. all shoulb be inside the seller.
         // after 1 week - email
         // after 2 weeks - email
         // after 3 weeks - email
         // after 4 weeks - set seller.status to 'rejected', and all his pending funding proposals status = 'failed'
         // * when opening a new proposal - block rejected sellers
+        // * when status is approved - don't allow changes to seller.bankaccountdetails...
+        // * when fail - delete all seller.bankaccountdetails and not only the docs
 
         if ( secondsSinceCreated > 7 * 86400 && !paymeSeller?.seller_approved ) { // 7 days
 

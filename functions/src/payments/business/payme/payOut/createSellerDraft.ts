@@ -16,6 +16,7 @@ export const createSellerDraft = async (userId: string): Promise<ISeller> => {
             bankAccountDetails,
             paymeSellerId: '',
             status: 'draft',
+            warningCounter: 0,
             lastError: '',
         };
 
