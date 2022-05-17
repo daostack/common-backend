@@ -21,7 +21,7 @@ export const getSellers = async ( options : getSellersOptions , throwErr = true)
   }
 
   try {
-    let sellers : ISeller[] = (await sellersQuery.get() as QuerySnapshot<ISeller>).docs.map(x => x.data());
+    let sellers : ISeller[] = (await sellersQuery.get() as QuerySnapshot<ISeller>).docs.map(seller => seller.data());
     return sellers;
   } catch (e) {
     if ( throwErr ) throw new CommonError('Could not get Sellers', e);

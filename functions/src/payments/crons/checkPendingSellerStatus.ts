@@ -12,7 +12,7 @@ import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { num } from '../../util/helpers/numeric'
 
 export const checkPendingSellerStatus = async () => {
-    const sellers = await sellerDb.getMany( { status: 'pending' } )
+    const sellers = await sellerDb.getMany( { status: SELLER_STATUSES.PENDING } )
     const paymeSellers = (await getSellers({ seller_payme_id: [await getSellerStoreKey()] })).items
 
     for ( const seller of sellers ) {
@@ -53,10 +53,10 @@ export const checkPendingSellerStatus = async () => {
                 sellerDb.update(sellerUpdate, userId)
     
                 // clear bankAccount identification docs
-                const bankAccount = await BankAccountDetailsDb.get( userId )
-                if ( bankAccount ) {
-                bankAccount.identificationDocs = []
-                await BankAccountDetailsDb.update( bankAccount, userId )
+                try {
+                  await BankAccountDetailsDb.delete( userId ) 
+                } catch(e) {
+                  // probably bankAccountDetails don't exist.
                 }
 
                 // emit the event

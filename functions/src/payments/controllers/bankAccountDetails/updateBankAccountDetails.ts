@@ -25,6 +25,10 @@ export const updateBankAccountDetails = async (req, res, next) =>
 
                 const seller = await sellerDb.get(userId);
 
+                if ( !seller ) {
+                    throw new CommonError( 'Seller does not exist', req.body );
+                }
+
                 if ( seller.status == SELLER_STATUSES.APPROVED ) {
                     throw new CommonError( 'Cannot update bank account details for an approved seller', req.body );
                 }
