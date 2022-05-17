@@ -59,16 +59,17 @@ export const createSeller = async (userId: string): Promise<ISeller> => {
         res = e.data.response;
     }
 
+    let sellerUpdate : Partial<ISeller> = { id: seller.id }
     if (res?.status_code == 0) {
-        seller.status = SELLER_STATUSES.PENDING;
-        seller.lastError = '';
-        seller.paymeSellerId = res.seller_payme_id;
+        sellerUpdate.status = SELLER_STATUSES.PENDING;
+        sellerUpdate.lastError = '';
+        sellerUpdate.paymeSellerId = res.seller_payme_id;
     } else {
-        seller.lastError = res.status_error_details;
-        seller.status = SELLER_STATUSES.REJECTED;
+        sellerUpdate.lastError = res.status_error_details;
+        sellerUpdate.status = SELLER_STATUSES.REJECTED;
     }
 
-    await sellerDb.update(seller, userId);
+    await sellerDb.update(sellerUpdate, userId);
 
     if (seller.status === SELLER_STATUSES.PENDING) {
         const res = await uploadSellerFiles(seller);
