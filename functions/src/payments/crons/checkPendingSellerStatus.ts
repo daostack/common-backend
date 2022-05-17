@@ -26,21 +26,20 @@ export const checkPendingSellerStatus = async () => {
                 paymeSellerId: paymeSeller.seller_payme_id,
                 status: SELLER_STATUSES.APPROVED,
                 lastError: ''
-              }
-              sellerDb.update(sellerUpdate, userId)
-              await createEvent({ objectId: seller.id, type: EVENT_TYPES.PAYME_SELLER_VALIDATION_APPROVED });
+            }
+            sellerDb.update(sellerUpdate, userId)
+            await createEvent({ objectId: seller.id, type: EVENT_TYPES.PAYME_SELLER_VALIDATION_APPROVED });
         }
 
         const warn = num(seller.warningCounter) + 1;
 
         if ( secondsSinceCreated > warn * 7 * 86400 && !paymeSeller?.seller_approved ) { // weeks
-
-            if ( warn <=  3 ) {
+            if ( warn <= 3 ) {
                 const sellerUpdate: Partial<ISeller> = {
                     id: seller.id,
                     warningCounter: warn
                 }
-                sellerDb.update(sellerUpdate, userId)
+                await sellerDb.update(sellerUpdate, userId)
                 await createEvent( { userId, type: EVENT_TYPES.PAYME_SELLER_VALIDATION_WARNING } );
                 
             } else {
