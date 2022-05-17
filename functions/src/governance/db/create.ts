@@ -7,14 +7,15 @@ import { v4 } from 'uuid';
 
 
 export const create = async (governance: Omit<Governance, keyof BaseEntity>): Promise<Governance> => {
+    const id = v4();
 
-    const governanceDoc: Omit<Governance, 'id'> = {
+    const governanceDoc: Governance = {
+        id,
         createdAt: firestore.Timestamp.now(),
         updatedAt: firestore.Timestamp.now(),
         ...governance
     };
 
-    const id = v4();
 
     try {
         await GovernanceCollection.doc(id).set(governanceDoc, { merge: false });

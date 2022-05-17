@@ -8,7 +8,7 @@ import { get } from './get';
 export const GovernanceCollection = db.collection(COLLECTIONS.Governance)
     .withConverter<Governance>({
         fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): Governance {
-            return { ...snapshot.data(), id: snapshot.id } as Governance;
+            return snapshot.data() as Governance;
         },
 
         toFirestore(object: Partial<Governance>): FirebaseFirestore.DocumentData {

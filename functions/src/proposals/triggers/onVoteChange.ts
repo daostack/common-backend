@@ -9,9 +9,10 @@ export const onVoteChange = functions.firestore
   .onCreate(async (eventSnap, _context) => {
     const event = eventSnap.data() as IEvent;
 
-    const [voteId, proposalId] = event.objectIds;
-
     if (event.type === EVENT_TYPES.PROCESS_VOTE) {
-      await processVote({ voteId, proposalId });
+      if (event.objectIds.length) {
+        const [voteId, proposalId] = event.objectIds;
+        await processVote({ voteId, proposalId });
+      }
     }
   });
