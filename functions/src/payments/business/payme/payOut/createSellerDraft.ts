@@ -9,7 +9,7 @@ export const createSellerDraft = async (userId: string): Promise<ISeller> => {
 
     if (!bankAccountDetails) throw new NotFoundError(`{userId: ${userId}}`, 'bankAccountDetails');
 
-    const existingSeller = sellerDb.get({ userId }, false);
+    const existingSeller = await sellerDb.get({ userId }, false);
 
     if (!existingSeller) {
         const sellerDraft = {
