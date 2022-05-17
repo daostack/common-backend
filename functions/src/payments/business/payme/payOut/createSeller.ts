@@ -4,6 +4,7 @@ import { getClientKey } from '../../../providers/payme/utils';
 import { ISellerCreationRequest } from '../../../../shared/interfaces/payments/payme/ISellerCreationRequest';
 import { paymePayOutProvider } from '../../../providers/payme/payOut';
 import { ISeller } from '../../../../shared/interfaces/payments/payme/ISeller';
+import { SELLER_STATUSES } from '../../../../shared/enums/SELLER_STATUSES';
 import { sellerDb } from '../../../db/sellers';
 import { userDb } from '../../../../users/db';
 import { CommonError, NotFoundError } from "../../../../util/errors";
@@ -59,17 +60,17 @@ export const createSeller = async (userId: string): Promise<ISeller> => {
     }
 
     if (res?.status_code == 0) {
-        seller.status = 'pending';
+        seller.status = SELLER_STATUSES.PENDING;
         seller.lastError = '';
         seller.paymeSellerId = res.seller_payme_id;
     } else {
         seller.lastError = res.status_error_details;
-        seller.status = 'failed';
+        seller.status = SELLER_STATUSES.REJECTED;
     }
 
     await sellerDb.update(seller, userId);
 
-    if (seller.status === 'pending') {
+    if (seller.status === SELLER_STATUSES.PENDING) {
         const res = await uploadSellerFiles(seller);
 
         if (res.status_code != '0') {

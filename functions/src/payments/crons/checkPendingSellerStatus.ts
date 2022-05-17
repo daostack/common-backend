@@ -4,6 +4,7 @@ import { getSellers } from '../../payments/providers/payme/payOut/getSellers';
 import { getSellerStoreKey } from '../../payments/providers/payme/utils';
 import { sellerDb  } from '../../payments/db/sellers/index'
 import { ISeller } from '../../shared/interfaces/payments/payme/ISeller'
+import { SELLER_STATUSES } from '../../shared/enums/SELLER_STATUSES';
 import { firestore } from 'firebase-admin';
 import { BankAccountDetailsDb } from '../../payments/db/bankAccountDetails'
 import { createEvent } from '../../util/db/eventDbService';
@@ -23,7 +24,7 @@ export const checkPendingSellerStatus = async () => {
             const sellerUpdate: Partial<ISeller> = {
                 id: seller.id,
                 paymeSellerId: paymeSeller.seller_payme_id,
-                status: 'approved',
+                status: SELLER_STATUSES.APPROVED,
                 lastError: ''
               }
               sellerDb.update(sellerUpdate, userId)
@@ -51,7 +52,7 @@ export const checkPendingSellerStatus = async () => {
                 // clear seller.bankAccountDetails
                 const sellerUpdate: Partial<ISeller> = {
                     id: seller.id,
-                    status: 'rejected',
+                    status: SELLER_STATUSES.REJECTED,
                     warningCounter: warn,
                     bankAccountDetails: { userId }
                 }
