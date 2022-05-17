@@ -31,11 +31,6 @@ export const checkPendingSellerStatus = async () => {
               await createEvent({ objectId: seller.id, type: EVENT_TYPES.PAYME_SELLER_VALIDATION_APPROVED });
         }
 
-        // TODO:
-        // * when opening a new proposal - block rejected sellers
-        // * when status is approved - don't allow changes to seller.bankaccountdetails...
-        // * when fail - delete all seller.bankaccountdetails and not only the docs
-
         const warn = num(seller.warningCounter) + 1;
 
         if ( secondsSinceCreated > warn * 7 * 86400 && !paymeSeller?.seller_approved ) { // weeks
