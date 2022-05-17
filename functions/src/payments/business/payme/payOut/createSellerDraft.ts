@@ -2,6 +2,7 @@ import { ISeller } from '../../../../shared/interfaces/payments/payme/ISeller';
 import { sellerDb } from '../../../db/sellers';
 import { BankAccountDetailsDb } from '../../../../payments/db/bankAccountDetails';
 import { NotFoundError } from '../../../../util/errors/NotFoundError';
+import { SELLER_STATUSES } from '../../../../shared/enums/SELLER_STATUSES'
 
 export const createSellerDraft = async (userId: string): Promise<ISeller> => {
     const bankAccountDetails = await BankAccountDetailsDb.get(userId);
@@ -15,7 +16,7 @@ export const createSellerDraft = async (userId: string): Promise<ISeller> => {
             userId,
             bankAccountDetails,
             paymeSellerId: '',
-            status: 'draft',
+            status: SELLER_STATUSES.DRAFT,
             warningCounter: 0,
             lastError: '',
         };
