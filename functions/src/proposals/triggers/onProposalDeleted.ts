@@ -1,7 +1,7 @@
 import * as functions from 'firebase-functions';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { IProposal } from '../../shared/interfaces/proposals/IProposal';
-import { countProposals } from './updateCommonProposalCount';
+import { countProposals } from '../business/proposals/updateCommonProposalCount';
 import { PROPOSAL_TYPES } from '../../shared/enums/PROPOSAL_TYPES';
 
 export const onProposalDeleted = functions.firestore

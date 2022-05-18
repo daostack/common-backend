@@ -19,6 +19,8 @@
 # Icon must end with two \r
 Icon
 
+# vim
+*.swp
 
 # Thumbnails
 ._*

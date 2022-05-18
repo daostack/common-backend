@@ -6,8 +6,8 @@ import { createEvent } from '../util/db/eventDbService';
 import { forceCommonUpdatedAt } from '../util/helpers/forceCommonUpdatedAt';
 import { IDiscussion } from '../shared/interfaces/discussions/IDiscussion';
 import { discussionDb } from '../discussion/database'
-import { ICommon } from '../shared/interfaces/commons/ICommon';
 import { commonsDb } from '../commons/db'
+import { num } from '../util/helpers/numeric'
 
 exports.watchForNewMessages = functions.firestore
   .document(`/${COLLECTIONS.DiscussionMessage}/{id}`)
@@ -33,20 +33,17 @@ async function countDiscussionMessages(discussionMessage: IDiscussionMessage, v:
   const discussionId = discussionMessage.discussionId
   let commonId : string
   try {
-    let discussion: IDiscussion = await discussionDb.getDiscussion( discussionId )
-    let x : number = discussion.messageCount; if ( !x ) x = 0
+    const discussion: IDiscussion = await discussionDb.getDiscussion( discussionId )
     commonId = discussion.commonId
-    discussion.messageCount = x + v
+    discussion.messageCount = num(discussion.messageCount) + v
     await discussionDb.updateDiscussion( discussionId, discussion )
   } catch {
     logger.error("Message is not connected to a discussion.", { discussionMessage } );
   }
   if ( commonId ) {
     try {
-      let common: ICommon = await commonsDb.get( commonId )
-      let x : number = common.messageCount; if ( !x ) x = 0
-      common.messageCount = x + v
-      await commonsDb.update( common )
+      const common = await commonsDb.get( commonId )
+      await commonsDb.update( { id: commonId, messageCount: num(common.messageCount) + v } )
     } catch {
       logger.error("error updating common.messageCount", { commonId });
     }

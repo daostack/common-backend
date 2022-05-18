@@ -862,6 +862,47 @@ export const notifyData: Record<string, IEventObject> = {
       ];
     }
   },
+
+  [EVENT_TYPES.PAYME_SELLER_VALIDATION_WARNING]: {
+    data: async (userId: string): Promise<Record<string, any>> => {
+      const user = await userDb.get(userId);
+      return {
+        user
+      };
+    },
+    email: ({ user }: {
+      user: IUser;
+    }): IDynamicTemplateArgs => ({
+      dest: user.email,
+      templateId: EMAIL_TEMPLATE_IDS.PAYME_SELLER_VALIDATION_WARNING_USER_EN,
+      templateName: 'PAYME_SELLER_VALIDATION_WARNING_USER_EN',
+      dynamicTemplateData: {
+        firstName: user.firstName,
+        fromEmail: env.mail.payoutEmail,
+      }
+    })
+  },
+
+  [EVENT_TYPES.PAYME_SELLER_VALIDATION_REJECTED]: {
+    data: async (userId: string): Promise<Record<string, any>> => {
+      const user = await userDb.get(userId);
+      return {
+        user
+      };
+    },
+    email: ({ user }: {
+      user: IUser;
+    }): IDynamicTemplateArgs => ({
+      dest: user.email,
+      templateId: EMAIL_TEMPLATE_IDS.PAYME_SELLER_VALIDATION_REJECTED_USER_EN,
+      templateName: 'PAYME_SELLER_VALIDATION_REJECTED_USER_EN',
+      dynamicTemplateData: {
+        firstName: user.firstName,
+        fromEmail: env.mail.payoutEmail,
+      }
+    })
+  },
+
 };
 
 export default new class Notification implements INotification {
