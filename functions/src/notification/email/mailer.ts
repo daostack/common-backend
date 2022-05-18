@@ -29,12 +29,13 @@ export const sendMailDynamicTemplate = async (
 
   const {
     dest,
-    from = env.mail.sender,
     bcc = [],
     dynamicTemplateData,
     templateId,
     templateName
   } = dynamicTemplateArgs;
+
+  const from = env.mail.sender
 
   if (!templateId)
     throw new Error('Attempt to send dynamic email without templatedId!');
@@ -46,7 +47,7 @@ export const sendMailDynamicTemplate = async (
       from,
       bcc,
       templateId,
-      dynamicTemplateData: { ...dynamicTemplateData, ...globalDefaultStubs }
+      dynamicTemplateData: { ...dynamicTemplateData, ...globalDefaultStubs, userEmail: dynamicTemplateArgs.from }
     });
 
     if ( dynamicTemplateArgs.cbFunction ) {
