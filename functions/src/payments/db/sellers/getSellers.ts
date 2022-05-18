@@ -25,6 +25,7 @@ export const getSellers = async ( options : getSellersOptions , throwErr = true)
     return sellers;
   } catch (e) {
     if ( throwErr ) throw new CommonError('Could not get Sellers', e);
+    return []
   }
   
 };
