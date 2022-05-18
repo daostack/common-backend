@@ -14,6 +14,8 @@ import { IProposalImage } from '../../../shared/interfaces/proposals/IProposalIm
 import { IProposalLink } from '../../../shared/interfaces/proposals/IProposalLink';
 import { CreateFundingProposalPayload } from '../../../shared/types/CreateFundingProposalPayload';
 import { BankAccountDetailsDb } from '../../../payments/db/bankAccountDetails';
+import { sellerDb } from '../../../payments/db/sellers'
+import { SELLER_STATUSES } from '../../../shared/enums/SELLER_STATUSES';
 
 export const createFundingProposal = async (payload: CreateFundingProposalPayload): Promise<IFundingRequestProposal> => {
     const {
@@ -45,6 +47,11 @@ export const createFundingProposal = async (payload: CreateFundingProposalPayloa
     const bankAccountDetails = await BankAccountDetailsDb.get(proposerId)
 
     if (!bankAccountDetails) throw new CommonError("cant create funding proposal without bank account details", { payload })
+
+    const seller = await sellerDb.get( { userId: proposerId }, false )
+    if ( seller?.status == SELLER_STATUSES.REJECTED ) {
+        throw new CommonError("cant create funding proposal since the seller is rejected", { payload })
+    }
 
     // Create the funding proposal
     const fundingProposal = await proposalsDb.add({

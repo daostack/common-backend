@@ -4,6 +4,7 @@ import { ISeller } from '../../../shared/interfaces/payments/payme/ISeller';
 import { addSeller } from './addSeller';
 import { updateSeller } from './updateSeller';
 import { getSeller } from './getSeller';
+import { getSellers } from './getSellers';
 import { deleteSeller } from './deleteSeller';
 
 export const SellersCollection = db.collection(COLLECTIONS.Sellers)
@@ -19,6 +20,7 @@ export const SellersCollection = db.collection(COLLECTIONS.Sellers)
 
 export const sellerDb = {
   get: getSeller,
+  getMany: getSellers,
   add: addSeller,
   update: updateSeller,
   delete: deleteSeller,

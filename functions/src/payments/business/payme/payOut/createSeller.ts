@@ -4,6 +4,7 @@ import { getClientKey } from '../../../providers/payme/utils';
 import { ISellerCreationRequest } from '../../../../shared/interfaces/payments/payme/ISellerCreationRequest';
 import { paymePayOutProvider } from '../../../providers/payme/payOut';
 import { ISeller } from '../../../../shared/interfaces/payments/payme/ISeller';
+import { SELLER_STATUSES } from '../../../../shared/enums/SELLER_STATUSES';
 import { sellerDb } from '../../../db/sellers';
 import { userDb } from '../../../../users/db';
 import { CommonError, NotFoundError } from "../../../../util/errors";
@@ -17,7 +18,7 @@ export const createSeller = async (userId: string): Promise<ISeller> => {
     //getting a seller draft record
     const seller = await sellerDb.get({ userId }, false);
 
-    if (!seller) throw new CommonError("Seller draft wasnt found", { userId })
+    if (!seller) throw new CommonError("Seller draft was not found", { userId })
 
     const { bankAccountDetails } = seller;
 
@@ -58,18 +59,19 @@ export const createSeller = async (userId: string): Promise<ISeller> => {
         res = e.data.response;
     }
 
+    let sellerUpdate : Partial<ISeller> = { id: seller.id }
     if (res?.status_code == 0) {
-        seller.status = 'pending';
-        seller.lastError = '';
-        seller.paymeSellerId = res.seller_payme_id;
+        sellerUpdate.status = SELLER_STATUSES.PENDING;
+        sellerUpdate.lastError = '';
+        sellerUpdate.paymeSellerId = res.seller_payme_id;
     } else {
-        seller.lastError = res.status_error_details;
-        seller.status = 'failed';
+        sellerUpdate.lastError = res.status_error_details;
+        sellerUpdate.status = SELLER_STATUSES.REJECTED;
     }
 
-    await sellerDb.update(seller, userId);
+    await sellerDb.update(sellerUpdate, userId);
 
-    if (seller.status === 'pending') {
+    if (seller.status === SELLER_STATUSES.PENDING) {
         const res = await uploadSellerFiles(seller);
 
         if (res.status_code != '0') {
