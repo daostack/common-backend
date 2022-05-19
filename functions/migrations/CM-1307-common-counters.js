@@ -9,13 +9,13 @@ async function main() {
   })
   let db = admin.firestore()
 
-  const commons = (await db.collection('daos').limit(1000000).where('active', '==', true).get()).docs
+  const commons = (await db.collection('daos').limit(999999).where('active', '==', true).get()).docs
   let c = 0
   for ( let commonSnap of commons ) {
     const common = commonSnap.data(); common.id = commonSnap.id
     c++;
     console.log(c + '/' + commons.length + ' ' + common.name)
-    const proposals = (await db.collection('proposals').where( "commonId", "==", common.id ).get()).docs
+    const proposals = (await db.collection('proposals').where( "commonId", "==", common.id ).where( "type", "==", "fundingRequest" ).get()).docs
     const discussions = (await db.collection('discussion').where( "commonId", "==", common.id ).get()).docs
     let messageCount = 0
     for ( let discussionSnap of discussions ) {
