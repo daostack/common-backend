@@ -1,11 +1,14 @@
 const admin = require("firebase-admin")
-let serviceAccount = require('../env/adminsdk-keys.json')
+const databaseURL = "https://common-dev-dea4e.firebaseio.com";     const serviceAccount = require('../../env/dev/adminsdk-keys.dev.json')
+//const databaseURL = "https://common-staging-50741.firebaseio.com"; const serviceAccount = require('../../env/staging/adminsdk-keys.dev.json')
+//const databaseURL = "https://common-daostack.firebaseio.com";      const serviceAccount = require('../../env/production/adminsdk-keys.dev.json')
+
 main()
 
 async function main() {
   admin.initializeApp({
     credential: admin.credential.cert(serviceAccount),
-    databaseURL: "https://common-staging-50741.firebaseio.com",
+    databaseURL
   })
   let db = admin.firestore()
 
