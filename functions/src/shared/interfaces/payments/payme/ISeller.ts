@@ -6,5 +6,6 @@ export interface ISeller extends BaseEntity {
     bankAccountDetails: IBankAccountDetails,
     paymeSellerId: string,
     status: string,
+    warningCounter: number,
     lastError: string,
 }

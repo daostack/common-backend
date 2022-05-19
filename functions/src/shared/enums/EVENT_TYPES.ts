@@ -30,6 +30,8 @@ export enum EVENT_TYPES {
 
     // PayMe Payout related events
     PAYME_SELLER_VALIDATION_APPROVED = 'paymeSellerValidationApproved',
+    PAYME_SELLER_VALIDATION_WARNING = 'paymeSellerValidationWarning',
+    PAYME_SELLER_VALIDATION_REJECTED = 'paymeSellerValidationRejected',
 
     PROCESS_VOTE = 'processVote',
 

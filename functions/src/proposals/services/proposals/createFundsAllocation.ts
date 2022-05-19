@@ -12,6 +12,9 @@ import { PROPOSALS } from '../../../shared/enums/governance/PROPOSALS';
 import { FUNDING_ALLOCATION_STATUS } from '../../../shared/enums/FUNDING_ALLOCATION_STATUS';
 import { governanceDb } from '../../../governance/db';
 import { BankAccountDetailsDb } from '../../../payments/db/bankAccountDetails';
+import { sellerDb } from '../../../payments/db/sellers'
+import { SELLER_STATUSES } from '../../../shared/enums/SELLER_STATUSES';
+
 
 export const createFundsAllocation = async (payload: FundsAllocationArgs): Promise<FundsAllocation> => {
     const {
@@ -44,7 +47,12 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs): Promi
 
     if (!bankAccountDetails) throw new CommonError("cant create funding proposal without bank account details", { payload })
 
-    // Create the funding proposal
+
+    const seller = await sellerDb.get({ userId: proposerId }, false)
+    if (seller?.status == SELLER_STATUSES.REJECTED) {
+        throw new CommonError("cant create funding proposal since the seller is rejected", { payload })
+    }
+
     const fundingAllocation = await proposalsDb.add({
         data: {
             expiresOn: firestore.Timestamp.fromDate(dayjs().add(global.duration, 'h').toDate()),

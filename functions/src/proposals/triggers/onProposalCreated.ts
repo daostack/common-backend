@@ -4,7 +4,7 @@ import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { Proposal } from '../../shared/interfaces/proposals/Proposal';
 import { createSellerDraft } from '../../payments/business/payme/payOut/createSellerDraft';
 import { PROPOSALS } from '../../shared/enums/governance/PROPOSALS';
-import { countProposals } from './updateCommonProposalCount';
+import { countProposals } from '../business/proposals/updateCommonProposalCount';
 
 export const onProposalCreated = functions.firestore
   .document(`/${COLLECTIONS.Proposals}/{id}`)
