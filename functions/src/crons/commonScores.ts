@@ -20,7 +20,7 @@ export const commonScores = functions.pubsub
         if ( common.createdAt?.seconds ) common.score += ( firestore.Timestamp.now().seconds - common.createdAt.seconds ) / 86400 * -2
         common.score = num(Math.floor(common.score))
         console.log( 'COMMON ' + common.name + ' SCORE ' + common.score )
-        await commonsDb.update( { id: common.id, score: common.score } )
+        await commonsDb.update( { id: common.id, score: common.score }, false )
     }
 
     function isNumeric(n) {
