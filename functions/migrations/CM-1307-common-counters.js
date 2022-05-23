@@ -1,21 +1,24 @@
 const admin = require("firebase-admin")
-let serviceAccount = require('../env/adminsdk-keys.json')
+const databaseURL = "https://common-dev-dea4e.firebaseio.com";     const serviceAccount = require('../../env/dev/adminsdk-keys.dev.json')
+//const databaseURL = "https://common-staging-50741.firebaseio.com"; const serviceAccount = require('../../env/staging/adminsdk-keys.dev.json')
+//const databaseURL = "https://common-daostack.firebaseio.com";      const serviceAccount = require('../../env/production/adminsdk-keys.dev.json')
+
 main()
 
 async function main() {
   admin.initializeApp({
     credential: admin.credential.cert(serviceAccount),
-    databaseURL: "https://common-staging-50741.firebaseio.com",
+    databaseURL
   })
   let db = admin.firestore()
 
-  const commons = (await db.collection('daos').limit(1000000).where('active', '==', true).get()).docs
+  const commons = (await db.collection('daos').limit(999999).where('active', '==', true).get()).docs
   let c = 0
   for ( let commonSnap of commons ) {
     const common = commonSnap.data(); common.id = commonSnap.id
     c++;
     console.log(c + '/' + commons.length + ' ' + common.name)
-    const proposals = (await db.collection('proposals').where( "commonId", "==", common.id ).get()).docs
+    const proposals = (await db.collection('proposals').where( "commonId", "==", common.id ).where( "type", "==", "fundingRequest" ).get()).docs
     const discussions = (await db.collection('discussion').where( "commonId", "==", common.id ).get()).docs
     let messageCount = 0
     for ( let discussionSnap of discussions ) {

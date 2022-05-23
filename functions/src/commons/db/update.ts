@@ -1,5 +1,4 @@
 import { firestore } from 'firebase-admin';
-import { UpdatableEntity } from '../../shared/types/UpdatableEntity';
 import { CommonUpdate } from '../../shared/interfaces/commons/Common';
 import { CommonsCollection } from './';
 
@@ -10,20 +9,19 @@ import { CommonsCollection } from './';
  *
  * @param common - The updated common
  */
-export const update = async (common: CommonUpdate, commonId: string): Promise<CommonUpdate> => {
+export const update = async (common: CommonUpdate, commonId: string, setUpdatedAt = true): Promise<CommonUpdate> => {
     delete common.balance;
     delete common.reservedBalance;
     delete common.raised;
 
-    const updatingCommonEntity: UpdatableEntity<CommonUpdate> = {
+    const updatingCommonEntity: { updatedAt?: firestore.Timestamp } & CommonUpdate = {
         ...common,
-
-        updatedAt: firestore.Timestamp.now(),
     };
+    if (setUpdatedAt) updatingCommonEntity.updatedAt = firestore.Timestamp.now(),
 
-    await CommonsCollection
-        .doc(commonId)
-        .update(updatingCommonEntity);
+        await CommonsCollection
+            .doc(commonId)
+            .update(updatingCommonEntity);
 
     return updatingCommonEntity;
 };
