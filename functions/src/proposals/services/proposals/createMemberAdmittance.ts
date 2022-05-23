@@ -14,7 +14,14 @@ import { governanceDb } from '../../../governance/db';
 
 
 export const createMemberAdmittance = async (payload: BasicArgsProposal) => {
-    const { commonId, proposerId, title, description, images, files, links } = payload;
+    const {
+        commonId,
+        proposerId,
+        title,
+        description,
+        images,
+        files,
+        links } = payload;
 
 
     const { proposals: { MEMBER_ADMITTANCE: { global, local: { defaultCircle, optimisticAdmittance }, limitations } } } = await governanceDb.get({ commonId })

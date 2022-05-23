@@ -1,5 +1,10 @@
 import { string, array, object } from 'yup';
 
+const link = object({
+    title: string().required(),
+    value: string().required()
+}).noUnknown().strict(true).default(null)
+
 export const basicArgsProposal = object({
     commonId: string().uuid().required(),
 
@@ -13,7 +18,7 @@ export const basicArgsProposal = object({
 
     files: array().of(string()).required(),
 
-    links: array().of(string()).required()
+    links: array().of(link).required()
 });
 
 export interface BasicArgsProposal {
@@ -29,5 +34,8 @@ export interface BasicArgsProposal {
 
     files: string[]
 
-    links: string[]
+    links: {
+        title: string
+        value: string
+    }[]
 }

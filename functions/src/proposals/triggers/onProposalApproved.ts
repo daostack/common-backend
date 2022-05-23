@@ -1,6 +1,6 @@
 import * as functions from 'firebase-functions';
 
-import { addCommonMemberByProposalId } from '../../commons/business';
+import { addCommonMemberByProposalId } from '../../commons/business/addCommonMemberByProposalId';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { IEvent } from '../../shared/interfaces/events/IEvent';
