@@ -8,7 +8,7 @@ import { BaseEntity } from '../../shared/interfaces';
 
 export const eventCollection = db.collection(COLLECTIONS.Events);
 
-export const createEvent = async (doc: Omit<IEvent, keyof BaseEntity>): Promise<IEvent> => {
+export const createEvent = async (doc: Omit<IEvent, keyof BaseEntity>) => {
   const eventDoc: IEvent = {
     ...doc,
     id: v4(),

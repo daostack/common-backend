@@ -9,8 +9,8 @@
     "node": "16"
   },
   "scripts": {
-    "test": "NODE_ENV=test mocha --check-leaks -r ts-node/register -r tsconfig-paths/register \"test/**/*.spec.ts\"",
-    "build": "npm test && tsc -p tsconfig.json",
+    "test": "NODE_ENV=test mocha --check-leaks -r ts-node/register -r tsconfig-paths/register \"src/__tests__/**/*.spec.ts\"",
+    "build": "npm test && tsc -p tsconfig.prod.json",
     "tab:types:functions": "ttab -t 'Function Types compilation' npx tsc -w",
     "tab:start": "ttab -t 'Firebase emulators' NODE_ENV=local firebase emulators:start",
     "dev": "npm run tab:start && npm run tab:types:functions",

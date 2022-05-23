@@ -17,6 +17,7 @@ export const update = async (common: CommonUpdate, commonId: string, setUpdatedA
     const updatingCommonEntity: { updatedAt?: firestore.Timestamp } & CommonUpdate = {
         ...common,
     };
+
     if (setUpdatedAt) updatingCommonEntity.updatedAt = firestore.Timestamp.now(),
 
         await CommonsCollection

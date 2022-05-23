@@ -16,7 +16,6 @@ export const addCommonMember = async (
   circles: { [key in string]: true },
   reputation: Partial<Reputation>
 ) => {
-
   if (await isCommonMember(common.id, userId)) throw new ArgumentError("Already a common member", userId)
 
   await CommonMembersSubcollection(common.id).doc(userId).set({
@@ -34,6 +33,4 @@ export const addCommonMember = async (
     objectId: common.id,
     type: EVENT_TYPES.COMMON_MEMBER_ADDED,
   });
-
-  return common;
 };

@@ -1,6 +1,9 @@
 {
   "include": ["./src/**/*"],
   "exclude": [],
+  "ts-node": {
+    "files": true
+  },
   "compilerOptions": {
     "types": ["node"],
     /* Visit https://aka.ms/tsconfig.json to read more about this file */
