@@ -1,10 +1,5 @@
-import { string } from "yup";
 import { BasicArgsProposal, basicArgsProposal } from "./basicArgsProposal";
 
-export const memberAdmittanceArgs = basicArgsProposal.shape({
-    circle: string().uuid().optional()
-})
+export const memberAdmittanceArgs = basicArgsProposal.shape({})
 
-export interface MemberAdmittanceArgs extends BasicArgsProposal {
-    circle?: string
-}
+export interface MemberAdmittanceArgs extends BasicArgsProposal { }

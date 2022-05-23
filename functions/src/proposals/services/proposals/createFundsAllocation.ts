@@ -16,7 +16,7 @@ import { sellerDb } from '../../../payments/db/sellers'
 import { SELLER_STATUSES } from '../../../shared/enums/SELLER_STATUSES';
 
 
-export const createFundsAllocation = async (payload: FundsAllocationArgs): Promise<FundsAllocation> => {
+export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
     const {
         commonId,
         proposerId,
@@ -24,7 +24,8 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs): Promi
         title,
         description,
         images,
-        files
+        files,
+        links
     } = payload;
 
     // Acquire the necessary data
@@ -63,7 +64,8 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs): Promi
                 title,
                 description,
                 images,
-                files
+                files,
+                links
             },
             legal: {
                 payoutDocs: [],

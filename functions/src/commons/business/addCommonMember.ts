@@ -30,7 +30,7 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
     }
   );
 
-  await addCommonMember(common, proposal.data.args.proposerId, { [proposal.data.args.circle || proposal.local.defaultCircle]: true }, {});
+  await addCommonMember(common, proposal.data.args.proposerId, { [proposal.local.defaultCircle]: true }, {});
 };
 
 

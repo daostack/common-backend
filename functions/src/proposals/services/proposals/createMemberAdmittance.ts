@@ -13,11 +13,11 @@ import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROP
 import { governanceDb } from '../../../governance/db';
 
 
-export const createMemberAdmittance = async (payload: BasicArgsProposal): Promise<MemberAdmittance> => {
-    const { commonId, proposerId, title, description, images, files } = payload;
+export const createMemberAdmittance = async (payload: BasicArgsProposal) => {
+    const { commonId, proposerId, title, description, images, files, links } = payload;
 
 
-    const { proposals: { MEMBER_ADMITTANCE: { global, local: { defaultCircle = null, optimisticAdmittance }, limitations } } } = await governanceDb.get({ commonId })
+    const { proposals: { MEMBER_ADMITTANCE: { global, local: { defaultCircle, optimisticAdmittance }, limitations } } } = await governanceDb.get({ commonId })
 
     if (await isCommonMember(commonId, proposerId))
         throw new CommonError(
@@ -57,7 +57,8 @@ export const createMemberAdmittance = async (payload: BasicArgsProposal): Promis
                 title,
                 description,
                 images,
-                files
+                files,
+                links
             },
         },
         local: {
