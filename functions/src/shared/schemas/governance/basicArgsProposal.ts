@@ -11,7 +11,9 @@ export const basicArgsProposal = object({
 
     images: array().of(string()).required(),
 
-    files: array().of(string()).required()
+    files: array().of(string()).required(),
+
+    links: array().of(string()).required()
 });
 
 export interface BasicArgsProposal {
@@ -26,4 +28,6 @@ export interface BasicArgsProposal {
     images: string[]
 
     files: string[]
+
+    links: string[]
 }
