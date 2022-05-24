@@ -31,7 +31,7 @@ export const bankAccountDetailsUpdateValidationSchema = yup.object({
     /**
      * Identification documents (social id, bank confirmation)
      */
-    identificationDocs: yup.array(DocInfoValidationSchema).min(2).required(),
+    identificationDocs: yup.array(DocInfoValidationSchema).min(2),
 
     /**
      * Account holder full name.
