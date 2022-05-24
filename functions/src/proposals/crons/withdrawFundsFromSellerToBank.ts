@@ -11,9 +11,16 @@ import { withdrawBalance } from '../../payments/business/payme/payOut/withdrawBa
 import { updateCommonReservedBalance } from '../../commons/business';
 import { createEvent } from '../../util/db/eventDbService';
 
+
+/**
+ * since we cant state amount to withdraw, we need to withdraw all at once.
+ */
 export const withdrawFundsFromSellerToBank = functions.pubsub
     .schedule('0 0 * * *') // every day at 00:00
     .onRun(async () => {
+
+        const tracker = {}
+
         const pendingBankWithdrawalProposals = await proposalsDb.getMany(
             {
                 fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_BANK_WITHDRAWAL,
@@ -41,55 +48,66 @@ export const withdrawFundsFromSellerToBank = functions.pubsub
                         }
                     );
 
-                    const withdrawnBalanceResponse = await withdrawBalance(proposerId);
-
-                    if (withdrawnBalanceResponse === true) {
+                    if (tracker[proposerId]) {
                         await createPayoutLog(
                             {
                                 proposalId,
-                                description: `[withdrawFundsFromSellerToBank cron] Successfully withdrawn balance for the proposal: ${proposalId}`,
-                                data: { withdrawnBalanceResponse }
+                                description: `[withdrawFundsFromSellerToBank cron] Successfully withdrawn balance for the proposal: ${proposalId}`
                             }
                         );
                     } else {
-                        await createPayoutLog(
-                            {
-                                proposalId,
-                                description: `[withdrawFundsFromSellerToBank cron] Failed to withdraw balance for the proposal: ${proposalId}`,
-                                data: { withdrawnBalanceResponse }
-                            }
-                        );
+                        const withdrawnBalanceResponse = await withdrawBalance(proposerId);
 
-                        logger.error(
-                            'Could not withdraw funds!',
-                            {
-                                withdrawnBalanceResponse,
-                                proposal,
-                            }
-                        );
+                        if (withdrawnBalanceResponse === true) {
+                            tracker[proposerId] = true
 
-                        if (withdrawnBalanceResponse.status_error_details === "Seller not validated") {
+                            await createPayoutLog(
+                                {
+                                    proposalId,
+                                    description: `[withdrawFundsFromSellerToBank cron] Successfully withdrawn balance for the proposal: ${proposalId}`,
+                                    data: { withdrawnBalanceResponse }
+                                }
+                            );
+                        } else {
+                            await createPayoutLog(
+                                {
+                                    proposalId,
+                                    description: `[withdrawFundsFromSellerToBank cron] Failed to withdraw balance for the proposal: ${proposalId}`,
+                                    data: { withdrawnBalanceResponse }
+                                }
+                            );
+
+                            logger.error(
+                                'Could not withdraw funds!',
+                                {
+                                    withdrawnBalanceResponse,
+                                    proposal,
+                                }
+                            );
+
+                            if (withdrawnBalanceResponse.status_error_details === "Seller not validated") {
+                                await proposalsDb.update({
+                                    id: proposalId,
+                                    fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_SELLER_APPROVAL,
+                                });
+                            }
+
+
+
+                            if (Number(withdrawnBalanceResponse.status_error_code) === 352) {
+                                await proposalsDb.update({
+                                    id: proposalId,
+                                    fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_WALLET_TRANSFER,
+                                });
+                            }
+
                             await proposalsDb.update({
                                 id: proposalId,
-                                fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_SELLER_APPROVAL,
+                                fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_BANK_WITHDRAWAL,
                             });
+
+                            return;
                         }
-
-
-
-                        if (Number(withdrawnBalanceResponse.status_error_code) === 352) {
-                            await proposalsDb.update({
-                                id: proposalId,
-                                fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_WALLET_TRANSFER,
-                            });
-                        }
-
-                        await proposalsDb.update({
-                            id: proposalId,
-                            fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_BANK_WITHDRAWAL,
-                        });
-
-                        return;
                     }
 
                     await updateCommonReservedBalance(commonId, fundingAmount, actualAmountFromInvoices);
