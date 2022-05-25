@@ -1,23 +1,19 @@
 import * as functions from 'firebase-functions';
-import admin from 'firebase-admin';
 
 import { FUNDING_ALLOCATION_STATUS } from '../../shared/enums/FUNDING_ALLOCATION_STATUS';
 import { FundsAllocation } from '../../shared/interfaces/governance/proposals/FundsAllocation';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { proposalsDb } from '../db';
 import { sellerDb } from '../../payments/db/sellers';
 import { transferFunds } from '../../payments/business/payme/payOut/transferFunds';
-import { withdrawBalance } from '../../payments/business/payme/payOut/withdrawBalance';
 import { getTrusteeStoreKey } from '../../payments/providers/payme/utils';
 import { createPayoutLog } from '../../payoutLogs/business';
-import { updateCommonReservedBalance } from '../../commons/business';
-import { createEvent } from '../../util/db/eventDbService';
 import { genericWhere } from '../../util/db/genericWhere';
 import { Proposal } from '../../shared/interfaces/proposals/Proposal';
 import { ProposalsCollection } from '../db';
 
+
 export const transferFundsToWalletsPayme = functions.pubsub
-    .schedule('0 0 * * *') // every day at 00:00
+    .schedule('*/10 * * * *') // every 10 minutes
     .onRun(async () => {
 
         const pendingWalletTransferProposals = await genericWhere<Proposal>(ProposalsCollection,
@@ -32,8 +28,6 @@ export const transferFundsToWalletsPayme = functions.pubsub
                         data: {
                             args: {
                                 proposerId,
-                                commonId,
-                                amount: fundingAmount
                             },
                             legal: {
                                 totalInvoicesAmount
@@ -91,67 +85,6 @@ export const transferFundsToWalletsPayme = functions.pubsub
 
                         return;
                     }
-
-                    await createPayoutLog(
-                        {
-                            proposalId,
-                            description: `[transferFundsToWalletsPayme cron] Trying to withdraw balance for the proposal: ${proposalId}`,
-                            data: { proposerId }
-                        }
-                    );
-
-                    const withdrawnBalanceResponse = await withdrawBalance(proposerId);
-
-                    if (withdrawnBalanceResponse === true) {
-                        await createPayoutLog(
-                            {
-                                proposalId,
-                                description: `[transferFundsToWalletsPayme cron] Successfully withdrawn balance for the proposal: ${proposalId}`,
-                                data: { withdrawnBalanceResponse }
-                            }
-                        );
-                    } else {
-                        await createPayoutLog(
-                            {
-                                proposalId,
-                                description: `[transferFundsToWalletsPayme cron] Failed to withdraw balance for the proposal: ${proposalId}`,
-                                data: { withdrawnBalanceResponse }
-                            }
-                        );
-
-                        logger.error(
-                            'Could not withdraw funds!',
-                            {
-                                withdrawnBalanceResponse,
-                                proposal,
-                            }
-                        );
-
-                        return;
-                    }
-
-                    await updateCommonReservedBalance(commonId, fundingAmount, totalInvoicesAmount);
-
-                    logger.info(
-                        '[transferFundsToWalletsPayme cron] Marking proposal as completed...',
-                        proposal
-                    );
-
-                    await proposalsDb.update(proposalId,
-                        {
-                            data: {
-                                tracker: {
-                                    status: FUNDING_ALLOCATION_STATUS.COMPLETED,
-                                    withdrawnAt: admin.firestore.Timestamp.now()
-                                }
-                            }
-                        }
-                    ) as FundsAllocation;
-
-                    await createEvent({
-                        objectId: proposalId,
-                        type: EVENT_TYPES.FUNDING_REQUEST_TRANSFER_COMPLETED,
-                    });
                 }
             ));
     });

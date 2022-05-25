@@ -13,145 +13,148 @@ import { genericWhere } from '../../util/db/genericWhere';
 import { Proposal } from '../../shared/interfaces/proposals/Proposal';
 import { ProposalsCollection } from '../db';
 
+enum WITHDRAWAL_OUTCOME {
+    PASSED = 'PASSED',
+    FAILED = 'FAILED',
+}
 
 /**
  * since we cant state amount to withdraw, we need to withdraw all at once.
  */
 export const withdrawFundsFromSellerToBank = functions.pubsub
-    .schedule('0 0 * * *') // every day at 00:00
+    .schedule('*/15 * * * *') // every 15 minutes
     .onRun(async () => {
-        const tracker = {}
+
+        const tracker: { [key: string]: WITHDRAWAL_OUTCOME } = {}
 
         const pendingBankWithdrawalProposals = await genericWhere<Proposal>(ProposalsCollection,
             { data: { tracker: { status: FUNDING_ALLOCATION_STATUS.PENDING_BANK_WITHDRAWAL } } }) as FundsAllocation[]
 
 
 
-        await Promise.all(
-            pendingBankWithdrawalProposals.map(
-                async (proposal: FundsAllocation) => {
-                    const {
-                        id: proposalId,
-                        data: {
-                            args: {
-                                proposerId,
-                                commonId,
-                                amount: fundingAmount
-                            },
-                            legal: {
-                                totalInvoicesAmount
-                            }
-                        }
-                    } = proposal;
+        for await (const proposal of pendingBankWithdrawalProposals) {
+            const {
+                id: proposalId,
+                data: {
+                    args: {
+                        proposerId,
+                        commonId,
+                        amount: fundingAmount
+                    },
+                    legal: {
+                        totalInvoicesAmount
+                    }
+                }
+            } = proposal;
+
+            await createPayoutLog(
+                {
+                    proposalId,
+                    description: `[withdrawFundsFromSellerToBank cron] Trying to withdraw balance for the proposal: ${proposalId}`,
+                    data: { proposal }
+                }
+            );
+
+            if (tracker[proposerId] === WITHDRAWAL_OUTCOME.PASSED) {
+                await createPayoutLog(
+                    {
+                        proposalId,
+                        description: `[withdrawFundsFromSellerToBank cron] Successfully withdrawn balance for the proposal: ${proposalId}`
+                    }
+                );
+            } else if (tracker[proposerId] === WITHDRAWAL_OUTCOME.FAILED) {
+                logger.error(
+                    'Could not withdraw funds!',
+                    {
+                        proposal,
+                    }
+                );
+            } else {
+                const withdrawnBalanceResponse = await withdrawBalance(proposerId);
+
+                if (withdrawnBalanceResponse === true) {
+                    tracker[proposerId] = WITHDRAWAL_OUTCOME.PASSED
 
                     await createPayoutLog(
                         {
                             proposalId,
-                            description: `[withdrawFundsFromSellerToBank cron] Trying to withdraw balance for the proposal: ${proposalId}`,
-                            data: { proposal }
+                            description: `[withdrawFundsFromSellerToBank cron] Successfully withdrawn balance for the proposal: ${proposalId}`,
+                            data: { withdrawnBalanceResponse }
                         }
                     );
 
-                    if (tracker[proposerId]) {
-                        await createPayoutLog(
-                            {
-                                proposalId,
-                                description: `[withdrawFundsFromSellerToBank cron] Successfully withdrawn balance for the proposal: ${proposalId}`
-                            }
-                        );
-                    } else {
-                        const withdrawnBalanceResponse = await withdrawBalance(proposerId);
+                } else {
 
-                        if (withdrawnBalanceResponse === true) {
-                            tracker[proposerId] = true
+                    tracker[proposerId] = WITHDRAWAL_OUTCOME.FAILED
 
-                            await createPayoutLog(
-                                {
-                                    proposalId,
-                                    description: `[withdrawFundsFromSellerToBank cron] Successfully withdrawn balance for the proposal: ${proposalId}`,
-                                    data: { withdrawnBalanceResponse }
-                                }
-                            );
-                        } else {
-                            await createPayoutLog(
-                                {
-                                    proposalId,
-                                    description: `[withdrawFundsFromSellerToBank cron] Failed to withdraw balance for the proposal: ${proposalId}`,
-                                    data: { withdrawnBalanceResponse }
-                                }
-                            );
-
-                            logger.error(
-                                'Could not withdraw funds!',
-                                {
-                                    withdrawnBalanceResponse,
-                                    proposal,
-                                }
-                            );
-
-
-                            if (withdrawnBalanceResponse.status_error_details === "Seller not validated") {
-                                await proposalsDb.update(proposalId,
-                                    {
-                                        data: {
-                                            tracker: {
-                                                status: FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL
-                                            }
-                                        }
-                                    }
-                                ) as FundsAllocation;
-                            }
-
-
-
-                            if (Number(withdrawnBalanceResponse.status_error_code) === 352) {
-                                await proposalsDb.update(proposalId,
-                                    {
-                                        data: {
-                                            tracker: {
-                                                status: FUNDING_ALLOCATION_STATUS.PENDING_WALLET_TRANSFER
-                                            }
-                                        }
-                                    }
-                                ) as FundsAllocation;
-                            }
-
-                            await proposalsDb.update(proposalId,
-                                {
-                                    data: {
-                                        tracker: {
-                                            status: FUNDING_ALLOCATION_STATUS.PENDING_BANK_WITHDRAWAL
-                                        }
-                                    }
-                                }
-                            ) as FundsAllocation;
-
-                            return;
+                    await createPayoutLog(
+                        {
+                            proposalId,
+                            description: `[withdrawFundsFromSellerToBank cron] Failed to withdraw balance for the proposal: ${proposalId}`,
+                            data: { withdrawnBalanceResponse }
                         }
+                    );
 
-                        await updateCommonReservedBalance(commonId, fundingAmount, totalInvoicesAmount);
+                    logger.error(
+                        'Could not withdraw funds!',
+                        {
+                            withdrawnBalanceResponse,
+                            proposal,
+                        }
+                    );
 
-                        logger.info(
-                            '[withdrawFundsFromSellerToBank cron] Marking proposal as completed...',
-                            proposal
-                        );
 
+                    if (withdrawnBalanceResponse.status_error_details === "Seller not validated") {
                         await proposalsDb.update(proposalId,
                             {
                                 data: {
                                     tracker: {
-                                        status: FUNDING_ALLOCATION_STATUS.COMPLETED,
-                                        withdrawnAt: admin.firestore.Timestamp.now()
+                                        status: FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL
                                     }
                                 }
                             }
                         ) as FundsAllocation;
-
-                        await createEvent({
-                            objectId: proposalId,
-                            type: EVENT_TYPES.FUNDING_REQUEST_TRANSFER_COMPLETED,
-                        });
                     }
-                })
-        );
-    });
+
+
+
+                    if (Number(withdrawnBalanceResponse.status_error_code) === 352) {
+                        await proposalsDb.update(proposalId,
+                            {
+                                data: {
+                                    tracker: {
+                                        status: FUNDING_ALLOCATION_STATUS.PENDING_WALLET_TRANSFER
+                                    }
+                                }
+                            }
+                        ) as FundsAllocation;
+                    }
+                }
+
+                if (tracker[proposerId] === WITHDRAWAL_OUTCOME.PASSED) {
+                    await updateCommonReservedBalance(commonId, fundingAmount, totalInvoicesAmount);
+
+                    logger.info(
+                        '[withdrawFundsFromSellerToBank cron] Marking proposal as completed...',
+                        proposal
+                    );
+
+                    await proposalsDb.update(proposalId,
+                        {
+                            data: {
+                                tracker: {
+                                    status: FUNDING_ALLOCATION_STATUS.COMPLETED,
+                                    withdrawnAt: admin.firestore.Timestamp.now()
+                                }
+                            }
+                        }
+                    ) as FundsAllocation;
+
+                    await createEvent({
+                        objectId: proposalId,
+                        type: EVENT_TYPES.FUNDING_REQUEST_TRANSFER_COMPLETED,
+                    });
+                }
+            }
+        }
+    })
