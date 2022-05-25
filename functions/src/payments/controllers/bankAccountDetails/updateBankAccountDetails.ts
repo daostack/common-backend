@@ -5,7 +5,6 @@ import { bankAccountDetailsUpdateValidationSchema } from '../../../shared/schema
 import { BankAccountDetailsDb } from '../../db/bankAccountDetails';
 import { bankAccountDetailsService } from '../../services/bankAccountDetails/index';
 import { sellerDb } from '../../db/sellers';
-import { ISeller } from '../../../shared/interfaces/payments/payme/ISeller';
 import { SELLER_STATUSES } from '../../../shared/enums/SELLER_STATUSES';
 import { CommonError } from '../../../util/errors';
 
@@ -33,15 +32,8 @@ export const updateBankAccountDetails = async (req, res, next) =>
                     throw new CommonError( 'Cannot update bank account details for an approved seller', req.body );
                 }
 
-                const updatedSellerDoc: ISeller = {
-                    ...seller,
-                    bankAccountDetails: {
-                        ...seller.bankAccountDetails,
-                        ...req.body,
-                    },
-                };
-
-                return await bankAccountDetailsService.updateSellerBankAccountDetails(updatedSellerDoc, userId);
+                logger.info('Updating bank account details', { userId }, { ...req.body });
+                return await BankAccountDetailsDb.update( { ...req.body }, userId )
             }
 
             logger.info('Updating bank account details', { userId }, { ...req.body });

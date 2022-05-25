@@ -43,18 +43,18 @@ export const checkPendingSellerStatus = async () => {
                 await createEvent( { userId, type: EVENT_TYPES.PAYME_SELLER_VALIDATION_WARNING } );
                 
             } else {
-                // clear seller.bankAccountDetails
+
+                // update seller
                 const sellerUpdate: Partial<ISeller> = {
                     id: seller.id,
                     status: SELLER_STATUSES.REJECTED,
                     warningCounter: warn,
-                    bankAccountDetails: { userId }
                 }
                 sellerDb.update(sellerUpdate, userId)
     
                 // clear bankAccount identification docs
                 try {
-                  await BankAccountDetailsDb.delete( userId ) 
+                  await BankAccountDetailsDb.delete( userId )
                 } catch(e) {
                   // probably bankAccountDetails don't exist.
                 }

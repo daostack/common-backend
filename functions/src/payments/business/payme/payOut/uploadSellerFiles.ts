@@ -8,13 +8,18 @@ import { sellerFileValidationSchema } from '../../../../shared/schemas/sellerFil
 import { getClientKey } from '../../../providers/payme/utils';
 import { paymePayOutProvider } from '../../../providers/payme/payOut';
 import { ISeller } from '../../../../shared/interfaces/payments/payme/ISeller';
+import { BankAccountDetailsDb } from '../../../../payments/db/bankAccountDetails';
+import { CommonError } from "../../../../util/errors";
 
 export const uploadSellerFiles = async (seller: Partial<ISeller>) => {
     if ( !seller.userId ) throw new NotImplementedError('No userId for this seller.');
 
     if ( !seller.paymeSellerId ) throw new NotImplementedError('Seller does not have a payme-seller-id.');
 
-    const identificationDocs = seller.bankAccountDetails.identificationDocs
+    const bankAccountDetails = await BankAccountDetailsDb.get(seller.userId);
+    if (!seller) throw new CommonError("Seller bankAccountDetails was not found", { userId: seller.userId })
+
+    const identificationDocs = bankAccountDetails.identificationDocs
     if (identificationDocs.length === 0) throw new NotImplementedError('The user has not any legal docs.');
 
     const sellerFiles: ISellerFile[] = [];
