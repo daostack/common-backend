@@ -1,4 +1,4 @@
-import { NotImplementedError } from '../../../../util/errors';
+import { CommonError, NotImplementedError } from '../../../../util/errors';
 import { ISellerFile } from '../../../../shared/interfaces/payments/payme/ISellerFile';
 import { DocInfo } from '../../../../shared/interfaces/payments/DocInfo';
 import { LANGUAGES } from '../../../../shared/enums/payme/LANGUAGES';
@@ -10,9 +10,9 @@ import { paymePayOutProvider } from '../../../providers/payme/payOut';
 import { ISeller } from '../../../../shared/interfaces/payments/payme/ISeller';
 
 export const uploadSellerFiles = async (seller: Partial<ISeller>) => {
-    if ( !seller.userId ) throw new NotImplementedError('No userId for this seller.');
+    if (!seller.userId) throw new NotImplementedError('No userId for this seller.');
 
-    if ( !seller.paymeSellerId ) throw new NotImplementedError('Seller does not have a payme-seller-id.');
+    if (!seller.paymeSellerId) throw new NotImplementedError('Seller does not have a payme-seller-id.');
 
     const identificationDocs = seller.bankAccountDetails.identificationDocs
     if (identificationDocs.length === 0) throw new NotImplementedError('The user has not any legal docs.');
@@ -40,7 +40,15 @@ export const uploadSellerFiles = async (seller: Partial<ISeller>) => {
 
                 sellerFiles.push(fileData);
             } catch (err) {
-                return;
+                throw new CommonError("Could not validate seller files", {
+                    file: {
+                        name,
+                        legalType,
+                        mimeType,
+                        downloadURL
+                    },
+                    seller
+                })
             }
         }
     ));
