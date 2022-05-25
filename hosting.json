@@ -30,6 +30,11 @@
       "type": 302
     },
     {
+      "source": "/proposalComment/:proposalCommentId",
+      "destination": "https://common.io/proposal-comments/:proposalCommentId",
+      "type": 302
+    },
+    {
       "source": "/discussion/:discussionId",
       "destination": "https://common.io/discussions/:discussionId",
       "type": 302
