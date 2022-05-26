@@ -9,7 +9,6 @@ import { getClientKey } from '../../../providers/payme/utils';
 import { paymePayOutProvider } from '../../../providers/payme/payOut';
 import { ISeller } from '../../../../shared/interfaces/payments/payme/ISeller';
 import { BankAccountDetailsDb } from '../../../../payments/db/bankAccountDetails';
-import { CommonError } from "../../../../util/errors";
 
 export const uploadSellerFiles = async (seller: Partial<ISeller>) => {
     if (!seller.userId) throw new NotImplementedError('No userId for this seller.');
