@@ -15,11 +15,6 @@
       "type": 302
     },
     {
-      "source": "/discussion/**",
-      "destination": "https://common.io/",
-      "type": 302
-    },
-    {
       "source": "/user/**",
       "destination": "https://common.io/",
       "type": 302
@@ -32,6 +27,11 @@
     {
       "source": "/proposal/:proposalId",
       "destination": "https://common.io/proposals/:proposalId",
+      "type": 302
+    },
+    {
+      "source": "/proposalComment/:proposalCommentId",
+      "destination": "https://common.io/proposal-comments/:proposalCommentId",
       "type": 302
     },
     {
