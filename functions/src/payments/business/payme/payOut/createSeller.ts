@@ -9,6 +9,7 @@ import { sellerDb } from '../../../db/sellers';
 import { userDb } from '../../../../users/db';
 import { CommonError, NotFoundError } from "../../../../util/errors";
 import { uploadSellerFiles } from '../../../../payments/business/payme/payOut/uploadSellerFiles';
+import { BankAccountDetailsDb } from '../../../../payments/db/bankAccountDetails';
 
 export const createSeller = async (userId: string): Promise<ISeller> => {
     const user = await userDb.get(userId);
@@ -17,12 +18,10 @@ export const createSeller = async (userId: string): Promise<ISeller> => {
 
     //getting a seller draft record
     const seller = await sellerDb.get({ userId }, false);
-
     if (!seller) throw new CommonError("Seller draft was not found", { userId })
 
-    const { bankAccountDetails } = seller;
-
-    if (!bankAccountDetails) throw new NotFoundError(`{userId: ${userId}}`, 'bankAccountDetails');
+    const bankAccountDetails = await BankAccountDetailsDb.get(userId);
+    if (!seller) throw new CommonError("Seller bankAccountDetails was not found", { userId })
 
     const sellerRequest: ISellerCreationRequest = {
         seller_id: seller.id,

@@ -3,7 +3,6 @@ import { CommonError } from '../../../util/errors';
 import { IOnlyBankAccountDetails } from '../../../shared/interfaces/payments/bankAccountDetails/IBankAccountDetails'
 import { BankAccountDetailsCollection } from './index';
 
-
 export const updateBankAccountDetails = async (bankAccount: Partial<IOnlyBankAccountDetails>, userId: string): Promise<Partial<IOnlyBankAccountDetails>> => {
     const bankAccountDoc = {
         ...bankAccount,
