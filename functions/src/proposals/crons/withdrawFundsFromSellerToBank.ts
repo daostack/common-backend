@@ -139,6 +139,12 @@ export const withdrawFundsFromSellerToBank = functions.pubsub
                         throw new PaymentError('withdraw funds from seller, aborting', { seller, proposal, e })
                     }
 
+                } else {
+                    logger.notice('seller not approved, reverting stage to pending seller approval', { proposal })
+                    await proposalsDb.update({
+                        id: proposalId,
+                        fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_SELLER_APPROVAL,
+                    });
                 }
 
                 if (signal.aborted) throw signal.error
