@@ -5,8 +5,6 @@ import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS'
 import { CommonError } from '../../../util/errors';
 import { ISeller } from '../../../shared/interfaces/payments/payme/ISeller';
 import { sellerDb } from '../../db/sellers';
-import { uploadSellerFiles } from '../../../payments/business/payme/payOut/uploadSellerFiles';
-import * as _ from 'lodash';
 
 export const updateSeller = async (seller: Partial<ISeller>, userId: string ): Promise<Partial<ISeller>> => {
 
@@ -17,21 +15,10 @@ export const updateSeller = async (seller: Partial<ISeller>, userId: string ): P
   
   logger.info( 'Updating seller', { updatedSeller: sellerDoc, updatedAt: sellerDoc.updatedAt } );
 
-  let sellerBefore : ISeller, sellerAfter : ISeller
-  try {
-    sellerBefore = await sellerDb.get( { userId } );
-    await db.collection(COLLECTIONS.Sellers).doc(sellerBefore.id).update(sellerDoc);
-    sellerAfter = { ...sellerBefore, ...sellerDoc }
-  } catch (e) {
-    throw new CommonError('Could not update Seller', e)
-  }
+  const sellerBefore = await sellerDb.get( { userId } );
+  if ( !sellerBefore ) throw new CommonError( 'Could not find seller to update', { userId, sellerDoc } );
 
-  if (sellerAfter?.status === 'pending' && !_.isEqual( sellerBefore.bankAccountDetails?.identificationDocs, sellerAfter.bankAccountDetails?.identificationDocs ) ) {
-    const res = await uploadSellerFiles(sellerAfter);
-    if (res.status_code != '0') {
-        throw new CommonError('seller was updated, but could not attach uploaded document files to PAYME. error: ' + res.status_error_code + ' ' + res.status_error_details, {});
-    }
-  }
+  await db.collection( COLLECTIONS.Sellers ).doc( sellerBefore.id ).update( sellerDoc );
 
   return sellerDoc;
 };

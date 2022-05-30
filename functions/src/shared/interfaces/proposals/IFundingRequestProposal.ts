@@ -40,7 +40,7 @@ export interface IFundingRequestProposal extends IBaseProposal {
   /**
    * Object with some description of the proposal
    */
-  description: IProposalDescription | {
+  description: IProposalDescription & {
     /**
      * The proposal in short
      */
