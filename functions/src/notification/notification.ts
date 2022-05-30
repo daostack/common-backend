@@ -699,7 +699,7 @@ export const notifyData: Record<string, IEventObject> = {
     }): Promise<Record<string, any>> => {
       return {
         title: 'You haven\'t uploaded the invoices!',
-        body: `Your funding proposal (${proposalData.data.args.description}) was approved but you still didn't upload any invoices to make the transfer.`,
+        body: `Your funding proposal (${proposalData.data.args.title}) was approved but you still didn't upload any invoices to make the transfer.`,
         image: '',
         path: `${env.endpoints.appDomain}/invoices/submission/${proposalData.id}`,
       };
