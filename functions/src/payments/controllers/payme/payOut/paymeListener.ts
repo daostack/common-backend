@@ -53,7 +53,7 @@ export const paymeListener = async (req: Request, res: Response, next: NextFunct
         const sellerUpdate: Partial<ISeller> = {
           id: seller.id,
           paymeSellerId: req.body?.seller_payme_id,
-          status: Number(req?.body?.seller_approved) ? 'approved' : 'pending',
+          status: req?.body?.seller_approved ? 'approved' : 'pending',
           lastError: ''
         }
         sellerDb.update(sellerUpdate, seller.userId)

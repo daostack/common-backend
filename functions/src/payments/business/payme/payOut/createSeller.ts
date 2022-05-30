@@ -11,7 +11,7 @@ import { CommonError, NotFoundError } from "../../../../util/errors";
 import { uploadSellerFiles } from '../../../../payments/business/payme/payOut/uploadSellerFiles';
 import { BankAccountDetailsDb } from '../../../../payments/db/bankAccountDetails';
 
-export const createSeller = async (userId: string): Promise<ISeller> => {
+export const createSeller = async (userId: string) => {
     const user = await userDb.get(userId);
 
     if (!user) throw new NotFoundError(userId, 'user');

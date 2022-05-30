@@ -39,7 +39,7 @@ export const onPaymeSellerValidationApproved = functions.firestore
                     {
                         data: {
                             tracker: {
-                                status: FUNDING_ALLOCATION_STATUS.PENDING_WALLET_TRANSFER
+                                status: FUNDING_ALLOCATION_STATUS.PENDING_BANK_WITHDRAWAL
                             }
                         }
                     })

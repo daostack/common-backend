@@ -22,6 +22,8 @@ export const createPayoutLog = async (
     createPayoutLogDataValidationScheme
   );
 
+  logger.notice(payload.description, payload)
+
   const payoutLog = await payoutLogDb.add({
     proposalId: payload.proposalId,
     description: payload.description,
