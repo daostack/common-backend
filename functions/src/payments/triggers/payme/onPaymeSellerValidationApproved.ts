@@ -38,7 +38,7 @@ export const onPaymeSellerValidationApproved = functions.firestore
             await Promise.all(fundingProposals.docs.map(async proposal => {
                 await proposalsDb.update({
                     id: proposal.id,
-                    fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_WALLET_TRANSFER,
+                    fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_BANK_WITHDRAWAL,
                 })
             }))
         }

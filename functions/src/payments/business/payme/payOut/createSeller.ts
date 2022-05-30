@@ -11,7 +11,7 @@ import { CommonError, NotFoundError } from "../../../../util/errors";
 import { uploadSellerFiles } from '../../../../payments/business/payme/payOut/uploadSellerFiles';
 import { BankAccountDetailsDb } from '../../../../payments/db/bankAccountDetails';
 
-export const createSeller = async (userId: string): Promise<ISeller> => {
+export const createSeller = async (userId: string) => {
     const user = await userDb.get(userId);
 
     if (!user) throw new NotFoundError(userId, 'user');
@@ -58,7 +58,7 @@ export const createSeller = async (userId: string): Promise<ISeller> => {
         res = e.data.response;
     }
 
-    let sellerUpdate : Partial<ISeller> = { id: seller.id }
+    const sellerUpdate: Partial<ISeller> = { id: seller.id }
     if (res?.status_code == 0) {
         sellerUpdate.status = SELLER_STATUSES.PENDING;
         sellerUpdate.lastError = '';

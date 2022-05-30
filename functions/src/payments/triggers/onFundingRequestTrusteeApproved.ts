@@ -6,8 +6,10 @@ import { IEvent } from '../../shared/interfaces/events/IEvent';
 import { createSeller } from '../business/payme/payOut/createSeller';
 
 import { sellerDb } from '../db/sellers';
-import { createEvent } from '../../util/db/eventDbService';
 import { createPayoutLog } from '../../payoutLogs/business'
+import { SELLER_STATUSES } from '../../shared/enums/SELLER_STATUSES';
+import { createSellerDraft } from '../business/payme/payOut/createSellerDraft';
+import { FUNDING_PROCESS_STAGE } from '../../shared/enums/FUNDING_PROCESS_STAGE';
 
 export const onFundingRequestTrusteeApproved = functions.firestore
     .document(`/${COLLECTIONS.Events}/{id}`)
@@ -16,30 +18,53 @@ export const onFundingRequestTrusteeApproved = functions.firestore
 
         if (event.type === EVENT_TYPES.FUNDING_REQUEST_TRUSTEE_APPROVED) {
 
-            logger.notice("Trustees approved payout docs for proposal!", { proposalId: event.objectId });
+            logger.notice("Trustees approved payout docs for proposal", { proposalId: event.objectId });
 
             const fundProposal = await proposalsDb.getFunding(event.objectId);
             const proposerId = fundProposal.proposerId
 
             // check if user already has a seller
             const seller = await sellerDb.get({ userId: proposerId }, false)
-            if (seller?.status == 'approved') {
 
-                createPayoutLog({ proposalId: event.objectId, description: `found an approved seller for ${proposerId}`, data: { fundProposal } })
-                await createEvent({
-                    objectId: seller.id,
-                    type: EVENT_TYPES.PAYME_SELLER_VALIDATION_APPROVED
-                });
-
-            } else {
-                createPayoutLog({ proposalId: event.objectId, description: 'Trying to create a new seller', data: { fundProposal } })
+            if (!seller) {
+                try {
+                    await createSellerDraft(proposerId)
+                } catch (e) {
+                    createPayoutLog({
+                        proposalId: event.objectId,
+                        description: `[onFundingRequestTrusteeApproved] Couldnt create a seller draft`,
+                        data: { fundProposal }
+                    })
+                }
 
                 // create new seller
                 try {
                     const seller = await createSeller(proposerId)
-                    createPayoutLog({ proposalId: event.objectId, description: 'Seller created successfuly', data: { seller } })
+                    createPayoutLog({
+                        proposalId: event.objectId,
+                        description: 'Seller created successfuly',
+                        data: { seller, fundProposal }
+                    })
                 } catch (e) {
-                    createPayoutLog({ proposalId: event.objectId, description: 'Seller creation failed', data: { proposerId } })
+                    createPayoutLog({
+                        proposalId: event.objectId,
+                        description: 'Seller creation failed',
+                        data: { proposerId, fundProposal }
+                    })
+                    logger.error('[onFundingRequestTrusteeApproved] An error occured when created seller', e)
+                }
+
+            } else {
+                if (seller.status === SELLER_STATUSES.APPROVED) {
+                    createPayoutLog({
+                        proposalId: event.objectId,
+                        description: `found an ${seller.status} seller for ${proposerId}`,
+                        data: { fundProposal }
+                    })
+                    await proposalsDb.update({
+                        id: fundProposal.id,
+                        fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_BANK_WITHDRAWAL
+                    })
                 }
             }
         }
