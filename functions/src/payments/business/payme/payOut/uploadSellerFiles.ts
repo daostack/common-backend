@@ -15,11 +15,8 @@ export const uploadSellerFiles = async (seller: Partial<ISeller>) => {
 
     if (!seller.paymeSellerId) throw new NotImplementedError('Seller does not have a payme-seller-id.');
 
-    const bankAccountDetails = await BankAccountDetailsDb.get(seller.userId);
-    if (!seller) throw new CommonError("Seller bankAccountDetails was not found", { userId: seller.userId })
-
-    const identificationDocs = bankAccountDetails.identificationDocs
-    if (identificationDocs.length === 0) throw new NotImplementedError('The user has not any legal docs.');
+    const { identificationDocs } = await BankAccountDetailsDb.get(seller.userId);
+    if ( !identificationDocs?.length ) throw new NotImplementedError('The user has not any legal docs.');
 
     const sellerFiles: ISellerFile[] = [];
 
