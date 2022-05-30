@@ -20,7 +20,7 @@ export const checkPendingSellerStatus = async () => {
         const paymeSeller = paymeSellers.find(e => e.seller_payme_id = seller.paymeSellerId)
         const secondsSinceCreated = firestore.Timestamp.now().seconds - seller.createdAt.seconds
 
-        if (Number(paymeSeller?.seller_approved)) {
+        if (paymeSeller?.seller_approved) {
             const sellerUpdate: Partial<ISeller> = {
                 id: seller.id,
                 paymeSellerId: paymeSeller.seller_payme_id,
@@ -33,7 +33,7 @@ export const checkPendingSellerStatus = async () => {
 
         const warn = num(seller.warningCounter) + 1;
 
-        if (secondsSinceCreated > warn * 7 * 86400 && !Number(paymeSeller?.seller_approved)) { // weeks
+        if (secondsSinceCreated > warn * 7 * 86400 && !paymeSeller?.seller_approved) { // weeks
             if (warn <= 3) {
                 const sellerUpdate: Partial<ISeller> = {
                     id: seller.id,
@@ -55,9 +55,9 @@ export const checkPendingSellerStatus = async () => {
                 // clear bankAccount identification docs
                 try {
 
-                  await BankAccountDetailsDb.delete( userId )
-                } catch(e) {
-                  // probably bankAccountDetails don't exist.
+                    await BankAccountDetailsDb.delete(userId)
+                } catch (e) {
+                    // probably bankAccountDetails don't exist.
                 }
 
                 // emit the event
