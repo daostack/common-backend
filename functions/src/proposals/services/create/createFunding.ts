@@ -44,9 +44,10 @@ export const createFundingProposal = async (payload: CreateFundingProposalPayloa
             }
         );
 
-    const bankAccountDetails = await BankAccountDetailsDb.get(proposerId)
-
-    if (!bankAccountDetails) throw new CommonError("cant create funding proposal without bank account details", { payload })
+    if ( amount > 0 ) {
+      const bankAccountDetails = await BankAccountDetailsDb.get(proposerId)
+      if ( !bankAccountDetails ) throw new CommonError("can't create funding proposal without bank account details", { payload })
+    }
 
     const seller = await sellerDb.get( { userId: proposerId }, false )
     if ( seller?.status == SELLER_STATUSES.REJECTED ) {
