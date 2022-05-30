@@ -1,5 +1,4 @@
 export * from './BaseEntity';
-export * from './ICalculatedVotes';
 export * from './IEmailTemplate';
 export * from './IEnv';
 export * from './IGetUsersOptions';

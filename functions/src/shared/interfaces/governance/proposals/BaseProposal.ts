@@ -12,6 +12,18 @@ export interface VoteTracker {
     }
 }
 
+export interface CalculatedVotes {
+    circles: VoteTracker
+
+    totalWeightedApproved: number,
+
+    totalWeightedAbstained: number,
+
+    totalWeightedRejected: number,
+
+    totalVotes: number
+}
+
 export interface BaseProposal extends BaseEntity {
     global: {
         duration: number    // time in hours
@@ -25,17 +37,7 @@ export interface BaseProposal extends BaseEntity {
 
     limitations: Record<string, unknown>
 
-    votes: {
-        circles: VoteTracker
-
-        totalWeightedApproved: number,
-
-        totalWeightedAbstained: number,
-
-        totalWeightedRejected: number,
-
-        totalVotes: number
-    }
+    votes: CalculatedVotes
 
     data: { expiresOn: firestore.Timestamp } & Record<string, unknown>
 
