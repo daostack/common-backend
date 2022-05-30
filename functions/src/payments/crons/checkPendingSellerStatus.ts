@@ -20,6 +20,8 @@ export const checkPendingSellerStatus = async () => {
         const paymeSeller = paymeSellers.find(e => e.seller_payme_id = seller.paymeSellerId)
         const secondsSinceCreated = firestore.Timestamp.now().seconds - seller.createdAt.seconds
 
+        logger.notice('pendingSeller', seller)
+
         if (paymeSeller?.seller_approved) {
             const sellerUpdate: Partial<ISeller> = {
                 id: seller.id,
