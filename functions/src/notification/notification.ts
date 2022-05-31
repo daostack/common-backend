@@ -34,6 +34,7 @@ import { EMAIL_TEMPLATE_IDS } from '../shared/enums/EMAIL_TEMPLATES';
 import { testFlag } from './helpers';
 import { payoutEmailLogger } from '../payoutLogs/services'
 import { createPayoutLog } from '../payoutLogs/business'
+import { updateCommonReservedBalance } from '../commons/business';
 
 const messaging = admin.messaging();
 
@@ -677,6 +678,8 @@ export const notifyData: Record<string, IEventObject> = {
           id: objectId,
           state: FUNDING_REQUEST_STATE.EXPIRED_INVOICES_NOT_UPLOADED,
         });
+
+        await updateCommonReservedBalance(fundProposal.commonId, fundProposal.fundingRequest.amount, 0);
 
         await createEvent({
           objectId,
