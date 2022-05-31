@@ -7,10 +7,11 @@ interface CreateVote {
     voterId: string;
     outcome: VOTE_OUTCOME;
     proposalId: string;
+    commonId: string
 }
 
-export const createVote = async ({ proposalId, voterId, outcome }: CreateVote) => {
-    const vote = await votesSubcollectionDb.add({ vote: { outcome, voterId }, proposalId });
+export const createVote = async ({ proposalId, voterId, outcome, commonId }: CreateVote) => {
+    const vote = await votesSubcollectionDb.add({ vote: { outcome, voterId, proposalId, commonId } });
 
     await createEvent({
         type: EVENT_TYPES.PROCESS_VOTE,

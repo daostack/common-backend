@@ -7,12 +7,11 @@ import { ArgumentError } from '../../../util/errors';
 import { VotesSubcollection } from '.';
 
 interface AddVote {
-    vote: Omit<Vote, keyof BaseEntity>,
-    proposalId: string
+    vote: Omit<Vote, keyof BaseEntity>
 }
 
-export const addVote = async ({ vote, proposalId }: AddVote) => {
-    if (!vote || !proposalId) throw new ArgumentError('Vote or proposalId', { vote, proposalId })
+export const addVote = async ({ vote }: AddVote) => {
+    if (!vote || !vote.proposalId || !vote.commonId || !vote.outcome) throw new ArgumentError('Vote', { vote })
 
     const voteDoc: Vote = {
         id: v4(),
@@ -21,7 +20,7 @@ export const addVote = async ({ vote, proposalId }: AddVote) => {
         ...vote,
     };
 
-    await VotesSubcollection(proposalId).doc(voteDoc.id).set(voteDoc)
+    await VotesSubcollection(vote.proposalId).doc(voteDoc.id).set(voteDoc)
 
     return voteDoc;
 };

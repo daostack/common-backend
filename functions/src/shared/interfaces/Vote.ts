@@ -7,6 +7,10 @@ export interface Vote extends BaseEntity {
      */
     voterId: string;
 
+    commonId: string;
+
+    proposalId: string;
+
     /**
      * The outcome of this voter of this proposal
      */

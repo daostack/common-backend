@@ -2,6 +2,7 @@ import { isCommonMember } from '../../../commons/business';
 import { CommonError } from '../../../util/errors';
 import { proposalsDb } from '../../db';
 import { isExpired } from '..';
+import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 
 
 export const validateVote = async (proposalId: string, voterId: string) => {
@@ -9,6 +10,9 @@ export const validateVote = async (proposalId: string, voterId: string) => {
 
     if (!await isCommonMember(proposal.data.args.commonId, voterId))
         throw new CommonError('Cannot vote for proposals in commons that you are not member of');
+
+    if (proposal.state !== PROPOSAL_STATE.COUNTDOWN)
+        throw new CommonError("Proposal is not in countdown", { proposalId, voterId })
 
     if (await isExpired(proposal))
         throw new CommonError('Vote was tried to be cast on expired proposal');

@@ -5,6 +5,7 @@ import { NextFunction, Request, Response } from 'express';
 import { validateVote } from '../../business/votes/validateVote';
 import { CommonError } from '../../../util/errors';
 import { votesSubcollectionDb } from '../../db/votes';
+import { proposalsDb } from '../../db';
 
 export const create = async (req: Request, res: Response, next: NextFunction) => {
     await responseExecutor(
@@ -22,7 +23,9 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
 
             await validateVote(proposalId, voterId);
 
-            return await createVote({ voterId, proposalId, outcome });
+            const proposal = await proposalsDb.get(proposalId);
+
+            return await createVote({ voterId, proposalId, outcome, commonId: proposal.data.args.commonId });
         },
         {
             req,
