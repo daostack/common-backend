@@ -29,58 +29,38 @@ export const paymeListener = async (req: Request, res: Response, next: NextFunct
         return
       }
 
-      let err = ''
+      if (!seller_id) throw new CommonError("must provide seller_id", { event: req.body })
 
-      // check if we get seller_id in the payload
-      if (!err && notify_type !== NOTIFY_TYPE.SELLER_UPDATE) {
-        err = `not a ${NOTIFY_TYPE.SELLER_UPDATE} event`
-      }
-
-      // check if we get seller_id in the payload
-      if (!err && !seller_id) {
-        err = "must provide seller_id"
-      }
-
-      // fetch the existing seller from our db
       const seller = await sellerDb.get({ sellerId: seller_id })
 
-      // throw error if cannot find the seller on our db
-      if (!err && !seller) {
-        err = `payme updated a seller id ${seller_id} that was not found in our db`
-      }
+      if (!seller) throw new CommonError(`payme updated a seller id ${seller_id} that was not found in our db`, { event: req.body })
 
-      // if they return some error, update seller on db, and throw error
-      if (!err && status_code != '0') {
-        err = `payme updated seller ${seller_id} with an error: ${status_error_code} ${status_error_details}`
+      if (status_code != '0') {
         const sellerUpdate = {
           id: seller.id,
           status: SELLER_STATUSES.PENDING,
-          lastError: err
+          lastError: `payme updated seller ${seller_id} with an error: ${status_error_code} ${status_error_details}`
         }
         sellerDb.update(sellerUpdate, seller.userId);
+
+        return;
       }
 
-      if (err) {
-        throw new CommonError("An error occured in PayMe listener!", { err, reqBody: req.body });
+      const sellerUpdate = {
+        id: seller.id,
+        paymeSellerId: seller_payme_id,
+        status: seller_approved ? SELLER_STATUSES.APPROVED : SELLER_STATUSES.PENDING,
+        lastError: ''
+      }
+      sellerDb.update(sellerUpdate, seller.userId)
 
-      } else {
-        const sellerUpdate = {
-          id: seller.id,
-          paymeSellerId: seller_payme_id,
-          status: seller_approved ? SELLER_STATUSES.APPROVED : SELLER_STATUSES.PENDING,
-          lastError: ''
-        }
-        sellerDb.update(sellerUpdate, seller.userId)
+      logger.notice("Seller updated succesfully", { userId: seller.userId, reqBody: req.body, seller: sellerUpdate });
 
-        logger.notice("Seller updated succesfully", { userId: seller.userId, reqBody: req.body, seller: sellerUpdate });
-
-        if (sellerUpdate.status === SELLER_STATUSES.APPROVED) {
-
-          await createEvent({
-            objectId: seller.id,
-            type: EVENT_TYPES.PAYME_SELLER_VALIDATION_APPROVED
-          });
-        }
+      if (sellerUpdate.status === SELLER_STATUSES.APPROVED) {
+        await createEvent({
+          objectId: seller.id,
+          type: EVENT_TYPES.PAYME_SELLER_VALIDATION_APPROVED
+        });
       }
 
     }, {
