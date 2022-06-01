@@ -1,7 +1,6 @@
 import * as functions from 'firebase-functions';
 
 import { getSellers } from '../../payments/providers/payme/payOut/getSellers';
-import { getSellerStoreKey } from '../../payments/providers/payme/utils';
 import { sellerDb } from '../../payments/db/sellers/index'
 import { ISeller } from '../../shared/interfaces/payments/payme/ISeller'
 import { SELLER_STATUSES } from '../../shared/enums/SELLER_STATUSES';
@@ -13,7 +12,13 @@ import { num } from '../../util/helpers/numeric'
 
 export const checkPendingSellerStatus = async () => {
     const sellers = await sellerDb.getMany({ status: SELLER_STATUSES.PENDING })
-    const paymeSellers = (await getSellers({ seller_payme_id: [await getSellerStoreKey()] })).items
+    const paymeSellerIds = sellers.map( seller => seller.paymeSellerId )
+    let paymeSellers
+    if ( paymeSellerIds.length == 0 ) {
+      paymeSellers = []
+    } else {
+      paymeSellers = (await getSellers({ seller_payme_id: paymeSellerIds })).items
+    }
 
     for (const seller of sellers) {
         const userId = seller.userId
