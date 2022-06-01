@@ -12,7 +12,13 @@ import { num } from '../../util/helpers/numeric'
 
 export const checkPendingSellerStatus = async () => {
     const sellers = await sellerDb.getMany({ status: SELLER_STATUSES.PENDING })
-    const paymeSellers = (await getSellers({ seller_payme_id: [] })).items
+    const paymeSellerIds = sellers.map( seller => seller.paymeSellerId )
+    let paymeSellers
+    if ( paymeSellerIds.length == 0 ) {
+      paymeSellers = []
+    } else {
+      paymeSellers = (await getSellers({ seller_payme_id: paymeSellerIds })).items
+    }
 
     for (const seller of sellers) {
         const userId = seller.userId
