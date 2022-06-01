@@ -8,6 +8,7 @@ import { ArgumentError } from '../../util/errors';
 import { isCommonMember } from './';
 import { Reputation } from '../../shared/interfaces/governance/Reputation';
 import { CommonMembersSubcollection } from '../db/commonMembers';
+import { governanceDb } from '../../governance/db';
 
 
 export const addCommonMember = async (
@@ -18,11 +19,24 @@ export const addCommonMember = async (
 ) => {
   if (await isCommonMember(common.id, userId)) throw new ArgumentError("Already a common member", userId)
 
+  const governance = await governanceDb.get({ governanceId: common.governanceId })
+
+  let allowedActions = {}
+  let allowedProposals = {}
+
+  Object.keys(circles).forEach(circle => {
+    allowedActions = { ...allowedActions, ...governance.circles[circle].allowedActions }
+    allowedProposals = { ...allowedProposals, ...governance.circles[circle].allowedProposals }
+  })
+
+
   await CommonMembersSubcollection(common.id).doc(userId).set({
     userId,
     joinedAt: firestore.Timestamp.now(),
     tokenBalance: 0,
     circles,
+    allowedActions,
+    allowedProposals,
     reputation
   });
 
