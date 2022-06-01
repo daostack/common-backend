@@ -13,7 +13,7 @@ export const createMissingPendingSeller = functions.pubsub
             (await ProposalsCollection
                 .where('type', '==', 'fundingRequest')
                 .where('state', '==', 'passed')
-                .where('', '==', 'pendingSellerApproval').get()).docs
+                .where('fundingProcessStage', '==', 'pendingSellerApproval').get()).docs
 
         if (pendingSellerProposals.length) {
             for await (const proposal of pendingSellerProposals) {
