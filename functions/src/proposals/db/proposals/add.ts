@@ -22,10 +22,13 @@ export const addProposal = async (proposal: OmittedConstantProposalKeys) => {
         approvalDate: null,
         votes: {
             circles: {},
-            totalWeightedApproved: 0,
-            totalWeightedAbstained: 0,
-            totalWeightedRejected: 0,
-            totalVotes: 0
+            weightedApproved: 0,
+            weightedAbstained: 0,
+            weightedRejected: 0,
+            total: 0,
+            abstained: 0,
+            approved: 0,
+            rejected: 0
         },
         moderation: {
             flag: MODERATION_FLAGS.visible,

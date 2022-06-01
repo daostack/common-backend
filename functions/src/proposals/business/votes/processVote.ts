@@ -5,6 +5,7 @@ import { CommonError } from '../../../util/errors';
 import { commonsDb } from '../../../commons/db';
 import { CommonMembersSubcollection } from '../../../commons/db/commonMembers';
 import { countVotes } from './countVotes';
+import { db } from '../../../settings';
 
 interface ProcessVote {
   voteId: string
@@ -12,44 +13,49 @@ interface ProcessVote {
 }
 
 export const processVote = async ({ voteId, proposalId }: ProcessVote) => {
+
   try {
-    const proposal = await proposalsDb.get(proposalId, true);
+    db.runTransaction(async transaction => {
+      const proposal = await proposalsDb.transactional.get(transaction, proposalId, true);
 
-    if (proposal.state !== PROPOSAL_STATE.COUNTDOWN) throw new CommonError("Unable to process vote for finalized proposal", { voteId, proposalId })
+      if (proposal.state !== PROPOSAL_STATE.COUNTDOWN) throw new CommonError("Unable to process vote for finalized proposal", { voteId, proposalId })
 
-    const vote = await votesSubcollectionDb.get({ proposalId, voteId }, true);
-    const common = await commonsDb.get(proposal.data.args.commonId);
+      const vote = await votesSubcollectionDb.transactional.get({ transaction, proposalId, voteId }, true);
+      const common = await commonsDb.transactional.get({ transaction, commonId: proposal.data.args.commonId }, true);
 
-    const commonMember = (await CommonMembersSubcollection(common.id).doc(vote.voterId).get()).data()
+      const commonMember = (await transaction.get(CommonMembersSubcollection(common.id).doc(vote.voterId))).data()
 
-    let circleVotedWith: string
+      let circleVotedWith: string
 
-    proposal.global.weights.find(({ circles }) => circles.find(circle => {
-      if (commonMember.circles[circle]) {
-        circleVotedWith = circle;
-        return true
-      }
-    }))
-
-    const prevCircleOutcomeCount = proposal.votes.circles?.[circleVotedWith]?.[vote.outcome];
-    const prevTotalVoteCount = proposal.votes.totalVotes;
-
-    await proposalsDb.update(
-      proposalId,
-      {
-        votes: {
-          circles: {
-            [circleVotedWith]: {
-              [vote.outcome]: prevCircleOutcomeCount ? prevCircleOutcomeCount + 1 : 1
-            }
-          },
-          totalVotes: prevTotalVoteCount + 1
+      proposal.global.weights.find(({ circles }) => circles.find(circle => {
+        if (commonMember.circles[circle]) {
+          circleVotedWith = circle;
+          return true
         }
+      }))
 
-      }
-    );
+      const prevCircleOutcomeCount = proposal.votes.circles?.[circleVotedWith]?.[vote.outcome];
 
-    await countVotes(proposalId)
+      await proposalsDb.transactional.update(
+        transaction,
+        proposalId,
+        {
+          votes: {
+            circles: {
+              [circleVotedWith]: {
+                [vote.outcome]: prevCircleOutcomeCount ? prevCircleOutcomeCount + 1 : 1
+              }
+            },
+            total: proposal.votes.total + 1,
+            [vote.outcome]: proposal.votes[vote.outcome] + 1
+          }
+
+        }
+      );
+
+      await countVotes(proposal, transaction)
+
+    })
 
   } catch (err) {
     logger.error('An error occurred while doing the process vote transaction', err);

@@ -32,7 +32,7 @@ export const getProposal = async (proposalId: string, throwErr = true): Promise<
  *
  * @returns - The found proposal
  */
-export const getProposalTransactional = async (transaction: firestore.Transaction, proposalId: string, throws = false): Promise<Proposal> => {
+export const getProposalTransactional = async (transaction: firestore.Transaction, proposalId: string, throws = false) => {
     if (!proposalId) throw new ArgumentError('proposalId', proposalId);
 
     const proposal = (await transaction.get(ProposalsCollection.doc(proposalId))).data();

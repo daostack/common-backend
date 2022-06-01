@@ -1,6 +1,8 @@
 import { proposalsDb } from "../../db"
 import { PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS"
 import { CommonError } from "../../../util/errors"
+import { Proposal } from "../../../shared/interfaces/proposals/Proposal"
+import { firestore } from "firebase-admin"
 
 const relativeOutcomePercentage = (
     weight: number,
@@ -10,18 +12,18 @@ const relativeOutcomePercentage = (
     return (weight * outcomeCount) / totalVotesForWeight
 }
 
-export const countVotes = async (proposalId: string) => {
+export const countVotes = async (proposal: Proposal, transaction: firestore.Transaction) => {
     const {
         state,
         votes: { circles },
         global: { weights }
-    } = await proposalsDb.get(proposalId, true)
+    } = proposal
 
-    if (state !== PROPOSAL_STATE.COUNTDOWN) throw new CommonError("Unable to process vote for finalized proposal", { proposalId })
+    if (state !== PROPOSAL_STATE.COUNTDOWN) throw new CommonError("Unable to process vote for finalized proposal", { proposal })
 
-    let totalWeightedAbstained = 0,
-        totalWeightedApproved = 0,
-        totalWeightedRejected = 0;
+    let weightedAbstained = 0,
+        weightedApproved = 0,
+        weightedRejected = 0;
 
     weights.forEach(({ circles: circleGroup, value }) => {
         const approvedVotes = circleGroup.reduce((prev: number, next) => {
@@ -41,15 +43,15 @@ export const countVotes = async (proposalId: string) => {
 
         const totalVotesForWeight = approvedVotes + abstainedVotes + rejectedVotes
 
-        totalWeightedApproved =
-            totalWeightedApproved + relativeOutcomePercentage(value, approvedVotes, totalVotesForWeight)
+        weightedApproved =
+            weightedApproved + relativeOutcomePercentage(value, approvedVotes, totalVotesForWeight)
 
-        totalWeightedAbstained =
-            totalWeightedAbstained + relativeOutcomePercentage(value, abstainedVotes, totalVotesForWeight)
+        weightedAbstained =
+            weightedAbstained + relativeOutcomePercentage(value, abstainedVotes, totalVotesForWeight)
 
-        totalWeightedRejected =
-            totalWeightedRejected + relativeOutcomePercentage(value, rejectedVotes, totalVotesForWeight)
+        weightedRejected =
+            weightedRejected + relativeOutcomePercentage(value, rejectedVotes, totalVotesForWeight)
     })
 
-    await proposalsDb.update(proposalId, { votes: { totalWeightedAbstained, totalWeightedApproved, totalWeightedRejected } })
+    await proposalsDb.transactional.update(transaction, proposal.id, { votes: { weightedAbstained, weightedApproved, weightedRejected } })
 }

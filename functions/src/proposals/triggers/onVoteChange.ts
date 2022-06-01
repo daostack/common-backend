@@ -12,6 +12,7 @@ export const onVoteChange = functions.firestore
     if (event.type === EVENT_TYPES.PROCESS_VOTE) {
       if (event.objectIds.length) {
         const [voteId, proposalId] = event.objectIds;
+
         await processVote({ voteId, proposalId });
       }
     }

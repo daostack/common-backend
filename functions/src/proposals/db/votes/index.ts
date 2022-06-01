@@ -4,7 +4,7 @@ import { Vote } from '../../../shared/interfaces';
 import { db } from '../../../util';
 import { addVote } from './add';
 import { deleteVote } from './delete';
-import { getVote } from './get';
+import { getVote, getVoteTransactional } from './get';
 import { updateVote } from './update';
 
 
@@ -24,5 +24,9 @@ export const votesSubcollectionDb = {
     add: addVote,
     get: getVote,
     update: updateVote,
-    delete: deleteVote
+    delete: deleteVote,
+
+    transactional: {
+        get: getVoteTransactional
+    }
 }

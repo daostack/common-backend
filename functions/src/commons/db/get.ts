@@ -2,6 +2,7 @@ import { Nullable } from '../../shared/types/Nullable';
 import { Common } from '../../shared/interfaces/commons/Common';
 import { CommonsCollection } from './index';
 import { ArgumentError, NotFoundError } from '../../util/errors';
+import { firestore } from 'firebase-admin';
 
 /**
  * Gets common by id
@@ -13,7 +14,7 @@ import { ArgumentError, NotFoundError } from '../../util/errors';
  *
  * @returns - The found common
  */
-export const get = async (commonId: string): Promise<Common> => {
+export const get = async (commonId: string, throws = true) => {
     if (!commonId) throw new ArgumentError('commonId', commonId);
 
     const common = (
@@ -24,7 +25,24 @@ export const get = async (commonId: string): Promise<Common> => {
 
     logger.info(common)
 
-    if (!common) throw new NotFoundError(commonId, 'common');
+    if (!common && throws) throw new NotFoundError(commonId, 'common');
+
+    return common;
+};
+
+
+interface GetCommonTransactional {
+    transaction: firestore.Transaction,
+    commonId: string
+}
+
+
+export const getCommonTransactional = async ({ transaction, commonId }: GetCommonTransactional, throws = false) => {
+    if (!commonId) throw new ArgumentError('commonId', commonId);
+
+    const common = (await transaction.get(CommonsCollection.doc(commonId))).data();
+
+    if (!common && throws) throw new NotFoundError(commonId, 'common');
 
     return common;
 };
