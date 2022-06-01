@@ -70,7 +70,7 @@ export const createSeller = async (userId: string) => {
 
     await sellerDb.update(sellerUpdate, userId);
 
-    if (seller.status === SELLER_STATUSES.PENDING) {
+    if (sellerUpdate.status === SELLER_STATUSES.PENDING) {
         const res = await uploadSellerFiles(seller);
 
         if (res.status_code != '0') {
