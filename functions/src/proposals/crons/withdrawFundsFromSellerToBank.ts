@@ -19,6 +19,7 @@ import { getSellers } from '../../payments/providers/payme/payOut/getSellers';
 import { transferFunds } from '../../payments/business/payme/payOut/transferFunds';
 import { getTrusteeStoreKey } from '../../payments/providers/payme/utils';
 import { PaymentError } from '../../util/errors';
+import { SELLER_STATUSES } from '../../shared/enums/SELLER_STATUSES';
 
 
 export const withdrawFundsFromSellerToBank = functions.pubsub
@@ -52,6 +53,11 @@ export const withdrawFundsFromSellerToBank = functions.pubsub
                 } = (await getSellers({ seller_payme_id: [seller.paymeSellerId] })).items[0]
 
                 if (seller_approved) {
+
+                    if (seller.status !== SELLER_STATUSES.APPROVED) {
+                        await sellerDb.update({ status: SELLER_STATUSES.APPROVED }, proposerId)
+                    }
+
                     if (wallet_total) {
                         logger.notice('found money in seller wallet, transferring back to trustee', seller)
                         try {
