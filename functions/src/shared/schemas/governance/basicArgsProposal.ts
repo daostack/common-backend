@@ -3,7 +3,7 @@ import { string, array, object } from 'yup';
 const link = object({
     title: string().required(),
     value: string().required()
-}).noUnknown().strict(true).default(null)
+}).noUnknown().strict(true)
 
 export const basicArgsProposal = object({
     commonId: string().uuid().required(),
@@ -16,9 +16,8 @@ export const basicArgsProposal = object({
 
     images: array().of(link).required(),
 
-    files: array().of(link).required(),
+    files: array().of(link).required()
 
-    links: array().of(link).required()
 });
 
 export interface BasicArgsProposal {
@@ -34,8 +33,5 @@ export interface BasicArgsProposal {
 
     files: { title: string, value: string }[]
 
-    links: {
-        title: string
-        value: string
-    }[]
+    links: { title: string, value: string }[]
 }

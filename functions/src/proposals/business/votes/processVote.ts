@@ -25,18 +25,19 @@ export const processVote = async ({ voteId, proposalId }: ProcessVote) => {
 
       const commonMember = (await transaction.get(CommonMembersSubcollection(common.id).doc(vote.voterId))).data()
 
-      let circleVotedWith: string
+      let circleVotedWith: number
 
-      proposal.global.weights.find(({ circles }) => circles.find(circle => {
-        if (commonMember.circles[circle]) {
-          circleVotedWith = circle;
+      proposal.global.weights.find(({ circles }) => {
+        if (commonMember.circles & circles) {
+          circleVotedWith = circles;
           return true
         }
-      }))
+      }
+      )
 
       const prevCircleOutcomeCount = proposal.votes.circles?.[circleVotedWith]?.[vote.outcome];
 
-      await proposalsDb.transactional.update(
+      const { votes } = await proposalsDb.transactional.update(
         transaction,
         proposalId,
         {
@@ -53,7 +54,7 @@ export const processVote = async ({ voteId, proposalId }: ProcessVote) => {
         }
       );
 
-      await countVotes(proposal, transaction)
+      await countVotes(proposal, votes, transaction)
 
     })
 

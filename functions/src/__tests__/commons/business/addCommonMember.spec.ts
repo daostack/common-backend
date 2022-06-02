@@ -17,7 +17,7 @@ import { CommonMember } from '../../../shared/interfaces/commons/CommonMember';
 import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
 import { IEvent } from '../../../shared/interfaces/events/IEvent';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { Circle } from '../../../shared/interfaces/governance/Circles';
+import { Circle, circleIndex } from '../../../shared/interfaces/governance/Circles';
 import { Governance } from '../../../shared/interfaces/governance/Governance';
 
 
@@ -49,7 +49,7 @@ describe("addCommonMember", () => {
 
     const userId = 'user'
 
-    const circles = { 'circle': true } as { [x in string]: true }
+    const circles = [1] as circleIndex[]
 
     const reputation = {}
 

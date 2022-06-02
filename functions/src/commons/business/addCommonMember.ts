@@ -9,32 +9,34 @@ import { isCommonMember } from './';
 import { Reputation } from '../../shared/interfaces/governance/Reputation';
 import { CommonMembersSubcollection } from '../db/commonMembers';
 import { governanceDb } from '../../governance/db';
-
+import { circleIndex } from '../../shared/interfaces/governance/Circles';
+import { generateCirclesBinaryNumber } from '../../util/helpers/circlesBinary';
 
 export const addCommonMember = async (
   common: Common,
   userId: string,
-  circles: { [key in string]: true },
+  circles: circleIndex[],
   reputation: Partial<Reputation>
 ) => {
   if (await isCommonMember(common.id, userId)) throw new ArgumentError("Already a common member", userId)
 
   const governance = await governanceDb.get({ governanceId: common.governanceId })
 
+  const circlesBin = generateCirclesBinaryNumber(circles)
+
   let allowedActions = {}
   let allowedProposals = {}
 
-  Object.keys(circles).forEach(circle => {
+  circles.forEach(circle => {
     allowedActions = { ...allowedActions, ...governance.circles[circle].allowedActions }
     allowedProposals = { ...allowedProposals, ...governance.circles[circle].allowedProposals }
   })
-
 
   await CommonMembersSubcollection(common.id).doc(userId).set({
     userId,
     joinedAt: firestore.Timestamp.now(),
     tokenBalance: 0,
-    circles,
+    circles: circlesBin,
     allowedActions,
     allowedProposals,
     reputation

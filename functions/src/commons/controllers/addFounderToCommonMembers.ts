@@ -6,6 +6,7 @@ import { commonsDb } from '../db';
 import { ArgumentError } from '../../util/errors';
 import { governanceDb } from '../../governance/db';
 import { COMMON_STATE } from '../../shared/enums/COMMON_STATE';
+import { circleIndex } from '../../shared/interfaces/governance/Circles';
 
 
 export const addFounderToCommonMembers = async (req: Request, res: Response, next: NextFunction) =>
@@ -29,7 +30,7 @@ export const addFounderToCommonMembers = async (req: Request, res: Response, nex
                 if (!governance.circles[circle]) throw new ArgumentError("Circle doesnt exists on governance", circle)
             })
 
-            return await commonsServices.addFounderToCommonMembers({ userId, common, circles: validatedPayload.circles });
+            return await commonsServices.addFounderToCommonMembers({ userId, common, circles: validatedPayload.circles as circleIndex[] });
         },
         {
             req,

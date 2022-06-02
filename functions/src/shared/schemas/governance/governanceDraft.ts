@@ -20,7 +20,6 @@ const reputation = object({
 }).strict(true).noUnknown(true)
 
 const circle = object({
-    id: string().uuid().required(),
     name: string().required(),
     reputation: reputation.required(),
     allowedActions: object().required(),
@@ -42,7 +41,7 @@ const actions = object({
 
 
 const weight = object({
-    circles: array().of(string().uuid()).min(1).required(),
+    circles: array().of(number().min(0).max(31)).min(1).required(),
     value: number().min(0).max(100).required()
 }).strict(true).noUnknown(true);
 
@@ -69,7 +68,7 @@ const fundingAllocationProposal = object({
 
 const memberAdmittanceProposal = object({
     global: globalProposalRules.required(),
-    local: object({ defaultCircle: string().default(null), optimisticAdmittance: boolean() }).required(),
+    local: object({ defaultCircle: number().min(0).max(31).required(), optimisticAdmittance: boolean() }).required(),
     limitations: object({}).required()
 }).default(undefined).strict(true).noUnknown(true)
 
@@ -117,7 +116,7 @@ const unstructuredRule = object({
 
 
 export const governanceSchema = object({
-    circles: array().of(circle).min(1).required(),
+    circles: array().of(circle).min(1).max(32).required(),
 
     actions: actions.required(),
 

@@ -3,6 +3,8 @@ import { PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS"
 import { CommonError } from "../../../util/errors"
 import { Proposal } from "../../../shared/interfaces/proposals/Proposal"
 import { firestore } from "firebase-admin"
+import { CalculatedVotes } from "../../../shared/interfaces/governance/proposals/BaseProposal"
+import { RecursivePartial } from "../../../shared/utils/RecursivePartial"
 
 const relativeOutcomePercentage = (
     weight: number,
@@ -12,12 +14,13 @@ const relativeOutcomePercentage = (
     return (weight * outcomeCount) / totalVotesForWeight
 }
 
-export const countVotes = async (proposal: Proposal, transaction: firestore.Transaction) => {
+export const countVotes = async (proposal: Proposal, votes: RecursivePartial<CalculatedVotes>, transaction: firestore.Transaction) => {
     const {
         state,
-        votes: { circles },
         global: { weights }
     } = proposal
+
+    const { circles } = votes
 
     if (state !== PROPOSAL_STATE.COUNTDOWN) throw new CommonError("Unable to process vote for finalized proposal", { proposal })
 
@@ -26,20 +29,11 @@ export const countVotes = async (proposal: Proposal, transaction: firestore.Tran
         weightedRejected = 0;
 
     weights.forEach(({ circles: circleGroup, value }) => {
-        const approvedVotes = circleGroup.reduce((prev: number, next) => {
-            if (circles[next]?.approved) return prev + circles[next].approved
-            else return prev
-        }, 0)
+        const approvedVotes = circles[circleGroup]?.approved || 0
 
-        const abstainedVotes = circleGroup.reduce((prev: number, next) => {
-            if (circles[next]?.abstained) return prev + circles[next].abstained
-            else return prev
-        }, 0)
+        const abstainedVotes = circles[circleGroup]?.abstained || 0
 
-        const rejectedVotes = circleGroup.reduce((prev: number, next) => {
-            if (circles[next]?.rejected) return prev + circles[next].rejected
-            else return prev
-        }, 0)
+        const rejectedVotes = circles[circleGroup]?.rejected || 0
 
         const totalVotesForWeight = approvedVotes + abstainedVotes + rejectedVotes
 
