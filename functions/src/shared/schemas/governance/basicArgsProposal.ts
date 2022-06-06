@@ -16,6 +16,8 @@ export const basicArgsProposal = object({
 
     images: array().of(link).required(),
 
+    links: array().of(link).required(),
+
     files: array().of(link).required()
 
 });
