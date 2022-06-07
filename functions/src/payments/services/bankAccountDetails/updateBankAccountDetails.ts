@@ -17,14 +17,17 @@ export const updateBankAccountDetails = async (details: Partial<IOnlyBankAccount
     } catch (e) {
       throw new CommonError('Could not update bank account details', e)
     }
-  
+
     let seller = await sellerDb.get( { userId } )
     if ( seller && !seller.paymeSellerId ) {
-      return await createSeller( userId )
+      let res = await createSeller( userId )
+      if ( res.lastError ) {
+        throw new CommonError('Updated bank account, but could not create seller for this user - payme error: ' + res.lastError, {});
+      }
     }
 
     if ( after?.identificationDocs &&
-         seller?.status === SELLER_STATUSES.PENDING &&
+         seller?.status != SELLER_STATUSES.APPROVED &&
          !_.isEqual( before.identificationDocs, after.identificationDocs )
     ) {
       const res = await uploadSellerFiles( seller );

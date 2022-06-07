@@ -18,25 +18,11 @@ export const updateBankAccountDetails = async (req, res, next) =>
             if (!data) throw new NotFoundError(userId);
 
             await validate(req.body, bankAccountDetailsUpdateValidationSchema);
-
-            if(req.query.isSellerBankAccountDetails) {
-                logger.info('Updating seller\'s bank account details', { userId }, { ...req.body });
-
-                const seller = await sellerDb.get(userId);
-
-                if ( !seller ) {
-                    throw new CommonError( 'Seller does not exist', req.body );
-                }
-
-                if ( seller.status == SELLER_STATUSES.APPROVED ) {
-                    throw new CommonError( 'Cannot update bank account details for an approved seller', req.body );
-                }
-
-                logger.info('Updating bank account details', { userId }, { ...req.body });
-                return await BankAccountDetailsDb.update( { ...req.body }, userId )
+            
+            const seller = await sellerDb.get( { userId } );
+            if ( seller && seller.status == SELLER_STATUSES.APPROVED ) {
+                throw new CommonError( 'Cannot update bank account details for an approved seller', req.body );
             }
-
-            logger.info('Updating bank account details', { userId }, { ...req.body });
 
             return await bankAccountDetailsService.updateBankAccountDetails(req.body, userId);
         },
