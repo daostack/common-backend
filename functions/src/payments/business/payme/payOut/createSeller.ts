@@ -24,26 +24,29 @@ export const createSeller = async (userId: string) => {
     if (!seller) throw new CommonError("Seller bankAccountDetails was not found", { userId })
 
     const sellerRequest: ISellerCreationRequest = {
-        id: seller.id,
+        seller_id: seller.id,
         payme_client_key: await getClientKey(),
         seller_first_name: user.firstName,
         seller_last_name: user.lastName,
         seller_email: user.email,
-        description: `Wallet`,
+        seller_description: `Wallet`,
         seller_inc: 0,
-        gender: bankAccountDetails.gender,
-        bank_code: bankAccountDetails.bankCode,
-        bank_branch: bankAccountDetails.branchNumber,
-        bank_account_number: bankAccountDetails.accountNumber,
-        address_city: bankAccountDetails.city,
-        address_street: bankAccountDetails.streetAddress,
-        address_street_number: bankAccountDetails.streetNumber,
-        address_country: bankAccountDetails.country,
+        seller_gender: bankAccountDetails.gender,
+        seller_bank_code: bankAccountDetails.bankCode,
+        seller_bank_branch: bankAccountDetails.branchNumber,
+        seller_bank_account_number: bankAccountDetails.accountNumber,
+        seller_address_city: bankAccountDetails.city,
+        seller_address_street: bankAccountDetails.streetAddress,
+        seller_address_street_number: bankAccountDetails.streetNumber,
+        seller_address_country: bankAccountDetails.country,
         seller_social_id: bankAccountDetails.socialId,
         seller_phone: bankAccountDetails.phoneNumber,
-        birthdate: bankAccountDetails.birthdate,
-        social_id_issued: bankAccountDetails.socialIdIssueDate
+        seller_birthdate: bankAccountDetails.birthdate,
+        seller_social_id_issued: bankAccountDetails.socialIdIssueDate
     };
+
+sellerRequest.seller_email = "noam1@noam.com"
+
 
     logger.notice("Trying to create a seller (PayMe)...", sellerRequest);
 
