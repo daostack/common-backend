@@ -1,5 +1,3 @@
-import { firestore } from 'firebase-admin';
-
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { Common } from '../../shared/interfaces/commons/Common';
 import { commonsDb } from '../db';
@@ -7,10 +5,10 @@ import { createEvent } from '../../util/db/eventDbService';
 import { ArgumentError } from '../../util/errors';
 import { isCommonMember } from './';
 import { Reputation } from '../../shared/interfaces/governance/Reputation';
-import { CommonMembersSubcollection } from '../db/commonMembers';
 import { governanceDb } from '../../governance/db';
 import { circleIndex } from '../../shared/interfaces/governance/Circles';
 import { generateCirclesBinaryNumber } from '../../util/helpers/circlesBinary';
+import { CommonMembersSubcollectionDb } from '../db/commonMembers';
 
 export const addCommonMember = async (
   common: Common,
@@ -32,15 +30,17 @@ export const addCommonMember = async (
     allowedProposals = { ...allowedProposals, ...governance.circles[circle].allowedProposals }
   })
 
-  await CommonMembersSubcollection(common.id).doc(userId).set({
-    userId,
-    joinedAt: firestore.Timestamp.now(),
-    tokenBalance: 0,
-    circles: circlesBin,
-    allowedActions,
-    allowedProposals,
-    reputation
-  });
+  await CommonMembersSubcollectionDb.add(
+    {
+      commonId: common.id,
+      commonMember: {
+        userId,
+        circles: circlesBin,
+        allowedActions,
+        allowedProposals,
+        reputation
+      }
+    })
 
   await commonsDb.update({ memberCount: common.memberCount + 1 }, common.id)
 

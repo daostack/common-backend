@@ -1,8 +1,7 @@
 import { commonsDb } from '../db';
-import { UnauthorizedError } from '../../util/errors';
+import { CommonError } from '../../util/errors';
 import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { hasPermission } from '../../users/business';
 import { CommonUpdatePayload } from '../../shared/types/CommonUpdatePayload';
 import { CommonUpdate } from '../../shared/interfaces/commons/Common';
 
@@ -13,7 +12,9 @@ import { CommonUpdate } from '../../shared/interfaces/commons/Common';
  */
 export const update = async (payload: CommonUpdatePayload): Promise<CommonUpdate> => {
 
-    if (!await hasPermission()) throw new UnauthorizedError();
+    const { founderId } = await commonsDb.get(payload.commonId, true)
+
+    if (payload.userId !== founderId) throw new CommonError('User not permitted', payload);
 
     const updatedCommon = await commonsDb.update(payload.changes, payload.commonId);
 

@@ -1,0 +1,24 @@
+import { firestore } from "firebase-admin";
+import { v4 } from "uuid";
+import { CommonMembersSubcollection } from ".";
+import { CommonMember } from '../../../shared/interfaces/commons/CommonMember';
+
+interface AddCommonMember {
+    commonId: string,
+    commonMember: Omit<CommonMember, "tokenBalance" | 'joinedAt'>
+}
+
+export const add = async ({ commonId, commonMember }: AddCommonMember) => {
+
+    const id = v4()
+
+    const memberDoc = {
+        joinedAt: firestore.Timestamp.now(),
+        tokenBalance: 0,
+        ...commonMember
+    }
+
+    await CommonMembersSubcollection(commonId).doc(id).set(memberDoc);
+
+    return memberDoc;
+}
