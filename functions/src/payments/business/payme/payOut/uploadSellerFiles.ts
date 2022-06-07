@@ -11,6 +11,7 @@ import { ISeller } from '../../../../shared/interfaces/payments/payme/ISeller';
 import { BankAccountDetailsDb } from '../../../../payments/db/bankAccountDetails';
 
 export const uploadSellerFiles = async (seller: Partial<ISeller>) => {
+
     if (!seller.userId) throw new NotImplementedError('No userId for this seller.');
 
     if (!seller.paymeSellerId) throw new NotImplementedError('Seller does not have a payme-seller-id.');

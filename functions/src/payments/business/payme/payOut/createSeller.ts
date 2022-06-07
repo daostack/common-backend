@@ -45,8 +45,6 @@ export const createSeller = async (userId: string) => {
         seller_social_id_issued: bankAccountDetails.socialIdIssueDate
     };
 
-sellerRequest.seller_email = "debug_test@daostack.io"
-
     logger.notice("Trying to create a seller (PayMe)...", sellerRequest);
 
     await validate(sellerRequest, createSellerRequestValidationSchema);
