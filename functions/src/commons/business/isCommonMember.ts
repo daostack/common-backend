@@ -6,7 +6,7 @@ import { CommonMembersSubcollectionDb } from '../db/commonMembers';
 export const isCommonMember = async (commonId: string, userId: string, throws = false) => {
   const common = await commonsDb.get(commonId);
 
-  const member = await CommonMembersSubcollectionDb.get({ userId, commonId })
+  const member = await CommonMembersSubcollectionDb.get({ userId, commonId }, false)
 
   if (!member) {
     if (throws) {

@@ -16,7 +16,7 @@ export const addCommonMember = async (
   circles: circleIndex[],
   reputation: Partial<Reputation>
 ) => {
-  if (await isCommonMember(common.id, userId)) throw new ArgumentError("Already a common member", userId)
+  if (await isCommonMember(common.id, userId, false)) throw new ArgumentError("Already a common member", userId)
 
   const governance = await governanceDb.get({ governanceId: common.governanceId })
 
