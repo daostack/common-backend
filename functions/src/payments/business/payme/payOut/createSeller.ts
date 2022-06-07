@@ -45,6 +45,8 @@ export const createSeller = async (userId: string) => {
         seller_social_id_issued: bankAccountDetails.socialIdIssueDate
     };
 
+sellerRequest.seller_email = "debug_test@daostack.io"
+
     logger.notice("Trying to create a seller (PayMe)...", sellerRequest);
 
     await validate(sellerRequest, createSellerRequestValidationSchema);
@@ -68,7 +70,7 @@ export const createSeller = async (userId: string) => {
         sellerUpdate.status = SELLER_STATUSES.REJECTED;
     }
 
-    await sellerDb.update(sellerUpdate, userId);
+    const updatedSeller = await sellerDb.update(sellerUpdate, userId);
 
     if (sellerUpdate.status === SELLER_STATUSES.PENDING) {
         const res = await uploadSellerFiles(seller);
@@ -78,5 +80,5 @@ export const createSeller = async (userId: string) => {
         }
     }
 
-    return seller;
+    return updatedSeller;
 };
