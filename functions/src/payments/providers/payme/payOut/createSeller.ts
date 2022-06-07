@@ -1,4 +1,4 @@
-import axios from 'axios';
+import { axios } from '../../../../util/axios';
 import { externalRequestExecutor } from '../../../../util';
 import { ERROR_CODES } from '../../../../shared/enums/ERROR_CODES';
 import { paymeApi } from '../../../../settings';
@@ -13,7 +13,6 @@ export const createSeller = async (body: ISellerCreationRequest): Promise<any> =
                 },
                 ...body
             };
-
             return await axios.post(`${paymeApi}/create-seller`, options)
         },
         {
