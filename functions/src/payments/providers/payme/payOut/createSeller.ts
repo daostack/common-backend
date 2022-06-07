@@ -13,8 +13,7 @@ export const createSeller = async (body: ISellerCreationRequest): Promise<any> =
                 },
                 ...body
             };
-            const response = await axios.post(`${paymeApi}/create-seller`, options)
-            return response
+            return await axios.post(`${paymeApi}/create-seller`, options)
         },
         {
             errorCode: ERROR_CODES.PayMeError,

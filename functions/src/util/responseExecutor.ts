@@ -23,6 +23,7 @@ export const responseExecutor: IResponseExecutor = async (action, { req, res, ne
 
     logger.info(`Request action successfully finished execution.`, {
       requestId: req.requestId,
+
       result: actionResult
     });
 
