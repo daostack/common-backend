@@ -13,7 +13,6 @@ export const createSeller = async (body: ISellerCreationRequest): Promise<any> =
                 },
                 ...body
             };
-
             return await axios.post(`${paymeApi}/create-seller`, options)
         },
         {

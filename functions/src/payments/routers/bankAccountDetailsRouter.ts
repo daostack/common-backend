@@ -12,5 +12,4 @@ bankAccountDetailsRouter.get('/get', getBankAccountDetails);
 
 bankAccountDetailsRouter.delete('/delete', deleteBankAccountDetails);
 
-//if seller's bankAccountDetails should be updated - add '?isSellerBankAccountDetails=true' param to the query string
 bankAccountDetailsRouter.patch('/update', updateBankAccountDetails);
