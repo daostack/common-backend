@@ -4,13 +4,13 @@ import { ProposalsCollection, proposalsDb } from '../../db';
 import { MemberAdmittance } from '../../../shared/interfaces/governance/proposals/MemberAdmittance';
 import { STATUS_CODES } from '../../../shared/enums/STATUS_CODES';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { PROPOSAL_TYPES } from '../../../shared/enums/PROPOSAL_TYPES';
 import { BasicArgsProposal } from '../../../shared/schemas/governance/basicArgsProposal';
 import { CommonError } from '../../../util/errors';
 import { isCommonMember } from '../../../commons/business';
 import { createEvent } from '../../../util/db/eventDbService';
 import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 import { governanceDb } from '../../../governance/db';
+import { genericWhere } from '../../../util/db/genericWhere';
 
 
 export const createMemberAdmittance = async (payload: BasicArgsProposal) => {
@@ -24,9 +24,18 @@ export const createMemberAdmittance = async (payload: BasicArgsProposal) => {
         links } = payload;
 
 
-    const { proposals: { MEMBER_ADMITTANCE: { global, local: { defaultCircle, optimisticAdmittance }, limitations } } } = await governanceDb.get({ commonId })
+    const {
+        proposals:
+        {
+            MEMBER_ADMITTANCE:
+            { global,
+                local: { defaultCircle, optimisticAdmittance },
+                limitations
+            }
+        }
+    } = await governanceDb.get({ commonId })
 
-    if (await isCommonMember(commonId, proposerId))
+    if (await isCommonMember(commonId, proposerId, false))
         throw new CommonError(
             'User tried to create join request in common, that is a member of',
             {
@@ -37,14 +46,18 @@ export const createMemberAdmittance = async (payload: BasicArgsProposal) => {
         );
 
     // Check if the user has ongoing join request
-    const activeUserJoinRequest = await ProposalsCollection.
-        where('proposerId', '==', proposerId)
-        .where('commonId', '==', commonId)
-        .where('state', '==', PROPOSAL_STATE.COUNTDOWN)
-        .where('type', '==', PROPOSAL_TYPES.JOIN_REQUEST)
-        .get();
+    const activeUserJoinRequest = await genericWhere(ProposalsCollection, {
+        type: PROPOSALS.MEMBER_ADMITTANCE,
+        data: {
+            args: {
+                proposerId,
+                commonId
+            }
+        },
+        state: PROPOSAL_STATE.COUNTDOWN
+    })
 
-    if (!activeUserJoinRequest.empty)
+    if (activeUserJoinRequest.length)
         throw new CommonError(
             'User with ongoing member admittance request tried to create new one',
             {
@@ -54,7 +67,6 @@ export const createMemberAdmittance = async (payload: BasicArgsProposal) => {
             }
         );
 
-    // Create the document and save it
     const memberAdmittance = await proposalsDb.add({
         data: {
             expiresOn: firestore.Timestamp.fromDate(dayjs().add(global.duration, 'h').toDate()),

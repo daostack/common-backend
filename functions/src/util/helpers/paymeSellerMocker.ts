@@ -1,18 +1,16 @@
 import { v4 } from 'uuid';
+import { ISellerCreationRequest } from '../../shared/interfaces/payments/payme/ISellerCreationRequest';
 
-export const sellerRandomMock = (payme_client_key, seller_id) => {
+export const sellerRandomMock = (payme_client_key, seller_id): ISellerCreationRequest => {
     return {
         seller_id,
         payme_client_key,
         seller_first_name: 'what',
         seller_last_name: 'whatson',
         seller_email: `${v4()}@test.com`,
-        seller_site_url: 'common.io',
         seller_description: 'common.io manager',
-        seller_person_business_type: 2000,
         seller_inc: 0,
         seller_gender: 0,
-        seller_registration_date: '01/01/2022',
         seller_bank_code: 54,
         seller_bank_branch: 123,
         seller_bank_account_number: Math.floor(Math.random() * (999999 - 100000) + 100000),

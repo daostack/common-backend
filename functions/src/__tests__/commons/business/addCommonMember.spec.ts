@@ -2,22 +2,22 @@ import sinon, { SinonStub } from 'sinon'
 import { describe, it } from "mocha";
 import { expect } from "chai";
 
+import { firestore } from "firebase-admin";
 
-import { addCommonMember } from '../../../commons/business/addCommonMember'
 import { Common } from "../../../shared/interfaces/commons/Common";
+import { addCommonMember } from '../../../commons/business/addCommonMember'
 import { COMMON_REGISTERED } from "../../../shared/enums/COMMON_REGISTERED";
 import { COMMON_STATE } from "../../../shared/enums/COMMON_STATE";
-import { firestore } from "firebase-admin";
-import { commonsDb } from '../../../commons/db';
 import * as isCommonMember from '../../../commons/business/isCommonMember';
-import * as commonMembers from '../../../commons/db/commonMembers';
-import { governanceDb } from '../../../governance/db/index'
 import * as eventDb from '../../../util/db/eventDbService'
+import { commonsDb } from '../../../commons/db';
+import { governanceDb } from '../../../governance/db/index'
+import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
 import { CommonMember } from '../../../shared/interfaces/commons/CommonMember';
 import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
 import { IEvent } from '../../../shared/interfaces/events/IEvent';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { Circle, circleIndex } from '../../../shared/interfaces/governance/Circles';
+import { circleIndex } from '../../../shared/interfaces/governance/Circles';
 import { Governance } from '../../../shared/interfaces/governance/Governance';
 
 
@@ -49,53 +49,40 @@ describe("addCommonMember", () => {
 
     const userId = 'user'
 
-    const circles = [1] as circleIndex[]
+    const circles = [0] as circleIndex[]
 
     const reputation = {}
 
-    const setSpy = sinon.spy();
+    const addSpy = sinon.spy();
     const updateSpy = sinon.spy();
     const eventSpy = sinon.spy();
 
-    let commonMembersCollectionStub: SinonStub;
+    let CommonMembersSubcollectionDbStub: SinonStub;
     let governanceCollectionStub: SinonStub;
     let eventDbStub: SinonStub;
     let isCommonMemberStub: SinonStub;
     let commonDbStub: SinonStub;
 
     beforeEach(() => {
-        commonMembersCollectionStub = sinon.stub(commonMembers, "CommonMembersSubcollection")
-            .callsFake((_commonId) => {
-                return {
-                    doc: (_userId) => {
-                        return {
-                            set: async (payload) => {
-                                setSpy(payload)
-                                return true
-                            }
-                        }
-                    }
-                } as unknown as firestore.CollectionReference<CommonMember>
+        CommonMembersSubcollectionDbStub = sinon.stub(CommonMembersSubcollectionDb, "add")
+            .callsFake(async ({ commonId, commonMember }) => {
+                addSpy({ commonId, commonMember })
+                return { commonId, commonMember } as unknown as CommonMember
             })
 
         governanceCollectionStub = sinon.stub(governanceDb, 'get')
             .callsFake(async (_args) => {
                 return {
-                    circles:
-                    {
-                        circle:
-                            {
-                                id: 'testCircle',
-                                name: "test",
-                                reputation: {},
-                                allowedActions: {
-                                    VIEW_PROPOSAL: true
-                                },
-                                allowedProposals: {
-                                    FUNDS_ALLOCATION: true
-                                }
-                            } as Circle
-                    }
+                    circles: [{
+                        name: "test",
+                        reputation: {},
+                        allowedActions: {
+                            VIEW_PROPOSAL: true
+                        },
+                        allowedProposals: {
+                            FUNDS_ALLOCATION: true
+                        }
+                    }]
                 } as unknown as Governance
             })
 
@@ -116,12 +103,12 @@ describe("addCommonMember", () => {
     })
 
     afterEach(() => {
-        commonMembersCollectionStub.restore()
+        CommonMembersSubcollectionDbStub.restore()
         governanceCollectionStub.restore()
         isCommonMemberStub.restore()
         commonDbStub.restore()
         eventDbStub.restore()
-        setSpy.resetHistory()
+        addSpy.resetHistory()
         updateSpy.resetHistory()
         eventSpy.resetHistory()
     })
@@ -138,22 +125,20 @@ describe("addCommonMember", () => {
 
     })
 
-    it('should call `CommonMembersSubcollection` if not common member with correct payload', async () => {
+    it('should call `CommonMembersSubcollectionDb.add` if not common member with correct payload', async () => {
         isCommonMemberStub.withArgs(common.id, userId).returns(new Promise((res, _rej) => res(false)))
 
         await addCommonMember(common, userId, circles, reputation)
 
-        expect(setSpy.getCall(0).calledWith(sinon.match({
-            userId,
-            tokenBalance: 0,
-            circles,
-            allowedActions: {
-                VIEW_PROPOSAL: true
-            },
-            allowedProposals: {
-                FUNDS_ALLOCATION: true
-            },
-            reputation
+        expect(addSpy.getCall(0).calledWith(sinon.match({
+            commonId: 'test-common-id',
+            commonMember: {
+                userId: 'user',
+                circles: 2147483648,
+                allowedActions: { VIEW_PROPOSAL: true },
+                allowedProposals: { FUNDS_ALLOCATION: true },
+                reputation: {}
+            }
         }))).to.be.true
     })
 
