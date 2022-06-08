@@ -22,10 +22,6 @@ export const getSeller = async ({ userId, sellerId }: IGetSellerArgs, throwErr =
       throw new NotFoundError(sellerId, 'seller');
     }
 
-    if (!seller) {
-      return
-    }
-
     return seller;
   }
 
