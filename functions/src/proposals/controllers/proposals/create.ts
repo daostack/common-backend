@@ -6,11 +6,17 @@ import { ArgumentError, CommonError } from '../../../util/errors';
 
 import { memberAdmittanceArgs } from '../../../shared/schemas/governance/memberAdmittance';
 import { fundsAllocationArgs } from '../../../shared/schemas/governance/fundsAllocation';
+import { assignCircleArgs } from '../../../shared/schemas/governance/assignCircle';
+import { removeCircleArgs } from '../../../shared/schemas/governance/removeCircle';
 
 import { createFundsAllocation } from '../../services/proposals/createFundsAllocation';
 import { createMemberAdmittance } from '../../services/proposals/createMemberAdmittance';
-import { hasPermission } from '../../../users/business';
+import { createAssignCircle } from '../../services/proposals/createAssignCircle';
+import { createRemoveCircle } from '../../services/proposals/createRemoveCircle';
+
+
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
+import { hasPermission } from '../../../users/business';
 
 
 export const create = async (req: Request, res: Response, next: NextFunction) => {
@@ -28,6 +34,16 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
             if (type === PROPOSALS.FUNDS_ALLOCATION) {
                 const validatedPayload = await fundsAllocationArgs.validate({ ...args, proposerId: req.user.uid })
                 return createFundsAllocation(validatedPayload);
+            }
+
+            if (type === PROPOSALS.ASSIGN_CIRCLE) {
+                const validatedPayload = await assignCircleArgs.validate({ ...args, proposerId: req.user.uid })
+                return createAssignCircle(validatedPayload);
+            }
+
+            if (type === PROPOSALS.REMOVE_CIRCLE) {
+                const validatedPayload = await removeCircleArgs.validate({ ...args, proposerId: req.user.uid })
+                return createRemoveCircle(validatedPayload);
             }
 
             if (type === PROPOSALS.MEMBER_ADMITTANCE) {

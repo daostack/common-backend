@@ -7,9 +7,6 @@ interface Query {
   key: PROPOSALS | ACTIONS
 }
 
-/**
- * based on circle, needs refactoring
- */
 export const hasPermission = async ({ commonMember, key }: Query) => {
 
   if (key in PROPOSALS) {

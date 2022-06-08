@@ -11,6 +11,37 @@ import { generateCirclesBinaryNumber } from '../../util/helpers/circlesBinary';
 import { PROPOSALS } from '../../shared/enums/governance/PROPOSALS';
 
 
+
+const proposalValidationAndFormat = (circles, unformattedProposal) => {
+    const usedCircles = {}
+    const binaryWeights: { circles: number, value: number }[] = []
+    let weightSum = 0
+
+    unformattedProposal.global.weights.forEach((weight) => {
+        weight.circles.forEach(number => {
+            if (!circles[number]) throw new ArgumentError("circle doesnt exist in governance definition", number)
+            if (usedCircles[number]) throw new ArgumentError("cant reuse circle in weight", unformattedProposal)
+            else usedCircles[number] = number
+        })
+        weightSum = weightSum + weight.value;
+        binaryWeights.push({ circles: generateCirclesBinaryNumber(weight.circles), value: weight.value })
+    })
+
+    if (weightSum !== 100) throw new ArgumentError("proposal with sum of weights is not 100", unformattedProposal)
+    if (!binaryWeights.length) throw new ArgumentError("created a proposal definition without weights", unformattedProposal)
+
+    const sortedWeights = binaryWeights.sort((a, b) => -a.value + b.value)
+
+    return {
+        ...unformattedProposal,
+        global: {
+            ...unformattedProposal.global,
+            weights: sortedWeights
+        }
+    }
+}
+
+
 /**
  * The assumption is the common already exists as draft
  */
@@ -40,7 +71,9 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
             const governanceActions = Object.keys(actions)
             const governanceProposals = Object.keys(proposals)
 
-            const formattedCircles = circles.reduce((prev, next) => {
+            const formattedProposals = {};
+
+            const formattedCircles = circles.reduce((prev, next, index) => {
 
                 const allowedActions = Object.keys(next.allowedActions);
                 const allowedProposals = Object.keys(next.allowedProposals);
@@ -51,38 +84,20 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
                 if (!actionsContained) throw new ArgumentError("actions in circle are not contained in the governance definition", next)
                 if (!proposalsContained) throw new ArgumentError("proposals in circle are not contained in the governance definition", next)
 
-                return [...prev, next];
-            }, [])
+                if (!formattedProposals[PROPOSALS.ASSIGN_CIRCLE]) formattedProposals[PROPOSALS.ASSIGN_CIRCLE] = {}
+                if (!formattedProposals[PROPOSALS.REMOVE_CIRCLE]) formattedProposals[PROPOSALS.REMOVE_CIRCLE] = {}
 
-            const formattedProposals = {};
+                formattedProposals[PROPOSALS.ASSIGN_CIRCLE][index] = proposalValidationAndFormat(circles, next.assignProposalDefinition)
+                formattedProposals[PROPOSALS.REMOVE_CIRCLE][index] = proposalValidationAndFormat(circles, next.removeProposalDefinition)
+
+                delete next.assignProposalDefinition
+                delete next.removeProposalDefinition
+
+                return [...prev, next];
+            }, []);
 
             (Object.keys(proposals) as Array<keyof typeof proposals>).forEach((proposalKey) => {
-                const usedCircles = {}
-                const binaryWeights: { [key in PROPOSALS]?: { circles: number, value: number }[] } = {}
-                let weightSum = 0
-
-                proposals[proposalKey].global.weights.forEach((weight) => {
-                    weight.circles.forEach(number => {
-                        if (!circles[number]) throw new ArgumentError("circle doesnt exist in governance definition", number)
-                        if (usedCircles[number]) throw new ArgumentError("cant reuse circle in weight", proposals[proposalKey])
-                        else usedCircles[number] = number
-                    })
-                    weightSum = weightSum + weight.value;
-                    binaryWeights[proposalKey] = binaryWeights[proposalKey] ?
-                        [...binaryWeights[proposalKey], { circles: generateCirclesBinaryNumber(weight.circles), value: weight.value }] :
-                        [{ circles: generateCirclesBinaryNumber(weight.circles), value: weight.value }]
-                })
-
-                if (weightSum !== 100) throw new ArgumentError("proposal with sum of weights is not 100", proposals[proposalKey])
-                if (!binaryWeights[proposalKey]?.length) throw new ArgumentError("created a proposal definition without weights", proposals[proposalKey])
-
-                formattedProposals[proposalKey] = {
-                    ...proposals[proposalKey],
-                    global: {
-                        ...proposals[proposalKey].global,
-                        weights: binaryWeights[proposalKey].sort((a, b) => -a.value + b.value)
-                    }
-                }
+                formattedProposals[proposalKey] = proposalValidationAndFormat(circles, proposals[proposalKey])
             })
 
             const formattedUnstructuredRules = unstructuredRules.reduce((prev, next) => ({ ...prev, [v4()]: next }), {})

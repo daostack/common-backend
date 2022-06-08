@@ -3,7 +3,10 @@ import { BaseEntity } from "../../BaseEntity"
 import { FundsAllocation } from "./FundsAllocation";
 import { FundsRequest } from "./FundsRequest"
 import { MemberAdmittance } from "./MemberAdmittance"
+import { AssignCircle } from "./AssignCircle"
+import { RemoveCircle } from "./RemoveCircle"
 import { BasicArgsProposal } from '../../../schemas/governance/basicArgsProposal'
+import { circleIndex } from '../Circles'
 
 type ProposalInProgressKeys = 'data' | 'state' | 'votes' | 'type' | 'approvalDate' | 'moderation' | keyof BaseEntity | keyof BasicArgsProposal;
 
@@ -14,5 +17,7 @@ export interface Proposals {
     [PROPOSALS.MEMBER_ADMITTANCE]: Omit<MemberAdmittance, ProposalInProgressKeys>
     [PROPOSALS.FUNDS_REQUEST]: Omit<FundsRequest, ProposalInProgressKeys>
     [PROPOSALS.FUNDS_ALLOCATION]: Omit<FundsAllocation, ProposalInProgressKeys>
+    [PROPOSALS.ASSIGN_CIRCLE]: { [K in circleIndex]: Omit<AssignCircle, ProposalInProgressKeys> }
+    [PROPOSALS.REMOVE_CIRCLE]: { [K in circleIndex]: Omit<RemoveCircle, ProposalInProgressKeys> }
     // Expended for each proposal
 }

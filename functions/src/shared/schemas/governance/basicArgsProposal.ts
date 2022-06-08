@@ -23,9 +23,9 @@ export const basicArgsProposal = object({
 });
 
 export interface BasicArgsProposal {
-    readonly commonId: string
+    commonId: string
 
-    readonly proposerId: string
+    proposerId: string
 
     title: string
 

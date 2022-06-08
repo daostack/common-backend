@@ -11,7 +11,7 @@ export const onProposalCreated = functions.firestore
   .onCreate(async (proposalSnap) => {
     const proposal = proposalSnap.data() as Proposal;
 
-    if (proposal.type === PROPOSALS.FUNDS_ALLOCATION) {
+    if (proposal.type !== PROPOSALS.MEMBER_ADMITTANCE) {
       await countProposals(proposal.data.args.commonId, +1)
       await createSellerDraft(proposal.data.args.proposerId);
     }

@@ -19,11 +19,39 @@ const reputation = object({
     timeInCommon: number().min(0)
 }).strict(true).noUnknown(true)
 
+const weight = object({
+    circles: array().of(number().min(0).max(31)).min(1).required(),
+    value: number().min(0).max(100).required()
+}).strict(true).noUnknown(true);
+
+const globalProposalRules = object({
+    duration: number().required(),
+    weights: array().of(weight).min(1).required(),
+    quorum: number().min(0).max(100).required(),
+    minApprove: number().min(0).max(100).required(),
+    maxReject: number().min(0).max(100).required()
+}).strict(true).noUnknown(true)
+
+const assignCircleProposalDefinition = object({
+    global: globalProposalRules.required(),
+    local: object({}).required(),
+    limitations: object({}).required()
+}).default(undefined).strict(true).noUnknown(true)
+
+const removeCircleProposalDefinition = object({
+    global: globalProposalRules.required(),
+    local: object({}).required(),
+    limitations: object({}).required()
+}).default(undefined).strict(true).noUnknown(true)
+
+
 const circle = object({
     name: string().required(),
     reputation: reputation.required(),
     allowedActions: object().required(),
-    allowedProposals: object().required()
+    allowedProposals: object().required(),
+    assignProposalDefinition: assignCircleProposalDefinition.required(),
+    removeProposalDefinition: removeCircleProposalDefinition.required()
 }).strict(true).noUnknown(true)
 
 
@@ -38,29 +66,7 @@ const actions = object({
 }).strict(true).noUnknown(true);
 
 
-
-
-const weight = object({
-    circles: array().of(number().min(0).max(31)).min(1).required(),
-    value: number().min(0).max(100).required()
-}).strict(true).noUnknown(true);
-
-const globalProposalRules = object({
-    duration: number().required(),
-    weights: array().of(weight).min(1).required(),
-    quorum: number().min(0).max(100).required(),
-    minApprove: number().min(0).max(100).required(),
-    maxReject: number().min(0).max(100).required()
-}).strict(true).noUnknown(true)
-
-// // generic proposal structure, used for proposals without local/limitations
-// const proposal = object({
-//     global: globalProposalRules.required(),
-//     local: object({}).required(),
-//     limitations: object({}).required()
-// }).default(undefined).strict(true).noUnknown(true)
-
-const fundingAllocationProposal = object({
+const fundsAllocationProposal = object({
     global: globalProposalRules.required(),
     local: object({}).required(),
     limitations: object({}).required()
@@ -88,7 +94,7 @@ const fundsRequestProposal = object({
 
 const proposals = object({
     [PROPOSALS.MEMBER_ADMITTANCE]: memberAdmittanceProposal,
-    [PROPOSALS.FUNDS_ALLOCATION]: fundingAllocationProposal,
+    [PROPOSALS.FUNDS_ALLOCATION]: fundsAllocationProposal,
     [PROPOSALS.FUNDS_REQUEST]: fundsRequestProposal
 }).strict(true).noUnknown(true)
 

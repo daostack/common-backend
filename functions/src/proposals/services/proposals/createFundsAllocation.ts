@@ -1,7 +1,5 @@
 import { firestore } from 'firebase-admin';
 import dayjs from 'dayjs';
-import { isCommonMember } from '../../../commons/business';
-import { commonsDb } from '../../../commons/db';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../../util/db/eventDbService';
 import { CommonError } from '../../../util/errors';
@@ -28,21 +26,7 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
         links
     } = payload;
 
-    // Acquire the necessary data
-    const common = await commonsDb.get(commonId);
-
     const { proposals: { FUNDS_ALLOCATION: { global, limitations, local } } } = await governanceDb.get({ commonId })
-
-    // Check if user is member of the common
-    if (!isCommonMember(commonId, proposerId))
-        throw new CommonError(
-            'User tried to create funding request in common, that he is not part of',
-            {
-                commonId: common.id,
-                userId: proposerId,
-                payload
-            }
-        );
 
     if (amount > 0) {
         const bankAccountDetails = await BankAccountDetailsDb.get(proposerId)
