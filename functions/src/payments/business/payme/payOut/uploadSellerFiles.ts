@@ -7,10 +7,13 @@ import { uploadSellerFilesRequestValidationSchema } from '../../../../shared/sch
 import { sellerFileValidationSchema } from '../../../../shared/schemas/sellerFile';
 import { getClientKey } from '../../../providers/payme/utils';
 import { paymePayOutProvider } from '../../../providers/payme/payOut';
-import { ISeller } from '../../../../shared/interfaces/payments/payme/ISeller';
 import { BankAccountDetailsDb } from '../../../../payments/db/bankAccountDetails';
+import { sellerDb } from '../../../db/sellers';
 
-export const uploadSellerFiles = async (seller: Partial<ISeller>) => {
+export const uploadSellerFiles = async (userId: string) => {
+
+    const seller = await sellerDb.get({ userId }, true)
+
     if (!seller.userId) throw new NotImplementedError('No userId for this seller.');
 
     if (!seller.paymeSellerId) throw new NotImplementedError('Seller does not have a payme-seller-id.');
@@ -68,5 +71,5 @@ export const uploadSellerFiles = async (seller: Partial<ISeller>) => {
 
     logger.notice("Trying to upload seller documents (PayMe)...", { seller, identificationDocs })
 
-    return (await paymePayOutProvider.uploadSellerFiles(body)); // check response and return accordingly? (err or success)
-};
+    return (await paymePayOutProvider.uploadSellerFiles(body));
+}

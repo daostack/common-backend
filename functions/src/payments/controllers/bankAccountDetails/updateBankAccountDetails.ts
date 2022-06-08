@@ -1,7 +1,6 @@
 import { responseExecutor } from '../../../util';
 import { NotFoundError } from '../../../util/errors';
-import { validate } from '../../../util/validate';
-import { bankAccountDetailsUpdateValidationSchema } from '../../../shared/schemas/bankAccountDetailsUpdate';
+import { bankAccountDetailsValidationSchema } from '../../../shared/schemas/bankAccounts';
 import { BankAccountDetailsDb } from '../../db/bankAccountDetails';
 import { bankAccountDetailsService } from '../../services/bankAccountDetails/index';
 import { sellerDb } from '../../db/sellers';
@@ -17,14 +16,15 @@ export const updateBankAccountDetails = async (req, res, next) =>
 
             if (!data) throw new NotFoundError(userId);
 
-            await validate(req.body, bankAccountDetailsUpdateValidationSchema);
-            
-            const seller = await sellerDb.get( { userId } );
-            if ( seller && seller.status == SELLER_STATUSES.APPROVED ) {
-                throw new CommonError( 'Cannot update bank account details for an approved seller', req.body );
+            const validated = await bankAccountDetailsValidationSchema.validate(req.body)
+
+            const seller = await sellerDb.get({ userId });
+
+            if (seller && seller.status == SELLER_STATUSES.APPROVED) {
+                throw new CommonError('Cannot update bank account details for an approved seller', validated);
             }
 
-            return await bankAccountDetailsService.updateBankAccountDetails(req.body, userId);
+            return await bankAccountDetailsService.updateBankAccountDetails(validated, userId);
         },
         {
             req,
