@@ -9,6 +9,7 @@ import { SELLER_STATUSES } from '../../../shared/enums/SELLER_STATUSES';
 import * as _ from 'lodash';
 import { ProposalsCollection } from '../../../proposals/db';
 import { FUNDING_PROCESS_STAGE } from '../../../shared/enums/FUNDING_PROCESS_STAGE';
+import { createSellerDraft } from '../../business/payme/payOut/createSellerDraft';
 
 export const updateBankAccountDetails = async (details: Partial<IOnlyBankAccountDetails>, userId: string) => {
 
@@ -22,8 +23,9 @@ export const updateBankAccountDetails = async (details: Partial<IOnlyBankAccount
 
   const pendingForSellerApproval = (await ProposalsCollection.where("fundingProcessStage", '==', FUNDING_PROCESS_STAGE.PENDING_SELLER_APPROVAL).get()).docs.length
 
-  let seller = await sellerDb.get({ userId })
+  let seller = await sellerDb.get({ userId }, false)
   if (seller && !seller.paymeSellerId && pendingForSellerApproval) {
+    await createSellerDraft(userId)
     let res = await createSeller(userId)
     if (res.lastError) {
       throw new CommonError('Updated bank account, but could not create seller for this user - payme error: ' + res.lastError, {});
