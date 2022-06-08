@@ -4,7 +4,7 @@ import { ERROR_CODES } from '../../../../shared/enums/ERROR_CODES';
 import { paymeApi } from '../../../../settings';
 import { ISellerCreationRequest } from '../../../../shared/interfaces/payments/payme/ISellerCreationRequest';
 
-export const createSeller = async (body: ISellerCreationRequest): Promise<any> => {
+export const createSeller = async (body: ISellerCreationRequest) => {
     const { data } = await externalRequestExecutor(
         async () => {
             const options = {

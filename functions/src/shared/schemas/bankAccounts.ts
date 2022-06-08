@@ -1,13 +1,9 @@
 import * as yup from 'yup';
+import { DATE_REGEX } from '../constants/DATE_REGEX';
+import { EMAIL_REGEX } from '../constants/EMAIL_REGEX';
 import { DocInfoValidationSchema } from './DocInfo';
 
-
 export const bankAccountDetailsValidationSchema = yup.object({
-    /**
-     * Bank name.
-    */
-    bankName: yup.string().required(),
-
     /**
      * Bank code.
     */
@@ -37,25 +33,43 @@ export const bankAccountDetailsValidationSchema = yup.object({
      * Country portion of the address. Formatted as a
      * two-letter country code specified in ISO 3166-1 alpha-2.
     */
-    country: yup.string().required(),
+    country: yup.string().oneOf(['IL']).required(),
 
     streetAddress: yup.string().required(),
 
+    firstName: yup.string().min(1).matches(/^[aA-zZ\s]+$/, "Only alphabets are allowed for this field ")
+        .required(),
+
+    lastName: yup.string().min(1).matches(/^[aA-zZ\s]+$/, "Only alphabets are allowed for this field ")
+        .required(),
+
     streetNumber: yup.number().required(),
 
-    socialIdIssueDate: yup.string().required(),
+    socialIdIssueDate: yup.string().test(
+        'date',
+        'You must provide a valid (e.g 01/01/2000) date',
+        (value) => new RegExp(DATE_REGEX).test(value)
+    ).required(),
 
-    birthdate: yup.string().required(),
+    birthdate: yup.string().test(
+        'date',
+        'You must provide a valid (e.g 01/01/2000) date',
+        (value) => new RegExp(DATE_REGEX).test(value)
+    ).required(),
 
     gender: yup.number().oneOf([0, 1]).required(), // Seller's gender ( 0- Male, 1- Female)
 
-    phoneNumber: yup.string().required(),
+    phoneNumber: yup.string().length(10).required(),
 
     /**
      * ID number of Israli users
      */
-    socialId: yup.string().when("country", {
-        is: "IL",
-        then: yup.string().required()
-    })
-});
+    socialId: yup.string().length(10).required(),
+
+    email: yup
+        .string()
+        .test('senderEmail', 'You must provide a valid email address', (value) => {
+            return new RegExp(EMAIL_REGEX).test(value);
+        })
+        .required(),
+}).noUnknown();

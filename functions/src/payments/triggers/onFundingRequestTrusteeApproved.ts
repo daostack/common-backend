@@ -24,11 +24,11 @@ export const onFundingRequestTrusteeApproved = functions.firestore
             const proposerId = fundProposal.proposerId
 
             // check if user already has a seller
-            const seller = await sellerDb.get({ userId: proposerId }, false)
+            let seller = await sellerDb.get({ userId: proposerId }, false)
 
             if (!seller) {
                 try {
-                    await createSellerDraft(proposerId)
+                    seller = await createSellerDraft(proposerId)
                 } catch (e) {
                     createPayoutLog({
                         proposalId: event.objectId,
@@ -36,8 +36,9 @@ export const onFundingRequestTrusteeApproved = functions.firestore
                         data: { fundProposal }
                     })
                 }
+            }
 
-                // create new seller
+            if (seller.status === SELLER_STATUSES.DRAFT) {
                 try {
                     const seller = await createSeller(proposerId)
                     createPayoutLog({
@@ -53,19 +54,34 @@ export const onFundingRequestTrusteeApproved = functions.firestore
                     })
                     logger.error('[onFundingRequestTrusteeApproved] An error occured when created seller', e)
                 }
+            }
 
-            } else {
-                if (seller.status === SELLER_STATUSES.APPROVED) {
-                    createPayoutLog({
-                        proposalId: event.objectId,
-                        description: `found an ${seller.status} seller for ${proposerId}`,
-                        data: { fundProposal }
-                    })
-                    await proposalsDb.update({
-                        id: fundProposal.id,
-                        fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_BANK_WITHDRAWAL
-                    })
-                }
+            if (seller.status === SELLER_STATUSES.PENDING) {
+                createPayoutLog({
+                    proposalId: event.objectId,
+                    description: 'Seller is in status pending',
+                    data: { seller, fundProposal }
+                })
+            }
+
+            if (seller.status === SELLER_STATUSES.REJECTED) {
+                createPayoutLog({
+                    proposalId: event.objectId,
+                    description: 'Seller is in status rejected',
+                    data: { seller, fundProposal }
+                })
+            }
+
+            if (seller.status === SELLER_STATUSES.APPROVED) {
+                createPayoutLog({
+                    proposalId: event.objectId,
+                    description: `found an ${seller.status} seller for ${proposerId}`,
+                    data: { fundProposal }
+                })
+                await proposalsDb.update({
+                    id: fundProposal.id,
+                    fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_BANK_WITHDRAWAL
+                })
             }
         }
     });

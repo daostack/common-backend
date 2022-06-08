@@ -1,7 +1,5 @@
-import { validate } from '../../../../util/validate';
 import { createSellerRequestValidationSchema } from '../../../../shared/schemas/createSellerRequest';
 import { getClientKey } from '../../../providers/payme/utils';
-import { ISellerCreationRequest } from '../../../../shared/interfaces/payments/payme/ISellerCreationRequest';
 import { paymePayOutProvider } from '../../../providers/payme/payOut';
 import { ISeller } from '../../../../shared/interfaces/payments/payme/ISeller';
 import { SELLER_STATUSES } from '../../../../shared/enums/SELLER_STATUSES';
@@ -21,14 +19,14 @@ export const createSeller = async (userId: string) => {
     if (!seller) throw new CommonError("Seller draft was not found", { userId })
 
     const bankAccountDetails = await BankAccountDetailsDb.get(userId);
-    if (!seller) throw new CommonError("Seller bankAccountDetails was not found", { userId })
+    if (!bankAccountDetails) throw new CommonError("bankAccountDetails was not found", { userId })
 
-    const sellerRequest: ISellerCreationRequest = {
+    const sellerRequest = {
         seller_id: seller.id,
         payme_client_key: await getClientKey(),
-        seller_first_name: user.firstName,
-        seller_last_name: user.lastName,
-        seller_email: user.email,
+        seller_first_name: bankAccountDetails?.firstName || user.firstName,
+        seller_last_name: bankAccountDetails?.lastName || user.lastName,
+        seller_email: bankAccountDetails?.email || user.email,
         seller_description: `Wallet`,
         seller_inc: 0,
         seller_gender: bankAccountDetails.gender,
@@ -45,16 +43,18 @@ export const createSeller = async (userId: string) => {
         seller_social_id_issued: bankAccountDetails.socialIdIssueDate
     };
 
-    logger.notice("Trying to create a seller (PayMe)...", sellerRequest);
+    logger.notice(sellerRequest)
 
-    await validate(sellerRequest, createSellerRequestValidationSchema);
+    logger.notice("Trying to create a seller (PayMe)", sellerRequest);
+
+    const validatedSellerRequest = await createSellerRequestValidationSchema.validate(sellerRequest)
 
     let res;
 
     try {
-        res = await paymePayOutProvider.createSeller(sellerRequest);
+        res = await paymePayOutProvider.createSeller(validatedSellerRequest);
     } catch (e) {
-        logger.error("Could not create a seller (PayMe)...", { e });
+        logger.error("Could not create a seller (PayMe)", { e });
         res = e.data.response;
     }
 
@@ -71,11 +71,13 @@ export const createSeller = async (userId: string) => {
     const updatedSeller = await sellerDb.update(sellerUpdate, userId);
 
     if (sellerUpdate.status === SELLER_STATUSES.PENDING) {
-        const res = await uploadSellerFiles(seller);
+        const res = await uploadSellerFiles(userId);
 
         if (res.status_code != '0') {
             throw new CommonError('seller was submitted successfully, but could not attach uploaded document files to PAYME. error: ' + res.status_error_code + ' ' + res.status_error_details, {});
         }
+
+        logger.notice("docs uploaded succefully to payme", { userId })
     }
 
     return updatedSeller;
