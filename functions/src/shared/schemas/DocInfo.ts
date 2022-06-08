@@ -18,7 +18,7 @@ export const DocInfoValidationSchema = yup.object({
     .optional(),
 
   //file's format
-  mimeType: yup.string().required(),
+  mimeType: yup.string().oneOf(['application/pdf', 'image/png', 'image/jpeg', 'image/gif', 'application/msword']).required(),
 
   //signed link for downloading from the Firebase Cloud Storage
   downloadURL: yup
