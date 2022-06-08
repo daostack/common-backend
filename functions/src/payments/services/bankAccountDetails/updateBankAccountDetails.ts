@@ -24,11 +24,13 @@ export const updateBankAccountDetails = async (details: Partial<IOnlyBankAccount
   const pendingForSellerApproval = (await ProposalsCollection.where("fundingProcessStage", '==', FUNDING_PROCESS_STAGE.PENDING_SELLER_APPROVAL).get()).docs.length
 
   let seller = await sellerDb.get({ userId }, false)
+
+  if (!seller) seller = await createSellerDraft(userId)
+
   if (seller && !seller.paymeSellerId && pendingForSellerApproval) {
-    await createSellerDraft(userId)
-    let res = await createSeller(userId)
+    const res = await createSeller(userId)
     if (res.lastError) {
-      throw new CommonError('Updated bank account, but could not create seller for this user - payme error: ' + res.lastError, {});
+      throw new CommonError('Updated bank account, but could not create seller for this user - payme error: ' + res.lastError, { res, seller });
     }
   }
 
