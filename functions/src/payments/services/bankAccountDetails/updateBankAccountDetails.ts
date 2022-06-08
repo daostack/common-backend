@@ -8,8 +8,8 @@ import { SELLER_STATUSES } from '../../../shared/enums/SELLER_STATUSES';
 
 import * as _ from 'lodash';
 import { ProposalsCollection } from '../../../proposals/db';
-import { FUNDING_PROCESS_STAGE } from '../../../shared/enums/FUNDING_PROCESS_STAGE';
 import { createSellerDraft } from '../../business/payme/payOut/createSellerDraft';
+import { FUNDING_ALLOCATION_STATUS } from '../../../shared/enums/FUNDING_ALLOCATION_STATUS';
 
 export const updateBankAccountDetails = async (details: Partial<IOnlyBankAccountDetails>, userId: string) => {
 
@@ -21,7 +21,9 @@ export const updateBankAccountDetails = async (details: Partial<IOnlyBankAccount
     throw new CommonError('Could not update bank account details', e)
   }
 
-  const pendingForSellerApproval = (await ProposalsCollection.where("fundingProcessStage", '==', FUNDING_PROCESS_STAGE.PENDING_SELLER_APPROVAL).get()).docs.length
+  const pendingForSellerApproval =
+    (await ProposalsCollection.where("fundingProcessStage", '==', FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL)
+      .get()).docs.length
 
   let seller = await sellerDb.get({ userId }, false)
 
