@@ -39,11 +39,13 @@ export const createErrorResponse = (req: express.Request, res: express.Response,
       error.statusCode ||
       STATUS_CODES.InternalServerError;
 
-    logger.info(`Creating error response with message '${error.message}' for error (${error.errorId || 'No id available'}) occurred in request ${req.requestId}`);
+      if (process.env.NODE_ENV != 'dev') {
+        logger.info(`Creating error response with message '${error.message}' for error (${error.errorId || 'No id available'}) occurred in request ${req.requestId}`);
 
-    logger.error('Error occurred', {
-      error
-    });
+        logger.error('Error occurred', {
+          error
+        });
+      }
 
     res
       .status(statusCode)

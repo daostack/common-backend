@@ -21,11 +21,13 @@ export const responseExecutor: IResponseExecutor = async (action, { req, res, ne
   try {
     const actionResult = await action() || {};
 
-    logger.info(`Request action successfully finished execution.`, {
-      requestId: req.requestId,
+    if (process.env.NODE_ENV != 'dev') {
+      logger.info(`Request action successfully finished execution.`, {
+        requestId: req.requestId,
 
-      result: actionResult
-    });
+        result: actionResult
+      });
+    }
 
     res
       .status(STATUS_CODES.Ok)

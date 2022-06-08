@@ -3,7 +3,6 @@ import { IBankAccountDetails, IOnlyBankAccountDetails } from '../../../shared/in
 import { CommonError } from '../../../util/errors';
 import { sellerDb } from '../../db/sellers';
 import { uploadSellerFiles } from '../../../payments/business/payme/payOut/uploadSellerFiles';
-import { createSeller } from '../../business/payme/payOut/createSeller';
 import { SELLER_STATUSES } from '../../../shared/enums/SELLER_STATUSES';
 
 import * as _ from 'lodash';
@@ -18,16 +17,10 @@ export const updateBankAccountDetails = async (details: Partial<IOnlyBankAccount
       throw new CommonError('Could not update bank account details', e)
     }
 
-    let seller = await sellerDb.get( { userId } )
-    if ( seller && !seller.paymeSellerId ) {
-      let res = await createSeller( userId )
-      if ( res.lastError ) {
-        throw new CommonError('Updated bank account, but could not create seller for this user - payme error: ' + res.lastError, {});
-      }
-    }
+    let seller = await sellerDb.get( { userId }, false )
 
     if ( after?.identificationDocs &&
-         seller?.status != SELLER_STATUSES.APPROVED &&
+         ( seller?.status == SELLER_STATUSES.DRAFT || seller?.status == SELLER_STATUSES.REJECTED ) &&
          !_.isEqual( before.identificationDocs, after.identificationDocs )
     ) {
       const res = await uploadSellerFiles( seller );
