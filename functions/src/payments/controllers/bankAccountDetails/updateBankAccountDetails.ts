@@ -18,9 +18,9 @@ export const updateBankAccountDetails = async (req, res, next) =>
 
             const validated = await bankAccountDetailsValidationSchema.validate(req.body)
 
-            const seller = await sellerDb.get({ userId });
+            const seller = await sellerDb.get({ userId }, false);
 
-            if (seller && seller.status == SELLER_STATUSES.APPROVED) {
+            if (seller?.status == SELLER_STATUSES.APPROVED) {
                 throw new CommonError('Cannot update bank account details for an approved seller', validated);
             }
 

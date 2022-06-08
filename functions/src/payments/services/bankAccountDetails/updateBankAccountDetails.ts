@@ -21,7 +21,9 @@ export const updateBankAccountDetails = async (details: Partial<IOnlyBankAccount
     throw new CommonError('Could not update bank account details', e)
   }
 
-  const pendingForSellerApproval = (await ProposalsCollection.where("fundingProcessStage", '==', FUNDING_PROCESS_STAGE.PENDING_SELLER_APPROVAL).get()).docs.length
+  const pendingForSellerApproval =
+    (await ProposalsCollection.where("fundingProcessStage", '==', FUNDING_PROCESS_STAGE.PENDING_SELLER_APPROVAL)
+      .get()).docs.length
 
   let seller = await sellerDb.get({ userId }, false)
 
