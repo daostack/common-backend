@@ -11,7 +11,8 @@ export const createSeller = async (body: ISellerCreationRequest) => {
                 headers: {
                     'Content-type': 'application/json'
                 },
-                ...body
+                ...body,
+                language: 'en'
             };
             return await axios.post(`${paymeApi}/create-seller`, options)
         },
