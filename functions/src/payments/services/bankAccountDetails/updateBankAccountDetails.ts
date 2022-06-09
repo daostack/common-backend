@@ -12,6 +12,7 @@ import { createSellerDraft } from '../../business/payme/payOut/createSellerDraft
 import { FUNDING_ALLOCATION_STATUS } from '../../../shared/enums/FUNDING_ALLOCATION_STATUS';
 import { genericWhere } from '../../../util/db/genericWhere';
 import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
+import { FundsAllocation } from '../../../shared/interfaces/governance/proposals/FundsAllocation';
 
 export const updateBankAccountDetails = async (details: Partial<IOnlyBankAccountDetails>, userId: string) => {
 
@@ -32,7 +33,7 @@ export const updateBankAccountDetails = async (details: Partial<IOnlyBankAccount
         status: FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL
       }
     }
-  })).length
+  }) as FundsAllocation[]).length
 
 
   let seller = await sellerDb.get({ userId }, false)
