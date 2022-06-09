@@ -41,10 +41,10 @@ interface QueryOptions {
 export const genericWhere = async <T>(collection: firestore.CollectionReference<T>, query: RecursivePartial<T>, options: QueryOptions = {}): Promise<T[]> => {
     const formattedQueries = pathToDelimiter(query)
 
-    const compoundQuery = collection;
+    let compoundQuery: firestore.Query<T> = collection;
 
     Object.entries(formattedQueries).forEach(([key, value]) => {
-        compoundQuery.where(key, "==", value)
+        compoundQuery = compoundQuery.where(key, "==", value)
     });
 
     // Sorting and paging
@@ -55,17 +55,17 @@ export const genericWhere = async <T>(collection: firestore.CollectionReference<
         if (first && last) throw new CommonError('Only first or only last can be selected, not both!');
 
         if (first)
-            compoundQuery
+            compoundQuery = compoundQuery
                 .orderBy('createdAt', 'asc')
                 .limit(first);
 
         if (last)
-            compoundQuery
+            compoundQuery = compoundQuery
                 .orderBy('createdAt', 'desc')
                 .limit(last);
 
         if (after)
-            compoundQuery
+            compoundQuery = compoundQuery
                 .offset(after);
     } else if (after) throw new CommonError('`after` specified but not `first` or `last`');
 

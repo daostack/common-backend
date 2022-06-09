@@ -3,6 +3,8 @@ import * as functions from 'firebase-functions';
 import { env } from '../shared/configs/env';
 import { commonApp, commonRouter } from '../util';
 import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
+import { ENVIRONMENTS } from '../shared/enums/ENVIRONMENTS';
+import { helper } from './helper'
 
 const metadataRouter = commonRouter();
 
@@ -20,12 +22,18 @@ metadataRouter.get('/headers', async (req, res) => {
 });
 
 
+if (env.environment === ENVIRONMENTS.DEV) {
+  metadataRouter.post('/helper', helper)
+}
+
+
 export const metadataApp = functions
   .runWith(RUNTIME_OPTIONS)
   .https.onRequest(commonApp(metadataRouter, {
     unauthenticatedRoutes: [
       '/app',
       '/headers',
-      '/addJoinedAt'
+      '/addJoinedAt',
+      '/helper'
     ]
   }));

@@ -12,10 +12,10 @@ export const calculateFinalState = async (proposal: Proposal) => {
     const { memberCount } = await commonsDb.get(proposal.data.args.commonId);
 
     if (
-        weightedRejected < maxReject &&
+        weightedRejected <= maxReject &&
         weightedRejected < weightedApproved &&
         weightedApproved > minApprove &&
-        (total / memberCount) > quorum
+        (total / memberCount) > quorum / 100
     ) return PROPOSAL_STATE.PASSED
     return PROPOSAL_STATE.FAILED
 }

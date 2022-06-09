@@ -24,7 +24,7 @@ export const isExpired = async (proposal: Proposal) => {
 
   const originalEndTime = proposal.data.expiresOn.toDate().getTime()
 
-  const expiration = new Date(startTime + originalEndTime);
+  const expiration = startTime ? new Date(startTime + originalEndTime) : new Date(originalEndTime);
 
   return (expiration < now);
 };

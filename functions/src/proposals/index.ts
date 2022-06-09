@@ -10,6 +10,7 @@ import * as crons from './crons';
 
 const proposalsRouter = commonRouter();
 
+
 proposalsRouter.post('/vote', createVote);
 proposalsRouter.patch('/vote', updateVote);
 
