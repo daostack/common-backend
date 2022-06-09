@@ -14,11 +14,11 @@ export const basicArgsProposal = object({
 
     description: string().default('').required(),
 
-    images: array().of(link).required(),
+    images: array().of(link).default([]),
 
-    links: array().of(link).required(),
+    links: array().of(link).default([]),
 
-    files: array().of(link).required()
+    files: array().of(link).default([])
 
 });
 
