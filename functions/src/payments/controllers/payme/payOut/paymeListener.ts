@@ -49,7 +49,7 @@ export const paymeListener = async (req: Request, res: Response, next: NextFunct
       const sellerUpdate = {
         id: seller.id,
         paymeSellerId: seller_payme_id,
-        status: seller_approved ? SELLER_STATUSES.APPROVED : SELLER_STATUSES.PENDING,
+        status: seller_approved == "1" ? SELLER_STATUSES.APPROVED : SELLER_STATUSES.PENDING,
         lastError: ''
       }
       sellerDb.update(sellerUpdate, seller.userId)
