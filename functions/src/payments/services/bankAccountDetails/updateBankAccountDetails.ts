@@ -10,6 +10,8 @@ import * as _ from 'lodash';
 import { ProposalsCollection } from '../../../proposals/db';
 import { createSellerDraft } from '../../business/payme/payOut/createSellerDraft';
 import { FUNDING_ALLOCATION_STATUS } from '../../../shared/enums/FUNDING_ALLOCATION_STATUS';
+import { genericWhere } from '../../../util/db/genericWhere';
+import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
 
 export const updateBankAccountDetails = async (details: Partial<IOnlyBankAccountDetails>, userId: string) => {
 
@@ -21,9 +23,17 @@ export const updateBankAccountDetails = async (details: Partial<IOnlyBankAccount
     throw new CommonError('Could not update bank account details', e)
   }
 
-  const pendingForSellerApproval =
-    (await ProposalsCollection.where("fundingProcessStage", '==', FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL)
-      .get()).docs.length
+  const pendingForSellerApproval = (await genericWhere<Proposal>(ProposalsCollection, {
+    data: {
+      args: {
+        proposerId: userId
+      },
+      tracker: {
+        status: FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL
+      }
+    }
+  })).length
+
 
   let seller = await sellerDb.get({ userId }, false)
 
