@@ -90,5 +90,4 @@ export interface IFundingRequestProposal extends IBaseProposal {
   withdrawnAt?: firestore.Timestamp,
 
   trusteeApprovedAt?: firestore.Timestamp,
-
 }
