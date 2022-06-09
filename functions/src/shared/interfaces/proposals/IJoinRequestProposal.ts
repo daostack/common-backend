@@ -57,5 +57,6 @@ export interface IJoinRequestProposal extends IBaseProposal {
      * Array of the payment IDs made for this proposal
      */
     payments: string[];
+
   };
 }

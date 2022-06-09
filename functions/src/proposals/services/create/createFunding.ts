@@ -77,6 +77,7 @@ export const createFundingProposal = async (payload: CreateFundingProposalPayloa
         countdownPeriod: env.durations.funding.countdownPeriod,
         quietEndingPeriod: env.durations.funding.quietEndingPeriod,
         payoutDocs: [],
+        messageCount: 0,
     });
 
     await createEvent({
