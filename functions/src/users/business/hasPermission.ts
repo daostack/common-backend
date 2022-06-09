@@ -10,8 +10,8 @@ interface Query {
 export const hasPermission = async ({ commonMember, key }: Query) => {
 
   if (key in PROPOSALS) {
-    return commonMember.allowedActions[ACTIONS.CREATE_PROPOSAL] && commonMember.allowedProposals[key]
+    return commonMember?.allowedActions[ACTIONS.CREATE_PROPOSAL] && commonMember?.allowedProposals[key]
   }
 
-  return commonMember.allowedActions[key]
+  return commonMember?.allowedActions[key]
 };

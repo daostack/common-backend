@@ -26,7 +26,7 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
 
             if (!Object.values(PROPOSALS).includes(type)) throw new ArgumentError("Unknown type", req.body)
 
-            const commonMember = await CommonMembersSubcollectionDb.get({ userId: req.user.uid, commonId: args.commonId }, true)
+            const commonMember = await CommonMembersSubcollectionDb.get({ userId: req.user.uid, commonId: args.commonId }, false)
 
             if (type !== PROPOSALS.MEMBER_ADMITTANCE &&
                 !hasPermission({ commonMember, key: type })) throw new CommonError("User not allowed", { type, commonId: args.commonId })
