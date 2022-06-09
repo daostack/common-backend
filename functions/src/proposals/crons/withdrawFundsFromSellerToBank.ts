@@ -20,6 +20,7 @@ import { transferFunds } from '../../payments/business/payme/payOut/transferFund
 import { getTrusteeStoreKey } from '../../payments/providers/payme/utils';
 import { PaymentError } from '../../util/errors';
 import { SELLER_STATUSES } from '../../shared/enums/SELLER_STATUSES';
+import { PROPOSALS } from '../../shared/enums/governance/PROPOSALS';
 
 
 export const withdrawFundsFromSellerToBank = functions.pubsub
@@ -27,7 +28,10 @@ export const withdrawFundsFromSellerToBank = functions.pubsub
     .onRun(async () => {
 
         const pendingBankWithdrawalProposals = await genericWhere<Proposal>(ProposalsCollection,
-            { data: { tracker: { status: FUNDING_ALLOCATION_STATUS.PENDING_BANK_WITHDRAWAL } } }) as FundsAllocation[]
+            {
+                type: PROPOSALS.FUNDS_ALLOCATION,
+                data: { tracker: { status: FUNDING_ALLOCATION_STATUS.PENDING_BANK_WITHDRAWAL } }
+            }) as FundsAllocation[]
 
         for await (const proposal of pendingBankWithdrawalProposals) {
             const {
