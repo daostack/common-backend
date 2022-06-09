@@ -9,7 +9,6 @@ import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { FundsAllocation } from '../../shared/interfaces/governance/proposals/FundsAllocation';
 import { createPayoutLog } from '../../payoutLogs/business';
 import { withdrawBalance } from '../../payments/business/payme/payOut/withdrawBalance';
-import { updateCommonReservedBalance } from '../../commons/business';
 import { createEvent } from '../../util/db/eventDbService';
 import { genericWhere } from '../../util/db/genericWhere';
 import { Proposal } from '../../shared/interfaces/proposals/Proposal';
@@ -21,6 +20,8 @@ import { getTrusteeStoreKey } from '../../payments/providers/payme/utils';
 import { PaymentError } from '../../util/errors';
 import { SELLER_STATUSES } from '../../shared/enums/SELLER_STATUSES';
 import { PROPOSALS } from '../../shared/enums/governance/PROPOSALS';
+import { removeReserve } from '../../commons/business/balance/removeReserve';
+import { addBalance } from '../../commons/business/balance/addBalance';
 
 
 export const withdrawFundsFromSellerToBank = functions.pubsub
@@ -95,7 +96,11 @@ export const withdrawFundsFromSellerToBank = functions.pubsub
                                 }
                             );
 
-                            await updateCommonReservedBalance(commonId, fundingAmount, totalInvoicesAmount);
+                            await removeReserve({ commonId, amount: fundingAmount })
+
+                            if (fundingAmount - totalInvoicesAmount > 0) {
+                                await addBalance({ commonId, amount: fundingAmount - totalInvoicesAmount })
+                            }
 
                             logger.info(
                                 '[withdrawFundsFromSellerToBank cron] Marking proposal as completed...',

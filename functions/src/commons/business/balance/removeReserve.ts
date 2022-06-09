@@ -1,0 +1,33 @@
+import { CommonsCollection, commonsDb } from '../../db';
+import { ArgumentError, CommonError } from '../../../util/errors';
+import { Common } from '../../../shared/interfaces/commons/Common';
+import { db } from '../../../settings';
+
+
+interface RemoveReserve {
+    commonId: string
+    amount: number
+}
+
+
+// When funds allocation proposal was completed
+export const removeReserve = async (payload: RemoveReserve) => {
+    const { commonId, amount } = payload
+
+    if (!commonId) throw new ArgumentError('commonId', { payload });
+    if (!amount || amount <= 0) throw new ArgumentError('amount', { payload });
+
+    await db.runTransaction(async transaction => {
+        const { reservedBalance } = await commonsDb.transactional.get({ transaction, commonId });
+
+        if (reservedBalance - amount < 0) throw new CommonError("Cant have a negative reservedBalance", { payload })
+
+        const update: Pick<Common, 'reservedBalance'> = {
+            reservedBalance: reservedBalance - amount,
+        };
+
+        transaction.set(CommonsCollection.doc(commonId), update, { merge: true })
+
+        logger.notice('removeReserve', { payload, update })
+    })
+}

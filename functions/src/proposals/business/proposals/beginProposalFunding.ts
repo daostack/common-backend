@@ -2,10 +2,10 @@ import { FUNDING_ALLOCATION_STATUS } from '../../../shared/enums/FUNDING_ALLOCAT
 import { createPayoutLog } from '../../../payoutLogs/business';
 import { proposalsDb } from '../../db';
 import { commonsDb } from '../../../commons/db';
-import { updateCommonBalance } from '../../../commons/business';
 import { CommonError } from '../../../util/errors';
 import { FundsAllocation } from '../../../shared/interfaces/governance/proposals/FundsAllocation';
 import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
+import { addReserveRemoveBalance } from '../../../commons/business/balance/addReserveRemoveBalance';
 
 export const beginProposalFunding = async (proposalId: string) => {
   const proposal = await proposalsDb.get(proposalId) as FundsAllocation;
@@ -30,7 +30,7 @@ export const beginProposalFunding = async (proposalId: string) => {
     throw new CommonError(error)
   }
 
-  await updateCommonBalance(proposal.data.args.commonId, proposal.data.args.amount * -1);
+  await addReserveRemoveBalance({ commonId: proposal.data.args.commonId, amount: proposal.data.args.amount });
 
   const updatedProposal = await proposalsDb.update(
     proposal.id,

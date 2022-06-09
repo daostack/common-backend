@@ -10,8 +10,8 @@ import { determinePaymentStatus } from "../../../utils";
 import { getPaymentFee } from "../../../business/payme/payIn/getPaymentFee";
 import { ICard } from "../../../../shared/interfaces/payments/cards/ICard";
 import { createSubscriptionImmediateContribution } from "../../../../subscriptions/business/createImmediateContribution";
-import { updateCommonBalance } from '../../../../commons/business';
 import { throneCard } from "./throneCard";
+import { addBalance } from "../../../../commons/business/balance/addBalance";
 
 interface UpdatePaymentStatus {
     body: IPaymeCallbackUpdate,
@@ -102,7 +102,7 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
             contributionSourceType: CONTRIBUTION_SOURCE_TYPE.COMMON_IMMEDIATE
         }, paymentId);
 
-        await updateCommonBalance(commonId, Number(payment.amount.amount));
+        await addBalance({ commonId, amount: Number(payment.amount.amount) });
 
         return payment;
     }

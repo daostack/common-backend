@@ -32,7 +32,7 @@ import { createPayoutLog } from '../payoutLogs/business'
 import { MemberAdmittance } from '../shared/interfaces/governance/proposals/MemberAdmittance';
 import { FundsAllocation } from '../shared/interfaces/governance/proposals/FundsAllocation';
 import { FUNDING_ALLOCATION_STATUS } from '../shared/enums/FUNDING_ALLOCATION_STATUS';
-import { updateCommonReservedBalance } from '../commons/business';
+import { removeReserveAddBalance } from '../commons/business/balance/removeReserveAddBalance';
 
 const messaging = admin.messaging();
 
@@ -681,7 +681,7 @@ export const notifyData: Record<string, IEventObject> = {
             }
           }) as FundsAllocation;
 
-        await updateCommonReservedBalance(proposal.data.args.commonId, proposal.data.args.amount, 0);
+        await removeReserveAddBalance({ commonId: proposal.data.args.commonId, amount: proposal.data.args.amount });
 
         await createEvent({
           objectId,
