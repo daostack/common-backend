@@ -22,7 +22,9 @@ export const updateBankAccountDetails = async (details: Partial<IOnlyBankAccount
   }
 
   const pendingForSellerApproval =
-    (await ProposalsCollection.where("fundingProcessStage", '==', FUNDING_PROCESS_STAGE.PENDING_SELLER_APPROVAL)
+    (await ProposalsCollection
+      .where("fundingProcessStage", '==', FUNDING_PROCESS_STAGE.PENDING_SELLER_APPROVAL)
+      .where("proposerId", '==', userId)
       .get()).docs.length
 
   let seller = await sellerDb.get({ userId }, false)
