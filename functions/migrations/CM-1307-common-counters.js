@@ -1,6 +1,6 @@
 const admin = require("firebase-admin")
-//const databaseURL = "https://common-dev-dea4e.firebaseio.com"; const serviceAccount = require('../../env/dev/adminsdk-keys.dev.json')
-const databaseURL = "https://common-staging-50741.firebaseio.com"; const serviceAccount = require('../../env/staging/adminsdk-keys.json')
+const databaseURL = "https://common-dev-dea4e.firebaseio.com"; const serviceAccount = require('../../env/dev/adminsdk-keys.dev.json')
+//const databaseURL = "https://common-staging-50741.firebaseio.com"; const serviceAccount = require('../../env/staging/adminsdk-keys.json')
 //const databaseURL = "https://common-daostack.firebaseio.com"; const serviceAccount = require('../../env/production/adminsdk-keys.json')
 
 main()
