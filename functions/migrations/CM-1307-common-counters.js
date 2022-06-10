@@ -24,19 +24,19 @@ async function main() {
     let messageCount = 0
 
     for ( let discussionSnap of discussions ) {
-      const m = messages.filter( e => e.discussionId == discussionSnap.id )
-      const up = { messageCount: m.length }
+      const myMessages = messages.filter( e => e.discussionId == discussionSnap.id )
+      const up = { messageCount: myMessages.length }
       console.log('Discussion - ' + discussionSnap.id + ' --- ' + JSON.stringify(up))
       await db.collection('discussion').doc(discussionSnap.id).update(up);
-      messageCount += messages.length
+      messageCount += myMessages.length
     }
 
     for ( let proposalSnap of proposals ) {
-      const m = messages.filter( e => e.discussionId == proposalSnap.id )
-      const up = { messageCount: m.length }
+      const myMessages = messages.filter( e => e.discussionId == proposalSnap.id )
+      const up = { messageCount: myMessages.length }
       console.log('Proposal - ' + proposalSnap.id + ' --- ' + JSON.stringify(up))
       await db.collection('proposals').doc(proposalSnap.id).update(up);
-      messageCount += messages.length
+      messageCount += myMessages.length
     }
 
     const up = {
