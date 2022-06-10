@@ -1,6 +1,6 @@
 const admin = require("firebase-admin")
-const databaseURL = "https://common-dev-dea4e.firebaseio.com"; const serviceAccount = require('../../env/dev/adminsdk-keys.dev.json')
-//const databaseURL = "https://common-staging-50741.firebaseio.com"; const serviceAccount = require('../../env/staging/adminsdk-keys.json')
+//const databaseURL = "https://common-dev-dea4e.firebaseio.com"; const serviceAccount = require('../../env/dev/adminsdk-keys.dev.json')
+const databaseURL = "https://common-staging-50741.firebaseio.com"; const serviceAccount = require('../../env/staging/adminsdk-keys.json')
 //const databaseURL = "https://common-daostack.firebaseio.com"; const serviceAccount = require('../../env/production/adminsdk-keys.json')
 
 main()
@@ -20,22 +20,22 @@ async function main() {
     console.log(c + '/' + commons.length + ' ' + common.name)
     const proposals = (await db.collection('proposals').where( "commonId", "==", common.id ).where( "type", "==", "fundingRequest" ).get()).docs
     const discussions = (await db.collection('discussion').where( "commonId", "==", common.id ).get()).docs
+    const messages = (await db.collection('discussionMessage').where( "commonId", "==", common.id ).get()).docs.map( e => e.data() )
     let messageCount = 0
+
     for ( let discussionSnap of discussions ) {
-      const discussion = discussionSnap.data(); discussion.id = discussionSnap.id
-      const messages = (await db.collection('discussionMessage').where( "discussionId", "==", discussion.id ).get()).docs.map( e => e.data() )
-      const up = { messageCount: messages.length }
-      console.log('Discussion - ' + discussion.title + ' --- ' + JSON.stringify(up))
-      await db.collection('discussion').doc(discussion.id).update(up);
+      const m = messages.filter( e => e.discussionId == discussionSnap.id )
+      const up = { messageCount: m.length }
+      console.log('Discussion - ' + discussionSnap.id + ' --- ' + JSON.stringify(up))
+      await db.collection('discussion').doc(discussionSnap.id).update(up);
       messageCount += messages.length
     }
 
     for ( let proposalSnap of proposals ) {
-      const proposal = proposalSnap.data(); proposal.id = proposalSnap.id
-      const messages = (await db.collection('discussionMessage').where( "discussionId", "==", proposal.id ).get()).docs.map( e => e.data() )
-      const up = { messageCount: messages.length }
-      console.log('Proposal - ' + proposal.id + ' --- ' + JSON.stringify(up))
-      await db.collection('proposals').doc(proposal.id).update(up);
+      const m = messages.filter( e => e.discussionId == proposalSnap.id )
+      const up = { messageCount: m.length }
+      console.log('Proposal - ' + proposalSnap.id + ' --- ' + JSON.stringify(up))
+      await db.collection('proposals').doc(proposalSnap.id).update(up);
       messageCount += messages.length
     }
 
