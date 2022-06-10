@@ -1,7 +1,7 @@
 const admin = require("firebase-admin")
-const databaseURL = "https://common-dev-dea4e.firebaseio.com";     const serviceAccount = require('../../env/dev/adminsdk-keys.dev.json')
-//const databaseURL = "https://common-staging-50741.firebaseio.com"; const serviceAccount = require('../../env/staging/adminsdk-keys.dev.json')
-//const databaseURL = "https://common-daostack.firebaseio.com";      const serviceAccount = require('../../env/production/adminsdk-keys.dev.json')
+const databaseURL = "https://common-dev-dea4e.firebaseio.com"; const serviceAccount = require('../../env/dev/adminsdk-keys.dev.json')
+//const databaseURL = "https://common-staging-50741.firebaseio.com"; const serviceAccount = require('../../env/staging/adminsdk-keys.json')
+//const databaseURL = "https://common-daostack.firebaseio.com"; const serviceAccount = require('../../env/production/adminsdk-keys.json')
 
 main()
 
@@ -29,6 +29,16 @@ async function main() {
       await db.collection('discussion').doc(discussion.id).update(up);
       messageCount += messages.length
     }
+
+    for ( let proposalSnap of proposals ) {
+      const proposal = proposalSnap.data(); proposal.id = proposalSnap.id
+      const messages = (await db.collection('discussionMessage').where( "discussionId", "==", proposal.id ).get()).docs.map( e => e.data() )
+      const up = { messageCount: messages.length }
+      console.log('Proposal - ' + proposal.id + ' --- ' + JSON.stringify(up))
+      await db.collection('proposals').doc(proposal.id).update(up);
+      messageCount += messages.length
+    }
+
     const up = {
       proposalCount: proposals.length,
       discussionCount: discussions.length,
