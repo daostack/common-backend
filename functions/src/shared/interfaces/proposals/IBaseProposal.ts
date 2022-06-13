@@ -78,4 +78,6 @@ export interface IBaseProposal extends IBaseEntity {
     moderation?: IModeration;
 
     approvalDate?: firestore.Timestamp
+
+    messageCount: number;
 }

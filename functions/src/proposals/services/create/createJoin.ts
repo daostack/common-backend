@@ -118,6 +118,7 @@ export const createJoinProposal = async (payload: CreateRequestToJoinPayload): P
 
             countdownPeriod: env.durations.join.countdownPeriod,
             quietEndingPeriod: env.durations.join.quietEndingPeriod,
+            messageCount: 0,
         }
     );
 
