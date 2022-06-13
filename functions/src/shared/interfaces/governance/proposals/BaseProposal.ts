@@ -51,6 +51,8 @@ export interface BaseProposal extends BaseEntity {
 
     approvalDate: firestore.Timestamp | null
 
+    messageCount: number
+
     type: PROPOSALS
 
     moderation: Moderation

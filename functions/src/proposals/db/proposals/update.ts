@@ -7,7 +7,7 @@ import { ProposalsCollection } from '../';
 import { RecursivePartial } from '../../../shared/utils/RecursivePartial';
 
 
-type UpdatableProposalFields = RecursivePartial<Pick<Proposal, 'votes' | 'state' | 'data' | 'approvalDate'>>
+type UpdatableProposalFields = RecursivePartial<Pick<Proposal, 'votes' | 'state' | 'data' | 'approvalDate' | 'messageCount'>>
 
 
 export const updateProposal = async (proposalId: string, proposalUpdate: UpdatableProposalFields) => {

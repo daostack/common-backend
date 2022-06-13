@@ -3,10 +3,11 @@ import { IDiscussionMessage } from '../shared/interfaces/discussions/IDiscussion
 import { COLLECTIONS } from '../shared/enums/COLLECTIONS';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
 import { createEvent } from '../util/db/eventDbService';
-import { IDiscussion } from '../shared/interfaces/discussions/IDiscussion';
 import { discussionDb } from '../discussion/database'
 import { commonsDb } from '../commons/db'
 import { num } from '../util/helpers/numeric'
+import { proposalsDb } from '../proposals/db';
+import { db } from '../settings';
 
 exports.watchForNewMessages = functions.firestore
   .document(`/${COLLECTIONS.DiscussionMessage}/{id}`)
@@ -31,13 +32,27 @@ async function countDiscussionMessages(discussionMessage: IDiscussionMessage, v:
   const discussionId = discussionMessage.discussionId
   let commonId: string
   try {
-    const discussion: IDiscussion = await discussionDb.getDiscussion(discussionId)
+    const discussion = await discussionDb.getDiscussion(discussionId)
     commonId = discussion.commonId
     discussion.messageCount = num(discussion.messageCount) + v
     await discussionDb.updateDiscussion(discussionId, discussion)
   } catch {
-    logger.error("Message is not connected to a discussion.", { discussionMessage });
+    // probably connected to a proposal and not a discussion
   }
+
+  if (!commonId) {
+    try {
+      const proposal = await proposalsDb.get(discussionId)
+      commonId = proposal.data.args.commonId
+      const messageCount = num(proposal.messageCount) + v
+      await db.runTransaction(async t => {
+        await proposalsDb.transactional.update(t, proposal.id, { messageCount })
+      })
+    } catch {
+      logger.error("Message is not connected to a discussion or a proposal.", { discussionMessage });
+    }
+  }
+
   if (commonId) {
     try {
       const common = await commonsDb.get(commonId)
