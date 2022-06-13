@@ -36,6 +36,7 @@ interface QueryOptions {
     first?: number
     last?: number
     after?: number
+    transaction?: firestore.Transaction
 }
 
 export const genericWhere = async <T>(collection: firestore.CollectionReference<T>, query: RecursivePartial<T>, options: QueryOptions = {}): Promise<T[]> => {
@@ -49,7 +50,7 @@ export const genericWhere = async <T>(collection: firestore.CollectionReference<
 
     // Sorting and paging
 
-    const { first, last, after } = options
+    const { first, last, after, transaction } = options
 
     if (first || last) {
         if (first && last) throw new CommonError('Only first or only last can be selected, not both!');
@@ -69,5 +70,6 @@ export const genericWhere = async <T>(collection: firestore.CollectionReference<
                 .offset(after);
     } else if (after) throw new CommonError('`after` specified but not `first` or `last`');
 
+    if (transaction) return (await transaction.get(compoundQuery)).docs.map(doc => doc.data())
     return (await compoundQuery.get()).docs.map(doc => doc.data())
 }

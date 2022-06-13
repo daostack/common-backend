@@ -8,6 +8,7 @@ import { governanceDb } from '../../../governance/db';
 import { circleIndex } from '../../../shared/interfaces/governance/Circles';
 import { RemoveCircleArgs } from '../../../shared/schemas/governance/removeCircle';
 import { RemoveCircle } from '../../../shared/interfaces/governance/proposals/RemoveCircle';
+import { ArgumentError } from '../../../util/errors';
 
 
 export const createRemoveCircle = async (payload: RemoveCircleArgs) => {
@@ -21,9 +22,24 @@ export const createRemoveCircle = async (payload: RemoveCircleArgs) => {
         links
     } = payload;
 
-    const circle = payload.circle as circleIndex
+    const circleId = payload.circle;
 
-    const { proposals: { ASSIGN_CIRCLE: { [circle]: { global, limitations, local } } } } = await governanceDb.get({ commonId })
+    const governance = await governanceDb.get({ commonId })
+
+    const { circles } = governance
+
+    let circleIndex: number;
+
+    circles.find((circle, index) => {
+        if (circle.id === circleId) {
+            circleIndex = index
+            return true
+        }
+    })
+
+    if (!circleIndex) throw new ArgumentError("circleId", circleId)
+
+    const { proposals: { REMOVE_CIRCLE: { [circleIndex as circleIndex]: { global, local, limitations } } } } = governance
 
     const RemoveCircle = await proposalsDb.add({
         data: {
@@ -36,7 +52,7 @@ export const createRemoveCircle = async (payload: RemoveCircleArgs) => {
                 images,
                 files,
                 links,
-                circle
+                circle: circleId
             },
         },
         type: PROPOSALS.REMOVE_CIRCLE,

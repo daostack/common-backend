@@ -9,6 +9,7 @@ import { governanceSchema } from '../../shared/schemas/governance/governanceDraf
 import { Governance } from '../../shared/interfaces/governance/Governance';
 import { generateCirclesBinaryNumber } from '../../util/helpers/circlesBinary';
 import { PROPOSALS } from '../../shared/enums/governance/PROPOSALS';
+import { Circle } from '../../shared/interfaces/governance/Circles';
 
 
 
@@ -73,7 +74,7 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
 
             const formattedProposals = {};
 
-            const formattedCircles = circles.reduce((prev, next, index) => {
+            const formattedCircles: Circle[] = circles.reduce((prev, next, index) => {
 
                 const allowedActions = Object.keys(next.allowedActions);
                 const allowedProposals = Object.keys(next.allowedProposals);
@@ -93,7 +94,9 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
                 delete next.assignProposalDefinition
                 delete next.removeProposalDefinition
 
-                return [...prev, next];
+                const circle: Circle = { ...next, id: v4() };
+
+                return [...prev, circle];
             }, []);
 
             (Object.keys(proposals) as Array<keyof typeof proposals>).forEach((proposalKey) => {

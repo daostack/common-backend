@@ -8,6 +8,7 @@ import { governanceDb } from '../../../governance/db';
 import { AssignCircleArgs } from '../../../shared/schemas/governance/assignCircle';
 import { AssignCircle } from '../../../shared/interfaces/governance/proposals/AssignCircle';
 import { circleIndex } from '../../../shared/interfaces/governance/Circles';
+import { ArgumentError } from '../../../util/errors';
 
 
 export const createAssignCircle = async (payload: AssignCircleArgs) => {
@@ -21,9 +22,24 @@ export const createAssignCircle = async (payload: AssignCircleArgs) => {
         links
     } = payload;
 
-    const circle = payload.circle as circleIndex
+    const circleId = payload.circle;
 
-    const { proposals: { ASSIGN_CIRCLE: { [circle]: { global, limitations, local } } } } = await governanceDb.get({ commonId })
+    const governance = await governanceDb.get({ commonId })
+
+    const { circles } = governance
+
+    let circleIndex: number;
+
+    circles.find((circle, index) => {
+        if (circle.id === circleId) {
+            circleIndex = index
+            return true
+        }
+    })
+
+    if (!circleIndex) throw new ArgumentError("circleId", circleId)
+
+    const { proposals: { ASSIGN_CIRCLE: { [circleIndex as circleIndex]: { global, local, limitations } } } } = governance
 
     const AssignCircle = await proposalsDb.add({
         data: {
@@ -36,7 +52,7 @@ export const createAssignCircle = async (payload: AssignCircleArgs) => {
                 images,
                 files,
                 links,
-                circle
+                circle: circleId
             },
         },
         type: PROPOSALS.ASSIGN_CIRCLE,

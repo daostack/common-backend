@@ -8,6 +8,8 @@ import { createEvent } from '../../../util/db/eventDbService';
 import { ArgumentError } from '../../../util/errors';
 import { FundsAllocation } from '../../../shared/interfaces/governance/proposals/FundsAllocation';
 import { MemberAdmittance } from '../../../shared/interfaces/governance/proposals/MemberAdmittance';
+import { AssignCircle } from '../../../shared/interfaces/governance/proposals/AssignCircle';
+import { RemoveCircle } from '../../../shared/interfaces/governance/proposals/RemoveCircle';
 
 
 /**
@@ -91,6 +93,67 @@ export const finalizeProposal = async (proposal: Proposal, state: PROPOSAL_STATE
     });
     return;
   }
+
+  if (proposal.type === PROPOSALS.ASSIGN_CIRCLE) {
+    const { data: { args: { proposerId } }, id } = proposal as AssignCircle
+
+    if (state === PROPOSAL_STATE.PASSED) {
+
+      proposalsDb.update(proposal.id, {
+        state: PROPOSAL_STATE.PASSED,
+        approvalDate: firestore.Timestamp.now()
+      })
+
+      await createEvent({
+        objectId: id,
+        userId: proposerId,
+        type: EVENT_TYPES.ASSIGN_CIRCLE_PROPOSAL_ACCEPTED,
+      });
+
+      return;
+    }
+
+    proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED, })
+
+    await createEvent({
+      objectId: id,
+      userId: proposerId,
+      type: EVENT_TYPES.ASSIGN_CIRCLE_PROPOSAL_REJECTED,
+    });
+    return;
+  }
+
+
+  if (proposal.type === PROPOSALS.REMOVE_CIRCLE) {
+    const { data: { args: { proposerId } }, id } = proposal as RemoveCircle
+
+    if (state === PROPOSAL_STATE.PASSED) {
+
+      proposalsDb.update(proposal.id, {
+        state: PROPOSAL_STATE.PASSED,
+        approvalDate: firestore.Timestamp.now()
+      })
+
+      await createEvent({
+        objectId: id,
+        userId: proposerId,
+        type: EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_ACCEPTED,
+      });
+
+      return;
+    }
+
+    proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED, })
+
+    await createEvent({
+      objectId: id,
+      userId: proposerId,
+      type: EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_REJECTED,
+    });
+    return;
+  }
+
+
 
   throw new ArgumentError("Could not finalize proposal", { proposal, state })
 };
