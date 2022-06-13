@@ -71,9 +71,6 @@ export enum EVENT_TYPES {
     SUBSCRIPTION_CANCELED_BY_PAYMENT_FAILURE = 'subscriptionCanceledByPaymentFailure',
     SUBSCRIPTION_UPDATED = 'subscriptionUpdated',
 
-    // Membership
-    MEMBERSHIP_REVOKED = 'membershipRevoked',
-
     //moderation
     DISCUSSION_MESSAGE_REPORTED = 'discussionMessageReported',
     PROPOSAL_REPORTED = 'proposalReported',

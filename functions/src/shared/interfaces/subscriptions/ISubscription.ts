@@ -53,11 +53,6 @@ export interface ISubscription extends BaseEntity {
     paymentFailures?: ISubscriptionPayment[];
 
     /**
-     * Whether the membership for the user in the common was revoked
-     */
-    revoked: boolean;
-
-    /**
      * The number of charges made for the subscription
      */
     charges: number;

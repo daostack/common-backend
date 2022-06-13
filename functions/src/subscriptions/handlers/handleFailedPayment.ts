@@ -1,4 +1,3 @@
-import { revokeMembership } from '../business';
 import { updateSubscription } from '../db/update';
 import { CommonError } from '../../util/errors';
 import { IPayment } from '../../shared/interfaces/payments/IPayment';
@@ -26,11 +25,6 @@ export const handleFailedSubscriptionPayment = async (subscription: ISubscriptio
 
     await updateSubscription(subscription);
 
-    // If there are more than 3 failed payment cancel
-    // the subscription (so on the 4th attempt)
-    if (subscription.paymentFailures.length > 3) {
-      await revokeMembership(subscription);
-    }
   } else {
     throw new CommonError(`
       Payment failed for unsupported payment status (${subscription.status}) 
