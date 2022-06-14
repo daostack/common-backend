@@ -64,7 +64,7 @@ export const bankAccountDetailsValidationSchema = yup.object({
     /**
      * ID number of Israli users
      */
-    socialId: yup.string().length(10).required(),
+    socialId: yup.string().length(9).required(),
 
     email: yup
         .string()
