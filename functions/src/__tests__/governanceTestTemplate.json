@@ -1,0 +1,148 @@
+{
+  "circles": [
+    {
+      "name": "Member",
+      "reputation": {},
+      "allowedActions": {
+        "CREATE_MESSAGE": true,
+        "CREATE_DISCUSSION": true,
+        "REPORT_PROPOSAL": true,
+        "REPORT_MESSAGE": true,
+        "REPORT_DISCUSSION": true
+      },
+      "allowedProposals": {
+        "ASSIGN_CIRCLE": { "1": true }
+      }
+    },
+    {
+      "name": "Senior",
+      "reputation": {},
+      "allowedActions": {
+        "CREATE_MESSAGE": true,
+        "CREATE_DISCUSSION": true,
+        "REPORT_PROPOSAL": true,
+        "REPORT_MESSAGE": true,
+        "REPORT_DISCUSSION": true,
+        "DELETE_MESSAGE": true,
+        "DELETE_DISCUSSION": true,
+        "CREATE_PROPOSAL": true
+      },
+      "allowedProposals": {
+        "ASSIGN_CIRCLE": { "1": true, "2": true },
+        "REMOVE_CIRCLE": { "1": true, "2": true },
+        "FUNDS_ALLOCATION": true
+      },
+      "assignProposalDefinition": {
+        "global": {
+          "quorum": 25,
+          "weights": [{ "circles": [2], "value": 100 }],
+          "minApprove": 50,
+          "maxReject": 20,
+          "duration": 12
+        },
+        "local": {},
+        "limitations": {}
+      },
+      "removeProposalDefinition": {
+        "global": {
+          "quorum": 25,
+          "weights": [{ "circles": [2], "value": 100 }],
+          "minApprove": 50,
+          "maxReject": 20,
+          "duration": 48
+        },
+        "local": {},
+        "limitations": {}
+      }
+    },
+    {
+      "name": "Leader",
+      "reputation": {},
+      "allowedActions": {
+        "CREATE_MESSAGE": true,
+        "CREATE_DISCUSSION": true,
+        "REPORT_PROPOSAL": true,
+        "REPORT_MESSAGE": true,
+        "REPORT_DISCUSSION": true,
+        "DELETE_MESSAGE": true,
+        "DELETE_DISCUSSION": true,
+        "CREATE_PROPOSAL": true
+      },
+      "allowedProposals": {
+        "ASSIGN_CIRCLE": { "1": true, "2": true },
+        "REMOVE_CIRCLE": { "1": true, "2": true },
+        "FUNDS_ALLOCATION": true
+      },
+      "assignProposalDefinition": {
+        "global": {
+          "quorum": 25,
+          "weights": [{ "circles": [2], "value": 100 }],
+          "minApprove": 50,
+          "maxReject": 20,
+          "duration": 12
+        },
+        "local": {},
+        "limitations": {}
+      },
+      "removeProposalDefinition": {
+        "global": {
+          "quorum": 25,
+          "weights": [{ "circles": [2], "value": 100 }],
+          "minApprove": 50,
+          "maxReject": 20,
+          "duration": 48
+        },
+        "local": {},
+        "limitations": {}
+      }
+    }
+  ],
+  "actions": {
+    "CREATE_MESSAGE": true,
+    "CREATE_DISCUSSION": true,
+    "REPORT_PROPOSAL": true,
+    "REPORT_MESSAGE": true,
+    "REPORT_DISCUSSION": true,
+    "DELETE_MESSAGE": true,
+    "DELETE_DISCUSSION": true,
+    "CREATE_PROPOSAL": true
+  },
+  "proposals": {
+    "MEMBER_ADMITTANCE": {
+      "global": {
+        "quorum": 0,
+        "weights": [{ "circles": [2, 1], "value": 100 }],
+        "minApprove": 0,
+        "maxReject": 20,
+        "duration": 8
+      },
+      "local": {
+        "defaultCircle": 0,
+        "optimisticAdmittance": false
+      },
+      "limitations": {}
+    },
+    "FUNDS_ALLOCATION": {
+      "global": {
+        "quorum": 10,
+        "weights": [{ "circles": [2, 1], "value": 100 }],
+        "minApprove": 50,
+        "maxReject": 33,
+        "duration": 36
+      },
+      "local": {},
+      "limitations": {}
+    }
+  },
+  "unstructuredRules": [
+    {
+      "title": "No Racism",
+      "definition": "No racism allowed"
+    },
+    {
+      "title": "No profanity",
+      "definition": "Bad words are no good"
+    }
+  ],
+  "commonId": "f03d89e4-cba9-4936-b7f2-f327141999a3"
+}

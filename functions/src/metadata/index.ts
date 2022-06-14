@@ -22,7 +22,7 @@ metadataRouter.get('/headers', async (req, res) => {
 });
 
 
-if (env.environment === ENVIRONMENTS.DEV) {
+if (env.environment === ENVIRONMENTS.DEV || ENVIRONMENTS.LOCAL) {
   metadataRouter.post('/helper', helper)
 }
 

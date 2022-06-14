@@ -9,6 +9,7 @@ import { governanceDb } from '../../governance/db';
 import { circleIndex } from '../../shared/interfaces/governance/Circles';
 import { generateCirclesBinaryNumber } from '../../util/helpers/circlesBinary';
 import { CommonMembersSubcollectionDb } from '../db/commonMembers';
+import { merge } from 'lodash';
 
 export const addCommonMember = async (
   common: Common,
@@ -26,8 +27,8 @@ export const addCommonMember = async (
   let allowedProposals = {}
 
   circles.forEach(circle => {
-    allowedActions = { ...allowedActions, ...governance.circles[circle].allowedActions }
-    allowedProposals = { ...allowedProposals, ...governance.circles[circle].allowedProposals }
+    allowedActions = merge(allowedActions, governance.circles[circle].allowedActions)
+    allowedProposals = merge(allowedProposals, governance.circles[circle].allowedProposals)
   })
 
   await CommonMembersSubcollectionDb.add(

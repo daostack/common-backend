@@ -9,6 +9,7 @@ import { AssignCircleArgs } from '../../../shared/schemas/governance/assignCircl
 import { AssignCircle } from '../../../shared/interfaces/governance/proposals/AssignCircle';
 import { circleIndex } from '../../../shared/interfaces/governance/Circles';
 import { ArgumentError } from '../../../util/errors';
+import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
 
 
 export const createAssignCircle = async (payload: AssignCircleArgs) => {
@@ -19,10 +20,10 @@ export const createAssignCircle = async (payload: AssignCircleArgs) => {
         description,
         images,
         files,
-        links
+        links,
+        circleId
     } = payload;
 
-    const circleId = payload.circle;
 
     const governance = await governanceDb.get({ commonId })
 
@@ -39,6 +40,10 @@ export const createAssignCircle = async (payload: AssignCircleArgs) => {
 
     if (!circleIndex) throw new ArgumentError("circleId", circleId)
 
+    const commonMember = await CommonMembersSubcollectionDb.get({ userId: proposerId, commonId }, true)
+
+    if (!commonMember.allowedProposals.ASSIGN_CIRCLE[circleIndex]) throw new ArgumentError("User not eligable for circle", { circleId, proposerId })
+
     const { proposals: { ASSIGN_CIRCLE: { [circleIndex as circleIndex]: { global, local, limitations } } } } = governance
 
     const AssignCircle = await proposalsDb.add({
@@ -52,7 +57,7 @@ export const createAssignCircle = async (payload: AssignCircleArgs) => {
                 images,
                 files,
                 links,
-                circle: circleId
+                circleId
             },
         },
         type: PROPOSALS.ASSIGN_CIRCLE,

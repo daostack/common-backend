@@ -1,18 +1,13 @@
 import { firestore } from 'firebase-admin';
-import { ACTIONS } from '../../enums/governance/ACTIONS';
-import { PROPOSALS } from '../../enums/governance/PROPOSALS';
+import { AllowedActions, AllowedProposals } from '../governance/Circles';
 import { Reputation } from '../governance/Reputation';
 
 export interface CommonMember {
     readonly userId: string;
     joinedAt: firestore.Timestamp;
     circles: number
-    allowedActions: {
-        [key in ACTIONS]?: true
-    },
-    allowedProposals: {
-        [key in PROPOSALS]?: true
-    }
+    allowedActions: AllowedActions,
+    allowedProposals: AllowedProposals
     tokenBalance: number;
     reputation: Partial<Reputation>
 }

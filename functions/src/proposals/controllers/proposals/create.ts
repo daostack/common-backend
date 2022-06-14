@@ -26,10 +26,14 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
 
             if (!Object.values(PROPOSALS).includes(type)) throw new ArgumentError("Unknown type", req.body)
 
+            if (type === PROPOSALS.MEMBER_ADMITTANCE) {
+                const validatedPayload = await memberAdmittanceArgs.validate({ ...args, proposerId: req.user.uid })
+                return createMemberAdmittance(validatedPayload);
+            }
+
             const commonMember = await CommonMembersSubcollectionDb.get({ userId: req.user.uid, commonId: args.commonId }, false)
 
-            if (type !== PROPOSALS.MEMBER_ADMITTANCE &&
-                !hasPermission({ commonMember, key: type })) throw new CommonError("User not allowed", { type, commonId: args.commonId })
+            if (!hasPermission({ commonMember, key: type })) throw new CommonError("User not allowed", { type, commonId: args.commonId })
 
             if (type === PROPOSALS.FUNDS_ALLOCATION) {
                 const validatedPayload = await fundsAllocationArgs.validate({ ...args, proposerId: req.user.uid })
@@ -44,11 +48,6 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
             if (type === PROPOSALS.REMOVE_CIRCLE) {
                 const validatedPayload = await removeCircleArgs.validate({ ...args, proposerId: req.user.uid })
                 return createRemoveCircle(validatedPayload);
-            }
-
-            if (type === PROPOSALS.MEMBER_ADMITTANCE) {
-                const validatedPayload = await memberAdmittanceArgs.validate({ ...args, proposerId: req.user.uid })
-                return createMemberAdmittance(validatedPayload);
             }
 
             throw new ArgumentError("Unimplemented type was used", req.body)

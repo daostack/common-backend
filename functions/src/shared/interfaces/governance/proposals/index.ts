@@ -1,7 +1,7 @@
 import { PROPOSALS } from "../../../enums/governance/PROPOSALS"
 import { BaseEntity } from "../../BaseEntity"
 import { FundsAllocation } from "./FundsAllocation";
-import { FundsRequest } from "./FundsRequest"
+// import { FundsRequest } from "./FundsRequest"
 import { MemberAdmittance } from "./MemberAdmittance"
 import { AssignCircle } from "./AssignCircle"
 import { RemoveCircle } from "./RemoveCircle"
@@ -15,7 +15,7 @@ type ProposalInProgressKeys = 'data' | 'state' | 'votes' | 'type' | 'approvalDat
  */
 export interface Proposals {
     [PROPOSALS.MEMBER_ADMITTANCE]: Omit<MemberAdmittance, ProposalInProgressKeys>
-    [PROPOSALS.FUNDS_REQUEST]: Omit<FundsRequest, ProposalInProgressKeys>
+    // [PROPOSALS.FUNDS_REQUEST]: Omit<FundsRequest, ProposalInProgressKeys>
     [PROPOSALS.FUNDS_ALLOCATION]: Omit<FundsAllocation, ProposalInProgressKeys>
     [PROPOSALS.ASSIGN_CIRCLE]: { [K in circleIndex]: Omit<AssignCircle, ProposalInProgressKeys> }
     [PROPOSALS.REMOVE_CIRCLE]: { [K in circleIndex]: Omit<RemoveCircle, ProposalInProgressKeys> }
