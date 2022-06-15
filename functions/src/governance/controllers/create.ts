@@ -9,6 +9,7 @@ import { governanceSchema } from '../../shared/schemas/governance/governanceDraf
 import { Governance } from '../../shared/interfaces/governance/Governance';
 import { generateCirclesBinaryNumber } from '../../util/helpers/circlesBinary';
 import { PROPOSALS } from '../../shared/enums/governance/PROPOSALS';
+import { Circle } from '../../shared/interfaces/governance/Circles';
 
 
 
@@ -66,34 +67,50 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
 
             if (existingGovernance) throw new ArgumentError("Governance for common already exists", { commonId: validatedGovernanceDraft.commonId })
 
-            const { proposals, actions, circles, tokenPool, consequences, commonId, unstructuredRules } = validatedGovernanceDraft;
+            const { proposals, actions, circles, commonId, unstructuredRules } = validatedGovernanceDraft;
 
             const governanceActions = Object.keys(actions)
             const governanceProposals = Object.keys(proposals)
 
             const formattedProposals = {};
 
-            const formattedCircles = circles.reduce((prev, next, index) => {
+            const formattedCircles: Circle[] = circles.reduce((prev, next, index) => {
 
                 const allowedActions = Object.keys(next.allowedActions);
                 const allowedProposals = Object.keys(next.allowedProposals);
 
                 const actionsContained = allowedActions.every(action => governanceActions.includes(action));
-                const proposalsContained = allowedProposals.every(proposal => governanceProposals.includes(proposal));
+                const proposalsContained = allowedProposals.every(proposal => {
+                    if (proposal === PROPOSALS.ASSIGN_CIRCLE || PROPOSALS.REMOVE_CIRCLE) return true
+                    return governanceProposals.includes(proposal)
+                });
 
                 if (!actionsContained) throw new ArgumentError("actions in circle are not contained in the governance definition", next)
                 if (!proposalsContained) throw new ArgumentError("proposals in circle are not contained in the governance definition", next)
 
-                if (!formattedProposals[PROPOSALS.ASSIGN_CIRCLE]) formattedProposals[PROPOSALS.ASSIGN_CIRCLE] = {}
-                if (!formattedProposals[PROPOSALS.REMOVE_CIRCLE]) formattedProposals[PROPOSALS.REMOVE_CIRCLE] = {}
+                if (allowedProposals[PROPOSALS.ASSIGN_CIRCLE]) {
+                    allowedProposals[PROPOSALS.ASSIGN_CIRCLE].every(circleIndex => circles[circleIndex])
+                }
 
-                formattedProposals[PROPOSALS.ASSIGN_CIRCLE][index] = proposalValidationAndFormat(circles, next.assignProposalDefinition)
-                formattedProposals[PROPOSALS.REMOVE_CIRCLE][index] = proposalValidationAndFormat(circles, next.removeProposalDefinition)
+                if (allowedProposals[PROPOSALS.REMOVE_CIRCLE]) {
+                    allowedProposals[PROPOSALS.REMOVE_CIRCLE].every(circleIndex => circles[circleIndex])
+                }
 
-                delete next.assignProposalDefinition
-                delete next.removeProposalDefinition
+                if (next.assignProposalDefinition) {
+                    if (!formattedProposals[PROPOSALS.ASSIGN_CIRCLE]) formattedProposals[PROPOSALS.ASSIGN_CIRCLE] = {}
+                    formattedProposals[PROPOSALS.ASSIGN_CIRCLE][index] = proposalValidationAndFormat(circles, next.assignProposalDefinition)
+                    delete next.assignProposalDefinition
+                }
 
-                return [...prev, next];
+                if (next.removeProposalDefinition) {
+                    if (!formattedProposals[PROPOSALS.REMOVE_CIRCLE]) formattedProposals[PROPOSALS.REMOVE_CIRCLE] = {}
+                    formattedProposals[PROPOSALS.REMOVE_CIRCLE][index] = proposalValidationAndFormat(circles, next.removeProposalDefinition)
+                    delete next.removeProposalDefinition
+                }
+
+                const circle: Circle = { ...next, id: v4() };
+
+                return [...prev, circle];
             }, []);
 
             (Object.keys(proposals) as Array<keyof typeof proposals>).forEach((proposalKey) => {
@@ -107,8 +124,6 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
                 circles: formattedCircles,
                 unstructuredRules: formattedUnstructuredRules,
                 actions,
-                consequences,
-                tokenPool,
                 commonId
             }
 

@@ -26,14 +26,21 @@ export const getVote = async ({ proposalId, userId, voteId }: GetVote, throws = 
 
 interface GetVoteTransactional {
     transaction: firestore.Transaction,
-    voteId: string
+    voteId?: string
+    userId?: string
     proposalId: string
 }
 
-export const getVoteTransactional = async ({ transaction, voteId, proposalId }: GetVoteTransactional, throws = false) => {
-    if (!voteId) throw new ArgumentError('voteId', voteId);
+export const getVoteTransactional = async ({ transaction, voteId, proposalId, userId }: GetVoteTransactional, throws = false) => {
+    if (!voteId && !userId) throw new ArgumentError('voteId and userId missing', voteId);
 
-    const vote = (await transaction.get(VotesSubcollection(proposalId).doc(voteId))).data();
+    let vote: Vote;
+
+    if (voteId) {
+        vote = (await transaction.get(VotesSubcollection(proposalId).doc(voteId))).data();
+    } else if (userId) {
+        vote = (await transaction.get(VotesSubcollection(proposalId).where("voterId", '==', userId))).docs[0]?.data();
+    }
 
     if (!vote && throws) throw new NotFoundError(voteId, 'vote');
 

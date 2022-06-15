@@ -4,18 +4,26 @@ import { addCommonMemberByProposalId } from '../../commons/business/addCommonMem
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { IEvent } from '../../shared/interfaces/events/IEvent';
-import { beginProposalFunding } from '../business';
+import { beginProposalFunding, assignCircleToMember, removeCircleFromMember } from '../business';
 
 export const onProposalApproved = functions.firestore
   .document(`/${COLLECTIONS.Events}/{id}`)
   .onCreate(async (eventSnap, _context) => {
-    const event = eventSnap.data() as IEvent;
+    const { type, objectId: proposalId } = eventSnap.data() as IEvent;
 
-    if (event.type === EVENT_TYPES.REQUEST_TO_JOIN_ACCEPTED) {
-      await addCommonMemberByProposalId(event.objectId);
+    if (type === EVENT_TYPES.REQUEST_TO_JOIN_ACCEPTED) {
+      await addCommonMemberByProposalId(proposalId);
     }
 
-    if (event.type === EVENT_TYPES.FUNDING_REQUEST_ACCEPTED) {
-      await beginProposalFunding(event.objectId)
+    if (type === EVENT_TYPES.FUNDING_REQUEST_ACCEPTED) {
+      await beginProposalFunding(proposalId)
+    }
+
+    if (type === EVENT_TYPES.ASSIGN_CIRCLE_PROPOSAL_ACCEPTED) {
+      await assignCircleToMember(proposalId)
+    }
+
+    if (type === EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_ACCEPTED) {
+      await removeCircleFromMember(proposalId)
     }
   });

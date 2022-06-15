@@ -1,9 +1,6 @@
-import { object, number, string, array, mixed, boolean } from 'yup';
+import { object, number, string, array, boolean } from 'yup';
 import { ACTIONS } from '../../enums/governance/ACTIONS';
 import { PROPOSALS } from '../../enums/governance/PROPOSALS';
-import { CONSEQUENCES } from '../../enums/governance/CONSEQUENCES';
-import { MATH } from '../../enums/MATH';
-import { FUNDING_TYPES } from '../../interfaces/governance/proposals/FundsRequest';
 
 
 // Used only to validate governance creation arguments
@@ -50,19 +47,27 @@ const circle = object({
     reputation: reputation.required(),
     allowedActions: object().required(),
     allowedProposals: object().required(),
-    assignProposalDefinition: assignCircleProposalDefinition.required(),
-    removeProposalDefinition: removeCircleProposalDefinition.required()
+    assignProposalDefinition: assignCircleProposalDefinition,
+    removeProposalDefinition: removeCircleProposalDefinition
 }).strict(true).noUnknown(true)
 
 
 
-
-const action = object({
-    cost: number().required()
-}).default(undefined).strict(true).noUnknown(true)
-
 const actions = object({
-    [ACTIONS.CREATE_PROPOSAL]: action
+    [ACTIONS.CREATE_PROPOSAL]: boolean().oneOf([true]),
+    [ACTIONS.CREATE_MESSAGE]: boolean().oneOf([true]),
+    [ACTIONS.REPORT_PROPOSAL]: boolean().oneOf([true]),
+    [ACTIONS.CREATE_VOTE]: boolean().oneOf([true]),
+    [ACTIONS.REPORT_MESSAGE]: boolean().oneOf([true]),
+    [ACTIONS.DELETE_MESSAGE]: boolean().oneOf([true]),
+    [ACTIONS.CREATE_DISCUSSION]: boolean().oneOf([true]),
+    [ACTIONS.REPORT_DISCUSSION]: boolean().oneOf([true]),
+    [ACTIONS.DELETE_DISCUSSION]: boolean().oneOf([true]),
+    [ACTIONS.CONTRIBUTE]: boolean().oneOf([true]),
+    [ACTIONS.RECEIVE_FUNDS]: boolean().oneOf([true]),
+    [ACTIONS.RECEIVE_REPORT_MESSAGE_NOTIFICATION]: boolean().oneOf([true]),
+    [ACTIONS.RECEIVE_REPORT_DISCUSSION_NOTIFICATION]: boolean().oneOf([true]),
+    [ACTIONS.RECEIVE_REPORT_PROPOSAL_NOTIFICATION]: boolean().oneOf([true])
 }).strict(true).noUnknown(true);
 
 
@@ -78,38 +83,10 @@ const memberAdmittanceProposal = object({
     limitations: object({}).required()
 }).default(undefined).strict(true).noUnknown(true)
 
-const fundsRequestProposal = object({
-    global: globalProposalRules.required(),
-    local: object({
-        allowedPaymentTypes: object({
-            [FUNDING_TYPES.MONTHLY]: boolean().required(),
-            [FUNDING_TYPES.SINGLE]: boolean().required()
-        }).required()
-    }).required(),
-    limitations: object({
-        minAmount: number().min(0),
-        maxAmount: number().min(0)
-    }).required()
-}).default(undefined).strict(true).noUnknown(true)
-
 const proposals = object({
     [PROPOSALS.MEMBER_ADMITTANCE]: memberAdmittanceProposal,
     [PROPOSALS.FUNDS_ALLOCATION]: fundsAllocationProposal,
-    [PROPOSALS.FUNDS_REQUEST]: fundsRequestProposal
 }).strict(true).noUnknown(true)
-
-
-
-
-const consequence = object({
-    tokens: number().min(0).required(),
-    action: mixed<MATH>().oneOf(Object.values(MATH)).required()
-}).default(undefined).strict(true).noUnknown(true)
-
-const consequences = object({
-    [CONSEQUENCES.SUCCESSFUL_INVITATION]: consequence
-}).strict(true).noUnknown(true);
-
 
 
 
@@ -120,7 +97,6 @@ const unstructuredRule = object({
 
 
 
-
 export const governanceSchema = object({
     circles: array().of(circle).min(1).max(32).required(),
 
@@ -128,11 +104,7 @@ export const governanceSchema = object({
 
     proposals: proposals.required(),
 
-    consequences: consequences.required(),
-
     unstructuredRules: array().of(unstructuredRule).required(),
-
-    tokenPool: number().min(0).required(),
 
     commonId: string().uuid().required()
 }).strict(true).noUnknown(true)

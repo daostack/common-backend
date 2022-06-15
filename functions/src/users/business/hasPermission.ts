@@ -7,7 +7,9 @@ interface Query {
   key: PROPOSALS | ACTIONS
 }
 
-export const hasPermission = async ({ commonMember, key }: Query) => {
+export const hasPermission = ({ commonMember, key }: Query) => {
+
+  if (!commonMember) return false
 
   if (key in PROPOSALS) {
     return commonMember?.allowedActions[ACTIONS.CREATE_PROPOSAL] && commonMember?.allowedProposals[key]

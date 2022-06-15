@@ -5,7 +5,7 @@ import { Moderation } from "../../Moderation"
 import { VOTE_OUTCOME } from "../../../enums/VOTE_OUTCOME"
 
 export interface VoteTracker {
-    [key: string]: {
+    [key: number]: {
         [VOTE_OUTCOME.APPROVED]: number
         [VOTE_OUTCOME.ABSTAINED]: number
         [VOTE_OUTCOME.REJECTED]: number
