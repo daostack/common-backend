@@ -7,7 +7,7 @@ export const bankAccountDetailsValidationSchema = yup.object({
     /**
      * Bank code.
     */
-    bankCode: yup.number().required(),
+    bankCode: yup.number().oneOf( [ 4, 9, 10, 12, 13, 14, 17, 20, 23, 26, 31, 34, 39, 46, 52, 54, 68, 77, 92, 91 ] ).required(),
 
     /**
      * Branch number.
