@@ -11,7 +11,6 @@ export const assignCircleToMember = async (proposalId: string) => {
 
     const { proposalsVotedOn, newCircleBinary, commonMember, governance } = await resetVoteForUserOnProposals(proposalId, 1);
 
-    // need to add destructure of actions/proposals from gov to common member
     await db.runTransaction(async t => {
 
         let allowedProposals = {}

@@ -1,15 +1,31 @@
-import { CommonMember } from "../../../shared/interfaces/commons/CommonMember"
 import { db } from "../../../settings"
 import { createEvent } from "../../../util/db/eventDbService"
 import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES"
 import { resetVoteForUserOnProposals } from "./resetVoteForUserOnProposals"
+import { numberToBinary } from "../../../util/helpers/circlesBinary"
+import { merge } from "lodash"
 
 export const removeCircleFromMember = async (proposalId: string) => {
 
-    const { proposalsVotedOn, newCircleBinary, commonMember } = await resetVoteForUserOnProposals(proposalId, 0);
+    logger.notice("trying to remove circle from member", { proposalId })
+
+    const { proposalsVotedOn, newCircleBinary, commonMember, governance } = await resetVoteForUserOnProposals(proposalId, 0);
 
     await db.runTransaction(async t => {
-        t.set<CommonMember>(commonMember.ref, { circles: newCircleBinary }, { merge: true })
+
+        let allowedProposals = {}
+        let allowedActions = {}
+
+        const circles = Array.from(numberToBinary(newCircleBinary), Number)
+
+        circles.forEach((bin, index) => {
+            if (bin === 1) {
+                allowedActions = merge(allowedActions, governance.circles[index].allowedActions)
+                allowedProposals = merge(allowedProposals, governance.circles[index].allowedProposals)
+            }
+        })
+
+        t.update(commonMember.ref, { circles: newCircleBinary, allowedActions, allowedProposals })
     })
 
     await Promise.all(proposalsVotedOn.map(async ({ countdownProposal, vote }) => {
@@ -19,4 +35,5 @@ export const removeCircleFromMember = async (proposalId: string) => {
             userId: vote.voterId
         });
     }))
+
 }
