@@ -12,6 +12,7 @@ import { governanceDb } from '../../../governance/db';
 import { BankAccountDetailsDb } from '../../../payments/db/bankAccountDetails';
 import { sellerDb } from '../../../payments/db/sellers'
 import { SELLER_STATUSES } from '../../../shared/enums/SELLER_STATUSES';
+import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
 
 
 export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
@@ -30,12 +31,13 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
 
     if (amount > 0) {
         const bankAccountDetails = await BankAccountDetailsDb.get(proposerId)
-        if (!bankAccountDetails) throw new CommonError("can't create funding proposal without bank account details", { payload })
+        if (!bankAccountDetails) throw new CommonError("can't create funding proposal without bank account details",
+            { payload, errorCode: ERROR_CODES.PayMeErrorSellerRejected })
     }
 
     const seller = await sellerDb.get({ userId: proposerId }, false)
     if (seller?.status == SELLER_STATUSES.REJECTED) {
-        throw new CommonError("cant create funding proposal since the seller is rejected", { payload })
+        throw new CommonError("cant create funding proposal since the seller is rejected", { payload, })
     }
 
     const fundingAllocation = await proposalsDb.add({

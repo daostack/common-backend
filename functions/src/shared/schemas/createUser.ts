@@ -8,9 +8,9 @@ export const createUserValidationSchema = yup.object({
         })
         .required(),
 
-    firstName: yup.string().required().matches(/^[aA-zZ\s]+$/, "Only alphabets are allowed for this field "),
+    firstName: yup.string().required(),
 
-    lastName: yup.string().required().matches(/^[aA-zZ\s]+$/, "Only alphabets are allowed for this field "),
+    lastName: yup.string().required(),
 
     displayName: yup.string().optional(),
 
