@@ -16,6 +16,7 @@ import { CreateFundingProposalPayload } from '../../../shared/types/CreateFundin
 import { BankAccountDetailsDb } from '../../../payments/db/bankAccountDetails';
 import { sellerDb } from '../../../payments/db/sellers'
 import { SELLER_STATUSES } from '../../../shared/enums/SELLER_STATUSES';
+import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
 
 export const createFundingProposal = async (payload: CreateFundingProposalPayload): Promise<IFundingRequestProposal> => {
     const {
@@ -51,7 +52,7 @@ export const createFundingProposal = async (payload: CreateFundingProposalPayloa
 
     const seller = await sellerDb.get( { userId: proposerId }, false )
     if ( seller?.status == SELLER_STATUSES.REJECTED ) {
-        throw new CommonError("cant create funding proposal since the seller is rejected", { payload })
+        throw new CommonError("cant create funding proposal since the seller is rejected", { payload, errorCode: ERROR_CODES.PayMeErrorSellerRejected })
     }
 
     // Create the funding proposal
