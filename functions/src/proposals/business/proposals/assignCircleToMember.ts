@@ -2,30 +2,66 @@ import { db } from "../../../settings"
 import { createEvent } from "../../../util/db/eventDbService"
 import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES"
 import { resetVoteForUserOnProposals } from "./resetVoteForUserOnProposals"
-import { numberToBinary } from "../../../util/helpers/circlesBinary"
-import { merge } from "lodash"
+import { commonsDb } from "../../../commons/db"
+import { governanceDb } from "../../../governance/db"
+import { PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS"
+import { AssignCircle } from "../../../shared/interfaces/governance/proposals/AssignCircle"
+import { ArgumentError, CommonError } from "../../../util/errors"
+import { proposalsDb } from "../../db"
+import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers"
+import { Proposal } from "../../../shared/interfaces/proposals/Proposal"
+import { Vote } from "../../../shared/interfaces"
+import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex"
+import { setCircleByBinaryIndex, SET_CIRCLES_BINARY_ACTION } from "../../../util/helpers/setCircleByBinaryIndex"
+
 
 export const assignCircleToMember = async (proposalId: string) => {
 
     logger.notice("trying to assign circle to member", { proposalId })
 
-    const { proposalsVotedOn, newCircleBinary, commonMember, governance } = await resetVoteForUserOnProposals(proposalId, 1);
+    let proposalsVotedOn: {
+        countdownProposal: Proposal;
+        vote: Vote;
+        circleBin: number;
+    }[];
 
-    await db.runTransaction(async t => {
+    await db.runTransaction(async transaction => {
 
-        let allowedProposals = {}
-        let allowedActions = {}
+        const proposal = await proposalsDb.transactional.get(transaction, proposalId, true) as AssignCircle;
+        const { type, state, data: { args: { circleId, commonId, proposerId } } } = proposal
 
-        const circles = Array.from(numberToBinary(newCircleBinary), Number)
+        if (type !== PROPOSALS.ASSIGN_CIRCLE) throw new CommonError("Wrong proposal type", { proposalId, proposal })
+        if (state !== PROPOSAL_STATE.PASSED) throw new CommonError("Proposal is not in passed state", { proposalId, proposal })
 
-        circles.forEach((bin, index) => {
-            if (bin === 1) {
-                allowedActions = merge(allowedActions, governance.circles[index].allowedActions)
-                allowedProposals = merge(allowedProposals, governance.circles[index].allowedProposals)
-            }
+        const common = await commonsDb.transactional.get({ transaction, commonId: commonId }, true)
+
+        const commonMember = await CommonMembersSubcollectionDb.transactional.get({ transaction, commonId, userId: proposerId }, true)
+
+        const governance = await governanceDb.transactional.get({ governanceId: common?.governanceId, transaction }, true)
+
+        const { circle, circleIndex } = findGovCircleWithIndex(governance.circles, circleId)
+
+        if (!circleIndex || !circle) throw new CommonError('circle not found in governance', { proposal, governance })
+
+        if (!commonMember.allowedProposals.ASSIGN_CIRCLE[circleIndex]) throw new ArgumentError("User not eligable for circle", { proposal })
+
+        proposalsVotedOn = await resetVoteForUserOnProposals({ proposalId, commonId, commonMember, transaction });
+
+        const { allowedActions, allowedProposals, newCircleBinary } = setCircleByBinaryIndex({
+            govCircles: governance.circles,
+            commonMemberCircles: commonMember.circles,
+            index: circleIndex,
+            action: SET_CIRCLES_BINARY_ACTION.ASSIGN
         })
 
-        t.update(commonMember.ref, { circles: newCircleBinary, allowedActions, allowedProposals })
+        await CommonMembersSubcollectionDb.transactional.update(
+            {
+                transaction,
+                commonMemberId: commonMember.id,
+                commonId: governance.commonId,
+                update:
+                    { circles: newCircleBinary, allowedActions, allowedProposals }
+            })
     })
 
     await Promise.all(proposalsVotedOn.map(async ({ countdownProposal, vote }) => {

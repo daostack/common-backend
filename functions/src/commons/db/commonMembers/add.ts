@@ -5,7 +5,7 @@ import { CommonMember } from '../../../shared/interfaces/commons/CommonMember';
 
 interface AddCommonMember {
     commonId: string,
-    commonMember: Omit<CommonMember, "tokenBalance" | 'joinedAt'>
+    commonMember: Omit<CommonMember, "tokenBalance" | 'joinedAt' | 'id'>
 }
 
 export const add = async ({ commonId, commonMember }: AddCommonMember) => {
@@ -13,6 +13,7 @@ export const add = async ({ commonId, commonMember }: AddCommonMember) => {
     const id = v4()
 
     const memberDoc = {
+        id,
         joinedAt: firestore.Timestamp.now(),
         tokenBalance: 0,
         ...commonMember

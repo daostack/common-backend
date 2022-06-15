@@ -1,3 +1,4 @@
+import { firestore } from "firebase-admin";
 import { CommonMembersSubcollection } from ".";
 import { CommonMember } from "../../../shared/interfaces/commons/CommonMember";
 import { RecursivePartial } from "../../../shared/utils/RecursivePartial";
@@ -6,8 +7,8 @@ import { ArgumentError, CommonError } from "../../../util/errors";
 
 interface UpdateCommonMemberQuery {
     commonId: string,
-    userId: string,
     update: RecursivePartial<Omit<CommonMember, 'joinedAt'>>
+    userId: string,
 }
 
 export const update = async ({ userId, commonId, update }: UpdateCommonMemberQuery) => {
@@ -19,4 +20,18 @@ export const update = async ({ userId, commonId, update }: UpdateCommonMemberQue
     if (!commonMember) throw new CommonError("Cant update non existant common member", { userId, commonId });
 
     return commonMember.ref.update(update)
+}
+
+interface UpdateCommonMemberTransactional {
+    transaction: firestore.Transaction
+    commonId: string,
+    commonMemberId: string
+    update: RecursivePartial<Omit<CommonMember, 'joinedAt'>>,
+}
+
+export const updateCommonMemberTransactional = async ({ transaction, commonMemberId, commonId, update }: UpdateCommonMemberTransactional) => {
+
+    if (!commonMemberId || !commonId || !transaction) throw new ArgumentError("Update common member", { commonMemberId, commonId })
+
+    return transaction.update(CommonMembersSubcollection(commonId).doc(commonMemberId), update)
 }
