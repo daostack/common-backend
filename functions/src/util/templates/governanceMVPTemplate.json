@@ -5,9 +5,11 @@
       "reputation": {},
       "allowedActions": {
         "CONTRIBUTE": true,
+        "RECEIVE_FUNDS": true,
         "CREATE_VOTE": true,
         "CREATE_MESSAGE": true,
         "CREATE_DISCUSSION": true,
+        "CREATE_PROPOSAL": true,
         "REPORT_PROPOSAL": true,
         "REPORT_MESSAGE": true,
         "REPORT_DISCUSSION": true
