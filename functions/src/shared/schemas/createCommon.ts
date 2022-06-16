@@ -1,15 +1,16 @@
-import * as yup from 'yup';
+import { string, array, boolean, object } from 'yup';
 
 import { linkValidationSchema } from './link';
 import { URL_REGEX } from '../constants/URL_REGEX';
+import { unstructuredRule } from './governance/governanceDraft';
 
 
-export const createCommonDataValidationScheme = yup.object({
-  userId: yup.string().required(),
+export const createCommonDataValidationScheme = object({
+  userId: string().required(),
 
-  name: yup.string().required(),
+  name: string().required(),
 
-  image: yup.string()
+  image: string()
     .test(
       'url',
       'You must provide a valid URL',
@@ -17,14 +18,19 @@ export const createCommonDataValidationScheme = yup.object({
     )
     .required(),
 
-  byline: yup.string(),
+  byline: string(),
 
-  description: yup.string(),
+  description: string(),
 
-  links: yup.array(linkValidationSchema).optional(),
+  links: array(linkValidationSchema).optional(),
 
-  searchable: yup.boolean(),
+  searchable: boolean(),
 
   // If gov becomes dynamic, false will be an option
-  useTemplate: yup.boolean().oneOf([true]).required()
+  useTemplate: boolean().oneOf([true]).required(),
+
+  unstructuredRules: array().of(unstructuredRule).when('useTemplate', {
+    is: true,
+    then: array().of(unstructuredRule).min(1).max(32).required()
+  })
 }).strict(true).noUnknown(true);

@@ -93,7 +93,7 @@ const proposals = object({
 
 
 
-const unstructuredRule = object({
+export const unstructuredRule = object({
     title: string().required(),
     definition: string().required()
 }).strict(true).noUnknown(true)
@@ -107,5 +107,5 @@ export const governanceSchema = object({
 
     proposals: proposals.required(),
 
-    unstructuredRules: array().of(unstructuredRule).required(),
+    unstructuredRules: array().of(unstructuredRule).min(1).max(32).required(),
 }).strict(true).noUnknown(true)

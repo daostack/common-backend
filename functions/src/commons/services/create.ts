@@ -21,7 +21,8 @@ export const create = async (payload: CreateCommonPayload) => {
         byline,
         description,
         searchable,
-        useTemplate
+        useTemplate,
+        unstructuredRules
     } = payload;
 
     if (!useTemplate) {
@@ -82,7 +83,7 @@ export const create = async (payload: CreateCommonPayload) => {
 
         });
 
-        const governance = await validatedAnCreateGovernance(userId, common.id, governanceMVPtemplate)
+        const governance = await validatedAnCreateGovernance(userId, common.id, { ...governanceMVPtemplate, unstructuredRules })
 
         await addCommonMember(common, userId, [0, 1, 2], {})
 

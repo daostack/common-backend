@@ -162,15 +162,5 @@
       "local": {},
       "limitations": {}
     }
-  },
-  "unstructuredRules": [
-    {
-      "title": "No Racism",
-      "definition": "No racism allowed"
-    },
-    {
-      "title": "No profanity",
-      "definition": "Bad words are no good"
-    }
-  ]
+  }
 }
