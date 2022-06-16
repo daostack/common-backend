@@ -39,7 +39,7 @@ export const addProposal = async (proposal: OmittedConstantProposalKeys) => {
             moderator: [],
             reporter: null
         },
-        state: PROPOSAL_STATE.COUNTDOWN,
+        state: PROPOSAL_STATE.VOTING,
         ...proposal
     } as Proposal;
 

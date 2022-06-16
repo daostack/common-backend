@@ -20,9 +20,7 @@ export const validateVote = async (proposalId: string, voterId: string) => {
 
     if (!proposal.global.weights.find(({ circles }) => commonMember.circles & circles)) throw new CommonError("User has no voting weight", { proposalId, voterId })
 
-    if (proposal.state !== PROPOSAL_STATE.COUNTDOWN)
-        throw new CommonError("Proposal is not in countdown", { proposalId, voterId })
+    if (proposal.state !== PROPOSAL_STATE.VOTING) throw new CommonError("Proposal is not in voting", { proposalId, voterId })
 
-    if (await isExpired(proposal))
-        throw new CommonError('Vote was tried to be cast on expired proposal');
+    if (await isExpired(proposal)) throw new CommonError('Vote was tried to be cast on expired proposal');
 };

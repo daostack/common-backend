@@ -21,7 +21,7 @@ export const resetVoteForUserOnProposals = async ({ proposalId, commonId, common
                 commonId
             }
         },
-        state: PROPOSAL_STATE.COUNTDOWN
+        state: PROPOSAL_STATE.VOTING
     },
         { transaction }
     )

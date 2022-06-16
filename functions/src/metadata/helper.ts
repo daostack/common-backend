@@ -8,7 +8,7 @@ import { isExpired, finalizeProposal } from '../proposals/business';
 import { calculateFinalState } from '../proposals/business/proposals/calculateFinalState';
 
 export const helper = async (_req: Request, res: Response, _next: NextFunction) => {
-    const proposals = await genericWhere<Proposal>(ProposalsCollection, { state: PROPOSAL_STATE.COUNTDOWN })
+    const proposals = await genericWhere<Proposal>(ProposalsCollection, { state: PROPOSAL_STATE.VOTING })
 
     Promise.all(proposals.map(async proposal => {
         if (await isExpired(proposal)) {

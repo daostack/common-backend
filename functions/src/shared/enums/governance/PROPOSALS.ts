@@ -29,5 +29,8 @@ export enum PROPOSALS {
 export enum PROPOSAL_STATE {
     PASSED = 'passed',
     FAILED = 'failed',
-    COUNTDOWN = 'countdown'
+    VOTING = 'voting',
+    DISCUSSION = 'discussion',
+    RETRACTED = 'retracted',
+    COMPLETED = 'completed'
 }

@@ -22,7 +22,7 @@ export const countVotes = async (proposal: Proposal, votes: RecursivePartial<Cal
 
     const { circles } = votes
 
-    if (state !== PROPOSAL_STATE.COUNTDOWN) throw new CommonError("Unable to process vote for finalized proposal", { proposal })
+    if (state !== PROPOSAL_STATE.VOTING) throw new CommonError("Unable to process vote for finalized proposal", { proposal })
 
     let weightedAbstained = 0,
         weightedApproved = 0,

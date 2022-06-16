@@ -11,7 +11,7 @@ import { discussionDb } from '../discussion/database';
 import { discussionMessageDb } from '../discussionMessage/database';
 import { NOTIFICATIONS_CONFIG } from '../shared/configs/NOTIFICATIONS_CONFIG';
 import { IPayment } from '../shared/interfaces/payments/IPayment';
-import { getCommonModerators } from '../commons/business';
+import { getCommonNotificationModerators } from '../commons/business';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
 import { Proposal } from '../shared/interfaces/proposals/Proposal';
 import { ISubscription } from '../shared/interfaces/subscriptions/ISubscription';
@@ -19,6 +19,7 @@ import { IEventData } from '../shared/interfaces/events/IEventData';
 import { MemberAdmittance } from '../shared/interfaces/governance/proposals/MemberAdmittance';
 import { FundsAllocation } from '../shared/interfaces/governance/proposals/FundsAllocation';
 import { CommonMembersSubcollection } from '../commons/db/commonMembers';
+import { ACTIONS } from '../shared/enums/governance/ACTIONS';
 
 /**
  * [handleUserFilter      - handles adding users to the userFilter of the notification]
@@ -219,14 +220,14 @@ export const eventData: Record<string, IEventData> = {
     eventObject: async (discussionMessageId: string) => (await getDiscussionMessageById(discussionMessageId)).data(),
 
     notifyUserFilter: async (discussionMessage: IDiscussionMessage) => {
-      return await getCommonModerators(discussionMessage.commonId);
+      return await getCommonNotificationModerators(discussionMessage.commonId, ACTIONS.RECEIVE_REPORT_MESSAGE_NOTIFICATION);
     }
   },
   [EVENT_TYPES.PROPOSAL_REPORTED]: {
     eventObject: async (proposalId: string) => (await proposalsDb.get(proposalId)),
 
     notifyUserFilter: async (proposal: Proposal) => {
-      return await getCommonModerators(proposal.data.args.commonId);
+      return await getCommonNotificationModerators(proposal.data.args.commonId, ACTIONS.RECEIVE_REPORT_PROPOSAL_NOTIFICATION);
     }
   },
   [EVENT_TYPES.DISCUSSION_REPORTED]: {
@@ -235,7 +236,7 @@ export const eventData: Record<string, IEventData> = {
       || (await proposalsDb.get(discussionId)),
 
     notifyUserFilter: async (discussion: IDiscussion) => {
-      return await getCommonModerators(discussion.commonId);
+      return await getCommonNotificationModerators(discussion.commonId, ACTIONS.RECEIVE_REPORT_DISCUSSION_NOTIFICATION);
     }
   },
   [EVENT_TYPES.FUNDING_REQUEST_INVOICES_NOT_UPLOADED]: {

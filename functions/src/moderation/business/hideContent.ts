@@ -1,30 +1,27 @@
 import { firestore } from 'firebase-admin';
 
-import { UnauthorizedError } from '../../util/errors';
 import { updateEntity } from './updateEntity';
 import { MODERATION_FLAGS } from '../../shared/enums/MODERATION_FLAGS';
 import { HideContentPayload } from '../../shared/types/HideContentPayload';
 import { hideContentDataValidationScheme } from '../../shared/schemas/hideContent';
 import { db } from '../../util';
-import { getCommonModerators } from '../../commons/business';
+import { CommonMembersSubcollectionDb } from '../../commons/db/commonMembers';
+import { ACTIONS } from '../../shared/enums/governance/ACTIONS';
+import { MODERATION_TYPES } from '../../shared/enums/MODERATION_TYPES';
+import { hasPermission } from '../../users/business';
 
-/**
- * Handles hiding contents
- * @param hideContentPayload  - contains details of the content that needs to be hidden
- *                              itemId, commonId, userIf from the request, and type of the content
- *                              'discussion', 'discussionMessage' or 'proposals'
- * @return The item that was updated
- */
+
 export const hideContent = async (hideContentPayload: HideContentPayload) => {
 
   const validatedHideContentPayload = await hideContentDataValidationScheme.validate(hideContentPayload);
 
-  //Only users with permissions can hide content
-  const { itemId, userId, type } = validatedHideContentPayload;
+  const { itemId, userId, type, commonId } = validatedHideContentPayload;
 
-  const [moderator] = await getCommonModerators(validatedHideContentPayload.commonId)
+  const commonMember = await CommonMembersSubcollectionDb.get({ commonId, userId }, true)
 
-  if (moderator !== userId) throw new UnauthorizedError()
+  if (type === MODERATION_TYPES.discussion) await hasPermission({ commonMember, key: ACTIONS.HIDE_OR_UNHIDE_DISCUSSION }, true)
+  if (type === MODERATION_TYPES.discussionMessage) await hasPermission({ commonMember, key: ACTIONS.HIDE_OR_UNHIDE_MESSAGE }, true)
+  if (type === MODERATION_TYPES.proposals) await hasPermission({ commonMember, key: ACTIONS.HIDE_OR_UNHIDE_PROPOSAL }, true)
 
   const item = (await db.collection(type).doc(itemId).get()).data();
   const updatedAt = firestore.Timestamp.now();

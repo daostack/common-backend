@@ -1,4 +1,4 @@
 export * from './isCommonMember';
-export * from './getCommonModerators';
+export * from './getCommonNotificationModerators';
 export * from './addCommonMember';
 export * from './removeCommonMember';

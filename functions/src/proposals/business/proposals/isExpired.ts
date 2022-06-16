@@ -11,7 +11,7 @@ export const isExpired = async (proposal: Proposal) => {
 
   const { moderation } = proposal;
 
-  if (proposal.state !== PROPOSAL_STATE.COUNTDOWN) return true;
+  if (proposal.state !== PROPOSAL_STATE.VOTING) return true;
 
   const now = (firestore.Timestamp.now()).toDate();
 

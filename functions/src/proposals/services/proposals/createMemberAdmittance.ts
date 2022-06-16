@@ -54,7 +54,7 @@ export const createMemberAdmittance = async (payload: BasicArgsProposal) => {
                 commonId
             }
         },
-        state: PROPOSAL_STATE.COUNTDOWN
+        state: PROPOSAL_STATE.VOTING
     })
 
     if (activeUserJoinRequest.length)

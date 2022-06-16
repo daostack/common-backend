@@ -18,7 +18,7 @@ export const processVote = async ({ voteId, proposalId }: ProcessVote) => {
     db.runTransaction(async transaction => {
       const proposal = await proposalsDb.transactional.get(transaction, proposalId, true);
 
-      if (proposal.state !== PROPOSAL_STATE.COUNTDOWN) throw new CommonError("Unable to process vote for finalized proposal", { voteId, proposalId })
+      if (proposal.state !== PROPOSAL_STATE.VOTING) throw new CommonError("Unable to process vote for finalized proposal", { voteId, proposalId })
 
       const vote = await votesSubcollectionDb.transactional.get({ transaction, proposalId, voteId }, true);
       const common = await commonsDb.transactional.get({ transaction, commonId: proposal.data.args.commonId }, true);

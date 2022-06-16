@@ -10,7 +10,7 @@ import { calculateFinalState } from '../business/proposals/calculateFinalState';
 export const finalizeExpiredProposals = functions.pubsub
   .schedule('*/5 * * * *') // every 5 min
   .onRun(async () => {
-    const proposals = await genericWhere<Proposal>(ProposalsCollection, { state: PROPOSAL_STATE.COUNTDOWN })
+    const proposals = await genericWhere<Proposal>(ProposalsCollection, { state: PROPOSAL_STATE.VOTING })
 
     Promise.all(proposals.map(async proposal => {
       if (await isExpired(proposal)) {
