@@ -9,4 +9,6 @@ export const create = async (governance: Omit<Governance, keyof BaseEntity>) => 
     const createdGovernance = await governanceDb.create(governance);
 
     await commonsDb.update({ governanceId: createdGovernance.id }, governance.commonId)
+
+    return createdGovernance
 }

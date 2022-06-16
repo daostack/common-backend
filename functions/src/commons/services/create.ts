@@ -82,8 +82,10 @@ export const create = async (payload: CreateCommonPayload) => {
 
         });
 
-        await validatedAnCreateGovernance(userId, common.id, governanceMVPtemplate)
+        const governance = await validatedAnCreateGovernance(userId, common.id, governanceMVPtemplate)
 
         await addCommonMember(common, userId, [0, 1, 2], {})
+
+        return { ...common, governanceId: governance.id }
     }
 };
