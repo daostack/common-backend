@@ -9,6 +9,7 @@ import { circleIndex } from '../../../shared/interfaces/governance/Circles';
 import { RemoveCircleArgs } from '../../../shared/schemas/governance/removeCircle';
 import { RemoveCircle } from '../../../shared/interfaces/governance/proposals/RemoveCircle';
 import { ArgumentError } from '../../../util/errors';
+import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
 
 
 export const createRemoveCircle = async (payload: RemoveCircleArgs) => {
@@ -39,11 +40,17 @@ export const createRemoveCircle = async (payload: RemoveCircleArgs) => {
 
     if (!circleIndex) throw new ArgumentError("circleId", circleId)
 
+    const commonMember = await CommonMembersSubcollectionDb.get({ userId: proposerId, commonId }, true)
+
+    if (!commonMember.allowedProposals.REMOVE_CIRCLE[circleIndex]) throw new ArgumentError("User cant propose removal of circle", { circleId, proposerId })
+
+
     const { proposals: { REMOVE_CIRCLE: { [circleIndex as circleIndex]: { global, local, limitations } } } } = governance
 
     const RemoveCircle = await proposalsDb.add({
         data: {
-            expiresOn: firestore.Timestamp.fromDate(dayjs().add(global.duration, 'h').toDate()),
+            votingExpiresOn: global.discussionDuration ? null : firestore.Timestamp.fromDate(dayjs().add(global.votingDuration, 'h').toDate()),
+            discussionExpiresOn: global.discussionDuration ? firestore.Timestamp.fromDate(dayjs().add(global.discussionDuration, 'h').toDate()) : null,
             args: {
                 commonId,
                 proposerId,

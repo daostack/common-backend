@@ -15,11 +15,11 @@ import { RemoveCircle } from '../../../shared/interfaces/governance/proposals/Re
 /**
  * Does not perform validations if the proposal SHOULD be finalized
  */
-export const finalizeProposal = async (proposal: Proposal, state: PROPOSAL_STATE.FAILED | PROPOSAL_STATE.PASSED) => {
+export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL_STATE.FAILED | PROPOSAL_STATE.PASSED) => {
   if (!proposal) throw new ArgumentError('proposal', { proposal });
+  if (proposal.state !== PROPOSAL_STATE.VOTING) throw new ArgumentError('state', { state, proposal });
   if (state !== PROPOSAL_STATE.FAILED && state !== PROPOSAL_STATE.PASSED) throw new ArgumentError('state', { state, proposal });
   if (!Object.values(PROPOSALS).includes(proposal.type)) throw new ArgumentError("Unknown type", { proposal })
-
 
   if (proposal.type === PROPOSALS.FUNDS_ALLOCATION) {
     const { data: { args: { commonId, amount, proposerId } } } = proposal as FundsAllocation
@@ -123,7 +123,6 @@ export const finalizeProposal = async (proposal: Proposal, state: PROPOSAL_STATE
     return;
   }
 
-
   if (proposal.type === PROPOSALS.REMOVE_CIRCLE) {
     const { data: { args: { proposerId } }, id } = proposal as RemoveCircle
 
@@ -152,8 +151,6 @@ export const finalizeProposal = async (proposal: Proposal, state: PROPOSAL_STATE
     });
     return;
   }
-
-
 
   throw new ArgumentError("Could not finalize proposal", { proposal, state })
 };

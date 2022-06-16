@@ -1,4 +1,4 @@
-export * from './proposals/finalizeProposal';
+export * from './proposals/finalizeVotingProposal';
 export * from './proposals/beginProposalFunding';
 export * from './proposals/assignCircleToMember';
 export * from './proposals/removeCircleFromMember';

@@ -6,7 +6,8 @@ import { RemoveCircleArgs } from "../../../schemas/governance/removeCircle"
 
 export interface RemoveCircle extends BaseProposal {
     data: {
-        expiresOn: firestore.Timestamp
+        votingExpiresOn: firestore.Timestamp | null
+        discussionExpiresOn: firestore.Timestamp | null
         args: RemoveCircleArgs
     },
     type: PROPOSALS.REMOVE_CIRCLE

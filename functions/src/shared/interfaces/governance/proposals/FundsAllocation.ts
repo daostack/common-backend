@@ -8,7 +8,8 @@ import { FundsAllocationArgs } from "../../../schemas/governance/fundsAllocation
 
 export interface FundsAllocation extends BaseProposal {
     data: {
-        expiresOn: firestore.Timestamp
+        votingExpiresOn: firestore.Timestamp | null
+        discussionExpiresOn: firestore.Timestamp | null
         args: FundsAllocationArgs
         legal: {
             payoutDocs: DocInfo[]

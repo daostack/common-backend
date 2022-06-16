@@ -6,7 +6,7 @@ import { ArgumentError } from '../../../util/errors';
 import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 
 
-export const isExpired = async (proposal: Proposal) => {
+export const isExpired = async (proposal: Proposal, state: PROPOSAL_STATE.DISCUSSION | PROPOSAL_STATE.VOTING) => {
   if (!proposal) throw new ArgumentError('proposal', proposal);
 
   const { moderation } = proposal;
@@ -22,7 +22,10 @@ export const isExpired = async (proposal: Proposal) => {
   ) ? moderation?.updatedAt?.toDate().getTime()
     : proposal.createdAt.toDate().getTime();
 
-  const originalEndTime = proposal.data.expiresOn.toDate().getTime()
+  let originalEndTime;
+
+  if (state === PROPOSAL_STATE.VOTING) originalEndTime = proposal.data.votingExpiresOn.toDate().getTime()
+  if (state === PROPOSAL_STATE.DISCUSSION) originalEndTime = proposal.data.discussionExpiresOn.toDate().getTime()
 
   const expiration = startTime ? new Date(startTime + originalEndTime) : new Date(originalEndTime);
 

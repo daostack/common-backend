@@ -32,7 +32,8 @@ export interface CalculatedVotes {
 
 export interface BaseProposal extends BaseEntity {
     global: {
-        duration: number    // time in hours
+        votingDuration: number    // time in hours
+        discussionDuration: number    // time in hours
         quorum: number      // required percentage of common member votes (any vote)
         weights: { circles: number, value: number }[]  // sum of values is 100%, ordered array by value (descending)
         minApprove: number  // weight based percentage
@@ -45,7 +46,10 @@ export interface BaseProposal extends BaseEntity {
 
     votes: CalculatedVotes
 
-    data: { expiresOn: firestore.Timestamp } & Record<string, unknown>
+    data: Record<string, unknown> & {
+        votingExpiresOn: firestore.Timestamp | null
+        discussionExpiresOn: firestore.Timestamp | null
+    }
 
     state: PROPOSAL_STATE
 

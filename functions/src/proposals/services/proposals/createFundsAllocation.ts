@@ -42,7 +42,8 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
 
     const fundingAllocation = await proposalsDb.add({
         data: {
-            expiresOn: firestore.Timestamp.fromDate(dayjs().add(global.duration, 'h').toDate()),
+            votingExpiresOn: global.discussionDuration ? null : firestore.Timestamp.fromDate(dayjs().add(global.votingDuration, 'h').toDate()),
+            discussionExpiresOn: global.discussionDuration ? firestore.Timestamp.fromDate(dayjs().add(global.discussionDuration, 'h').toDate()) : null,
             args: {
                 commonId,
                 proposerId,

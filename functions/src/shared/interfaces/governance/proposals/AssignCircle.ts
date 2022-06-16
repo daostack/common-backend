@@ -6,7 +6,8 @@ import { AssignCircleArgs } from "../../../schemas/governance/assignCircle"
 
 export interface AssignCircle extends BaseProposal {
     data: {
-        expiresOn: firestore.Timestamp
+        votingExpiresOn: firestore.Timestamp | null
+        discussionExpiresOn: firestore.Timestamp | null
         args: AssignCircleArgs
     },
     type: PROPOSALS.ASSIGN_CIRCLE

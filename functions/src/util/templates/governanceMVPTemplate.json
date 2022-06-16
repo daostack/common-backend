@@ -49,7 +49,8 @@
           "weights": [{ "circles": [2], "value": 100 }],
           "minApprove": 50,
           "maxReject": 20,
-          "duration": 12
+          "votingDuration": 12,
+          "discussionDuration": 12
         },
         "local": {},
         "limitations": {}
@@ -60,7 +61,8 @@
           "weights": [{ "circles": [2], "value": 100 }],
           "minApprove": 50,
           "maxReject": 20,
-          "duration": 48
+          "votingDuration": 48,
+          "discussionDuration": 48
         },
         "local": {},
         "limitations": {}
@@ -99,7 +101,8 @@
           "weights": [{ "circles": [2], "value": 100 }],
           "minApprove": 50,
           "maxReject": 20,
-          "duration": 12
+          "votingDuration": 12,
+          "discussionDuration": 12
         },
         "local": {},
         "limitations": {}
@@ -110,7 +113,8 @@
           "weights": [{ "circles": [2], "value": 100 }],
           "minApprove": 50,
           "maxReject": 20,
-          "duration": 48
+          "votingDuration": 48,
+          "discussionDuration": 48
         },
         "local": {},
         "limitations": {}
@@ -143,7 +147,8 @@
         "weights": [{ "circles": [2, 1], "value": 100 }],
         "minApprove": 0,
         "maxReject": 20,
-        "duration": 8
+        "votingDuration": 8,
+        "discussionDuration": 0
       },
       "local": {
         "defaultCircle": 0,
@@ -157,7 +162,8 @@
         "weights": [{ "circles": [2, 1], "value": 100 }],
         "minApprove": 50,
         "maxReject": 33,
-        "duration": 36
+        "votingDuration": 36,
+        "discussionDuration": 12
       },
       "local": {},
       "limitations": {}

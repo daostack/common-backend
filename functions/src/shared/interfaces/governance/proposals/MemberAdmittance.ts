@@ -6,7 +6,8 @@ import { circleIndex } from "../Circles"
 
 export interface MemberAdmittance extends BaseProposal {
     data: {
-        expiresOn: firestore.Timestamp
+        votingExpiresOn: firestore.Timestamp | null
+        discussionExpiresOn: firestore.Timestamp | null
         args: MemberAdmittanceArgs
     },
     type: PROPOSALS.MEMBER_ADMITTANCE,

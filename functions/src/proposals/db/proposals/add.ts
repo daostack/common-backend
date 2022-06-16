@@ -39,7 +39,7 @@ export const addProposal = async (proposal: OmittedConstantProposalKeys) => {
             moderator: [],
             reporter: null
         },
-        state: PROPOSAL_STATE.VOTING,
+        state: proposal.global.discussionDuration ? PROPOSAL_STATE.DISCUSSION : PROPOSAL_STATE.VOTING,
         ...proposal
     } as Proposal;
 

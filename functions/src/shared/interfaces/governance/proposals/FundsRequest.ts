@@ -13,7 +13,11 @@ export type FundsRequestArgs = BasicArgsProposal;
 
 export interface FundsRequest extends BaseProposal {
     type: PROPOSALS.FUNDS_REQUEST,
-    data: { args: FundsRequestArgs, expiresOn: firestore.Timestamp },
+    data: {
+        args: FundsRequestArgs,
+        votingExpiresOn: firestore.Timestamp | null
+        discussionExpiresOn: firestore.Timestamp | null
+    },
     limitations: {
         minAmount: number
         maxAmount: number

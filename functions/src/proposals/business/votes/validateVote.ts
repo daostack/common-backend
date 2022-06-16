@@ -22,5 +22,5 @@ export const validateVote = async (proposalId: string, voterId: string) => {
 
     if (proposal.state !== PROPOSAL_STATE.VOTING) throw new CommonError("Proposal is not in voting", { proposalId, voterId })
 
-    if (await isExpired(proposal)) throw new CommonError('Vote was tried to be cast on expired proposal');
+    if (await isExpired(proposal, PROPOSAL_STATE.VOTING)) throw new CommonError('Vote was tried to be cast on expired proposal');
 };

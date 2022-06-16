@@ -22,7 +22,8 @@ const weight = object({
 }).strict(true).noUnknown(true);
 
 const globalProposalRules = object({
-    duration: number().required(),
+    votingDuration: number().min(0).required(),
+    discussionDuration: number().min(0).required(),
     weights: array().of(weight).min(1).required(),
     quorum: number().min(0).max(100).required(),
     minApprove: number().min(0).max(100).required(),
