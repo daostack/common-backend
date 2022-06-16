@@ -19,5 +19,5 @@ export const add = async (common: Omit<Common, keyof BaseEntity>): Promise<Commo
 
   await CommonsCollection.doc(id).set(commonDoc);
 
-  return { ...commonDoc };
+  return commonDoc;
 };

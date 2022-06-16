@@ -22,6 +22,7 @@
       "allowedActions": {
         "CONTRIBUTE": true,
         "RECEIVE_FUNDS": true,
+        "CREATE_PROPOSAL": true,
         "CREATE_VOTE": true,
         "CREATE_MESSAGE": true,
         "CREATE_DISCUSSION": true,
@@ -30,7 +31,12 @@
         "REPORT_DISCUSSION": true,
         "DELETE_MESSAGE": true,
         "DELETE_DISCUSSION": true,
-        "CREATE_PROPOSAL": true
+        "HIDE_OR_UNHIDE_MESSAGE": true,
+        "HIDE_OR_UNHIDE_DISCUSSION": true,
+        "HIDE_OR_UNHIDE_PROPOSAL": true,
+        "RECEIVE_REPORT_MESSAGE_NOTIFICATION": true,
+        "RECEIVE_REPORT_DISCUSSION_NOTIFICATION": true,
+        "RECEIVE_REPORT_PROPOSAL_NOTIFICATION": true
       },
       "allowedProposals": {
         "ASSIGN_CIRCLE": { "1": true, "2": true },
@@ -66,6 +72,7 @@
       "allowedActions": {
         "CONTRIBUTE": true,
         "RECEIVE_FUNDS": true,
+        "CREATE_PROPOSAL": true,
         "CREATE_VOTE": true,
         "CREATE_MESSAGE": true,
         "CREATE_DISCUSSION": true,
@@ -74,7 +81,12 @@
         "REPORT_DISCUSSION": true,
         "DELETE_MESSAGE": true,
         "DELETE_DISCUSSION": true,
-        "CREATE_PROPOSAL": true
+        "HIDE_OR_UNHIDE_MESSAGE": true,
+        "HIDE_OR_UNHIDE_DISCUSSION": true,
+        "HIDE_OR_UNHIDE_PROPOSAL": true,
+        "RECEIVE_REPORT_MESSAGE_NOTIFICATION": true,
+        "RECEIVE_REPORT_DISCUSSION_NOTIFICATION": true,
+        "RECEIVE_REPORT_PROPOSAL_NOTIFICATION": true
       },
       "allowedProposals": {
         "ASSIGN_CIRCLE": { "1": true, "2": true },
@@ -106,6 +118,9 @@
     }
   ],
   "actions": {
+    "CONTRIBUTE": true,
+    "RECEIVE_FUNDS": true,
+    "CREATE_PROPOSAL": true,
     "CREATE_MESSAGE": true,
     "CREATE_DISCUSSION": true,
     "CREATE_VOTE": true,
@@ -114,7 +129,12 @@
     "REPORT_DISCUSSION": true,
     "DELETE_MESSAGE": true,
     "DELETE_DISCUSSION": true,
-    "CREATE_PROPOSAL": true
+    "HIDE_OR_UNHIDE_MESSAGE": true,
+    "HIDE_OR_UNHIDE_DISCUSSION": true,
+    "HIDE_OR_UNHIDE_PROPOSAL": true,
+    "RECEIVE_REPORT_MESSAGE_NOTIFICATION": true,
+    "RECEIVE_REPORT_DISCUSSION_NOTIFICATION": true,
+    "RECEIVE_REPORT_PROPOSAL_NOTIFICATION": true
   },
   "proposals": {
     "MEMBER_ADMITTANCE": {
@@ -152,6 +172,5 @@
       "title": "No profanity",
       "definition": "Bad words are no good"
     }
-  ],
-  "commonId": "f03d89e4-cba9-4936-b7f2-f327141999a3"
+  ]
 }

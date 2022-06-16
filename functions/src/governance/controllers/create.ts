@@ -42,6 +42,87 @@ const proposalValidationAndFormat = (circles, unformattedProposal) => {
     }
 }
 
+export const validatedAnCreateGovernance = async (userId, commonId, payload) => {
+    const validatedGovernanceDraft = await governanceSchema.validate(payload, { abortEarly: false })
+
+    if (!commonId) throw new ArgumentError(commonId)
+
+    const common = await commonsDb.get(commonId);
+
+    if (common.founderId !== userId) throw new CommonError("not founder of common, cant create governance", { userId, commonId })
+
+    let existingGovernance: Governance | undefined;
+
+    try {
+        existingGovernance = await governanceDb.get({ commonId })
+    } catch (e) {
+        logger.notice("could not find governance, creating...", validatedGovernanceDraft)
+    }
+
+    if (existingGovernance) throw new ArgumentError("Governance for common already exists", { commonId })
+
+    const { proposals, actions, circles, unstructuredRules } = validatedGovernanceDraft;
+
+    const governanceActions = Object.keys(actions)
+    const governanceProposals = Object.keys(proposals)
+
+    const formattedProposals = {};
+
+    const formattedCircles: Circle[] = circles.reduce((prev, next, index) => {
+
+        const allowedActions = Object.keys(next.allowedActions);
+        const allowedProposals = Object.keys(next.allowedProposals);
+
+        const actionsContained = allowedActions.every(action => governanceActions.includes(action));
+        const proposalsContained = allowedProposals.every(proposal => {
+            if (proposal === PROPOSALS.ASSIGN_CIRCLE || PROPOSALS.REMOVE_CIRCLE) return true
+            return governanceProposals.includes(proposal)
+        });
+
+        if (!actionsContained) throw new ArgumentError("actions in circle are not contained in the governance definition", next)
+        if (!proposalsContained) throw new ArgumentError("proposals in circle are not contained in the governance definition", next)
+
+        if (allowedProposals[PROPOSALS.ASSIGN_CIRCLE]) {
+            allowedProposals[PROPOSALS.ASSIGN_CIRCLE].every(circleIndex => circles[circleIndex])
+        }
+
+        if (allowedProposals[PROPOSALS.REMOVE_CIRCLE]) {
+            allowedProposals[PROPOSALS.REMOVE_CIRCLE].every(circleIndex => circles[circleIndex])
+        }
+
+        if (next.assignProposalDefinition) {
+            if (!formattedProposals[PROPOSALS.ASSIGN_CIRCLE]) formattedProposals[PROPOSALS.ASSIGN_CIRCLE] = {}
+            formattedProposals[PROPOSALS.ASSIGN_CIRCLE][index] = proposalValidationAndFormat(circles, next.assignProposalDefinition)
+            delete next.assignProposalDefinition
+        }
+
+        if (next.removeProposalDefinition) {
+            if (!formattedProposals[PROPOSALS.REMOVE_CIRCLE]) formattedProposals[PROPOSALS.REMOVE_CIRCLE] = {}
+            formattedProposals[PROPOSALS.REMOVE_CIRCLE][index] = proposalValidationAndFormat(circles, next.removeProposalDefinition)
+            delete next.removeProposalDefinition
+        }
+
+        const circle: Circle = { ...next, id: v4() };
+
+        return [...prev, circle];
+    }, []);
+
+    (Object.keys(proposals) as Array<keyof typeof proposals>).forEach((proposalKey) => {
+        formattedProposals[proposalKey] = proposalValidationAndFormat(circles, proposals[proposalKey])
+    })
+
+    const formattedUnstructuredRules = unstructuredRules.reduce((prev, next) => ({ ...prev, [v4()]: next }), {})
+
+    const structuredGovernance = {
+        proposals: formattedProposals,
+        circles: formattedCircles,
+        unstructuredRules: formattedUnstructuredRules,
+        actions,
+        commonId
+    }
+
+    return await governanceService.create(structuredGovernance);
+}
 
 /**
  * The assumption is the common already exists as draft
@@ -49,85 +130,9 @@ const proposalValidationAndFormat = (circles, unformattedProposal) => {
 export const create = async (req: Request, res: Response, next: NextFunction) =>
     await responseExecutor(
         async () => {
-            const { user: { uid: userId } } = req;
+            const { user: { uid: userId }, body: { template, commonId } } = req;
 
-            const validatedGovernanceDraft = await governanceSchema.validate(req.body, { abortEarly: false })
-
-            const common = await commonsDb.get(validatedGovernanceDraft.commonId);
-
-            if (common.founderId !== userId) throw new CommonError("not founder of common, cant create governance", { userId, commonId: validatedGovernanceDraft.commonId })
-
-            let existingGovernance: Governance | undefined;
-
-            try {
-                existingGovernance = await governanceDb.get({ commonId: validatedGovernanceDraft.commonId })
-            } catch (e) {
-                logger.notice("could not find governance, creating...", validatedGovernanceDraft)
-            }
-
-            if (existingGovernance) throw new ArgumentError("Governance for common already exists", { commonId: validatedGovernanceDraft.commonId })
-
-            const { proposals, actions, circles, commonId, unstructuredRules } = validatedGovernanceDraft;
-
-            const governanceActions = Object.keys(actions)
-            const governanceProposals = Object.keys(proposals)
-
-            const formattedProposals = {};
-
-            const formattedCircles: Circle[] = circles.reduce((prev, next, index) => {
-
-                const allowedActions = Object.keys(next.allowedActions);
-                const allowedProposals = Object.keys(next.allowedProposals);
-
-                const actionsContained = allowedActions.every(action => governanceActions.includes(action));
-                const proposalsContained = allowedProposals.every(proposal => {
-                    if (proposal === PROPOSALS.ASSIGN_CIRCLE || PROPOSALS.REMOVE_CIRCLE) return true
-                    return governanceProposals.includes(proposal)
-                });
-
-                if (!actionsContained) throw new ArgumentError("actions in circle are not contained in the governance definition", next)
-                if (!proposalsContained) throw new ArgumentError("proposals in circle are not contained in the governance definition", next)
-
-                if (allowedProposals[PROPOSALS.ASSIGN_CIRCLE]) {
-                    allowedProposals[PROPOSALS.ASSIGN_CIRCLE].every(circleIndex => circles[circleIndex])
-                }
-
-                if (allowedProposals[PROPOSALS.REMOVE_CIRCLE]) {
-                    allowedProposals[PROPOSALS.REMOVE_CIRCLE].every(circleIndex => circles[circleIndex])
-                }
-
-                if (next.assignProposalDefinition) {
-                    if (!formattedProposals[PROPOSALS.ASSIGN_CIRCLE]) formattedProposals[PROPOSALS.ASSIGN_CIRCLE] = {}
-                    formattedProposals[PROPOSALS.ASSIGN_CIRCLE][index] = proposalValidationAndFormat(circles, next.assignProposalDefinition)
-                    delete next.assignProposalDefinition
-                }
-
-                if (next.removeProposalDefinition) {
-                    if (!formattedProposals[PROPOSALS.REMOVE_CIRCLE]) formattedProposals[PROPOSALS.REMOVE_CIRCLE] = {}
-                    formattedProposals[PROPOSALS.REMOVE_CIRCLE][index] = proposalValidationAndFormat(circles, next.removeProposalDefinition)
-                    delete next.removeProposalDefinition
-                }
-
-                const circle: Circle = { ...next, id: v4() };
-
-                return [...prev, circle];
-            }, []);
-
-            (Object.keys(proposals) as Array<keyof typeof proposals>).forEach((proposalKey) => {
-                formattedProposals[proposalKey] = proposalValidationAndFormat(circles, proposals[proposalKey])
-            })
-
-            const formattedUnstructuredRules = unstructuredRules.reduce((prev, next) => ({ ...prev, [v4()]: next }), {})
-
-            const structuredGovernance = {
-                proposals: formattedProposals,
-                circles: formattedCircles,
-                unstructuredRules: formattedUnstructuredRules,
-                actions,
-                commonId
-            }
-
-            return await governanceService.create(structuredGovernance);
+            return await validatedAnCreateGovernance(userId, commonId, template)
         },
         {
             req,

@@ -19,7 +19,7 @@ export const addCommonMember = async (
 ) => {
   if (await isCommonMember(common.id, userId, false)) throw new ArgumentError("Already a common member", userId)
 
-  const governance = await governanceDb.get({ governanceId: common.governanceId })
+  const governance = await governanceDb.get({ commonId: common.id })
 
   const circlesBin = generateCirclesBinaryNumber(circles)
 

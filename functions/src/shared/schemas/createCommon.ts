@@ -3,7 +3,7 @@ import * as yup from 'yup';
 import { linkValidationSchema } from './link';
 import { URL_REGEX } from '../constants/URL_REGEX';
 
-// The validation schema for creating commons (and creating typings by inferring them)
+
 export const createCommonDataValidationScheme = yup.object({
   userId: yup.string().required(),
 
@@ -23,5 +23,8 @@ export const createCommonDataValidationScheme = yup.object({
 
   links: yup.array(linkValidationSchema).optional(),
 
-  searchable: yup.boolean(), //.default(true),
-});
+  searchable: yup.boolean(),
+
+  // If gov becomes dynamic, false will be an option
+  useTemplate: yup.boolean().oneOf([true]).required()
+}).strict(true).noUnknown(true);

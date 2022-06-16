@@ -67,7 +67,10 @@ const actions = object({
     [ACTIONS.RECEIVE_FUNDS]: boolean().oneOf([true]),
     [ACTIONS.RECEIVE_REPORT_MESSAGE_NOTIFICATION]: boolean().oneOf([true]),
     [ACTIONS.RECEIVE_REPORT_DISCUSSION_NOTIFICATION]: boolean().oneOf([true]),
-    [ACTIONS.RECEIVE_REPORT_PROPOSAL_NOTIFICATION]: boolean().oneOf([true])
+    [ACTIONS.RECEIVE_REPORT_PROPOSAL_NOTIFICATION]: boolean().oneOf([true]),
+    [ACTIONS.HIDE_OR_UNHIDE_DISCUSSION]: boolean().oneOf([true]),
+    [ACTIONS.HIDE_OR_UNHIDE_MESSAGE]: boolean().oneOf([true]),
+    [ACTIONS.HIDE_OR_UNHIDE_PROPOSAL]: boolean().oneOf([true])
 }).strict(true).noUnknown(true);
 
 
@@ -105,6 +108,4 @@ export const governanceSchema = object({
     proposals: proposals.required(),
 
     unstructuredRules: array().of(unstructuredRule).required(),
-
-    commonId: string().uuid().required()
 }).strict(true).noUnknown(true)
