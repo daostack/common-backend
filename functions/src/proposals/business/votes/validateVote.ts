@@ -18,6 +18,8 @@ export const validateVote = async (proposalId: string, voterId: string) => {
 
     if (!await hasPermission({ commonMember, key: ACTIONS.CREATE_VOTE })) throw new CommonError("User not permitted to create vote", { proposalId, voterId })
 
+    if (!proposal.global.weights.find(({ circles }) => commonMember.circles & circles)) throw new CommonError("User has no voting weight", { proposalId, voterId })
+
     if (proposal.state !== PROPOSAL_STATE.COUNTDOWN)
         throw new CommonError("Proposal is not in countdown", { proposalId, voterId })
 
