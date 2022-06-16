@@ -19,7 +19,7 @@ import { transferFunds } from '../../payments/business/payme/payOut/transferFund
 import { getTrusteeStoreKey } from '../../payments/providers/payme/utils';
 import { PaymentError } from '../../util/errors';
 import { SELLER_STATUSES } from '../../shared/enums/SELLER_STATUSES';
-import { PROPOSALS } from '../../shared/enums/governance/PROPOSALS';
+import { PROPOSALS, PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
 import { removeReserve } from '../../commons/business/balance/removeReserve';
 import { addBalance } from '../../commons/business/balance/addBalance';
 
@@ -109,6 +109,7 @@ export const withdrawFundsFromSellerToBank = functions.pubsub
 
                             await proposalsDb.update(proposalId,
                                 {
+                                    state: PROPOSAL_STATE.COMPLETED,
                                     data: {
                                         tracker: {
                                             status: FUNDING_ALLOCATION_STATUS.COMPLETED,

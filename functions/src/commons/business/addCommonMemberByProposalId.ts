@@ -24,4 +24,6 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
   );
 
   await addCommonMember(common, proposal.data.args.proposerId, [proposal.local.defaultCircle], {});
+
+  await proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.COMPLETED })
 };

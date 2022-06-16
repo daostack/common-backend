@@ -62,6 +62,8 @@ export const assignCircleToMember = async (proposalId: string) => {
                 update:
                     { circles: newCircleBinary, allowedActions, allowedProposals }
             })
+
+        await proposalsDb.transactional.update(transaction, proposal.id, { state: PROPOSAL_STATE.COMPLETED })
     })
 
     await Promise.all(proposalsVotedOn.map(async ({ countdownProposal, vote }) => {
