@@ -8,6 +8,7 @@ import { createSeller } from '../../business/payme/payOut/createSeller';
 import { CommonError } from '../../../util/errors';
 import { SELLER_STATUSES } from '../../../shared/enums/SELLER_STATUSES';
 import { uploadSellerFiles } from '../../../payments/business/payme/payOut/uploadSellerFiles';
+import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
 
 export const addBankAccountDetails = async (details: IBankAccountDetails): Promise<IBankAccountDetails> => {
 
@@ -32,7 +33,16 @@ export const addBankAccountDetails = async (details: IBankAccountDetails): Promi
   if ( !seller.paymeSellerId && pendingForSellerApproval ) {
     const res = await createSeller( userId )
     if (res.lastError) {
-      throw new CommonError('Bank account details added, but could not create seller in payme for this user - error: ' + res.lastError, { bankAccountDetails, seller, paymeResponse: res } );
+      throw new CommonError(
+        'Bank account details added, but could not create seller in payme for this user',
+        {
+          errorCode: ERROR_CODES.PayMeInvalidBankDetails,
+          paymeError: res.lastError,
+          bankAccountDetails,
+          seller,
+          aymeResponse: res
+        }
+      );
     }
 
   } else if ( 
@@ -44,7 +54,11 @@ export const addBankAccountDetails = async (details: IBankAccountDetails): Promi
     if (res.status_code != '0') {
       throw new CommonError(
         'Bank account details added, but could not attach uploaded document files to PAYME.',
-        { paymeErrorCode: res.status_error_code, paymeErrorDetails: res.status_error_details }
+        {
+          errorCode: ERROR_CODES.PayMeCannotUploadDocs,
+          paymeErrorCode: res.status_error_code,
+          paymeErrorDetails: res.status_error_details
+        }
       );
     }
     logger.notice("docs uploaded succefully to payme", { userId })
