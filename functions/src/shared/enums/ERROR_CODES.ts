@@ -15,4 +15,6 @@ export enum ERROR_CODES {
     // ---- External providers errors
     PayMeError = 'External.PayMeError',
     PayMeErrorSellerRejected = 'External.PayMeError.SellerRejected',
+    PayMeInvalidBankDetails = 'External.PayMeError.InvalidBankDetails',
+    PayMeCannotUploadDocs = 'External.PayMeError.CannotUploadDocs'
 }
