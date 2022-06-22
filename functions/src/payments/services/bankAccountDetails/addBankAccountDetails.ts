@@ -14,15 +14,13 @@ export const addBankAccountDetails = async (details: IBankAccountDetails): Promi
 
   const userId = details.userId
 
-  const already = await BankAccountDetailsDb.get( userId )
-  if ( already ) {
-    throw new CommonError('User alreay has bank account details', { already } );
+  const already = await BankAccountDetailsDb.get(userId)
+  if (already) {
+    throw new CommonError('User alreay has bank account details', { already });
   }
 
-  const bankAccountDetails = await BankAccountDetailsDb.add(details);
-
-  let seller = await sellerDb.get( { userId }, false )
-  if (!seller) seller = await createSellerDraft( userId )
+  let seller = await sellerDb.get({ userId }, false)
+  if (!seller) seller = await createSellerDraft(userId)
 
   const pendingForSellerApproval =
     (await ProposalsCollection
@@ -30,25 +28,25 @@ export const addBankAccountDetails = async (details: IBankAccountDetails): Promi
       .where("proposerId", '==', userId)
       .get()).docs.length
 
-  if ( !seller.paymeSellerId && pendingForSellerApproval ) {
-    const res = await createSeller( userId )
+  if (!seller.paymeSellerId && pendingForSellerApproval) {
+    const res = await createSeller(userId)
     if (res.lastError) {
       throw new CommonError(
         'Bank account details added, but could not create seller in payme for this user',
         {
           errorCode: ERROR_CODES.PayMeInvalidBankDetails,
           paymeError: res.lastError,
-          bankAccountDetails,
+          bankAccountDetails: details,
           seller,
           aymeResponse: res
         }
       );
     }
 
-  } else if ( 
+  } else if (
     seller.paymeSellerId &&
-    bankAccountDetails?.identificationDocs?.length > 0 &&
-    ( seller.status === SELLER_STATUSES.PENDING || seller.status === SELLER_STATUSES.REJECTED )
+    details?.identificationDocs?.length > 0 &&
+    (seller.status === SELLER_STATUSES.PENDING || seller.status === SELLER_STATUSES.REJECTED)
   ) {
     const res = await uploadSellerFiles(userId);
     if (res.status_code != '0') {
@@ -63,6 +61,8 @@ export const addBankAccountDetails = async (details: IBankAccountDetails): Promi
     }
     logger.notice("docs uploaded succefully to payme", { userId })
   }
+
+  const bankAccountDetails = await BankAccountDetailsDb.add(details);
 
   return bankAccountDetails
 
