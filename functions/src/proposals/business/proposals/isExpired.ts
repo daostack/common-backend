@@ -9,9 +9,9 @@ import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 export const isExpired = async (proposal: Proposal, state: PROPOSAL_STATE.DISCUSSION | PROPOSAL_STATE.VOTING) => {
   if (!proposal) throw new ArgumentError('proposal', proposal);
 
-  const { moderation } = proposal;
+  if (state !== PROPOSAL_STATE.VOTING && state !== PROPOSAL_STATE.DISCUSSION) return true
 
-  if (proposal.state !== PROPOSAL_STATE.VOTING) return true;
+  const { moderation } = proposal;
 
   const now = (firestore.Timestamp.now()).toDate();
 
@@ -25,7 +25,7 @@ export const isExpired = async (proposal: Proposal, state: PROPOSAL_STATE.DISCUS
   let originalEndTime;
 
   if (state === PROPOSAL_STATE.VOTING) originalEndTime = proposal.data.votingExpiresOn.toDate().getTime()
-  if (state === PROPOSAL_STATE.DISCUSSION) originalEndTime = proposal.data.discussionExpiresOn.toDate().getTime()
+  else if (state === PROPOSAL_STATE.DISCUSSION) originalEndTime = proposal.data.discussionExpiresOn.toDate().getTime()
 
   const expiration = startTime ? new Date(startTime + originalEndTime) : new Date(originalEndTime);
 

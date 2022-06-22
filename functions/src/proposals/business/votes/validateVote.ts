@@ -9,7 +9,7 @@ import { ACTIONS } from '../../../shared/enums/governance/ACTIONS';
 
 
 export const validateVote = async (proposalId: string, voterId: string) => {
-    const proposal = await proposalsDb.get(proposalId);
+    const proposal = await proposalsDb.get(proposalId, true);
 
     if (!await isCommonMember(proposal.data.args.commonId, voterId))
         throw new CommonError('Cannot vote for proposals in commons that you are not member of');
