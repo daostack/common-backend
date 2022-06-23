@@ -22,6 +22,8 @@ export const addBankAccountDetails = async (details: IBankAccountDetails): Promi
     throw new CommonError('User alreay has bank account details', { already });
   }
 
+  const bankAccountDetails = await BankAccountDetailsDb.add(details);
+
   let seller = await sellerDb.get({ userId }, false)
   if (!seller) seller = await createSellerDraft(userId)
 
@@ -67,8 +69,6 @@ export const addBankAccountDetails = async (details: IBankAccountDetails): Promi
     }
     logger.notice("docs uploaded succefully to payme", { userId })
   }
-
-  const bankAccountDetails = await BankAccountDetailsDb.add(details);
 
   return bankAccountDetails
 
