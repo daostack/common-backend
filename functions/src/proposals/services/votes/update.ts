@@ -1,3 +1,4 @@
+import { merge } from 'lodash';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { VOTE_OUTCOME } from '../../../shared/enums/VOTE_OUTCOME';
 import { createEvent } from '../../../util/db/eventDbService';
@@ -17,5 +18,5 @@ export const updateVote = async ({ proposalId, outcome, voterId }: UpdateVote) =
     userId: vote.voterId,
   });
 
-  return updatedVote;
+  return merge(vote, updatedVote);
 };
