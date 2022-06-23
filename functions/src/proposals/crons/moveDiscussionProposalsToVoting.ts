@@ -14,7 +14,7 @@ export const moveDiscussionProposalsToVoting = functions.pubsub
   .onRun(async () => {
     const proposals = await genericWhere<Proposal>(ProposalsCollection, { state: PROPOSAL_STATE.DISCUSSION })
 
-    Promise.all(proposals.map(async proposal => {
+    await Promise.all(proposals.map(async proposal => {
       if (await isExpired(proposal, PROPOSAL_STATE.DISCUSSION)) {
 
         logger.info(`Moving proposal in discussion to voting`, { proposal });

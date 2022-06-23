@@ -13,10 +13,10 @@ export const finalizeExpiredVotingProposals = functions.pubsub
   .onRun(async () => {
     const proposals = await genericWhere<Proposal>(ProposalsCollection, { state: PROPOSAL_STATE.VOTING })
 
-    Promise.all(proposals.map(async proposal => {
+    await Promise.all(proposals.map(async proposal => {
       if (await isExpired(proposal, PROPOSAL_STATE.VOTING)) {
 
-        db.runTransaction(async transaction => {
+        await db.runTransaction(async transaction => {
           const syncedProposal = await proposalsDb.transactional.get(transaction, proposal.id, true)
 
           await countVotes(syncedProposal, syncedProposal.votes, transaction)
