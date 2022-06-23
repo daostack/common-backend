@@ -13,6 +13,7 @@ import { BankAccountDetailsDb } from '../../../payments/db/bankAccountDetails';
 import { sellerDb } from '../../../payments/db/sellers'
 import { SELLER_STATUSES } from '../../../shared/enums/SELLER_STATUSES';
 import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
+import { commonsDb } from '../../../commons/db';
 
 
 export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
@@ -39,6 +40,11 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
     if (seller?.status == SELLER_STATUSES.REJECTED) {
         throw new CommonError("cant create funding proposal since the seller is rejected", { payload, })
     }
+
+    const common = await commonsDb.get(commonId, true)
+
+    if (amount && common.balance < amount)
+        throw new CommonError("cant create funds allocation proposal with amount lower than common balance", { amount })
 
     const fundingAllocation = await proposalsDb.add({
         data: {

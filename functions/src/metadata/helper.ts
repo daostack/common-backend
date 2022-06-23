@@ -2,22 +2,34 @@ import { Request, Response, NextFunction } from "express"
 
 import { PROPOSAL_STATE } from '../shared/enums/governance/PROPOSALS';
 import { Proposal } from '../shared/interfaces/proposals/Proposal';
-import { ProposalsCollection } from '../proposals/db';
+import { ProposalsCollection, proposalsDb } from '../proposals/db';
 import { genericWhere } from '../util/db/genericWhere';
-import { isExpired, finalizeVotingProposal } from '../proposals/business';
-import { calculateFinalState } from '../proposals/business/proposals/calculateFinalState';
+import { isExpired } from '../proposals/business';
+import { db } from "../settings";
+import { firestore } from "firebase-admin";
+import dayjs from "dayjs";
 
 export const helper = async (_req: Request, res: Response, _next: NextFunction) => {
-    const proposals = await genericWhere<Proposal>(ProposalsCollection, { state: PROPOSAL_STATE.VOTING })
+    const proposals = await genericWhere<Proposal>(ProposalsCollection, { state: PROPOSAL_STATE.DISCUSSION })
 
-    Promise.all(proposals.map(async proposal => {
-        if (await isExpired(proposal, PROPOSAL_STATE.VOTING)) {
+    await Promise.all(proposals.map(async proposal => {
+        if (await isExpired(proposal, PROPOSAL_STATE.DISCUSSION)) {
 
-            const finalState = await calculateFinalState(proposal);
+            logger.info(`Moving proposal in discussion to voting`, { proposal });
 
-            logger.info(`Finalizing expired proposal with ID: ${proposal.id} as ${finalState}`, { proposal });
+            await db.runTransaction(async transaction => {
+                const votingExpiresOn = firestore.Timestamp.fromDate(dayjs().add(proposal.global.votingDuration, 'h').toDate());
 
-            return await finalizeVotingProposal(proposal, finalState);
+                logger.notice(votingExpiresOn)
+
+                await proposalsDb.transactional.update(transaction, proposal.id, {
+                    state: PROPOSAL_STATE.VOTING,
+                    data: {
+                        votingExpiresOn,
+                    }
+                })
+            })
+
         }
     }))
 

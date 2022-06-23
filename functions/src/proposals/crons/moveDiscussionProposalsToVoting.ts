@@ -23,7 +23,7 @@ export const moveDiscussionProposalsToVoting = functions.pubsub
           await proposalsDb.transactional.update(transaction, proposal.id, {
             state: PROPOSAL_STATE.VOTING,
             data: {
-              votingExpiresOn: firestore.Timestamp.fromDate(dayjs().add(global.votingDuration, 'h').toDate()),
+              votingExpiresOn: firestore.Timestamp.fromDate(dayjs().add(proposal.global.votingDuration, 'h').toDate()),
             }
           })
         })

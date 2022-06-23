@@ -26,7 +26,7 @@ export const processNotification = async (notification: INotificationModel) => {
       if (currNotifyObj.notification) {
         try {
           const { title, body, image, path } = await currNotifyObj.notification(eventNotifyData);
-          if (userData.tokens) await Notification.send(userData.tokens, title, body, image, path);
+          if (userData.tokens) await Notification.send(userData?.tokens, title, body, image, path);
         } catch (err) {
           logger.error('Notification send err -> ', err);
           throw err;
