@@ -5,6 +5,7 @@ import { commonApp, commonRouter } from '../util';
 import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
 import { ENVIRONMENTS } from '../shared/enums/ENVIRONMENTS';
 import { helper } from './helper'
+import { addCommonUsers } from './addCommonUsers'
 
 const metadataRouter = commonRouter();
 
@@ -24,8 +25,8 @@ metadataRouter.get('/headers', async (req, res) => {
 
 if (env.environment === ENVIRONMENTS.DEV || ENVIRONMENTS.LOCAL) {
   metadataRouter.post('/helper', helper)
+  metadataRouter.post('/add-common-users', addCommonUsers)
 }
-
 
 export const metadataApp = functions
   .runWith(RUNTIME_OPTIONS)
@@ -34,6 +35,7 @@ export const metadataApp = functions
       '/app',
       '/headers',
       '/addJoinedAt',
-      '/helper'
+      '/helper',
+      '/add-common-users'
     ]
   }));
