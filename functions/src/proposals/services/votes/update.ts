@@ -16,6 +16,8 @@ export const updateVote = async ({ proposalId, outcome, voterId }: UpdateVote) =
       transaction, proposalId, userId: voterId
     })
 
+    const proposal = await proposalsDb.transactional.get(transaction, proposalId)
+
     const updatedVote = await votesSubcollectionDb.transactional.update({
       transaction,
       vote: { outcome },
@@ -23,7 +25,6 @@ export const updateVote = async ({ proposalId, outcome, voterId }: UpdateVote) =
       voteId: vote.id
     });
 
-    const proposal = await proposalsDb.transactional.get(transaction, proposalId)
 
     const commonMember = await CommonMembersSubcollectionDb.transactional.get({
       transaction,
