@@ -5,7 +5,7 @@ import { db } from '../../../util';
 import { addVote } from './add';
 import { deleteVote } from './delete';
 import { getVote, getVoteTransactional } from './get';
-import { updateVote } from './update';
+import { updateVote, updateVoteTransactional } from './update';
 
 
 export const VotesSubcollection = (proposalId: string) =>
@@ -27,6 +27,7 @@ export const votesSubcollectionDb = {
     delete: deleteVote,
 
     transactional: {
-        get: getVoteTransactional
+        get: getVoteTransactional,
+        update: updateVoteTransactional
     }
 }

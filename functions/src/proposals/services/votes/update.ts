@@ -1,22 +1,58 @@
 import { merge } from 'lodash';
+import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
+import { db } from '../../../settings';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { VOTE_OUTCOME } from '../../../shared/enums/VOTE_OUTCOME';
 import { createEvent } from '../../../util/db/eventDbService';
+import { proposalsDb } from '../../db';
 import { votesSubcollectionDb } from '../../db/votes';
 
 interface UpdateVote { proposalId: string, outcome: VOTE_OUTCOME, voterId: string }
 
 export const updateVote = async ({ proposalId, outcome, voterId }: UpdateVote) => {
+  return await db.runTransaction(async transaction => {
 
-  const vote = await votesSubcollectionDb.get({ proposalId, userId: voterId })
+    const vote = await votesSubcollectionDb.transactional.get({
+      transaction, proposalId, userId: voterId
+    })
 
-  const updatedVote = await votesSubcollectionDb.update({ vote: { outcome }, proposalId, voteId: vote.id });
+    const updatedVote = await votesSubcollectionDb.transactional.update({
+      transaction,
+      vote: { outcome },
+      proposalId,
+      voteId: vote.id
+    });
 
-  await createEvent({
-    type: EVENT_TYPES.PROCESS_VOTE,
-    objectIds: [vote.id, proposalId],
-    userId: vote.voterId,
-  });
+    const proposal = await proposalsDb.transactional.get(transaction, proposalId)
 
-  return merge(vote, updatedVote);
+    const commonMember = await CommonMembersSubcollectionDb.transactional.get({
+      transaction,
+      userId: voterId,
+      commonId: proposal.data.args.commonId
+    })
+
+    const { circles: circleBin } = proposal.global.weights.find(({ circles }) => commonMember.circles & circles)
+
+    const prevCircleOutcomeCount = proposal.votes.circles?.[circleBin]?.[vote.outcome];
+
+    await proposalsDb.transactional.update(transaction, proposal.id, {
+      votes: {
+        circles: {
+          [circleBin]: {
+            [vote.outcome]: prevCircleOutcomeCount > 0 ? prevCircleOutcomeCount - 1 : 0
+          }
+        },
+        total: proposal.votes.total - 1 > 0 ? proposal.votes.total - 1 : 0,
+        [vote.outcome]: proposal.votes[vote.outcome] - 1 > 0 ? proposal.votes[vote.outcome] - 1 : 0
+      }
+    })
+
+    await createEvent({
+      type: EVENT_TYPES.PROCESS_VOTE,
+      objectIds: [vote.id, proposalId],
+      userId: vote.voterId,
+    });
+
+    return merge(vote, updatedVote);
+  })
 };

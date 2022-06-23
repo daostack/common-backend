@@ -24,3 +24,28 @@ export const updateVote = async ({ vote, voteId, proposalId }: UpdateVote) => {
 
     return voteDoc;
 };
+
+interface UpdateVoteTransactional {
+    vote: Partial<Omit<Vote, keyof BaseEntity>>
+    voteId: string
+    proposalId: string
+    transaction: firestore.Transaction
+}
+
+export const updateVoteTransactional = async (payload: UpdateVoteTransactional) => {
+
+    const { transaction, vote, voteId, proposalId } = payload
+
+    if (!vote) throw new ArgumentError('vote', vote);
+    if (!proposalId) throw new ArgumentError('proposalId', proposalId);
+    if (!transaction) throw new ArgumentError('transaction', voteId)
+
+    const voteDoc = {
+        ...vote,
+        updatedAt: firestore.Timestamp.fromDate(new Date()),
+    };
+
+    transaction.update(VotesSubcollection(proposalId).doc(voteId), voteDoc)
+
+    return voteDoc;
+};
