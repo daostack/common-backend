@@ -43,10 +43,8 @@ export const addBankAccountDetails = async (details: IBankAccountDetails): Promi
         'Bank account details added, but could not create seller in payme for this user',
         {
           errorCode: ERROR_CODES.PayMeInvalidBankDetails,
-          paymeError: res.lastError,
-          bankAccountDetails: details,
-          seller,
-          aymeResponse: res
+          errorDescription: res.lastError,
+          bankAccountDetails: details
         }
       );
     }
@@ -62,8 +60,8 @@ export const addBankAccountDetails = async (details: IBankAccountDetails): Promi
         'Bank account details added, but could not attach uploaded document files to PAYME.',
         {
           errorCode: ERROR_CODES.PayMeCannotUploadDocs,
-          paymeErrorCode: res.status_error_code,
-          paymeErrorDetails: res.status_error_details
+          errorDescription: res.status_error_details,
+          bankAccountDetails: details
         }
       );
     }
