@@ -18,6 +18,12 @@ export const updateVote = async ({ proposalId, outcome, voterId }: UpdateVote) =
 
     const proposal = await proposalsDb.transactional.get(transaction, proposalId)
 
+    const commonMember = await CommonMembersSubcollectionDb.transactional.get({
+      transaction,
+      userId: voterId,
+      commonId: proposal.data.args.commonId
+    })
+
     const updatedVote = await votesSubcollectionDb.transactional.update({
       transaction,
       vote: { outcome },
@@ -25,12 +31,6 @@ export const updateVote = async ({ proposalId, outcome, voterId }: UpdateVote) =
       voteId: vote.id
     });
 
-
-    const commonMember = await CommonMembersSubcollectionDb.transactional.get({
-      transaction,
-      userId: voterId,
-      commonId: proposal.data.args.commonId
-    })
 
     const { circles: circleBin } = proposal.global.weights.find(({ circles }) => commonMember.circles & circles)
 
