@@ -23,7 +23,7 @@ metadataRouter.get('/headers', async (req, res) => {
 });
 
 
-if (env.environment === ENVIRONMENTS.DEV || ENVIRONMENTS.LOCAL) {
+if (env.environment === ENVIRONMENTS.DEV || ENVIRONMENTS.LOCAL || ENVIRONMENTS.STAGING) {
   metadataRouter.post('/helper', helper)
   metadataRouter.post('/add-common-users', addCommonUsers)
 }
