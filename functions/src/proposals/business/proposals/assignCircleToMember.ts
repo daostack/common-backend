@@ -6,7 +6,7 @@ import { commonsDb } from "../../../commons/db"
 import { governanceDb } from "../../../governance/db"
 import { PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS"
 import { AssignCircle } from "../../../shared/interfaces/governance/proposals/AssignCircle"
-import { ArgumentError, CommonError } from "../../../util/errors"
+import { CommonError } from "../../../util/errors"
 import { proposalsDb } from "../../db"
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers"
 import { Proposal } from "../../../shared/interfaces/proposals/Proposal"
@@ -42,8 +42,6 @@ export const assignCircleToMember = async (proposalId: string) => {
         const { circle, circleIndex } = findGovCircleWithIndex(governance.circles, circleId)
 
         if (!circleIndex || !circle) throw new CommonError('circle not found in governance', { proposal, governance })
-
-        if (!commonMember.allowedProposals.ASSIGN_CIRCLE[circleIndex]) throw new ArgumentError("User not eligable for circle", { proposal })
 
         proposalsVotedOn = await resetVoteForUserOnProposals({ proposalId, commonId, commonMember, transaction });
 
