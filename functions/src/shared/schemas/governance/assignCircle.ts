@@ -4,7 +4,7 @@ import { BasicArgsProposal, basicArgsProposal } from "./basicArgsProposal";
 
 export const assignCircleArgs = basicArgsProposal.shape({
     circleId: string().uuid().required(),
-    userId: string().uuid().required()
+    userId: string().required()
 })
 
 export interface AssignCircleArgs extends BasicArgsProposal {

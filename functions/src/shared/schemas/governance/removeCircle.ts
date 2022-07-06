@@ -4,7 +4,7 @@ import { BasicArgsProposal, basicArgsProposal } from "./basicArgsProposal";
 
 export const removeCircleArgs = basicArgsProposal.shape({
     circle: string().uuid().required(),
-    userId: string().uuid().required()
+    userId: string().required()
 
 })
 
