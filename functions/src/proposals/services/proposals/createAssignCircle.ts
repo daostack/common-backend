@@ -8,14 +8,16 @@ import { governanceDb } from '../../../governance/db';
 import { AssignCircleArgs } from '../../../shared/schemas/governance/assignCircle';
 import { AssignCircle } from '../../../shared/interfaces/governance/proposals/AssignCircle';
 import { circleIndex } from '../../../shared/interfaces/governance/Circles';
-import { ArgumentError } from '../../../util/errors';
+import { ArgumentError, CommonError } from '../../../util/errors';
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
+import { numberToBinary } from '../../../util/helpers/circlesBinary';
 
 
 export const createAssignCircle = async (payload: AssignCircleArgs) => {
     const {
         commonId,
         proposerId,
+        userId,
         title,
         description,
         images,
@@ -42,6 +44,12 @@ export const createAssignCircle = async (payload: AssignCircleArgs) => {
 
     const commonMember = await CommonMembersSubcollectionDb.get({ userId: proposerId, commonId }, true)
 
+    const proposedCommonMember = await CommonMembersSubcollectionDb.get({ userId, commonId }, true)
+
+    const binaryCirclesArray = Array.from(numberToBinary(proposedCommonMember.circles), Number);
+
+    if (binaryCirclesArray[circleIndex]) throw new CommonError('circle already assigned to user', payload)
+
     if (!commonMember.allowedProposals.ASSIGN_CIRCLE[circleIndex]) throw new ArgumentError("User cant propose assign of circle", { circleId, proposerId })
 
     const { proposals: { ASSIGN_CIRCLE: { [circleIndex as circleIndex]: { global, local, limitations } } } } = governance
@@ -53,6 +61,7 @@ export const createAssignCircle = async (payload: AssignCircleArgs) => {
             args: {
                 commonId,
                 proposerId,
+                userId,
                 title,
                 description,
                 images,

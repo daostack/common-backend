@@ -8,14 +8,16 @@ import { governanceDb } from '../../../governance/db';
 import { circleIndex } from '../../../shared/interfaces/governance/Circles';
 import { RemoveCircleArgs } from '../../../shared/schemas/governance/removeCircle';
 import { RemoveCircle } from '../../../shared/interfaces/governance/proposals/RemoveCircle';
-import { ArgumentError } from '../../../util/errors';
+import { ArgumentError, CommonError } from '../../../util/errors';
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
+import { numberToBinary } from '../../../util/helpers/circlesBinary';
 
 
 export const createRemoveCircle = async (payload: RemoveCircleArgs) => {
     const {
         commonId,
         proposerId,
+        userId,
         title,
         description,
         images,
@@ -42,6 +44,12 @@ export const createRemoveCircle = async (payload: RemoveCircleArgs) => {
 
     const commonMember = await CommonMembersSubcollectionDb.get({ userId: proposerId, commonId }, true)
 
+    const proposedCommonMember = await CommonMembersSubcollectionDb.get({ userId, commonId }, true)
+
+    const binaryCirclesArray = Array.from(numberToBinary(proposedCommonMember.circles), Number);
+
+    if (!binaryCirclesArray[circleIndex]) throw new CommonError('circle already assigned to user', payload)
+
     if (!commonMember.allowedProposals.REMOVE_CIRCLE[circleIndex]) throw new ArgumentError("User cant propose removal of circle", { circleId, proposerId })
 
 
@@ -54,6 +62,7 @@ export const createRemoveCircle = async (payload: RemoveCircleArgs) => {
             args: {
                 commonId,
                 proposerId,
+                userId,
                 title,
                 description,
                 images,
