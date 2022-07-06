@@ -44,6 +44,7 @@ export class CommonError extends Error implements ICommonError {
     message: string,
     data: IErrorData = {}
   ) {
+    logger.error(message, data)
     const errorId = uuidv4();
     super(`${message} (${errorId})`);
     Error.captureStackTrace(this, this.constructor);
