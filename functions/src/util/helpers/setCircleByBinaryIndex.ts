@@ -19,7 +19,7 @@ export const setCircleByBinaryIndex = (payload: SetCirclesByBinary) => {
 
     const { govCircles, commonMemberCircles, index, action } = payload;
 
-    if (!govCircles || !commonMemberCircles || index >= 0 || index < 32 || !action) throw new CommonError("bad arguments (setCircleByBinaryIndex)", payload)
+    if (!govCircles || !commonMemberCircles || index < 0 || index > 31 || !action) throw new CommonError("bad arguments (setCircleByBinaryIndex)", payload)
 
     const binaryCirclesArray = Array.from(numberToBinary(commonMemberCircles), Number);
 

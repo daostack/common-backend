@@ -11,21 +11,21 @@ export const isExpired = async (proposal: Proposal, state: PROPOSAL_STATE.DISCUS
 
   if (state !== PROPOSAL_STATE.VOTING && state !== PROPOSAL_STATE.DISCUSSION) return true
 
-  const { moderation } = proposal;
+  const { moderation, createdAt, data: { votingExpiresOn, discussionExpiresOn } } = proposal;
 
-  const now = (firestore.Timestamp.now()).toDate();
+  const now = firestore.Timestamp.now()?.toDate();
 
   // If the proposal changed from hidden to visible, we start the countdown from the time it was changed to visible and not 
   const startTime = (
     moderation?.flag
     && (moderation?.flag !== MODERATION_FLAGS.reported)
   ) ? moderation?.updatedAt?.toDate().getTime()
-    : proposal.createdAt.toDate().getTime();
+    : createdAt?.toDate().getTime();
 
   let originalEndTime;
 
-  if (state === PROPOSAL_STATE.VOTING) originalEndTime = proposal.data.votingExpiresOn.toDate().getTime()
-  else if (state === PROPOSAL_STATE.DISCUSSION) originalEndTime = proposal.data.discussionExpiresOn.toDate().getTime()
+  if (state === PROPOSAL_STATE.VOTING) originalEndTime = votingExpiresOn?.toDate().getTime()
+  else if (state === PROPOSAL_STATE.DISCUSSION) originalEndTime = discussionExpiresOn?.toDate().getTime()
 
   const expiration = startTime ? new Date(startTime + originalEndTime) : new Date(originalEndTime);
 

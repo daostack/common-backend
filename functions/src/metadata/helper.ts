@@ -4,34 +4,33 @@ import { PROPOSAL_STATE } from '../shared/enums/governance/PROPOSALS';
 import { Proposal } from '../shared/interfaces/proposals/Proposal';
 import { ProposalsCollection, proposalsDb } from '../proposals/db';
 import { genericWhere } from '../util/db/genericWhere';
-import { isExpired } from '../proposals/business';
+import { countVotes, finalizeVotingProposal, isExpired } from '../proposals/business';
 import { db } from "../settings";
-import { firestore } from "firebase-admin";
-import dayjs from "dayjs";
+import { calculateFinalState } from "../proposals/business/proposals/calculateFinalState";
 
 export const helper = async (_req: Request, res: Response, _next: NextFunction) => {
-    const proposals = await genericWhere<Proposal>(ProposalsCollection, { state: PROPOSAL_STATE.DISCUSSION })
+
+    const proposals = await genericWhere<Proposal>(ProposalsCollection, { state: PROPOSAL_STATE.VOTING })
 
     await Promise.all(proposals.map(async proposal => {
-        if (await isExpired(proposal, PROPOSAL_STATE.DISCUSSION)) {
-
-            logger.info(`Moving proposal in discussion to voting`, { proposal });
+        if (await isExpired(proposal, PROPOSAL_STATE.VOTING)) {
 
             await db.runTransaction(async transaction => {
-                const votingExpiresOn = firestore.Timestamp.fromDate(dayjs().add(proposal.global.votingDuration, 'h').toDate());
+                const syncedProposal = await proposalsDb.transactional.get(transaction, proposal.id, true)
 
-                logger.notice(votingExpiresOn)
+                await countVotes(syncedProposal, syncedProposal.votes, transaction)
 
-                await proposalsDb.transactional.update(transaction, proposal.id, {
-                    state: PROPOSAL_STATE.VOTING,
-                    data: {
-                        votingExpiresOn,
-                    }
-                })
+                const finalState = await calculateFinalState(syncedProposal);
+
+                logger.info(`Finalizing expired proposal with ID: ${syncedProposal.id} as ${finalState}`, { syncedProposal });
+
+                return await finalizeVotingProposal(syncedProposal, finalState);
             })
-
         }
     }))
+
+
+
 
     res.status(200).send('im helping!')
 }
