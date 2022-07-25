@@ -3,10 +3,10 @@ import { BasicArgsProposal, basicArgsProposal } from "./basicArgsProposal";
 
 
 export const removeCircleArgs = basicArgsProposal.shape({
-    circle: string().uuid().required()
+    circleId: string().uuid().required()
 
 })
 
 export interface RemoveCircleArgs extends BasicArgsProposal {
-    circle: string
+    circleId: string
 }
