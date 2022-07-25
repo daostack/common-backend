@@ -19,11 +19,11 @@ export const setCircleByBinaryIndex = (payload: SetCirclesByBinary) => {
 
     const { govCircles, commonMemberCircles, index, action } = payload;
 
-    if (!govCircles || !commonMemberCircles || index >= 0 || index < 32 || !action) throw new CommonError("bad arguments (setCircleByBinaryIndex)", payload)
+    if (!govCircles || !commonMemberCircles || index < 0 || index > 31 || !action) throw new CommonError("bad arguments (setCircleByBinaryIndex)", payload)
 
     const binaryCirclesArray = Array.from(numberToBinary(commonMemberCircles), Number);
 
-    if (binaryCirclesArray[index] && action === SET_CIRCLES_BINARY_ACTION.ASSIGN) throw new CommonError('circle already assigned to user', payload)
+    if (!!binaryCirclesArray[index] && action === SET_CIRCLES_BINARY_ACTION.ASSIGN) throw new CommonError('circle already assigned to user', payload)
     if (!binaryCirclesArray[index] && action === SET_CIRCLES_BINARY_ACTION.REMOVE) throw new CommonError('circle already removed user', payload)
 
     binaryCirclesArray[index] = action === SET_CIRCLES_BINARY_ACTION.ASSIGN ? 1 : 0

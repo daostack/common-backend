@@ -6,7 +6,7 @@ import { commonsDb } from "../../../commons/db"
 import { governanceDb } from "../../../governance/db"
 import { PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS"
 import { AssignCircle } from "../../../shared/interfaces/governance/proposals/AssignCircle"
-import { ArgumentError, CommonError } from "../../../util/errors"
+import { CommonError } from "../../../util/errors"
 import { proposalsDb } from "../../db"
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers"
 import { Proposal } from "../../../shared/interfaces/proposals/Proposal"
@@ -28,22 +28,20 @@ export const assignCircleToMember = async (proposalId: string) => {
     await db.runTransaction(async transaction => {
 
         const proposal = await proposalsDb.transactional.get(transaction, proposalId, true) as AssignCircle;
-        const { type, state, data: { args: { circleId, commonId, proposerId } } } = proposal
+        const { type, state, data: { args: { circleId, commonId, userId } } } = proposal
 
         if (type !== PROPOSALS.ASSIGN_CIRCLE) throw new CommonError("Wrong proposal type", { proposalId, proposal })
         if (state !== PROPOSAL_STATE.PASSED) throw new CommonError("Proposal is not in passed state", { proposalId, proposal })
 
         const common = await commonsDb.transactional.get({ transaction, commonId: commonId }, true)
 
-        const commonMember = await CommonMembersSubcollectionDb.transactional.get({ transaction, commonId, userId: proposerId }, true)
+        const commonMember = await CommonMembersSubcollectionDb.transactional.get({ transaction, commonId, userId }, true)
 
         const governance = await governanceDb.transactional.get({ governanceId: common?.governanceId, transaction }, true)
 
         const { circle, circleIndex } = findGovCircleWithIndex(governance.circles, circleId)
 
         if (!circleIndex || !circle) throw new CommonError('circle not found in governance', { proposal, governance })
-
-        if (!commonMember.allowedProposals.ASSIGN_CIRCLE[circleIndex]) throw new ArgumentError("User not eligable for circle", { proposal })
 
         proposalsVotedOn = await resetVoteForUserOnProposals({ proposalId, commonId, commonMember, transaction });
 
