@@ -41,7 +41,7 @@ export const assignCircleToMember = async (proposalId: string) => {
 
         const { circle, circleIndex } = findGovCircleWithIndex(governance.circles, circleId)
 
-        if (!circleIndex || !circle) throw new CommonError('circle not found in governance', { proposal, governance })
+        if (!isNaN(circleIndex) || !circle) throw new CommonError('circle not found in governance', { proposal, governance })
 
         proposalsVotedOn = await resetVoteForUserOnProposals({ proposalId, commonId, commonMember, transaction });
 
