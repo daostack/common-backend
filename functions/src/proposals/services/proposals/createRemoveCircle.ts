@@ -11,6 +11,7 @@ import { RemoveCircle } from '../../../shared/interfaces/governance/proposals/Re
 import { ArgumentError, CommonError } from '../../../util/errors';
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
 import { numberToBinary } from '../../../util/helpers/circlesBinary';
+import { findGovCircleWithIndex } from '../../../util/helpers/findGovCircleWithIndex';
 
 
 export const createRemoveCircle = async (payload: RemoveCircleArgs) => {
@@ -28,18 +29,9 @@ export const createRemoveCircle = async (payload: RemoveCircleArgs) => {
 
     const governance = await governanceDb.get({ commonId })
 
-    const { circles } = governance
+    const { circleIndex } = findGovCircleWithIndex(governance.circles, circleId)
 
-    let circleIndex: number;
-
-    circles.find((circle, index) => {
-        if (circle.id === circleId) {
-            circleIndex = index
-            return true
-        }
-    })
-
-    if (!isNaN(circleIndex)) throw new ArgumentError("circleId", circleId)
+    if (isNaN(circleIndex)) throw new ArgumentError("circleId", circleId)
 
     const commonMember = await CommonMembersSubcollectionDb.get({ userId: proposerId, commonId }, true)
 
@@ -48,6 +40,8 @@ export const createRemoveCircle = async (payload: RemoveCircleArgs) => {
     const binaryCirclesArray = Array.from(numberToBinary(proposedCommonMember.circles), Number);
 
     if (!binaryCirclesArray[circleIndex]) throw new CommonError('user is not in the circle', payload)
+
+    console.log(commonMember.allowedProposals.REMOVE_CIRCLE)
 
     if (!commonMember.allowedProposals.REMOVE_CIRCLE[circleIndex]) throw new ArgumentError("User cant propose removal of circle", { circleId, proposerId })
 

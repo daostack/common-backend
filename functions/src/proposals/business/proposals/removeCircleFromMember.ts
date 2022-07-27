@@ -39,9 +39,9 @@ export const removeCircleFromMember = async (proposalId: string) => {
 
         const governance = await governanceDb.transactional.get({ governanceId: common?.governanceId, transaction }, true)
 
-        const { circle, circleIndex } = findGovCircleWithIndex(governance.circles, circleId)
+        const { circleIndex } = findGovCircleWithIndex(governance.circles, circleId)
 
-        if (!circleIndex || !circle) throw new CommonError('circle not found in governance', { proposal, governance })
+        if (isNaN(circleIndex)) throw new CommonError('circle not found in governance', { proposal, governance })
 
         proposalsVotedOn = await resetVoteForUserOnProposals({ proposalId, commonId, commonMember, transaction });
 

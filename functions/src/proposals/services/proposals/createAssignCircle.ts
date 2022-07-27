@@ -11,6 +11,7 @@ import { circleIndex } from '../../../shared/interfaces/governance/Circles';
 import { ArgumentError, CommonError } from '../../../util/errors';
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
 import { numberToBinary } from '../../../util/helpers/circlesBinary';
+import { findGovCircleWithIndex } from '../../../util/helpers/findGovCircleWithIndex';
 
 
 export const createAssignCircle = async (payload: AssignCircleArgs) => {
@@ -29,18 +30,9 @@ export const createAssignCircle = async (payload: AssignCircleArgs) => {
 
     const governance = await governanceDb.get({ commonId })
 
-    const { circles } = governance
+    const { circleIndex } = findGovCircleWithIndex(governance.circles, circleId)
 
-    let circleIndex: number;
-
-    circles.find((circle, index) => {
-        if (circle.id === circleId) {
-            circleIndex = index
-            return true
-        }
-    })
-
-    if (!circleIndex) throw new ArgumentError("circleId", circleId)
+    if (isNaN(circleIndex)) throw new ArgumentError("circleId", circleId)
 
     const commonMember = await CommonMembersSubcollectionDb.get({ userId: proposerId, commonId }, true)
 
