@@ -47,7 +47,7 @@ export const createRemoveCircle = async (payload: RemoveCircleArgs) => {
 
     const binaryCirclesArray = Array.from(numberToBinary(proposedCommonMember.circles), Number);
 
-    if (!binaryCirclesArray[circleIndex]) throw new CommonError('circle already assigned to user', payload)
+    if (!binaryCirclesArray[circleIndex]) throw new CommonError('circle is not assigned to user', payload)
 
     if (!commonMember.allowedProposals.REMOVE_CIRCLE[circleIndex]) throw new ArgumentError("User cant propose removal of circle", { circleId, proposerId })
 
