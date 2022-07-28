@@ -21,15 +21,15 @@ export interface CalculatedVotes {
 
     weightedRejected: number,
 
-    total: number
+    total: number,
 
-    abstained: number
+    abstained: number,
 
-    rejected: number
+    rejected: number,
 
-    approved: number
+    approved: number,
 
-    totalMembersWithVotingRight: number | null
+    totalMembersWithVotingRight: number
 }
 
 export interface Weight { circles: number, value: number }
