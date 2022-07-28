@@ -10,14 +10,16 @@ import { genericWhere } from '../../util/db/genericWhere';
 import { calculateTotalMembersWithVotingRights } from '../business/proposals/calculateTotalMembersWithVotingRights';
 import { ProposalsCollection, proposalsDb } from '../db';
 
-export const onProposalCompleted = functions.firestore
+export const onRecalculateTotalVotingPower = functions.firestore
     .document(`/${COLLECTIONS.Events}/{id}`)
     .onCreate(async (eventSnap, _context) => {
         const event = eventSnap.data() as IEvent;
 
         if (event.type === EVENT_TYPES.ASSIGN_CIRCLE_PROPOSAL_COMPLETED ||
             event.type === EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_COMPLETED ||
-            event.type === EVENT_TYPES.REQUEST_TO_JOIN_COMPLETED) {
+            event.type === EVENT_TYPES.REQUEST_TO_JOIN_COMPLETED ||
+            event.type === EVENT_TYPES.COMMON_MEMBER_ADDED ||
+            event.type === EVENT_TYPES.COMMON_MEMBER_REMOVED) {
 
             const proposals = await genericWhere<Proposal>(ProposalsCollection,
                 {
