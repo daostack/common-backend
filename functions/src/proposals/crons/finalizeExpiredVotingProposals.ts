@@ -7,6 +7,7 @@ import { genericWhere } from '../../util/db/genericWhere';
 import { isExpired, finalizeVotingProposal, countVotes } from '../business';
 import { calculateFinalState } from '../business/proposals/calculateFinalState';
 import { db } from '../../settings';
+import { calculateTotalMembersWithVotingRights } from '../business/proposals/calculateTotalMembersWithVotingRights';
 
 export const finalizeExpiredVotingProposals = functions.pubsub
   .schedule('*/5 * * * *') // every 5 min
@@ -15,6 +16,8 @@ export const finalizeExpiredVotingProposals = functions.pubsub
 
     await Promise.all(proposals.map(async proposal => {
       if (await isExpired(proposal, PROPOSAL_STATE.VOTING)) {
+
+        await calculateTotalMembersWithVotingRights(proposal, proposal.data.args.commonId)
 
         await db.runTransaction(async transaction => {
           const syncedProposal = await proposalsDb.transactional.get(transaction, proposal.id, true)

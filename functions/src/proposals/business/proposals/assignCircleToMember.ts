@@ -62,6 +62,12 @@ export const assignCircleToMember = async (proposalId: string) => {
             })
 
         await proposalsDb.transactional.update(transaction, proposal.id, { state: PROPOSAL_STATE.COMPLETED })
+
+        await createEvent({
+            type: EVENT_TYPES.ASSIGN_CIRCLE_PROPOSAL_COMPLETED,
+            objectId: proposal.data.args.commonId,
+            userId: proposal.data.args.proposerId
+        });
     })
 
     await Promise.all(proposalsVotedOn.map(async ({ countdownProposal, vote }) => {

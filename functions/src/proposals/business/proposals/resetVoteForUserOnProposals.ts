@@ -40,7 +40,12 @@ export const resetVoteForUserOnProposals = async ({ proposalId, commonId, common
     })) || []
 
 
-    await Promise.all(proposalsVotedOn.map(async ({ countdownProposal, vote, circleBin }) => {
+    await Promise.all(proposalsVotedOn.map(async (proposalElement) => {
+
+        if (!proposalElement) return
+
+        const { countdownProposal, vote, circleBin } = proposalElement
+
         const prevCircleOutcomeCount = countdownProposal.votes.circles?.[circleBin]?.[vote.outcome];
 
         await proposalsDb.transactional.update(transaction, countdownProposal.id, {

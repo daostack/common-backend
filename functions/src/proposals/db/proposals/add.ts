@@ -8,12 +8,15 @@ import { ProposalsCollection } from '../';
 import { BaseEntity } from '../../../shared/interfaces';
 import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 import { MODERATION_FLAGS } from '../../../shared/enums/MODERATION_FLAGS'
+import { calculateTotalMembersWithVotingRights } from '../../business/proposals/calculateTotalMembersWithVotingRights';
 
 
-type OmittedConstantProposalKeys = Omit<Proposal, keyof BaseEntity | 'votes' | 'state' | 'approvalDate' | 'moderation' | 'messageCount'>
+export type OmittedConstantProposalKeys = Omit<Proposal, keyof BaseEntity | 'votes' | 'state' | 'approvalDate' | 'moderation' | 'messageCount'>
 
 export const addProposal = async (proposal: OmittedConstantProposalKeys) => {
     const id = v4();
+
+    const totalMembersWithVotingRight = await calculateTotalMembersWithVotingRights(proposal, proposal.data.args.commonId)
 
     const proposalDoc = {
         id,
@@ -29,7 +32,8 @@ export const addProposal = async (proposal: OmittedConstantProposalKeys) => {
             total: 0,
             abstained: 0,
             approved: 0,
-            rejected: 0
+            rejected: 0,
+            totalMembersWithVotingRight
         },
         moderation: {
             flag: MODERATION_FLAGS.visible,
