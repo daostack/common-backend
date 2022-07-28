@@ -6,8 +6,8 @@ export type AllowedActions = { [key in ACTIONS]?: true }
 
 export type AllowedProposals = {
     [PROPOSALS.FUNDS_ALLOCATION]?: true
-    [PROPOSALS.ASSIGN_CIRCLE]?: circleIndex[]
-    [PROPOSALS.REMOVE_CIRCLE]?: circleIndex[]
+    [PROPOSALS.ASSIGN_CIRCLE]?: Partial<Record<circleIndex, true>>
+    [PROPOSALS.REMOVE_CIRCLE]?: Partial<Record<circleIndex, true>>
 }
 
 export type circleIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
