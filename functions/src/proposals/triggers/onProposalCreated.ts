@@ -13,7 +13,5 @@ export const onProposalCreated = functions.firestore
 
     await countProposals(proposal.data.args.commonId, +1)
 
-    if (proposal.type === PROPOSALS.FUNDS_ALLOCATION) {
-      await createSellerDraft(proposal.data.args.proposerId);
-    }
+    if (proposal.type === PROPOSALS.FUNDS_ALLOCATION) { await createSellerDraft(proposal.data.args.proposerId) }
   });

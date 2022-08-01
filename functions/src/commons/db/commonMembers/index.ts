@@ -1,7 +1,7 @@
 import { COLLECTIONS, SUBCOLLECTIONS } from '../../../shared/enums/COLLECTIONS';
 import { CommonMember } from '../../../shared/interfaces/commons/CommonMember';
 import { db } from '../../../util';
-import { getCommonMemberTransactional, get } from './get'
+import { getCommonMemberTransactional, getCommonMembersTransactional, get, getMany } from './get'
 import { updateCommonMemberTransactional, update } from './update'
 import { deleteCommonMember } from './delete'
 import { add } from './add'
@@ -21,10 +21,12 @@ export const CommonMembersSubcollection = (commonId: string) =>
 export const CommonMembersSubcollectionDb = {
     add,
     get,
+    getMany,
     update,
     delete: deleteCommonMember,
     transactional: {
         get: getCommonMemberTransactional,
+        getMany: getCommonMembersTransactional,
         update: updateCommonMemberTransactional
     }
 }

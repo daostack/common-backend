@@ -13,19 +13,19 @@ export enum EVENT_TYPES {
     REQUEST_TO_JOIN_CREATED = 'requestToJoinCreated',
     REQUEST_TO_JOIN_ACCEPTED = 'requestToJoinAccepted',
     REQUEST_TO_JOIN_REJECTED = 'requestToJoinRejected',
-    REQUEST_TO_JOIN_EXECUTED = 'requestToJoinExecuted',
+    REQUEST_TO_JOIN_COMPLETED = 'requestToJoinCompleted',
 
     // Assign circle proposal related events
     ASSIGN_CIRCLE_PROPOSAL_CREATED = 'AssignCircleProposalCreated',
     ASSIGN_CIRCLE_PROPOSAL_ACCEPTED = 'AssignCircleProposalAccepted',
     ASSIGN_CIRCLE_PROPOSAL_REJECTED = 'AssignCircleProposalRejected',
-    ASSIGN_CIRCLE_PROPOSAL_EXECUTED = 'AssignCircleProposalExecuted',
+    ASSIGN_CIRCLE_PROPOSAL_COMPLETED = 'AssignCircleProposalCompleted',
 
     // Remove circle proposal related events
     REMOVE_CIRCLE_PROPOSAL_CREATED = 'RemoveCircleProposalCreated',
     REMOVE_CIRCLE_PROPOSAL_ACCEPTED = 'RemoveCircleProposalAccepted',
     REMOVE_CIRCLE_PROPOSAL_REJECTED = 'RemoveCircleProposalRejected',
-    REMOVE_CIRCLE_PROPOSAL_EXECUTED = 'RemoveCircleProposalExecuted',
+    REMOVE_CIRCLE_PROPOSAL_COMPLETED = 'RemoveCircleProposalCompleted',
 
     // Funding request related event
     FUNDING_REQUEST_CREATED = 'fundingRequestCreated',

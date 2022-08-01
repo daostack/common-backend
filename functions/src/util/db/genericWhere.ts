@@ -1,7 +1,8 @@
 import { firestore } from 'firebase-admin';
-import { RecursivePartial } from '../../shared/utils/RecursivePartial';
+import { RecursivePartialArrayed } from '../../shared/utils/RecursivePartial';
 import { pathToDelimiter } from '../helpers/pathToDelimiter'
 import { CommonError } from '../errors/CommonError'
+import { isArray } from 'lodash';
 
 /**
  * Since firestore allows where queries only as dot notation for complex nested objects,
@@ -39,13 +40,14 @@ interface QueryOptions {
     transaction?: firestore.Transaction
 }
 
-export const genericWhere = async <T>(collection: firestore.CollectionReference<T>, query: RecursivePartial<T>, options: QueryOptions = {}): Promise<T[]> => {
+export const genericWhere = async <T>(collection: firestore.CollectionReference<T>, query: RecursivePartialArrayed<T>, options: QueryOptions = {}): Promise<T[]> => {
     const formattedQueries = pathToDelimiter(query)
 
     let compoundQuery: firestore.Query<T> = collection;
 
     Object.entries(formattedQueries).forEach(([key, value]) => {
-        compoundQuery = compoundQuery.where(key, "==", value)
+        if (isArray(value)) compoundQuery = compoundQuery.where(key, "in", value)
+        else compoundQuery = compoundQuery.where(key, "==", value)
     });
 
     // Sorting and paging

@@ -5,7 +5,6 @@ import { resetVoteForUserOnProposals } from "./resetVoteForUserOnProposals"
 import { commonsDb } from "../../../commons/db"
 import { governanceDb } from "../../../governance/db"
 import { PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS"
-import { AssignCircle } from "../../../shared/interfaces/governance/proposals/AssignCircle"
 import { CommonError } from "../../../util/errors"
 import { proposalsDb } from "../../db"
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers"
@@ -13,6 +12,7 @@ import { Proposal } from "../../../shared/interfaces/proposals/Proposal"
 import { Vote } from "../../../shared/interfaces"
 import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex"
 import { setCircleByBinaryIndex, SET_CIRCLES_BINARY_ACTION } from "../../../util/helpers/setCircleByBinaryIndex"
+import { RemoveCircle } from "../../../shared/interfaces/governance/proposals/RemoveCircle"
 
 
 export const removeCircleFromMember = async (proposalId: string) => {
@@ -27,10 +27,10 @@ export const removeCircleFromMember = async (proposalId: string) => {
 
     await db.runTransaction(async transaction => {
 
-        const proposal = await proposalsDb.transactional.get(transaction, proposalId, true) as AssignCircle;
+        const proposal = await proposalsDb.transactional.get(transaction, proposalId, true) as RemoveCircle;
         const { type, state, data: { args: { circleId, commonId, userId } } } = proposal
 
-        if (type !== PROPOSALS.ASSIGN_CIRCLE) throw new CommonError("Wrong proposal type", { proposalId, proposal })
+        if (type !== PROPOSALS.REMOVE_CIRCLE) throw new CommonError("Wrong proposal type", { proposalId, proposal })
         if (state !== PROPOSAL_STATE.PASSED) throw new CommonError("Proposal is not in passed state", { proposalId, proposal })
 
         const common = await commonsDb.transactional.get({ transaction, commonId: commonId }, true)
@@ -62,14 +62,21 @@ export const removeCircleFromMember = async (proposalId: string) => {
             })
 
         await proposalsDb.transactional.update(transaction, proposal.id, { state: PROPOSAL_STATE.COMPLETED })
+
+        await createEvent({
+            type: EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_COMPLETED,
+            objectId: proposal.data.args.commonId,
+            userId: proposal.data.args.proposerId
+        });
     })
 
-    await Promise.all(proposalsVotedOn.map(async ({ countdownProposal, vote }) => {
-        await createEvent({
-            type: EVENT_TYPES.PROCESS_VOTE,
-            objectIds: [vote.id, countdownProposal.id],
-            userId: vote.voterId
-        });
-    }))
-
+    if (proposalsVotedOn.length) {
+        await Promise.all(proposalsVotedOn.map(async ({ countdownProposal, vote }) => {
+            await createEvent({
+                type: EVENT_TYPES.PROCESS_VOTE,
+                objectIds: [vote.id, countdownProposal.id],
+                userId: vote.voterId
+            });
+        }))
+    }
 }

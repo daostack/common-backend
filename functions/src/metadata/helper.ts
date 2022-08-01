@@ -29,7 +29,22 @@ export const helper = async (_req: Request, res: Response, _next: NextFunction) 
         }
     }))
 
+    // await Promise.all(proposals.map(async proposal => {
+    //     if (await isExpired(proposal, PROPOSAL_STATE.DISCUSSION)) {
 
+    //         logger.info(`Moving proposal in discussion to voting`, { proposal });
+
+    //         await db.runTransaction(async transaction => {
+    //             await proposalsDb.transactional.update(transaction, proposal.id, {
+    //                 state: PROPOSAL_STATE.VOTING,
+    //                 data: {
+    //                     votingExpiresOn: firestore.Timestamp.fromDate(dayjs().add(proposal.global.votingDuration, 'h').toDate()),
+    //                 }
+    //             })
+    //         })
+
+    //     }
+    // }))
 
 
     res.status(200).send('im helping!')

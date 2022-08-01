@@ -203,7 +203,7 @@ export const eventData: Record<string, IEventData> = {
       return [subscription.userId];
     }
   },
-  [EVENT_TYPES.REQUEST_TO_JOIN_EXECUTED]: {
+  [EVENT_TYPES.REQUEST_TO_JOIN_COMPLETED]: {
     eventObject: async (proposalId: string) => (await proposalsDb.get(proposalId)),
 
     notifyUserFilter: async (proposal: MemberAdmittance) => {

@@ -5,6 +5,8 @@ import { CommonError } from '../../util/errors';
 import { MemberAdmittance } from '../../shared/interfaces/governance/proposals/MemberAdmittance';
 import { PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
 import { addCommonMember } from './addCommonMember';
+import { createEvent } from '../../util/db/eventDbService';
+import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 
 export const addCommonMemberByProposalId = async (proposalId: string) => {
   const proposal = await proposalsDb.get(proposalId) as MemberAdmittance;
@@ -26,4 +28,10 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
   await addCommonMember(common, proposal.data.args.proposerId, [proposal.local.defaultCircle], {});
 
   await proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.COMPLETED })
+
+  await createEvent({
+    type: EVENT_TYPES.REQUEST_TO_JOIN_COMPLETED,
+    objectId: proposal.data.args.commonId,
+    userId: proposal.data.args.proposerId
+  });
 };

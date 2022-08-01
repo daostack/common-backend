@@ -12,7 +12,7 @@ export const addCommonUsers = async (req: Request, res: Response, _next: NextFun
 
     const members: IUser[] = []
 
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 10; i++) {
         const member = await createUser({
             photoURL: faker.image.avatar(),
             firstName: faker.name.firstName(),
@@ -27,7 +27,7 @@ export const addCommonUsers = async (req: Request, res: Response, _next: NextFun
     }
 
     await Promise.all(members.map(async member => {
-        await addCommonMember(common, member.uid, [0], {})
+        await addCommonMember(common, member.uid, [0, 1, 2], {})
     }))
 
     res.status(200).send('added common users')
