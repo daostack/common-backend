@@ -2,7 +2,7 @@ import { PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS";
 import { Proposal } from "../../../shared/interfaces/proposals/Proposal";
 
 
-export const calculateFinalState = async (proposal: Proposal) => {
+export const calculateFinalState = (proposal: Proposal) => {
     const {
         votes: { weightedApproved, weightedRejected, total, totalMembersWithVotingRight },
         global: { maxReject, minApprove, quorum }

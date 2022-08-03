@@ -38,14 +38,14 @@ export const countVotes = async (proposal: Proposal, votes: RecursivePartial<Cal
         const totalVotesForWeight = approvedVotes + abstainedVotes + rejectedVotes
 
         weightedApproved =
-            weightedApproved + relativeOutcomePercentage(value, approvedVotes, totalVotesForWeight)
+            weightedApproved + Math.floor(relativeOutcomePercentage(value, approvedVotes, totalVotesForWeight))
 
         weightedAbstained =
-            weightedAbstained + relativeOutcomePercentage(value, abstainedVotes, totalVotesForWeight)
+            weightedAbstained + Math.floor(relativeOutcomePercentage(value, abstainedVotes, totalVotesForWeight))
 
         weightedRejected =
-            weightedRejected + relativeOutcomePercentage(value, rejectedVotes, totalVotesForWeight)
+            weightedRejected + Math.floor(relativeOutcomePercentage(value, rejectedVotes, totalVotesForWeight))
     })
 
-    await proposalsDb.transactional.update(transaction, proposal.id, { votes: { weightedAbstained, weightedApproved, weightedRejected } })
+    await proposalsDb.transactional.update(transaction, proposal.id, { votes: { ...votes, weightedAbstained, weightedApproved, weightedRejected } })
 }

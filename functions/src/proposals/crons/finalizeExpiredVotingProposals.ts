@@ -24,7 +24,7 @@ export const finalizeExpiredVotingProposals = functions.pubsub
 
           await countVotes(syncedProposal, syncedProposal.votes, transaction)
 
-          const finalState = await calculateFinalState(syncedProposal);
+          const finalState = calculateFinalState(syncedProposal);
 
           logger.info(`Finalizing expired proposal with ID: ${syncedProposal.id} as ${finalState}`, { syncedProposal });
 
