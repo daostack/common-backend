@@ -7,7 +7,7 @@ export const generateCirclesBinaryNumber = (circles: number[]) => {
     let binary = '';
 
     for (let i = 0; i < 32; i++) {
-        if (circles[i]) binary = binary + '1'
+        if (!isNaN(circles[i])) binary = binary + '1'
         else binary = binary + 0
     }
 
