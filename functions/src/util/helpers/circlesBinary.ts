@@ -1,13 +1,15 @@
+import { circleIndex } from "../../shared/interfaces/governance/Circles";
 import { CommonError } from "../errors";
 
-export const generateCirclesBinaryNumber = (circles: number[]) => {
+export const generateCirclesBinaryNumber = (circles: circleIndex[]) => {
+    const circlesSet = new Set(circles)
 
-    if (circles.length > 32) throw new CommonError("bad circle array", circles)
+    if (circlesSet.size > 32) throw new CommonError("bad circle index", circlesSet)
 
     let binary = '';
 
     for (let i = 0; i < 32; i++) {
-        if (!isNaN(circles[i])) binary = binary + '1'
+        if (circlesSet.has(i as circleIndex)) binary = binary + '1'
         else binary = binary + 0
     }
 
