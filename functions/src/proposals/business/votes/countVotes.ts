@@ -5,6 +5,7 @@ import { Proposal } from "../../../shared/interfaces/proposals/Proposal"
 import { firestore } from "firebase-admin"
 import { CalculatedVotes } from "../../../shared/interfaces/governance/proposals/BaseProposal"
 import { RecursivePartial } from "../../../shared/utils/RecursivePartial"
+import { round2Decimal } from "../../../util/round"
 
 const relativeOutcomePercentage = (
     weight: number,
@@ -38,13 +39,13 @@ export const countVotes = async (proposal: Proposal, votes: RecursivePartial<Cal
         const totalVotesForWeight = approvedVotes + abstainedVotes + rejectedVotes
 
         weightedApproved =
-            weightedApproved + Math.floor(relativeOutcomePercentage(value, approvedVotes, totalVotesForWeight))
+            weightedApproved + round2Decimal(relativeOutcomePercentage(value, approvedVotes, totalVotesForWeight))
 
         weightedAbstained =
-            weightedAbstained + Math.floor(relativeOutcomePercentage(value, abstainedVotes, totalVotesForWeight))
+            weightedAbstained + round2Decimal(relativeOutcomePercentage(value, abstainedVotes, totalVotesForWeight))
 
         weightedRejected =
-            weightedRejected + Math.floor(relativeOutcomePercentage(value, rejectedVotes, totalVotesForWeight))
+            weightedRejected + round2Decimal(relativeOutcomePercentage(value, rejectedVotes, totalVotesForWeight))
     })
 
     await proposalsDb.transactional.update(transaction, proposal.id, { votes: { ...votes, weightedAbstained, weightedApproved, weightedRejected } })
