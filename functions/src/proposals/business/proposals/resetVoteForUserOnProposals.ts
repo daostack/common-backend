@@ -61,5 +61,5 @@ export const resetVoteForUserOnProposals = async ({ proposalId, commonId, common
         })
     }))
 
-    return proposalsVotedOn
+    return proposalsVotedOn.filter(d => d !== undefined)
 }
