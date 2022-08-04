@@ -1,14 +1,13 @@
 import { CommonError } from "../errors";
 
 export const generateCirclesBinaryNumber = (circles: number[]) => {
-    const circlesSet = new Set(circles)
 
-    if (circlesSet.size > 32) throw new CommonError("bad circle index", circlesSet)
+    if (circles.length > 32) throw new CommonError("bad circle array", circles)
 
     let binary = '';
 
     for (let i = 0; i < 32; i++) {
-        if (circlesSet.has(i)) binary = binary + '1'
+        if (circles[i]) binary = binary + '1'
         else binary = binary + 0
     }
 
