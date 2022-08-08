@@ -1,32 +1,24 @@
 import { discussionMessageDb } from '../database';
-import { CommonError } from '../../util/errors';
-import { validate } from '../../util/validate';
+import { ArgumentError, CommonError } from '../../util/errors';
 import { updateDiscussionMessageDataValidationScheme } from '../../shared/schemas/updateDiscussionMessage';
 import { UpdateDiscussionMessagePayload } from '../../shared/types/UpdateDiscussionMessagePayload';
-import { IDiscussionMessage } from '../../shared/interfaces/discussions/IDiscussionMessage';
 
-export const updateDiscussionMessage = async (discussionMessageId: string, payload: UpdateDiscussionMessagePayload): Promise<IDiscussionMessage> => {
+export const updateDiscussionMessage = async (discussionMessageId: string, payload: UpdateDiscussionMessagePayload) => {
 
-  await validate<UpdateDiscussionMessagePayload>(payload, updateDiscussionMessageDataValidationScheme);
+  if (!discussionMessageId) throw new ArgumentError("discussionMessageId", discussionMessageId)
 
-  const curr: IDiscussionMessage = await discussionMessageDb.getDiscussionMessage(discussionMessageId)
+  const validatedPayload = await updateDiscussionMessageDataValidationScheme.validate(payload);
 
-  if (!curr || curr.ownerId != payload.ownerId) {
-    throw new CommonError('You cannot update this discussion message');
-  }
+  const curr = await discussionMessageDb.getDiscussionMessage(discussionMessageId)
 
-  const discussionMessage: IDiscussionMessage = {
-    commonId: curr.commonId,
-    discussionId: curr.discussionId,
-    ownerId: curr.ownerId,
-    ownerName: curr.ownerName,
-    text: payload.text,
-    createTime: curr.createTime,
-    ownerAvatar: curr.ownerAvatar,
-    moderation: curr.moderation,
-    parentId: curr.parentId,
-    images: payload.images,
-    tags: payload.tags,
+  if (!curr) throw new CommonError('You cannot update this discussion message', { message: curr, validatedPayload });
+
+
+  const discussionMessage = {
+    ...curr,
+    text: validatedPayload.text,
+    images: validatedPayload.images,
+    tags: validatedPayload.tags
   }
 
   return discussionMessageDb.updateDiscussionMessage(discussionMessageId, discussionMessage)

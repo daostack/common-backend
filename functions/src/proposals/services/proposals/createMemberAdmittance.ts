@@ -1,0 +1,100 @@
+import { firestore } from 'firebase-admin';
+import dayjs from 'dayjs';
+import { ProposalsCollection, proposalsDb } from '../../db';
+import { MemberAdmittance } from '../../../shared/interfaces/governance/proposals/MemberAdmittance';
+import { STATUS_CODES } from '../../../shared/enums/STATUS_CODES';
+import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
+import { BasicArgsProposal } from '../../../shared/schemas/governance/basicArgsProposal';
+import { CommonError } from '../../../util/errors';
+import { isCommonMember } from '../../../commons/business';
+import { createEvent } from '../../../util/db/eventDbService';
+import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
+import { governanceDb } from '../../../governance/db';
+import { genericWhere } from '../../../util/db/genericWhere';
+
+
+export const createMemberAdmittance = async (payload: BasicArgsProposal) => {
+    const {
+        commonId,
+        proposerId,
+        title,
+        description,
+        images,
+        files,
+        links } = payload;
+
+
+    const {
+        proposals:
+        {
+            MEMBER_ADMITTANCE:
+            { global,
+                local: { defaultCircle, optimisticAdmittance },
+                limitations
+            }
+        }
+    } = await governanceDb.get({ commonId })
+
+    if (await isCommonMember(commonId, proposerId, false))
+        throw new CommonError(
+            'User tried to create join request in common, that is a member of',
+            {
+                userMessage: 'Cannot create join request for commons, that you are a member of',
+                statusCode: STATUS_CODES.BadRequest,
+                payload,
+            },
+        );
+
+    // Check if the user has ongoing join request
+    const activeUserJoinRequest = await genericWhere(ProposalsCollection, {
+        type: PROPOSALS.MEMBER_ADMITTANCE,
+        data: {
+            args: {
+                proposerId,
+                commonId
+            }
+        },
+        state: PROPOSAL_STATE.VOTING
+    })
+
+    if (activeUserJoinRequest.length)
+        throw new CommonError(
+            'User with ongoing member admittance request tried to create new one',
+            {
+                userMessage: 'You can only have one active member admittance request per common',
+                statusCode: STATUS_CODES.BadRequest,
+                activeUserJoinRequest
+            }
+        );
+
+    const memberAdmittance = await proposalsDb.add({
+        data: {
+            votingExpiresOn: global.discussionDuration ? null : firestore.Timestamp.fromDate(dayjs().add(global.votingDuration, 'h').toDate()),
+            discussionExpiresOn: global.discussionDuration ? firestore.Timestamp.fromDate(dayjs().add(global.discussionDuration, 'h').toDate()) : null,
+            args: {
+                commonId,
+                proposerId,
+                title,
+                description,
+                images,
+                files,
+                links
+            },
+        },
+        local: {
+            defaultCircle,
+            optimisticAdmittance
+        },
+        global,
+        limitations,
+        type: PROPOSALS.MEMBER_ADMITTANCE
+    }) as MemberAdmittance;
+
+    await createEvent({
+        userId: proposerId,
+        objectId: memberAdmittance.id,
+        type: EVENT_TYPES.REQUEST_TO_JOIN_CREATED,
+    });
+
+    return memberAdmittance;
+};

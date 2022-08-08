@@ -2,12 +2,17 @@ import * as yup from 'yup';
 import { DATE_REGEX } from '../constants/DATE_REGEX';
 import { EMAIL_REGEX } from '../constants/EMAIL_REGEX';
 import { DocInfoValidationSchema } from './DocInfo';
+import gPhoneNumber from 'google-libphonenumber';
+
+const phoneUtil = gPhoneNumber.PhoneNumberUtil.getInstance();
+
+const ISRAEL_COUNTRY_CODE = 'IL';
 
 export const bankAccountDetailsValidationSchema = yup.object({
     /**
      * Bank code.
     */
-    bankCode: yup.number().required(),
+    bankCode: yup.number().oneOf([4, 9, 10, 12, 13, 14, 17, 20, 23, 26, 31, 34, 39, 46, 52, 54, 68, 77, 92, 91]).required(),
 
     /**
      * Branch number.
@@ -59,7 +64,19 @@ export const bankAccountDetailsValidationSchema = yup.object({
 
     gender: yup.number().oneOf([0, 1]).required(), // Seller's gender ( 0- Male, 1- Female)
 
-    phoneNumber: yup.string().length(10).required(),
+    phoneNumber: yup.string().test('phone', 'invalid phone', (value: string) => {
+        try {
+            const phoneNumber = phoneUtil.parseAndKeepRawInput(value, ISRAEL_COUNTRY_CODE);
+
+            if (!phoneUtil.isPossibleNumber(phoneNumber)) {
+                return false;
+            }
+
+            return phoneUtil.isValidNumberForRegion(phoneNumber, ISRAEL_COUNTRY_CODE);
+        } catch {
+            return false;
+        }
+    }).required(),
 
     /**
      * ID number of Israli users

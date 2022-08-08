@@ -1,6 +1,6 @@
 import { CommonError, NotImplementedError } from '../../../../util/errors';
 import { ISellerFile } from '../../../../shared/interfaces/payments/payme/ISellerFile';
-import { IDocInfo } from '../../../../shared/interfaces/payments/IDocInfo';
+import { DocInfo } from '../../../../shared/interfaces/payments/DocInfo';
 import { LANGUAGES } from '../../../../shared/enums/payme/LANGUAGES';
 import { validate } from '../../../../util/validate';
 import { uploadSellerFilesRequestValidationSchema } from '../../../../shared/schemas/uploadSellerFilesRequest';
@@ -30,7 +30,7 @@ export const uploadSellerFiles = async (userId: string) => {
                 legalType,
                 mimeType,
                 downloadURL,
-            }: IDocInfo
+            }: DocInfo
         ) => {
             const fileData = {
                 name,

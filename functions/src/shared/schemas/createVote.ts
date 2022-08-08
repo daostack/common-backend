@@ -2,14 +2,12 @@ import * as yup from 'yup';
 import { VOTE_OUTCOME } from '../enums/VOTE_OUTCOME';
 
 export const createVoteValidationScheme = yup.object({
-    voterId: yup.string()
-      .required(),
-  
-    proposalId: yup.string()
-      .required()
-      .uuid(),
-  
-    outcome: yup.string()
-      .required()
-      .oneOf(Object.values(VOTE_OUTCOME))
-});
+  voterId: yup.string()
+    .required(),
+
+  proposalId: yup.string()
+    .uuid()
+    .required(),
+
+  outcome: yup.string().oneOf(Object.values(VOTE_OUTCOME)).required()
+}).strict(true).noUnknown(true);

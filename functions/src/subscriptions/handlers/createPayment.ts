@@ -2,15 +2,12 @@ import * as yup from 'yup';
 
 import { validate } from '../../util/validate';
 import { subscriptionDb } from '../db';
-import { proposalsDb } from '../../proposals/db';
 import { IPayment } from '../../shared/interfaces/payments/IPayment';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../util/db/eventDbService';
 import { handleFailedSubscriptionPayment } from './handleFailedPayment'
 import { handleSuccessfulSubscriptionPayment } from './handleSuccessfulPayment'
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
-import { CONTRIBUTION_SOURCE_TYPE } from '../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
-import { chargeBuyerTokenJoinProposal } from '../../payments/business/payme/payIn/chargeBuyerTokenJoinProposal';
 import { chargeBuyerTokenImmediateContribution } from '../../payments/business/payme/payIn/chargeBuyerTokenImmediateContribution';
 
 const createSubscriptionPaymentValidationSchema = yup.object({
@@ -31,22 +28,7 @@ export const createSubscriptionPayment = async (payload: yup.InferType<typeof cr
   // Find the subscription and the proposal for it
   const subscription = await subscriptionDb.get(payload.subscriptionId);
 
-  // If this is the initial subscription charge
-  // update the proposal as well
-  if (subscription.charges === 0 && subscription.contributionSourceType === CONTRIBUTION_SOURCE_TYPE.JOIN_PROPOSAL) {
-    await proposalsDb.update({
-      id: subscription.proposalId,
-      paymentState: PAYMENT_STATUSES.PENDING
-    });
-  }
-
-  let payment: IPayment;
-
-  if (subscription.contributionSourceType === CONTRIBUTION_SOURCE_TYPE.JOIN_PROPOSAL) {
-    payment = await chargeBuyerTokenJoinProposal({ proposalId: subscription.proposalId, subscriptionId: payload.subscriptionId, amount: subscription.amount })
-  } else {
-    payment = await chargeBuyerTokenImmediateContribution({ commonId: subscription.metadata.common.id, subscriptionId: payload.subscriptionId, amount: subscription.amount, userId: subscription.userId })
-  }
+  const payment = await chargeBuyerTokenImmediateContribution({ commonId: subscription.metadata.common.id, subscriptionId: payload.subscriptionId, amount: subscription.amount, userId: subscription.userId });
 
   logger.info(`Charging finished for subscription payment with ID ${payment.id} with status ${payment.status}`, {
     payment,

@@ -7,9 +7,10 @@ import { createSeller } from '../business/payme/payOut/createSeller';
 
 import { sellerDb } from '../db/sellers';
 import { createPayoutLog } from '../../payoutLogs/business'
+import { FundsAllocation } from '../../shared/interfaces/governance/proposals/FundsAllocation';
 import { SELLER_STATUSES } from '../../shared/enums/SELLER_STATUSES';
 import { createSellerDraft } from '../business/payme/payOut/createSellerDraft';
-import { FUNDING_PROCESS_STAGE } from '../../shared/enums/FUNDING_PROCESS_STAGE';
+import { FUNDING_ALLOCATION_STATUS } from '../../shared/enums/FUNDING_ALLOCATION_STATUS';
 
 export const onFundingRequestTrusteeApproved = functions.firestore
     .document(`/${COLLECTIONS.Events}/{id}`)
@@ -20,8 +21,8 @@ export const onFundingRequestTrusteeApproved = functions.firestore
 
             logger.notice("Trustees approved payout docs for proposal", { proposalId: event.objectId });
 
-            const fundProposal = await proposalsDb.getFunding(event.objectId);
-            const proposerId = fundProposal.proposerId
+            const fundsAllocationProposal = await proposalsDb.get(event.objectId) as FundsAllocation;
+            const proposerId = fundsAllocationProposal.data.args.proposerId
 
             // check if user already has a seller
             let seller = await sellerDb.get({ userId: proposerId }, false)
@@ -33,7 +34,7 @@ export const onFundingRequestTrusteeApproved = functions.firestore
                     createPayoutLog({
                         proposalId: event.objectId,
                         description: `[onFundingRequestTrusteeApproved] Couldnt create a seller draft`,
-                        data: { fundProposal }
+                        data: { fundsAllocationProposal }
                     })
                 }
             }
@@ -44,13 +45,13 @@ export const onFundingRequestTrusteeApproved = functions.firestore
                     createPayoutLog({
                         proposalId: event.objectId,
                         description: 'Seller created successfuly',
-                        data: { seller, fundProposal }
+                        data: { seller, fundsAllocationProposal }
                     })
                 } catch (e) {
                     createPayoutLog({
                         proposalId: event.objectId,
                         description: 'Seller creation failed',
-                        data: { proposerId, fundProposal }
+                        data: { proposerId, fundsAllocationProposal }
                     })
                     logger.error('[onFundingRequestTrusteeApproved] An error occured when created seller', e)
                 }
@@ -60,7 +61,7 @@ export const onFundingRequestTrusteeApproved = functions.firestore
                 createPayoutLog({
                     proposalId: event.objectId,
                     description: 'Seller is in status pending',
-                    data: { seller, fundProposal }
+                    data: { seller, fundsAllocationProposal }
                 })
             }
 
@@ -68,7 +69,7 @@ export const onFundingRequestTrusteeApproved = functions.firestore
                 createPayoutLog({
                     proposalId: event.objectId,
                     description: 'Seller is in status rejected',
-                    data: { seller, fundProposal }
+                    data: { seller, fundsAllocationProposal }
                 })
             }
 
@@ -76,12 +77,17 @@ export const onFundingRequestTrusteeApproved = functions.firestore
                 createPayoutLog({
                     proposalId: event.objectId,
                     description: `found an ${seller.status} seller for ${proposerId}`,
-                    data: { fundProposal }
+                    data: { fundsAllocationProposal }
                 })
-                await proposalsDb.update({
-                    id: fundProposal.id,
-                    fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_BANK_WITHDRAWAL
-                })
+                await proposalsDb.update(
+                    event.objectId,
+                    {
+                        data: {
+                            tracker: {
+                                status: FUNDING_ALLOCATION_STATUS.PENDING_BANK_WITHDRAWAL
+                            }
+                        }
+                    })
             }
         }
     });

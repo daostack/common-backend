@@ -13,7 +13,19 @@ export enum EVENT_TYPES {
     REQUEST_TO_JOIN_CREATED = 'requestToJoinCreated',
     REQUEST_TO_JOIN_ACCEPTED = 'requestToJoinAccepted',
     REQUEST_TO_JOIN_REJECTED = 'requestToJoinRejected',
-    REQUEST_TO_JOIN_EXECUTED = 'requestToJoinExecuted',
+    REQUEST_TO_JOIN_COMPLETED = 'requestToJoinCompleted',
+
+    // Assign circle proposal related events
+    ASSIGN_CIRCLE_PROPOSAL_CREATED = 'AssignCircleProposalCreated',
+    ASSIGN_CIRCLE_PROPOSAL_ACCEPTED = 'AssignCircleProposalAccepted',
+    ASSIGN_CIRCLE_PROPOSAL_REJECTED = 'AssignCircleProposalRejected',
+    ASSIGN_CIRCLE_PROPOSAL_COMPLETED = 'AssignCircleProposalCompleted',
+
+    // Remove circle proposal related events
+    REMOVE_CIRCLE_PROPOSAL_CREATED = 'RemoveCircleProposalCreated',
+    REMOVE_CIRCLE_PROPOSAL_ACCEPTED = 'RemoveCircleProposalAccepted',
+    REMOVE_CIRCLE_PROPOSAL_REJECTED = 'RemoveCircleProposalRejected',
+    REMOVE_CIRCLE_PROPOSAL_COMPLETED = 'RemoveCircleProposalCompleted',
 
     // Funding request related event
     FUNDING_REQUEST_CREATED = 'fundingRequestCreated',
@@ -32,12 +44,8 @@ export enum EVENT_TYPES {
     PAYME_SELLER_VALIDATION_APPROVED = 'paymeSellerValidationApproved',
     PAYME_SELLER_VALIDATION_WARNING = 'paymeSellerValidationWarning',
     PAYME_SELLER_VALIDATION_REJECTED = 'paymeSellerValidationRejected',
-    
-    
-    // Voting related events
-    VOTE_CREATED = 'voteCreated',
-    VOTE_UPDATED = 'voteUpdated',
-    VOTE_DELETED = 'voteDeleted',
+
+    PROCESS_VOTE = 'processVote',
 
     // Payment related events
     PAYMENT_CREATED = 'paymentCreated',

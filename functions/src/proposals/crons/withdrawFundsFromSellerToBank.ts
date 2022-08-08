@@ -4,41 +4,49 @@ import { redlock } from '../../util/redis';
 import { RedlockAbortSignal } from 'redlock';
 
 import { proposalsDb } from '../db';
-import { FUNDING_PROCESS_STAGE } from '../../shared/enums/FUNDING_PROCESS_STAGE';
-import { PROPOSAL_FUNDING_STATE } from '../../shared/enums/PROPOSAL_FUNDING_STATE';
+import { FUNDING_ALLOCATION_STATUS } from '../../shared/enums/FUNDING_ALLOCATION_STATUS';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { IFundingRequestProposal } from '../../shared/interfaces/proposals/IFundingRequestProposal';
+import { FundsAllocation } from '../../shared/interfaces/governance/proposals/FundsAllocation';
 import { createPayoutLog } from '../../payoutLogs/business';
 import { withdrawBalance } from '../../payments/business/payme/payOut/withdrawBalance';
-import { updateCommonReservedBalance } from '../../commons/business';
 import { createEvent } from '../../util/db/eventDbService';
+import { genericWhere } from '../../util/db/genericWhere';
+import { Proposal } from '../../shared/interfaces/proposals/Proposal';
+import { ProposalsCollection } from '../db';
 import { sellerDb } from '../../payments/db/sellers';
 import { getSellers } from '../../payments/providers/payme/payOut/getSellers';
 import { transferFunds } from '../../payments/business/payme/payOut/transferFunds';
 import { getTrusteeStoreKey } from '../../payments/providers/payme/utils';
 import { PaymentError } from '../../util/errors';
 import { SELLER_STATUSES } from '../../shared/enums/SELLER_STATUSES';
+import { PROPOSALS, PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
+import { removeReserve } from '../../commons/business/balance/removeReserve';
+import { addBalance } from '../../commons/business/balance/addBalance';
 
 
 export const withdrawFundsFromSellerToBank = functions.pubsub
     .schedule('*/15 * * * *') // every 15 minutes
     .onRun(async () => {
 
-        const pendingBankWithdrawalProposals = await proposalsDb.getMany(
+        const pendingBankWithdrawalProposals = await genericWhere<Proposal>(ProposalsCollection,
             {
-                fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_BANK_WITHDRAWAL,
-            }
-        ) as IFundingRequestProposal[];
+                type: PROPOSALS.FUNDS_ALLOCATION,
+                data: { tracker: { status: FUNDING_ALLOCATION_STATUS.PENDING_BANK_WITHDRAWAL } }
+            }) as FundsAllocation[]
 
         for await (const proposal of pendingBankWithdrawalProposals) {
             const {
                 id: proposalId,
-                proposerId,
-                fundingRequest: {
-                    amount: fundingAmount,
-                },
-                actualAmountFromInvoices,
-                commonId
+                data: {
+                    args: {
+                        proposerId,
+                        commonId,
+                        amount: fundingAmount
+                    },
+                    legal: {
+                        totalInvoicesAmount
+                    }
+                }
             } = proposal;
 
             const seller = await sellerDb.get({ userId: proposerId }, true)
@@ -58,7 +66,7 @@ export const withdrawFundsFromSellerToBank = functions.pubsub
                     if (wallet_total) {
                         logger.notice('found money in seller wallet, transferring back to trustee', seller)
                         try {
-                            await transferFunds({ fromSeller: seller.paymeSellerId, toSeller: await getTrusteeStoreKey(), actualAmountFromInvoices: wallet_total })
+                            await transferFunds({ fromSeller: seller.paymeSellerId, toSeller: await getTrusteeStoreKey(), totalInvoicesAmount: wallet_total })
                         } catch (e) {
                             throw new PaymentError('Couldnt transfer unused funds to trustees from seller, aborting', { seller, proposal })
                         }
@@ -68,7 +76,7 @@ export const withdrawFundsFromSellerToBank = functions.pubsub
                         const transferFundsRequest = {
                             fromSeller: await getTrusteeStoreKey(),
                             toSeller: seller.paymeSellerId,
-                            actualAmountFromInvoices,
+                            totalInvoicesAmount,
                         }
 
                         await transferFunds(transferFundsRequest)
@@ -88,19 +96,29 @@ export const withdrawFundsFromSellerToBank = functions.pubsub
                                 }
                             );
 
-                            await updateCommonReservedBalance(commonId, fundingAmount, actualAmountFromInvoices);
+                            await removeReserve({ commonId, amount: fundingAmount })
+
+                            if (fundingAmount - totalInvoicesAmount > 0) {
+                                await addBalance({ commonId, amount: fundingAmount - totalInvoicesAmount })
+                            }
 
                             logger.info(
                                 '[withdrawFundsFromSellerToBank cron] Marking proposal as completed...',
                                 proposal
                             );
 
-                            await proposalsDb.update({
-                                id: proposalId,
-                                fundingProcessStage: FUNDING_PROCESS_STAGE.COMPLETED,
-                                fundingState: PROPOSAL_FUNDING_STATE.FUNDED,
-                                withdrawnAt: admin.firestore.Timestamp.now(),
-                            });
+                            await proposalsDb.update(proposalId,
+                                {
+                                    state: PROPOSAL_STATE.COMPLETED,
+                                    data: {
+                                        tracker: {
+                                            status: FUNDING_ALLOCATION_STATUS.COMPLETED,
+                                            withdrawnAt: admin.firestore.Timestamp.now()
+                                        }
+                                    }
+                                }
+                            ) as FundsAllocation;
+
 
                             await createEvent({
                                 objectId: proposalId,
@@ -117,10 +135,15 @@ export const withdrawFundsFromSellerToBank = functions.pubsub
                             );
 
                             if (withdrawnBalanceResponse.status_error_details === "Seller not validated") {
-                                await proposalsDb.update({
-                                    id: proposalId,
-                                    fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_SELLER_APPROVAL,
-                                });
+                                await proposalsDb.update(proposalId,
+                                    {
+                                        data: {
+                                            tracker: {
+                                                status: FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL
+                                            }
+                                        }
+                                    }
+                                ) as FundsAllocation;
                             }
 
                             throw new PaymentError('withdraw funds from seller, aborting', { withdrawnBalanceResponse, seller, proposal })
@@ -128,19 +151,24 @@ export const withdrawFundsFromSellerToBank = functions.pubsub
                         }
 
                     } catch (e) {
-                        await transferFunds({ fromSeller: seller.paymeSellerId, toSeller: await getTrusteeStoreKey(), actualAmountFromInvoices })
+                        await transferFunds({ fromSeller: seller.paymeSellerId, toSeller: await getTrusteeStoreKey(), totalInvoicesAmount })
                         throw new PaymentError('withdraw funds from seller, aborting', { seller, proposal, e })
                     }
 
                 } else {
                     logger.notice('seller not approved, reverting stage to pending seller approval', { proposal })
-                    await proposalsDb.update({
-                        id: proposalId,
-                        fundingProcessStage: FUNDING_PROCESS_STAGE.PENDING_SELLER_APPROVAL,
-                    });
+                    await proposalsDb.update(proposalId,
+                        {
+                            data: {
+                                tracker: {
+                                    status: FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL
+                                }
+                            }
+                        }
+                    ) as FundsAllocation;
                 }
 
                 if (signal.aborted) throw signal.error
             })
         }
-    });
+    })

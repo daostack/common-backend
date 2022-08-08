@@ -18,7 +18,7 @@ import { createDiscussionMessageDataValidationScheme } from '../../shared/schema
  */
 export const createDiscussionMessage = async (payload: CreateDiscussionMessagePayload): Promise<IDiscussionMessage> => {
 
-  await validate<CreateDiscussionMessagePayload>(payload, createDiscussionMessageDataValidationScheme);
+  await validate(payload, createDiscussionMessageDataValidationScheme);
 
   const partial = {
     text: payload.text,

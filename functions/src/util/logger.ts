@@ -52,7 +52,7 @@ export const logger = pino({
       return { ...message }
     }
   },
-  ...(process.env.NODE_ENV === 'dev' && {
+  ...(process.env.NODE_ENV === 'local' && {
     transport: {
       target: 'pino-pretty',
       options: {

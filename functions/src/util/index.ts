@@ -23,7 +23,5 @@ export const convertTimestampToDate = <T extends Record<string, any>>(obj: T & {
 export { externalRequestExecutor } from './externalRequestExecutor';
 export { commonApp, commonRouter } from './commonApp';
 export { addMonth } from './addMonth';
-export { sleep } from './sleep';
-export { poll } from './poll';
 export { responseExecutor } from './responseExecutor';
 export { validate } from './validate';

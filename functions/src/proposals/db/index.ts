@@ -1,8 +1,6 @@
 import { db } from '../../util';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { IProposal } from '../../shared/interfaces/proposals/IProposal';
-import { IVote } from '../../shared/interfaces/IVote';
-import { firestoreConverterOptions } from '../../shared/configs/firestoreConverterOptions';
+import { Proposal } from '../../shared/interfaces/proposals/Proposal';
 
 import {
     addProposal,
@@ -10,32 +8,27 @@ import {
     getProposalTransactional,
     updateProposal,
     updateProposalTransactional,
-    getFundingRequest,
-    getJoinRequest,
-    getProposals,
     deleteProposal,
 } from './proposals';
-import {
-    addVote,
-    getVote,
-    updateVote,
-    getAllProposalVotes,
-    deleteVote,
-} from './votes';
 
-export const ProposalsCollection = db
-    .collection(COLLECTIONS.Proposals)
-    .withConverter(firestoreConverterOptions<IProposal>());
 
-export const VotesCollection = db
-    .collection(COLLECTIONS.Votes)
-    .withConverter(firestoreConverterOptions<IVote>());
+import { RecursivePartial } from '../../shared/utils/RecursivePartial';
+
+
+export const ProposalsCollection = db.collection(COLLECTIONS.Proposals)
+    .withConverter<Proposal>({
+        fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): Proposal {
+            return snapshot.data() as Proposal;
+        },
+
+        toFirestore(object: RecursivePartial<Proposal>): FirebaseFirestore.DocumentData {
+            return object;
+        }
+    });
+
 export const proposalsDb = {
     add: addProposal,
     get: getProposal,
-    getFunding: getFundingRequest,
-    getJoin: getJoinRequest,
-    getMany: getProposals,
     update: updateProposal,
     delete: deleteProposal,
 
@@ -43,13 +36,4 @@ export const proposalsDb = {
         get: getProposalTransactional,
         update: updateProposalTransactional,
     },
-};
-
-export const votesDb = {
-    add: addVote,
-    get: getVote,
-    update: updateVote,
-    getMany: getAllProposalVotes,
-
-    delete: deleteVote,
 };

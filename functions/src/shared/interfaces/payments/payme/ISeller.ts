@@ -1,6 +1,6 @@
-import { IBaseEntity } from '../../IBaseEntity';
+import { BaseEntity } from '../../BaseEntity';
 
-export interface ISeller extends IBaseEntity {
+export interface ISeller extends BaseEntity {
     userId: string,
     paymeSellerId: string,
     status: string,

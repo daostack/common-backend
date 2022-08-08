@@ -1,65 +1,53 @@
-import admin from 'firebase-admin';
-import Timestamp = admin.firestore.Timestamp;
-
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { ICommon } from '../../shared/interfaces/commons/ICommon';
-import { proposalsDb } from '../../proposals/db';
+import { Common } from '../../shared/interfaces/commons/Common';
 import { commonsDb } from '../db';
 import { createEvent } from '../../util/db/eventDbService';
-import { CommonError } from '../../util/errors';
+import { ArgumentError } from '../../util/errors';
 import { isCommonMember } from './';
+import { Reputation } from '../../shared/interfaces/governance/Reputation';
+import { governanceDb } from '../../governance/db';
+import { circleIndex } from '../../shared/interfaces/governance/Circles';
+import { generateCirclesBinaryNumber } from '../../util/helpers/circlesBinary';
+import { CommonMembersSubcollectionDb } from '../db/commonMembers';
+import { merge } from 'lodash';
 
-/**
- * Adds a user to the members of the passed common. There is no validation
- * being done here and you should more than likely use `addCommonMemberByProposalId`
- *
- * @param common - The common, to which the user will be added
- * @param userId - The ID of the user, that will be added
- */
-export const addCommonMember = async (common: ICommon, userId: string): Promise<ICommon> => {
-  if (!isCommonMember(common, userId)) {
-    common.members.push({
-      userId,
-      joinedAt: Timestamp.now(),
-    });
+export const addCommonMember = async (
+  common: Common,
+  userId: string,
+  circles: circleIndex[],
+  reputation: Partial<Reputation>
+) => {
+  if (await isCommonMember(common.id, userId, false)) throw new ArgumentError("Already a common member", userId)
 
-    common.active = true;
+  const governance = await governanceDb.get({ commonId: common.id })
 
-    await commonsDb.update(common);
+  const circlesBin = generateCirclesBinaryNumber(circles)
 
-    await createEvent({
-      userId,
-      objectId: common.id,
-      type: EVENT_TYPES.COMMON_MEMBER_ADDED,
-    });
-  }
+  let allowedActions = {}
+  let allowedProposals = {}
 
-  return common;
-};
+  circles.forEach(circle => {
+    allowedActions = merge(allowedActions, governance.circles[circle].allowedActions)
+    allowedProposals = merge(allowedProposals, governance.circles[circle].allowedProposals)
+  })
 
-/**
- * Adds user to the common
- *
- * @param proposalId - The approved proposal
- *
- * @throws { CommonError } - If the passed proposal is not approved
- */
-export const addCommonMemberByProposalId = async (proposalId: string): Promise<void> => {
-  const proposal = await proposalsDb.get(proposalId);
-
-  if (proposal.state !== 'passed')
-    throw new CommonError('Cannot add user from proposal, for which the proposal is not approved', { proposalId });
-
-  const common = await commonsDb.get(proposal.commonId);
-
-  logger.info(
-    'Adding a new member to the common',
+  await CommonMembersSubcollectionDb.add(
     {
-      common,
-      proposal,
-      newMemberId: proposal.proposerId,
-    }
-  );
+      commonId: common.id,
+      commonMember: {
+        userId,
+        circles: circlesBin,
+        allowedActions,
+        allowedProposals,
+        reputation
+      }
+    })
 
-  await addCommonMember(common, proposal.proposerId);
+  await commonsDb.update({ memberCount: common.memberCount + 1 }, common.id)
+
+  await createEvent({
+    userId,
+    objectId: common.id,
+    type: EVENT_TYPES.COMMON_MEMBER_ADDED,
+  });
 };

@@ -5,7 +5,6 @@ export enum COLLECTIONS {
     Payments = 'payments',
     Payouts = 'payouts',
     Commons = 'daos',
-    Votes = 'votes',
     DiscussionMessage = 'discussionMessage',
     CommonEditHistory = 'commonEditHistory',
     Events = 'event',
@@ -17,5 +16,11 @@ export enum COLLECTIONS {
     bankAccountDetails = 'bankAccountDetails',
     Sellers = 'sellers',
     PayoutLogs = 'payoutLogs',
+    Governance = 'governance',
     Notification = 'notification'
+}
+
+export enum SUBCOLLECTIONS {
+    Members = 'members',
+    Votes = 'votes'
 }

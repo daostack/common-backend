@@ -1,13 +1,13 @@
 import { firestore } from 'firebase-admin';
 
-import { IBaseEntity } from '../IBaseEntity';
+import { BaseEntity } from '../BaseEntity';
 import { ISubscriptionMetadata } from './ISubscriptionMetadata';
 import { ISubscriptionPayment } from './ISubscriptionPayment';
 import { SubscriptionStatus } from '../../types/SubscriptionStatus';
 import { CONTRIBUTION_SOURCE_TYPE } from '../../enums/CONTRIBUTION_SOURCE_TYPE';
 
 
-export interface ISubscription extends IBaseEntity {
+export interface ISubscription extends BaseEntity {
     /**
      * Link to the current funding card
      */

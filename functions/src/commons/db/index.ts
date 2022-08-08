@@ -1,24 +1,32 @@
 import { db } from '../../util';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { ICommon } from '../../shared/interfaces/commons/ICommon';
-import { firestoreConverterOptions } from '../../shared/configs/firestoreConverterOptions';
+import { Common } from '../../shared/interfaces/commons/Common';
 
 import { add } from './add';
 import { update } from './update';
-import { get } from './get';
-import { getMany } from './getMany';
+import { get, getCommonTransactional } from './get';
 import { deleteCommon } from './delete';
 import { search } from './search';
 
-export const CommonsCollection = db
-    .collection(COLLECTIONS.Commons)
-    .withConverter(firestoreConverterOptions<ICommon>());
+export const CommonsCollection = db.collection(COLLECTIONS.Commons)
+    .withConverter<Common>({
+        fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot<Common>): Common {
+            return snapshot.data()
+        },
+
+        toFirestore(object: Partial<Common>): FirebaseFirestore.DocumentData {
+            return object;
+        }
+    });
 
 export const commonsDb = {
     add,
     update,
     search,
     get,
-    getMany,
     delete: deleteCommon,
+
+    transactional: {
+        get: getCommonTransactional
+    }
 };

@@ -4,9 +4,12 @@ import { notifyData } from '../notification/notification'
 import { createNotification } from '../util/db/notificationDbService';
 import { eventData } from './event';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES'
-import { proposalsDb } from '../proposals/db';
+import { ProposalsCollection } from '../proposals/db';
 import { IEventModel } from '../shared/interfaces/events/IEventModel';
-import { PROPOSAL_TYPES } from '../shared/enums/PROPOSAL_TYPES';
+import { genericWhere } from '../util/db/genericWhere';
+import { MemberAdmittance } from '../shared/interfaces/governance/proposals/MemberAdmittance';
+import { PROPOSALS } from '../shared/enums/governance/PROPOSALS';
+import { Proposal } from '../shared/interfaces/proposals/Proposal';
 
 /**
  * COMMON_MEMBER_ADDED contains the common data and not the requestToJoin, so we
@@ -15,14 +18,18 @@ import { PROPOSAL_TYPES } from '../shared/enums/PROPOSAL_TYPES';
  */
 const addMemberNotification = async (event): Promise<string> => {
   if (event.type === EVENT_TYPES.COMMON_MEMBER_ADDED) {
-    // using getMany, but actually there will only be one join request from that user to this common
-    const requestToJoinArr = await proposalsDb.getMany({
-      commonId: event.objectId,
-      proposerId: event.userId,
-      type: PROPOSAL_TYPES.JOIN_REQUEST,
-    });
+    const memberAdmittance =
+      await genericWhere<Proposal>(ProposalsCollection,
+        {
+          type: PROPOSALS.MEMBER_ADMITTANCE,
+          data: {
+            args: { commonId: event.objectId, proposerId: event.userId }
+          }
+        }) as MemberAdmittance[]
 
-    return requestToJoinArr[0].id;
+
+
+    return memberAdmittance[0]?.id;
   }
 
   return event.objectId;

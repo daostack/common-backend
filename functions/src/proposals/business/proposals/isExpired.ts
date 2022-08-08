@@ -1,39 +1,33 @@
 import { firestore } from 'firebase-admin';
 
-import { IProposal } from '../../../shared/interfaces/proposals/IProposal';
+import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
 import { MODERATION_FLAGS } from '../../../shared/enums/MODERATION_FLAGS';
 import { ArgumentError } from '../../../util/errors';
+import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 
-/**
- * Returns whether the passed proposal has expired or
- * not. If the proposal is expired, but not
- * finalized it will be finalized
- *
- * @param proposal - The proposal to check
- *
- * @throws { ArgumentError } - If the passed proposal is with falsy value
- *
- * @returns - Promise resolved in boolean, the result
- */
-export const isExpired = async (proposal: IProposal): Promise<boolean> => {
-  if (!proposal)
-    throw new ArgumentError('proposal', proposal);
 
-  const { moderation } = proposal;
+export const isExpired = async (proposal: Proposal, state: PROPOSAL_STATE.DISCUSSION | PROPOSAL_STATE.VOTING) => {
+  if (!proposal) throw new ArgumentError('proposal', proposal);
 
-  if (['passed', 'failed'].includes(proposal.state)) return true;
+  if (state !== PROPOSAL_STATE.VOTING && state !== PROPOSAL_STATE.DISCUSSION) return true
 
-  const now = (firestore.Timestamp.now()).toDate();
+  const { moderation, createdAt, data: { votingExpiresOn, discussionExpiresOn } } = proposal;
+
+  const now = firestore.Timestamp.now()?.toDate();
 
   // If the proposal changed from hidden to visible, we start the countdown from the time it was changed to visible and not 
   const startTime = (
     moderation?.flag
     && (moderation?.flag !== MODERATION_FLAGS.reported)
   ) ? moderation?.updatedAt?.toDate().getTime()
-    : proposal.createdAt.toDate().getTime();
+    : createdAt?.toDate().getTime();
 
-  const expiration = new Date(startTime + (proposal.countdownPeriod * 1000));
+  let originalEndTime;
 
-  // If the expiration is in the past it is therefore expired
+  if (state === PROPOSAL_STATE.VOTING) originalEndTime = votingExpiresOn?.toDate().getTime()
+  else if (state === PROPOSAL_STATE.DISCUSSION) originalEndTime = discussionExpiresOn?.toDate().getTime()
+
+  const expiration = startTime ? new Date(startTime + originalEndTime) : new Date(originalEndTime);
+
   return (expiration < now);
 };

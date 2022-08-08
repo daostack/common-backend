@@ -1,10 +1,8 @@
-import { proposalsDb } from '../../proposals/db';
 import { revokeMembership } from '../business';
 import { updateSubscription } from '../db/update';
 import { CommonError } from '../../util/errors';
 import { IPayment } from '../../shared/interfaces/payments/IPayment';
 import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
-import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
 
 /**
  * Handles update for the subscription document on payment failure
@@ -43,11 +41,5 @@ export const handleFailedSubscriptionPayment = async (subscription: ISubscriptio
   // Update metadata about the subscription
   subscription.charges = (subscription.charges || 0) + 1;
 
-  await Promise.all([
-    updateSubscription(subscription),
-    await proposalsDb.update({
-      id: subscription.proposalId,
-      paymentState: PAYMENT_STATUSES.FAILED
-    })
-  ]);
+  await Promise.all([updateSubscription(subscription)]);
 };

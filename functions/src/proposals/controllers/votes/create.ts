@@ -1,11 +1,13 @@
-import {
-    responseExecutor,
-    validate,
-} from '../../../util';
+import { responseExecutor } from '../../../util';
 import { createVoteValidationScheme } from '../../../shared/schemas/createVote';
-import { proposalsServices } from '../../services';
+import { createVote } from '../../services/votes/create';
+import { NextFunction, Request, Response } from 'express';
+import { validateVote } from '../../business/votes/validateVote';
+import { CommonError } from '../../../util/errors';
+import { votesSubcollectionDb } from '../../db/votes';
+import { proposalsDb } from '../../db';
 
-export const createVote = async (req, res, next) => {
+export const create = async (req: Request, res: Response, next: NextFunction) => {
     await responseExecutor(
         async () => {
             const payload = {
@@ -14,9 +16,16 @@ export const createVote = async (req, res, next) => {
                 outcome: req.body.outcome,
             };
 
-            await validate(payload, createVoteValidationScheme);
-        
-            return await proposalsServices.votes.create(payload);   
+            const { voterId, proposalId, outcome } = await createVoteValidationScheme.validate(payload);
+
+            if (await votesSubcollectionDb.get({ proposalId, userId: voterId }))
+                throw new CommonError("Vote already exists", { voterId, proposalId })
+
+            await validateVote(proposalId, voterId);
+
+            const proposal = await proposalsDb.get(proposalId);
+
+            return await createVote({ voterId, proposalId, outcome, commonId: proposal.data.args.commonId });
         },
         {
             req,

@@ -1,0 +1,156 @@
+import { firestore } from 'firebase-admin';
+import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
+import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
+import { commonsDb } from '../../../commons/db';
+import { proposalsDb } from '../../db';
+import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
+import { createEvent } from '../../../util/db/eventDbService';
+import { ArgumentError } from '../../../util/errors';
+import { FundsAllocation } from '../../../shared/interfaces/governance/proposals/FundsAllocation';
+import { MemberAdmittance } from '../../../shared/interfaces/governance/proposals/MemberAdmittance';
+import { AssignCircle } from '../../../shared/interfaces/governance/proposals/AssignCircle';
+import { RemoveCircle } from '../../../shared/interfaces/governance/proposals/RemoveCircle';
+
+
+/**
+ * Does not perform validations if the proposal SHOULD be finalized
+ */
+export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL_STATE.FAILED | PROPOSAL_STATE.PASSED) => {
+  if (!proposal) throw new ArgumentError('proposal', { proposal });
+  if (proposal.state !== PROPOSAL_STATE.VOTING) throw new ArgumentError('state', { state, proposal });
+  if (state !== PROPOSAL_STATE.FAILED && state !== PROPOSAL_STATE.PASSED) throw new ArgumentError('state', { state, proposal });
+  if (!Object.values(PROPOSALS).includes(proposal.type)) throw new ArgumentError("Unknown type", { proposal })
+
+  if (proposal.type === PROPOSALS.FUNDS_ALLOCATION) {
+    const { data: { args: { commonId, amount, proposerId } } } = proposal as FundsAllocation
+    const common = await commonsDb.get(commonId);
+
+    if (state === PROPOSAL_STATE.PASSED) {
+      if (common.balance < amount) {
+        logger.info('Common lacks the funds required to fund passed proposal', { common, proposal, });
+
+        proposalsDb.update(proposal.id, {
+          state: PROPOSAL_STATE.FAILED
+        })
+
+        await createEvent({
+          objectId: proposal.id,
+          userId: proposerId,
+          type: EVENT_TYPES.FUNDING_REQUEST_ACCEPTED_INSUFFICIENT_FUNDS,
+        });
+
+        return;
+      }
+
+      proposalsDb.update(proposal.id, {
+        state: PROPOSAL_STATE.PASSED,
+        approvalDate: firestore.Timestamp.now()
+      })
+
+      await createEvent({
+        objectId: proposal.id,
+        userId: proposerId,
+        type: EVENT_TYPES.FUNDING_REQUEST_ACCEPTED,
+      });
+
+      return;
+    }
+
+    proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED, })
+
+    await createEvent({
+      objectId: proposal.id,
+      userId: proposerId,
+      type: EVENT_TYPES.FUNDING_REQUEST_REJECTED,
+    });
+  }
+
+  if (proposal.type === PROPOSALS.MEMBER_ADMITTANCE) {
+    const { data: { args: { proposerId } }, id } = proposal as MemberAdmittance
+
+    if (state === PROPOSAL_STATE.PASSED) {
+
+      proposalsDb.update(proposal.id, {
+        state: PROPOSAL_STATE.PASSED,
+        approvalDate: firestore.Timestamp.now()
+      })
+
+      await createEvent({
+        objectId: id,
+        userId: proposerId,
+        type: EVENT_TYPES.REQUEST_TO_JOIN_ACCEPTED,
+      });
+
+      return;
+    }
+
+    proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED, })
+
+    await createEvent({
+      objectId: id,
+      userId: proposerId,
+      type: EVENT_TYPES.REQUEST_TO_JOIN_REJECTED,
+    });
+    return;
+  }
+
+  if (proposal.type === PROPOSALS.ASSIGN_CIRCLE) {
+    const { data: { args: { proposerId } }, id } = proposal as AssignCircle
+
+    if (state === PROPOSAL_STATE.PASSED) {
+
+      proposalsDb.update(proposal.id, {
+        state: PROPOSAL_STATE.PASSED,
+        approvalDate: firestore.Timestamp.now()
+      })
+
+      await createEvent({
+        objectId: id,
+        userId: proposerId,
+        type: EVENT_TYPES.ASSIGN_CIRCLE_PROPOSAL_ACCEPTED,
+      });
+
+      return;
+    }
+
+    proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED, })
+
+    await createEvent({
+      objectId: id,
+      userId: proposerId,
+      type: EVENT_TYPES.ASSIGN_CIRCLE_PROPOSAL_REJECTED,
+    });
+    return;
+  }
+
+  if (proposal.type === PROPOSALS.REMOVE_CIRCLE) {
+    const { data: { args: { proposerId } }, id } = proposal as RemoveCircle
+
+    if (state === PROPOSAL_STATE.PASSED) {
+
+      proposalsDb.update(proposal.id, {
+        state: PROPOSAL_STATE.PASSED,
+        approvalDate: firestore.Timestamp.now()
+      })
+
+      await createEvent({
+        objectId: id,
+        userId: proposerId,
+        type: EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_ACCEPTED,
+      });
+
+      return;
+    }
+
+    proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED, })
+
+    await createEvent({
+      objectId: id,
+      userId: proposerId,
+      type: EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_REJECTED,
+    });
+    return;
+  }
+
+  throw new ArgumentError("Could not finalize proposal", { proposal, state })
+};

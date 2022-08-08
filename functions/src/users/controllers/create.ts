@@ -12,22 +12,23 @@ export const createUser = async (req, res, next) => {
 
       let userId: string, email: string;
 
-      if (process.env.NODE_ENV !== 'dev') {
+      if (process.env.NODE_ENV !== 'local') {
         const userData = await auth().verifyIdToken(req.headers.authorization);
         userId = userData.uid;
         email = userData.email;
       } else {
         userId = JSON.parse(req.headers.authorization).uid;
         email = JSON.parse(req.headers.authorization).email;
+        console.log(req.body)
       }
 
       if (!userId) throw new UnauthorizedError(req, { userId })
 
-      await validate(req.body, createUserValidationSchema);
-
       if (await userDb.get(userId, false)) throw new CommonError("user already exists", { userId })
 
-      return await usersService.create({ ...req.body, email, uid: userId });
+      const validatedUser = await validate(req.body, createUserValidationSchema);
+
+      return await usersService.create({ ...validatedUser, email, uid: userId });
     }, {
     req,
     res,

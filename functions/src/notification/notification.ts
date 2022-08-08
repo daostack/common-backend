@@ -1,6 +1,5 @@
 import admin from 'firebase-admin';
 import moment from 'moment';
-import FieldValue = admin.firestore.FieldValue;
 
 import { cardDb } from '../payments/db/cards';
 import { paymentDb } from '../payments/db/payments';
@@ -13,11 +12,9 @@ import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
 import { getUserById } from '../util/db/userDbService';
 import { discussionDb } from '../discussion/database';
 import { Utils } from '../util/util';
-import { ICommon } from '../shared/interfaces/commons/ICommon';
-import { IProposal } from '../shared/interfaces/proposals/IProposal';
+import { Common } from '../shared/interfaces/commons/Common';
 import { IDiscussion } from '../shared/interfaces/discussions/IDiscussion';
 import { ICard } from '../shared/interfaces/payments/cards/ICard';
-import { IFundingRequestProposal } from '../shared/interfaces/proposals/IFundingRequestProposal';
 import { ISubscription } from '../shared/interfaces/subscriptions/ISubscription';
 import { IUser } from '../shared/interfaces/IUser';
 import { IEventObject } from '../shared/interfaces/events/IEventObject';
@@ -25,8 +22,6 @@ import { INotification } from '../shared/interfaces/INotification';
 import { ICardMetadata } from '../shared/interfaces/payments/cards/ICardMetadata';
 import { IDynamicTemplateArgs } from '../shared/interfaces/ISendTemplatedEmailData';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
-import { PROPOSAL_TYPES } from '../shared/enums/PROPOSAL_TYPES';
-import { FUNDING_REQUEST_STATE } from '../shared/enums/FUNDING_REQUEST_STATE';
 import { CURRENCIES, LocaleString, CurrencySymbols } from '../shared/enums/CURRENCIES';
 import { NOTIFICATIONS_CONFIG } from '../shared/configs/NOTIFICATIONS_CONFIG';
 import { createEvent } from '../util/db/eventDbService';
@@ -34,11 +29,14 @@ import { EMAIL_TEMPLATE_IDS } from '../shared/enums/EMAIL_TEMPLATES';
 import { testFlag } from './helpers';
 import { payoutEmailLogger } from '../payoutLogs/services'
 import { createPayoutLog } from '../payoutLogs/business'
-import { updateCommonReservedBalance } from '../commons/business';
+import { MemberAdmittance } from '../shared/interfaces/governance/proposals/MemberAdmittance';
+import { FundsAllocation } from '../shared/interfaces/governance/proposals/FundsAllocation';
+import { FUNDING_ALLOCATION_STATUS } from '../shared/enums/FUNDING_ALLOCATION_STATUS';
+import { removeReserveAddBalance } from '../commons/business/balance/removeReserveAddBalance';
 
 const messaging = admin.messaging();
 
-const getNameString = (userData): string =>
+const getNameString = (userData: IUser) =>
   !userData.firstName && !userData.lastName
     ? 'A Common member'
     : `${userData.firstName || ''} ${userData.lastName || ''}`;
@@ -51,7 +49,7 @@ const getNameString = (userData): string =>
  * @param  path       - the path for the notification navigation
  * @param  type       - the type of the item -> discussion, comment, proposals
  */
-const notifyModerators = (reporter: IUser, commonData: ICommon, path: string, type: string): Record<string, string> => ({
+const notifyModerators = (reporter: IUser, commonData: Common, path: string, type: string): Record<string, string> => ({
   title: `A ${type} was reported`,
   body: `The member ${getNameString(reporter)} reported a ${type} in "${commonData.name}"`,
   image: commonData.image || '',
@@ -60,15 +58,15 @@ const notifyModerators = (reporter: IUser, commonData: ICommon, path: string, ty
 
 export const notifyData: Record<string, IEventObject> = {
   [EVENT_TYPES.COMMON_CREATED]: {
-    data: async (objectId: string): Promise<Record<string, any>> => {
+    data: async (objectId: string) => {
       const commonData = (await commonsDb.get(objectId));
       return {
         commonData,
-        userData: (await getUserById(commonData.members[0].userId)).data()
+        userData: (await getUserById(commonData.founderId)).data()
       };
     },
     email: ({ commonData, userData }: {
-      commonData: ICommon;
+      commonData: Common;
       userData: IUser;
     }): IDynamicTemplateArgs[] => {
       return [
@@ -96,32 +94,26 @@ export const notifyData: Record<string, IEventObject> = {
             logInfo: 'Successfully created common',
             commonId: commonData.id,
             commonName: commonData.name,
-            tagline: commonData.metadata.byline,
-            about: commonData.metadata.description,
-            paymentType: commonData.metadata.contributionType,
-            minContribution: (commonData.metadata.minFeeToJoin / 100)
-              .toLocaleString(LocaleString.il, {
-                style: 'currency',
-                currency: CURRENCIES.ILS
-              })
+            tagline: commonData.byline,
+            about: commonData.description,
           }
         }
       ];
     }
   },
   [EVENT_TYPES.REQUEST_TO_JOIN_CREATED]: {
-    data: async (proposalId: string): Promise<Record<string, any>> => {
-      const proposalData = (await proposalsDb.get(proposalId));
+    data: async (proposalId: string) => {
+      const proposalData = (await proposalsDb.get(proposalId)) as MemberAdmittance;
       return {
-        commonData: (await commonsDb.get(proposalData.commonId)),
-        userData: (await getUserById(proposalData.proposerId)).data(),
+        commonData: (await commonsDb.get(proposalData.data.args.commonId)),
+        userData: (await getUserById(proposalData.data.args.proposerId)).data(),
         proposalData
       };
     },
     notification: async ({ commonData, proposalData }: {
-      commonData: ICommon,
-      proposalData: IProposal
-    }): Promise<Record<string, any>> => {
+      commonData: Common,
+      proposalData: MemberAdmittance
+    }) => {
       return {
         title: `New members want to join ${commonData.name}`,
         body: 'Your Common has new pending members, view their requests and vote',
@@ -130,7 +122,7 @@ export const notifyData: Record<string, IEventObject> = {
       }
     },
     email: ({ commonData, userData }: {
-      commonData: ICommon,
+      commonData: Common,
       userData: IUser,
     }): IDynamicTemplateArgs => {
       return {
@@ -147,22 +139,22 @@ export const notifyData: Record<string, IEventObject> = {
     }
   },
   [EVENT_TYPES.FUNDING_REQUEST_CREATED]: {
-    data: async (objectId: string): Promise<Record<string, any>> => {
-      const proposalData = (await proposalsDb.get(objectId));
+    data: async (objectId: string) => {
+      const proposalData = (await proposalsDb.get(objectId)) as FundsAllocation;
       return {
         proposalData,
-        commonData: (await commonsDb.get(proposalData.commonId)),
-        userData: (await getUserById(proposalData.proposerId)).data()
+        commonData: (await commonsDb.get(proposalData.data.args.commonId)),
+        userData: (await getUserById(proposalData.data.args.proposerId)).data()
       };
     },
     notification: async ({ proposalData, commonData, userData }: {
-      proposalData: IFundingRequestProposal;
-      commonData: ICommon;
+      proposalData: FundsAllocation;
+      commonData: Common;
       userData: IUser;
-    }): Promise<Record<string, any>> => {
+    }) => {
       return {
         title: 'A new funding proposal in your Common!',
-        body: `Your fellow member ${getNameString(userData)} is asking for ${CurrencySymbols.SHEKEL}${proposalData.fundingRequest.amount / 100} for their proposal in "${commonData.name}". See the proposal and vote.`,
+        body: `Your fellow member ${getNameString(userData)} is asking for ${CurrencySymbols.SHEKEL}${proposalData.data.args.amount / 100} for their proposal in "${commonData.name}". See the proposal and vote.`,
         image: commonData.image || '',
         path: `ProposalScreen/${commonData.id}/${proposalData.id}`
       };
@@ -170,16 +162,16 @@ export const notifyData: Record<string, IEventObject> = {
 
   },
   [EVENT_TYPES.COMMON_WHITELISTED]: {
-    data: async (commonId: string): Promise<Record<string, any>> => {
+    data: async (commonId: string) => {
       const commonData = (await commonsDb.get(commonId));
       return {
         commonData,
-        userData: (await getUserById(commonData.metadata.founderId)).data()
+        userData: (await getUserById(commonData.founderId)).data()
       };
     },
     notification: async ({ commonData }: {
-      commonData: ICommon;
-    }): Promise<Record<string, any>> => {
+      commonData: Common;
+    }) => {
       return {
         title: 'A new Common was just featured!',
         body: `A new Common was just featured: "${commonData.name}". You might want to check it out.`,
@@ -188,7 +180,7 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     email: ({ commonData, userData }: {
-      commonData: ICommon;
+      commonData: Common;
       userData: IUser;
     }): IDynamicTemplateArgs => {
       return {
@@ -205,10 +197,10 @@ export const notifyData: Record<string, IEventObject> = {
     }
   },
   [EVENT_TYPES.DISCUSSION_MESSAGE_REPORTED]: {
-    data: async (messageId: string): Promise<Record<string, any>> => {
+    data: async (messageId: string) => {
       const discussionMessage = (await getDiscussionMessageById(messageId)).data();
       const commonId = discussionMessage.commonId
-        || (await proposalsDb.get(discussionMessage.discussionId))?.commonId;
+        || (await proposalsDb.get(discussionMessage.discussionId))?.data.args.commonId;
 
       const path = discussionMessage.commonId
         ? `Discussions/${commonId}/${discussionMessage.discussionId}`
@@ -222,7 +214,7 @@ export const notifyData: Record<string, IEventObject> = {
     },
     notification: async ({ reporter, commonData, path }): Promise<Record<string, string>> => notifyModerators(reporter, commonData, path, 'comment'),
     email: ({ commonData, reporter }: {
-      commonData: ICommon;
+      commonData: Common;
       reporter: IUser;
     }): IDynamicTemplateArgs => {
       return {
@@ -242,10 +234,10 @@ export const notifyData: Record<string, IEventObject> = {
     }
   },
   [EVENT_TYPES.PROPOSAL_REPORTED]: {
-    data: async (proposalId: string): Promise<Record<string, any>> => {
+    data: async (proposalId: string) => {
       const proposalData = (await proposalsDb.get(proposalId));
-      const commonData = (await commonsDb.get(proposalData.commonId));
-      const type = proposalData.type === PROPOSAL_TYPES.JOIN_REQUEST ? 'membership request' : 'proposal';
+      const commonData = (await commonsDb.get(proposalData.data.args.commonId));
+      const type = proposalData.type.toString().replace(/_/g, ' ').toLowerCase()
       return {
         reporter: (await getUserById(proposalData?.moderation?.reporter)).data(),
         commonData,
@@ -255,7 +247,7 @@ export const notifyData: Record<string, IEventObject> = {
     },
     notification: async ({ reporter, commonData, path, type }): Promise<Record<string, string>> => notifyModerators(reporter, commonData, path, type),
     email: ({ commonData, reporter }: {
-      commonData: ICommon;
+      commonData: Common;
       reporter: IUser;
     }): IDynamicTemplateArgs => {
       return {
@@ -275,7 +267,7 @@ export const notifyData: Record<string, IEventObject> = {
     }
   },
   [EVENT_TYPES.DISCUSSION_REPORTED]: {
-    data: async (discussionId: string): Promise<Record<string, any>> => {
+    data: async (discussionId: string) => {
       const discussion = (await discussionDb.getDiscussion(discussionId));
       const commonId = discussion.commonId;
 
@@ -290,7 +282,7 @@ export const notifyData: Record<string, IEventObject> = {
     },
     notification: async ({ reporter, commonData, path }): Promise<Record<string, string>> => notifyModerators(reporter, commonData, path, 'post'),
     email: ({ commonData, reporter }: {
-      commonData: ICommon;
+      commonData: Common;
       reporter: IUser;
     }): IDynamicTemplateArgs => {
       return {
@@ -310,29 +302,29 @@ export const notifyData: Record<string, IEventObject> = {
     }
   },
   [EVENT_TYPES.FUNDING_REQUEST_ACCEPTED]: {
-    data: async (objectId: string): Promise<Record<string, any>> => {
-      const proposalData = (await proposalsDb.get(objectId));
+    data: async (objectId: string) => {
+      const proposalData = (await proposalsDb.get(objectId)) as FundsAllocation;
       const cards = await cardDb.getMany({
-        ownerId: proposalData.proposerId,
+        ownerId: proposalData.data.args.proposerId,
 
         sort: {
           orderByDesc: 'updatedAt',
           limit: 1
         }
       });
-      const commonData = await commonsDb.get(proposalData.commonId);
+      const commonData = await commonsDb.get(proposalData.data.args.commonId);
 
       return {
         proposalData,
         commonData,
-        proposalOwnerData: (await getUserById(proposalData.proposerId)).data(),
+        proposalOwnerData: (await getUserById(proposalData.data.args.proposerId)).data(),
         cardMetadata: cards[0]?.metadata
       };
     },
-    notification: async ({ proposalData, commonData }: { //FIXME: actualize the notification with a corresponding business requirements (change 'approved by' etc.)
-      proposalData: IFundingRequestProposal;
-      commonData: ICommon;
-    }): Promise<Record<string, any>> => {
+    notification: async ({ proposalData, commonData }: {
+      proposalData: FundsAllocation;
+      commonData: Common;
+    }) => {
       return {
         title: 'New mention',
         body: 'Your proposal was approved!',
@@ -342,13 +334,13 @@ export const notifyData: Record<string, IEventObject> = {
     },
     email: ({ proposalOwnerData, proposalData, commonData }: {
       proposalOwnerData: IUser;
-      proposalData: IFundingRequestProposal;
-      commonData: ICommon;
+      proposalData: FundsAllocation;
+      commonData: Common;
       cardMetadata: ICardMetadata;
     }): IDynamicTemplateArgs[] => {
-      const from = proposalData.fundingRequest.amount === 0 ? env.mail.sender : env.mail.payoutEmail;
+      const from = proposalData.data.args.amount === 0 ? env.mail.sender : env.mail.payoutEmail;
       return [
-        ...(proposalData.fundingRequest.amount ? [{
+        ...(proposalData.data.args.amount ? [{
           dest: proposalOwnerData.email,
           from,
           bcc: [env.mail.payoutEmail],
@@ -357,9 +349,9 @@ export const notifyData: Record<string, IEventObject> = {
           dynamicTemplateData: {
             testFlag: testFlag(),
             proposerName: getNameString(proposalOwnerData),
-            proposal: (proposalData as any).description.title,
+            proposal: proposalData.data.args.title,
             proposalId: proposalData.id,
-            fundingAmount: (proposalData.fundingRequest.amount / 100).toLocaleString(LocaleString.il, {
+            fundingAmount: (proposalData.data.args.amount / 100).toLocaleString(LocaleString.il, {
               style: 'currency',
               currency: CURRENCIES.ILS
             }),
@@ -377,7 +369,7 @@ export const notifyData: Record<string, IEventObject> = {
           dynamicTemplateData: {
             testFlag: testFlag(),
             userName: getNameString(proposalOwnerData),
-            proposal: (proposalData as any).description.title,
+            proposal: proposalData.data.args.title,
             proposalId: proposalData.id,
             commonName: commonData.name,
             fromEmail: from
@@ -398,7 +390,7 @@ export const notifyData: Record<string, IEventObject> = {
             userName: getNameString(proposalOwnerData),
             userEmail: proposalOwnerData.email,
             userId: proposalOwnerData.uid,
-            fundingAmount: (proposalData.fundingRequest.amount / 100).toLocaleString(LocaleString.il, {
+            fundingAmount: (proposalData.data.args.amount / 100).toLocaleString(LocaleString.il, {
               style: 'currency',
               currency: CURRENCIES.ILS
             }),
@@ -414,8 +406,8 @@ export const notifyData: Record<string, IEventObject> = {
   [EVENT_TYPES.FUNDING_REQUEST_ACCEPTED_INSUFFICIENT_FUNDS]: {
     data: async (objectId: string): Promise<any> => {
       const proposal = await proposalsDb.get(objectId);
-      const common = await commonsDb.get(proposal.commonId);
-      const user = (await getUserById(proposal.proposerId)).data();
+      const common = await commonsDb.get(proposal.data.args.commonId);
+      const user = (await getUserById(proposal.data.args.proposerId)).data();
 
       return {
         user,
@@ -425,8 +417,8 @@ export const notifyData: Record<string, IEventObject> = {
     },
     email: ({ user, proposal, common }: {
       user: IUser;
-      proposal: IFundingRequestProposal;
-      common: ICommon;
+      proposal: FundsAllocation;
+      common: Common;
     }): IDynamicTemplateArgs => ({
       dest: user.email,
       templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_ACCEPTED_INSUFFICIENT_FUNDS_USER_EN,
@@ -435,8 +427,8 @@ export const notifyData: Record<string, IEventObject> = {
         testFlag: testFlag(),
         firstName: user.firstName,
         commonName: common.name,
-        proposalName: (proposal as any).description.title,
-        amountRequested: (proposal.fundingRequest.amount / 100)
+        proposalName: proposal.data.args.title,
+        amountRequested: (proposal.data.args.amount / 100)
           .toLocaleString(LocaleString.il, { style: 'currency', currency: CURRENCIES.ILS }),
         commonBalance: (common.balance / 100)
           .toLocaleString(LocaleString.il, { style: 'currency', currency: CURRENCIES.ILS }),
@@ -445,15 +437,15 @@ export const notifyData: Record<string, IEventObject> = {
     })
   },
   [EVENT_TYPES.COMMON_MEMBER_ADDED]: {
-    data: async (proposalId: string): Promise<Record<string, any>> => {
-      const proposalData = (await proposalsDb.get(proposalId));
+    data: async (proposalId: string) => {
+      const proposalData = (await proposalsDb.get(proposalId)) as MemberAdmittance;
       return {
-        commonData: (await commonsDb.get(proposalData.commonId)),
-        userData: (await getUserById(proposalData.proposerId)).data()
+        commonData: (await commonsDb.get(proposalData.data.args.commonId)),
+        userData: (await getUserById(proposalData.data.args.proposerId)).data()
       };
     },
     notification: async ({ commonData }: {
-      commonData: ICommon;
+      commonData: Common;
     }): Promise<Record<string, string>> => {
       return {
         title: 'Congrats!',
@@ -463,7 +455,7 @@ export const notifyData: Record<string, IEventObject> = {
       }
     },
     email: ({ commonData, userData }: {
-      commonData: ICommon;
+      commonData: Common;
       userData: IUser;
     }): IDynamicTemplateArgs => {
       return {
@@ -480,14 +472,14 @@ export const notifyData: Record<string, IEventObject> = {
     }
   },
   [EVENT_TYPES.REQUEST_TO_JOIN_REJECTED]: {
-    data: async (objectId: string): Promise<Record<string, any>> => {
+    data: async (objectId: string) => {
       const proposalData = (await proposalsDb.get(objectId));
       return {
-        commonData: (await commonsDb.get(proposalData.commonId))
+        commonData: (await commonsDb.get(proposalData.data.args.commonId))
       };
     },
     notification: async ({ commonData }: {
-      commonData: ICommon;
+      commonData: Common;
     }): Promise<Record<string, string>> => {
       return {
         title: `Bad news, your request to join "${commonData.name}" was rejected.`,
@@ -498,10 +490,10 @@ export const notifyData: Record<string, IEventObject> = {
     }
   },
   [EVENT_TYPES.MESSAGE_CREATED]: {
-    data: async (messageId: string): Promise<Record<string, any>> => {
+    data: async (messageId: string) => {
       const discussionMessage = (await getDiscussionMessageById(messageId)).data();
       const commonId = discussionMessage.commonId
-        || (await proposalsDb.get(discussionMessage.discussionId))?.commonId;
+        || (await proposalsDb.get(discussionMessage.discussionId))?.data.args.commonId;
 
       const path = discussionMessage.commonId
         ? `Discussions/${commonId}/${discussionMessage.discussionId}`
@@ -515,7 +507,7 @@ export const notifyData: Record<string, IEventObject> = {
     },
     notification: async ({ sender, commonData, path }: {
       sender: IUser;
-      commonData: ICommon;
+      commonData: Common;
       path: string;
     }): Promise<Record<string, string>> => (
       {
@@ -527,7 +519,7 @@ export const notifyData: Record<string, IEventObject> = {
     )
   },
   [EVENT_TYPES.DISCUSSION_CREATED]: {
-    data: async (discussionId: string): Promise<Record<string, any>> => {
+    data: async (discussionId: string) => {
       const discussion = (await discussionDb.getDiscussion(discussionId));
       const commonId = discussion.commonId;
       const path = `Discussions/${commonId}/${discussionId}`;
@@ -541,7 +533,7 @@ export const notifyData: Record<string, IEventObject> = {
     notification: async ({ discussion, creator, commonData, path }: {
       discussion: IDiscussion;
       creator: IUser;
-      commonData: ICommon;
+      commonData: Common;
       path: string;
     }): Promise<Record<string, string>> => (
       {
@@ -553,15 +545,15 @@ export const notifyData: Record<string, IEventObject> = {
     )
   },
   [EVENT_TYPES.PAYMENT_FAILED]: {
-    data: async (proposalId: string): Promise<Record<string, any>> => {
-      const proposalData = (await proposalsDb.get(proposalId));
+    data: async (proposalId: string) => {
+      const proposalData = (await proposalsDb.get(proposalId)) as FundsAllocation;
       return {
-        commonData: (await commonsDb.get(proposalData.commonId)),
-        userData: (await getUserById(proposalData.proposerId)).data()
+        commonData: (await commonsDb.get(proposalData.data.args.commonId)),
+        userData: (await getUserById(proposalData.data.args.proposerId)).data()
       };
     },
     email: ({ commonData, userData }: {
-      commonData: ICommon;
+      commonData: Common;
       userData: IUser;
     }): IDynamicTemplateArgs => {
       return {
@@ -578,7 +570,7 @@ export const notifyData: Record<string, IEventObject> = {
     }
   },
   [EVENT_TYPES.SUBSCRIPTION_CANCELED_BY_PAYMENT_FAILURE]: {
-    data: async (subscriptionId: string): Promise<Record<string, any>> => {
+    data: async (subscriptionId: string) => {
       const subscription = await subscriptionDb.get(subscriptionId);
       const user = await userDb.get(subscription.userId);
       return {
@@ -602,7 +594,7 @@ export const notifyData: Record<string, IEventObject> = {
     })
   },
   [EVENT_TYPES.SUBSCRIPTION_CANCELED_BY_USER]: {
-    data: async (subscriptionId: string): Promise<Record<string, any>> => {
+    data: async (subscriptionId: string) => {
       const subscription = await subscriptionDb.get(subscriptionId);
       const user = await userDb.get(subscription.userId);
       return {
@@ -627,7 +619,7 @@ export const notifyData: Record<string, IEventObject> = {
     })
   },
   [EVENT_TYPES.SUBSCRIPTION_PAYMENT_CONFIRMED]: {
-    data: async (paymentId: string): Promise<Record<string, any>> => {
+    data: async (paymentId: string) => {
       const payment = await paymentDb.get(paymentId);
       const card = await cardDb.get(payment.source.id);
       const subscription = await subscriptionDb.get(payment.subscriptionId);
@@ -661,29 +653,39 @@ export const notifyData: Record<string, IEventObject> = {
     })
   },
   [EVENT_TYPES.FUNDING_REQUEST_INVOICES_NOT_UPLOADED]: {
-    data: async (objectId: string): Promise<Record<string, any>> => {
+    data: async (objectId: string) => {
 
-      let proposal = await proposalsDb.update({
-        id: objectId,
-        invoicesNotUploadedNotificationsCounter: (FieldValue.increment(1) as any),
-      });
+      const { data: { tracker: { invoicesNotUploadedNotificationsCounter }, args: { proposerId } } } = await proposalsDb.get(objectId) as FundsAllocation;
+
+      const proposal = await proposalsDb.update(
+        objectId,
+        {
+          data: {
+            tracker: {
+              invoicesNotUploadedNotificationsCounter: invoicesNotUploadedNotificationsCounter + 1
+            }
+          },
+        }) as FundsAllocation;
 
       createPayoutLog({ proposalId: objectId, description: 'Weekly cron: still no invoice uploaded', data: { proposal } })
 
-      const fundProposal = await proposalsDb.getFunding(objectId);
+      if (proposal.data.tracker.invoicesNotUploadedNotificationsCounter > NOTIFICATIONS_CONFIG.MAX_INVOICES_NOT_UPLOADED_NOTIFICATIONS_COUNT) {
+        createPayoutLog({ proposalId: objectId, description: 'Weekly cron: time to upload the invoices has expired', data: { proposal } })
+        await proposalsDb.update(
+          objectId,
+          {
+            data: {
+              tracker: {
+                status: FUNDING_ALLOCATION_STATUS.EXPIRED_INVOICES_NOT_UPLOADED
+              }
+            }
+          }) as FundsAllocation;
 
-      if (fundProposal.invoicesNotUploadedNotificationsCounter > NOTIFICATIONS_CONFIG.MAX_INVOICES_NOT_UPLOADED_NOTIFICATIONS_COUNT) {
-        createPayoutLog({ proposalId: objectId, description: 'Weekly cron: time to upload the invoices has expired', data: { fundProposal } })
-        await proposalsDb.update({
-          id: objectId,
-          state: FUNDING_REQUEST_STATE.EXPIRED_INVOICES_NOT_UPLOADED,
-        });
-
-        await updateCommonReservedBalance(fundProposal.commonId, fundProposal.fundingRequest.amount, 0);
+        await removeReserveAddBalance({ commonId: proposal.data.args.commonId, amount: proposal.data.args.amount });
 
         await createEvent({
           objectId,
-          userId: fundProposal.proposerId,
+          userId: proposerId,
           type: EVENT_TYPES.FUNDING_REQUEST_REJECTED,
         });
 
@@ -691,16 +693,16 @@ export const notifyData: Record<string, IEventObject> = {
       }
 
       return {
-        proposalData: fundProposal,
-        proposerData: (await getUserById(fundProposal.proposerId)).data(),
+        proposalData: proposal,
+        proposerData: (await getUserById(proposerId)).data(),
       };
     },
     notification: async ({ proposalData }: {
-      proposalData: IFundingRequestProposal;
-    }): Promise<Record<string, any>> => {
+      proposalData: FundsAllocation;
+    }) => {
       return {
         title: 'You haven\'t uploaded the invoices!',
-        body: `Your funding proposal (${proposalData.description.title}) was approved but you still didn't upload any invoices to make the transfer.`,
+        body: `Your funding proposal (${proposalData.data.args.title}) was approved but you still didn't upload any invoices to make the transfer.`,
         image: '',
         path: `${env.endpoints.appDomain}/invoices/submission/${proposalData.id}`,
       };
@@ -709,7 +711,7 @@ export const notifyData: Record<string, IEventObject> = {
       eventNotifyData:
         {
           proposerData: IUser;
-          proposalData: IFundingRequestProposal;
+          proposalData: FundsAllocation;
         }
         | null
     ): IDynamicTemplateArgs => {
@@ -725,7 +727,7 @@ export const notifyData: Record<string, IEventObject> = {
         templateName: "FUNDING_REQUEST_INVOICES_NOT_UPLOADED_REMINDER_USER_ADMIN_EN",
         dynamicTemplateData: {
           proposerName: getNameString(proposerData),
-          proposalName: (proposalData as any).description?.title,
+          proposalName: proposalData.data.args.title,
           proposalId: proposalData.id,
           uploadInvoicesPageLink: `${env.endpoints.appDomain}/invoices/submission/${proposalData.id}`,
         },
@@ -734,20 +736,20 @@ export const notifyData: Record<string, IEventObject> = {
     }
   },
   [EVENT_TYPES.FUNDING_REQUEST_TRANSFER_COMPLETED]: {
-    data: async (objectId: string): Promise<Record<string, any>> => {
-      const proposalData = await proposalsDb.getFunding(objectId);
-      const commonData = await commonsDb.get(proposalData.commonId);
+    data: async (objectId: string) => {
+      const proposalData = await proposalsDb.get(objectId) as FundsAllocation;
+      const commonData = await commonsDb.get(proposalData.data.args.commonId);
 
       return {
-        proposalOwnerData: (await getUserById(proposalData.proposerId)).data(),
-        commonOwnerData: (await getUserById(commonData.metadata.founderId)).data(),
+        proposalOwnerData: (await getUserById(proposalData.data.args.proposerId)).data(),
+        commonOwnerData: (await getUserById(commonData.founderId)).data(),
         proposalData
       };
     },
     email: ({ proposalOwnerData, commonOwnerData, proposalData }: {
       proposalOwnerData: IUser;
       commonOwnerData: IUser;
-      proposalData: IFundingRequestProposal;
+      proposalData: FundsAllocation;
     }): IDynamicTemplateArgs[] => {
 
       return [
@@ -759,7 +761,7 @@ export const notifyData: Record<string, IEventObject> = {
           dynamicTemplateData: {
             userName: getNameString(proposalOwnerData),
             userId: proposalOwnerData.uid,
-            proposalName: (proposalData as any).description?.title,
+            proposalName: proposalData.data.args.title,
             proposalId: proposalData.id
           }
         },
@@ -770,9 +772,9 @@ export const notifyData: Record<string, IEventObject> = {
           templateName: "FUNDING_REQUEST_TRANSFER_COMPLETED_COMMON_OWNER_EN",
           dynamicTemplateData: {
             userName: getNameString(commonOwnerData),
-            proposalName: (proposalData as any).description?.title,
+            proposalName: proposalData.data.args.title,
             proposalId: proposalData.id,
-            commonId: proposalData.commonId
+            commonId: proposalData.data.args.commonId
           },
         },
         {
@@ -780,29 +782,29 @@ export const notifyData: Record<string, IEventObject> = {
           templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_TRANSFER_COMPLETED_ADMIN_EN,
           templateName: "FUNDING_REQUEST_TRANSFER_COMPLETED_ADMIN_EN",
           dynamicTemplateData: {
-            proposalName: (proposalData as any).description?.title,
+            proposalName: proposalData.data.args.title,
             proposalId: proposalData.id,
-            proposerId: proposalData.proposerId,
-            commonId: proposalData.commonId
+            proposerId: proposalData.data.args.proposerId,
+            commonId: proposalData.data.args.commonId
           }
         }
       ];
     }
   },
   [EVENT_TYPES.FUNDING_REQUEST_REJECTED]: {
-    data: async (objectId: string): Promise<Record<string, any>> => {
-      const proposalData = (await proposalsDb.get(objectId));
+    data: async (objectId: string) => {
+      const proposalData = (await proposalsDb.get(objectId)) as FundsAllocation;
 
       return {
         proposalData,
-        commonData: (await commonsDb.get(proposalData.commonId)),
-        proposerData: (await getUserById(proposalData.proposerId)).data(),
+        commonData: (await commonsDb.get(proposalData.data.args.commonId)),
+        proposerData: (await getUserById(proposalData.data.args.proposerId)).data(),
       };
     },
     notification: async ({ proposalData, commonData }: {
-      proposalData: IFundingRequestProposal;
-      commonData: ICommon
-    }): Promise<Record<string, any>> => {
+      proposalData: FundsAllocation;
+      commonData: Common
+    }) => {
       return {
         title: 'New mention',
         body: 'Your proposal was rejected!',
@@ -813,27 +815,27 @@ export const notifyData: Record<string, IEventObject> = {
     },
   },
   [EVENT_TYPES.FUNDING_REQUEST_TRUSTEE_REJECTED]: {
-    data: async (objectId: string): Promise<Record<string, any>> => {
-      const proposalData = (await proposalsDb.get(objectId));
+    data: async (objectId: string) => {
+      const proposalData = (await proposalsDb.get(objectId)) as FundsAllocation;
 
       return {
         proposalData,
-        proposerData: (await getUserById(proposalData.proposerId)).data(),
+        proposerData: (await getUserById(proposalData.data.args.proposerId)).data(),
       };
     },
     notification: async ({ proposalData }: {
-      proposalData: IFundingRequestProposal;
-    }): Promise<Record<string, any>> => {
+      proposalData: FundsAllocation;
+    }) => {
       return {
         title: 'Invoices were rejected.',
-        body: `Proposal: ${(proposalData as any).description.title}, please reupload.`,
+        body: `Proposal: ${proposalData.data.args.title}, please reupload.`,
         image: '',
         path: `${env.endpoints.appDomain}/invoices/submission/${proposalData.id}`,
       };
     },
     email: ({ proposerData, proposalData }: {
       proposerData: IUser;
-      proposalData: IFundingRequestProposal;
+      proposalData: FundsAllocation;
     }): IDynamicTemplateArgs[] => {
 
       return [
@@ -846,8 +848,8 @@ export const notifyData: Record<string, IEventObject> = {
             proposalId: proposalData.id,
             proposerName: getNameString(proposerData),
             uploadInvoicesPageLink: `${env.endpoints.appDomain}/invoices/submission/${proposalData.id}`,
-            rejectionReason: proposalData.payoutDocsRejectionReason,
-            proposalName: (proposalData as any).description.title
+            rejectionReason: proposalData.data.legal.payoutDocsRejectionReason,
+            proposalName: proposalData.data.args.title
           },
         },
         {
@@ -858,8 +860,8 @@ export const notifyData: Record<string, IEventObject> = {
             proposalId: proposalData.id,
             proposerEmail: proposerData.email,
             proposerId: proposerData.uid,
-            rejectionReason: proposalData.payoutDocsRejectionReason,
-            proposalName: (proposalData as any).description.title
+            rejectionReason: proposalData.data.legal.payoutDocsRejectionReason,
+            proposalName: proposalData.data.args.title
           }
         }
       ];
@@ -867,7 +869,7 @@ export const notifyData: Record<string, IEventObject> = {
   },
 
   [EVENT_TYPES.PAYME_SELLER_VALIDATION_WARNING]: {
-    data: async (userId: string): Promise<Record<string, any>> => {
+    data: async (userId: string) => {
       const user = await userDb.get(userId);
       return {
         user
@@ -887,7 +889,7 @@ export const notifyData: Record<string, IEventObject> = {
   },
 
   [EVENT_TYPES.PAYME_SELLER_VALIDATION_REJECTED]: {
-    data: async (userId: string): Promise<Record<string, any>> => {
+    data: async (userId: string) => {
       const user = await userDb.get(userId);
       return {
         user

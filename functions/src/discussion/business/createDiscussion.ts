@@ -21,7 +21,7 @@ import { IDiscussionImage } from '../../shared/interfaces/discussions/IDiscussio
  */
 export const createDiscussion = async (payload: CreateDiscussionPayload): Promise<IDiscussion> => {
 
-  await validate<CreateDiscussionPayload>(payload, createDiscussionDataValidationScheme);
+  await validate(payload, createDiscussionDataValidationScheme);
 
   let p = {
     title: payload.title,

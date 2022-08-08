@@ -1,47 +1,52 @@
-import { IProposal } from '../../../shared/interfaces/proposals/IProposal';
-import { ICalculatedVotes } from '../../../shared/interfaces/ICalculatedVotes';
-import { VOTE_OUTCOME } from '../../../shared/enums/VOTE_OUTCOME';
-import { ArgumentError } from '../../../util/errors';
+import { proposalsDb } from "../../db"
+import { PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS"
+import { CommonError } from "../../../util/errors"
+import { Proposal } from "../../../shared/interfaces/proposals/Proposal"
+import { firestore } from "firebase-admin"
+import { CalculatedVotes } from "../../../shared/interfaces/governance/proposals/BaseProposal"
+import { RecursivePartial } from "../../../shared/utils/RecursivePartial"
+import { round2Decimal } from "../../../util/round"
 
-/**
- * Calculates the votes for the given proposal
- *
- * @param proposal - The proposal, for which we want to calculate the votes
- *
- * @throws { ArgumentError } - If the passed proposal is with falsy value
- *
- * @returns The counted votes and the voting outcome
- */
-export const countVotes = (proposal: IProposal): ICalculatedVotes => {
-  if (!proposal)
-    throw new ArgumentError('proposal', proposal);
+const relativeOutcomePercentage = (
+    weight: number,
+    outcomeCount: number,
+    totalVotesForWeight: number) => {
+    if (totalVotesForWeight === 0) return 0
+    return (weight * outcomeCount) / totalVotesForWeight
+}
 
-  const votes: ICalculatedVotes = {
-    votesAgainst: 0,
-    votesFor: 0,
-    votesAbstained: 0,
+export const countVotes = async (proposal: Proposal, votes: RecursivePartial<CalculatedVotes>, transaction: firestore.Transaction) => {
+    const {
+        state,
+        global: { weights }
+    } = proposal
 
-    outcome: null,
-  };
+    const { circles } = votes
 
-  proposal.votes.forEach(
-    (vote) => {
-      switch (vote.voteOutcome) {
-        case VOTE_OUTCOME.APPROVED:
-          votes.votesFor += 1; break;
-        case VOTE_OUTCOME.REJECTED:
-          votes.votesAgainst += 1; break;
-        case VOTE_OUTCOME.ABSTAINED:
-          votes.votesAbstained += 1; break;
-      }
-    }
-  );
+    if (state !== PROPOSAL_STATE.VOTING) throw new CommonError("Unable to process vote for finalized proposal", { proposal })
 
-  votes.outcome = (
-    (votes.votesFor > votes.votesAgainst)
-    && (votes.votesFor > 0)
-  ) ? VOTE_OUTCOME.APPROVED
-    : VOTE_OUTCOME.REJECTED;
+    let weightedAbstained = 0,
+        weightedApproved = 0,
+        weightedRejected = 0;
 
-  return votes;
-};
+    weights.forEach(({ circles: circleGroup, value }) => {
+        const approvedVotes = circles[circleGroup]?.approved || 0
+
+        const abstainedVotes = circles[circleGroup]?.abstained || 0
+
+        const rejectedVotes = circles[circleGroup]?.rejected || 0
+
+        const totalVotesForWeight = approvedVotes + abstainedVotes + rejectedVotes
+
+        weightedApproved =
+            weightedApproved + round2Decimal(relativeOutcomePercentage(value, approvedVotes, totalVotesForWeight))
+
+        weightedAbstained =
+            weightedAbstained + round2Decimal(relativeOutcomePercentage(value, abstainedVotes, totalVotesForWeight))
+
+        weightedRejected =
+            weightedRejected + round2Decimal(relativeOutcomePercentage(value, rejectedVotes, totalVotesForWeight))
+    })
+
+    await proposalsDb.transactional.update(transaction, proposal.id, { votes: { ...votes, weightedAbstained, weightedApproved, weightedRejected } })
+}

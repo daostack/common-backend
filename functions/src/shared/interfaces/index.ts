@@ -1,9 +1,8 @@
-export * from './IBaseEntity';
-export * from './ICalculatedVotes';
+export * from './BaseEntity';
 export * from './IEmailTemplate';
 export * from './IEnv';
 export * from './IGetUsersOptions';
-export * from './IModeration';
+export * from './Moderation';
 export * from './INotification';
 export * from './INotificationModel';
 export * from './ISendTemplatedEmailData';
@@ -11,4 +10,4 @@ export * from './IStub';
 export * from './subscriptions/ISubscription';
 export * from './ITemplatedEmail';
 export * from './IUser';
-export * from './IVote';
+export * from './Vote';

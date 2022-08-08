@@ -4,9 +4,17 @@ service cloud.firestore {
   	match /daos/{document=**} {
     	allow read;
     }
-
+    
+    match /{path=**}/members/{memberId} {
+    	allow read; //: if request.auth.uid == resource.data.userId;
+    }
+        
     match /proposals/{document=**} {
     	allow read;
+    }
+    
+    match /governance/{document=**} {
+      allow read;
     }
     
     match /users/{userId} {

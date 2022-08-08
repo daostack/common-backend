@@ -3,7 +3,8 @@ import { v4 } from 'uuid';
 import { CardCollection } from '../../payments/db/cards';
 import { chargeBuyerTokenImmediateContribution } from '../../payments/business/payme/payIn/chargeBuyerTokenImmediateContribution';
 import { createPaymentPage } from '../../payments/business/payme/payIn/createPaymentPage';
-import { isCommonMember, updateCommonBalance } from '../business';
+import { isCommonMember } from '../business';
+import { addBalance } from '../business/balance/addBalance';
 import { createSubscriptionImmediateContribution } from '../../subscriptions/business/createImmediateContribution';
 import { CONTRIBUTION } from '../../shared/enums/CONTRIBUTION';
 import { ImmediateContributionPayload } from '../../shared/types/ImmediateContributionPayload';
@@ -12,13 +13,10 @@ import {
     ArgumentError,
     CommonError,
 } from '../../util/errors';
-import { commonsDb } from '../db';
 
 export const immediateContribution = async (payload: ImmediateContributionPayload) => {
 
-    const common = await commonsDb.get(payload.commonId);
-
-    isCommonMember(common, payload.userId, true)
+    await isCommonMember(payload.commonId, payload.userId, true)
 
     const {
         amount,
@@ -68,7 +66,7 @@ export const immediateContribution = async (payload: ImmediateContributionPayloa
             userId,
         });
 
-        await updateCommonBalance(commonId, Number(payment.amount.amount));
+        await addBalance({ commonId, amount: Number(payment.amount.amount) });
     }
 
     if (payment?.error?.code)

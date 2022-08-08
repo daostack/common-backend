@@ -1,28 +1,28 @@
 import { firestore } from 'firebase-admin';
-import { db } from '../../settings';
-import { IUpdatableCommon } from '../../shared/interfaces/commons/IUpdatableCommon';
+import { CommonUpdate } from '../../shared/interfaces/commons/Common';
 import { CommonsCollection } from './';
 
 /**
  * Updates the common in the backing store
+ * 
+ * Not usable to update balance related properties
  *
  * @param common - The updated common
  */
-export const update = async (common: IUpdatableCommon, setUpdatedAt: boolean = true): Promise<IUpdatableCommon> => {
-    if (typeof common.balance === 'number') {
-        logger.warn('Only *FieldIncrement* is allowed for a balance update', { common });
-        delete common.balance;
-    }
+export const update = async (common: CommonUpdate, commonId: string, setUpdatedAt = true): Promise<CommonUpdate> => {
+    delete common.balance;
+    delete common.reservedBalance;
+    delete common.raised;
 
-    const updatingCommonEntity: IUpdatableCommon = {
+    const updatingCommonEntity: { updatedAt?: firestore.Timestamp } & CommonUpdate = {
         ...common,
     };
 
-    if (setUpdatedAt) updatingCommonEntity.updatedAt = firestore.Timestamp.now()
+    if (setUpdatedAt) updatingCommonEntity.updatedAt = firestore.Timestamp.now(),
 
-    const commonDoc = CommonsCollection.doc(updatingCommonEntity.id);
-
-    db.runTransaction(async t => { t.update(commonDoc, updatingCommonEntity) })
+        await CommonsCollection
+            .doc(commonId)
+            .update(updatingCommonEntity);
 
     return updatingCommonEntity;
 };

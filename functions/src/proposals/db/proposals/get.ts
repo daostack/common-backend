@@ -1,11 +1,7 @@
 import { firestore } from 'firebase-admin';
-
-import { IProposal } from '../../../shared/interfaces/proposals/IProposal';
+import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
 import { ProposalsCollection } from '../';
-import {
-    ArgumentError,
-    NotFoundError,
-} from '../../../util/errors';
+import { ArgumentError, NotFoundError } from '../../../util/errors';
 
 /**
  * Gets proposal by id
@@ -18,18 +14,12 @@ import {
  *
  * @returns - The found proposal
  */
-export const getProposal = async (proposalId: string, throwErr = true): Promise<IProposal> => {
-    if (!proposalId)
-        throw new ArgumentError('proposalId', proposalId);
+export const getProposal = async (proposalId: string, throwErr = true): Promise<Proposal> => {
+    if (!proposalId) throw new ArgumentError('proposalId', proposalId);
 
-    const proposal = (
-        await ProposalsCollection
-            .doc(proposalId)
-            .get()
-    ).data();
+    const proposal = (await ProposalsCollection.doc(proposalId).get()).data();
 
-    if (!proposal && throwErr)
-        throw new NotFoundError(proposalId, 'proposal');
+    if (!proposal && throwErr) throw new NotFoundError(proposalId, 'proposal');
 
     return proposal;
 };
@@ -42,18 +32,12 @@ export const getProposal = async (proposalId: string, throwErr = true): Promise<
  *
  * @returns - The found proposal
  */
-export const getProposalTransactional = async (transaction: firestore.Transaction, proposalId: string): Promise<IProposal> => {
-    if (!proposalId)
-        throw new ArgumentError('proposalId', proposalId);
+export const getProposalTransactional = async (transaction: firestore.Transaction, proposalId: string, throws = false) => {
+    if (!proposalId) throw new ArgumentError('proposalId', proposalId);
 
-    const proposalDoc = (
-        await transaction.get(
-            ProposalsCollection.doc(proposalId)
-        )
-    ).data();
+    const proposal = (await transaction.get(ProposalsCollection.doc(proposalId))).data();
 
-    if (!proposalDoc)
-        throw new NotFoundError(proposalId, 'proposal');
+    if (!proposal && throws) throw new NotFoundError(proposalId, 'proposal');
 
-    return proposalDoc;
+    return proposal;
 };

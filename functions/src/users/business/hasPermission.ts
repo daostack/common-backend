@@ -1,14 +1,23 @@
-import { commonsDb } from '../../commons/db';
-import { PERMISSION } from '../../shared/enums/PERMISSION';
+import { ACTIONS } from "../../shared/enums/governance/ACTIONS";
+import { PROPOSALS } from "../../shared/enums/governance/PROPOSALS";
+import { CommonMember } from "../../shared/interfaces/commons/CommonMember";
+import { CommonError } from "../../util/errors";
 
-/**
- * Checks if a user has permissions for a certain common
- * @param userId    - the id of the user we want to check permissions
- * @param commonId  - the id of the common we want to check if the user has permission to
- * @return boolean  - indicating whether the user has permission or not
- */
-export const hasPermission = async (userId: string, commonId: string): Promise<boolean> => {
-  const common = await commonsDb.get(commonId);
-  const memberObj = common.members.find((member) => member.userId === userId);
-  return (memberObj && memberObj?.permission === PERMISSION.moderator) || common.metadata.founderId === userId;
+interface Query {
+  commonMember: CommonMember,
+  key: PROPOSALS | ACTIONS
+}
+
+export const hasPermission = ({ commonMember, key }: Query, throws = false) => {
+
+  if (!commonMember) return false
+
+  if (key in PROPOSALS) {
+    return commonMember?.allowedActions[ACTIONS.CREATE_PROPOSAL] && commonMember?.allowedProposals[key]
+  }
+
+  if (!commonMember?.allowedActions[key] && throws) throw new CommonError("user not authorized",
+    { userId: commonMember.id, key })
+
+  return commonMember?.allowedActions[key]
 };

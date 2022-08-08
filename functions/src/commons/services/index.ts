@@ -4,6 +4,7 @@ import { deleteCommon } from './delete';
 import { deactivate } from './deactivate';
 import { immediateContribution } from './immediateContribution';
 import { leave } from './leave';
+import { addFounderToCommonMembers } from './addFounderToCommonMembers'
 
 export const commonsServices = {
     create,
@@ -12,4 +13,5 @@ export const commonsServices = {
     deactivate,
     immediateContribution,
     leave,
+    addFounderToCommonMembers
 };

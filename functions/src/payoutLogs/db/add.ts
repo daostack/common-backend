@@ -1,7 +1,7 @@
 import { v4 } from 'uuid';
 import { firestore } from 'firebase-admin';
 import { IPayoutLog } from '../../shared/interfaces/IPayoutLog';
-import { BaseEntity } from '../../shared/types/BaseEntity';
+import { BaseEntity } from '../../shared/interfaces';
 import { PayoutLogCollection } from './index';
 
 /**
@@ -10,14 +10,14 @@ import { PayoutLogCollection } from './index';
  *
  * @param payoutLog - The log that we want to save
  */
-export const addPayoutLog = async (payoutLog: Omit<IPayoutLog, BaseEntity>): Promise<IPayoutLog> => {
+export const addPayoutLog = async (payoutLog: Omit<IPayoutLog, keyof BaseEntity>): Promise<IPayoutLog> => {
   const payoutLogDoc: IPayoutLog = {
     id: v4(),
     createdAt: firestore.Timestamp.fromDate(new Date()),
     updatedAt: firestore.Timestamp.fromDate(new Date()),
     ...payoutLog
   };
-  
+
   await PayoutLogCollection
     .doc(payoutLogDoc.id)
     .set(payoutLogDoc);

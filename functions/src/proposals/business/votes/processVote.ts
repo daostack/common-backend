@@ -1,87 +1,50 @@
-import { db } from '../../../util';
 import { proposalsDb } from '../../db';
+import { votesSubcollectionDb } from '../../db/votes';
+import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
+import { CommonError } from '../../../util/errors';
 import { commonsDb } from '../../../commons/db';
-import {
-  finalizeProposal,
-  countVotes,
-  hasAbsoluteMajority,
-  isInQuietEnding,
-} from '../';
-import { IProposal } from '../../../shared/interfaces/proposals/IProposal';
-import { IVote } from '../../../shared/interfaces/IVote';
-import { PROCESS_VOTE_ACTIONS } from '../../../shared/enums/PROCESS_VOTE_ACTIONS';
+import { CommonMembersSubcollection } from '../../../commons/db/commonMembers';
+import { countVotes } from './countVotes';
+import { db } from '../../../settings';
 
-export const processVote = async (vote: IVote, action: PROCESS_VOTE_ACTIONS): Promise<void> => {
+interface ProcessVote {
+  voteId: string
+  proposalId: string
+}
+
+export const processVote = async ({ voteId, proposalId }: ProcessVote) => {
+
   try {
-    const updatedProposal = await db.runTransaction(
-      async (transaction) => {
-        let proposal = await proposalsDb.transactional.get(transaction, vote.proposalId);
+    db.runTransaction(async transaction => {
+      const proposal = await proposalsDb.transactional.get(transaction, proposalId, true);
 
-        const votesBefore = countVotes(proposal);
+      if (proposal.state !== PROPOSAL_STATE.VOTING) throw new CommonError("Unable to process vote for finalized proposal", { voteId, proposalId })
 
-        if (action === PROCESS_VOTE_ACTIONS.DELETE || action === PROCESS_VOTE_ACTIONS.UPDATE) {
-          proposal.votes = proposal.votes.filter(x => x.voterId != vote.voterId);
-        }
-        if (action === PROCESS_VOTE_ACTIONS.DEFAULT || action === PROCESS_VOTE_ACTIONS.UPDATE) {
-          // Update the votes in the proposal document
-          proposal.votes.push(
-            {
-              voteId: vote.id,
-              voterId: vote.voterId,
-              voteOutcome: vote.outcome,
-            }
-          );
-        };
+      const vote = await votesSubcollectionDb.transactional.get({ transaction, proposalId, voteId }, true);
+      const common = await commonsDb.transactional.get({ transaction, commonId: proposal.data.args.commonId }, true);
 
-        // After the integrity is verified update the votesFor and votesAgainst
-        const currentVoteCount = countVotes(proposal);
+      const commonMember = (await transaction.get(CommonMembersSubcollection(common.id).where('userId', '==', vote.voterId))).docs[0]?.data()
 
-        proposal.votesFor = currentVoteCount.votesFor;
-        proposal.votesAgainst = currentVoteCount.votesAgainst;
-        proposal.votesAbstained = currentVoteCount.votesAbstained;
+      const { circles } = proposal.global.weights.find(({ circles }) => commonMember.circles & circles)
 
-        // Check for a vote flip (but not on the first vote)
-        if (
-          (votesBefore.outcome !== currentVoteCount.outcome)
-          && (proposal.votes.length > 1)
-        ) {
-          logger.info(`A vote flip occurred after vote ${vote.id}`);
+      const prevCircleOutcomeCount = proposal.votes.circles?.[circles]?.[vote.outcome];
 
-          // If the proposal is in the quiet ending stage and
-          // there was a vote flip extend the countdown
-          if (isInQuietEnding(proposal)) {
-            logger.info(
-              `Extending the countdown period of proposal (${proposal.id}) 
-              because there was a vote flip during the quiet ending period.`
-            );
-
-            proposal.countdownPeriod += proposal.quietEndingPeriod;
+      const votes = {
+        circles: {
+          [circles]: {
+            ...proposal.votes.circles?.[circles],
+            [vote.outcome]: prevCircleOutcomeCount ? prevCircleOutcomeCount + 1 : 1
           }
-        }
-
-        // Save all changes to the database
-        proposal = (await proposalsDb.transactional.update(transaction, proposal)) as IProposal;
-
-        // Return the snapshot of the common and the proposal
-        return proposal;
+        },
+        total: proposal.votes.total + 1,
+        [vote.outcome]: proposal.votes[vote.outcome] + 1
       }
-    );
 
-    const common = await commonsDb.get(vote.commonId);
+      await countVotes(proposal, votes, transaction)
 
-    // After the vote is done processing check if there is absolute majority and if there is
-    // finalize the proposal
-    if (await hasAbsoluteMajority(updatedProposal, common)) {
-      logger.info(`After vote (${vote.id}) proposal (${updatedProposal.id}) has majority. Finalizing.`);
+    })
 
-      await finalizeProposal(updatedProposal);
-    }
   } catch (err) {
-    logger.error(
-      'An error occurred while doing the process vote transaction',
-      {
-        error: err,
-      }
-    );
+    logger.error('An error occurred while doing the process vote transaction', err);
   }
 };

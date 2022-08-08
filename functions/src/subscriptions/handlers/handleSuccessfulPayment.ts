@@ -1,9 +1,7 @@
 import { firestore } from 'firebase-admin';
 import moment from 'moment';
 
-import { updateCommonBalance } from '../../commons/business';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { proposalsDb } from '../../proposals/db';
 import { subscriptionDb } from '../db';
 
 import { addMonth } from '../../util';
@@ -12,6 +10,7 @@ import { ArgumentError, CommonError } from '../../util/errors';
 import { IPayment } from '../../shared/interfaces/payments/IPayment';
 import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
+import { addBalance } from '../../commons/business/balance/addBalance';
 
 /**
  * Clears the state of the subscription and updates the due date on payment success
@@ -66,14 +65,7 @@ export const handleSuccessfulSubscriptionPayment = async (subscription: ISubscri
   subscription.lastChargedAt = firestore.Timestamp.now();
 
   // Update the commons balance
-  await updateCommonBalance(subscription.metadata.common.id, subscription.amount);
-
-  if (subscription.proposalId) {
-    await proposalsDb.update({
-      id: subscription.proposalId,
-      paymentState: PAYMENT_STATUSES.CONFIRMED
-    })
-  }
+  await addBalance({ commonId: subscription.metadata.common.id, amount: subscription.amount });
 
   await subscriptionDb.update(subscription)
 };

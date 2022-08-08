@@ -1,0 +1,174 @@
+{
+  "circles": [
+    {
+      "name": "Member",
+      "reputation": {},
+      "allowedActions": {
+        "CONTRIBUTE": true,
+        "RECEIVE_FUNDS": true,
+        "CREATE_VOTE": true,
+        "CREATE_MESSAGE": true,
+        "CREATE_DISCUSSION": true,
+        "CREATE_PROPOSAL": true,
+        "REPORT_PROPOSAL": true,
+        "REPORT_MESSAGE": true,
+        "REPORT_DISCUSSION": true
+      },
+      "allowedProposals": {
+        "ASSIGN_CIRCLE": { "1": true }
+      }
+    },
+    {
+      "name": "Senior",
+      "reputation": {},
+      "allowedActions": {
+        "CONTRIBUTE": true,
+        "RECEIVE_FUNDS": true,
+        "CREATE_PROPOSAL": true,
+        "CREATE_VOTE": true,
+        "CREATE_MESSAGE": true,
+        "CREATE_DISCUSSION": true,
+        "REPORT_PROPOSAL": true,
+        "REPORT_MESSAGE": true,
+        "REPORT_DISCUSSION": true,
+        "DELETE_MESSAGE": true,
+        "DELETE_DISCUSSION": true,
+        "HIDE_OR_UNHIDE_MESSAGE": true,
+        "HIDE_OR_UNHIDE_DISCUSSION": true,
+        "HIDE_OR_UNHIDE_PROPOSAL": true,
+        "RECEIVE_REPORT_MESSAGE_NOTIFICATION": true,
+        "RECEIVE_REPORT_DISCUSSION_NOTIFICATION": true,
+        "RECEIVE_REPORT_PROPOSAL_NOTIFICATION": true
+      },
+      "allowedProposals": {
+        "ASSIGN_CIRCLE": { "1": true, "2": true },
+        "REMOVE_CIRCLE": { "1": true, "2": true },
+        "FUNDS_ALLOCATION": true
+      },
+      "assignProposalDefinition": {
+        "global": {
+          "quorum": 25,
+          "weights": [{ "circles": [2], "value": 100 }],
+          "minApprove": 50,
+          "maxReject": 20,
+          "votingDuration": 12,
+          "discussionDuration": 12
+        },
+        "local": {},
+        "limitations": {}
+      },
+      "removeProposalDefinition": {
+        "global": {
+          "quorum": 25,
+          "weights": [{ "circles": [2], "value": 100 }],
+          "minApprove": 50,
+          "maxReject": 20,
+          "votingDuration": 48,
+          "discussionDuration": 48
+        },
+        "local": {},
+        "limitations": {}
+      }
+    },
+    {
+      "name": "Leader",
+      "reputation": {},
+      "allowedActions": {
+        "CONTRIBUTE": true,
+        "RECEIVE_FUNDS": true,
+        "CREATE_PROPOSAL": true,
+        "CREATE_VOTE": true,
+        "CREATE_MESSAGE": true,
+        "CREATE_DISCUSSION": true,
+        "REPORT_PROPOSAL": true,
+        "REPORT_MESSAGE": true,
+        "REPORT_DISCUSSION": true,
+        "DELETE_MESSAGE": true,
+        "DELETE_DISCUSSION": true,
+        "HIDE_OR_UNHIDE_MESSAGE": true,
+        "HIDE_OR_UNHIDE_DISCUSSION": true,
+        "HIDE_OR_UNHIDE_PROPOSAL": true,
+        "RECEIVE_REPORT_MESSAGE_NOTIFICATION": true,
+        "RECEIVE_REPORT_DISCUSSION_NOTIFICATION": true,
+        "RECEIVE_REPORT_PROPOSAL_NOTIFICATION": true
+      },
+      "allowedProposals": {
+        "ASSIGN_CIRCLE": { "1": true, "2": true },
+        "REMOVE_CIRCLE": { "1": true, "2": true },
+        "FUNDS_ALLOCATION": true
+      },
+      "assignProposalDefinition": {
+        "global": {
+          "quorum": 25,
+          "weights": [{ "circles": [2], "value": 100 }],
+          "minApprove": 50,
+          "maxReject": 20,
+          "votingDuration": 12,
+          "discussionDuration": 12
+        },
+        "local": {},
+        "limitations": {}
+      },
+      "removeProposalDefinition": {
+        "global": {
+          "quorum": 25,
+          "weights": [{ "circles": [2], "value": 100 }],
+          "minApprove": 50,
+          "maxReject": 20,
+          "votingDuration": 48,
+          "discussionDuration": 48
+        },
+        "local": {},
+        "limitations": {}
+      }
+    }
+  ],
+  "actions": {
+    "CONTRIBUTE": true,
+    "RECEIVE_FUNDS": true,
+    "CREATE_PROPOSAL": true,
+    "CREATE_MESSAGE": true,
+    "CREATE_DISCUSSION": true,
+    "CREATE_VOTE": true,
+    "REPORT_PROPOSAL": true,
+    "REPORT_MESSAGE": true,
+    "REPORT_DISCUSSION": true,
+    "DELETE_MESSAGE": true,
+    "DELETE_DISCUSSION": true,
+    "HIDE_OR_UNHIDE_MESSAGE": true,
+    "HIDE_OR_UNHIDE_DISCUSSION": true,
+    "HIDE_OR_UNHIDE_PROPOSAL": true,
+    "RECEIVE_REPORT_MESSAGE_NOTIFICATION": true,
+    "RECEIVE_REPORT_DISCUSSION_NOTIFICATION": true,
+    "RECEIVE_REPORT_PROPOSAL_NOTIFICATION": true
+  },
+  "proposals": {
+    "MEMBER_ADMITTANCE": {
+      "global": {
+        "quorum": 0,
+        "weights": [{ "circles": [2, 1], "value": 100 }],
+        "minApprove": 0,
+        "maxReject": 20,
+        "votingDuration": 8,
+        "discussionDuration": 0
+      },
+      "local": {
+        "defaultCircle": 0,
+        "optimisticAdmittance": false
+      },
+      "limitations": {}
+    },
+    "FUNDS_ALLOCATION": {
+      "global": {
+        "quorum": 10,
+        "weights": [{ "circles": [2, 1], "value": 100 }],
+        "minApprove": 50,
+        "maxReject": 33,
+        "votingDuration": 36,
+        "discussionDuration": 12
+      },
+      "local": {},
+      "limitations": {}
+    }
+  }
+}

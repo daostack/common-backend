@@ -23,7 +23,7 @@ declare global {
 
   declare namespace NodeJS {
     export interface ProcessEnv {
-      NODE_ENV: 'dev' | 'production' | 'staging' | 'test';
+      NODE_ENV: 'dev' | 'production' | 'staging' | 'test' | 'local';
     }
   }
 

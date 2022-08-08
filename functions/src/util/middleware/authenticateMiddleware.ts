@@ -25,7 +25,7 @@ export const authenticate: RequestHandler = async (req, _res, next) => {
 
       return next();
     } catch (error) {
-      if (process.env.NODE_ENV !== 'test' && process.env.NODE_ENV !== 'dev') {
+      if (process.env.NODE_ENV !== 'local') {
         throw new CommonError('An error occurred while authenticating the user', {
           userMessage: 'An error occurred during the authentication. Please log out and sign in again!',
 

@@ -6,7 +6,7 @@ import { discussionCollection } from './index';
 import { IGetDiscussionOptions } from '../../shared/interfaces/discussions/IGetDiscussionOptions';
 
 // discussion can be an Discussion doc or a discussion from a Proposal doc
-export const getDiscussion = async (discussionId: string, customOptions?: Partial<IGetDiscussionOptions>): Promise<any> => {
+export const getDiscussion = async (discussionId: string, customOptions?: Partial<IGetDiscussionOptions>) => {
   if (!discussionId) {
     throw new ArgumentError('discussionId', discussionId);
   }
@@ -20,7 +20,7 @@ export const getDiscussion = async (discussionId: string, customOptions?: Partia
 
   const discussion = (await discussionCollection
     .doc(discussionId)
-    .get()).data() as Nullable<IDiscussion>; // | IProposal> @question(for: Moore) Why this can be proposal entity? Does not make any sense to me whatsoever
+    .get()).data() as Nullable<IDiscussion>; // | Proposal> @question(for: Moore) Why this can be proposal entity? Does not make any sense to me whatsoever
 
   if (!discussion && options.throwOnFailure) {
     throw new NotFoundError(discussionId, 'discussion');
