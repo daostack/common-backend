@@ -34,11 +34,11 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
         const bankAccountDetails = await BankAccountDetailsDb.get(proposerId)
         if (!bankAccountDetails) throw new CommonError("can't create funding proposal without bank account details",
             { payload, errorCode: ERROR_CODES.PayMeErrorSellerRejected })
-    }
 
-    const seller = await sellerDb.get({ userId: proposerId }, false)
-    if (seller?.status == SELLER_STATUSES.REJECTED) {
-        throw new CommonError("cant create funding proposal since the seller is rejected", { payload, })
+        const seller = await sellerDb.get({ userId: proposerId }, false)
+        if (seller?.status == SELLER_STATUSES.REJECTED) {
+            throw new CommonError("cant create funding proposal since the seller is rejected", { payload, })
+        }
     }
 
     const common = await commonsDb.get(commonId, true)
