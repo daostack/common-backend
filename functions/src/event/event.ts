@@ -125,8 +125,10 @@ export const eventData: Record<string, IEventData> = {
       const discussionId = discussionMessage.discussionId;
       const discussion = (await discussionDb.getDiscussion(discussionId, { throwOnFailure: false }));
 
-      const discussionOwner = discussion.ownerId;
-      return await limitRecipients(discussionOwner, discussionId, discussionMessage.ownerId);
+      const discussionOwner = discussion?.ownerId;
+
+      if (discussionOwner)
+        return await limitRecipients(discussionOwner, discussionId, discussionMessage.ownerId);
     }
   },
   [EVENT_TYPES.DISCUSSION_CREATED]: {
