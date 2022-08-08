@@ -5,8 +5,8 @@
   },
   "metadata": {
     "app": {
-      "currentVersion": "1.9.4",
-      "oldestSupportedVersion": "1.9.5"
+      "currentVersion": "2",
+      "oldestSupportedVersion": "2"
     }
   },
   "mail": {

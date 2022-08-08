@@ -16,8 +16,6 @@ export interface IEnv {
   };
 
   mail: {
-    SENDGRID_API_KEY: string;
-
     sender: string;
     payoutEmail: string;
     adminMail: string;
@@ -32,18 +30,6 @@ export interface IEnv {
     REDISHOST: string,
     REDISPORT: number
   }
-
-  durations: {
-    funding: {
-      countdownPeriod: number;
-      quietEndingPeriod: number;
-    };
-
-    join: {
-      countdownPeriod: number;
-      quietEndingPeriod: number;
-    };
-  };
 
   endpoints: {
     base: string;
