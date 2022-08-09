@@ -1,6 +1,7 @@
 import admin from 'firebase-admin';
 import moment from 'moment';
 
+import { getCommonLink } from '../util/getCommonLink';
 import { cardDb } from '../payments/db/cards';
 import { paymentDb } from '../payments/db/payments';
 import { commonsDb } from '../commons/db';
@@ -11,7 +12,6 @@ import { userDb } from '../users/db';
 import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
 import { getUserById } from '../util/db/userDbService';
 import { discussionDb } from '../discussion/database';
-import { Utils } from '../util/util';
 import { Common } from '../shared/interfaces/commons/Common';
 import { IDiscussion } from '../shared/interfaces/discussions/IDiscussion';
 import { ICard } from '../shared/interfaces/payments/cards/ICard';
@@ -77,7 +77,7 @@ export const notifyData: Record<string, IEventObject> = {
           dynamicTemplateData: {
             userName: getNameString(userData),
             commonName: commonData.name,
-            commonLink: Utils.getCommonLink(commonData.id),
+            commonLink: getCommonLink(commonData.id),
             fromEmail: env.mail.sender,
           }
         },
@@ -87,7 +87,7 @@ export const notifyData: Record<string, IEventObject> = {
           templateName: "COMMON_CREATED_ADMIN_EN",
           dynamicTemplateData: {
             userId: userData.uid,
-            commonLink: Utils.getCommonLink(commonData.id),
+            commonLink: getCommonLink(commonData.id),
             userName: getNameString(userData),
             userEmail: userData.email,
             commonCreatedOn: new Date().toDateString(),
@@ -131,7 +131,7 @@ export const notifyData: Record<string, IEventObject> = {
         templateName: "REQUEST_TO_JOIN_SUBMITTED_USER_EN",
         dynamicTemplateData: {
           userName: getNameString(userData),
-          link: Utils.getCommonLink(commonData.id),
+          link: getCommonLink(commonData.id),
           commonName: commonData.name,
           fromEmail: env.mail.sender,
         }
@@ -189,7 +189,7 @@ export const notifyData: Record<string, IEventObject> = {
         templateName: "COMMON_FEATURED_USER_EN",
         dynamicTemplateData: {
           commonName: commonData.name,
-          commonLink: Utils.getCommonLink(commonData.id),
+          commonLink: getCommonLink(commonData.id),
           userName: getNameString(userData),
           fromEmail: env.mail.sender,
         }
@@ -224,7 +224,7 @@ export const notifyData: Record<string, IEventObject> = {
         dynamicTemplateData: {
           commonName: commonData.name,
           commonId: commonData.id,
-          commonLink: Utils.getCommonLink(commonData.id),
+          commonLink: getCommonLink(commonData.id),
           userName: getNameString(reporter),
           userId: reporter.uid,
           userEmail: reporter.email,
@@ -257,7 +257,7 @@ export const notifyData: Record<string, IEventObject> = {
         dynamicTemplateData: {
           commonName: commonData.name,
           commonId: commonData.id,
-          commonLink: Utils.getCommonLink(commonData.id),
+          commonLink: getCommonLink(commonData.id),
           userName: getNameString(reporter),
           userId: reporter.uid,
           userEmail: reporter.email,
@@ -292,7 +292,7 @@ export const notifyData: Record<string, IEventObject> = {
         dynamicTemplateData: {
           commonName: commonData.name,
           commonId: commonData.id,
-          commonLink: Utils.getCommonLink(commonData.id),
+          commonLink: getCommonLink(commonData.id),
           userName: getNameString(reporter),
           userId: reporter.uid,
           userEmail: reporter.email,
@@ -383,7 +383,7 @@ export const notifyData: Record<string, IEventObject> = {
           dynamicTemplateData: {
             testFlag: testFlag(),
             commonName: commonData.name,
-            commonLink: Utils.getCommonLink(commonData.id),
+            commonLink: getCommonLink(commonData.id),
             commonBalance: (commonData.balance / 100).toLocaleString(LocaleString.il, { style: 'currency', currency: CURRENCIES.ILS }),
             commonId: commonData.id,
             proposalId: proposalData.id,
@@ -464,7 +464,7 @@ export const notifyData: Record<string, IEventObject> = {
         templateName: "COMMON_MEMBER_ADDED_USER_EN",
         dynamicTemplateData: {
           userName: getNameString(userData),
-          commonLink: Utils.getCommonLink(commonData.id),
+          commonLink: getCommonLink(commonData.id),
           commonName: commonData.name,
           fromEmail: env.mail.sender,
         }
@@ -562,7 +562,7 @@ export const notifyData: Record<string, IEventObject> = {
         templateName: "JOINED_COMMON_BUT_PAYMENT_FAILED_USER_EN",
         dynamicTemplateData: {
           userName: getNameString(userData),
-          commonLink: Utils.getCommonLink(commonData.id),
+          commonLink: getCommonLink(commonData.id),
           commonName: commonData.name,
           fromEmail: env.mail.payoutEmail,
         }
@@ -588,7 +588,7 @@ export const notifyData: Record<string, IEventObject> = {
       dynamicTemplateData: {
         firstName: user.firstName,
         commonName: subscription.metadata.common.name,
-        commonLink: Utils.getCommonLink(subscription.metadata.common.id),
+        commonLink: getCommonLink(subscription.metadata.common.id),
         fromEmail: env.mail.payoutEmail,
       }
     })
@@ -613,7 +613,7 @@ export const notifyData: Record<string, IEventObject> = {
         firstName: user.firstName,
         dueDate: moment(subscription.dueDate.toDate()).format('MMMM D, YYYY'),
         commonName: subscription.metadata.common.name,
-        commonLink: Utils.getCommonLink(subscription.metadata.common.id),
+        commonLink: getCommonLink(subscription.metadata.common.id),
         fromEmail: env.mail.payoutEmail,
       }
     })
@@ -644,7 +644,7 @@ export const notifyData: Record<string, IEventObject> = {
       dynamicTemplateData: {
         firstName: user.firstName,
         commonName: subscription.metadata.common.name,
-        commonLink: Utils.getCommonLink(subscription.metadata.common.id),
+        commonLink: getCommonLink(subscription.metadata.common.id),
         chargeDate: moment(new Date()).format('MMMM D, YYYY'),
         lastDigits: card.metadata.digits,
         chargeAmount: (subscription.amount / 100).toLocaleString(LocaleString.il, { style: 'currency', currency: CURRENCIES.ILS }),

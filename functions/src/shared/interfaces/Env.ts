@@ -1,11 +1,10 @@
 import { ENVIRONMENTS } from '../enums/ENVIRONMENTS';
 
-export interface IEnv {
+export interface Env {
   environment: ENVIRONMENTS;
 
   firebase: {
     databaseURL: string;
-    logsUrl: string;
   };
 
   metadata: {
@@ -38,19 +37,4 @@ export interface IEnv {
   };
 
   secretManagerProject: string;
-  local: string;
-
-  admin: {
-    local: string;
-    url: string;
-  };
-
-  payouts: {
-    approvers: string[];
-    neededApprovals: number;
-  };
-
-  backoffice: {
-    sheetUrl: string;
-  };
 }

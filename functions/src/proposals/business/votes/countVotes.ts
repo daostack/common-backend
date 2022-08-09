@@ -5,7 +5,7 @@ import { Proposal } from "../../../shared/interfaces/proposals/Proposal"
 import { firestore } from "firebase-admin"
 import { CalculatedVotes } from "../../../shared/interfaces/governance/proposals/BaseProposal"
 import { RecursivePartial } from "../../../shared/utils/RecursivePartial"
-import { round2Decimal } from "../../../util/round"
+import { round2Decimal } from "../../../util/round2Decimal"
 
 const relativeOutcomePercentage = (
     weight: number,

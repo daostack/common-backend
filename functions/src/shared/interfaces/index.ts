@@ -1,6 +1,6 @@
 export * from './BaseEntity';
 export * from './IEmailTemplate';
-export * from './IEnv';
+export * from './Env';
 export * from './IGetUsersOptions';
 export * from './Moderation';
 export * from './INotification';
