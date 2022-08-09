@@ -20,7 +20,7 @@
   },
   "redis": {
     "REDISHOST": "10.77.55.12",
-    "REDISPORT": "6379"
+    "REDISPORT": 6379
   },
   "endpoints": {
     "base": "https://us-central1-common-dev-dea4e.cloudfunctions.net",

@@ -21,7 +21,7 @@
   },
   "redis": {
     "REDISHOST": "10.77.55.4",
-    "REDISPORT": "6379"
+    "REDISPORT": 6379
   },
 
   "secretManagerProject": "common-staging-50741",
