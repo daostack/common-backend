@@ -13,7 +13,7 @@ export const calculateFinalState = (proposal: Proposal) => {
     if (
         weightedRejected <= maxReject &&
         weightedRejected < weightedApproved &&
-        weightedApproved > minApprove &&
+        weightedApproved >= minApprove &&
         (total / totalMembersWithVotingRight) > quorum / 100
     ) return PROPOSAL_STATE.PASSED
     return PROPOSAL_STATE.FAILED
