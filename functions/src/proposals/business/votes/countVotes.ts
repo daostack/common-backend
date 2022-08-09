@@ -15,7 +15,11 @@ const relativeOutcomePercentage = (
     return (weight * outcomeCount) / totalVotesForWeight
 }
 
-export const countVotes = async (proposal: Proposal, votes: RecursivePartial<CalculatedVotes>, transaction: firestore.Transaction) => {
+export const countVotes = async (
+    proposal: Proposal,
+    votes: RecursivePartial<CalculatedVotes>,
+    transaction: firestore.Transaction
+) => {
     const {
         state,
         global: { weights }

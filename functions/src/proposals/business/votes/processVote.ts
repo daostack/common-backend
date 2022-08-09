@@ -6,6 +6,7 @@ import { commonsDb } from '../../../commons/db';
 import { CommonMembersSubcollection } from '../../../commons/db/commonMembers';
 import { countVotes } from './countVotes';
 import { db } from '../../../settings';
+import { firestore } from 'firebase-admin';
 
 interface ProcessVote {
   voteId: string
@@ -42,6 +43,14 @@ export const processVote = async ({ voteId, proposalId }: ProcessVote) => {
 
       await countVotes(proposal, votes, transaction)
 
+      if (votes.total === proposal.votes.totalMembersWithVotingRight) {
+        logger.notice('All potential voters voted, setting voting duration to end now', { proposal })
+        await proposalsDb.transactional.update(
+          transaction,
+          proposal.id,
+          { data: { votingExpiresOn: firestore.Timestamp.now() } }
+        )
+      }
     })
 
   } catch (err) {
