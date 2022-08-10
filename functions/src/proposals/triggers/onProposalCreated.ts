@@ -7,6 +7,7 @@ import { PROPOSALS, PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSA
 import { countProposals } from '../business/proposals/updateCommonProposalCount';
 import { MemberAdmittance } from '../../shared/interfaces/governance/proposals/MemberAdmittance';
 import { finalizeVotingProposal } from '../business';
+import { FundsAllocation } from '../../shared/interfaces/governance/proposals/FundsAllocation';
 
 export const onProposalCreated = functions.firestore
   .document(`/${COLLECTIONS.Proposals}/{id}`)
@@ -15,8 +16,10 @@ export const onProposalCreated = functions.firestore
 
     if (proposal.type !== PROPOSALS.MEMBER_ADMITTANCE) { await countProposals(proposal.data.args.commonId, +1) }
 
-    if (proposal.type === PROPOSALS.FUNDS_ALLOCATION) { await createSellerDraft(proposal.data.args.proposerId) }
-
+    if (proposal.type === PROPOSALS.FUNDS_ALLOCATION) {
+      const { data: { args: { amount } } } = proposal as FundsAllocation
+      if (amount > 0) await createSellerDraft(proposal.data.args.proposerId);
+    }
     if (proposal.type === PROPOSALS.MEMBER_ADMITTANCE) {
       const { global: { votingDuration, discussionDuration, quorum } } = proposal as MemberAdmittance;
 
