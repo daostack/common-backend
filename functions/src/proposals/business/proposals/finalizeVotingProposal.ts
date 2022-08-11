@@ -152,5 +152,20 @@ export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL
     return;
   }
 
+  if (proposal.type === PROPOSALS.SURVEY) {
+    if (state === PROPOSAL_STATE.PASSED) {
+
+      proposalsDb.update(proposal.id, {
+        state: PROPOSAL_STATE.COMPLETED,
+        approvalDate: firestore.Timestamp.now()
+      })
+
+      return;
+    }
+
+    proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED, })
+    return;
+  }
+
   throw new ArgumentError("Could not finalize proposal", { proposal, state })
 };

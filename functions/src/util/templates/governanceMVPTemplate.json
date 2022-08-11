@@ -95,6 +95,7 @@
       "allowedProposals": {
         "ASSIGN_CIRCLE": { "1": true, "2": true },
         "REMOVE_CIRCLE": { "1": true, "2": true },
+        "SURVEY": true,
         "FUNDS_ALLOCATION": true
       },
       "assignProposalDefinition": {
@@ -166,6 +167,18 @@
         "maxReject": 33,
         "votingDuration": 36,
         "discussionDuration": 12
+      },
+      "local": {},
+      "limitations": {}
+    },
+    "SURVEY": {
+      "global": {
+        "quorum": 25,
+        "weights": [{ "circles": [2, 1, 0], "value": 100 }],
+        "minApprove": 40,
+        "maxReject": 60,
+        "votingDuration": 48,
+        "discussionDuration": 48
       },
       "local": {},
       "limitations": {}

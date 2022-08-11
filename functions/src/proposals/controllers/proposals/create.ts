@@ -13,10 +13,12 @@ import { createFundsAllocation } from '../../services/proposals/createFundsAlloc
 import { createMemberAdmittance } from '../../services/proposals/createMemberAdmittance';
 import { createAssignCircle } from '../../services/proposals/createAssignCircle';
 import { createRemoveCircle } from '../../services/proposals/createRemoveCircle';
+import { createSurvey } from '../../services/proposals/createSurvey';
 
 
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
 import { hasPermission } from '../../../users/business';
+import { surveyArgs } from '../../../shared/schemas/governance/survey';
 
 
 export const create = async (req: Request, res: Response, next: NextFunction) => {
@@ -38,6 +40,11 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
             if (type === PROPOSALS.FUNDS_ALLOCATION) {
                 const validatedPayload = await fundsAllocationArgs.validate({ ...args, proposerId: req.user.uid })
                 return createFundsAllocation(validatedPayload);
+            }
+
+            if (type === PROPOSALS.SURVEY) {
+                const validatedPayload = await surveyArgs.validate({ ...args, proposerId: req.user.uid })
+                return createSurvey(validatedPayload);
             }
 
             if (type === PROPOSALS.ASSIGN_CIRCLE) {
