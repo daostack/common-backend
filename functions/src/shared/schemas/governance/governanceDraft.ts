@@ -87,9 +87,16 @@ const memberAdmittanceProposal = object({
     limitations: object({}).required()
 }).default(undefined).strict(true).noUnknown(true)
 
+const surveyProposal = object({
+    global: globalProposalRules.required(),
+    local: object({}).required(),
+    limitations: object({}).required()
+}).default(undefined).strict(true).noUnknown(true)
+
 const proposals = object({
     [PROPOSALS.MEMBER_ADMITTANCE]: memberAdmittanceProposal,
     [PROPOSALS.FUNDS_ALLOCATION]: fundsAllocationProposal,
+    [PROPOSALS.SURVEY]: surveyProposal,
 }).strict(true).noUnknown(true)
 
 

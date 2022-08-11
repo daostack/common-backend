@@ -162,7 +162,7 @@
     "FUNDS_ALLOCATION": {
       "global": {
         "quorum": 10,
-        "weights": [{ "circles": [2, 1], "value": 100 }],
+        "weights": [{ "circles": [2, 1, 0], "value": 100 }],
         "minApprove": 50,
         "maxReject": 33,
         "votingDuration": 36,
