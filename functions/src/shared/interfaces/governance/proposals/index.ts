@@ -7,14 +7,24 @@ import { AssignCircle } from "./AssignCircle"
 import { RemoveCircle } from "./RemoveCircle"
 import { BasicArgsProposal } from '../../../schemas/governance/basicArgsProposal'
 import { circleIndex } from '../Circles'
+import { Survey } from "./Survey";
 
-type ProposalInProgressKeys = 'data' | 'state' | 'votes' | 'type' | 'approvalDate' | 'moderation' | keyof BaseEntity | keyof BasicArgsProposal;
+type ProposalInProgressKeys =
+    'data' |
+    'state' |
+    'votes' |
+    'type' |
+    'approvalDate' |
+    'moderation' |
+    keyof BaseEntity |
+    keyof BasicArgsProposal;
 
 /**
  * Rules derived from Governance collection based on proposal keys
  */
 export interface Proposals {
     [PROPOSALS.MEMBER_ADMITTANCE]: Omit<MemberAdmittance, ProposalInProgressKeys>
+    [PROPOSALS.SURVEY]: Omit<Survey, ProposalInProgressKeys>
     // [PROPOSALS.FUNDS_REQUEST]: Omit<FundsRequest, ProposalInProgressKeys>
     [PROPOSALS.FUNDS_ALLOCATION]: Omit<FundsAllocation, ProposalInProgressKeys>
     [PROPOSALS.ASSIGN_CIRCLE]: { [K in circleIndex]: Omit<AssignCircle, ProposalInProgressKeys> }

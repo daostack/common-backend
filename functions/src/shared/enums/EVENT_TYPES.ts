@@ -27,6 +27,11 @@ export enum EVENT_TYPES {
     REMOVE_CIRCLE_PROPOSAL_REJECTED = 'RemoveCircleProposalRejected',
     REMOVE_CIRCLE_PROPOSAL_COMPLETED = 'RemoveCircleProposalCompleted',
 
+    // Survey proposal related events
+    SURVEY_CREATED = 'surveyCreated',
+    SURVEY_REJECTED = 'surveyRejected',
+    SURVEY_ACCEPTED = 'surveyAccepted',
+
     // Funding request related event
     FUNDING_REQUEST_CREATED = 'fundingRequestCreated',
     FUNDING_REQUEST_REJECTED = 'fundingRequestRejected',
