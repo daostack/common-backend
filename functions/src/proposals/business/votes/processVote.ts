@@ -3,7 +3,7 @@ import { votesSubcollectionDb } from '../../db/votes';
 import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 import { CommonError } from '../../../util/errors';
 import { commonsDb } from '../../../commons/db';
-import { CommonMembersSubcollection } from '../../../commons/db/commonMembers';
+import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
 import { countVotes } from './countVotes';
 import { db } from '../../../settings';
 import { firestore } from 'firebase-admin';
@@ -16,7 +16,7 @@ interface ProcessVote {
 export const processVote = async ({ voteId, proposalId }: ProcessVote) => {
 
   try {
-    db.runTransaction(async transaction => {
+    await db.runTransaction(async transaction => {
       const proposal = await proposalsDb.transactional.get(transaction, proposalId, true);
 
       if (proposal.state !== PROPOSAL_STATE.VOTING) throw new CommonError("Unable to process vote for finalized proposal", { voteId, proposalId })
@@ -24,7 +24,7 @@ export const processVote = async ({ voteId, proposalId }: ProcessVote) => {
       const vote = await votesSubcollectionDb.transactional.get({ transaction, proposalId, voteId }, true);
       const common = await commonsDb.transactional.get({ transaction, commonId: proposal.data.args.commonId }, true);
 
-      const commonMember = (await transaction.get(CommonMembersSubcollection(common.id).where('userId', '==', vote.voterId))).docs[0]?.data()
+      const commonMember = await CommonMembersSubcollectionDb.get({ userId: vote.voterId, commonId: common.id }, true);
 
       const { circles } = proposal.global.weights.find(({ circles }) => commonMember.circles & circles)
 

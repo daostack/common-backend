@@ -8,6 +8,7 @@ import { isExpired, finalizeVotingProposal, countVotes } from '../business';
 import { calculateFinalState } from '../business/proposals/calculateFinalState';
 import { db } from '../../settings';
 import { calculateTotalMembersWithVotingRights } from '../business/proposals/calculateTotalMembersWithVotingRights';
+import { votesSubcollectionDb } from '../db/votes';
 
 export const finalizeExpiredVotingProposals = functions.pubsub
   .schedule('*/5 * * * *') // every 5 min
@@ -18,6 +19,14 @@ export const finalizeExpiredVotingProposals = functions.pubsub
       if (await isExpired(proposal, PROPOSAL_STATE.VOTING)) {
 
         await calculateTotalMembersWithVotingRights(proposal, proposal.data.args.commonId)
+
+        await db.runTransaction(async transaction => {
+          const votes = await votesSubcollectionDb.transactional
+            .getMany({ transaction, proposalId: proposal.id })
+
+          // run calculation of circle count + weights here, 
+          // probably need to break the original functions to be functional and reuse them here
+        })
 
         await db.runTransaction(async transaction => {
           const syncedProposal = await proposalsDb.transactional.get(transaction, proposal.id, true)

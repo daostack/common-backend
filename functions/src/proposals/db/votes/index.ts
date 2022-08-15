@@ -6,6 +6,7 @@ import { addVote } from './add';
 import { deleteVote } from './delete';
 import { getVote, getVoteTransactional } from './get';
 import { updateVote, updateVoteTransactional } from './update';
+import { getManyVotesTransactional } from './getMany';
 
 
 export const VotesSubcollection = (proposalId: string) =>
@@ -28,6 +29,7 @@ export const votesSubcollectionDb = {
 
     transactional: {
         get: getVoteTransactional,
+        getMany: getManyVotesTransactional,
         update: updateVoteTransactional
     }
 }
