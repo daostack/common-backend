@@ -1,12 +1,19 @@
 import { PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS";
-import { Proposal } from "../../../shared/interfaces/proposals/Proposal";
+import { CalculatedVotes, GlobalDefinition } from "../../../shared/interfaces/governance/proposals/BaseProposal";
+import { RecursivePartial } from "../../../shared/utils/RecursivePartial";
 
 
-export const calculateFinalState = (proposal: Proposal) => {
-    const {
-        votes: { weightedApproved, weightedRejected, total, totalMembersWithVotingRight },
-        global: { maxReject, minApprove, quorum }
-    } = proposal;
+interface CalculateFinalStateArgs {
+    votes: RecursivePartial<CalculatedVotes>,
+    global: GlobalDefinition
+}
+
+export const calculateFinalState = ({ votes, global }: CalculateFinalStateArgs) => {
+
+    const { weightedApproved, weightedRejected, total, totalMembersWithVotingRight } = votes;
+    const { maxReject, minApprove, quorum } = global
+
+    logger.notice({ votes, global })
 
     if (!totalMembersWithVotingRight) return PROPOSAL_STATE.FAILED
 

@@ -5,4 +5,5 @@ export * from './proposals/removeCircleFromMember';
 export * from './proposals/isExpired';
 export * from './votes/processVote';
 export * from './votes/validateVote';
+export * from './votes/calculateVotesWeight';
 export * from './votes/countVotes';
