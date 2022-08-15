@@ -2,6 +2,21 @@ import { firestore } from "firebase-admin";
 import { VotesSubcollection } from ".";
 import { ArgumentError, NotFoundError } from "../../../util/errors";
 
+interface GetManyVotes {
+    proposalId: string
+}
+
+export const getManyVotes = async ({ proposalId }: GetManyVotes, throws = false) => {
+    if (!proposalId)
+        throw new ArgumentError('proposalId', proposalId);
+
+    const votes = (await VotesSubcollection(proposalId).get()).docs.map(vote => vote.data());
+
+    if (!votes.length && throws) throw new NotFoundError(proposalId, 'votes');
+
+    return votes;
+};
+
 interface GetManyVotesTransactional {
     transaction: firestore.Transaction,
     proposalId: string

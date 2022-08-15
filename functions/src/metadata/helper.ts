@@ -4,48 +4,59 @@ import { PROPOSAL_STATE } from '../shared/enums/governance/PROPOSALS';
 import { Proposal } from '../shared/interfaces/proposals/Proposal';
 import { ProposalsCollection, proposalsDb } from '../proposals/db';
 import { genericWhere } from '../util/db/genericWhere';
-import { countVotes, finalizeVotingProposal, isExpired } from '../proposals/business';
-import { db } from "../settings";
+import { finalizeVotingProposal, isExpired, processVote } from '../proposals/business';
 import { calculateFinalState } from "../proposals/business/proposals/calculateFinalState";
-import { firestore } from "firebase-admin";
-import dayjs from "dayjs";
+import { votesSubcollectionDb } from "../proposals/db/votes";
+import { calculateTotalMembersWithVotingRights } from "../proposals/business/proposals/calculateTotalMembersWithVotingRights";
+import { CalculatedVotes } from "../shared/interfaces/governance/proposals/BaseProposal";
+import { CommonMembersSubcollectionDb } from "../commons/db/commonMembers";
 
 export const helper = async (_req: Request, res: Response, _next: NextFunction) => {
 
-    const proposalsVoting = await genericWhere<Proposal>(ProposalsCollection, { state: PROPOSAL_STATE.VOTING })
-    const proposalsDiscussion = await genericWhere<Proposal>(ProposalsCollection, { state: PROPOSAL_STATE.DISCUSSION })
+    const proposals = await genericWhere<Proposal>(ProposalsCollection, { state: PROPOSAL_STATE.VOTING })
 
-    await Promise.all(proposalsVoting.map(async proposal => {
-        if (await isExpired(proposal, PROPOSAL_STATE.VOTING)) {
+    await Promise.all(proposals.map(async proposal => {
+        try {
+            if (await isExpired(proposal, PROPOSAL_STATE.VOTING)) {
 
-            await db.runTransaction(async transaction => {
-                const syncedProposal = await proposalsDb.transactional.get(transaction, proposal.id, true)
+                const votes = await votesSubcollectionDb.getMany({ proposalId: proposal.id }, false)
 
-                await countVotes(syncedProposal, syncedProposal.votes, transaction)
+                const totalMembersWithVotingRight = await calculateTotalMembersWithVotingRights(proposal, proposal.data.args.commonId)
 
-                const finalState = calculateFinalState(syncedProposal);
+                let safeCalculatedVotes = {
+                    circles: {},
+                    weightedApproved: 0,
+                    weightedAbstained: 0,
+                    weightedRejected: 0,
+                    total: 0,
+                    abstained: 0,
+                    approved: 0,
+                    rejected: 0,
+                    totalMembersWithVotingRight
+                }
 
-                logger.info(`Finalizing expired proposal with ID: ${syncedProposal.id} as ${finalState}`, { syncedProposal });
+                for await (const vote of votes) {
+                    const commonMember = await CommonMembersSubcollectionDb.get({ userId: vote.voterId, commonId: proposal.data.args.commonId }, true);
 
-                return await finalizeVotingProposal(syncedProposal, finalState);
-            })
-        }
-    }))
+                    safeCalculatedVotes = processVote({
+                        commonMemberCircles: commonMember.circles,
+                        proposalWeights: proposal.global.weights,
+                        proposalVotes: safeCalculatedVotes,
+                        voteOutcome: vote.outcome
+                    }) as CalculatedVotes
+                }
 
-    await Promise.all(proposalsDiscussion.map(async proposal => {
-        if (await isExpired(proposal, PROPOSAL_STATE.DISCUSSION)) {
+                const finalState = calculateFinalState({ votes: safeCalculatedVotes, global: proposal.global });
 
-            logger.info(`Moving proposal in discussion to voting`, { proposal });
+                await proposalsDb.update(proposal.id, { votes: safeCalculatedVotes })
 
-            await db.runTransaction(async transaction => {
-                await proposalsDb.transactional.update(transaction, proposal.id, {
-                    state: PROPOSAL_STATE.VOTING,
-                    data: {
-                        votingExpiresOn: firestore.Timestamp.fromDate(dayjs().add(proposal.global.votingDuration, 'h').toDate()),
-                    }
-                })
-            })
+                logger.info(`Finalizing expired proposal with ID: ${proposal.id} as ${finalState}`, { proposal });
 
+                return await finalizeVotingProposal({ ...proposal, votes: safeCalculatedVotes }, finalState);
+            }
+
+        } catch (e) {
+            logger.error("An error occured on proposal voting finalization", { proposal })
         }
     }))
 
