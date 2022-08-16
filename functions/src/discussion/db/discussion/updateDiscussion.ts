@@ -3,7 +3,7 @@ import { discussionCollection } from './index';
 import { Discussion } from '../../../shared/interfaces/discussions/Discussion';
 import { NotFoundError } from '../../../util/errors';
 
-type UpdateDiscussionPayload = Pick<Discussion, 'lastMessage'>
+type UpdateDiscussionPayload = Partial<Pick<Discussion, 'lastMessage' | 'circleVisibility'>>
 
 export const updateDiscussion = async (discussionId: string, update: UpdateDiscussionPayload) => {
 
