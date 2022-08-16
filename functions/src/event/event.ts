@@ -1,14 +1,12 @@
 import { Common } from '../shared/interfaces/commons/Common';
 import { Discussion } from '../shared/interfaces/discussions/Discussion';
 import { DiscussionMessage } from '../shared/interfaces/discussions/DiscussionMessage';
-import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
 import { proposalsDb } from '../proposals/db';
 import { commonsDb } from '../commons/db';
 import { getAllUsers } from '../util/db/userDbService';
 import { subscriptionDb } from '../subscriptions/db';
 import { paymentDb } from '../payments/db/payments';
-import { discussionDb } from '../discussion/db';
-import { discussionMessageDb } from '../discussionMessage/db';
+import { discussionDb, discussionMessageDb } from '../discussion/db';
 import { NOTIFICATIONS_CONFIG } from '../shared/configs/NOTIFICATIONS_CONFIG';
 import { IPayment } from '../shared/interfaces/payments/IPayment';
 import { getCommonNotificationModerators } from '../commons/business';
@@ -118,7 +116,7 @@ export const eventData: Record<string, IEventData> = {
     }
   },
   [EVENT_TYPES.MESSAGE_CREATED]: {
-    eventObject: async (discussionMessageId: string) => (await getDiscussionMessageById(discussionMessageId)).data(),
+    eventObject: async (discussionMessageId: string) => await discussionMessageDb.getDiscussionMessage(discussionMessageId),
 
     notifyUserFilter: async (discussionMessage: DiscussionMessage) => {
       // message can be attached to a discussion or to a proposal (in proposal chat)
@@ -217,7 +215,7 @@ export const eventData: Record<string, IEventData> = {
     }
   },
   [EVENT_TYPES.DISCUSSION_MESSAGE_REPORTED]: {
-    eventObject: async (discussionMessageId: string) => (await getDiscussionMessageById(discussionMessageId)).data(),
+    eventObject: async (discussionMessageId: string) => await discussionMessageDb.getDiscussionMessage(discussionMessageId),
 
     notifyUserFilter: async (discussionMessage: DiscussionMessage) => {
       return await getCommonNotificationModerators(discussionMessage.commonId, ACTIONS.RECEIVE_REPORT_MESSAGE_NOTIFICATION);

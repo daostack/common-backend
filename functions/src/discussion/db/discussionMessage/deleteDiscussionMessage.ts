@@ -5,11 +5,11 @@ import { discussionMessageCollection } from './index';
  * @param  id - the id of the discussion message to be deleted
  * @return The discussionMessage before the deletion
  */
-export const deleteDiscussionMessage = async (id: string): Promise<boolean> => {
+export const deleteDiscussionMessage = async (id: string) => {
 
   await discussionMessageCollection
     .doc(id)
     .delete();
-    
+
   return true;
 };

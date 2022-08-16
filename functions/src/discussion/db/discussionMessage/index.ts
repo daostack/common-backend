@@ -1,10 +1,10 @@
-import { db } from '../../util';
-import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
+import { db } from '../../../util';
+import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
 import { getDiscussionMessage, getDiscussionMessages, getDiscussionMessagsSnapshot, getDiscussionMessagesByOptions } from './getDiscussionMessages';
 import { updateDiscussionMessage } from './updateDiscussionMessage';
 import { deleteDiscussionMessage } from './deleteDiscussionMessage';
 import { addDiscussionMessage } from './addDiscussionMessage';
-import { DiscussionMessage } from '../../shared/interfaces/discussions/DiscussionMessage';
+import { DiscussionMessage } from '../../../shared/interfaces/discussions/DiscussionMessage';
 
 
 export const discussionMessageCollection = db.collection(COLLECTIONS.DiscussionMessage)

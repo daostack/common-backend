@@ -1,6 +1,6 @@
 import admin from 'firebase-admin';
 import QuerySnapshot = admin.firestore.QuerySnapshot;
-import { Discussion } from '../../shared/interfaces/discussions/Discussion';
+import { Discussion } from '../../../shared/interfaces/discussions/Discussion';
 import { discussionCollection } from './';
 
 interface IGetDiscussionsOptions {

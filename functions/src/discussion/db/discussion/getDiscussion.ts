@@ -1,9 +1,9 @@
-import { ArgumentError } from '../../util/errors';
-import { Nullable } from '../../shared/types/Nullable';
-import { Discussion } from '../../shared/interfaces/discussions/Discussion';
-import { NotFoundError } from '../../util/errors';
+import { ArgumentError } from '../../../util/errors';
+import { Nullable } from '../../../shared/types/Nullable';
+import { Discussion } from '../../../shared/interfaces/discussions/Discussion';
+import { NotFoundError } from '../../../util/errors';
 import { discussionCollection } from './index';
-import { GetDiscussionOptions } from '../../shared/interfaces/discussions/GetDiscussionOptions';
+import { GetDiscussionOptions } from '../../../shared/interfaces/discussions/GetDiscussionOptions';
 
 // discussion can be an Discussion doc or a discussion from a Proposal doc
 export const getDiscussion = async (discussionId: string, customOptions?: Partial<GetDiscussionOptions>) => {

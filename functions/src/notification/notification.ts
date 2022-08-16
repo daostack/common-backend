@@ -9,9 +9,9 @@ import { env } from '../shared/configs/env';
 import { proposalsDb } from '../proposals/db';
 import { subscriptionDb } from '../subscriptions/db';
 import { userDb } from '../users/db';
-import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
+import { discussionMessageDb } from '../discussion/db';
 import { getUserById } from '../util/db/userDbService';
-import { discussionDb } from '../discussion/db';
+import { discussionDb } from '../discussion/db/index';
 import { Common } from '../shared/interfaces/commons/Common';
 import { Discussion } from '../shared/interfaces/discussions/Discussion';
 import { ICard } from '../shared/interfaces/payments/cards/ICard';
@@ -198,7 +198,7 @@ export const notifyData: Record<string, IEventObject> = {
   },
   [EVENT_TYPES.DISCUSSION_MESSAGE_REPORTED]: {
     data: async (messageId: string) => {
-      const discussionMessage = (await getDiscussionMessageById(messageId)).data();
+      const discussionMessage = await discussionMessageDb.getDiscussionMessage(messageId);
       const commonId = discussionMessage.commonId
         || (await proposalsDb.get(discussionMessage.discussionId))?.data.args.commonId;
 
@@ -491,7 +491,7 @@ export const notifyData: Record<string, IEventObject> = {
   },
   [EVENT_TYPES.MESSAGE_CREATED]: {
     data: async (messageId: string) => {
-      const discussionMessage = (await getDiscussionMessageById(messageId)).data();
+      const discussionMessage = await discussionMessageDb.getDiscussionMessage(messageId);
       const commonId = discussionMessage.commonId
         || (await proposalsDb.get(discussionMessage.discussionId))?.data.args.commonId;
 

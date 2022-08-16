@@ -1,10 +1,10 @@
 import { v4 } from 'uuid';
 import { firestore } from 'firebase-admin';
 
-import { Discussion } from '../../shared/interfaces/discussions/Discussion';
-import { SharedOmit } from '../../shared/types/SharedOmit';
+import { Discussion } from '../../../shared/interfaces/discussions/Discussion';
+import { SharedOmit } from '../../../shared/types/SharedOmit';
 import { discussionCollection } from './index';
-import { OmittedDiscussionCreationProperties } from '../../shared/types/OmittedDiscussionCreationProperties';
+import { OmittedDiscussionCreationProperties } from '../../../shared/types/OmittedDiscussionCreationProperties';
 
 /**
  * Add the id to the passed discussion object and

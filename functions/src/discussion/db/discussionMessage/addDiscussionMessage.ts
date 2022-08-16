@@ -1,15 +1,15 @@
 import { v4 } from 'uuid';
 import { firestore } from 'firebase-admin';
 
-import { DiscussionMessage } from '../../shared/interfaces/discussions/DiscussionMessage';
 import { discussionMessageCollection } from './index';
+import { DiscussionMessage } from '../../../shared/interfaces/discussions/DiscussionMessage';
 
 
 export const addDiscussionMessage = async (discussionMessage: Omit<DiscussionMessage, 'createTime'>) => {
 
   const id = v4()
 
-  const discussionMessageDoc: DiscussionMessage = {
+  const discussionMessageDoc = {
     ...discussionMessage,
     createTime: firestore.Timestamp.now()
   };

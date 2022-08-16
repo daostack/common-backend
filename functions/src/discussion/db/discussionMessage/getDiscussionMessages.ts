@@ -2,8 +2,8 @@ import admin from 'firebase-admin';
 import QuerySnapshot = admin.firestore.QuerySnapshot;
 
 import { discussionMessageCollection } from './index';
-import { DiscussionMessage } from '../../shared/interfaces/discussions/DiscussionMessage';
-import { Nullable } from '../../shared/types/Nullable';
+import { DiscussionMessage } from '../../../shared/interfaces/discussions/DiscussionMessage';
+import { Nullable } from '../../../shared/types/Nullable';
 
 interface IGetDiscussionMessagesOptions {
   commonId?: string;

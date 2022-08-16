@@ -6,11 +6,13 @@ import { tagValidationSchema } from './tag';
 export const updateDiscussionMessageDataValidationScheme = yup.object({
 
   ownerId: yup.string().required(),
-  
+
+  discussionMessageId: yup.string().required(),
+
   text: yup.string().required(),
 
   images: yup.array(imageValidationSchema).optional(),
 
-  tags: yup.array(tagValidationSchema).optional(),  
+  tags: yup.array(tagValidationSchema).optional(),
 
 });
