@@ -1,5 +1,5 @@
 import * as functions from 'firebase-functions';
-import { IDiscussion } from '../shared/interfaces/discussions/IDiscussion';
+import { Discussion } from '../shared/interfaces/discussions/Discussion';
 
 import { COLLECTIONS } from '../shared/enums/COLLECTIONS';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
@@ -11,7 +11,7 @@ import { commonsDb } from '../commons/db'
 export const onDiscussionCreated = functions.firestore
   .document(`/${COLLECTIONS.Discussion}/{id}`)
   .onCreate(async (discussionSnap) => {
-    const discussion = discussionSnap.data() as IDiscussion;
+    const discussion = discussionSnap.data() as Discussion;
     await countDiscussions(discussion.commonId, +1)
     createEvent({
       userId: discussion.ownerId,
@@ -23,7 +23,7 @@ export const onDiscussionCreated = functions.firestore
 export const onDiscussionDeleted = functions.firestore
   .document(`/${COLLECTIONS.Discussion}/{id}`)
   .onDelete(async (snap) => {
-    const discussion = snap.data() as IDiscussion;
+    const discussion = snap.data() as Discussion;
     await countDiscussions(discussion.commonId, -1);
   });
 

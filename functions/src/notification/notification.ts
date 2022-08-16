@@ -13,7 +13,7 @@ import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
 import { getUserById } from '../util/db/userDbService';
 import { discussionDb } from '../discussion/database';
 import { Common } from '../shared/interfaces/commons/Common';
-import { IDiscussion } from '../shared/interfaces/discussions/IDiscussion';
+import { Discussion } from '../shared/interfaces/discussions/Discussion';
 import { ICard } from '../shared/interfaces/payments/cards/ICard';
 import { ISubscription } from '../shared/interfaces/subscriptions/ISubscription';
 import { IUser } from '../shared/interfaces/IUser';
@@ -531,7 +531,7 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     notification: async ({ discussion, creator, commonData, path }: {
-      discussion: IDiscussion;
+      discussion: Discussion;
       creator: IUser;
       commonData: Common;
       path: string;

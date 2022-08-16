@@ -10,13 +10,13 @@ export const createDiscussionMessageDataValidationScheme = yup.object({
   ownerId: yup.string().required(),
 
   commonId: yup.string().required(),
-  
-  discussionId: yup.string().required(),
+
+  discussionId: yup.string().uuid().required(),
 
   images: yup.array(imageValidationSchema).optional(),
 
-  parentId: yup.string().optional(),
+  parentId: yup.string().uuid().optional(),
 
-  tags: yup.array(tagValidationSchema).optional(),  
+  tags: yup.array(tagValidationSchema).optional(),
 
 });

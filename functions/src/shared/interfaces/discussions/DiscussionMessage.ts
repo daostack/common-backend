@@ -1,10 +1,10 @@
 import { firestore } from 'firebase-admin';
 
 import { Moderation } from '../Moderation';
-import { IDiscussionMessageImage } from './IDiscussionMessageImage'
-import { IDiscussionMessageTag } from './IDiscussionMessageTag'
+import { DiscussionMessageImage } from './DiscussionMessageImage'
+import { DiscussionMessageTag } from './DiscussionMessageTag'
 
-export interface IDiscussionMessage {
+export interface DiscussionMessage {
 
   /**
    * ID of the common which is associated with the parent discussion of this message
@@ -54,11 +54,11 @@ export interface IDiscussionMessage {
   /**
    * Collection of images
    */
-  images?: IDiscussionMessageImage[];
+  images?: DiscussionMessageImage[];
 
   /**
    * Collection of user names that are tagged in this message
    */
-  tags?: IDiscussionMessageTag[];
+  tags?: DiscussionMessageTag[];
 
 }

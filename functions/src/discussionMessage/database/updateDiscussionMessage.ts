@@ -1,6 +1,6 @@
 import { firestore } from 'firebase-admin';
 import { discussionMessageCollection } from './index';
-import { IDiscussionMessage } from '../../shared/interfaces/discussions/IDiscussionMessage';
+import { DiscussionMessage } from '../../shared/interfaces/discussions/DiscussionMessage';
 
 /**
  * Handles updating a discussion message
@@ -8,7 +8,7 @@ import { IDiscussionMessage } from '../../shared/interfaces/discussions/IDiscuss
  * @param  discussionMessage   		- the discussionMessage with the changes
  * @return The discussionMessage after the changes
  */
-export const updateDiscussionMessage = async (discussionMessageId: string, discussionMessage: IDiscussionMessage): Promise<IDiscussionMessage> => {
+export const updateDiscussionMessage = async (discussionMessageId: string, discussionMessage: DiscussionMessage): Promise<DiscussionMessage> => {
 
   const discussionMessageEntity = {
     ...discussionMessage,

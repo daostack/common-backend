@@ -1,5 +1,5 @@
 import * as functions from 'firebase-functions';
-import { IDiscussionMessage } from '../shared/interfaces/discussions/IDiscussionMessage';
+import { DiscussionMessage } from '../shared/interfaces/discussions/DiscussionMessage';
 import { COLLECTIONS } from '../shared/enums/COLLECTIONS';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
 import { createEvent } from '../util/db/eventDbService';
@@ -12,7 +12,7 @@ import { db } from '../settings';
 exports.watchForNewMessages = functions.firestore
   .document(`/${COLLECTIONS.DiscussionMessage}/{id}`)
   .onCreate(async (snap) => {
-    const discussionMessage = snap.data() as IDiscussionMessage;
+    const discussionMessage = snap.data() as DiscussionMessage;
     await countDiscussionMessages(discussionMessage, +1);
     await createEvent({
       userId: discussionMessage.ownerId,
@@ -24,11 +24,11 @@ exports.watchForNewMessages = functions.firestore
 exports.watchForDeletedMessages = functions.firestore
   .document(`/${COLLECTIONS.DiscussionMessage}/{id}`)
   .onDelete(async (snap) => {
-    const discussionMessage = snap.data() as IDiscussionMessage;
+    const discussionMessage = snap.data() as DiscussionMessage;
     await countDiscussionMessages(discussionMessage, -1);
   });
 
-async function countDiscussionMessages(discussionMessage: IDiscussionMessage, v: number) {
+async function countDiscussionMessages(discussionMessage: DiscussionMessage, v: number) {
   const discussionId = discussionMessage.discussionId
   let commonId: string
   try {

@@ -1,17 +1,17 @@
 import { ArgumentError } from '../../util/errors';
 import { Nullable } from '../../shared/types/Nullable';
-import { IDiscussion } from '../../shared/interfaces/discussions/IDiscussion';
+import { Discussion } from '../../shared/interfaces/discussions/Discussion';
 import { NotFoundError } from '../../util/errors';
 import { discussionCollection } from './index';
-import { IGetDiscussionOptions } from '../../shared/interfaces/discussions/IGetDiscussionOptions';
+import { GetDiscussionOptions } from '../../shared/interfaces/discussions/GetDiscussionOptions';
 
 // discussion can be an Discussion doc or a discussion from a Proposal doc
-export const getDiscussion = async (discussionId: string, customOptions?: Partial<IGetDiscussionOptions>) => {
+export const getDiscussion = async (discussionId: string, customOptions?: Partial<GetDiscussionOptions>) => {
   if (!discussionId) {
     throw new ArgumentError('discussionId', discussionId);
   }
 
-  const defaultDiscussionOptions: IGetDiscussionOptions = { throwOnFailure: true };
+  const defaultDiscussionOptions: GetDiscussionOptions = { throwOnFailure: true };
 
   const options = {
     ...defaultDiscussionOptions,
@@ -20,7 +20,7 @@ export const getDiscussion = async (discussionId: string, customOptions?: Partia
 
   const discussion = (await discussionCollection
     .doc(discussionId)
-    .get()).data() as Nullable<IDiscussion>; // | Proposal> @question(for: Moore) Why this can be proposal entity? Does not make any sense to me whatsoever
+    .get()).data() as Nullable<Discussion>; // | Proposal> @question(for: Moore) Why this can be proposal entity? Does not make any sense to me whatsoever
 
   if (!discussion && options.throwOnFailure) {
     throw new NotFoundError(discussionId, 'discussion');

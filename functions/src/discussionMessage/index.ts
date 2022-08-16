@@ -5,22 +5,26 @@ import { createDiscussionMessage } from './business';
 import { updateDiscussionMessage } from './business';
 import { deleteDiscussionMessage } from './business';
 import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
+import { createDiscussionMessageDataValidationScheme } from '../shared/schemas/createDiscussionMessage';
 
 const discussionMessages = commonRouter();
 
 discussionMessages.post('/create', async (req, res, next) => (
   await responseExecutor(
     async () => {
-      return await createDiscussionMessage({
+
+      const validated = await createDiscussionMessageDataValidationScheme.validate({
         ...req.body,
         ownerId: req.user.uid
       });
+
+      return await createDiscussionMessage(validated);
     }, {
-      req,
-      res,
-      next,
-      successMessage: 'Discussion Message created successfully'
-    })
+    req,
+    res,
+    next,
+    successMessage: 'Discussion Message created successfully'
+  })
 ));
 
 discussionMessages.post('/update', async (req, res, next) => (
@@ -30,16 +34,16 @@ discussionMessages.post('/update', async (req, res, next) => (
       const id = payload.id
       delete payload.id
       return await updateDiscussionMessage(
-        id, { 
+        id, {
         ...payload,
         ownerId: req.user.uid
       });
     }, {
-      req,
-      res,
-      next,
-      successMessage: 'Discussion Message updated successfully'
-    })
+    req,
+    res,
+    next,
+    successMessage: 'Discussion Message updated successfully'
+  })
 ));
 
 discussionMessages.post('/delete', async (req, res, next) => (
@@ -50,11 +54,11 @@ discussionMessages.post('/delete', async (req, res, next) => (
         req.user.uid
       );
     }, {
-      req,
-      res,
-      next,
-      successMessage: 'Discussion Message deleted successfully'
-    })
+    req,
+    res,
+    next,
+    successMessage: 'Discussion Message deleted successfully'
+  })
 ));
 
 export const discussionMessagesApp = functions

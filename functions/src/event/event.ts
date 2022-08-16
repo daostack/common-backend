@@ -1,6 +1,6 @@
 import { Common } from '../shared/interfaces/commons/Common';
-import { IDiscussion } from '../shared/interfaces/discussions/IDiscussion';
-import { IDiscussionMessage } from '../shared/interfaces/discussions/IDiscussionMessage';
+import { Discussion } from '../shared/interfaces/discussions/Discussion';
+import { DiscussionMessage } from '../shared/interfaces/discussions/DiscussionMessage';
 import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
 import { proposalsDb } from '../proposals/db';
 import { commonsDb } from '../commons/db';
@@ -71,7 +71,7 @@ const limitRecipients = async (discussionOwner: string, discussionId: string, di
     const messages = await discussionMessageDb.getDiscussionMessagsSnapshot(discussionId, NOTIFICATIONS_CONFIG.MESSAGES_LIMIT, lastDoc);
     // the last doc from which to start counting the next batch of messages
     lastDoc = messages[messages.length - 1];
-    users = messages.map(message => (message.data() as IDiscussionMessage).ownerId);
+    users = messages.map(message => (message.data() as DiscussionMessage).ownerId);
     // when this is the first comment, users will be empty, discussionOwner should get this notification, if we get here after a few baches, it's fine
     messages.length < NOTIFICATIONS_CONFIG.MESSAGES_LIMIT && users.push(discussionOwner);
     didBreak = handleUserFilter(users, userFilter);
@@ -120,7 +120,7 @@ export const eventData: Record<string, IEventData> = {
   [EVENT_TYPES.MESSAGE_CREATED]: {
     eventObject: async (discussionMessageId: string) => (await getDiscussionMessageById(discussionMessageId)).data(),
 
-    notifyUserFilter: async (discussionMessage: IDiscussionMessage) => {
+    notifyUserFilter: async (discussionMessage: DiscussionMessage) => {
       // message can be attached to a discussion or to a proposal (in proposal chat)
       const discussionId = discussionMessage.discussionId;
       const discussion = (await discussionDb.getDiscussion(discussionId, { throwOnFailure: false }));
@@ -132,7 +132,7 @@ export const eventData: Record<string, IEventData> = {
   [EVENT_TYPES.DISCUSSION_CREATED]: {
     eventObject: async (discussionId: string) => (await discussionDb.getDiscussion(discussionId)),
 
-    notifyUserFilter: async (discussion: IDiscussion) => {
+    notifyUserFilter: async (discussion: Discussion) => {
       const common = await commonsDb.get(discussion.commonId);
       const members = (await CommonMembersSubcollection(common.id).get()).docs.map(member => member.id);
       return excludeOwner(members, discussion.ownerId);
@@ -219,7 +219,7 @@ export const eventData: Record<string, IEventData> = {
   [EVENT_TYPES.DISCUSSION_MESSAGE_REPORTED]: {
     eventObject: async (discussionMessageId: string) => (await getDiscussionMessageById(discussionMessageId)).data(),
 
-    notifyUserFilter: async (discussionMessage: IDiscussionMessage) => {
+    notifyUserFilter: async (discussionMessage: DiscussionMessage) => {
       return await getCommonNotificationModerators(discussionMessage.commonId, ACTIONS.RECEIVE_REPORT_MESSAGE_NOTIFICATION);
     }
   },
@@ -235,7 +235,7 @@ export const eventData: Record<string, IEventData> = {
       (await discussionDb.getDiscussion(discussionId, { throwOnFailure: false }))
       || (await proposalsDb.get(discussionId)),
 
-    notifyUserFilter: async (discussion: IDiscussion) => {
+    notifyUserFilter: async (discussion: Discussion) => {
       return await getCommonNotificationModerators(discussion.commonId, ACTIONS.RECEIVE_REPORT_DISCUSSION_NOTIFICATION);
     }
   },

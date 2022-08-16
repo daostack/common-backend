@@ -1,7 +1,7 @@
 import { discussionDb } from '../database';
 import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { IDiscussion } from '../../shared/interfaces/discussions/IDiscussion';
+import { Discussion } from '../../shared/interfaces/discussions/Discussion';
 import { CreateDiscussionPayload } from '../../shared/types/CreateDiscussionPayload';
 import { createDiscussionDataValidationScheme } from '../../shared/schemas/createDiscussion';
 
@@ -15,7 +15,7 @@ import { createDiscussionDataValidationScheme } from '../../shared/schemas/creat
  *
  * @returns - The created common
  */
-export const createDiscussion = async (payload: CreateDiscussionPayload): Promise<IDiscussion> => {
+export const createDiscussion = async (payload: CreateDiscussionPayload): Promise<Discussion> => {
 
   const validated = await createDiscussionDataValidationScheme.validate(payload);
 

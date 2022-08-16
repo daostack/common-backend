@@ -1,10 +1,10 @@
 import { discussionMessageDb } from '../database';
 import { CommonError } from '../../util/errors';
-import { IDiscussionMessage } from '../../shared/interfaces/discussions/IDiscussionMessage';
+import { DiscussionMessage } from '../../shared/interfaces/discussions/DiscussionMessage';
 
-export const deleteDiscussionMessage = async (id: string, userId: string): Promise<IDiscussionMessage> => {
+export const deleteDiscussionMessage = async (id: string, userId: string): Promise<DiscussionMessage> => {
 
-  const curr: IDiscussionMessage = await discussionMessageDb.getDiscussionMessage(id)
+  const curr: DiscussionMessage = await discussionMessageDb.getDiscussionMessage(id)
 
   if (!curr || curr.ownerId != userId) {
     throw new CommonError('You cannot delete this discussion message');

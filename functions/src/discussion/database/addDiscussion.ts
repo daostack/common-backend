@@ -1,7 +1,7 @@
 import { v4 } from 'uuid';
 import { firestore } from 'firebase-admin';
 
-import { IDiscussion } from '../../shared/interfaces/discussions/IDiscussion';
+import { Discussion } from '../../shared/interfaces/discussions/Discussion';
 import { SharedOmit } from '../../shared/types/SharedOmit';
 import { discussionCollection } from './index';
 import { OmittedDiscussionCreationProperties } from '../../shared/types/OmittedDiscussionCreationProperties';
@@ -13,9 +13,9 @@ import { OmittedDiscussionCreationProperties } from '../../shared/types/OmittedD
  * @param discussion - The discussion that we want to save
  */
 
-export const addDiscussion = async (discussion: SharedOmit<IDiscussion, OmittedDiscussionCreationProperties>): Promise<IDiscussion> => {
+export const addDiscussion = async (discussion: SharedOmit<Discussion, OmittedDiscussionCreationProperties>): Promise<Discussion> => {
 
-  const discussionDoc: IDiscussion = {
+  const discussionDoc: Discussion = {
     id: v4(),
     createdAt: firestore.Timestamp.fromDate(new Date()),
     updatedAt: firestore.Timestamp.fromDate(new Date()),

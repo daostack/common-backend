@@ -1,9 +1,9 @@
 import { discussionMessageDb } from '../database';
 import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { IDiscussionMessage } from '../../shared/interfaces/discussions/IDiscussionMessage';
+import { DiscussionMessage } from '../../shared/interfaces/discussions/DiscussionMessage';
 import { CreateDiscussionMessagePayload } from '../../shared/types/CreateDiscussionMessagePayload';
-import { createDiscussionMessageDataValidationScheme } from '../../shared/schemas/createDiscussionMessage';
+import { userDb } from '../../users/db';
 
 /**
  * Creates discussionMessage for the provided payload.
@@ -15,23 +15,22 @@ import { createDiscussionMessageDataValidationScheme } from '../../shared/schema
  *
  * @returns - The created common
  */
-export const createDiscussionMessage = async (payload: CreateDiscussionMessagePayload): Promise<IDiscussionMessage> => {
+export const createDiscussionMessage = async (payload: CreateDiscussionMessagePayload): Promise<DiscussionMessage> => {
 
-  const validated = await createDiscussionMessageDataValidationScheme.validate(payload);
+  const user = await userDb.get(payload.ownerId);
 
-  const partial = {
-    text: validated.text,
-    ownerId: validated.ownerId,
-    commonId: validated.commonId,
-    discussionId: validated.discussionId,
-    images: validated.images,
-    parentId: validated.parentId,
-    tags: validated.tags
-  }
+  const discussionMessage = await discussionMessageDb.addDiscussionMessage({
+    text: payload.text,
+    ownerId: payload.ownerId,
+    commonId: payload.commonId,
+    discussionId: payload.discussionId,
+    images: payload.images,
+    parentId: payload.parentId,
+    tags: payload.tags,
+    ownerAvatar: user.photoURL,
+    ownerName: `${user.firstName}  ${user.lastName}`,
+  })
 
-  const discussionMessage = await discussionMessageDb.addDiscussionMessage(partial)
-
-  // Broadcast the discussion created event
   await createEvent({
     userId: discussionMessage.ownerId,
     type: EVENT_TYPES.MESSAGE_CREATED

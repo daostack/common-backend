@@ -2,7 +2,7 @@ import admin from 'firebase-admin';
 import QuerySnapshot = admin.firestore.QuerySnapshot;
 
 import { discussionMessageCollection } from './index';
-import { IDiscussionMessage } from '../../shared/interfaces/discussions/IDiscussionMessage';
+import { DiscussionMessage } from '../../shared/interfaces/discussions/DiscussionMessage';
 import { Nullable } from '../../shared/types/Nullable';
 
 interface IGetDiscussionMessagesOptions {
@@ -11,17 +11,17 @@ interface IGetDiscussionMessagesOptions {
   parentId?: string;
 }
 
-export const getDiscussionMessage = async (discussionMessageId: string): Promise<IDiscussionMessage> => {
+export const getDiscussionMessage = async (discussionMessageId: string): Promise<DiscussionMessage> => {
   const discussionMessage = (await discussionMessageCollection
     .doc(discussionMessageId)
-    .get()).data() as Nullable<IDiscussionMessage>;
+    .get()).data() as Nullable<DiscussionMessage>;
   return discussionMessage
 };
 
-export const getDiscussionMessages = async (discussionId: string, limit = 1, startDoc = null): Promise<IDiscussionMessage[]> => {
+export const getDiscussionMessages = async (discussionId: string, limit = 1, startDoc = null): Promise<DiscussionMessage[]> => {
   const discussionMessagesSnapshot = await getDiscussionMessagsSnapshot(discussionId, limit, startDoc);
   return discussionMessagesSnapshot
-    .map(message => message.data() as IDiscussionMessage);
+    .map(message => message.data() as DiscussionMessage);
 };
 
 export const getDiscussionMessagsSnapshot = async (discussionId: string, limit = 1, startDoc = null): Promise<any> => {
@@ -36,11 +36,11 @@ export const getDiscussionMessagsSnapshot = async (discussionId: string, limit =
 
   return (await discussionMessageQuery
     .limit(limit)
-    .get() as QuerySnapshot<IDiscussionMessage>)
+    .get() as QuerySnapshot<DiscussionMessage>)
     .docs;
 };
 
-export const getDiscussionMessagesByOptions = async (options: IGetDiscussionMessagesOptions): Promise<IDiscussionMessage[]> => {
+export const getDiscussionMessagesByOptions = async (options: IGetDiscussionMessagesOptions): Promise<DiscussionMessage[]> => {
   let discussionMessagesQuery: any = discussionMessageCollection;
 
   if (options.commonId) {
@@ -55,6 +55,6 @@ export const getDiscussionMessagesByOptions = async (options: IGetDiscussionMess
     discussionMessagesQuery = discussionMessagesQuery.where('parentId', '==', options.parentId);
   }
 
-  return (await discussionMessagesQuery.get() as QuerySnapshot<IDiscussionMessage>)
+  return (await discussionMessagesQuery.get() as QuerySnapshot<DiscussionMessage>)
     .docs.map(x => x.data());
 };

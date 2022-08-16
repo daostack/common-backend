@@ -1,7 +1,7 @@
 import { ItemType } from '../../shared/types/ItemType';
 import { Proposal } from '../../shared/interfaces/proposals/Proposal';
-import { IDiscussion } from '../../shared/interfaces/discussions/IDiscussion';
-import { IDiscussionMessage } from '../../shared/interfaces/discussions/IDiscussionMessage';
+import { Discussion } from '../../shared/interfaces/discussions/Discussion';
+import { DiscussionMessage } from '../../shared/interfaces/discussions/DiscussionMessage';
 import { discussionDb } from '../../discussion/database';
 import { discussionMessageDb } from '../../discussionMessage/database';
 import { proposalsDb } from '../../proposals/db';
@@ -23,11 +23,11 @@ export const updateEntity = async (itemId: string, item: RecursivePartial<ItemTy
   switch (type) {
     case MODERATION_TYPES.discussion:
       eventType = EVENT_TYPES.DISCUSSION_REPORTED;
-      await discussionDb.updateDiscussion(itemId, item as IDiscussion);
+      await discussionDb.updateDiscussion(itemId, item as Discussion);
       break;
     case MODERATION_TYPES.discussionMessage:
       eventType = EVENT_TYPES.DISCUSSION_MESSAGE_REPORTED;
-      await discussionMessageDb.updateDiscussionMessage(itemId, item as IDiscussionMessage);
+      await discussionMessageDb.updateDiscussionMessage(itemId, item as DiscussionMessage);
       break;
     case MODERATION_TYPES.proposals:
       eventType = EVENT_TYPES.PROPOSAL_REPORTED;

@@ -1,4 +1,4 @@
-export interface IDiscussionFile {
+export interface DiscussionFile {
     /**
      * The URL of where the file is
      */

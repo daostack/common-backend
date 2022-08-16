@@ -1,4 +1,4 @@
-export interface IDiscussionMessageImage {
+export interface DiscussionMessageTag {
     /**
      * The URL of where the image is
      */
