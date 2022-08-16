@@ -11,7 +11,7 @@ import { subscriptionDb } from '../subscriptions/db';
 import { userDb } from '../users/db';
 import { getDiscussionMessageById } from '../util/db/discussionMessagesDb';
 import { getUserById } from '../util/db/userDbService';
-import { discussionDb } from '../discussion/database';
+import { discussionDb } from '../discussion/db';
 import { Common } from '../shared/interfaces/commons/Common';
 import { Discussion } from '../shared/interfaces/discussions/Discussion';
 import { ICard } from '../shared/interfaces/payments/cards/ICard';

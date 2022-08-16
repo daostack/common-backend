@@ -1,4 +1,4 @@
-import { discussionMessageDb } from '../database';
+import { discussionMessageDb } from '../db';
 import { CommonError } from '../../util/errors';
 import { DiscussionMessage } from '../../shared/interfaces/discussions/DiscussionMessage';
 

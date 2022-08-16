@@ -1,7 +1,7 @@
 import { firestore } from 'firebase-admin';
 import WriteResult = firestore.WriteResult;
 
-import { discussionDb } from '../database';
+import { discussionDb } from '../db';
 import { CommonError } from '../../util/errors';
 import { updateDiscussionDataValidationSchema } from '../../shared/schemas/updateDiscussion';
 import { UpdateDiscussionPayload } from '../../shared/types/UpdateDiscussionPayload';

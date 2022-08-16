@@ -1,4 +1,4 @@
-import { discussionMessageDb } from '../database';
+import { discussionMessageDb } from '../db';
 import { ArgumentError, CommonError } from '../../util/errors';
 import { updateDiscussionMessageDataValidationScheme } from '../../shared/schemas/updateDiscussionMessage';
 import { UpdateDiscussionMessagePayload } from '../../shared/types/UpdateDiscussionMessagePayload';

@@ -16,11 +16,11 @@ discussions.post('/update', async (req, res, next) => (
         userId: req.user.uid
       });
     }, {
-      req,
-      res,
-      next,
-      successMessage: 'Discussion updated successfully'
-    })
+    req,
+    res,
+    next,
+    successMessage: 'Discussion updated successfully'
+  })
 ));
 
 discussions.post('/create', async (req, res, next) => (
@@ -31,12 +31,14 @@ discussions.post('/create', async (req, res, next) => (
         ownerId: req.user.uid
       });
     }, {
-      req,
-      res,
-      next,
-      successMessage: 'Discussion created successfully'
-    })
+    req,
+    res,
+    next,
+    successMessage: 'Discussion created successfully'
+  })
 ));
+
+
 
 export const discussionApp = functions
   .runWith(RUNTIME_OPTIONS)

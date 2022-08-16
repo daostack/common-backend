@@ -1,4 +1,4 @@
-import { discussionDb } from '../database';
+import { discussionDb } from '../db';
 import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { Discussion } from '../../shared/interfaces/discussions/Discussion';

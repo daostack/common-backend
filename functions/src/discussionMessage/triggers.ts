@@ -3,7 +3,7 @@ import { DiscussionMessage } from '../shared/interfaces/discussions/DiscussionMe
 import { COLLECTIONS } from '../shared/enums/COLLECTIONS';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
 import { createEvent } from '../util/db/eventDbService';
-import { discussionDb } from '../discussion/database'
+import { discussionDb } from '../discussion/db'
 import { commonsDb } from '../commons/db'
 import { num } from '../util/helpers/numeric'
 import { proposalsDb } from '../proposals/db';

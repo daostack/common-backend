@@ -21,10 +21,8 @@ const createSubscriptionPaymentValidationSchema = yup.object({
 
 
 export const createSubscriptionPayment = async (payload): Promise<IPayment> => {
-  // Validate the data
   const validatedPayload = await createSubscriptionPaymentValidationSchema.validate(payload);
 
-  // Find the subscription and the proposal for it
   const subscription = await subscriptionDb.get(validatedPayload.subscriptionId);
 
   const payment = await chargeBuyerTokenImmediateContribution({ commonId: subscription.metadata.common.id, subscriptionId: payload.subscriptionId, amount: subscription.amount, userId: subscription.userId });
