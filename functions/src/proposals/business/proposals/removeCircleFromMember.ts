@@ -52,13 +52,17 @@ export const removeCircleFromMember = async (proposalId: string) => {
             action: SET_CIRCLES_BINARY_ACTION.REMOVE
         })
 
+        const circlesIdsSet = new Set([...commonMember.circlesIds])
+        circlesIdsSet.delete(circleId);
+        const circlesIds = [...circlesIdsSet]
+
         await CommonMembersSubcollectionDb.transactional.update(
             {
                 transaction,
                 commonMemberId: commonMember.id,
                 commonId: governance.commonId,
                 update:
-                    { circles: newCircleBinary, allowedActions, allowedProposals }
+                    { circles: newCircleBinary, circlesIds, allowedActions, allowedProposals }
             })
 
         await proposalsDb.transactional.update(transaction, proposal.id, { state: PROPOSAL_STATE.COMPLETED })

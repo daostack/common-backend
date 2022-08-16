@@ -7,6 +7,7 @@ export interface CommonMember {
     readonly userId: string;
     joinedAt: firestore.Timestamp;
     circles: number
+    circlesIds: string[]
     allowedActions: AllowedActions,
     allowedProposals: AllowedProposals
     tokenBalance: number;
