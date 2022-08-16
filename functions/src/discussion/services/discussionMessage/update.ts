@@ -3,7 +3,7 @@ import { discussionMessageDb } from "../../db"
 
 
 export const updateDiscussionMessageService = async (payload: UpdateDiscussionMessagePayload) => {
-    return discussionMessageDb.updateDiscussionMessage(payload.discussionMessageId, {
+    return await discussionMessageDb.updateDiscussionMessage(payload.discussionMessageId, {
         text: payload.text,
         images: payload.images,
         tags: payload.tags

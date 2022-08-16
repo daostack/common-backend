@@ -6,5 +6,5 @@ export const updateLastMessage = async (discussionId: string) => {
 
     if (!discussionId) throw new ArgumentError('discussionId', discussionId)
 
-    return discussionDb.updateDiscussion(discussionId, { lastMessage: firestore.Timestamp.now() });
+    return await discussionDb.updateDiscussion(discussionId, { lastMessage: firestore.Timestamp.now() });
 };
