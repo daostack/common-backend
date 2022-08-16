@@ -61,4 +61,9 @@ export interface Discussion extends BaseEntity {
    */
   messageCount: number;
 
+  /**
+   * A discussion can be linked to a proposal, if it does - proposalId will exist.
+   */
+  proposalId?: string;
+
 }

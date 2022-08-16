@@ -4,6 +4,7 @@ import QuerySnapshot = admin.firestore.QuerySnapshot;
 import { discussionMessageCollection } from './index';
 import { DiscussionMessage } from '../../../shared/interfaces/discussions/DiscussionMessage';
 import { Nullable } from '../../../shared/types/Nullable';
+import { NotFoundError } from '../../../util/errors';
 
 interface IGetDiscussionMessagesOptions {
   commonId?: string;
@@ -11,10 +12,12 @@ interface IGetDiscussionMessagesOptions {
   parentId?: string;
 }
 
-export const getDiscussionMessage = async (discussionMessageId: string): Promise<DiscussionMessage> => {
+export const getDiscussionMessage = async (discussionMessageId: string, throws = false) => {
   const discussionMessage = (await discussionMessageCollection
     .doc(discussionMessageId)
-    .get()).data() as Nullable<DiscussionMessage>;
+    .get())?.data() as Nullable<DiscussionMessage>;
+
+  if (!discussionMessage && throws) throw new NotFoundError(discussionMessageId, 'discussionMessage');
   return discussionMessage
 };
 

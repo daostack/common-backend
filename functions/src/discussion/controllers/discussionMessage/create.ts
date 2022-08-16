@@ -2,6 +2,7 @@ import { responseExecutor } from "../../../util";
 import { Request, Response, NextFunction } from "express";
 import { createDiscussionMessageDataValidationScheme } from "../../../shared/schemas/createDiscussionMessage";
 import { createDiscussionMessageService } from "../../services";
+import { discussionDb } from "../../db";
 
 export const createDiscussionMessage = async (req: Request, res: Response, next: NextFunction) => (
     await responseExecutor(
@@ -11,6 +12,8 @@ export const createDiscussionMessage = async (req: Request, res: Response, next:
                 ...req.body,
                 ownerId: req.user.uid
             });
+
+            await discussionDb.getDiscussion(validated.discussionId, { throwOnFailure: true })
 
             return await createDiscussionMessageService(validated);
         }, {

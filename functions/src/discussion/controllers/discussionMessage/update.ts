@@ -3,7 +3,6 @@ import { Request, Response, NextFunction } from "express";
 import { updateDiscussionMessageDataValidationScheme } from '../../../shared/schemas/updateDiscussionMessage';
 import { discussionMessageDb } from "../../db";
 import { updateDiscussionMessageService } from "../../services";
-import { CommonError } from "../../../util/errors";
 
 
 export const updateDiscussionMessage = async (req: Request, res: Response, next: NextFunction) => (
@@ -12,9 +11,7 @@ export const updateDiscussionMessage = async (req: Request, res: Response, next:
 
             const validatedPayload = await updateDiscussionMessageDataValidationScheme.validate(req.body);
 
-            const exists = await discussionMessageDb.getDiscussionMessage(validatedPayload.discussionMessageId)
-
-            if (!exists) throw new CommonError('You cannot update this discussion message', { message: exists, validatedPayload });
+            await discussionMessageDb.getDiscussionMessage(validatedPayload.discussionMessageId, true)
 
             return await updateDiscussionMessageService(validatedPayload);
 
