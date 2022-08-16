@@ -14,11 +14,11 @@ const discussions = commonRouter();
 
 discussions.post('/create', createDiscussion);
 
-discussions.post('/message/create', createDiscussionMessage);
+discussions.post('/message', createDiscussionMessage);
 
-discussions.patch('/message/update', updateDiscussionMessage);
+discussions.patch('/message', updateDiscussionMessage);
 
-discussions.delete('/message/delete', deleteDiscussionMessage);
+discussions.delete('/message', deleteDiscussionMessage);
 
 export const discussionApp = functions
   .runWith(RUNTIME_OPTIONS)
