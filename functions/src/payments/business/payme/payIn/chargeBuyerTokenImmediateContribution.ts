@@ -1,5 +1,4 @@
 import { v4 } from "uuid";
-import { validate } from '../../../../util/validate';
 import { UnauthorizedError, NotFoundError, CommonError } from "../../../../util/errors";
 import { paymePayInProvider } from "../../../providers/payme/payIn";
 import { getSellerStoreKey, md5Verification } from '../../../providers/payme/utils';
@@ -50,11 +49,11 @@ export const chargeBuyerTokenImmediateContribution = async ({ subscriptionId, co
         market_fee: 0
     }
 
-    await validate(data, chargeBuyerTokenRequestValidationSchema);
+    const validatedData = await chargeBuyerTokenRequestValidationSchema.validate(data);
 
-    logger.notice('Attempting to charge card - Common immediate contribution', { commonId }, data);
+    logger.notice('Attempting to charge card - Common immediate contribution', { commonId }, validatedData);
 
-    const chargeBuyerTokenResponse: IChargeBuyerTokenResponse = await paymePayInProvider.chargeBuyerToken(data);
+    const chargeBuyerTokenResponse: IChargeBuyerTokenResponse = await paymePayInProvider.chargeBuyerToken(validatedData);
 
     const {
         payme_transaction_id,

@@ -1,5 +1,5 @@
 import { CommonError } from '../../util/errors';
-import { responseExecutor, validate } from '../../util';
+import { responseExecutor } from '../../util';
 import { updateSubscriptionBusiness } from '../business';
 import { subscriptionDb } from '../db';
 import { updateSubscriptionValidationSchema } from '../../shared/schemas/updateSubscription';
@@ -7,17 +7,15 @@ import { updateSubscriptionValidationSchema } from '../../shared/schemas/updateS
 export const update = async (req, res, next) => {
   await responseExecutor(async () => {
 
-    await validate(req.body, updateSubscriptionValidationSchema);
+    const validatedData = await updateSubscriptionValidationSchema.validate(req.body);
 
-    let subscription = await subscriptionDb.get( req.body.subscriptionId as string );
+    const subscription = await subscriptionDb.get(validatedData.subscriptionId);
 
     if (subscription.userId !== req.user.uid) {
       throw new CommonError(`Cannot update subscription that is not yours`);
     }
 
-    subscription.amount = req.body.amount
-
-    await updateSubscriptionBusiness(subscription);
+    await updateSubscriptionBusiness({ ...subscription, amount: validatedData.amount });
 
   }, {
     req,

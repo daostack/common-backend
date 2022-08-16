@@ -1,4 +1,3 @@
-import { validate } from '../../util/validate';
 import { discussionMessageDb } from '../database';
 import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
@@ -18,16 +17,16 @@ import { createDiscussionMessageDataValidationScheme } from '../../shared/schema
  */
 export const createDiscussionMessage = async (payload: CreateDiscussionMessagePayload): Promise<IDiscussionMessage> => {
 
-  await validate(payload, createDiscussionMessageDataValidationScheme);
+  const validated = await createDiscussionMessageDataValidationScheme.validate(payload);
 
   const partial = {
-    text: payload.text,
-    ownerId: payload.ownerId,
-    commonId: payload.commonId,
-    discussionId: payload.discussionId,
-    images: payload.images,
-    parentId: payload.parentId,
-    tags: payload.tags
+    text: validated.text,
+    ownerId: validated.ownerId,
+    commonId: validated.commonId,
+    discussionId: validated.discussionId,
+    images: validated.images,
+    parentId: validated.parentId,
+    tags: validated.tags
   }
 
   const discussionMessage = await discussionMessageDb.addDiscussionMessage(partial)

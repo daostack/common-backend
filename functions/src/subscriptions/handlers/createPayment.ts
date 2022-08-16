@@ -1,6 +1,5 @@
 import * as yup from 'yup';
 
-import { validate } from '../../util/validate';
 import { subscriptionDb } from '../db';
 import { IPayment } from '../../shared/interfaces/payments/IPayment';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
@@ -21,12 +20,12 @@ const createSubscriptionPaymentValidationSchema = yup.object({
 });
 
 
-export const createSubscriptionPayment = async (payload: yup.InferType<typeof createSubscriptionPaymentValidationSchema>): Promise<IPayment> => {
+export const createSubscriptionPayment = async (payload): Promise<IPayment> => {
   // Validate the data
-  await validate(payload, createSubscriptionPaymentValidationSchema);
+  const validatedPayload = await createSubscriptionPaymentValidationSchema.validate(payload);
 
   // Find the subscription and the proposal for it
-  const subscription = await subscriptionDb.get(payload.subscriptionId);
+  const subscription = await subscriptionDb.get(validatedPayload.subscriptionId);
 
   const payment = await chargeBuyerTokenImmediateContribution({ commonId: subscription.metadata.common.id, subscriptionId: payload.subscriptionId, amount: subscription.amount, userId: subscription.userId });
 

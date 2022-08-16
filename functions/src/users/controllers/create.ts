@@ -1,5 +1,4 @@
 import { responseExecutor } from '../../util/responseExecutor';
-import { validate } from '../../util/validate';
 import { createUserValidationSchema } from '../../shared/schemas/createUser';
 import { usersService } from '../services';
 import { auth } from 'firebase-admin';
@@ -26,7 +25,7 @@ export const createUser = async (req, res, next) => {
 
       if (await userDb.get(userId, false)) throw new CommonError("user already exists", { userId })
 
-      const validatedUser = await validate(req.body, createUserValidationSchema);
+      const validatedUser = await createUserValidationSchema.validate(req.body);
 
       return await usersService.create({ ...validatedUser, email, uid: userId });
     }, {

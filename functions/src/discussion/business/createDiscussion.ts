@@ -1,13 +1,9 @@
-import { validate } from '../../util/validate';
 import { discussionDb } from '../database';
 import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { IDiscussion } from '../../shared/interfaces/discussions/IDiscussion';
 import { CreateDiscussionPayload } from '../../shared/types/CreateDiscussionPayload';
 import { createDiscussionDataValidationScheme } from '../../shared/schemas/createDiscussion';
-import { Nullable } from '../../shared/types/Nullable';
-import { IDiscussionFile } from '../../shared/interfaces/discussions/IDiscussionFile';
-import { IDiscussionImage } from '../../shared/interfaces/discussions/IDiscussionImage';
 
 /**
  * Creates discussion for the provided payload.
@@ -21,18 +17,18 @@ import { IDiscussionImage } from '../../shared/interfaces/discussions/IDiscussio
  */
 export const createDiscussion = async (payload: CreateDiscussionPayload): Promise<IDiscussion> => {
 
-  await validate(payload, createDiscussionDataValidationScheme);
+  const validated = await createDiscussionDataValidationScheme.validate(payload);
 
-  let p = {
-    title: payload.title,
-    message: payload.message,
-    ownerId: payload.ownerId,
-    commonId: payload.commonId,
-    images: payload.images as Nullable<IDiscussionImage[]> || [],
-    files: payload.files as Nullable<IDiscussionFile[]> || []
+  const dicsussionPayload = {
+    title: validated.title,
+    message: validated.message,
+    ownerId: validated.ownerId,
+    commonId: validated.commonId,
+    images: validated.images || [],
+    files: validated.files || []
   }
 
-  const discussion = await discussionDb.addDiscussion(p)
+  const discussion = await discussionDb.addDiscussion(dicsussionPayload)
 
   // Broadcast the discussion created event
   await createEvent({
