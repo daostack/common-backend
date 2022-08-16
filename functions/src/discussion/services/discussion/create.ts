@@ -12,8 +12,9 @@ export const createDiscussionService = async (payload: CreateDiscussionPayload) 
         message: payload.message,
         ownerId: payload.ownerId,
         commonId: payload.commonId,
-        images: payload.images || [],
-        files: payload.files || []
+        images: payload.images,
+        files: payload.files,
+        circleVisibility: payload.circleVisibility
     }
 
     const discussion = await discussionDb.addDiscussion(discussionPayload)

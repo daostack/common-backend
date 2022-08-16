@@ -66,4 +66,10 @@ export interface Discussion extends BaseEntity {
    */
   proposalId?: string;
 
+
+  /**
+   * If array is empty, everyone in common can view.
+   * If discussion is attached to a proposal, this field will be not exist.
+   */
+  circleVisibility?: string[];
 }

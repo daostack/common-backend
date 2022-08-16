@@ -10,6 +10,8 @@ export interface CreateDiscussionPayload {
 
     files: { value: string }[],
 
-    images: { value: string }[]
+    images: { value: string }[],
+
+    circleVisibility: string[]
 
 }
