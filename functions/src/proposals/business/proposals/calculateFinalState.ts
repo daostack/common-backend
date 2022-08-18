@@ -13,8 +13,6 @@ export const calculateFinalState = ({ votes, global }: CalculateFinalStateArgs) 
     const { weightedApproved, weightedRejected, total, totalMembersWithVotingRight } = votes;
     const { maxReject, minApprove, quorum } = global
 
-    logger.notice({ votes, global })
-
     if (!totalMembersWithVotingRight) return PROPOSAL_STATE.FAILED
 
     if (minApprove === 0 && quorum === 0) {
