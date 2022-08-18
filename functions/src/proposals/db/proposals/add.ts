@@ -25,7 +25,8 @@ export const addProposal = async (proposal: OmittedConstantProposalKeys) => {
         ownerId: proposal.data.args.proposerId,
         commonId: proposal.data.args.commonId,
         files: proposal.data.args.files,
-        images: proposal.data.args.images
+        images: proposal.data.args.images,
+        proposalId: id
     })
 
     const proposalDoc = {

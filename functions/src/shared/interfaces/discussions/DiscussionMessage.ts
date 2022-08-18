@@ -1,10 +1,10 @@
-import { firestore } from 'firebase-admin';
+import { BaseEntity } from '../BaseEntity';
 
 import { Moderation } from '../Moderation';
 import { DiscussionMessageImage } from './DiscussionMessageImage'
 import { DiscussionMessageTag } from './DiscussionMessageTag'
 
-export interface DiscussionMessage {
+export interface DiscussionMessage extends BaseEntity {
 
   /**
    * ID of the common which is associated with the parent discussion of this message
@@ -30,11 +30,6 @@ export interface DiscussionMessage {
    * The content of the message
    */
   text: string;
-
-  /**
-   * Time of creation
-   */
-  createTime: firestore.Timestamp;
 
   /**
    * Image URLs of the user's avatar
