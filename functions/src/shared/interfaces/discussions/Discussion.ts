@@ -1,9 +1,8 @@
 import { firestore } from 'firebase-admin';
+import { Link } from '../../schemas/link';
 
 import { BaseEntity } from '../BaseEntity';
 import { Moderation } from '../Moderation';
-import { DiscussionFile } from './DiscussionFile';
-import { DiscussionImage } from './DiscussionImage';
 
 export interface Discussion extends BaseEntity {
   /**
@@ -39,12 +38,12 @@ export interface Discussion extends BaseEntity {
   /**
    * File URLs the discussion owner added in discussion creation
    */
-  files: DiscussionFile[];
+  files: Link[];
 
   /**
    * Image URLs the discussion owner added in discussion creation
    */
-  images: DiscussionImage[];
+  images: Link[];
 
   /**
    * Users who follow this discussion
@@ -64,12 +63,12 @@ export interface Discussion extends BaseEntity {
   /**
    * A discussion can be linked to a proposal, if it does - proposalId will exist.
    */
-  proposalId?: string;
+  proposalId: string | null;
 
 
   /**
    * If array is empty, everyone in common can view.
-   * If discussion is attached to a proposal, this field will be not exist.
+   * If discussion is attached to a proposal, this field is null.
    */
-  circleVisibility?: string[];
+  circleVisibility: string[] | null;
 }

@@ -1,3 +1,4 @@
+import { Link } from "../schemas/link";
 
 export interface CreateDiscussionPayload {
     title: string,
@@ -8,9 +9,9 @@ export interface CreateDiscussionPayload {
 
     commonId: string,
 
-    files: { value: string }[],
+    files: Link[],
 
-    images: { value: string }[],
+    images: Link[],
 
     circleVisibility: string[]
 

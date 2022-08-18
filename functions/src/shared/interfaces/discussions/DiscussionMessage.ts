@@ -1,7 +1,7 @@
+import { Link } from '../../schemas/link';
 import { BaseEntity } from '../BaseEntity';
 
 import { Moderation } from '../Moderation';
-import { DiscussionMessageImage } from './DiscussionMessageImage'
 import { DiscussionMessageTag } from './DiscussionMessageTag'
 
 export interface DiscussionMessage extends BaseEntity {
@@ -49,7 +49,7 @@ export interface DiscussionMessage extends BaseEntity {
   /**
    * Collection of images
    */
-  images?: DiscussionMessageImage[];
+  images?: Link[];
 
   /**
    * Collection of user names that are tagged in this message

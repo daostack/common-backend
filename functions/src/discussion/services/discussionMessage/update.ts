@@ -1,8 +1,8 @@
-import { UpdateDiscussionMessagePayload } from "../../../shared/types/UpdateDiscussionMessagePayload"
+import { UpdateDiscussionMessage } from "../../../shared/schemas/updateDiscussionMessage"
 import { discussionMessageDb } from "../../db"
 
 
-export const updateDiscussionMessageService = async (payload: UpdateDiscussionMessagePayload) => {
+export const updateDiscussionMessageService = async (payload: UpdateDiscussionMessage) => {
     return await discussionMessageDb.updateDiscussionMessage(payload.discussionMessageId, {
         text: payload.text,
         images: payload.images,

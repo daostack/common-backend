@@ -1,6 +1,6 @@
 import { string, array, boolean, object } from 'yup';
 
-import { linkValidationSchema } from './link';
+import { link } from './link';
 import { URL_REGEX } from '../constants/URL_REGEX';
 import { unstructuredRule } from './governance/governanceDraft';
 
@@ -22,7 +22,7 @@ export const createCommonDataValidationScheme = object({
 
   description: string(),
 
-  links: array(linkValidationSchema).optional(),
+  links: array(link).optional(),
 
   searchable: boolean(),
 

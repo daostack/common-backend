@@ -2,11 +2,11 @@
 import { discussionMessageDb } from '../../db';
 import { createEvent } from '../../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { CreateDiscussionMessagePayload } from '../../../shared/types/CreateDiscussionMessagePayload';
 import { userDb } from '../../../users/db';
+import { CreateDiscussionMessage } from '../../../shared/schemas/createDiscussionMessage';
 
 
-export const createDiscussionMessageService = async (payload: CreateDiscussionMessagePayload) => {
+export const createDiscussionMessageService = async (payload: CreateDiscussionMessage) => {
 
     const user = await userDb.get(payload.ownerId);
 

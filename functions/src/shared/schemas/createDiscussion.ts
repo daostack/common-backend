@@ -1,7 +1,6 @@
 import { string, array, object } from 'yup';
 
-import { fileValidationSchema } from './file';
-import { imageValidationSchema } from './image';
+import { link } from './link';
 
 
 export const createDiscussionDataValidationScheme = object({
@@ -14,9 +13,9 @@ export const createDiscussionDataValidationScheme = object({
 
   commonId: string().required(),
 
-  files: array(fileValidationSchema).optional(),
+  files: array(link).optional(),
 
-  images: array(imageValidationSchema).optional(),
+  images: array(link).optional(),
 
   circleVisibility: array(string().uuid()).test('unique', 'circle Ids must be unique', (array) => {
     return array.length === new Set(array).size
