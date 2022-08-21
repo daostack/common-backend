@@ -2,7 +2,7 @@ import { db } from "../../../settings"
 import { createEvent } from "../../../util/db/eventDbService"
 import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES"
 import { resetVoteForUserOnProposals } from "./resetVoteForUserOnProposals"
-import { commonsDb } from "../../../commons/db"
+import { CommonsCollection, commonsDb } from "../../../commons/db"
 import { governanceDb } from "../../../governance/db"
 import { PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS"
 import { CommonError } from "../../../util/errors"
@@ -13,6 +13,9 @@ import { Vote } from "../../../shared/interfaces"
 import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex"
 import { setCircleByBinaryIndex, SET_CIRCLES_BINARY_ACTION } from "../../../util/helpers/setCircleByBinaryIndex"
 import { RemoveCircle } from "../../../shared/interfaces/governance/proposals/RemoveCircle"
+import { Common } from "../../../shared/interfaces/commons/Common"
+import { genericWhere } from "../../../util/db/genericWhere"
+import { commonsServices } from "../../../commons/services"
 
 
 export const removeCircleFromMember = async (proposalId: string) => {
@@ -25,7 +28,7 @@ export const removeCircleFromMember = async (proposalId: string) => {
         circleBin: number;
     }[];
 
-    await db.runTransaction(async transaction => {
+    const { circleId, userId } = await db.runTransaction(async transaction => {
 
         const proposal = await proposalsDb.transactional.get(transaction, proposalId, true) as RemoveCircle;
         const { type, state, data: { args: { circleId, commonId, userId } } } = proposal
@@ -72,6 +75,8 @@ export const removeCircleFromMember = async (proposalId: string) => {
             objectId: proposal.data.args.commonId,
             userId: proposal.data.args.proposerId
         });
+
+        return { circleId, userId };
     })
 
     if (proposalsVotedOn.length) {
@@ -82,5 +87,16 @@ export const removeCircleFromMember = async (proposalId: string) => {
                 userId: vote.voterId
             });
         }))
+    }
+
+    const subCommon = await genericWhere<Common>(
+        CommonsCollection,
+        {
+            directParent: { circleId }
+        }
+    )
+
+    if (subCommon.length) {
+        await commonsServices.leave({ userId, commonId: subCommon[0].id })
     }
 }

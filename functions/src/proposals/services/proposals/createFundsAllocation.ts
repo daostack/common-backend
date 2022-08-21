@@ -2,10 +2,10 @@ import { firestore } from 'firebase-admin';
 import dayjs from 'dayjs';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../../util/db/eventDbService';
-import { CommonError } from '../../../util/errors';
+import { ArgumentError, CommonError } from '../../../util/errors';
 import { proposalsDb } from '../../db';
 import { FundsAllocation } from '../../../shared/interfaces/governance/proposals/FundsAllocation';
-import { FundsAllocationArgs } from '../../../shared/schemas/governance/fundsAllocation';
+import { ALLOCATE_FUNDS_TO, FundsAllocationArgs } from '../../../shared/schemas/governance/fundsAllocation';
 import { PROPOSALS } from '../../../shared/enums/governance/PROPOSALS';
 import { FUNDING_ALLOCATION_STATUS } from '../../../shared/enums/FUNDING_ALLOCATION_STATUS';
 import { governanceDb } from '../../../governance/db';
@@ -25,12 +25,14 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
         description,
         images,
         files,
-        links
+        links,
+        to,
+        subcommonId
     } = payload;
 
     const { proposals: { FUNDS_ALLOCATION: { global, limitations, local } } } = await governanceDb.get({ commonId })
 
-    if (amount > 0) {
+    if (amount > 0 && to === ALLOCATE_FUNDS_TO.proposer) {
         const bankAccountDetails = await BankAccountDetailsDb.get(proposerId)
         if (!bankAccountDetails) throw new CommonError("can't create funding proposal without bank account details",
             { payload, errorCode: ERROR_CODES.PayMeErrorSellerRejected })
@@ -42,6 +44,15 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
     }
 
     const common = await commonsDb.get(commonId, true)
+
+    if (to === ALLOCATE_FUNDS_TO.subcommon) {
+        if (!subcommonId) throw new ArgumentError('subcommonId', { subcommonId })
+        const subCommon = await commonsDb.get(subcommonId, true)
+        if (subCommon.directParent?.commonId !== commonId)
+            throw new CommonError("Common is not direct subcommon", { commonId, subcommonId })
+    } else {
+        if (subcommonId) throw new ArgumentError("subcommonId specified in non subcommon related proposal", { subcommonId })
+    }
 
     if (amount && common.balance < amount)
         throw new CommonError("cant create funds allocation proposal with amount lower than common balance", { amount })
@@ -58,7 +69,9 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
                 description,
                 images,
                 files,
-                links
+                links,
+                to,
+                ...(subcommonId && { subcommonId })
             },
             legal: {
                 payoutDocs: [],
