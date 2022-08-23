@@ -19,25 +19,19 @@ service cloud.firestore {
     
     match /users/{userId} {
     	allow read;
-      allow create: if request.auth.uid != null;
       allow update: if request.auth.uid == userId;
     }
     
     match /discussion/{discussionId} {
     	allow read;
-      allow create: if request.auth.uid != null;
-      allow update: if request.auth.uid == resource.data.ownerId;
     }
     
     match /discussionMessage/{messageId} {
     	allow read;
-      allow create: if request.auth.uid != null;
-      allow update: if request.auth.uid == resource.data.ownerId;
     }
     
     match /notification/{document=**} {
     	allow read;
-      allow write: if false
     }
 
     match /subscriptions/{subscriptionId} {
@@ -47,19 +41,11 @@ service cloud.firestore {
     
     match /payments/{paymentId} {
     	allow read;
-      allow write: if false
-    }
-    
-    match /billingDetails/{billingDetailsId} {
-    	allow read;
-      allow write: if false
     }
 
     match /bankAccountDetails/{bankAccountDetailsId}{
-    	allow read:
-    		if "trustee" in request.auth.roles;
-      allow read:
-    		if request.auth.uid == resource.data.userId;
+    	allow read: if "trustee" in request.auth.roles;
+      allow read: if request.auth.uid == resource.data.userId;
     }
 
     match /cards/{cardId} {
