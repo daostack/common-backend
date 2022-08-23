@@ -8,37 +8,32 @@ import { validatedAnCreateGovernance } from '../../governance/controllers/create
 
 import subCommonTemplate from '../../util/templates/subCommonTemplate.json'
 import { addCommonMember } from '../business';
-import { governanceDb } from '../../governance/db';
 import { CommonMembersSubcollection } from '../db/commonMembers';
+import { CreateSubCommonPayload } from '../../shared/schemas/createSubCommon';
+import { CommonLink } from '../../shared/interfaces/commons/CommonLink';
 
 
-interface createSubCommon {
-    userId: string
-    commonId: string
-    circleId: string
-}
-
-export const createSubcommon = async (payload: createSubCommon) => {
+export const createSubcommon = async (payload: CreateSubCommonPayload) => {
     const {
         userId,
         circleId,
-        commonId
+        commonId,
+        name,
+        image,
+        byline,
+        description,
+        links,
+        unstructuredRules
     } = payload;
 
-    const { name } = await commonsDb.get(commonId, true);
-
-    const { circles } = await governanceDb.get({ commonId })
-
-    const circle = circles.find(circle => circle.id === circleId)
-
     const common = await commonsDb.add({
-        name: `${name} Subcommon for ${circle.name} circle`,
-        image: '',
-        byline: '',
-        description: '',
+        name,
+        image,
+        byline,
+        description,
         founderId: userId,
         searchable: false,
-        links: [],
+        links: links as CommonLink[],
 
         raised: 0,
         balance: 0,
@@ -60,7 +55,7 @@ export const createSubcommon = async (payload: createSubCommon) => {
 
     });
 
-    const governance = await validatedAnCreateGovernance(userId, common.id, { ...subCommonTemplate, unstructuredRules: {} })
+    const governance = await validatedAnCreateGovernance(userId, common.id, { ...subCommonTemplate, unstructuredRules })
 
     const parentCommonCircleMembers =
         (await CommonMembersSubcollection(commonId)
