@@ -7,6 +7,7 @@ import triggers from './triggers';
 import { commonRouter } from '../util';
 import {
   create,
+  createSubcommon,
   leave,
   update,
   search,
@@ -19,7 +20,7 @@ const commonsRouter = commonRouter();
 
 commonsRouter.post('/create', create);
 
-commonsRouter.post('/subcommon/create', create);
+commonsRouter.post('/subcommon/create', createSubcommon);
 
 commonsRouter.post('/update', update);
 
