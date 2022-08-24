@@ -5,7 +5,7 @@ import { link } from './link';
 
 
 export const createSubCommon = object({
-  userId: string().uuid().required(),
+  userId: string().required(),
 
   commonId: string().uuid().required(),
 
