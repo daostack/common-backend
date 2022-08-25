@@ -2,7 +2,7 @@ import { db } from '../../util';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { Common } from '../../shared/interfaces/commons/Common';
 
-import { add } from './add';
+import { add, addCommonTransactional } from './add';
 import { update } from './update';
 import { get, getCommonTransactional } from './get';
 import { deleteCommon } from './delete';
@@ -27,6 +27,7 @@ export const commonsDb = {
     delete: deleteCommon,
 
     transactional: {
+        add: addCommonTransactional,
         get: getCommonTransactional
     }
 };

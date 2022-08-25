@@ -44,7 +44,8 @@ describe("addCommonMember", () => {
         score: 0,
         id: 'test-common-id',
         createdAt: firestore.Timestamp.now(),
-        updatedAt: firestore.Timestamp.now()
+        updatedAt: firestore.Timestamp.now(),
+        directParent: null
     }
 
     const userId = 'user'

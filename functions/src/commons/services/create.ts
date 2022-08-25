@@ -49,6 +49,8 @@ export const create = async (payload: CreateCommonPayload) => {
             governanceId: null,
             score: 0,
 
+            directParent: null
+
         });
 
         await createEvent({
@@ -80,6 +82,8 @@ export const create = async (payload: CreateCommonPayload) => {
             state: COMMON_STATE.ACTIVE,
             governanceId: null,
             score: 0,
+
+            directParent: null
 
         });
 

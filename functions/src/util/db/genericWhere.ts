@@ -40,7 +40,11 @@ interface QueryOptions {
     transaction?: firestore.Transaction
 }
 
-export const genericWhere = async <T>(collection: firestore.CollectionReference<T>, query: RecursivePartialArrayed<T>, options: QueryOptions = {}): Promise<T[]> => {
+export const genericWhere = async <T>(
+    collection: firestore.CollectionReference<T>,
+    query: RecursivePartialArrayed<T>,
+    options: QueryOptions = {}
+): Promise<T[]> => {
     const formattedQueries = pathToDelimiter(query)
 
     let compoundQuery: firestore.Query<T> = collection;

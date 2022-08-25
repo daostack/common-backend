@@ -6,6 +6,9 @@ import { CommonError } from '../../../util/errors';
 import { FundsAllocation } from '../../../shared/interfaces/governance/proposals/FundsAllocation';
 import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 import { addReserveRemoveBalance } from '../../../commons/business/balance/addReserveRemoveBalance';
+import { ALLOCATE_FUNDS_TO } from '../../../shared/schemas/governance/fundsAllocation';
+import { addBalance } from '../../../commons/business/balance/addBalance';
+import { removeBalance } from '../../../commons/business/balance/removeBalance';
 
 export const beginProposalFunding = async (proposalId: string) => {
   const proposal = await proposalsDb.get(proposalId) as FundsAllocation;
@@ -28,6 +31,22 @@ export const beginProposalFunding = async (proposalId: string) => {
   if (error) {
     createPayoutLog({ proposalId, description: 'update common balance error', data: { error } })
     throw new CommonError(error)
+  }
+
+  if (proposal.data.args.to === ALLOCATE_FUNDS_TO.subcommon) {
+    await removeBalance({ commonId: proposal.data.args.commonId, amount: proposal.data.args.amount })
+    await addBalance({ commonId: proposal.data.args.subcommonId, amount: proposal.data.args.amount })
+
+    return await proposalsDb.update(
+      proposal.id,
+      {
+        data: {
+          tracker: {
+            status: FUNDING_ALLOCATION_STATUS.COMPLETED
+          }
+        },
+      }
+    );
   }
 
   await addReserveRemoveBalance({ commonId: proposal.data.args.commonId, amount: proposal.data.args.amount });
