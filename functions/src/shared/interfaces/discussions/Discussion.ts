@@ -26,11 +26,6 @@ export interface Discussion extends BaseEntity {
   commonId: string;
 
   /**
-   * Time of creation
-   */
-  createTime: firestore.Timestamp;
-
-  /**
    * When was the last message sent in this discussion
    */
   lastMessage: firestore.Timestamp;
