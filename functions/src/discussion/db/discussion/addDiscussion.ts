@@ -19,7 +19,6 @@ export const addDiscussion = async (discussion: SharedOmit<Discussion, OmittedDi
     id: v4(),
     createdAt: firestore.Timestamp.fromDate(new Date()),
     updatedAt: firestore.Timestamp.fromDate(new Date()),
-    createTime: firestore.Timestamp.fromDate(new Date()),
     lastMessage: firestore.Timestamp.fromDate(new Date()),
     messageCount: 0,
     followers: [],
