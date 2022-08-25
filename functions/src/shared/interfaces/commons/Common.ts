@@ -84,6 +84,11 @@ export interface Common extends BaseEntity {
      * Score of common for prioritization purposes
      */
     score: number;
+
+    directParent: {
+        commonId: string
+        circleId: string
+    } | null
 }
 
 export type CommonUpdate = Partial<Omit<Common, keyof BaseEntity | 'founderId' | 'members'>>

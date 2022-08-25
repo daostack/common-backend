@@ -1,0 +1,30 @@
+import { CommonsCollection, commonsDb } from '../../db';
+import { ArgumentError } from '../../../util/errors';
+import { Common } from '../../../shared/interfaces/commons/Common';
+import { db } from '../../../settings';
+
+interface RemoveBalance {
+    commonId: string
+    amount: number
+}
+
+
+// When money is removed from common directly (i.e subcommon to parent common)
+export const removeBalance = async (payload: RemoveBalance) => {
+    const { commonId, amount } = payload;
+
+    if (!commonId) throw new ArgumentError('commonId', { payload });
+    if (!amount || amount <= 0) throw new ArgumentError('amount', { payload });
+
+    await db.runTransaction(async transaction => {
+        const { balance } = await commonsDb.transactional.get({ transaction, commonId });
+
+        const update: Pick<Common, 'balance'> = {
+            balance: balance - amount
+        };
+
+        transaction.set(CommonsCollection.doc(commonId), update, { merge: true })
+
+        logger.notice('removeBalance', { payload, update })
+    })
+}

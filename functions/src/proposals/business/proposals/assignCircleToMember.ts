@@ -2,7 +2,7 @@ import { db } from "../../../settings"
 import { createEvent } from "../../../util/db/eventDbService"
 import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES"
 import { resetVoteForUserOnProposals } from "./resetVoteForUserOnProposals"
-import { commonsDb } from "../../../commons/db"
+import { CommonsCollection, commonsDb } from "../../../commons/db"
 import { governanceDb } from "../../../governance/db"
 import { PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS"
 import { AssignCircle } from "../../../shared/interfaces/governance/proposals/AssignCircle"
@@ -13,6 +13,9 @@ import { Proposal } from "../../../shared/interfaces/proposals/Proposal"
 import { Vote } from "../../../shared/interfaces"
 import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex"
 import { setCircleByBinaryIndex, SET_CIRCLES_BINARY_ACTION } from "../../../util/helpers/setCircleByBinaryIndex"
+import { Common } from "../../../shared/interfaces/commons/Common"
+import { genericWhere } from "../../../util/db/genericWhere"
+import { addCommonMember } from "../../../commons/business"
 
 
 export const assignCircleToMember = async (proposalId: string) => {
@@ -25,7 +28,7 @@ export const assignCircleToMember = async (proposalId: string) => {
         circleBin: number;
     }[];
 
-    await db.runTransaction(async transaction => {
+    const { circleId, userId } = await db.runTransaction(async transaction => {
 
         const proposal = await proposalsDb.transactional.get(transaction, proposalId, true) as AssignCircle;
         const { type, state, data: { args: { circleId, commonId, userId } } } = proposal
@@ -72,6 +75,8 @@ export const assignCircleToMember = async (proposalId: string) => {
             objectId: proposal.data.args.commonId,
             userId: proposal.data.args.proposerId
         });
+
+        return { circleId, userId };
     })
 
     await Promise.all(proposalsVotedOn.map(async ({ countdownProposal, vote }) => {
@@ -81,4 +86,15 @@ export const assignCircleToMember = async (proposalId: string) => {
             userId: vote.voterId
         });
     }))
+
+    const subCommon = await genericWhere<Common>(
+        CommonsCollection,
+        {
+            directParent: { circleId }
+        }
+    )
+
+    if (subCommon.length) {
+        await addCommonMember(subCommon[0], userId, [0], {})
+    }
 }
