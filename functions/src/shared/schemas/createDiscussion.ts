@@ -1,21 +1,24 @@
-import * as yup from 'yup';
+import { string, array, object } from 'yup';
 
-import { fileValidationSchema } from './file';
-import { imageValidationSchema } from './image';
+import { link } from './link';
 
-// The validation schema for creating a discussion
-export const createDiscussionDataValidationScheme = yup.object({
 
-  title: yup.string().required(),
+export const createDiscussionDataValidationScheme = object({
 
-  message: yup.string().required(),
+  title: string().required(),
 
-  ownerId: yup.string().required(),
+  message: string().required(),
 
-  commonId: yup.string().required(),
+  ownerId: string().required(),
 
-  files: yup.array(fileValidationSchema).optional(),
+  commonId: string().required(),
 
-  images: yup.array(imageValidationSchema).optional()
+  files: array(link).optional(),
+
+  images: array(link).optional(),
+
+  circleVisibility: array(string().uuid()).test('unique', 'circle Ids must be unique', (array) => {
+    return array.length === new Set(array).size
+  }).default([])
 
 });

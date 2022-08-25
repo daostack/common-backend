@@ -1,19 +1,14 @@
-import {
-    responseExecutor,
-    validate,
-} from '../../util';
+import { responseExecutor } from '../../util';
 import { leaveCommonDataValidationScheme } from '../../shared/schemas/leaveCommon';
 import { commonsServices } from '../services';
 
 export const leave = async (req, res, next) => {
     await responseExecutor(
         async () => {
-            const payload = { ...req.body }
-            payload.userId = req.user.uid
 
-            await validate(payload, leaveCommonDataValidationScheme);
+            const validated = await leaveCommonDataValidationScheme.validate({ ...req.body, userId: req.user.uid });
 
-            return await commonsServices.leave(payload);   
+            return await commonsServices.leave(validated);
         },
         {
             req,

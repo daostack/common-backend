@@ -81,7 +81,8 @@ describe("addCommonMember", () => {
                         },
                         allowedProposals: {
                             FUNDS_ALLOCATION: true
-                        }
+                        },
+                        id: "test"
                     }]
                 } as unknown as Governance
             })
@@ -135,6 +136,7 @@ describe("addCommonMember", () => {
             commonMember: {
                 userId: 'user',
                 circles: 2147483648,
+                circlesIds: ['test'],
                 allowedActions: { VIEW_PROPOSAL: true },
                 allowedProposals: { FUNDS_ALLOCATION: true },
                 reputation: {}

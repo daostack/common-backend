@@ -1,4 +1,4 @@
-import { responseExecutor, validate } from '../../util';
+import { responseExecutor } from '../../util';
 import { commonUpdateDataValidationScheme } from '../../shared/schemas/commonUpdate';
 import { commonsServices } from '../services';
 import { NextFunction, Request, Response } from 'express';
@@ -6,14 +6,12 @@ import { NextFunction, Request, Response } from 'express';
 export const update = async (req: Request, res: Response, next: NextFunction) => {
     await responseExecutor(
         async () => {
-            const payload = {
+            const validated = await commonUpdateDataValidationScheme.validate({
                 ...req.body,
                 userId: req.user.uid,
-            };
+            });
 
-            await validate(payload, commonUpdateDataValidationScheme);
-
-            return await commonsServices.update(payload);
+            return await commonsServices.update(validated);
         },
         {
             req,

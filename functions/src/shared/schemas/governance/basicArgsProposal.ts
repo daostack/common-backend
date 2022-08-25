@@ -1,9 +1,6 @@
 import { string, array, object } from 'yup';
+import { Link, link } from '../link';
 
-const link = object({
-    title: string().required(),
-    value: string().required()
-}).noUnknown().strict(true)
 
 export const basicArgsProposal = object({
     commonId: string().uuid().required(),
@@ -31,9 +28,9 @@ export interface BasicArgsProposal {
 
     description: string
 
-    images: { title: string, value: string }[]
+    images: Link[]
 
-    files: { title: string, value: string }[]
+    files: Link[]
 
-    links: { title: string, value: string }[]
+    links: Link[]
 }

@@ -23,6 +23,8 @@ export const addCommonMember = async (
 
   const circlesBin = generateCirclesBinaryNumber(circles)
 
+  const circlesIds = circles.map(index => governance.circles[index].id);
+
   let allowedActions = {}
   let allowedProposals = {}
 
@@ -37,6 +39,7 @@ export const addCommonMember = async (
       commonMember: {
         userId,
         circles: circlesBin,
+        circlesIds,
         allowedActions,
         allowedProposals,
         reputation
