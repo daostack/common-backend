@@ -1,7 +1,7 @@
 {
   "circles": [
     {
-      "name": "Member",
+      "name": "Contributer",
       "reputation": {},
       "allowedActions": {
         "CONTRIBUTE": true,
