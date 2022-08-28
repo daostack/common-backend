@@ -1,5 +1,5 @@
 import { BasicArgsProposal, basicArgsProposal } from "./basicArgsProposal";
-import { number, string } from 'yup'
+import { number, string, mixed } from 'yup'
 
 
 export enum ALLOCATE_FUNDS_TO {
@@ -10,7 +10,7 @@ export enum ALLOCATE_FUNDS_TO {
 export const fundsAllocationArgs = basicArgsProposal.shape({
     amount: number().min(0).required(),
     subcommonId: string().uuid().optional(),
-    to: string().oneOf(Object.values(ALLOCATE_FUNDS_TO)).required()
+    to: mixed<ALLOCATE_FUNDS_TO>().oneOf(Object.values(ALLOCATE_FUNDS_TO)).required()
 })
 
 export interface FundsAllocationArgs extends BasicArgsProposal {

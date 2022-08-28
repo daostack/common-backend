@@ -17,7 +17,7 @@ import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
 
 export const updateBankAccountDetails = async (details: Partial<IOnlyBankAccountDetails>, userId: string) => {
 
-  let before: IBankAccountDetails, after: IOnlyBankAccountDetails
+  let before: IBankAccountDetails, after
   try {
     before = await BankAccountDetailsDb.get(userId)
     after = await BankAccountDetailsDb.update(details, userId)
