@@ -21,13 +21,13 @@ interface CreateSubscriptionImmediateContribution {
 
 export const createSubscriptionImmediateContribution = async ({ commonId, userId, amount, cardId, paymentId }: CreateSubscriptionImmediateContribution): Promise<IPayment> => {
   // Acquire the required data
-  const common = await commonsDb.get(commonId);
+  const common = await commonsDb.get(commonId, true);
 
   // Save the created subscription
   const subscription: ISubscription = await subscriptionDb.add({
     charges: 0,
-    lastChargedAt: undefined,
-    canceledAt: undefined,
+    lastChargedAt: null,
+    canceledAt: null,
 
     userId,
     cardId,

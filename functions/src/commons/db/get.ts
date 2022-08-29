@@ -1,5 +1,3 @@
-import { Nullable } from '../../shared/types/Nullable';
-import { Common } from '../../shared/interfaces/commons/Common';
 import { CommonsCollection } from './index';
 import { ArgumentError, NotFoundError } from '../../util/errors';
 import { firestore } from 'firebase-admin';
@@ -17,13 +15,7 @@ import { firestore } from 'firebase-admin';
 export const get = async (commonId: string, throws = true) => {
     if (!commonId) throw new ArgumentError('commonId', commonId);
 
-    const common = (
-        await CommonsCollection
-            .doc(commonId)
-            .get()
-    ).data() as Nullable<Common>;
-
-    logger.info(common)
+    const common = (await CommonsCollection.doc(commonId).get())?.data();
 
     if (!common && throws) throw new NotFoundError(commonId, 'common');
 

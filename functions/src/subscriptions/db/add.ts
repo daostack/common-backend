@@ -2,7 +2,6 @@ import { firestore } from 'firebase-admin';
 import { v4 } from 'uuid';
 
 import { BaseEntity } from '../../shared/interfaces';
-import { SharedOmit } from '../../shared/types/SharedOmit';
 import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
 import { SubscriptionsCollection } from './index';
 
@@ -12,8 +11,8 @@ import { SubscriptionsCollection } from './index';
  *
  * @param subscription - the subscription to be saves
  */
-export const addSubscription = async (subscription: SharedOmit<ISubscription, keyof BaseEntity>): Promise<ISubscription> => {
-  const subscriptionDoc: ISubscription = {
+export const addSubscription = async (subscription: Omit<ISubscription, keyof BaseEntity>): Promise<ISubscription> => {
+  const subscriptionDoc = {
     id: v4(),
 
     createdAt: firestore.Timestamp.now(),
@@ -21,12 +20,8 @@ export const addSubscription = async (subscription: SharedOmit<ISubscription, ke
 
     charges: 0,
 
-    ...(subscription as ISubscription),
+    ...(subscription),
   };
-
-  if (process.env.NODE_ENV === 'test') {
-    subscriptionDoc['testCreated'] = true;
-  }
 
   await SubscriptionsCollection
     .doc(subscriptionDoc.id)

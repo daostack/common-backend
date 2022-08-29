@@ -65,10 +65,10 @@ export interface ISubscription extends BaseEntity {
     /**
      * The last time the subscription was successfully charged
      */
-    lastChargedAt: firestore.Timestamp;
+    lastChargedAt: firestore.Timestamp | null;
 
     /**
      * The cancellation date
      */
-    canceledAt: firestore.Timestamp;
+    canceledAt: firestore.Timestamp | null;
 }

@@ -14,11 +14,10 @@ export const createUser = async (req, res, next) => {
       if (process.env.NODE_ENV !== 'local') {
         const userData = await auth().verifyIdToken(req.headers.authorization);
         userId = userData.uid;
-        email = userData.email;
+        email = userData.email || '';
       } else {
         userId = JSON.parse(req.headers.authorization).uid;
         email = JSON.parse(req.headers.authorization).email;
-        console.log(req.body)
       }
 
       if (!userId) throw new UnauthorizedError(req, { userId })
