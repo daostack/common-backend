@@ -49,8 +49,9 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
     }
 
     if (amount > 0 && to === ALLOCATE_FUNDS_TO.otherMember) {
-        await isCommonMember(commonId, otherMemberId, true)
+        if (otherMemberId === proposerId) throw new CommonError("cant assign yourself as other member", { otherMemberId, proposerId })
 
+        await isCommonMember(commonId, otherMemberId, true)
 
         if (amount > 0) {
             const othercommonMember = await CommonMembersSubcollectionDb.get({ userId: otherMemberId, commonId }, true)
