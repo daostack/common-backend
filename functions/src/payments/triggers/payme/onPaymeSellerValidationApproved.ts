@@ -8,6 +8,9 @@ import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { IEvent } from '../../../shared/interfaces/events/IEvent';
 import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 import { sellerDb } from '../../db/sellers';
+import { genericWhere } from '../../../util/db/genericWhere';
+import { FundsAllocation } from '../../../shared/interfaces/governance/proposals/FundsAllocation';
+import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
 
 export const onPaymeSellerValidationApproved = functions.firestore
     .document(`/${COLLECTIONS.Events}/{id}`)
@@ -20,19 +23,36 @@ export const onPaymeSellerValidationApproved = functions.firestore
 
             const { paymeSellerId, userId } = await sellerDb.get({ sellerId: event.objectId });
 
-            const fundingProposals = await ProposalsCollection
-                .where('type', '==', PROPOSALS.FUNDS_ALLOCATION)
-                .where('state', '==', PROPOSAL_STATE.PASSED)
-                .where('proposerId', '==', userId)
-                .where('data.tracker.status', '==', FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL)
-                .get();
+            const fundingProposals = (await genericWhere<Proposal>(ProposalsCollection, {
+                data: {
+                    args: {
+                        proposerId: userId
+                    },
+                    tracker: {
+                        status: FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL
+                    }
+                },
+                type: PROPOSALS.FUNDS_ALLOCATION,
+                state: PROPOSAL_STATE.PASSED
+            }) as FundsAllocation[])
+                .concat(await genericWhere<Proposal>(ProposalsCollection, {
+                    data: {
+                        args: {
+                            otherMemberId: userId
+                        },
+                        tracker: {
+                            status: FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL
+                        }
+                    }
+                }) as FundsAllocation[])
 
-            if (fundingProposals.empty) {
+
+            if (!fundingProposals.length) {
                 logger.notice('could not find funding proposals to continue!', { userId, paymeSellerId });
                 return
             }
 
-            await Promise.all(fundingProposals.docs.map(async proposal => {
+            await Promise.all(fundingProposals.map(async proposal => {
 
                 await proposalsDb.update(
                     proposal.id,

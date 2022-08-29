@@ -36,7 +36,18 @@ export const addBankAccountDetails = async (details: IBankAccountDetails): Promi
         status: FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL
       }
     }
-  }) as FundsAllocation[]).length
+  }) as FundsAllocation[]).concat(
+    (await genericWhere<Proposal>(ProposalsCollection, {
+      data: {
+        args: {
+          otherMemberId: userId
+        },
+        tracker: {
+          status: FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL
+        }
+      }
+    }) as FundsAllocation[])
+  ).length
 
   if (!seller.paymeSellerId && pendingForSellerApproval) {
     const res = await createSeller(userId)
