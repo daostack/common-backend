@@ -8,10 +8,7 @@ export const immediateContributionValidationSchema = yup.object({
 
     saveCard: yup.boolean().optional(),
 
-    contributionType: yup
-        .string()
-        .oneOf(Object.values(CONTRIBUTION))
-        .required(),
+    contributionType: yup.mixed<CONTRIBUTION>().oneOf(Object.values(CONTRIBUTION)).required(),
 
     userId: yup.string().required(),
 });

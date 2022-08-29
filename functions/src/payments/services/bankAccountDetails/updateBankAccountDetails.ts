@@ -17,7 +17,7 @@ import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
 
 export const updateBankAccountDetails = async (details: Partial<IOnlyBankAccountDetails>, userId: string) => {
 
-  let before: IBankAccountDetails, after: IOnlyBankAccountDetails
+  let before: IBankAccountDetails, after
   try {
     before = await BankAccountDetailsDb.get(userId)
     after = await BankAccountDetailsDb.update(details, userId)
@@ -34,7 +34,17 @@ export const updateBankAccountDetails = async (details: Partial<IOnlyBankAccount
         status: FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL
       }
     }
-  }) as FundsAllocation[]).length
+  }) as FundsAllocation[])
+    .concat(await genericWhere<Proposal>(ProposalsCollection, {
+      data: {
+        args: {
+          proposerId: userId
+        },
+        tracker: {
+          status: FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL
+        }
+      }
+    }) as FundsAllocation[]).length
 
 
   let seller = await sellerDb.get({ userId }, false)

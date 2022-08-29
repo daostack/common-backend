@@ -9,6 +9,7 @@ import { FUNDING_ALLOCATION_STATUS } from '../../shared/enums/FUNDING_ALLOCATION
 import { FundsAllocation } from '../../shared/interfaces/governance/proposals/FundsAllocation';
 import { Proposal } from '../../shared/interfaces/proposals/Proposal';
 import { PROPOSALS, PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
+import { ALLOCATE_FUNDS_TO } from '../../shared/schemas/governance/fundsAllocation';
 
 
 export const createMissingPendingSeller = functions.pubsub
@@ -23,14 +24,19 @@ export const createMissingPendingSeller = functions.pubsub
 
         if (pendingSellerProposals.length) {
             for await (const proposal of pendingSellerProposals) {
-                const [seller] = (await SellersCollection.where('userId', '==', proposal.data.args.proposerId).get()).docs
+                let userId: string;
+
+                if (proposal.data.args.to === ALLOCATE_FUNDS_TO.otherMember) userId = proposal.data.args.otherMemberId
+                if (proposal.data.args.to === ALLOCATE_FUNDS_TO.proposer) userId = proposal.data.args.proposerId
+
+                const [seller] = (await SellersCollection.where('userId', '==', userId).get()).docs
 
                 if (!seller?.exists) {
-                    const bankAccountDetails = await BankAccountDetailsDb.get(proposal.data.args.proposerId)
+                    const bankAccountDetails = await BankAccountDetailsDb.get(userId)
 
                     if (bankAccountDetails) {
-                        await createSellerDraft(proposal.data.args.proposerId);
-                        await createSeller(proposal.data.args.proposerId)
+                        await createSellerDraft(userId);
+                        await createSeller(userId)
                     }
                 }
             }

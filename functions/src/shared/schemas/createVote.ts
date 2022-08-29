@@ -9,5 +9,5 @@ export const createVoteValidationScheme = yup.object({
     .uuid()
     .required(),
 
-  outcome: yup.string().oneOf(Object.values(VOTE_OUTCOME)).required()
+  outcome: yup.mixed<VOTE_OUTCOME>().oneOf(Object.values(VOTE_OUTCOME)).required()
 }).strict(true).noUnknown(true);

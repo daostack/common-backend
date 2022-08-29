@@ -14,6 +14,10 @@ import { sellerDb } from '../../../payments/db/sellers'
 import { SELLER_STATUSES } from '../../../shared/enums/SELLER_STATUSES';
 import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
 import { commonsDb } from '../../../commons/db';
+import { isCommonMember } from '../../../commons/business';
+import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
+import { hasPermission } from '../../../users/business';
+import { ACTIONS } from '../../../shared/enums/governance/ACTIONS';
 
 
 export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
@@ -27,7 +31,8 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
         files,
         links,
         to,
-        subcommonId
+        subcommonId,
+        otherMemberId
     } = payload;
 
     const { proposals: { FUNDS_ALLOCATION: { global, limitations, local } } } = await governanceDb.get({ commonId })
@@ -40,6 +45,28 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
         const seller = await sellerDb.get({ userId: proposerId }, false)
         if (seller?.status == SELLER_STATUSES.REJECTED) {
             throw new CommonError("cant create funding proposal since the seller is rejected", { payload, })
+        }
+    }
+
+    if (amount > 0 && to === ALLOCATE_FUNDS_TO.otherMember) {
+        if (otherMemberId === proposerId) throw new CommonError("cant assign yourself as other member", { otherMemberId, proposerId })
+
+        await isCommonMember(commonId, otherMemberId, true)
+
+        if (amount > 0) {
+            const othercommonMember = await CommonMembersSubcollectionDb.get({ userId: otherMemberId, commonId }, true)
+
+            if (!hasPermission({ commonMember: othercommonMember, key: ACTIONS.RECEIVE_FUNDS }))
+                throw new CommonError("User not allowed", { type: ACTIONS.RECEIVE_FUNDS, commonId: commonId })
+
+            const bankAccountDetails = await BankAccountDetailsDb.get(otherMemberId)
+            if (!bankAccountDetails) throw new CommonError("can't create funding proposal without bank account details (otherMember)",
+                { payload, errorCode: ERROR_CODES.PayMeErrorSellerRejected })
+
+            const seller = await sellerDb.get({ userId: otherMemberId }, false)
+            if (seller?.status == SELLER_STATUSES.REJECTED) {
+                throw new CommonError("cant create funding proposal since the seller is rejected (otherMember)", { payload, })
+            }
         }
     }
 
@@ -71,7 +98,8 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
                 files,
                 links,
                 to,
-                ...(subcommonId && { subcommonId })
+                ...(subcommonId && { subcommonId }),
+                ...(otherMemberId && { otherMemberId })
             },
             legal: {
                 payoutDocs: [],
