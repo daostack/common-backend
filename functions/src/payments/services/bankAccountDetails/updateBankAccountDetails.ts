@@ -34,7 +34,17 @@ export const updateBankAccountDetails = async (details: Partial<IOnlyBankAccount
         status: FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL
       }
     }
-  }) as FundsAllocation[]).length
+  }) as FundsAllocation[])
+    .concat(await genericWhere<Proposal>(ProposalsCollection, {
+      data: {
+        args: {
+          proposerId: userId
+        },
+        tracker: {
+          status: FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL
+        }
+      }
+    }) as FundsAllocation[]).length
 
 
   let seller = await sellerDb.get({ userId }, false)

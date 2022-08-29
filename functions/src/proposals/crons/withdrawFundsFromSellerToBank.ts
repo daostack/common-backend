@@ -17,11 +17,12 @@ import { sellerDb } from '../../payments/db/sellers';
 import { getSellers } from '../../payments/providers/payme/payOut/getSellers';
 import { transferFunds } from '../../payments/business/payme/payOut/transferFunds';
 import { getTrusteeStoreKey } from '../../payments/providers/payme/utils';
-import { PaymentError } from '../../util/errors';
+import { CommonError, PaymentError } from '../../util/errors';
 import { SELLER_STATUSES } from '../../shared/enums/SELLER_STATUSES';
 import { PROPOSALS, PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
 import { removeReserve } from '../../commons/business/balance/removeReserve';
 import { addBalance } from '../../commons/business/balance/addBalance';
+import { ALLOCATE_FUNDS_TO } from '../../shared/schemas/governance/fundsAllocation';
 
 
 export const withdrawFundsFromSellerToBank = functions.pubsub
@@ -39,7 +40,7 @@ export const withdrawFundsFromSellerToBank = functions.pubsub
                 id: proposalId,
                 data: {
                     args: {
-                        proposerId,
+                        to,
                         commonId,
                         amount: fundingAmount
                     },
@@ -49,7 +50,14 @@ export const withdrawFundsFromSellerToBank = functions.pubsub
                 }
             } = proposal;
 
-            const seller = await sellerDb.get({ userId: proposerId }, true)
+            let userId: string;
+
+            if (to === ALLOCATE_FUNDS_TO.otherMember) userId = proposal.data.args.otherMemberId
+            if (to === ALLOCATE_FUNDS_TO.proposer) userId = proposal.data.args.proposerId
+
+            if (!userId) throw new CommonError("userId is not defined for withdrawal pending proposal", proposal)
+
+            const seller = await sellerDb.get({ userId }, true)
 
             await redlock.using([seller.id], 5000, async (signal: RedlockAbortSignal) => {
 
@@ -60,7 +68,7 @@ export const withdrawFundsFromSellerToBank = functions.pubsub
                 if (seller_approved) {
 
                     if (seller.status !== SELLER_STATUSES.APPROVED) {
-                        await sellerDb.update({ status: SELLER_STATUSES.APPROVED }, proposerId)
+                        await sellerDb.update({ status: SELLER_STATUSES.APPROVED }, userId)
                     }
 
                     if (wallet_total) {
@@ -86,7 +94,7 @@ export const withdrawFundsFromSellerToBank = functions.pubsub
                     }
 
                     try {
-                        const withdrawnBalanceResponse = await withdrawBalance(proposerId);
+                        const withdrawnBalanceResponse = await withdrawBalance(userId);
 
                         if (withdrawnBalanceResponse === true) {
                             await createPayoutLog(
