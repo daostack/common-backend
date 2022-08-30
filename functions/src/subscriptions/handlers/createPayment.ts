@@ -25,7 +25,12 @@ export const createSubscriptionPayment = async (payload): Promise<IPayment> => {
 
   const subscription = await subscriptionDb.get(validatedPayload.subscriptionId);
 
-  const payment = await chargeBuyerTokenImmediateContribution({ commonId: subscription.metadata.common.id, subscriptionId: payload.subscriptionId, amount: subscription.amount, userId: subscription.userId });
+  const payment = await chargeBuyerTokenImmediateContribution({
+    commonId: subscription.metadata.common.id,
+    subscriptionId: validatedPayload.subscriptionId,
+    amount: subscription.amount,
+    userId: subscription.userId
+  }, validatedPayload?.paymentId);
 
   logger.info(`Charging finished for subscription payment with ID ${payment.id} with status ${payment.status}`, {
     payment,
