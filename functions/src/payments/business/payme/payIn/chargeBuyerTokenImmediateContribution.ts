@@ -23,7 +23,10 @@ interface ChargeCommonImmediateContributionPayload {
     userId?: string
 }
 
-export const chargeBuyerTokenImmediateContribution = async ({ subscriptionId, commonId, amount, userId }: ChargeCommonImmediateContributionPayload): Promise<IPayment> => {
+export const chargeBuyerTokenImmediateContribution = async (
+    { subscriptionId, commonId, amount, userId }: ChargeCommonImmediateContributionPayload,
+    paymentId: string = null
+): Promise<IPayment> => {
 
     const [card] = (await CardCollection.where('ownerId', '==', userId).get()).docs;
 
@@ -102,5 +105,5 @@ export const chargeBuyerTokenImmediateContribution = async ({ subscriptionId, co
         ),
         subscriptionId,
         contributionSourceType: CONTRIBUTION_SOURCE_TYPE.COMMON_IMMEDIATE
-    });
+    }, paymentId);
 }
