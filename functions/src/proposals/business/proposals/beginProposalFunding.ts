@@ -62,5 +62,6 @@ export const beginProposalFunding = async (proposalId: string) => {
     }
   );
 
-  createPayoutLog({ proposalId, description: 'Common balance updated successfully', data: { proposal: updatedProposal } })
+  createPayoutLog({ description: 'Common balance updated successfully', data: { proposal: updatedProposal } })
+
 };
