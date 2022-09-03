@@ -49,8 +49,9 @@ export interface ISubscription extends BaseEntity {
 
     /**
      * List of the failed payment only for the current due payment
+     * resets to empty array if current due payment succeeded
      */
-    paymentFailures?: ISubscriptionPayment[];
+    paymentFailures: ISubscriptionPayment[];
 
     /**
      * Whether the membership for the user in the common was revoked

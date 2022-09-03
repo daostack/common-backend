@@ -23,5 +23,6 @@ export const createSellerDraft = async (userId: string): Promise<ISeller> => {
         return await sellerDb.add(sellerDraft);
     } else {
         logger.notice("[createSellerDraft] not created seller as it already exists", { userId })
+        return existingSeller
     }
 };

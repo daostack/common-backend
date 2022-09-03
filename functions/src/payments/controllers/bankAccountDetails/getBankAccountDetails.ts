@@ -1,9 +1,10 @@
 import { responseExecutor } from '../../../util';
 import { NotFoundError } from '../../../util/errors';
 import { bankAccountDetailsService } from '../../services/bankAccountDetails/index';
+import { NextFunction, Request, Response } from 'express';
 
 
-export const getBankAccountDetails = async (req, res, next) =>
+export const getBankAccountDetails = async (req: Request, res: Response, next: NextFunction) =>
     await responseExecutor(
         async () => {
             const { user: { uid: userId } } = req;

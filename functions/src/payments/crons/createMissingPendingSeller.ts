@@ -10,6 +10,7 @@ import { FundsAllocation } from '../../shared/interfaces/governance/proposals/Fu
 import { Proposal } from '../../shared/interfaces/proposals/Proposal';
 import { PROPOSALS, PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
 import { ALLOCATE_FUNDS_TO } from '../../shared/schemas/governance/fundsAllocation';
+import { CommonError } from '../../util/errors';
 
 
 export const createMissingPendingSeller = functions.pubsub
@@ -26,8 +27,11 @@ export const createMissingPendingSeller = functions.pubsub
             for await (const proposal of pendingSellerProposals) {
                 let userId: string;
 
-                if (proposal.data.args.to === ALLOCATE_FUNDS_TO.otherMember) userId = proposal.data.args.otherMemberId
-                if (proposal.data.args.to === ALLOCATE_FUNDS_TO.proposer) userId = proposal.data.args.proposerId
+                if (proposal.data.args.to === ALLOCATE_FUNDS_TO.otherMember &&
+                    proposal.data.args.otherMemberId) userId = proposal.data.args.otherMemberId
+                else if (proposal.data.args.to === ALLOCATE_FUNDS_TO.proposer &&
+                    proposal.data.args.proposerId) userId = proposal.data.args.proposerId
+                else throw new CommonError("userId is not defined for createMissingPendingSeller", proposal)
 
                 const [seller] = (await SellersCollection.where('userId', '==', userId).get()).docs
 

@@ -1,10 +1,9 @@
 import { PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS";
 import { CalculatedVotes, GlobalDefinition } from "../../../shared/interfaces/governance/proposals/BaseProposal";
-import { RecursivePartial } from "../../../shared/utils/RecursivePartial";
 
 
 interface CalculateFinalStateArgs {
-    votes: RecursivePartial<CalculatedVotes>,
+    votes: CalculatedVotes,
     global: GlobalDefinition
 }
 

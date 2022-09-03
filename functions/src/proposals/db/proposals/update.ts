@@ -11,7 +11,7 @@ type UpdatableProposalFields = RecursivePartial<Pick<Proposal, 'votes' | 'state'
 
 
 export const updateProposal = async (proposalId: string, proposalUpdate: UpdatableProposalFields) => {
-    await getProposal(proposalId); // Will automatically throw a NotFoundError(...) if doesn't exist
+    await getProposal(proposalId, true);
 
     const proposalDoc = { ...proposalUpdate, updatedAt: firestore.Timestamp.now(), };
 

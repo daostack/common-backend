@@ -6,5 +6,5 @@ export const showContentDataValidationScheme = yup.object({
     commonId: yup.string().required(),
     userId: yup.string().required(),
     type: yup.string()
-       .oneOf(Object.values(MODERATION_TYPES)),
+        .oneOf(Object.values(MODERATION_TYPES)).required(),
 });

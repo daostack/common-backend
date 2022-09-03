@@ -18,12 +18,12 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
 
             const { voterId, proposalId, outcome } = await createVoteValidationScheme.validate(payload);
 
-            if (await votesSubcollectionDb.get({ proposalId, userId: voterId }))
+            if (await votesSubcollectionDb.get({ proposalId, userId: voterId }, false))
                 throw new CommonError("Vote already exists", { voterId, proposalId })
 
             await validateVote(proposalId, voterId);
 
-            const proposal = await proposalsDb.get(proposalId);
+            const proposal = await proposalsDb.get(proposalId, true);
 
             return await createVote({ voterId, proposalId, outcome, commonId: proposal.data.args.commonId });
         },

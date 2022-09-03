@@ -1,30 +1,39 @@
 import { CalculatedVotes, Weight } from '../../../shared/interfaces/governance/proposals/BaseProposal';
-import { RecursivePartial } from '../../../shared/utils/RecursivePartial';
 import { VOTE_OUTCOME } from '../../../shared/enums/VOTE_OUTCOME';
+import { CommonError } from '../../../util/errors';
 
 interface CountVotesArgs {
     commonMemberCircles: number,
     proposalWeights: Weight[],
-    proposalVotes: RecursivePartial<CalculatedVotes>
+    proposalVotes: CalculatedVotes
     voteOutcome: VOTE_OUTCOME
 }
 
 export const countVotes = ({ commonMemberCircles, proposalWeights, proposalVotes, voteOutcome }: CountVotesArgs) => {
 
-    const { circles } = proposalWeights.find(({ circles }) => commonMemberCircles & circles)
+    const weight = proposalWeights.find(({ circles }) => commonMemberCircles & circles)
 
-    const prevCircleOutcomeCount = proposalVotes.circles?.[circles]?.[voteOutcome];
+    if (weight) {
+        const { circles } = weight;
 
-    return {
-        ...proposalVotes,
-        circles: {
-            ...proposalVotes.circles,
-            [circles]: {
-                ...proposalVotes.circles?.[circles],
-                [voteOutcome]: prevCircleOutcomeCount ? prevCircleOutcomeCount + 1 : 1
-            }
-        },
-        total: proposalVotes.total + 1,
-        [voteOutcome]: proposalVotes[voteOutcome] + 1
-    }
+        const prevCircleOutcomeCount = proposalVotes.circles?.[circles]?.[voteOutcome];
+
+        const total = proposalVotes.total + 1
+        const voteOutcomeCount = proposalVotes[voteOutcome] + 1
+
+        return {
+            ...proposalVotes,
+            circles: {
+                ...proposalVotes.circles,
+                [circles]: {
+                    ...proposalVotes.circles?.[circles],
+                    [voteOutcome]: prevCircleOutcomeCount ? prevCircleOutcomeCount + 1 : 1
+                }
+            },
+            total,
+            [voteOutcome]: voteOutcomeCount
+        }
+    } else
+        throw new CommonError("weight not found!", { commonMemberCircles, proposalWeights, proposalVotes, voteOutcome })
+
 }

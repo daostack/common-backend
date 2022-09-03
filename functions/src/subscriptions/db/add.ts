@@ -13,14 +13,12 @@ import { SubscriptionsCollection } from './index';
  */
 export const addSubscription = async (subscription: Omit<ISubscription, keyof BaseEntity>): Promise<ISubscription> => {
   const subscriptionDoc = {
-    id: v4(),
 
+    id: v4(),
     createdAt: firestore.Timestamp.now(),
     updatedAt: firestore.Timestamp.now(),
 
-    charges: 0,
-
-    ...(subscription),
+    ...subscription,
   };
 
   await SubscriptionsCollection

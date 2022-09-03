@@ -1,8 +1,9 @@
 import { responseExecutor } from '../../util';
 import { leaveCommonDataValidationScheme } from '../../shared/schemas/leaveCommon';
 import { commonsServices } from '../services';
+import { NextFunction, Request, Response } from 'express';
 
-export const leave = async (req, res, next) => {
+export const leave = async (req: Request, res: Response, next: NextFunction) => {
     await responseExecutor(
         async () => {
 

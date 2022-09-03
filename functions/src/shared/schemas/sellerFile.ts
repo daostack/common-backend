@@ -1,11 +1,9 @@
-import * as yup from 'yup';
-import { URL_REGEX } from '../constants/URL_REGEX';
+import { number, string, object } from 'yup';
 
-export const sellerFileValidationSchema = yup.object({
-    name: yup.string().required(),
+export const sellerFileValidationSchema = object({
+    name: string().required(),
 
-    type: yup
-        .number()
+    type: number()
         .required()
         .test(
             'type code',
@@ -13,14 +11,9 @@ export const sellerFileValidationSchema = yup.object({
             (value) => (value >= 1 && value <= 28)
         ),
 
-    url: yup
-        .string()
-        .required()
-        .test(
-            'url',
-            'You must provide a valid URL',
-            (value) => new RegExp(URL_REGEX).test(value)
-        ),
+    url: string()
+        .url()
+        .required(),
 
-    mime_type: yup.string().required(),
+    mime_type: string().required(),
 });

@@ -75,7 +75,7 @@ export interface Common extends BaseEntity {
      */
     register: COMMON_REGISTERED;
 
-    readonly governanceId: string | null;
+    readonly governanceId: string;
 
     readonly founderId: string;
 

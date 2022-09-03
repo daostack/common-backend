@@ -21,7 +21,7 @@ export const onPaymeSellerValidationApproved = functions.firestore
 
             logger.notice("Seller was approved for user! attempting to finalize proposals", { proposalId: event.objectId });
 
-            const { paymeSellerId, userId } = await sellerDb.get({ sellerId: event.objectId });
+            const { paymeSellerId, userId } = await sellerDb.get({ sellerId: event.objectId }, true);
 
             const fundingProposals = (await genericWhere<Proposal>(ProposalsCollection, {
                 data: {

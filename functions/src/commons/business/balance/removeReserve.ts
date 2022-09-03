@@ -18,7 +18,7 @@ export const removeReserve = async (payload: RemoveReserve) => {
     if (!amount || amount <= 0) throw new ArgumentError('amount', { payload });
 
     await db.runTransaction(async transaction => {
-        const { reservedBalance } = await commonsDb.transactional.get({ transaction, commonId });
+        const { reservedBalance } = await commonsDb.transactional.get({ transaction, commonId }, true);
 
         if (reservedBalance - amount < 0) throw new CommonError("Cant have a negative reservedBalance", { payload })
 

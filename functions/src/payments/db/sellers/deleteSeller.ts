@@ -11,9 +11,7 @@ export const deleteSeller = async (userId: string, deletionId = v4()): Promise<I
   const latestSellerSnapshot = await getSeller({ userId }, false);
 
   if (!latestSellerSnapshot) {
-    logger.notice(`Cannot delete seller with ID ${userId} cause it does not exist`);
-
-    return null;
+    throw new CommonError(`Cannot delete seller with ID ${userId} cause it does not exist`, { userId })
   }
 
   logger.notice(`Deleting seller with ID ${userId}`, {

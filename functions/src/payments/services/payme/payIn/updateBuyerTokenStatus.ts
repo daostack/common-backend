@@ -3,7 +3,12 @@ import { cardDb } from "../../../db/cards";
 import { CommonError } from "../../../../util/errors";
 import { throneCard } from "./throneCard";
 
-export const updateBuyerTokenStatus = async (data: IPaymeCallbackUpdate, { userId, cardId }) => {
+interface UpdateBuyerTokenStatus {
+    userId: string
+    cardId: string
+}
+
+export const updateBuyerTokenStatus = async (data: IPaymeCallbackUpdate, { userId, cardId }: UpdateBuyerTokenStatus) => {
 
     const {
         buyer_card_mask,
@@ -26,7 +31,7 @@ export const updateBuyerTokenStatus = async (data: IPaymeCallbackUpdate, { userI
             }
         }, cardId);
 
-        await throneCard( card )
+        await throneCard(card)
 
     } catch (e) {
         throw new CommonError('could not save card!', { userId, cardId, ...data },)

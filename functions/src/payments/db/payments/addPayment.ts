@@ -12,17 +12,13 @@ import { PaymentsCollection } from './index';
  *
  * @param payment - the payment to be saved
  */
-export const addPayment = async (payment: SharedOmit<IPayment, keyof BaseEntity>, id = null): Promise<IPayment> => {
+export const addPayment = async (payment: SharedOmit<IPayment, keyof BaseEntity>, id?: string): Promise<IPayment> => {
   const paymentDoc: IPayment = {
     id: id || v4(),
     createdAt: firestore.Timestamp.now(),
     updatedAt: firestore.Timestamp.now(),
     ...payment
   };
-
-  if (process.env.NODE_ENV === 'test') {
-    paymentDoc['testCreated'] = true;
-  }
 
   await PaymentsCollection
     .doc(paymentDoc.id)

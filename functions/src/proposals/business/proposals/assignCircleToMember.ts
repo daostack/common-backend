@@ -26,7 +26,7 @@ export const assignCircleToMember = async (proposalId: string) => {
         countdownProposal: Proposal;
         vote: Vote;
         circleBin: number;
-    }[];
+    }[] = [];
 
     const { circleId, userId } = await db.runTransaction(async transaction => {
 
@@ -42,7 +42,7 @@ export const assignCircleToMember = async (proposalId: string) => {
 
         const governance = await governanceDb.transactional.get({ governanceId: common?.governanceId, transaction }, true)
 
-        const { circleIndex } = findGovCircleWithIndex(governance.circles, circleId)
+        const { circleIndex } = findGovCircleWithIndex(governance.circles, circleId, true)
 
         if (isNaN(circleIndex)) throw new CommonError('circle not found in governance', { proposal, governance })
 
@@ -79,13 +79,15 @@ export const assignCircleToMember = async (proposalId: string) => {
         return { circleId, userId };
     })
 
-    await Promise.all(proposalsVotedOn.map(async ({ countdownProposal, vote }) => {
-        await createEvent({
-            type: EVENT_TYPES.PROCESS_VOTE,
-            objectIds: [vote.id, countdownProposal.id],
-            userId: vote.voterId
-        });
-    }))
+    if (proposalsVotedOn.length) {
+        await Promise.all(proposalsVotedOn.map(async ({ countdownProposal, vote }) => {
+            await createEvent({
+                type: EVENT_TYPES.PROCESS_VOTE,
+                objectIds: [vote.id, countdownProposal.id],
+                userId: vote.voterId
+            });
+        }))
+    }
 
     const subCommon = await genericWhere<Common>(
         CommonsCollection,

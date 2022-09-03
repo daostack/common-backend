@@ -40,6 +40,8 @@ export const createSubscriptionImmediateContribution = async ({ commonId, userId
     status: 'Active',
     revoked: false,
 
+    paymentFailures: [],
+
     metadata: {
       common: {
         id: common.id,

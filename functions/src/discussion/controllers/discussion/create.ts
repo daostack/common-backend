@@ -19,7 +19,7 @@ export const createDiscussion = async (req: Request, res: Response, next: NextFu
             });
 
             const commonMember = await CommonMembersSubcollectionDb.get({ userId: req.user.uid, commonId: validated.commonId }, true)
-            const governance = await governanceDb.get({ commonId: validated.commonId })
+            const governance = await governanceDb.get({ commonId: validated.commonId }, true)
 
             hasPermission({ commonMember, key: ACTIONS.CREATE_DISCUSSION }, true)
 
@@ -30,8 +30,7 @@ export const createDiscussion = async (req: Request, res: Response, next: NextFu
                     if (!commonMemberCircles.has(circleId))
                         throw new CommonError('Cannot set visibility to circle you are not a part of', { circleId })
 
-                    if (!findGovCircleWithIndex(governance.circles, circleId).circle)
-                        throw new CommonError('Id is not a circle in governance', { circleId })
+                    findGovCircleWithIndex(governance.circles, circleId, true)
                 })
             }
 

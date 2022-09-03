@@ -1,8 +1,9 @@
 import { responseExecutor } from '../../util';
 import { commonsServices } from '../services';
 import { ArgumentError } from '../../util/errors';
+import { NextFunction, Request, Response } from 'express';
 
-export const deleteCommon = async (req, res, next) => {
+export const deleteCommon = async (req: Request, res: Response, next: NextFunction) => {
     await responseExecutor(
         async () => {
             const { commonId } = req.query;
@@ -14,7 +15,7 @@ export const deleteCommon = async (req, res, next) => {
 
             logger.notice(`User ${req.user.uid} is trying to delete common with ID: ${commonId}`);
 
-            return await commonsServices.delete(commonId);   
+            return await commonsServices.delete(commonId);
         },
         {
             req,

@@ -6,6 +6,8 @@ export type AllowedActions = { [key in ACTIONS]?: true }
 
 export type AllowedProposals = {
     [PROPOSALS.FUNDS_ALLOCATION]?: true
+    [PROPOSALS.SURVEY]?: true
+    [PROPOSALS.MEMBER_ADMITTANCE]?: true
     [PROPOSALS.ASSIGN_CIRCLE]?: Partial<Record<circleIndex, true>>
     [PROPOSALS.REMOVE_CIRCLE]?: Partial<Record<circleIndex, true>>
 }

@@ -7,9 +7,11 @@ import { FundsAllocation } from '../../../shared/interfaces/governance/proposals
 import { PROPOSALS } from '../../../shared/enums/governance/PROPOSALS';
 
 export const addPayoutDocs = async (payload: AddPayoutDocs) => {
-    const totalInvoicesAmount = payload.payoutDocs.reduce((prev, curr) => prev + curr.amount, 0);
+    const totalInvoicesAmount = payload.payoutDocs.reduce((prev, curr) => {
+        return curr?.amount ? prev + curr.amount : prev
+    }, 0);
 
-    const { data: { args: { amount } }, type } = await proposalsDb.get(payload.proposalId) as FundsAllocation
+    const { data: { args: { amount } }, type } = await proposalsDb.get(payload.proposalId, true) as FundsAllocation
 
     if (type !== PROPOSALS.FUNDS_ALLOCATION) throw new ArgumentError("cant add payout docs to non funds allocation proposal")
 

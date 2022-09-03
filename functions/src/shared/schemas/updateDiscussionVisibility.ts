@@ -8,7 +8,7 @@ export const updateDiscussionVisibilityValidationScheme = object({
     discussionId: string().required(),
 
     circleVisibility: array(string().uuid()).test('unique', 'circle Ids must be unique', (array) => {
-        return array.length === new Set(array).size
+        if (array) return array.length === new Set(array).size
     }).optional()
 
 });

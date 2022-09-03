@@ -21,6 +21,8 @@ export const onRecalculateTotalVotingPower = functions.firestore
             event.type === EVENT_TYPES.COMMON_MEMBER_ADDED ||
             event.type === EVENT_TYPES.COMMON_MEMBER_REMOVED) {
 
+            if (!event?.objectId) return;
+
             const proposals = await genericWhere<Proposal>(ProposalsCollection,
                 {
                     state: [PROPOSAL_STATE.VOTING, PROPOSAL_STATE.DISCUSSION],

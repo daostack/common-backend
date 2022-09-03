@@ -17,8 +17,8 @@ export const createDiscussionDataValidationScheme = object({
 
   images: array(link).optional(),
 
-  circleVisibility: array(string().uuid()).test('unique', 'circle Ids must be unique', (array) => {
+  circleVisibility: array(string().uuid()).default([]).test('unique', 'circle Ids must be unique', (array) => {
     return array.length === new Set(array).size
-  }).default([])
+  })
 
 });

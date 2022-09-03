@@ -8,7 +8,7 @@ import { CreateDiscussionMessage } from '../../../shared/schemas/createDiscussio
 
 export const createDiscussionMessageService = async (payload: CreateDiscussionMessage) => {
 
-    const user = await userDb.get(payload.ownerId);
+    const user = await userDb.get(payload.ownerId, true);
 
     const discussionMessage = await discussionMessageDb.addDiscussionMessage({
         text: payload.text,

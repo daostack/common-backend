@@ -16,7 +16,7 @@ export const addFounderToCommonMembers = async (req: Request, res: Response, nex
 
             const validatedPayload = await addFounderToCommonMembersSchema.validate({ commonId, circles })
 
-            const common = await commonsDb.get(validatedPayload.commonId);
+            const common = await commonsDb.get(validatedPayload.commonId, true);
 
             const { uid: userId } = req.user
 
@@ -24,7 +24,7 @@ export const addFounderToCommonMembers = async (req: Request, res: Response, nex
 
             if (common.state !== COMMON_STATE.DRAFT) throw new ArgumentError("Common is active", commonId)
 
-            const governance = await governanceDb.get({ governanceId: common.governanceId })
+            const governance = await governanceDb.get({ governanceId: common.governanceId }, true)
 
             validatedPayload.circles.forEach(circle => {
                 if (!governance.circles[circle]) throw new ArgumentError("Circle doesnt exists on governance", circle)

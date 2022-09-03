@@ -24,9 +24,9 @@ export const setCircleByBinaryIndex = (payload: SetCirclesByBinary) => {
     const binaryCirclesArray = Array.from(numberToBinary(commonMemberCircles), Number); // [1,1,1,0,0,0,0,...] not a circleIndex array!
 
     let circleIndexArray = binaryCirclesArray.reduce((prev, curr, currIndex) => {
-        if (curr) return [...prev, currIndex]
+        if (curr) prev.push(currIndex as circleIndex)
         return prev
-    }, []) as circleIndex[]
+    }, [] as circleIndex[])
 
     if (!!binaryCirclesArray[index] && action === SET_CIRCLES_BINARY_ACTION.ASSIGN) throw new CommonError('circle already assigned to user', payload)
     if (!binaryCirclesArray[index] && action === SET_CIRCLES_BINARY_ACTION.REMOVE) throw new CommonError('circle already removed user', payload)

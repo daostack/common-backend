@@ -13,7 +13,7 @@ export const createUserValidationSchema = object({
 
     phoneNumber: string(),
 
-    intro: string(),
+    intro: string().default(''),
 
     provider: string(),
 }).strict(true);

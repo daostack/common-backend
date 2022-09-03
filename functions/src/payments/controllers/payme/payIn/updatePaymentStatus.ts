@@ -32,7 +32,11 @@ export const updatePaymentStatus = async (req: Request<{ [key: string]: string; 
 
             logger.notice(`Recieved payment update from PayMe`, { paymentId }, { ...body });
 
-            const { commonId, userId, amount } = JSON.parse(await redis.getdel('payment-' + paymentId))
+            const paymentRedis = await redis.getdel('payment-' + paymentId)
+
+            if (!paymentRedis) throw new CommonError("Recieved update for payment that does not exist in REDIS...", { body, req })
+
+            const { commonId, userId, amount } = JSON.parse(paymentRedis)
 
             const { saveCard, contributionType } = query as unknown as {
                 saveCard: string,
@@ -44,7 +48,7 @@ export const updatePaymentStatus = async (req: Request<{ [key: string]: string; 
                 throw new NotFoundError(paymentId, 'pending transasction')
             }
 
-            if (!await commonsDb.get(commonId)) {
+            if (!await commonsDb.get(commonId, false)) {
                 logger.error(`Could not find common!`, { commonId, paymentId }, body);
                 throw new UnauthorizedError()
             }

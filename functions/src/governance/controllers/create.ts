@@ -42,19 +42,19 @@ const proposalValidationAndFormat = (circles, unformattedProposal) => {
     }
 }
 
-export const validatedAnCreateGovernance = async (userId, commonId, payload) => {
+export const validatedAnCreateGovernance = async (userId: string, commonId: string, payload) => {
     const validatedGovernanceDraft = await governanceSchema.validate(payload, { abortEarly: false })
 
     if (!commonId) throw new ArgumentError(commonId)
 
-    const common = await commonsDb.get(commonId);
+    const common = await commonsDb.get(commonId, true);
 
     if (common.founderId !== userId) throw new CommonError("not founder of common, cant create governance", { userId, commonId })
 
     let existingGovernance: Governance | undefined;
 
     try {
-        existingGovernance = await governanceDb.get({ commonId })
+        existingGovernance = await governanceDb.get({ commonId }, false)
     } catch (e) {
         logger.notice("could not find governance, creating...", validatedGovernanceDraft)
     }

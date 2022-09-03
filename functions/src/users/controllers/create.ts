@@ -4,12 +4,18 @@ import { usersService } from '../services';
 import { auth } from 'firebase-admin';
 import { CommonError, UnauthorizedError } from '../../util/errors';
 import { userDb } from '../db';
+import { NextFunction, Request, Response } from 'express';
 
-export const createUser = async (req, res, next) => {
+export const createUser = async (req: Request, res: Response, next: NextFunction) => {
   await responseExecutor(
     async () => {
 
       let userId: string, email: string;
+
+      if (!req.headers.authorization || typeof req.headers.authorization !== 'string') {
+        throw new UnauthorizedError();
+      }
+
 
       if (process.env.NODE_ENV !== 'local') {
         const userData = await auth().verifyIdToken(req.headers.authorization);
@@ -26,7 +32,7 @@ export const createUser = async (req, res, next) => {
 
       const validatedUser = await createUserValidationSchema.validate(req.body);
 
-      return await usersService.create({ ...validatedUser, email, uid: userId });
+      return await usersService.create({ ...validatedUser, email, uid: userId, tokens: [] });
     }, {
     req,
     res,

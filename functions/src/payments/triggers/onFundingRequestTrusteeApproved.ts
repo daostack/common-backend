@@ -11,17 +11,20 @@ import { FundsAllocation } from '../../shared/interfaces/governance/proposals/Fu
 import { SELLER_STATUSES } from '../../shared/enums/SELLER_STATUSES';
 import { createSellerDraft } from '../business/payme/payOut/createSellerDraft';
 import { FUNDING_ALLOCATION_STATUS } from '../../shared/enums/FUNDING_ALLOCATION_STATUS';
+import { CommonError } from '../../util/errors';
 
 export const onFundingRequestTrusteeApproved = functions.firestore
     .document(`/${COLLECTIONS.Events}/{id}`)
     .onCreate(async (eventSnap, _context) => {
         const event = eventSnap.data() as IEvent;
 
+        if (!event.objectId) throw new CommonError("(onFundingRequestTrusteeApproved) event.objectId not specified", event)
+
         if (event.type === EVENT_TYPES.FUNDING_REQUEST_TRUSTEE_APPROVED) {
 
             logger.notice("Trustees approved payout docs for proposal", { proposalId: event.objectId });
 
-            const fundsAllocationProposal = await proposalsDb.get(event.objectId) as FundsAllocation;
+            const fundsAllocationProposal = await proposalsDb.get(event.objectId, true) as FundsAllocation;
             const proposerId = fundsAllocationProposal.data.args.proposerId
 
             // check if user already has a seller
@@ -31,11 +34,13 @@ export const onFundingRequestTrusteeApproved = functions.firestore
                 try {
                     seller = await createSellerDraft(proposerId)
                 } catch (e) {
+                    logger.error('[onFundingRequestTrusteeApproved] Couldnt create a seller draft', event)
                     createPayoutLog({
                         proposalId: event.objectId,
                         description: `[onFundingRequestTrusteeApproved] Couldnt create a seller draft`,
                         data: { fundsAllocationProposal }
                     })
+                    return;
                 }
             }
 

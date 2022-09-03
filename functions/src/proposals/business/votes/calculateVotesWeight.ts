@@ -15,27 +15,29 @@ export const calculateVotesWeight = (
         weightedApproved = 0,
         weightedRejected = 0;
 
-    weights.forEach(({ circles: circleGroup, value }) => {
-        const approvedVotes = circles[circleGroup]?.approved || 0
+    if (circles) {
+        weights.forEach(({ circles: circleGroup, value }) => {
+            const approvedVotes = circles[circleGroup]?.approved || 0
 
-        const abstainedVotes = circles[circleGroup]?.abstained || 0
+            const abstainedVotes = circles[circleGroup]?.abstained || 0
 
-        const rejectedVotes = circles[circleGroup]?.rejected || 0
+            const rejectedVotes = circles[circleGroup]?.rejected || 0
 
-        const totalVotesForWeight = approvedVotes + abstainedVotes + rejectedVotes
+            const totalVotesForWeight = approvedVotes + abstainedVotes + rejectedVotes
 
-        weightedApproved =
-            weightedApproved + round2Decimal(relativeOutcomePercentage(
-                { weight: value, outcomeCount: approvedVotes, totalVotesForWeight }))
+            weightedApproved =
+                weightedApproved + round2Decimal(relativeOutcomePercentage(
+                    { weight: value, outcomeCount: approvedVotes, totalVotesForWeight }))
 
-        weightedAbstained =
-            weightedAbstained + round2Decimal(relativeOutcomePercentage(
-                { weight: value, outcomeCount: abstainedVotes, totalVotesForWeight }))
+            weightedAbstained =
+                weightedAbstained + round2Decimal(relativeOutcomePercentage(
+                    { weight: value, outcomeCount: abstainedVotes, totalVotesForWeight }))
 
-        weightedRejected =
-            weightedRejected + round2Decimal(relativeOutcomePercentage(
-                { weight: value, outcomeCount: rejectedVotes, totalVotesForWeight }))
-    })
+            weightedRejected =
+                weightedRejected + round2Decimal(relativeOutcomePercentage(
+                    { weight: value, outcomeCount: rejectedVotes, totalVotesForWeight }))
+        })
 
-    return { ...votes, weightedAbstained, weightedApproved, weightedRejected }
+        return { ...votes, weightedAbstained, weightedApproved, weightedRejected }
+    }
 }

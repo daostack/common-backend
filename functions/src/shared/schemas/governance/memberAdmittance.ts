@@ -1,5 +1,6 @@
-import { BasicArgsProposal, basicArgsProposal } from "./basicArgsProposal";
+import { InferType } from "yup";
+import { basicArgsProposal } from "./basicArgsProposal";
 
 export const memberAdmittanceArgs = basicArgsProposal.shape({})
 
-export interface MemberAdmittanceArgs extends BasicArgsProposal { }
+export type MemberAdmittanceArgs = InferType<typeof memberAdmittanceArgs>

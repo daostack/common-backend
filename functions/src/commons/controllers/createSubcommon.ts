@@ -22,7 +22,7 @@ export const createSubcommon = async (req: Request, res: Response, next: NextFun
 
             const { governanceId } = await commonsDb.get(commonId, true)
 
-            const { circles } = await governanceDb.get({ governanceId })
+            const { circles } = await governanceDb.get({ governanceId }, true)
 
             if (!circles.find(circle => circle.id === circleId))
                 throw new CommonError('Circle doesnt exist', { circleId, commonId })

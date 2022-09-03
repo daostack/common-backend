@@ -7,6 +7,7 @@ import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
 import { IEvent } from '../../shared/interfaces/events/IEvent';
+import { CalculatedVotes } from '../../shared/interfaces/governance/proposals/BaseProposal';
 import { CommonError } from '../../util/errors';
 import { processVote } from '../business';
 import { proposalsDb } from '../db';
@@ -22,7 +23,7 @@ export const onVoteChange = functions.firestore
     const event = eventSnap.data() as IEvent;
 
     if (event.type === EVENT_TYPES.PROCESS_VOTE) {
-      if (event.objectIds.length) {
+      if (event.objectIds?.length) {
         const [voteId, proposalId] = event.objectIds;
 
         try {
@@ -41,7 +42,7 @@ export const onVoteChange = functions.firestore
               proposalWeights: proposal.global.weights,
               proposalVotes: proposal.votes,
               voteOutcome: vote.outcome
-            })
+            }) as CalculatedVotes
 
             if (votes.total === proposal.votes.totalMembersWithVotingRight) {
               logger.notice('All potential voters voted, setting voting duration to end now', { proposal })

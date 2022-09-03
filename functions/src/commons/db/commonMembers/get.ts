@@ -1,5 +1,6 @@
 import { firestore } from "firebase-admin";
 import { CommonMembersSubcollection } from ".";
+import { CommonMember } from "../../../shared/interfaces/commons/CommonMember";
 import { ArgumentError, CommonError } from "../../../util/errors";
 
 
@@ -8,15 +9,47 @@ interface GetCommonMemberQuery {
     userId: string
 }
 
-export const get = async ({ userId, commonId }: GetCommonMemberQuery, throws = true) => {
+
+async function get(payload: GetCommonMemberQuery, throws: true): Promise<CommonMember | never>;
+async function get(payload: GetCommonMemberQuery, throws: false): Promise<CommonMember | undefined>;
+async function get(payload: GetCommonMemberQuery, throws: boolean) {
+
+    const { commonId, userId } = payload;
 
     if (!userId || !commonId) throw new ArgumentError("Get common member", { userId, commonId })
 
     const [commonMember] = (await CommonMembersSubcollection(commonId).where("userId", '==', userId).get()).docs
 
-    if (!commonMember && throws) throw new CommonError("Common member not found", { userId, commonId });
+    if (throws === true) {
+        if (commonMember?.exists) return commonMember.data() as CommonMember
+        else throw new CommonError("Common member not found", { userId, commonId });
+    };
 
-    return commonMember?.data()
+    return commonMember?.data();
+}
+
+interface GetCommonMemberTransactional {
+    transaction: firestore.Transaction
+    commonId: string,
+    userId: string
+}
+
+async function getCommonMemberTransactional(payload: GetCommonMemberTransactional, throws: true): Promise<CommonMember | never>;
+async function getCommonMemberTransactional(payload: GetCommonMemberTransactional, throws: false): Promise<CommonMember | undefined>;
+async function getCommonMemberTransactional(payload: GetCommonMemberTransactional, throws: boolean) {
+
+    const { commonId, userId, transaction } = payload;
+
+    if (!userId || !commonId || !transaction) throw new ArgumentError("Get common member", { userId, commonId })
+
+    const [commonMember] = (await transaction.get(CommonMembersSubcollection(commonId).where("userId", "==", userId))).docs
+
+    if (throws === true) {
+        if (commonMember?.exists) return commonMember.data() as CommonMember
+        else throw new CommonError("Common member not found", { userId, commonId });
+    };
+
+    return commonMember?.data();
 }
 
 
@@ -36,22 +69,6 @@ export const getMany = async ({ commonId }: GetManyCommonMemberQuery, throws = t
     return commonMembers?.map(entity => entity.data())
 }
 
-interface GetCommonMemberTransactional {
-    transaction: firestore.Transaction
-    commonId: string,
-    userId: string
-}
-
-export const getCommonMemberTransactional = async ({ transaction, commonId, userId }: GetCommonMemberTransactional, throws = false) => {
-
-    if (!userId || !commonId || !transaction) throw new ArgumentError("Get common member", { userId, commonId })
-
-    const commonMember = (await transaction.get(CommonMembersSubcollection(commonId).where("userId", "==", userId))).docs[0]
-
-    if (!commonMember && throws) throw new CommonError("common member not found", { commonId, userId })
-
-    return commonMember?.data()
-}
 interface GetCommonMembersTransactional {
     transaction: firestore.Transaction
     commonId: string
@@ -67,3 +84,5 @@ export const getCommonMembersTransactional = async ({ transaction, commonId }: G
 
     return commonMembers?.map(entity => entity.data())
 }
+
+export { get, getCommonMemberTransactional }

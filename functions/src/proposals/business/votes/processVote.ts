@@ -1,13 +1,13 @@
 import { calculateVotesWeight } from './calculateVotesWeight';
 import { countVotes } from './countVotes';
 import { CalculatedVotes, Weight } from '../../../shared/interfaces/governance/proposals/BaseProposal';
-import { RecursivePartial } from '../../../shared/utils/RecursivePartial';
 import { VOTE_OUTCOME } from '../../../shared/enums/VOTE_OUTCOME';
+import { CommonError } from '../../../util/errors';
 
 interface ProcessVote {
   commonMemberCircles: number
   proposalWeights: Weight[],
-  proposalVotes: RecursivePartial<CalculatedVotes>,
+  proposalVotes: CalculatedVotes,
   voteOutcome: VOTE_OUTCOME
 }
 
@@ -33,6 +33,6 @@ export const processVote = ({
     return calculateVotesWeight(proposalWeights, countedVotes)
 
   } catch (err) {
-    logger.error('An error occurred while proccessing a vote', err);
+    throw new CommonError('An error occurred while proccessing a vote', { err })
   }
 };

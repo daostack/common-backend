@@ -5,6 +5,7 @@ import { ADMIN_KEYS } from './shared/configs/ADMIN_KEYS';
 
 // @todo Refactor for TypeScript
 import { SecretManagerServiceClient } from '@google-cloud/secret-manager';
+import { CommonError } from './util/errors';
 
 export const databaseURL = env.firebase.databaseURL;
 export const paymeApi = env.payme.apiUrl;
@@ -16,7 +17,7 @@ export const REDISPORT = env.redis.REDISPORT;
 // let dbFn: any
 let getSecretFn: (secretName: string) => Promise<string>;
 
-if(process.env.NODE_ENV === 'test') {
+if (process.env.NODE_ENV === 'test') {
   process.env.FIRESTORE_EMULATOR_HOST = 'localhost:8080';
 
   getSecretFn = (secretName: string): Promise<string> => Promise.resolve(secretName);
@@ -33,9 +34,10 @@ if(process.env.NODE_ENV === 'test') {
 
   const secretClient = new SecretManagerServiceClient();
 
-  getSecretFn = async (secretName: string): Promise<any> => {
+  getSecretFn = async (secretName: string) => {
     const secret = `projects/${env.secretManagerProject}/secrets/${secretName}/versions/latest`;
     const [secretResult] = await secretClient.accessSecretVersion({ name: secret });
+    if (!secretResult || !secretResult?.payload || !secretResult?.payload?.data) throw new CommonError('Secret not found', { secretName })
     return secretResult.payload.data.toString();
   };
 }
