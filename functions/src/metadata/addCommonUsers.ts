@@ -8,7 +8,7 @@ import { IUser } from "../shared/interfaces"
 export const addCommonUsers = async (req: Request, res: Response, _next: NextFunction) => {
 
     const { commonId } = req.body
-    const common = await commonsDb.get(commonId)
+    const common = await commonsDb.get(commonId, true)
 
     const members: IUser[] = []
 
@@ -20,7 +20,8 @@ export const addCommonUsers = async (req: Request, res: Response, _next: NextFun
             displayName: faker.internet.userName(),
             intro: faker.company.bs(),
             email: faker.internet.email(),
-            uid: faker.datatype.uuid()
+            uid: faker.datatype.uuid(),
+            tokens: []
         })
 
         members.push(member)

@@ -14,7 +14,7 @@ import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscripti
  */
 export const chargeSubscriptionById = async (subscriptionId: string): Promise<void> => {
   await chargeSubscription(
-    await subscriptionDb.get(subscriptionId)
+    await subscriptionDb.get(subscriptionId, true)
   );
 };
 

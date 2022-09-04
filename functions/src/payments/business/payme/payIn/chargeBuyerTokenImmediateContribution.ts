@@ -18,14 +18,14 @@ import { CONTRIBUTION_SOURCE_TYPE } from "../../../../shared/enums/CONTRIBUTION_
 
 interface ChargeCommonImmediateContributionPayload {
     subscriptionId?: string
-    commonId?: string
+    commonId: string
     amount: number,
-    userId?: string
+    userId: string
 }
 
 export const chargeBuyerTokenImmediateContribution = async (
     { subscriptionId, commonId, amount, userId }: ChargeCommonImmediateContributionPayload,
-    paymentId: string = null
+    paymentId: string | undefined
 ): Promise<IPayment> => {
 
     const [card] = (await CardCollection.where('ownerId', '==', userId).get()).docs;
@@ -36,11 +36,11 @@ export const chargeBuyerTokenImmediateContribution = async (
 
     if (provider !== 'PAYME') throw new CommonError('Can only charge PayMe cards.');
 
-    const user = await userDb.get(userId);
+    const user = await userDb.get(userId, true);
 
     if (!user) throw new NotFoundError("Card owner", userId)
 
-    const { name: commonName } = await commonsDb.get(commonId);
+    const { name: commonName } = await commonsDb.get(commonId, true);
 
     const data: IChargeBuyerTokenRequest = {
         seller_payme_id: await getSellerStoreKey(),
@@ -99,7 +99,7 @@ export const chargeBuyerTokenImmediateContribution = async (
             status_error_code && {
                 error: {
                     code: status_error_code,
-                    details: status_error_details
+                    details: status_error_details || 'No details'
                 }
             }
         ),

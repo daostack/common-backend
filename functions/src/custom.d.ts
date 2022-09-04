@@ -1,5 +1,3 @@
-import { Logger } from '@types/pino'
-
 declare global {
   declare namespace Express {
     export interface Request {
@@ -27,5 +25,8 @@ declare global {
     }
   }
 
-  declare const logger: Logger;
+  // eslint-disable-next-line no-var
+  var logger: Record<string, (message, context?, args?) => unknown>;
 }
+
+export { }

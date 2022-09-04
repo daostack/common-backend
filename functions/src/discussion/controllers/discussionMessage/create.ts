@@ -13,7 +13,7 @@ export const createDiscussionMessage = async (req: Request, res: Response, next:
                 ownerId: req.user.uid
             });
 
-            await discussionDb.getDiscussion(validated.discussionId, { throwOnFailure: true })
+            await discussionDb.getDiscussion(validated.discussionId, true)
 
             return await createDiscussionMessageService(validated);
         }, {

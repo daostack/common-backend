@@ -11,6 +11,8 @@ export const onProposalApproved = functions.firestore
   .onCreate(async (eventSnap, _context) => {
     const { type, objectId: proposalId } = eventSnap.data() as IEvent;
 
+    if (!proposalId) return
+
     if (type === EVENT_TYPES.REQUEST_TO_JOIN_ACCEPTED) {
       await addCommonMemberByProposalId(proposalId);
     }

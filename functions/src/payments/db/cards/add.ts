@@ -21,10 +21,6 @@ export const addCard = async (card: SharedOmit<ICard, keyof BaseEntity>, cardId:
     ...card,
   };
 
-  if (process.env.NODE_ENV === 'test') {
-    cardDoc['testCreated'] = true;
-  }
-
   await CardCollection
     .doc(cardId)
     .set(cardDoc);

@@ -1,5 +1,4 @@
 import { string, object, array, InferType } from 'yup';
-import { URL_REGEX } from '../constants/URL_REGEX';
 import { unstructuredRule } from './governance/governanceDraft';
 import { link } from './link';
 
@@ -13,22 +12,16 @@ export const createSubCommon = object({
 
   name: string().required(),
 
-  image: string()
-    .test(
-      'url',
-      'You must provide a valid URL',
-      (value) => new RegExp(URL_REGEX).test(value)
-    )
-    .required(),
+  image: string().url().required(),
 
-  byline: string(),
+  byline: string().default(''),
 
-  description: string(),
+  description: string().default(''),
 
-  links: array(link).optional(),
+  links: array(link).default([]).optional(),
 
   unstructuredRules: array().of(unstructuredRule).min(1).max(32).required()
 
-}).strict(true).noUnknown(true);
+}).noUnknown(true);
 
 export type CreateSubCommonPayload = InferType<typeof createSubCommon>;

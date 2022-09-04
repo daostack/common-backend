@@ -35,96 +35,104 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
         otherMemberId
     } = payload;
 
-    const { proposals: { FUNDS_ALLOCATION: { global, limitations, local } } } = await governanceDb.get({ commonId })
+    const governance = await governanceDb.get({ commonId }, true)
 
-    if (amount > 0 && to === ALLOCATE_FUNDS_TO.proposer) {
-        const bankAccountDetails = await BankAccountDetailsDb.get(proposerId)
-        if (!bankAccountDetails) throw new CommonError("can't create funding proposal without bank account details",
-            { payload, errorCode: ERROR_CODES.PayMeErrorSellerRejected })
+    if (governance?.proposals?.FUNDS_ALLOCATION) {
 
-        const seller = await sellerDb.get({ userId: proposerId }, false)
-        if (seller?.status == SELLER_STATUSES.REJECTED) {
-            throw new CommonError("cant create funding proposal since the seller is rejected", { payload, })
-        }
-    }
+        const { proposals: { FUNDS_ALLOCATION: { global, limitations, local } } } = governance;
 
-    if (amount > 0 && to === ALLOCATE_FUNDS_TO.otherMember) {
-        if (otherMemberId === proposerId) throw new CommonError("cant assign yourself as other member", { otherMemberId, proposerId })
-
-        await isCommonMember(commonId, otherMemberId, true)
-
-        if (amount > 0) {
-            const othercommonMember = await CommonMembersSubcollectionDb.get({ userId: otherMemberId, commonId }, true)
-
-            if (!hasPermission({ commonMember: othercommonMember, key: ACTIONS.RECEIVE_FUNDS }))
-                throw new CommonError("User not allowed", { type: ACTIONS.RECEIVE_FUNDS, commonId: commonId })
-
-            const bankAccountDetails = await BankAccountDetailsDb.get(otherMemberId)
-            if (!bankAccountDetails) throw new CommonError("can't create funding proposal without bank account details (otherMember)",
+        if (amount > 0 && to === ALLOCATE_FUNDS_TO.proposer) {
+            const bankAccountDetails = await BankAccountDetailsDb.get(proposerId)
+            if (!bankAccountDetails) throw new CommonError("can't create funding proposal without bank account details",
                 { payload, errorCode: ERROR_CODES.PayMeErrorSellerRejected })
 
-            const seller = await sellerDb.get({ userId: otherMemberId }, false)
+            const seller = await sellerDb.get({ userId: proposerId }, false)
             if (seller?.status == SELLER_STATUSES.REJECTED) {
-                throw new CommonError("cant create funding proposal since the seller is rejected (otherMember)", { payload, })
+                throw new CommonError("cant create funding proposal since the seller is rejected", { payload, })
             }
         }
-    }
 
-    const common = await commonsDb.get(commonId, true)
+        if (amount > 0 && to === ALLOCATE_FUNDS_TO.otherMember && otherMemberId) {
+            if (otherMemberId === proposerId) throw new CommonError("cant assign yourself as other member", { otherMemberId, proposerId })
 
-    if (to === ALLOCATE_FUNDS_TO.subcommon) {
-        if (!subcommonId) throw new ArgumentError('subcommonId', { subcommonId })
-        const subCommon = await commonsDb.get(subcommonId, true)
-        if (subCommon.directParent?.commonId !== commonId)
-            throw new CommonError("Common is not direct subcommon", { commonId, subcommonId })
+            await isCommonMember(commonId, otherMemberId, true)
+
+            if (amount > 0) {
+                const othercommonMember = await CommonMembersSubcollectionDb.get({ userId: otherMemberId, commonId }, true)
+
+                if (!hasPermission({ commonMember: othercommonMember, key: ACTIONS.RECEIVE_FUNDS }))
+                    throw new CommonError("User not allowed", { type: ACTIONS.RECEIVE_FUNDS, commonId: commonId })
+
+                const bankAccountDetails = await BankAccountDetailsDb.get(otherMemberId)
+                if (!bankAccountDetails) throw new CommonError("can't create funding proposal without bank account details (otherMember)",
+                    { payload, errorCode: ERROR_CODES.PayMeErrorSellerRejected })
+
+                const seller = await sellerDb.get({ userId: otherMemberId }, false)
+                if (seller?.status == SELLER_STATUSES.REJECTED) {
+                    throw new CommonError("cant create funding proposal since the seller is rejected (otherMember)", { payload, })
+                }
+            }
+        }
+
+        const common = await commonsDb.get(commonId, true)
+
+        if (to === ALLOCATE_FUNDS_TO.subcommon) {
+            if (!subcommonId) throw new ArgumentError('subcommonId', { subcommonId })
+            const subCommon = await commonsDb.get(subcommonId, true)
+            if (subCommon.directParent?.commonId !== commonId)
+                throw new CommonError("Common is not direct subcommon", { commonId, subcommonId })
+        } else {
+            if (subcommonId) throw new ArgumentError("subcommonId specified in non subcommon related proposal", { subcommonId })
+        }
+
+        if (amount && common.balance < amount)
+            throw new CommonError("cant create funds allocation proposal with amount lower than common balance", { amount })
+
+        const fundingAllocation = await proposalsDb.add({
+            data: {
+                votingExpiresOn: global.discussionDuration ? null : firestore.Timestamp.fromDate(dayjs().add(global.votingDuration, 'h').toDate()),
+                discussionExpiresOn: global.discussionDuration ? firestore.Timestamp.fromDate(dayjs().add(global.discussionDuration, 'h').toDate()) : null,
+                args: {
+                    commonId,
+                    proposerId,
+                    amount,
+                    title,
+                    description,
+                    images,
+                    files,
+                    links,
+                    to,
+                    ...(subcommonId && { subcommonId }),
+                    ...(otherMemberId && { otherMemberId })
+                },
+                legal: {
+                    payoutDocs: [],
+                    payoutDocsUserComment: null,
+                    totalInvoicesAmount: null,
+                    payoutDocsRejectionReason: null
+                },
+                tracker: {
+                    status: FUNDING_ALLOCATION_STATUS.PENDING_PROPOSAL_APPROVAL,
+                    invoicesNotUploadedNotificationsCounter: 0,
+                    trusteeApprovedAt: null,
+                    withdrawnAt: null
+                },
+            },
+            type: PROPOSALS.FUNDS_ALLOCATION,
+            global,
+            local,
+            limitations
+        }) as FundsAllocation;
+
+        await createEvent({
+            userId: proposerId,
+            objectId: fundingAllocation.id,
+            type: EVENT_TYPES.FUNDING_REQUEST_CREATED,
+        });
+
+        return fundingAllocation;
     } else {
-        if (subcommonId) throw new ArgumentError("subcommonId specified in non subcommon related proposal", { subcommonId })
+        throw new CommonError("Governance definition not found", { payload })
     }
 
-    if (amount && common.balance < amount)
-        throw new CommonError("cant create funds allocation proposal with amount lower than common balance", { amount })
-
-    const fundingAllocation = await proposalsDb.add({
-        data: {
-            votingExpiresOn: global.discussionDuration ? null : firestore.Timestamp.fromDate(dayjs().add(global.votingDuration, 'h').toDate()),
-            discussionExpiresOn: global.discussionDuration ? firestore.Timestamp.fromDate(dayjs().add(global.discussionDuration, 'h').toDate()) : null,
-            args: {
-                commonId,
-                proposerId,
-                amount,
-                title,
-                description,
-                images,
-                files,
-                links,
-                to,
-                ...(subcommonId && { subcommonId }),
-                ...(otherMemberId && { otherMemberId })
-            },
-            legal: {
-                payoutDocs: [],
-                payoutDocsUserComment: null,
-                totalInvoicesAmount: null,
-                payoutDocsRejectionReason: null
-            },
-            tracker: {
-                status: FUNDING_ALLOCATION_STATUS.PENDING_PROPOSAL_APPROVAL,
-                invoicesNotUploadedNotificationsCounter: 0,
-                trusteeApprovedAt: null,
-                withdrawnAt: null
-            },
-        },
-        type: PROPOSALS.FUNDS_ALLOCATION,
-        global,
-        local,
-        limitations
-    }) as FundsAllocation;
-
-    await createEvent({
-        userId: proposerId,
-        objectId: fundingAllocation.id,
-        type: EVENT_TYPES.FUNDING_REQUEST_CREATED,
-    });
-
-    return fundingAllocation;
 };

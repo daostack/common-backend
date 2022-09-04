@@ -1,30 +1,23 @@
-import * as yup from 'yup';
+import { object, string } from 'yup';
 
-import { URL_REGEX } from '../constants/URL_REGEX';
-import { EMAIL_REGEX } from '../constants/EMAIL_REGEX';
 
-export const updateUserValidationSchema = yup.object({
-    userId: yup
-      .string()
-      .required(),
+export const updateUserValidationSchema = object({
+    userId: string()
+        .required(),
 
-    changes: yup.object({
-        email: yup.string()
-            .test('email', 'You must provide a valid email address', (value) => {
-                return new RegExp(EMAIL_REGEX).test(value);
-            })
+    changes: object({
+        email: string()
+            .email()
             .optional(),
 
-        photoURL: yup.string()
-            .test('photoURL', 'You must provide a valid URL', (value) => {
-                return new RegExp(URL_REGEX).test(value);
-            })
+        photoURL: string()
+            .url()
             .optional(),
 
-        firstName: yup.string().optional(),
+        firstName: string().optional(),
 
-        lastName: yup.string().optional(),
+        lastName: string().optional(),
 
-        displayName: yup.string().optional(),
+        displayName: string().optional(),
     }),
 });

@@ -1,27 +1,22 @@
-import * as yup from 'yup';
+import { object, string } from 'yup';
 
-import { URL_REGEX } from '../constants/URL_REGEX';
 
-export const commonUpdateDataValidationScheme = yup.object({
-  commonId: yup
-    .string()
+export const commonUpdateDataValidationScheme = object({
+  commonId: string()
     .required(),
 
-  userId: yup
-    .string()
+  userId: string()
     .required(),
 
-  changes: yup.object({
-    name: yup.string().optional(),
+  changes: object({
+    name: string().optional(),
 
-    metadata: yup.object({
-      byline: yup.string().optional(),
-      description: yup.string().optional()
+    metadata: object({
+      byline: string().optional(),
+      description: string().optional()
     }),
-    image: yup.string()
-      .test('url', 'You must provide a valid URL', (value) => {
-        return new RegExp(URL_REGEX).test(value);
-      })
+    image: string()
+      .url()
       .optional()
   })
 });

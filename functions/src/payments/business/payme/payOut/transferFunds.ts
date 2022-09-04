@@ -34,8 +34,10 @@ export const transferFunds = async ({ fromSeller, toSeller, totalInvoicesAmount 
             if (res?.errorCode || res?.data?.errorCode) return res
 
         } catch (e) {
-            logger.error('Could not transfer funds!', { fromSeller, toSeller, totalInvoicesAmount, response: e.data.response })
-            return e.data.response as IPaymeError;
+            const error = e as any
+
+            logger.error('Could not transfer funds!', { fromSeller, toSeller, totalInvoicesAmount, response: error.data.response })
+            return error.data.response as IPaymeError;
         }
 
         return true;

@@ -11,9 +11,8 @@ export const deleteDiscussionMessage = async (req: Request, res: Response, next:
 
             if (!req.body.id) throw new ArgumentError('id')
 
-            const discussionMessage = await discussionMessageDb.getDiscussionMessage(req.body.id)
+            const discussionMessage = await discussionMessageDb.getDiscussionMessage(req.body.id, true)
 
-            if (!discussionMessage) throw new CommonError("Message doesn't exist", req.body.id)
             if (discussionMessage.ownerId !== req.user.uid) throw new CommonError("Can't delete message that is not yours", req.body.id)
 
             return await deleteDiscussionMessageService(req.body.id);

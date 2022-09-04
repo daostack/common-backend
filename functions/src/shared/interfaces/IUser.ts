@@ -16,5 +16,7 @@ export interface IUser extends Omit<BaseEntity, 'id'> {
   lastName: string;
   displayName?: string;
 
+  tokens: string[];
+
   roles?: USER_ROLES[]
 }

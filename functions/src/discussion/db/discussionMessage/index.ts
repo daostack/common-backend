@@ -1,6 +1,9 @@
 import { db } from '../../../util';
 import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
-import { getDiscussionMessage, getDiscussionMessages, getDiscussionMessagsSnapshot, getDiscussionMessagesByOptions } from './getDiscussionMessages';
+import { getDiscussionMessages } from './getDiscussionMessages';
+import { getDiscussionMessagesByOptions } from './getDiscussionMessagesByOptions';
+import { getDiscussionMessage } from './getDiscussionMessage'
+import { getDiscussionMessagsSnapshot } from './getDiscussionMessagsSnapshot'
 import { updateDiscussionMessage } from './updateDiscussionMessage';
 import { deleteDiscussionMessage } from './deleteDiscussionMessage';
 import { addDiscussionMessage } from './addDiscussionMessage';

@@ -6,10 +6,11 @@ import { responseExecutor } from '../util/responseExecutor';
 import { reportContent } from './business/reportContent';
 import { showContent } from './business/showContent';
 import { hideContent } from './business/hideContent';
+import { NextFunction, Request, Response } from 'express';
 
 const router = commonRouter();
 
-router.post('/report', async (req, res, next) => {
+router.post('/report', async (req: Request, res: Response, next: NextFunction) => {
   await responseExecutor(
     async () => {
       return await reportContent({
@@ -24,7 +25,7 @@ router.post('/report', async (req, res, next) => {
   });
 });
 
-router.post('/hide', async (req, res, next) => {
+router.post('/hide', async (req: Request, res: Response, next: NextFunction) => {
   await responseExecutor(
     async () => {
       return await hideContent({
@@ -39,7 +40,7 @@ router.post('/hide', async (req, res, next) => {
   });
 });
 
-router.post('/show', async (req, res, next) => {
+router.post('/show', async (req: Request, res: Response, next: NextFunction) => {
   await responseExecutor(
     async () => {
       return await showContent({

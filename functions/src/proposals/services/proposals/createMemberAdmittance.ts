@@ -23,78 +23,85 @@ export const createMemberAdmittance = async (payload: BasicArgsProposal) => {
         files,
         links } = payload;
 
+    const governance = await governanceDb.get({ commonId }, true)
 
-    const {
-        proposals:
-        {
-            MEMBER_ADMITTANCE:
-            { global,
-                local: { defaultCircle, optimisticAdmittance },
-                limitations
-            }
-        }
-    } = await governanceDb.get({ commonId })
 
-    if (await isCommonMember(commonId, proposerId, false))
-        throw new CommonError(
-            'User tried to create join request in common, that is a member of',
+    if (governance?.proposals?.MEMBER_ADMITTANCE) {
+
+        const {
+            proposals:
             {
-                userMessage: 'Cannot create join request for commons, that you are a member of',
-                statusCode: STATUS_CODES.BadRequest,
-                payload,
-            },
-        );
-
-    // Check if the user has ongoing join request
-    const activeUserJoinRequest = await genericWhere(ProposalsCollection, {
-        type: PROPOSALS.MEMBER_ADMITTANCE,
-        data: {
-            args: {
-                proposerId,
-                commonId
+                MEMBER_ADMITTANCE:
+                { global,
+                    local: { defaultCircle, optimisticAdmittance },
+                    limitations
+                }
             }
-        },
-        state: PROPOSAL_STATE.VOTING
-    })
+        } = governance
 
-    if (activeUserJoinRequest.length)
-        throw new CommonError(
-            'User with ongoing member admittance request tried to create new one',
-            {
-                userMessage: 'You can only have one active member admittance request per common',
-                statusCode: STATUS_CODES.BadRequest,
-                activeUserJoinRequest
-            }
-        );
+        if (await isCommonMember(commonId, proposerId, false))
+            throw new CommonError(
+                'User tried to create join request in common, that is a member of',
+                {
+                    userMessage: 'Cannot create join request for commons, that you are a member of',
+                    statusCode: STATUS_CODES.BadRequest,
+                    payload,
+                },
+            );
 
-    const memberAdmittance = await proposalsDb.add({
-        data: {
-            votingExpiresOn: global.discussionDuration ? null : firestore.Timestamp.fromDate(dayjs().add(global.votingDuration, 'h').toDate()),
-            discussionExpiresOn: global.discussionDuration ? firestore.Timestamp.fromDate(dayjs().add(global.discussionDuration, 'h').toDate()) : null,
-            args: {
-                commonId,
-                proposerId,
-                title,
-                description,
-                images,
-                files,
-                links
+        // Check if the user has ongoing join request
+        const activeUserJoinRequest = await genericWhere(ProposalsCollection, {
+            type: PROPOSALS.MEMBER_ADMITTANCE,
+            data: {
+                args: {
+                    proposerId,
+                    commonId
+                }
             },
-        },
-        local: {
-            defaultCircle,
-            optimisticAdmittance
-        },
-        global,
-        limitations,
-        type: PROPOSALS.MEMBER_ADMITTANCE
-    }) as MemberAdmittance;
+            state: PROPOSAL_STATE.VOTING
+        })
 
-    await createEvent({
-        userId: proposerId,
-        objectId: memberAdmittance.id,
-        type: EVENT_TYPES.REQUEST_TO_JOIN_CREATED,
-    });
+        if (activeUserJoinRequest.length)
+            throw new CommonError(
+                'User with ongoing member admittance request tried to create new one',
+                {
+                    userMessage: 'You can only have one active member admittance request per common',
+                    statusCode: STATUS_CODES.BadRequest,
+                    activeUserJoinRequest
+                }
+            );
 
-    return memberAdmittance;
+        const memberAdmittance = await proposalsDb.add({
+            data: {
+                votingExpiresOn: global.discussionDuration ? null : firestore.Timestamp.fromDate(dayjs().add(global.votingDuration, 'h').toDate()),
+                discussionExpiresOn: global.discussionDuration ? firestore.Timestamp.fromDate(dayjs().add(global.discussionDuration, 'h').toDate()) : null,
+                args: {
+                    commonId,
+                    proposerId,
+                    title,
+                    description,
+                    images,
+                    files,
+                    links
+                },
+            },
+            local: {
+                defaultCircle,
+                optimisticAdmittance
+            },
+            global,
+            limitations,
+            type: PROPOSALS.MEMBER_ADMITTANCE
+        }) as MemberAdmittance;
+
+        await createEvent({
+            userId: proposerId,
+            objectId: memberAdmittance.id,
+            type: EVENT_TYPES.REQUEST_TO_JOIN_CREATED,
+        });
+
+        return memberAdmittance;
+    } else {
+        throw new CommonError("Governance definition not found", { payload })
+    }
 };

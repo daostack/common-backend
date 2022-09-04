@@ -46,7 +46,7 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
 
     if (contributionType === CONTRIBUTION.ONE_TIME) {
 
-        let card: ICard;
+        let card: ICard | null = null;
 
         if (Number(saveCard)) {
             try {
@@ -84,7 +84,7 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
                 ...(feeError && { error: feeError })
             },
             source: {
-                id: card?.id || 'unsaved',
+                id: card?.id ?? 'unsaved',
                 saleId: payme_sale_id,
                 provider: 'PAYME'
             },
@@ -95,7 +95,7 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
                 status_error_code && {
                     error: {
                         code: Number(status_error_code),
-                        details: status_error_details
+                        details: status_error_details || 'No details'
                     }
                 }
             ),

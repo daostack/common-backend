@@ -37,9 +37,9 @@ export const updateEntity = async (itemId: string, item: RecursivePartial<ItemTy
   }
 
   // this event creats a notification for the moderator that an item was reported
-  if (item.moderation.flag === MODERATION_FLAGS.reported) {
+  if (item?.moderation?.flag === MODERATION_FLAGS.reported) {
     await createEvent({
-      userId: item.moderation.reporter,
+      userId: item.moderation.reporter ?? 'anonymous',
       objectId: itemId,
       type: eventType as EVENT_TYPES,
     });

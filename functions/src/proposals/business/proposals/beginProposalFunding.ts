@@ -11,8 +11,8 @@ import { addBalance } from '../../../commons/business/balance/addBalance';
 import { removeBalance } from '../../../commons/business/balance/removeBalance';
 
 export const beginProposalFunding = async (proposalId: string) => {
-  const proposal = await proposalsDb.get(proposalId) as FundsAllocation;
-  const common = await commonsDb.get(proposal.data.args.commonId);
+  const proposal = await proposalsDb.get(proposalId, true) as FundsAllocation;
+  const common = await commonsDb.get(proposal.data.args.commonId, true);
 
   createPayoutLog({ proposalId, description: 'Begin proposal funding', data: { proposal } })
 
@@ -33,7 +33,8 @@ export const beginProposalFunding = async (proposalId: string) => {
     throw new CommonError(error)
   }
 
-  if (proposal.data.args.to === ALLOCATE_FUNDS_TO.subcommon) {
+  if (proposal.data.args.to === ALLOCATE_FUNDS_TO.subcommon &&
+    proposal.data.args.subcommonId) {
     await removeBalance({ commonId: proposal.data.args.commonId, amount: proposal.data.args.amount })
     await addBalance({ commonId: proposal.data.args.subcommonId, amount: proposal.data.args.amount })
 
@@ -62,6 +63,6 @@ export const beginProposalFunding = async (proposalId: string) => {
     }
   );
 
-  createPayoutLog({ description: 'Common balance updated successfully', data: { proposal: updatedProposal } })
+  createPayoutLog({ description: 'Common balance updated successfully', data: { proposal: updatedProposal }, proposalId })
 
 };

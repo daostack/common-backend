@@ -9,12 +9,12 @@ import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 
 export const addCommonMemberByProposalId = async (proposalId: string) => {
-  const proposal = await proposalsDb.get(proposalId) as MemberAdmittance;
+  const proposal = await proposalsDb.get(proposalId, true) as MemberAdmittance;
 
   if (proposal.state !== PROPOSAL_STATE.PASSED && !proposal.local.optimisticAdmittance)
     throw new CommonError('Cannot add user from proposal, for which the proposal is not approved and member and member admittance is not optimistic', { proposalId });
 
-  const common = await commonsDb.get(proposal.data.args.commonId);
+  const common = await commonsDb.get(proposal.data.args.commonId, true);
 
   logger.info(
     'Adding a new member to the common',

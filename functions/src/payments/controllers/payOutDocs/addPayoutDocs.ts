@@ -1,8 +1,9 @@
 import { addPayoutDocsInfoValidationSchema } from '../../../shared/schemas/addPayoutDocsInfo';
 import { responseExecutor } from '../../../util/responseExecutor';
 import { payOutDocsService } from '../../services/payOutDocs';
+import { NextFunction, Request, Response } from 'express';
 
-export const addPayoutDocs = async (req, res, next) => {
+export const addPayoutDocs = async (req: Request, res: Response, next: NextFunction) => {
   await responseExecutor(
     async () => {
       const validatedPayoutDocs = await addPayoutDocsInfoValidationSchema.validate(req.body);

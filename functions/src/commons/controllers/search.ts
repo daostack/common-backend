@@ -2,8 +2,9 @@ import { responseExecutor } from '../../util';
 import { commonsDb } from '../db';
 import { SearchCommonsOptions } from '../../shared/interfaces/commons/SearchCommonsOptions';
 import { ArgumentError } from '../../util/errors';
+import { NextFunction, Request, Response } from 'express';
 
-export const search = async (req, res, next) => {
+export const search = async (req: Request, res: Response, next: NextFunction) => {
     await responseExecutor(
         async () => {
             const searchOptions: SearchCommonsOptions = { ...req.query };

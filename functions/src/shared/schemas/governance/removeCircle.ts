@@ -1,5 +1,5 @@
-import { string } from "yup";
-import { BasicArgsProposal, basicArgsProposal } from "./basicArgsProposal";
+import { InferType, string } from "yup";
+import { basicArgsProposal } from "./basicArgsProposal";
 
 
 export const removeCircleArgs = basicArgsProposal.shape({
@@ -8,7 +8,4 @@ export const removeCircleArgs = basicArgsProposal.shape({
 
 })
 
-export interface RemoveCircleArgs extends BasicArgsProposal {
-    circleId: string,
-    userId: string
-}
+export type RemoveCircleArgs = InferType<typeof removeCircleArgs>

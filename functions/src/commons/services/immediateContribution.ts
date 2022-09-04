@@ -57,16 +57,16 @@ export const immediateContribution = async (payload: ImmediateContributionPayloa
             paymentId: v4(),
         });
         // common is updated in the create subscription function
-    }
-
-    if (contributionType === CONTRIBUTION.ONE_TIME) {
+    } else if (contributionType === CONTRIBUTION.ONE_TIME) {
         payment = await chargeBuyerTokenImmediateContribution({
             commonId,
             amount,
             userId,
-        });
+        }, undefined);
 
         await addBalance({ commonId, amount: Number(payment.amount.amount) });
+    } else {
+        throw new CommonError(`immediateContribution - contributionType not specified`, { contributionType, userId, commonId })
     }
 
     if (payment?.error?.code)

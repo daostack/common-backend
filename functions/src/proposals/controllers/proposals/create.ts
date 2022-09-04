@@ -33,7 +33,7 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
                 return createMemberAdmittance(validatedPayload);
             }
 
-            const commonMember = await CommonMembersSubcollectionDb.get({ userId: req.user.uid, commonId: args.commonId }, false)
+            const commonMember = await CommonMembersSubcollectionDb.get({ userId: req.user.uid, commonId: args.commonId }, true)
 
             if (!hasPermission({ commonMember, key: type })) throw new CommonError("User not allowed", { type, commonId: args.commonId })
 

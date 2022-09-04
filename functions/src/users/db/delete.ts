@@ -7,13 +7,13 @@ export const deleteUser = async (userId: string): Promise<IUser> => {
     let userRecord: IUser;
 
     try {
-        userRecord = await getUser(userId); //will automatically throw a NotFoundError(...) if doesn't exist
+        userRecord = await getUser(userId, true);
 
         await UserCollection
             .doc(userId)
             .delete();
     } catch (err) {
-        throw new CommonError('Could not delete the user: ', err);
+        throw new CommonError('Could not delete the user', err);
     }
 
     return userRecord;

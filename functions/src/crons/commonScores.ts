@@ -5,6 +5,7 @@ import { Common } from '../shared/interfaces/commons/Common';
 import { genericWhere } from '../util/db/genericWhere';
 import { COMMON_STATE } from '../shared/enums/COMMON_STATE';
 import { CommonMembersSubcollection } from '../commons/db/commonMembers';
+import { num } from '../util/helpers/num';
 
 export const commonScores = functions.pubsub
   .schedule('29 */4 * * *') // every 4 hours at the 29th minute
@@ -27,17 +28,7 @@ export const commonScores = functions.pubsub
       if (common.updatedAt?.seconds) common.score += (firestore.Timestamp.now().seconds - common.updatedAt.seconds) / 86400 * -100
       if (common.createdAt?.seconds) common.score += (firestore.Timestamp.now().seconds - common.createdAt.seconds) / 86400 * -2
       common.score = num(Math.floor(common.score))
-      console.log('COMMON ' + common.name + ' SCORE ' + common.score)
       await commonsDb.update({ score: common.score }, common.id, false)
-    }
-
-    function isNumeric(n) {
-      return !isNaN(parseFloat(n)) && isFinite(n);
-    }
-
-    function num(s) {
-      if (isNumeric(s)) return Number(s)
-      return 0
     }
 
   });

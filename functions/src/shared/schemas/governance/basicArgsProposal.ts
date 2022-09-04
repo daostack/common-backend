@@ -1,5 +1,5 @@
-import { string, array, object } from 'yup';
-import { Link, link } from '../link';
+import { string, array, object, InferType } from 'yup';
+import { link } from '../link';
 
 
 export const basicArgsProposal = object({
@@ -19,18 +19,4 @@ export const basicArgsProposal = object({
 
 });
 
-export interface BasicArgsProposal {
-    commonId: string
-
-    proposerId: string
-
-    title: string
-
-    description: string
-
-    images: Link[]
-
-    files: Link[]
-
-    links: Link[]
-}
+export type BasicArgsProposal = InferType<typeof basicArgsProposal>

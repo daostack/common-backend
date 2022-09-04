@@ -1,8 +1,9 @@
 import { responseExecutor, } from '../../util';
 import { immediateContributionValidationSchema } from '../../shared/schemas/immediateContribution';
 import { commonsServices } from '../services';
+import { NextFunction, Request, Response } from 'express';
 
-export const immediateContribution = async (req, res, next) => {
+export const immediateContribution = async (req: Request, res: Response, next: NextFunction) => {
     await responseExecutor(
         async () => {
             const validated = await immediateContributionValidationSchema.validate({

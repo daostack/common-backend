@@ -3,13 +3,14 @@ import { responseExecutor } from '../../util';
 import { updateSubscriptionBusiness } from '../business';
 import { subscriptionDb } from '../db';
 import { updateSubscriptionValidationSchema } from '../../shared/schemas/updateSubscription';
+import { NextFunction, Request, Response } from 'express';
 
-export const update = async (req, res, next) => {
+export const update = async (req: Request, res: Response, next: NextFunction) => {
   await responseExecutor(async () => {
 
     const validatedData = await updateSubscriptionValidationSchema.validate(req.body);
 
-    const subscription = await subscriptionDb.get(validatedData.subscriptionId);
+    const subscription = await subscriptionDb.get(validatedData.subscriptionId, true);
 
     if (subscription.userId !== req.user.uid) {
       throw new CommonError(`Cannot update subscription that is not yours`);

@@ -3,16 +3,16 @@ import { responseExecutor } from '../../util/responseExecutor';
 import { cancelSubscription } from '../business';
 import { CANCELLATION_REASON } from '../../shared/enums/CANCELLATION_REASON';
 import { subscriptionDb } from '../db';
+import { NextFunction, Request, Response } from 'express';
+import { string } from 'yup';
 
-export const cancel = async (req, res, next) => {
+
+export const cancel = async (req: Request, res: Response, next: NextFunction) => {
   await responseExecutor(async () => {
-    const { subscriptionId } = req.body;
 
-    if (!subscriptionId) {
-      throw new CommonError('The subscription id is required, but not provided!');
-    }
+    const subscriptionId = await string().required().validate(req.body.subscriptionId)
 
-    const subscription = await subscriptionDb.get(subscriptionId as string);
+    const subscription = await subscriptionDb.get(subscriptionId, true);
 
     if (subscription.userId !== req.user.uid) {
       throw new CommonError(`Cannot cancel subscription that is not yours`);

@@ -8,7 +8,7 @@ interface IErrorData {
   statusCode?: number;
   errorCode?: string;
 
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface ICommonError {
@@ -18,7 +18,7 @@ export interface ICommonError {
   errorCode: string;
   userMessage: string;
   statusCode: number;
-  data: any;
+  data: unknown;
 }
 
 /**
@@ -32,7 +32,7 @@ export class CommonError extends Error implements ICommonError {
   public userMessage: string;
   public statusCode: number;
   public name: string;
-  public data: any;
+  public data: unknown;
 
   /**
    * Creates new common error
@@ -42,7 +42,7 @@ export class CommonError extends Error implements ICommonError {
    */
   constructor(
     message: string,
-    data: IErrorData = {}
+    data: IErrorData | unknown = {}
   ) {
     const errorId = uuidv4();
     super(`${message} (${errorId})`);
@@ -52,9 +52,9 @@ export class CommonError extends Error implements ICommonError {
 
     this.name = "Common Error";
 
-    this.errorCode = data.errorCode || ERROR_CODES.GenericError;
-    this.statusCode = data.statusCode || STATUS_CODES.InternalServerError;
-    this.userMessage = data.userMessage || 'Something bad happened.';
+    this.errorCode = (data as IErrorData)?.errorCode || ERROR_CODES.GenericError;
+    this.statusCode = (data as IErrorData)?.statusCode || STATUS_CODES.InternalServerError;
+    this.userMessage = (data as IErrorData)?.userMessage || 'Something bad happened.';
 
     this.data = data;
   }

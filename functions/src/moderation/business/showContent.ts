@@ -21,16 +21,16 @@ export const showContent = async (showContentPayload: ShowContentPayload) => {
 
   const commonMember = await CommonMembersSubcollectionDb.get({ commonId, userId }, true)
 
-  if (type === MODERATION_TYPES.discussion) await hasPermission({ commonMember, key: ACTIONS.HIDE_OR_UNHIDE_DISCUSSION }, true)
-  if (type === MODERATION_TYPES.discussionMessage) await hasPermission({ commonMember, key: ACTIONS.HIDE_OR_UNHIDE_MESSAGE }, true)
-  if (type === MODERATION_TYPES.proposals) await hasPermission({ commonMember, key: ACTIONS.HIDE_OR_UNHIDE_PROPOSAL }, true)
+  if (type === MODERATION_TYPES.discussion) hasPermission({ commonMember, key: ACTIONS.HIDE_OR_UNHIDE_DISCUSSION }, true)
+  if (type === MODERATION_TYPES.discussionMessage) hasPermission({ commonMember, key: ACTIONS.HIDE_OR_UNHIDE_MESSAGE }, true)
+  if (type === MODERATION_TYPES.proposals) hasPermission({ commonMember, key: ACTIONS.HIDE_OR_UNHIDE_PROPOSAL }, true)
 
   const item = (await db.collection(type).doc(itemId).get()).data();
 
   const updatedItem = {
     ...item,
     moderation: {
-      ...item.moderation,
+      ...item?.moderation,
       flag: MODERATION_FLAGS.visible,
       updatedAt: firestore.Timestamp.now(),
       moderator: userId,

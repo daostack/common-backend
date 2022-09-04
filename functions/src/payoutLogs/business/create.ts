@@ -1,8 +1,8 @@
 import { payoutLogDb } from '../db';
-import { createPayoutLogDataValidationScheme } from '../../shared/schemas/createPayoutLog';
+import { CreatePayoutLog, createPayoutLogDataValidationScheme } from '../../shared/schemas/createPayoutLog';
 
 
-export const createPayoutLog = async (payload) => {
+export const createPayoutLog = async (payload: CreatePayoutLog) => {
   const validatedLog = await createPayoutLogDataValidationScheme.validate(payload);
 
   const payoutLog = await payoutLogDb.add({

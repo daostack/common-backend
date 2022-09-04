@@ -12,7 +12,7 @@ import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscripti
  *
  * @throws { CommonError } - If the subscription status is not 'Active' or 'PaymentFailed'
  */
-export const handleFailedSubscriptionPayment = async (subscription: ISubscription, payment: IPayment): Promise<void> => {
+export const handleFailedSubscriptionPayment = async (subscription: ISubscription, payment: IPayment) => {
   const failedPayment = {
     paymentStatus: payment.status,
     paymentId: payment.id
