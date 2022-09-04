@@ -44,10 +44,13 @@ export const createAssignCircle = async (payload: AssignCircleArgs) => {
     if (commonMember?.allowedProposals?.ASSIGN_CIRCLE && !commonMember.allowedProposals.ASSIGN_CIRCLE[circleIndex])
         throw new ArgumentError("User cant propose assign of circle", { circleId, proposerId })
 
-
     if (governance?.proposals?.ASSIGN_CIRCLE) {
+        const proposalGovDefinition = governance?.proposals?.ASSIGN_CIRCLE[circleIndex]
 
-        const { proposals: { ASSIGN_CIRCLE: { [circleIndex]: { global, local, limitations } } } } = governance
+        if (typeof proposalGovDefinition === "undefined")
+            throw new CommonError("Governance definition not found", { payload })
+
+        const { global, local, limitations } = proposalGovDefinition
 
         const AssignCircle = await proposalsDb.add({
             data: {

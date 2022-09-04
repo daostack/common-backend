@@ -4,7 +4,7 @@ import { commonsDb } from '../db';
 
 import { COMMON_REGISTERED } from '../../shared/enums/COMMON_REGISTERED';
 import { COMMON_STATE } from '../../shared/enums/COMMON_STATE';
-import { validatedAnCreateGovernance } from '../../governance/controllers/create';
+import { validatedAnCreateGovernance } from '../../governance/business/validatedAnCreateGovernance';
 
 import subCommonTemplate from '../../util/templates/subCommonTemplate.json'
 import { addCommonMember } from '../business';
@@ -54,7 +54,7 @@ export const createSubcommon = async (payload: CreateSubCommonPayload) => {
 
     });
 
-    const governance = await validatedAnCreateGovernance(userId, common.id, { ...subCommonTemplate, unstructuredRules })
+    const governance = await validatedAnCreateGovernance(common.id, { ...subCommonTemplate, unstructuredRules })
 
     const parentCommonCircleMembers =
         (await CommonMembersSubcollection(commonId)

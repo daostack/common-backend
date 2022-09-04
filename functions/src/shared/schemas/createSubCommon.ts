@@ -22,6 +22,6 @@ export const createSubCommon = object({
 
   unstructuredRules: array().of(unstructuredRule).min(1).max(32).required()
 
-}).strict(true).noUnknown(true);
+}).noUnknown(true);
 
 export type CreateSubCommonPayload = InferType<typeof createSubCommon>;

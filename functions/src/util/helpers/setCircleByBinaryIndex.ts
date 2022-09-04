@@ -1,5 +1,6 @@
 import { merge } from "lodash";
-import { Circle, circleIndex } from "../../shared/interfaces/governance/Circles";
+import { Circle, CircleIndex } from "../../shared/interfaces/governance/Circles";
+import { circleIndexGuard } from "../circleIndexGuard";
 import { CommonError } from "../errors";
 import { generateCirclesBinaryNumber, numberToBinary } from "./circlesBinary";
 
@@ -11,7 +12,7 @@ export enum SET_CIRCLES_BINARY_ACTION {
 interface SetCirclesByBinary {
     govCircles: Circle[]
     commonMemberCircles: number
-    index: circleIndex,
+    index: CircleIndex,
     action: SET_CIRCLES_BINARY_ACTION
 }
 
@@ -23,10 +24,10 @@ export const setCircleByBinaryIndex = (payload: SetCirclesByBinary) => {
 
     const binaryCirclesArray = Array.from(numberToBinary(commonMemberCircles), Number); // [1,1,1,0,0,0,0,...] not a circleIndex array!
 
-    let circleIndexArray = binaryCirclesArray.reduce((prev, curr, currIndex) => {
-        if (curr) prev.push(currIndex as circleIndex)
+    let circleIndexArray = binaryCirclesArray.reduce<CircleIndex[]>((prev, curr, currIndex) => {
+        if (curr) prev.push(circleIndexGuard(currIndex))
         return prev
-    }, [] as circleIndex[])
+    }, [])
 
     if (!!binaryCirclesArray[index] && action === SET_CIRCLES_BINARY_ACTION.ASSIGN) throw new CommonError('circle already assigned to user', payload)
     if (!binaryCirclesArray[index] && action === SET_CIRCLES_BINARY_ACTION.REMOVE) throw new CommonError('circle already removed user', payload)

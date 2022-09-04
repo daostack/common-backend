@@ -21,10 +21,11 @@ export const createCommonDataValidationScheme = object({
 
   // If gov becomes dynamic, false will be an option
   useTemplate: boolean().oneOf([true]).required(),
+  useDSG: boolean(),
 
   unstructuredRules: array().of(unstructuredRule).when('useTemplate', {
     is: true,
     then: (array) => array.min(1).max(32).required()
   })
 
-}).strict(true).noUnknown(true);
+}).noUnknown(true);

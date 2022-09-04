@@ -5,9 +5,10 @@ import { commonsDb } from '../db';
 import { COMMON_REGISTERED } from '../../shared/enums/COMMON_REGISTERED';
 import { CreateCommonPayload } from '../../shared/types/CreateCommonPayload';
 import { COMMON_STATE } from '../../shared/enums/COMMON_STATE';
-import { validatedAnCreateGovernance } from '../../governance/controllers/create';
+import { validatedAnCreateGovernance } from '../../governance/business/validatedAnCreateGovernance';
 
 import governanceMVPtemplate from '../../util/templates/governanceMVPTemplate.json'
+import DSGTemplate from '../../util/templates/DSGTemplate.json'
 import { addCommonMember } from '../business';
 
 
@@ -21,6 +22,7 @@ export const create = async (payload: CreateCommonPayload) => {
         description,
         searchable,
         useTemplate,
+        useDSG,
         unstructuredRules
     } = payload;
 
@@ -86,7 +88,9 @@ export const create = async (payload: CreateCommonPayload) => {
 
         });
 
-        const governance = await validatedAnCreateGovernance(userId, common.id, { ...governanceMVPtemplate, unstructuredRules })
+        const govTemplate = useDSG ? DSGTemplate : governanceMVPtemplate
+
+        const governance = await validatedAnCreateGovernance(common.id, { ...govTemplate, unstructuredRules })
 
         await addCommonMember(common, userId, [0, 1, 2], {})
 

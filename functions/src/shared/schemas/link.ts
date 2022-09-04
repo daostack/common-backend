@@ -8,7 +8,7 @@ export const link = object({
     .url()
     .required()
 
-}).noUnknown().strict(true);
+}).noUnknown();
 
 
 export type Link = InferType<typeof link>

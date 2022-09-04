@@ -33,7 +33,12 @@ export const calculateTotalMembersWithVotingRights = async (
 
             if (!proposalDefinition) throw new CommonError("Proposal type is not defined in governance", { proposal, governance })
 
-            proposalWeights = proposalDefinition[circleIndex].global.weights
+            const proposalGovDefinition = proposalDefinition[circleIndex]
+
+            if (typeof proposalGovDefinition === "undefined")
+                throw new CommonError("Proposal type is not defined in governance", { proposal, governance })
+
+            proposalWeights = proposalGovDefinition.global.weights
         } else {
             const proposalDefinition = proposals[proposal.type]
 

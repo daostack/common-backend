@@ -44,8 +44,12 @@ export const createRemoveCircle = async (payload: RemoveCircleArgs) => {
         throw new ArgumentError("User cant propose removal of circle", { circleId, proposerId })
 
     if (governance?.proposals?.REMOVE_CIRCLE) {
+        const proposalGovDefinition = governance?.proposals?.REMOVE_CIRCLE[circleIndex]
 
-        const { proposals: { REMOVE_CIRCLE: { [circleIndex]: { global, local, limitations } } } } = governance
+        if (typeof proposalGovDefinition === "undefined")
+            throw new CommonError("Governance definition not found", { payload })
+
+        const { global, local, limitations } = proposalGovDefinition
 
         const RemoveCircle = await proposalsDb.add({
             data: {

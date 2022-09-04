@@ -17,8 +17,8 @@ import { CommonMember } from '../../../shared/interfaces/commons/CommonMember';
 import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
 import { IEvent } from '../../../shared/interfaces/events/IEvent';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { circleIndex } from '../../../shared/interfaces/governance/Circles';
 import { Governance } from '../../../shared/interfaces/governance/Governance';
+import { circleIndexGuard } from '../../../util/circleIndexGuard';
 
 
 describe("addCommonMember", () => {
@@ -50,8 +50,7 @@ describe("addCommonMember", () => {
 
     const userId = 'user'
 
-    const circles = [0] as circleIndex[]
-
+    const circles = [circleIndexGuard(0)]
     const reputation = {}
 
     const addSpy = sinon.spy();

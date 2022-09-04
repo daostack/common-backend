@@ -15,7 +15,7 @@
         "REPORT_DISCUSSION": true
       },
       "allowedProposals": {
-        "ASSIGN_CIRCLE": { "1": true }
+        "ASSIGN_CIRCLE": [1]
       }
     },
     {
@@ -41,8 +41,8 @@
         "RECEIVE_REPORT_PROPOSAL_NOTIFICATION": true
       },
       "allowedProposals": {
-        "ASSIGN_CIRCLE": { "1": true, "2": true },
-        "REMOVE_CIRCLE": { "1": true, "2": true },
+        "ASSIGN_CIRCLE": [1, 2],
+        "REMOVE_CIRCLE": [1, 2],
         "FUNDS_ALLOCATION": true
       },
       "assignProposalDefinition": {
@@ -93,8 +93,8 @@
         "RECEIVE_REPORT_PROPOSAL_NOTIFICATION": true
       },
       "allowedProposals": {
-        "ASSIGN_CIRCLE": { "1": true, "2": true },
-        "REMOVE_CIRCLE": { "1": true, "2": true },
+        "ASSIGN_CIRCLE": [1, 2],
+        "REMOVE_CIRCLE": [1, 2],
         "SURVEY": true,
         "FUNDS_ALLOCATION": true
       },

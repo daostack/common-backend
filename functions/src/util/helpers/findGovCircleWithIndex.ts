@@ -1,10 +1,10 @@
-import { Circle, circleIndex as circleIndexType } from "../../shared/interfaces/governance/Circles";
+import { Circle, CircleIndex } from "../../shared/interfaces/governance/Circles";
 import { circleIndexGuard } from "../circleIndexGuard";
 import { CommonError } from "../errors";
 
-function findGovCircleWithIndex(govCircles: Circle[], circleId: string, throws: true): { circle: Circle, circleIndex: circleIndexType } | never
-function findGovCircleWithIndex(govCircles: Circle[], circleId: string, throws: boolean): { circle: Circle | undefined, circleIndex: circleIndexType | undefined } {
-    let circleIndex: circleIndexType | undefined;
+function findGovCircleWithIndex(govCircles: Circle[], circleId: string, throws: true): { circle: Circle, circleIndex: CircleIndex } | never
+function findGovCircleWithIndex(govCircles: Circle[], circleId: string, throws: boolean): { circle: Circle | undefined, circleIndex: CircleIndex | undefined } {
+    let circleIndex: CircleIndex | undefined;
 
     const circle = govCircles.find(({ id }, index) => {
         if (id === circleId) {
