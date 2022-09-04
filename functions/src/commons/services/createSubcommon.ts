@@ -44,7 +44,7 @@ export const createSubcommon = async (payload: CreateSubCommonPayload) => {
         register: COMMON_REGISTERED.NA,
 
         state: COMMON_STATE.ACTIVE,
-        governanceId: '',
+        governanceId: null,
         score: 0,
 
         directParent: {

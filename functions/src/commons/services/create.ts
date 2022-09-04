@@ -45,7 +45,7 @@ export const create = async (payload: CreateCommonPayload) => {
             register: COMMON_REGISTERED.NA,
 
             state: COMMON_STATE.DRAFT,
-            governanceId: '',
+            governanceId: null,
             score: 0,
 
             directParent: null
@@ -79,7 +79,7 @@ export const create = async (payload: CreateCommonPayload) => {
             register: COMMON_REGISTERED.NA,
 
             state: COMMON_STATE.ACTIVE,
-            governanceId: '',
+            governanceId: null,
             score: 0,
 
             directParent: null
