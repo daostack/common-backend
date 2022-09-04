@@ -2,7 +2,6 @@ import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { commonsDb } from '../db';
 
-import { CommonLink } from '../../shared/interfaces/commons/CommonLink';
 import { COMMON_REGISTERED } from '../../shared/enums/COMMON_REGISTERED';
 import { CreateCommonPayload } from '../../shared/types/CreateCommonPayload';
 import { COMMON_STATE } from '../../shared/enums/COMMON_STATE';
@@ -34,7 +33,7 @@ export const create = async (payload: CreateCommonPayload) => {
             description,
             founderId: userId,
             searchable,
-            links: (links as CommonLink[]) || [],
+            links,
 
             raised: 0,
             balance: 0,
@@ -46,7 +45,7 @@ export const create = async (payload: CreateCommonPayload) => {
             register: COMMON_REGISTERED.NA,
 
             state: COMMON_STATE.DRAFT,
-            governanceId: null,
+            governanceId: '',
             score: 0,
 
             directParent: null
@@ -68,7 +67,7 @@ export const create = async (payload: CreateCommonPayload) => {
             description,
             founderId: userId,
             searchable,
-            links: (links as CommonLink[]) || [],
+            links,
 
             raised: 0,
             balance: 0,
@@ -80,7 +79,7 @@ export const create = async (payload: CreateCommonPayload) => {
             register: COMMON_REGISTERED.NA,
 
             state: COMMON_STATE.ACTIVE,
-            governanceId: null,
+            governanceId: '',
             score: 0,
 
             directParent: null

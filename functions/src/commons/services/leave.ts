@@ -28,7 +28,9 @@ export const leave = async (payload: LeaveCommonPayload): Promise<boolean> => {
     const proposals = await genericWhere<Proposal>(ProposalsCollection, { data: { args: { commonId } } })
     const commonProposalIds: string[] = proposals.map(e => e.id)
     const userSubs = await genericWhere<ISubscription>(SubscriptionsCollection, { userId })
-    const userCommonSubs = userSubs.filter(e => commonProposalIds.includes(e.proposalId))
+    const userCommonSubs = userSubs.filter(e => {
+        if (e?.proposalId) return commonProposalIds.includes(e.proposalId)
+    })
     for (const sub of userCommonSubs) {
         await cancelSubscription(sub, CANCELLATION_REASON.CanceledByUser)
     }

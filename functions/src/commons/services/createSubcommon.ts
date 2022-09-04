@@ -10,7 +10,6 @@ import subCommonTemplate from '../../util/templates/subCommonTemplate.json'
 import { addCommonMember } from '../business';
 import { CommonMembersSubcollection } from '../db/commonMembers';
 import { CreateSubCommonPayload } from '../../shared/schemas/createSubCommon';
-import { CommonLink } from '../../shared/interfaces/commons/CommonLink';
 
 
 export const createSubcommon = async (payload: CreateSubCommonPayload) => {
@@ -33,7 +32,7 @@ export const createSubcommon = async (payload: CreateSubCommonPayload) => {
         description,
         founderId: userId,
         searchable: false,
-        links: links as CommonLink[],
+        links,
 
         raised: 0,
         balance: 0,
@@ -45,7 +44,7 @@ export const createSubcommon = async (payload: CreateSubCommonPayload) => {
         register: COMMON_REGISTERED.NA,
 
         state: COMMON_STATE.ACTIVE,
-        governanceId: null,
+        governanceId: '',
         score: 0,
 
         directParent: {

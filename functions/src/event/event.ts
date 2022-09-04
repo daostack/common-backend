@@ -3,7 +3,6 @@ import { Discussion } from '../shared/interfaces/discussions/Discussion';
 import { DiscussionMessage } from '../shared/interfaces/discussions/DiscussionMessage';
 import { proposalsDb } from '../proposals/db';
 import { commonsDb } from '../commons/db';
-import { getAllUsers } from '../util/db/userDbService';
 import { subscriptionDb } from '../subscriptions/db';
 import { paymentDb } from '../payments/db/payments';
 import { discussionDb, discussionMessageDb } from '../discussion/db';
@@ -19,6 +18,8 @@ import { FundsAllocation } from '../shared/interfaces/governance/proposals/Funds
 import { CommonMembersSubcollection } from '../commons/db/commonMembers';
 import { ACTIONS } from '../shared/enums/governance/ACTIONS';
 import { IUser } from '../shared/interfaces';
+import { firestore } from 'firebase-admin';
+import { userDb } from '../users/db';
 
 /**
  * [handleUserFilter      - handles adding users to the userFilter of the notification]
@@ -64,16 +65,22 @@ const excludeOwner = (membersId: string[], ownerId: string): string[] => (
  */
 const limitRecipients = async (discussionOwner: string, discussionId: string, discussionMessageOwner: string) => {
   let users = [], lastDoc = null, didBreak = false;
-  const userFilter = [];
+  const userFilter: string[] = [];
 
   do {
-    const messages = await discussionMessageDb.getDiscussionMessagsSnapshot(discussionId, NOTIFICATIONS_CONFIG.MESSAGES_LIMIT, lastDoc);
+    const messages: firestore.QueryDocumentSnapshot<DiscussionMessage>[] =
+      await discussionMessageDb.getDiscussionMessagsSnapshot(discussionId, NOTIFICATIONS_CONFIG.MESSAGES_LIMIT, lastDoc);
+
     // the last doc from which to start counting the next batch of messages
     lastDoc = messages[messages.length - 1];
+
     users = messages.map(message => (message.data() as DiscussionMessage).ownerId);
+
     // when this is the first comment, users will be empty, discussionOwner should get this notification, if we get here after a few baches, it's fine
     messages.length < NOTIFICATIONS_CONFIG.MESSAGES_LIMIT && users.push(discussionOwner);
+
     didBreak = handleUserFilter(users, userFilter);
+
   } while (userFilter.length <= NOTIFICATIONS_CONFIG.MAX_NOTIFICATIONS_COUNT
   && users.length >= NOTIFICATIONS_CONFIG.MESSAGES_LIMIT
     && !didBreak);
@@ -81,7 +88,7 @@ const limitRecipients = async (discussionOwner: string, discussionId: string, di
   return excludeOwner(userFilter, discussionMessageOwner);
 }
 
-export const eventData: Record<string, IEventData> = {
+export const eventData: Partial<Record<EVENT_TYPES, IEventData>> = {
   [EVENT_TYPES.COMMON_CREATED]: {
     eventObject: async (commonId: string) => (await commonsDb.get(commonId, true)),
 
@@ -141,7 +148,7 @@ export const eventData: Record<string, IEventData> = {
     eventObject: async (commonId: string) => (await commonsDb.get(commonId, true)),
 
     notifyUserFilter: async (common: Common) => {
-      const allUsers = await getAllUsers();
+      const allUsers = await userDb.getMany({});
       const usersId = allUsers.map((user: IUser) => user.uid);
       return excludeOwner(usersId, common.founderId);
     }
@@ -244,7 +251,7 @@ export const eventData: Record<string, IEventData> = {
     notifyUserFilter: async (proposal: FundsAllocation) =>
       (proposal.data.tracker.invoicesNotUploadedNotificationsCounter < NOTIFICATIONS_CONFIG.MAX_INVOICES_NOT_UPLOADED_NOTIFICATIONS_COUNT)
         ? [proposal.data.args.proposerId]
-        : null,
+        : [],
   },
   [EVENT_TYPES.FUNDING_REQUEST_TRANSFER_COMPLETED]: {
     eventObject: async (proposalId: string) =>

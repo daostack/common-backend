@@ -14,11 +14,11 @@ export const createSubCommon = object({
 
   image: string().url().required(),
 
-  byline: string(),
+  byline: string().default(''),
 
-  description: string(),
+  description: string().default(''),
 
-  links: array(link).optional(),
+  links: array(link).default([]).optional(),
 
   unstructuredRules: array().of(unstructuredRule).min(1).max(32).required()
 

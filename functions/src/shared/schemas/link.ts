@@ -1,7 +1,7 @@
 import { string, object, InferType } from 'yup';
 
 export const link = object({
-  title: string()
+  title: string().default('')
     .max(64),
 
   value: string()

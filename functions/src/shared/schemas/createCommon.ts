@@ -11,13 +11,13 @@ export const createCommonDataValidationScheme = object({
 
   image: string().url().required(),
 
-  byline: string(),
+  byline: string().default(''),
 
-  description: string(),
+  description: string().default(''),
 
-  links: array(link).optional(),
+  links: array(link).default([]).optional(),
 
-  searchable: boolean(),
+  searchable: boolean().default(false),
 
   // If gov becomes dynamic, false will be an option
   useTemplate: boolean().oneOf([true]).required(),

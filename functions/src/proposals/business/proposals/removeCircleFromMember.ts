@@ -36,7 +36,7 @@ export const removeCircleFromMember = async (proposalId: string) => {
         if (type !== PROPOSALS.REMOVE_CIRCLE) throw new CommonError("Wrong proposal type", { proposalId, proposal })
         if (state !== PROPOSAL_STATE.PASSED) throw new CommonError("Proposal is not in passed state", { proposalId, proposal })
 
-        const common = await commonsDb.transactional.get({ transaction, commonId: commonId }, true)
+        const common = await commonsDb.transactional.get({ transaction, commonId }, true)
 
         const commonMember = await CommonMembersSubcollectionDb.transactional.get({ transaction, commonId, userId }, true)
 
