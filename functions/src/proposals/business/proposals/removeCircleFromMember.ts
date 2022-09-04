@@ -16,6 +16,7 @@ import { RemoveCircle } from "../../../shared/interfaces/governance/proposals/Re
 import { Common } from "../../../shared/interfaces/commons/Common"
 import { genericWhere } from "../../../util/db/genericWhere"
 import { commonsServices } from "../../../commons/services"
+import { validateGov } from "../../../commons/business/validateGov"
 
 
 export const removeCircleFromMember = async (proposalId: string) => {
@@ -36,7 +37,7 @@ export const removeCircleFromMember = async (proposalId: string) => {
         if (type !== PROPOSALS.REMOVE_CIRCLE) throw new CommonError("Wrong proposal type", { proposalId, proposal })
         if (state !== PROPOSAL_STATE.PASSED) throw new CommonError("Proposal is not in passed state", { proposalId, proposal })
 
-        const common = await commonsDb.transactional.get({ transaction, commonId }, true)
+        const common = validateGov(await commonsDb.transactional.get({ transaction, commonId }, true), true)
 
         const commonMember = await CommonMembersSubcollectionDb.transactional.get({ transaction, commonId, userId }, true)
 

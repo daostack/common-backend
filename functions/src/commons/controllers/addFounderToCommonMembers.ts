@@ -7,6 +7,7 @@ import { ArgumentError } from '../../util/errors';
 import { governanceDb } from '../../governance/db';
 import { COMMON_STATE } from '../../shared/enums/COMMON_STATE';
 import { circleIndex } from '../../shared/interfaces/governance/Circles';
+import { validateGov } from '../business/validateGov';
 
 
 export const addFounderToCommonMembers = async (req: Request, res: Response, next: NextFunction) =>
@@ -16,7 +17,7 @@ export const addFounderToCommonMembers = async (req: Request, res: Response, nex
 
             const validatedPayload = await addFounderToCommonMembersSchema.validate({ commonId, circles })
 
-            const common = await commonsDb.get(validatedPayload.commonId, true);
+            const common = validateGov(await commonsDb.get(validatedPayload.commonId, true), true);
 
             const { uid: userId } = req.user
 
