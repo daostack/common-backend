@@ -1,6 +1,6 @@
 import { v4 } from 'uuid';
 import { ArgumentError, CommonError } from '../../util/errors';
-import { governanceSchema } from '../../shared/schemas/governance/governanceDraft'
+import { GovernanceTemplate, governanceTemplate } from '../../shared/schemas/governance/governanceTemplate/governanceTemplate'
 import { PROPOSALS } from '../../shared/enums/governance/PROPOSALS';
 import { Circle, AllowedProposals } from '../../shared/interfaces/governance/Circles';
 import { Proposals } from '../../shared/interfaces/governance/proposals/index';
@@ -8,16 +8,19 @@ import { proposalValidationAndFormat } from '../business/proposalValidationAndFo
 import { circleIndexGuard } from '../../util/circleIndexGuard';
 import { Governance } from '../../shared/interfaces/governance/Governance';
 import { BaseEntity } from '../../shared/interfaces';
+import { UnstructuredRules, unstructuredRules as unstructuredRulesSchema } from '../../shared/schemas/governance/governanceTemplate/unstructuredRules';
 
 /**
  * The assumption is the common id is final
  */
 
-export const validatedAnCreateGovernance = async (commonId: string, payload: unknown) => {
+export const validatedAnCreateGovernance = async (commonId: string, payload: GovernanceTemplate, rules: UnstructuredRules) => {
 
-    const validatedGovernanceDraft = await governanceSchema.validate(payload, { abortEarly: false, stripUnknown: false })
+    const validatedGovernanceDraft = await governanceTemplate.validate(payload, { abortEarly: false, stripUnknown: false })
+    const unstructuredRules = await unstructuredRulesSchema.validate(rules, { abortEarly: false, stripUnknown: false })
 
-    const { proposals, actions, circles, unstructuredRules } = validatedGovernanceDraft;
+
+    const { proposals, actions, circles } = validatedGovernanceDraft;
 
     const governanceActions = Object.keys(actions)
     const governanceProposals = Object.keys(proposals)
@@ -104,15 +107,19 @@ export const validatedAnCreateGovernance = async (commonId: string, payload: unk
     }, []);
 
     (Object.keys(proposals) as Array<keyof typeof proposals>).forEach((proposalKey) => {
+
+        const proposal = proposals[proposalKey]
+        if (!proposal) throw new CommonError("Proposal is undefined on governance!", { payload, proposalKey })
+
         switch (proposalKey) {
             case PROPOSALS.MEMBER_ADMITTANCE:
-                formattedProposals.MEMBER_ADMITTANCE = proposalValidationAndFormat(circles, proposals[proposalKey], PROPOSALS.MEMBER_ADMITTANCE)
+                formattedProposals.MEMBER_ADMITTANCE = proposalValidationAndFormat(circles, proposal, PROPOSALS.MEMBER_ADMITTANCE)
                 break
             case PROPOSALS.FUNDS_ALLOCATION:
-                formattedProposals.FUNDS_ALLOCATION = proposalValidationAndFormat(circles, proposals[proposalKey], PROPOSALS.FUNDS_ALLOCATION)
+                formattedProposals.FUNDS_ALLOCATION = proposalValidationAndFormat(circles, proposal, PROPOSALS.FUNDS_ALLOCATION)
                 break
             case PROPOSALS.SURVEY:
-                formattedProposals.SURVEY = proposalValidationAndFormat(circles, proposals[proposalKey], PROPOSALS.SURVEY)
+                formattedProposals.SURVEY = proposalValidationAndFormat(circles, proposal, PROPOSALS.SURVEY)
                 break
             default:
                 throw new CommonError("Unimplemented proposalkey!", { proposalKey, payload })

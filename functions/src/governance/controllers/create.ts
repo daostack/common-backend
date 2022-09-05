@@ -11,7 +11,7 @@ import { governanceService } from '../services';
 export const create = async (req: Request, res: Response, next: NextFunction) =>
     await responseExecutor(
         async () => {
-            const { user: { uid: userId }, body: { template, commonId } } = req;
+            const { user: { uid: userId }, body: { template, unstructuredRules, commonId } } = req;
 
             if (!commonId) throw new ArgumentError(commonId)
 
@@ -21,7 +21,7 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
 
             if (await governanceDb.get({ commonId }, false)) throw new CommonError("Governance exists for common already", { commonId, userId })
 
-            const structuredGovernance = await validatedAnCreateGovernance(commonId, template)
+            const structuredGovernance = await validatedAnCreateGovernance(commonId, template, unstructuredRules)
 
             return await governanceService.create(structuredGovernance);
         },

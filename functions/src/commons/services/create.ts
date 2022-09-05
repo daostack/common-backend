@@ -7,8 +7,8 @@ import { CreateCommonPayload } from '../../shared/types/CreateCommonPayload';
 import { COMMON_STATE } from '../../shared/enums/COMMON_STATE';
 import { validatedAnCreateGovernance } from '../../governance/business/validatedAnCreateGovernance';
 
-import governanceMVPtemplate from '../../util/templates/governanceMVPTemplate.json'
-import DSGTemplate from '../../util/templates/DSGTemplate.json'
+import { governanceMVPTemplate } from '../../util/templates/governanceMVPTemplate'
+import { DSGTemplate } from '../../util/templates/DSGTemplate'
 import { addCommonMember } from '../business';
 import { circleIndexGuard } from '../../util/circleIndexGuard';
 import { governanceService } from '../../governance/services';
@@ -90,9 +90,9 @@ export const create = async (payload: CreateCommonPayload) => {
 
         });
 
-        const govTemplate = useDSG ? DSGTemplate : governanceMVPtemplate
+        const govTemplate = useDSG ? DSGTemplate : governanceMVPTemplate
 
-        const structuredGovernance = await validatedAnCreateGovernance(common.id, { ...govTemplate, unstructuredRules })
+        const structuredGovernance = await validatedAnCreateGovernance(common.id, govTemplate, unstructuredRules)
 
         const governance = await governanceService.create(structuredGovernance)
 

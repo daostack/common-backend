@@ -1,4 +1,6 @@
-{
+import { GovernanceTemplate } from "../../shared/schemas/governance/governanceTemplate/governanceTemplate";
+
+export const governanceMVPTemplate = {
   "circles": [
     {
       "name": "Contributer",
@@ -184,4 +186,4 @@
       "limitations": {}
     }
   }
-}
+} as GovernanceTemplate

@@ -9,12 +9,12 @@ import {
 } from '../../shared/interfaces/governance/proposals';
 import {
     AssignCircleProposalDefinition,
-    Circles,
     FundsAllocationProposal,
     MemberAdmittanceProposal,
     RemoveCircleProposalDefinition,
     SurveyProposal
-} from '../../shared/schemas/governance/governanceDraft';
+} from '../../shared/schemas/governance/governanceTemplate/proposals';
+import { Circles } from '../../shared/schemas/governance/governanceTemplate/circles'
 import { circleIndexGuard } from '../../util/circleIndexGuard';
 import { ArgumentError } from '../../util/errors';
 import { generateCirclesBinaryNumber } from '../../util/helpers/circlesBinary';
