@@ -33,7 +33,8 @@
         "REPORT_DISCUSSION": true
       },
       "allowedProposals": {
-        "ASSIGN_CIRCLE": [1, 2]
+        "ASSIGN_CIRCLE": [1, 2],
+        "REMOVE_CIRCLE": [1]
       },
       "assignProposalDefinition": {
         "global": {
