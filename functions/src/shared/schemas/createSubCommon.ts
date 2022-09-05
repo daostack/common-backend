@@ -1,5 +1,5 @@
 import { string, object, array, InferType } from 'yup';
-import { unstructuredRule } from './governance/governanceDraft';
+import { unstructuredRule } from './governance/governanceTemplate/unstructuredRules';
 import { link } from './link';
 
 

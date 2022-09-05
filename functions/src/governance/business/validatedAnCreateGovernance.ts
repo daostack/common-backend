@@ -1,6 +1,6 @@
 import { v4 } from 'uuid';
 import { ArgumentError, CommonError } from '../../util/errors';
-import { governanceSchema } from '../../shared/schemas/governance/governanceDraft'
+import { GovernanceTemplate, governanceTemplate } from '../../shared/schemas/governance/governanceTemplate/governanceTemplate'
 import { PROPOSALS } from '../../shared/enums/governance/PROPOSALS';
 import { Circle, AllowedProposals } from '../../shared/interfaces/governance/Circles';
 import { Proposals } from '../../shared/interfaces/governance/proposals/index';
@@ -8,16 +8,19 @@ import { proposalValidationAndFormat } from '../business/proposalValidationAndFo
 import { circleIndexGuard } from '../../util/circleIndexGuard';
 import { Governance } from '../../shared/interfaces/governance/Governance';
 import { BaseEntity } from '../../shared/interfaces';
+import { UnstructuredRules, unstructuredRules as unstructuredRulesSchema } from '../../shared/schemas/governance/governanceTemplate/unstructuredRules';
 
 /**
  * The assumption is the common id is final
  */
 
-export const validatedAnCreateGovernance = async (commonId: string, payload: unknown) => {
+export const validatedAnCreateGovernance = async (commonId: string, payload: GovernanceTemplate, rules: UnstructuredRules) => {
 
-    const validatedGovernanceDraft = await governanceSchema.validate(payload, { abortEarly: false, stripUnknown: false })
+    const validatedGovernanceDraft = await governanceTemplate.validate(payload, { abortEarly: false, stripUnknown: false })
+    const unstructuredRules = await unstructuredRulesSchema.validate(rules, { abortEarly: false, stripUnknown: false })
 
-    const { proposals, actions, circles, unstructuredRules } = validatedGovernanceDraft;
+
+    const { proposals, actions, circles } = validatedGovernanceDraft;
 
     const governanceActions = Object.keys(actions)
     const governanceProposals = Object.keys(proposals)

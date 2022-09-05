@@ -1,7 +1,7 @@
 import { string, array, boolean, object } from 'yup';
 
 import { link } from './link';
-import { unstructuredRule } from './governance/governanceDraft';
+import { unstructuredRule } from './governance/governanceTemplate/unstructuredRules';
 
 
 export const createCommonDataValidationScheme = object({

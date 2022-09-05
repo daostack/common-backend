@@ -6,7 +6,7 @@ import { COMMON_REGISTERED } from '../../shared/enums/COMMON_REGISTERED';
 import { COMMON_STATE } from '../../shared/enums/COMMON_STATE';
 import { validatedAnCreateGovernance } from '../../governance/business/validatedAnCreateGovernance';
 
-import subCommonTemplate from '../../util/templates/subCommonTemplate.json'
+import { subCommonTemplate } from '../../util/templates/subCommonTemplate'
 import { addCommonMember } from '../business';
 import { CommonMembersSubcollection } from '../db/commonMembers';
 import { CreateSubCommonPayload } from '../../shared/schemas/createSubCommon';
@@ -56,7 +56,7 @@ export const createSubcommon = async (payload: CreateSubCommonPayload) => {
     });
 
 
-    const structuredGovernance = await validatedAnCreateGovernance(common.id, { ...subCommonTemplate, unstructuredRules })
+    const structuredGovernance = await validatedAnCreateGovernance(common.id, subCommonTemplate, unstructuredRules)
 
     const governance = await governanceService.create(structuredGovernance)
 
