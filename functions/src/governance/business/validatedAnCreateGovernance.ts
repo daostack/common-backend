@@ -103,9 +103,19 @@ export const validatedAnCreateGovernance = async (commonId: string, payload: unk
     }, []);
 
     (Object.keys(proposals) as Array<keyof typeof proposals>).forEach((proposalKey) => {
-        formattedProposals.MEMBER_ADMITTANCE = proposalValidationAndFormat(circles, proposals[proposalKey], PROPOSALS.MEMBER_ADMITTANCE)
-        formattedProposals.FUNDS_ALLOCATION = proposalValidationAndFormat(circles, proposals[proposalKey], PROPOSALS.FUNDS_ALLOCATION)
-        formattedProposals.SURVEY = proposalValidationAndFormat(circles, proposals[proposalKey], PROPOSALS.SURVEY)
+        switch (proposalKey) {
+            case PROPOSALS.MEMBER_ADMITTANCE:
+                formattedProposals.MEMBER_ADMITTANCE = proposalValidationAndFormat(circles, proposals[proposalKey], PROPOSALS.MEMBER_ADMITTANCE)
+                break
+            case PROPOSALS.FUNDS_ALLOCATION:
+                formattedProposals.FUNDS_ALLOCATION = proposalValidationAndFormat(circles, proposals[proposalKey], PROPOSALS.FUNDS_ALLOCATION)
+                break
+            case PROPOSALS.SURVEY:
+                formattedProposals.SURVEY = proposalValidationAndFormat(circles, proposals[proposalKey], PROPOSALS.SURVEY)
+                break
+            default:
+                throw new CommonError("Unimplemented proposalkey!", { proposalKey, payload })
+        }
     })
 
     const formattedUnstructuredRules = unstructuredRules.reduce((prev, next) => ({ ...prev, [v4()]: next }), {})
