@@ -5,10 +5,11 @@ import { getSellerStoreKey } from '../../../providers/payme/utils';
 import { paymePayInService } from '../../../services/payme/payIn';
 import { ICreatePaymentPage } from '../../../../shared/interfaces/payments/payme/ICreatePaymentPage';
 import { SALE_TYPES } from '../../../../shared/enums/payme/SALE_TYPES';
+import { NextFunction, Request, Response } from 'express';
 
 
 // Endpoint to create a buyer token for given credit card details - no charge
-export const createBuyerTokenPage = async (req, res, next) =>
+export const createBuyerTokenPage = async (req: Request, res: Response, next: NextFunction) =>
     await responseExecutor(
         async () => {
             const { cardId } = req.body;

@@ -23,7 +23,7 @@ export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL
 
   if (proposal.type === PROPOSALS.FUNDS_ALLOCATION) {
     const { data: { args: { commonId, amount, proposerId } } } = proposal as FundsAllocation
-    const common = await commonsDb.get(commonId);
+    const common = await commonsDb.get(commonId, true);
 
     if (state === PROPOSAL_STATE.PASSED) {
       if (common.balance < amount) {

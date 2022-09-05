@@ -5,7 +5,7 @@ import { Proposal } from '../../shared/interfaces/proposals/Proposal';
 
 export const deleteCommon = async (commonId: string) => {
     // Reveal if the common is really exists
-    const common = await commonsDb.get(commonId);
+    const common = await commonsDb.get(commonId, true);
 
     const proposals = await genericWhere<Proposal>(ProposalsCollection, { data: { args: { commonId } } })
 

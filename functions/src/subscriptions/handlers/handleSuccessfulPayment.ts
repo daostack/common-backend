@@ -63,6 +63,7 @@ export const handleSuccessfulSubscriptionPayment = async (subscription: ISubscri
   // Update metadata about the subscription
   subscription.charges = (subscription.charges || 0) + 1;
   subscription.lastChargedAt = firestore.Timestamp.now();
+  subscription.paymentFailures = [];
 
   // Update the commons balance
   await addBalance({ commonId: subscription.metadata.common.id, amount: subscription.amount });

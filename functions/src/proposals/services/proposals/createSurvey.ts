@@ -7,6 +7,7 @@ import { createEvent } from '../../../util/db/eventDbService';
 import { PROPOSALS } from '../../../shared/enums/governance/PROPOSALS';
 import { governanceDb } from '../../../governance/db';
 import { Survey } from '../../../shared/interfaces/governance/proposals/Survey';
+import { CommonError } from '../../../util/errors';
 
 
 export const createSurvey = async (payload: BasicArgsProposal) => {
@@ -20,39 +21,40 @@ export const createSurvey = async (payload: BasicArgsProposal) => {
         links } = payload;
 
 
-    const {
-        proposals:
-        {
-            SURVEY: { global, local, limitations }
-        }
-    } = await governanceDb.get({ commonId })
+    const governance = await governanceDb.get({ commonId }, true)
 
-
-    const survey = await proposalsDb.add({
-        data: {
-            votingExpiresOn: global.discussionDuration ? null : firestore.Timestamp.fromDate(dayjs().add(global.votingDuration, 'h').toDate()),
-            discussionExpiresOn: global.discussionDuration ? firestore.Timestamp.fromDate(dayjs().add(global.discussionDuration, 'h').toDate()) : null,
-            args: {
-                commonId,
-                proposerId,
-                title,
-                description,
-                images,
-                files,
-                links
+    if (governance?.proposals?.SURVEY) {
+        const { proposals: { SURVEY: { global, local, limitations } } } = governance;
+        const survey = await proposalsDb.add({
+            data: {
+                votingExpiresOn: global.discussionDuration ? null : firestore.Timestamp.fromDate(dayjs().add(global.votingDuration, 'h').toDate()),
+                discussionExpiresOn: global.discussionDuration ? firestore.Timestamp.fromDate(dayjs().add(global.discussionDuration, 'h').toDate()) : null,
+                args: {
+                    commonId,
+                    proposerId,
+                    title,
+                    description,
+                    images,
+                    files,
+                    links
+                },
             },
-        },
-        local,
-        limitations,
-        global,
-        type: PROPOSALS.SURVEY
-    }) as Survey;
+            local,
+            limitations,
+            global,
+            type: PROPOSALS.SURVEY
+        }) as Survey;
 
-    await createEvent({
-        userId: proposerId,
-        objectId: survey.id,
-        type: EVENT_TYPES.SURVEY_CREATED,
-    });
+        await createEvent({
+            userId: proposerId,
+            objectId: survey.id,
+            type: EVENT_TYPES.SURVEY_CREATED,
+        });
 
-    return survey;
+        return survey;
+    } else {
+        throw new CommonError("Governance definition not found", { payload })
+    }
+
+
 };

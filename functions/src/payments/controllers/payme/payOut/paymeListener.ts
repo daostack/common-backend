@@ -31,7 +31,7 @@ export const paymeListener = async (req: Request, res: Response, next: NextFunct
 
       if (!seller_id) throw new CommonError("must provide seller_id", { event: req.body })
 
-      const seller = await sellerDb.get({ sellerId: seller_id })
+      const seller = await sellerDb.get({ sellerId: seller_id }, false)
 
       if (!seller) throw new CommonError(`payme updated a seller id ${seller_id} that was not found in our db`, { event: req.body })
 

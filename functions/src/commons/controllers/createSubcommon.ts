@@ -7,6 +7,7 @@ import { genericWhere } from '../../util/db/genericWhere';
 import { Common } from '../../shared/interfaces/commons/Common';
 import { CommonError } from '../../util/errors';
 import { governanceDb } from '../../governance/db';
+import { validateGov } from '../business/validateGov';
 
 export const createSubcommon = async (req: Request, res: Response, next: NextFunction) => {
     await responseExecutor(
@@ -20,9 +21,9 @@ export const createSubcommon = async (req: Request, res: Response, next: NextFun
 
             const { circleId, commonId } = validatedPayload;
 
-            const { governanceId } = await commonsDb.get(commonId, true)
+            const { governanceId } = validateGov(await commonsDb.get(commonId, true), true)
 
-            const { circles } = await governanceDb.get({ governanceId })
+            const { circles } = await governanceDb.get({ governanceId }, true)
 
             if (!circles.find(circle => circle.id === circleId))
                 throw new CommonError('Circle doesnt exist', { circleId, commonId })

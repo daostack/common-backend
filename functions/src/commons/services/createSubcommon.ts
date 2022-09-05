@@ -4,13 +4,13 @@ import { commonsDb } from '../db';
 
 import { COMMON_REGISTERED } from '../../shared/enums/COMMON_REGISTERED';
 import { COMMON_STATE } from '../../shared/enums/COMMON_STATE';
-import { validatedAnCreateGovernance } from '../../governance/controllers/create';
+import { validatedAnCreateGovernance } from '../../governance/business/validatedAnCreateGovernance';
 
 import subCommonTemplate from '../../util/templates/subCommonTemplate.json'
 import { addCommonMember } from '../business';
 import { CommonMembersSubcollection } from '../db/commonMembers';
 import { CreateSubCommonPayload } from '../../shared/schemas/createSubCommon';
-import { CommonLink } from '../../shared/interfaces/commons/CommonLink';
+import { governanceService } from '../../governance/services';
 
 
 export const createSubcommon = async (payload: CreateSubCommonPayload) => {
@@ -33,7 +33,7 @@ export const createSubcommon = async (payload: CreateSubCommonPayload) => {
         description,
         founderId: userId,
         searchable: false,
-        links: links as CommonLink[],
+        links,
 
         raised: 0,
         balance: 0,
@@ -55,7 +55,10 @@ export const createSubcommon = async (payload: CreateSubCommonPayload) => {
 
     });
 
-    const governance = await validatedAnCreateGovernance(userId, common.id, { ...subCommonTemplate, unstructuredRules })
+
+    const structuredGovernance = await validatedAnCreateGovernance(common.id, { ...subCommonTemplate, unstructuredRules })
+
+    const governance = await governanceService.create(structuredGovernance)
 
     const parentCommonCircleMembers =
         (await CommonMembersSubcollection(commonId)

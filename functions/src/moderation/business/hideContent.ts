@@ -19,9 +19,9 @@ export const hideContent = async (hideContentPayload: HideContentPayload) => {
 
   const commonMember = await CommonMembersSubcollectionDb.get({ commonId, userId }, true)
 
-  if (type === MODERATION_TYPES.discussion) await hasPermission({ commonMember, key: ACTIONS.HIDE_OR_UNHIDE_DISCUSSION }, true)
-  if (type === MODERATION_TYPES.discussionMessage) await hasPermission({ commonMember, key: ACTIONS.HIDE_OR_UNHIDE_MESSAGE }, true)
-  if (type === MODERATION_TYPES.proposals) await hasPermission({ commonMember, key: ACTIONS.HIDE_OR_UNHIDE_PROPOSAL }, true)
+  if (type === MODERATION_TYPES.discussion) hasPermission({ commonMember, key: ACTIONS.HIDE_OR_UNHIDE_DISCUSSION }, true)
+  if (type === MODERATION_TYPES.discussionMessage) hasPermission({ commonMember, key: ACTIONS.HIDE_OR_UNHIDE_MESSAGE }, true)
+  if (type === MODERATION_TYPES.proposals) hasPermission({ commonMember, key: ACTIONS.HIDE_OR_UNHIDE_PROPOSAL }, true)
 
   const item = (await db.collection(type).doc(itemId).get()).data();
   const updatedAt = firestore.Timestamp.now();
@@ -30,8 +30,8 @@ export const hideContent = async (hideContentPayload: HideContentPayload) => {
     ...item,
     moderation: {
       flag: MODERATION_FLAGS.hidden,
-      reasons: item.moderation?.reasons || [],
-      moderatorNote: item.moderation?.moderatorNote || '',
+      reasons: item?.moderation?.reasons || [],
+      moderatorNote: item?.moderation?.moderatorNote || '',
       updatedAt,
       reporter: userId,
       moderator: [userId],

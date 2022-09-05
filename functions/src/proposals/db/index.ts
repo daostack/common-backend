@@ -12,16 +12,13 @@ import {
 } from './proposals';
 
 
-import { RecursivePartial } from '../../shared/utils/RecursivePartial';
-
-
 export const ProposalsCollection = db.collection(COLLECTIONS.Proposals)
     .withConverter<Proposal>({
-        fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): Proposal {
-            return snapshot.data() as Proposal;
+        fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot<Proposal>) {
+            return snapshot.data();
         },
 
-        toFirestore(object: RecursivePartial<Proposal>): FirebaseFirestore.DocumentData {
+        toFirestore(object) {
             return object;
         }
     });

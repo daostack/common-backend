@@ -50,12 +50,13 @@ export const withdrawFundsFromSellerToBank = functions.pubsub
                 }
             } = proposal;
 
+            if (!totalInvoicesAmount) throw new CommonError("(withdrawFundsFromSellerToBank) totalInvoicesAmount not defined!", proposal)
+
             let userId: string;
 
-            if (to === ALLOCATE_FUNDS_TO.otherMember) userId = proposal.data.args.otherMemberId
-            if (to === ALLOCATE_FUNDS_TO.proposer) userId = proposal.data.args.proposerId
-
-            if (!userId) throw new CommonError("userId is not defined for withdrawal pending proposal", proposal)
+            if (to === ALLOCATE_FUNDS_TO.otherMember && proposal.data.args.otherMemberId) userId = proposal.data.args.otherMemberId
+            else if (to === ALLOCATE_FUNDS_TO.proposer && proposal.data.args.proposerId) userId = proposal.data.args.proposerId
+            else throw new CommonError("userId is not defined for withdrawal pending proposal", proposal)
 
             const seller = await sellerDb.get({ userId }, true)
 
@@ -101,6 +102,7 @@ export const withdrawFundsFromSellerToBank = functions.pubsub
                                 {
                                     proposalId,
                                     description: `[withdrawFundsFromSellerToBank cron] Successfully withdrawn balance for the proposal: ${proposalId}`,
+                                    data: proposal
                                 }
                             );
 

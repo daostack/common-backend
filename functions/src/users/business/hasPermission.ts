@@ -8,16 +8,31 @@ interface Query {
   key: PROPOSALS | ACTIONS
 }
 
+/**
+ * Doesnt check for nested permissions, i.e assign/remove circle - these are check on the proposal creation level
+ */
 export const hasPermission = ({ commonMember, key }: Query, throws = false) => {
 
   if (!commonMember) return false
 
-  if (key in PROPOSALS) {
-    return commonMember?.allowedActions[ACTIONS.CREATE_PROPOSAL] && commonMember?.allowedProposals[key]
+  if (Object.values(PROPOSALS).includes(key as PROPOSALS)) {
+
+    if (!commonMember?.allowedActions[ACTIONS.CREATE_PROPOSAL]) return false
+
+    const allowed = commonMember?.allowedProposals[key as PROPOSALS];
+
+    if (!allowed && throws) throw new CommonError("user not authorized", { userId: commonMember.id, key })
+
+    return allowed
   }
 
-  if (!commonMember?.allowedActions[key] && throws) throw new CommonError("user not authorized",
-    { userId: commonMember.id, key })
+  if (Object.values(ACTIONS).includes(key as ACTIONS)) {
+    const allowed = commonMember?.allowedActions[key as ACTIONS];
 
-  return commonMember?.allowedActions[key]
+    if (!allowed && throws) throw new CommonError("user not authorized", { userId: commonMember.id, key })
+
+    return allowed
+  }
+
+  return false
 };

@@ -21,7 +21,7 @@ export const authenticate: RequestHandler = async (req, _res, next) => {
       // from everywhere
       const { uid: userId } = await auth().verifyIdToken(req.headers.authorization);
 
-      req.user = await userDb.get(userId);
+      req.user = await userDb.get(userId, true);
 
       return next();
     } catch (error) {

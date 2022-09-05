@@ -6,3 +6,5 @@ export const createPayoutLogDataValidationScheme = yup.object({
     description: yup.string().required(),
     data: yup.object(),
 });
+
+export type CreatePayoutLog = yup.InferType<typeof createPayoutLogDataValidationScheme>

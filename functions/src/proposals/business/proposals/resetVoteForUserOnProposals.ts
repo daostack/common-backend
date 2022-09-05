@@ -5,6 +5,7 @@ import { ProposalsCollection, proposalsDb } from "../../db"
 import { votesSubcollectionDb } from "../../db/votes"
 import { CommonMember } from "../../../shared/interfaces/commons/CommonMember"
 import { firestore } from "firebase-admin"
+import { Vote } from "../../../shared/interfaces"
 
 interface ResetVotes {
     commonId: string,
@@ -33,9 +34,15 @@ export const resetVoteForUserOnProposals = async ({ proposalId, commonId, common
         const vote = await votesSubcollectionDb.transactional.get({ transaction, proposalId: countdownProposal.id, userId: commonMember.userId }, false)
 
         if (vote) {
-            const { circles: circleBin } = countdownProposal.global.weights.find(({ circles }) => commonMember.circles & circles)
+            const weight = countdownProposal.global.weights.find(({ circles }) => commonMember.circles & circles)
 
-            return { countdownProposal, vote, circleBin }
+            if (weight) {
+                const { circles: circleBin } = weight
+                return { countdownProposal, vote, circleBin }
+            }
+
+            else return
+
         }
     })) || []
 
@@ -61,5 +68,9 @@ export const resetVoteForUserOnProposals = async ({ proposalId, commonId, common
         })
     }))
 
-    return proposalsVotedOn.filter(d => d !== undefined)
+    return proposalsVotedOn.filter(d => d !== undefined) as {
+        countdownProposal: Proposal;
+        vote: Vote;
+        circleBin: number;
+    }[]
 }

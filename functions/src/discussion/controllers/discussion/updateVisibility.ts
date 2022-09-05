@@ -17,14 +17,14 @@ export const updateVisibility = async (req: Request, res: Response, next: NextFu
                 ownerId: req.user.uid
             });
 
-            const discussion = await discussionDb.getDiscussion(validated.discussionId, { throwOnFailure: true })
+            const discussion = await discussionDb.getDiscussion(validated.discussionId, true)
 
             const commonMember = await CommonMembersSubcollectionDb.get({ userId: req.user.uid, commonId: discussion.commonId }, true)
 
             if (discussion.ownerId !== validated.ownerId) throw new CommonError("Not discussion owner",
                 { ownerId: validated.ownerId, discussionId: validated.discussionId })
 
-            const governance = await governanceDb.get({ commonId: discussion.commonId })
+            const governance = await governanceDb.get({ commonId: discussion.commonId }, true)
 
             if (validated.circleVisibility.length) {
                 const commonMemberCircles = new Set(commonMember.circlesIds)
@@ -33,8 +33,7 @@ export const updateVisibility = async (req: Request, res: Response, next: NextFu
                     if (!commonMemberCircles.has(circleId))
                         throw new CommonError('Cannot set visibility to circle you are not a part of', { circleId })
 
-                    if (!findGovCircleWithIndex(governance.circles, circleId).circle)
-                        throw new CommonError('Id is not a circle in governance', { circleId })
+                    findGovCircleWithIndex(governance.circles, circleId, true)
                 })
             }
 

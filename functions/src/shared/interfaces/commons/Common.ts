@@ -1,7 +1,7 @@
 import { BaseEntity } from '../BaseEntity';
-import { CommonLink } from './CommonLink';
 import { COMMON_STATE } from '../../enums/COMMON_STATE';
 import { COMMON_REGISTERED } from '../../enums/COMMON_REGISTERED';
+import { Link } from '../../schemas/link';
 
 
 /**
@@ -27,7 +27,7 @@ export interface Common extends BaseEntity {
     /**
      * List of links, that the common provided
      */
-    links: CommonLink[];
+    links: Link[];
 
     /**
     * Will this common appear in the search results page
@@ -75,7 +75,7 @@ export interface Common extends BaseEntity {
      */
     register: COMMON_REGISTERED;
 
-    readonly governanceId: string | null;
+    governanceId: string | null;
 
     readonly founderId: string;
 

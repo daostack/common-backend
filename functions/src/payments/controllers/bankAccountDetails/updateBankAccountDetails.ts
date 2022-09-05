@@ -6,8 +6,9 @@ import { bankAccountDetailsService } from '../../services/bankAccountDetails/ind
 import { sellerDb } from '../../db/sellers';
 import { SELLER_STATUSES } from '../../../shared/enums/SELLER_STATUSES';
 import { CommonError } from '../../../util/errors';
+import { NextFunction, Request, Response } from 'express';
 
-export const updateBankAccountDetails = async (req, res, next) =>
+export const updateBankAccountDetails = async (req: Request, res: Response, next: NextFunction) =>
     await responseExecutor(
         async () => {
             const { user: { uid: userId } } = req;

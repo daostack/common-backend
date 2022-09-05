@@ -4,6 +4,7 @@ import { IDeletedEntity } from '../../../util/deleted/types';
 import { IPayment } from '../../../shared/interfaces/payments/IPayment';
 import { getPayment } from './getPayment';
 import { PaymentsCollection } from './index';
+import { CommonError } from '../../../util/errors';
 
 /**
  * Deletes payment from the collection. If deleting multiple you
@@ -16,9 +17,8 @@ export const deletePayment = async (paymentId: string, deletionId = v4()): Promi
   const latestPaymentSnapshot = await getPayment(paymentId, false);
 
   if (!latestPaymentSnapshot) {
-    logger.notice(`Cannot delete payment with ID ${paymentId} cause it does not exist`);
+    throw new CommonError(`Cannot delete payment with ID ${paymentId} cause it does not exist`, { paymentId });
 
-    return null;
   }
 
   logger.notice(`Deleting payment with ID ${paymentId}`, {

@@ -1,8 +1,8 @@
-import { getUserById } from '../../util/db/userDbService';
 import Notification from '../notification';
 import { INotificationModel } from '../../shared/interfaces/INotificationModel';
 import { notifyData } from '../notification';
 import { sendMailDynamicTemplate } from '../email/mailer';
+import { userDb } from '../../users/db';
 
 /**
  * Process notification && email sendings
@@ -21,7 +21,7 @@ export const processNotification = async (notification: INotificationModel) => {
 
   if (notification.userFilter) {
     notification.userFilter.forEach(async filterUserId => {
-      const userData: any = (await getUserById(filterUserId)).data();
+      const userData = await userDb.get(filterUserId, true);
 
       if (currNotifyObj.notification) {
         try {

@@ -6,7 +6,8 @@ import { commonsDb } from '../db';
 import { ArgumentError } from '../../util/errors';
 import { governanceDb } from '../../governance/db';
 import { COMMON_STATE } from '../../shared/enums/COMMON_STATE';
-import { circleIndex } from '../../shared/interfaces/governance/Circles';
+import { validateGov } from '../business/validateGov';
+import { circleIndexGuard } from '../../util/circleIndexGuard';
 
 
 export const addFounderToCommonMembers = async (req: Request, res: Response, next: NextFunction) =>
@@ -16,7 +17,7 @@ export const addFounderToCommonMembers = async (req: Request, res: Response, nex
 
             const validatedPayload = await addFounderToCommonMembersSchema.validate({ commonId, circles })
 
-            const common = await commonsDb.get(validatedPayload.commonId);
+            const common = validateGov(await commonsDb.get(validatedPayload.commonId, true), true);
 
             const { uid: userId } = req.user
 
@@ -24,13 +25,14 @@ export const addFounderToCommonMembers = async (req: Request, res: Response, nex
 
             if (common.state !== COMMON_STATE.DRAFT) throw new ArgumentError("Common is active", commonId)
 
-            const governance = await governanceDb.get({ governanceId: common.governanceId })
+            const governance = await governanceDb.get({ governanceId: common.governanceId }, true)
 
-            validatedPayload.circles.forEach(circle => {
+            const validatedCircles = validatedPayload.circles.map(circle => {
                 if (!governance.circles[circle]) throw new ArgumentError("Circle doesnt exists on governance", circle)
+                return circleIndexGuard(circle)
             })
 
-            return await commonsServices.addFounderToCommonMembers({ userId, common, circles: validatedPayload.circles as circleIndex[] });
+            return await commonsServices.addFounderToCommonMembers({ userId, common, circles: validatedCircles });
         },
         {
             req,

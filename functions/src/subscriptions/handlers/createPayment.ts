@@ -19,11 +19,13 @@ const createSubscriptionPaymentValidationSchema = yup.object({
     .required()
 });
 
+type createSubscriptionPaymentPayload = yup.InferType<typeof createSubscriptionPaymentValidationSchema>
 
-export const createSubscriptionPayment = async (payload): Promise<IPayment> => {
+
+export const createSubscriptionPayment = async (payload: createSubscriptionPaymentPayload): Promise<IPayment> => {
   const validatedPayload = await createSubscriptionPaymentValidationSchema.validate(payload);
 
-  const subscription = await subscriptionDb.get(validatedPayload.subscriptionId);
+  const subscription = await subscriptionDb.get(validatedPayload.subscriptionId, true);
 
   const payment = await chargeBuyerTokenImmediateContribution({
     commonId: subscription.metadata.common.id,

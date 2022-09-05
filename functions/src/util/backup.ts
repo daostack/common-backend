@@ -9,7 +9,7 @@ const client = new firestore.v1.FirestoreAdminClient();
  * firebase project
  */
 export const backupUtil = async () => {
-  const projectId = process.env.GCP_PROJECT || process.env.GCLOUD_PROJECT;
+  const projectId = process.env.GCP_PROJECT || process.env.GCLOUD_PROJECT as string;
   const databaseName = client.databasePath(projectId, '(default)');
 
   const timestamp = dayjs().toISOString();

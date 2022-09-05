@@ -10,7 +10,7 @@ import { uploadSellerFiles } from '../../../../payments/business/payme/payOut/up
 import { BankAccountDetailsDb } from '../../../../payments/db/bankAccountDetails';
 
 export const createSeller = async (userId: string) => {
-    const user = await userDb.get(userId);
+    const user = await userDb.get(userId, true);
 
     if (!user) throw new NotFoundError(userId, 'user');
 
@@ -54,8 +54,10 @@ export const createSeller = async (userId: string) => {
     try {
         res = await paymePayOutProvider.createSeller(validatedSellerRequest);
     } catch (e) {
-        logger.error("Could not create a seller (PayMe)", { e });
-        res = e.data.response;
+        const error = e as any
+
+        logger.error("Could not create a seller (PayMe)", { error });
+        res = error.data.response;
     }
 
     const sellerUpdate: Partial<ISeller> = { id: seller.id }

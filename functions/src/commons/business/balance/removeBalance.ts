@@ -17,7 +17,7 @@ export const removeBalance = async (payload: RemoveBalance) => {
     if (!amount || amount <= 0) throw new ArgumentError('amount', { payload });
 
     await db.runTransaction(async transaction => {
-        const { balance } = await commonsDb.transactional.get({ transaction, commonId });
+        const { balance } = await commonsDb.transactional.get({ transaction, commonId }, true);
 
         const update: Pick<Common, 'balance'> = {
             balance: balance - amount

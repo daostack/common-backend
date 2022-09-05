@@ -3,26 +3,22 @@ import { ArgumentError, NotFoundError } from '../../../util/errors';
 import { IPayment } from '../../../shared/interfaces/payments/IPayment';
 import { PaymentsCollection } from './index';
 
-/**
- * @param paymentId - The ID of the payment
- *
- * @throws { ArgumentError } - If the paymentId param is with falsy value
- * @throws { NotFoundError } - If the payment is not found
- *
- * @returns - The found payment
- */
-export const getPayment = async (paymentId: string, throwErr = true): Promise<IPayment> => {
-  if (!paymentId) {
-    throw new ArgumentError('paymentId', paymentId);
-  }
 
-  const payment = (await PaymentsCollection
+async function getPayment(paymentId: string, throws: true): Promise<IPayment | never>;
+async function getPayment(paymentId: string, throws: false): Promise<IPayment | undefined>;
+async function getPayment(paymentId: string, throws: boolean) {
+  if (!paymentId) throw new ArgumentError('paymentId', paymentId);
+
+  const payment = await PaymentsCollection
     .doc(paymentId)
-    .get()).data();
+    .get();
 
-  if (!payment && throwErr) {
-    throw new NotFoundError(paymentId, 'payment');
-  }
+  if (throws === true) {
+    if (payment.exists) return payment.data() as IPayment
+    else throw new NotFoundError(paymentId, 'payment');
+  };
 
-  return payment;
-};
+  return payment?.data();
+}
+
+export { getPayment };

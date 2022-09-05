@@ -1,4 +1,4 @@
-import express from 'express';
+import express, { NextFunction, Request, Response } from 'express';
 
 interface IRouteBasedMiddlewareOptions {
   /**
@@ -30,7 +30,7 @@ export const routeBasedMiddleware = (middleware: express.RequestHandler, middlew
     ...middlewareOptions
   };
 
-  return (req, res, next) => {
+  return (req: Request, res: Response, next: NextFunction) => {
     if (options.include?.length) {
       if (options.include.some(x => x === req.path)) {
         return middleware(req, res, next);

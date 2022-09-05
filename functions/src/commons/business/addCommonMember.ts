@@ -6,7 +6,7 @@ import { ArgumentError } from '../../util/errors';
 import { isCommonMember } from './';
 import { Reputation } from '../../shared/interfaces/governance/Reputation';
 import { governanceDb } from '../../governance/db';
-import { circleIndex } from '../../shared/interfaces/governance/Circles';
+import { CircleIndex } from '../../shared/interfaces/governance/Circles';
 import { generateCirclesBinaryNumber } from '../../util/helpers/circlesBinary';
 import { CommonMembersSubcollectionDb } from '../db/commonMembers';
 import { merge } from 'lodash';
@@ -14,12 +14,12 @@ import { merge } from 'lodash';
 export const addCommonMember = async (
   common: Common,
   userId: string,
-  circles: circleIndex[],
+  circles: CircleIndex[],
   reputation: Partial<Reputation>
 ) => {
   if (await isCommonMember(common.id, userId, false)) throw new ArgumentError("Already a common member", userId)
 
-  const governance = await governanceDb.get({ commonId: common.id })
+  const governance = await governanceDb.get({ commonId: common.id }, true)
 
   const circlesBin = generateCirclesBinaryNumber(circles)
 
