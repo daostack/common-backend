@@ -33,36 +33,39 @@ export const assignCircleProposalDefinition = object({
     global: globalProposalRules.required(),
     local: object({}).required(),
     limitations: object({}).required()
-}).default(undefined).noUnknown(true)
+}).noUnknown(true)
 
 export const removeCircleProposalDefinition = object({
     global: globalProposalRules.required(),
     local: object({}).required(),
     limitations: object({}).required()
-}).default(undefined).noUnknown(true)
+}).noUnknown(true)
 
 export const fundsAllocationProposal = object({
     global: globalProposalRules.required(),
     local: object({}).required(),
     limitations: object({}).required()
-}).default(undefined).noUnknown(true)
+}).noUnknown(true)
 
 export const memberAdmittanceProposal = object({
     global: globalProposalRules.required(),
-    local: object({ defaultCircle: number().min(0).max(31).required(), optimisticAdmittance: boolean() }).required(),
+    local: object({
+        defaultCircle: number().min(0).max(31).required(),
+        optimisticAdmittance: boolean()
+    }).required(),
     limitations: object({}).required()
-}).default(undefined).noUnknown(true)
+}).noUnknown(true)
 
 export const surveyProposal = object({
     global: globalProposalRules.required(),
     local: object({}).required(),
     limitations: object({}).required()
-}).default(undefined).noUnknown(true)
+}).noUnknown(true)
 
 export const proposals = object({
-    [PROPOSALS.MEMBER_ADMITTANCE]: memberAdmittanceProposal,
-    [PROPOSALS.FUNDS_ALLOCATION]: fundsAllocationProposal,
-    [PROPOSALS.SURVEY]: surveyProposal,
+    [PROPOSALS.MEMBER_ADMITTANCE]: memberAdmittanceProposal.optional(),
+    [PROPOSALS.FUNDS_ALLOCATION]: fundsAllocationProposal.optional(),
+    [PROPOSALS.SURVEY]: surveyProposal.optional(),
 }).noUnknown(true)
 
 export const allowedProposals = object({

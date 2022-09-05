@@ -19,12 +19,12 @@ export const circle = object({
     reputation: reputation.required(),
     allowedActions: actions.required(),
     allowedProposals: allowedProposals.required(),
-    assignProposalDefinition: assignCircleProposalDefinition,
-    removeProposalDefinition: removeCircleProposalDefinition
+    assignProposalDefinition: assignCircleProposalDefinition.optional(),
+    removeProposalDefinition: removeCircleProposalDefinition.optional()
 }).noUnknown(true)
 
-
 export const circles = array().of(circle).min(1).max(32).required()
+
 
 export type CircleIndex = InferType<typeof circleIndex>
 
