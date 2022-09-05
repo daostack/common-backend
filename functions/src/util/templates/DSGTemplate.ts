@@ -274,4 +274,4 @@ export const DSGTemplate: GovernanceTemplate = {
       "limitations": {}
     }
   }
-}
+} as GovernanceTemplate

@@ -4,7 +4,7 @@ import { allowedProposals, assignCircleProposalDefinition, removeCircleProposalD
 
 
 
-export const circleIndex = number().integer().min(0).max(31)
+export const circleIndex = number().integer().min(0).max(31).defined()
 
 export const circleIndexes = array()
     .of(circleIndex.required())
@@ -12,6 +12,7 @@ export const circleIndexes = array()
         if (array) return array.length === new Set(array).size
         else return true
     })
+    .min(1)
     .max(32)
 
 export const circle = object({
@@ -19,8 +20,8 @@ export const circle = object({
     reputation: reputation.required(),
     allowedActions: actions.required(),
     allowedProposals: allowedProposals.required(),
-    assignProposalDefinition: assignCircleProposalDefinition.optional(),
-    removeProposalDefinition: removeCircleProposalDefinition.optional()
+    assignProposalDefinition: assignCircleProposalDefinition.default(undefined).optional(),
+    removeProposalDefinition: removeCircleProposalDefinition.default(undefined).optional()
 }).noUnknown(true)
 
 export const circles = array().of(circle).min(1).max(32).required()
@@ -28,8 +29,8 @@ export const circles = array().of(circle).min(1).max(32).required()
 
 export type CircleIndex = InferType<typeof circleIndex>
 
-export type CircleIndexes = InferType<typeof circleIndexes>
+export type circleIndexes = InferType<typeof circleIndexes>
 
-export type Circle = InferType<typeof circle>
+export interface Circle extends InferType<typeof circle> { }
 
-export type Circles = InferType<typeof circles>
+export interface Circles extends InferType<typeof circles> { }

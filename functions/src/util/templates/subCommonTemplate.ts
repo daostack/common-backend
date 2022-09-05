@@ -1,6 +1,6 @@
 import { GovernanceTemplate } from "../../shared/schemas/governance/governanceTemplate/governanceTemplate";
 
-export const subCommonTemplate: GovernanceTemplate = {
+export const subCommonTemplate = {
   "circles": [
     {
       "name": "Leader",
@@ -75,4 +75,4 @@ export const subCommonTemplate: GovernanceTemplate = {
       "limitations": {}
     }
   }
-}
+} as GovernanceTemplate

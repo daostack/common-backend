@@ -63,9 +63,9 @@ export const surveyProposal = object({
 }).noUnknown(true)
 
 export const proposals = object({
-    [PROPOSALS.MEMBER_ADMITTANCE]: memberAdmittanceProposal.optional(),
-    [PROPOSALS.FUNDS_ALLOCATION]: fundsAllocationProposal.optional(),
-    [PROPOSALS.SURVEY]: surveyProposal.optional(),
+    [PROPOSALS.MEMBER_ADMITTANCE]: memberAdmittanceProposal.default(undefined).optional(),
+    [PROPOSALS.FUNDS_ALLOCATION]: fundsAllocationProposal.default(undefined).optional(),
+    [PROPOSALS.SURVEY]: surveyProposal.default(undefined).optional(),
 }).noUnknown(true)
 
 export const allowedProposals = object({

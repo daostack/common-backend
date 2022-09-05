@@ -5,8 +5,6 @@ import { proposals } from './proposals';
 
 
 // Used only to validate governance creation arguments
-
-
 export const governanceTemplate = object({
     circles: circles.required(),
 
@@ -16,4 +14,4 @@ export const governanceTemplate = object({
 }).noUnknown(true)
 
 
-export type GovernanceTemplate = InferType<typeof governanceTemplate>
+export interface GovernanceTemplate extends InferType<typeof governanceTemplate> { }

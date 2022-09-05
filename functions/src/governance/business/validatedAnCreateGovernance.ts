@@ -109,7 +109,7 @@ export const validatedAnCreateGovernance = async (commonId: string, payload: Gov
     (Object.keys(proposals) as Array<keyof typeof proposals>).forEach((proposalKey) => {
 
         const proposal = proposals[proposalKey]
-        if (typeof proposal === 'undefined') throw new CommonError("Proposal is undefined on governance!", { payload, proposalKey })
+        if (!proposal) throw new CommonError("Proposal is undefined on governance!", { payload, proposalKey })
 
         switch (proposalKey) {
             case PROPOSALS.MEMBER_ADMITTANCE:
