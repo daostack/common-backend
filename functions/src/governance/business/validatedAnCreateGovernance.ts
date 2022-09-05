@@ -1,5 +1,4 @@
 import { v4 } from 'uuid';
-import { governanceService } from '../services';
 import { ArgumentError, CommonError } from '../../util/errors';
 import { governanceSchema } from '../../shared/schemas/governance/governanceDraft'
 import { PROPOSALS } from '../../shared/enums/governance/PROPOSALS';
@@ -7,6 +6,8 @@ import { Circle, AllowedProposals } from '../../shared/interfaces/governance/Cir
 import { Proposals } from '../../shared/interfaces/governance/proposals/index';
 import { proposalValidationAndFormat } from '../business/proposalValidationAndFormat';
 import { circleIndexGuard } from '../../util/circleIndexGuard';
+import { Governance } from '../../shared/interfaces/governance/Governance';
+import { BaseEntity } from '../../shared/interfaces';
 
 /**
  * The assumption is the common id is final
@@ -120,7 +121,7 @@ export const validatedAnCreateGovernance = async (commonId: string, payload: unk
 
     const formattedUnstructuredRules = unstructuredRules.reduce((prev, next) => ({ ...prev, [v4()]: next }), {})
 
-    const structuredGovernance = {
+    const structuredGovernance: Omit<Governance, keyof BaseEntity> = {
         proposals: formattedProposals,
         circles: formattedCircles,
         unstructuredRules: formattedUnstructuredRules,
@@ -128,7 +129,6 @@ export const validatedAnCreateGovernance = async (commonId: string, payload: unk
         commonId
     }
 
-
-    return await governanceService.create(structuredGovernance);
+    return structuredGovernance
 }
 

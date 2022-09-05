@@ -4,6 +4,7 @@ import { validatedAnCreateGovernance } from '../business/validatedAnCreateGovern
 import { governanceDb } from '../db';
 import { commonsDb } from '../../commons/db';
 import { ArgumentError, CommonError } from '../../util/errors';
+import { governanceService } from '../services';
 
 
 
@@ -20,7 +21,9 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
 
             if (await governanceDb.get({ commonId }, false)) throw new CommonError("Governance exists for common already", { commonId, userId })
 
-            return await validatedAnCreateGovernance(commonId, template)
+            const structuredGovernance = await validatedAnCreateGovernance(commonId, template)
+
+            return await governanceService.create(structuredGovernance);
         },
         {
             req,

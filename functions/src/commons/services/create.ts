@@ -10,6 +10,8 @@ import { validatedAnCreateGovernance } from '../../governance/business/validated
 import governanceMVPtemplate from '../../util/templates/governanceMVPTemplate.json'
 import DSGTemplate from '../../util/templates/DSGTemplate.json'
 import { addCommonMember } from '../business';
+import { circleIndexGuard } from '../../util/circleIndexGuard';
+import { governanceService } from '../../governance/services';
 
 
 export const create = async (payload: CreateCommonPayload) => {
@@ -90,9 +92,13 @@ export const create = async (payload: CreateCommonPayload) => {
 
         const govTemplate = useDSG ? DSGTemplate : governanceMVPtemplate
 
-        const governance = await validatedAnCreateGovernance(common.id, { ...govTemplate, unstructuredRules })
+        const structuredGovernance = await validatedAnCreateGovernance(common.id, { ...govTemplate, unstructuredRules })
 
-        await addCommonMember(common, userId, [0, 1, 2], {})
+        const governance = await governanceService.create(structuredGovernance)
+
+        const circles = governance.circles.map((_c, index) => circleIndexGuard(index))
+
+        await addCommonMember(common, userId, circles, {})
 
         return { ...common, governanceId: governance.id }
     }

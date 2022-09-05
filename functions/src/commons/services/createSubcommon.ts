@@ -10,6 +10,7 @@ import subCommonTemplate from '../../util/templates/subCommonTemplate.json'
 import { addCommonMember } from '../business';
 import { CommonMembersSubcollection } from '../db/commonMembers';
 import { CreateSubCommonPayload } from '../../shared/schemas/createSubCommon';
+import { governanceService } from '../../governance/services';
 
 
 export const createSubcommon = async (payload: CreateSubCommonPayload) => {
@@ -54,7 +55,10 @@ export const createSubcommon = async (payload: CreateSubCommonPayload) => {
 
     });
 
-    const governance = await validatedAnCreateGovernance(common.id, { ...subCommonTemplate, unstructuredRules })
+
+    const structuredGovernance = await validatedAnCreateGovernance(common.id, { ...subCommonTemplate, unstructuredRules })
+
+    const governance = await governanceService.create(structuredGovernance)
 
     const parentCommonCircleMembers =
         (await CommonMembersSubcollection(commonId)

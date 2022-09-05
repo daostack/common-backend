@@ -12,7 +12,7 @@ import { CalculatedVotes } from '../../shared/interfaces/governance/proposals/Ba
 import { CommonMembersSubcollectionDb } from '../../commons/db/commonMembers';
 
 export const finalizeExpiredVotingProposals = functions.pubsub
-  .schedule('*/5 * * * *') // every 5 min
+  .schedule('*/1 * * * *') // every 1 min
   .onRun(async () => {
     const proposals = await genericWhere<Proposal>(ProposalsCollection, { state: PROPOSAL_STATE.VOTING })
 
