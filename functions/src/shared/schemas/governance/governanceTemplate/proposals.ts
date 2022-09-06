@@ -3,7 +3,6 @@ import { PROPOSALS } from '../../../enums/governance/PROPOSALS';
 import { circleIndexes, circleIds, circleIndex } from './circles';
 
 
-
 export const reputation = object({
     contribution: number().min(0),
     tokens: number().min(0),
