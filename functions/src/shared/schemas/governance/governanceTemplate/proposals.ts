@@ -1,6 +1,6 @@
 import { object, number, array, boolean, InferType } from 'yup';
 import { PROPOSALS } from '../../../enums/governance/PROPOSALS';
-import { circleIndexes } from './circles';
+import { circleIndexes, circleIds, circleIndex } from './circles';
 
 
 
@@ -16,7 +16,12 @@ export const reputation = object({
 }).noUnknown(true)
 
 export const weight = object({
-    circles: array().of(number().min(0).max(31).required()).min(1).required(),
+    circles: circleIndexes.required(),
+    value: number().min(0).max(100).required()
+}).noUnknown(true);
+
+export const weightById = object({
+    circles: circleIds.required(),
     value: number().min(0).max(100).required()
 }).noUnknown(true);
 
@@ -50,7 +55,7 @@ export const fundsAllocationProposal = object({
 export const memberAdmittanceProposal = object({
     global: globalProposalRules.required(),
     local: object({
-        defaultCircle: number().min(0).max(31).required(),
+        defaultCircle: circleIndex.required(),
         optimisticAdmittance: boolean()
     }).required(),
     limitations: object({}).required()
@@ -62,15 +67,23 @@ export const surveyProposal = object({
     limitations: object({}).required()
 }).noUnknown(true)
 
+export const createCircleProposal = object({
+    global: globalProposalRules.required(),
+    local: object({}).required(),
+    limitations: object({}).required()
+}).noUnknown(true)
+
 export const proposals = object({
     [PROPOSALS.MEMBER_ADMITTANCE]: memberAdmittanceProposal.default(undefined).optional(),
     [PROPOSALS.FUNDS_ALLOCATION]: fundsAllocationProposal.default(undefined).optional(),
+    [PROPOSALS.CREATE_CIRCLE]: createCircleProposal.default(undefined).optional(),
     [PROPOSALS.SURVEY]: surveyProposal.default(undefined).optional(),
 }).noUnknown(true)
 
 export const allowedProposals = object({
     [PROPOSALS.MEMBER_ADMITTANCE]: boolean().isTrue(),
     [PROPOSALS.FUNDS_ALLOCATION]: boolean().isTrue(),
+    [PROPOSALS.CREATE_CIRCLE]: boolean().isTrue(),
     [PROPOSALS.ASSIGN_CIRCLE]: circleIndexes,
     [PROPOSALS.REMOVE_CIRCLE]: circleIndexes,
     [PROPOSALS.SURVEY]: boolean().isTrue(),
@@ -81,6 +94,8 @@ export type Reputation = InferType<typeof reputation>
 
 export type Weight = InferType<typeof weight>
 
+export type WeightById = InferType<typeof weightById>
+
 export type GlobalProposalRules = InferType<typeof globalProposalRules>
 
 export type AssignCircleProposalDefinition = InferType<typeof assignCircleProposalDefinition>
@@ -90,6 +105,8 @@ export type RemoveCircleProposalDefinition = InferType<typeof removeCirclePropos
 export type FundsAllocationProposal = InferType<typeof fundsAllocationProposal>
 
 export type MemberAdmittanceProposal = InferType<typeof memberAdmittanceProposal>
+
+export type CreateCircleProposal = InferType<typeof createCircleProposal>
 
 export type SurveyProposal = InferType<typeof surveyProposal>
 

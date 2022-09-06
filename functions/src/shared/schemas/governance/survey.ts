@@ -3,4 +3,4 @@ import { basicArgsProposal } from "./basicArgsProposal";
 
 export const surveyArgs = basicArgsProposal.shape({})
 
-export type surveyArgs = InferType<typeof surveyArgs>
+export type SurveyArgs = InferType<typeof surveyArgs>
