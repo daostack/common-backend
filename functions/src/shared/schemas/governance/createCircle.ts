@@ -29,6 +29,8 @@ export const createCircleArgs = basicArgsProposal.shape({
         allowedProposals: allowedProposals.shape({
             [PROPOSALS.ASSIGN_CIRCLE]: circleIds,
             [PROPOSALS.REMOVE_CIRCLE]: circleIds,
+            selfAssign: boolean(),
+            selfRemove: boolean()
         }).required()
     }).required(),
 
