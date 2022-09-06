@@ -7,7 +7,7 @@ import { allowedProposals, assignCircleProposalDefinition, removeCircleProposalD
 export const circleIndex = number().integer().min(0).max(31).defined()
 
 export const circleIndexes = array()
-    .of(circleIndex)
+    .of(circleIndex.required())
     .test('unique', 'circle indexes must be unique', (array) => {
         if (array) return array.length === new Set(array).size
         else return true
