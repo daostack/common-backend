@@ -11,8 +11,8 @@ import { COLLECTIONS } from "../shared/enums/COLLECTIONS";
 
 
 
-const migration = async () => {
-    const common = await commonsDb.get('7ae49aa5-940b-4367-9b4d-a40534102ef2', true)
+const migration = async (commonId: string) => {
+    const common = await commonsDb.get(commonId, true)
 
     const oldGov = await governanceDb.get({ commonId: common.id }, true)
 
@@ -52,4 +52,4 @@ const migration = async () => {
 
 }
 
-migration()
+migration('')

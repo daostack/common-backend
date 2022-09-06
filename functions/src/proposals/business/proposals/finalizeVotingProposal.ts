@@ -10,6 +10,7 @@ import { FundsAllocation } from '../../../shared/interfaces/governance/proposals
 import { MemberAdmittance } from '../../../shared/interfaces/governance/proposals/MemberAdmittance';
 import { AssignCircle } from '../../../shared/interfaces/governance/proposals/AssignCircle';
 import { RemoveCircle } from '../../../shared/interfaces/governance/proposals/RemoveCircle';
+import { CreateCircle } from '../../../shared/interfaces/governance/proposals/CreateCircle';
 
 
 /**
@@ -148,6 +149,35 @@ export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL
       objectId: id,
       userId: proposerId,
       type: EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_REJECTED,
+    });
+    return;
+  }
+
+  if (proposal.type === PROPOSALS.CREATE_CIRCLE) {
+    const { data: { args: { proposerId } }, id } = proposal as CreateCircle
+
+    if (state === PROPOSAL_STATE.PASSED) {
+
+      proposalsDb.update(proposal.id, {
+        state: PROPOSAL_STATE.PASSED,
+        approvalDate: firestore.Timestamp.now()
+      })
+
+      await createEvent({
+        objectId: id,
+        userId: proposerId,
+        type: EVENT_TYPES.CREATE_CIRCLE_PROPOSAL_ACCEPTED,
+      });
+
+      return;
+    }
+
+    proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED, })
+
+    await createEvent({
+      objectId: id,
+      userId: proposerId,
+      type: EVENT_TYPES.CREATE_CIRCLE_PROPOSAL_REJECTED,
     });
     return;
   }

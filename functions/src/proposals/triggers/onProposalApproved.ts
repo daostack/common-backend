@@ -4,7 +4,12 @@ import { addCommonMemberByProposalId } from '../../commons/business/addCommonMem
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { IEvent } from '../../shared/interfaces/events/IEvent';
-import { beginProposalFunding, assignCircleToMember, removeCircleFromMember } from '../business';
+import {
+  beginProposalFunding,
+  assignCircleToMember,
+  removeCircleFromMember,
+  createCircle
+} from '../business';
 
 export const onProposalApproved = functions.firestore
   .document(`/${COLLECTIONS.Events}/{id}`)
@@ -19,6 +24,10 @@ export const onProposalApproved = functions.firestore
 
     if (type === EVENT_TYPES.FUNDING_REQUEST_ACCEPTED) {
       await beginProposalFunding(proposalId)
+    }
+
+    if (type === EVENT_TYPES.CREATE_CIRCLE_PROPOSAL_ACCEPTED) {
+      await createCircle(proposalId)
     }
 
     if (type === EVENT_TYPES.ASSIGN_CIRCLE_PROPOSAL_ACCEPTED) {
