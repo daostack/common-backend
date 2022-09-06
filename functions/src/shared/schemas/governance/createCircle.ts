@@ -1,7 +1,7 @@
 import { InferType, array, string, object, boolean, ObjectSchema } from "yup";
 import { PROPOSALS } from "../../enums/governance/PROPOSALS";
 import { basicArgsProposal } from "./basicArgsProposal";
-import { circle, circleIds } from "./governanceTemplate/circles";
+import { circle } from "./governanceTemplate/circles";
 import {
     assignCircleProposalDefinition,
     removeCircleProposalDefinition,
@@ -9,7 +9,8 @@ import {
     weightById,
     allowedProposals,
     AssignCircleProposalDefinition,
-    RemoveCircleProposalDefinition
+    RemoveCircleProposalDefinition,
+    circleIds
 } from "./governanceTemplate/proposals";
 
 
