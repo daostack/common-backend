@@ -13,7 +13,7 @@ export const externalRequestExecutor = async <T>(func: () => T | Promise<T>, dat
   try {
     return await func();
   } catch (err) {
-    logger.log('External error response: ', {
+    logger.notice('External error response: ', {
       err
     });
 

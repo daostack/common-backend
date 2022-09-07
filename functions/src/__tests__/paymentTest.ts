@@ -1,21 +1,23 @@
 import { paymePayInProvider } from "../payments/providers/payme/payIn";
+import { CURRENCIES } from "../shared/enums/CURRENCIES";
 
 
 const test = async () => {
 
-    const validatedData = {
-        "buyer_key": "BUYER163-9384952R-UVYJFPHB-WBZTSNJC",
-        "seller_payme_id": "MPL16390-40025SEU-6VTSND35-8HMZHG6T",
-        "market_fee": 0,
-        "product_name": "Dead-Sea Guardians",
-        "transaction_id": "47d1142c-8061-43e8-a061-d25046ce42d3",
-        "currency": "ILS",
-        "sale_price": 18000
+    const body = {
+        capture_buyer: 1,
+        currency: CURRENCIES.ILS,
+        product_name: "Contribution to Common",
+        sale_callback_url: "https://us-central1-common-staging-50741.cloudfunctions.net/payments/payme/payin/update-payment-status?saveCard=1&contributionType=one-time",
+        sale_price: 2000,
+        sale_return_url: "https://storage.googleapis.com/common-daostack.appspot.com/public_img/payment_loader.html",
+        seller_payme_id: "MPL16390-40025SEU-6VTSND35-8HMZHG6T",
+        transaction_id: "ca789f3c-16ac-472f-b9f8-d54138b213d2"
     }
 
-    const chargeBuyerTokenResponse = await paymePayInProvider.chargeBuyerToken(validatedData);
+    const res = await paymePayInProvider.createPaymentPage(body);
 
-    console.log(chargeBuyerTokenResponse)
+    console.log(res)
 
 }
 
