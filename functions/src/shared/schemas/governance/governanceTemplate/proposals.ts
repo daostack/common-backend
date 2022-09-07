@@ -1,5 +1,6 @@
 import { object, number, string, array, boolean, InferType } from 'yup';
 import { PROPOSALS } from '../../../enums/governance/PROPOSALS';
+import { price } from '../../price';
 
 export const circleIndex = number().integer().min(0).max(31).defined()
 
@@ -76,8 +77,8 @@ export const memberAdmittanceProposal = object({
         optimisticAdmittance: boolean()
     }).required(),
     limitations: object({
-        minFeeOneTime: number().integer().min(0).required(),
-        minFeeMonthly: number().integer().min(0).required(),
+        minFeeOneTime: price.shape({ amount: number().min(500).required() }).nullable(),
+        minFeeMonthly: price.shape({ amount: number().min(500).required() }).nullable(),
         paymentMustGoThrough: boolean().required()
     }).required()
 }).noUnknown(true)

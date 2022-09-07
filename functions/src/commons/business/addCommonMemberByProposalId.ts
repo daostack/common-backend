@@ -8,6 +8,10 @@ import { addCommonMember } from './addCommonMember';
 import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { cardDb } from '../../payments/db/cards';
+import { createPayment } from '../../payments/business/createPayment';
+import { createSubscription } from '../../subscriptions/business/createSubscription';
+import dayjs from 'dayjs';
+import { v4 } from 'uuid';
 
 export const addCommonMemberByProposalId = async (proposalId: string) => {
   const proposal = await proposalsDb.get(proposalId, true) as MemberAdmittance;
@@ -17,20 +21,21 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
     if (proposal.state !== PROPOSAL_STATE.PASSED && !proposal.local.optimisticAdmittance)
       throw new CommonError('Cannot add user from proposal, for which the proposal is not approved and member and member admittance is not optimistic', { proposalId });
 
-    const common = await commonsDb.get(proposal.data.args.commonId, true);
 
     const { limitations, data: { args } } = proposal
 
     const { minFeeMonthly, minFeeOneTime, paymentMustGoThrough } = limitations
 
-    const { feeMonthly, feeOneTime, proposerId } = args
+    const { feeMonthly, feeOneTime, proposerId, commonId } = args
 
-    if (minFeeMonthly > 0) {
+    const common = await commonsDb.get(commonId, true);
+
+    if (minFeeMonthly?.amount) {
       if (!feeMonthly || feeMonthly < minFeeMonthly)
         throw new CommonError('(addCommonMemberByProposalId) feeMonthly', proposal)
     }
 
-    if (minFeeOneTime > 0) {
+    if (minFeeOneTime?.amount) {
       if (!feeOneTime || feeOneTime < minFeeOneTime)
         throw new CommonError('(addCommonMemberByProposalId) minFeeOneTime', proposal)
     }
@@ -42,7 +47,18 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
     if (minFeeMonthly || minFeeOneTime) {
       if (paymentMustGoThrough && !card) throw new CommonError("User doesnt have card", proposal)
       else if (card) {
-        payment = true;
+        if (minFeeOneTime) {
+          payment = await createPayment({ commonId, price: feeOneTime, proposalId, userId: proposerId })
+        }
+        if (minFeeMonthly) {
+          payment = await createSubscription({
+            commonId, userId: proposerId,
+            price: feeMonthly,
+            cardId: card.id,
+            paymentId: v4(),
+            startAt: minFeeOneTime?.amount ? dayjs().add(1, 'month').toDate() : undefined
+          })
+        }
         logger.notice('charge card according to type, if both types exist, subscription from next month.')
       }
     }

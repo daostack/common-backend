@@ -3,6 +3,7 @@ import { BaseProposal } from "./BaseProposal"
 import { MemberAdmittanceArgs } from "../../../schemas/governance/memberAdmittance"
 import { firestore } from "firebase-admin"
 import { CircleIndex } from "../Circles"
+import { Price } from "../../../schemas/price"
 
 export interface MemberAdmittance extends BaseProposal {
     data: {
@@ -17,8 +18,8 @@ export interface MemberAdmittance extends BaseProposal {
         optimisticAdmittance: boolean
     },
     limitations: {
-        minFeeOneTime: number
-        minFeeMonthly: number
+        minFeeOneTime: Price | null
+        minFeeMonthly: Price | null
         paymentMustGoThrough: boolean
     }
 }

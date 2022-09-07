@@ -160,8 +160,8 @@ export const governanceMVPTemplate = {
         "optimisticAdmittance": false
       },
       "limitations": {
-        "minFeeOneTime": 0,
-        "minFeeMonthly": 0,
+        "minFeeOneTime": null,
+        "minFeeMonthly": null,
         "paymentMustGoThrough": false
       }
     },

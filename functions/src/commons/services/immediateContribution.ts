@@ -1,6 +1,6 @@
 import { v4 } from 'uuid';
 
-import { CardCollection } from '../../payments/db/cards';
+import { cardDb } from '../../payments/db/cards';
 import { createPayment } from '../../payments/business/createPayment';
 import { createPaymentPage } from '../../payments/business/payme/payIn/createPaymentPage';
 import { isCommonMember } from '../business';
@@ -26,7 +26,7 @@ export const immediateContribution = async (payload: ImmediateContributionPayloa
         contributionType,
     } = payload;
 
-    const [card] = (await CardCollection.where('ownerId', '==', payload.userId).get()).docs;
+    const [card] = await cardDb.getMany({ ownerId: payload.userId })
 
     if (!card) {
         if (
@@ -53,16 +53,17 @@ export const immediateContribution = async (payload: ImmediateContributionPayloa
             commonId,
             userId,
             price,
-            cardId: card.data().id,
+            cardId: card.id,
             paymentId: v4(),
-        });
+        }) as Payment;
+
         // common is updated in the create subscription function
     } else if (contributionType === CONTRIBUTION.ONE_TIME) {
         payment = await createPayment({
             commonId,
             price,
             userId,
-        }, undefined);
+        });
 
         await addBalance({ commonId, amount: Number(payment.price.amount) });
     } else {

@@ -31,8 +31,9 @@ export const createSubscriptionPayment = async (payload: createSubscriptionPayme
     commonId: subscription.metadata.common.id,
     subscriptionId: validatedPayload.subscriptionId,
     price: subscription.price,
-    userId: subscription.userId
-  }, validatedPayload?.paymentId);
+    userId: subscription.userId,
+    paymentId: validatedPayload?.paymentId
+  });
 
   logger.info(`Charging finished for subscription payment with ID ${payment.id} with status ${payment.status}`, {
     payment,

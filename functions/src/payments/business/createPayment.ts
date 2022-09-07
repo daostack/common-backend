@@ -20,12 +20,13 @@ interface CreatePayment {
     subscriptionId?: string
     commonId: string
     price: Price,
-    userId: string
+    userId: string,
+    proposalId?: string,
+    paymentId?: string
 }
 
 export const createPayment = async (
-    { subscriptionId, commonId, price, userId }: CreatePayment,
-    paymentId: string | undefined
+    { subscriptionId, commonId, price, userId, proposalId, paymentId }: CreatePayment
 ): Promise<Payment> => {
 
     const [card] = (await CardCollection.where('ownerId', '==', userId).get()).docs;
@@ -80,6 +81,7 @@ export const createPayment = async (
         type: 'one-time',
         status: determinePaymentStatus({ providerPaymentStatus: payme_sale_status, details: { chargeBuyerTokenResponse, commonId } }),
         price,
+        ...(proposalId && { proposalId }),
         fees: {
             amount: fee,
             currency,

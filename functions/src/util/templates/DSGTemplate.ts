@@ -248,8 +248,8 @@ export const DSGTemplate = {
         "optimisticAdmittance": true
       },
       "limitations": {
-        "minFeeOneTime": 1000,
-        "minFeeMonthly": 0,
+        "minFeeOneTime": { amount: 1000, currency: 'ILS' },
+        "minFeeMonthly": null,
         "paymentMustGoThrough": true
       }
     },

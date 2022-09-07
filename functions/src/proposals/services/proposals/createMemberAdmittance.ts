@@ -74,17 +74,21 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
                 }
             );
 
-        if (limitations.minFeeMonthly > 0) {
+        let requiresCard = false;
+
+        if (limitations.minFeeMonthly && limitations.minFeeMonthly.amount) {
             if (!feeMonthly || feeMonthly < limitations.minFeeMonthly)
                 throw new ArgumentError('feeMonthly', { feeMonthly, minFeeMonthly: limitations.minFeeMonthly })
+            requiresCard = true
         }
 
-        if (limitations.minFeeOneTime > 0) {
+        if (limitations.minFeeOneTime && limitations.minFeeOneTime?.amount) {
             if (!feeOneTime || feeOneTime < limitations.minFeeOneTime)
                 throw new ArgumentError('minFeeOneTime', { feeOneTime, minFeeOneTime: limitations.minFeeOneTime })
+            requiresCard = true
         }
 
-        if (limitations.minFeeMonthly || limitations.minFeeOneTime && limitations.paymentMustGoThrough) {
+        if (requiresCard && limitations.paymentMustGoThrough) {
             if (!(await cardDb.getMany({ ownerId: proposerId })).length) throw new CommonError("User doesnt have card", payload)
         }
 
@@ -100,8 +104,8 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
                     images,
                     files,
                     links,
-                    ...(feeMonthly && { feeMonthly }),
-                    ...(feeOneTime && { feeOneTime })
+                    feeMonthly: feeMonthly ?? null,
+                    feeOneTime: feeOneTime ?? null
                 },
             },
             local: {

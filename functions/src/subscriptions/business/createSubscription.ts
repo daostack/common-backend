@@ -8,8 +8,8 @@ import { createEvent } from '../../util/db/eventDbService';
 import { subscriptionDb } from '../db';
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
 import { CONTRIBUTION_SOURCE_TYPE } from '../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
-import { Payment } from '../../shared/interfaces/payments/Payment';
 import { Price } from '../../shared/schemas/price';
+import dayjs from 'dayjs';
 
 
 interface CreateSubscription {
@@ -18,13 +18,20 @@ interface CreateSubscription {
   price: Price
   cardId: string
   paymentId: string
+  startAt?: Date
 }
 
-export const createSubscription = async ({ commonId, userId, price, cardId, paymentId }: CreateSubscription): Promise<Payment> => {
-  // Acquire the required data
+export const createSubscription = async ({
+  commonId,
+  userId,
+  price,
+  cardId,
+  paymentId,
+  startAt
+}: CreateSubscription) => {
+
   const common = await commonsDb.get(commonId, true);
 
-  // Save the created subscription
   const subscription: Subscription = await subscriptionDb.add({
     charges: 0,
     lastChargedAt: null,
@@ -34,7 +41,7 @@ export const createSubscription = async ({ commonId, userId, price, cardId, paym
     cardId,
     contributionSourceType: CONTRIBUTION_SOURCE_TYPE.COMMON_IMMEDIATE,
 
-    dueDate: firestore.Timestamp.now(),
+    dueDate: startAt ? firestore.Timestamp.fromDate(startAt) : firestore.Timestamp.now(),
 
     price,
 
@@ -51,14 +58,14 @@ export const createSubscription = async ({ commonId, userId, price, cardId, paym
     },
   });
 
-  // Subscription is created so broadcast that
   await createEvent({
     userId: subscription.userId,
     objectId: subscription.id,
     type: EVENT_TYPES.SUBSCRIPTION_CREATED,
   });
 
-  // Charge the subscription for the initial payment
+  if (startAt && dayjs(startAt).isAfter(dayjs())) return subscription;
+
   const payment = await createSubscriptionPayment({
     subscriptionId: subscription.id,
     paymentId,
