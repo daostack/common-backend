@@ -9,10 +9,16 @@ export interface MemberAdmittance extends BaseProposal {
         votingExpiresOn: firestore.Timestamp | null
         discussionExpiresOn: firestore.Timestamp | null
         args: MemberAdmittanceArgs
+        paymentId?: string
     },
     type: PROPOSALS.MEMBER_ADMITTANCE,
     local: {
         defaultCircle: CircleIndex
         optimisticAdmittance: boolean
+    },
+    limitations: {
+        minFeeOneTime: number
+        minFeeMonthly: number
+        paymentMustGoThrough: boolean
     }
 }

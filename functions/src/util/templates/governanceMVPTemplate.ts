@@ -159,7 +159,11 @@ export const governanceMVPTemplate = {
         "defaultCircle": 0,
         "optimisticAdmittance": false
       },
-      "limitations": {}
+      "limitations": {
+        "minFeeOneTime": 0,
+        "minFeeMonthly": 0,
+        "paymentMustGoThrough": false
+      }
     },
     "FUNDS_ALLOCATION": {
       "global": {

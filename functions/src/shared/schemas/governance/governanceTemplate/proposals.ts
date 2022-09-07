@@ -75,7 +75,11 @@ export const memberAdmittanceProposal = object({
         defaultCircle: circleIndex.required(),
         optimisticAdmittance: boolean()
     }).required(),
-    limitations: object({}).required()
+    limitations: object({
+        minFeeOneTime: number().integer().min(0).required(),
+        minFeeMonthly: number().integer().min(0).required(),
+        paymentMustGoThrough: boolean().required()
+    }).required()
 }).noUnknown(true)
 
 export const surveyProposal = object({
