@@ -30,7 +30,7 @@ export const createSubscriptionPayment = async (payload: createSubscriptionPayme
   const payment = await chargeBuyerTokenImmediateContribution({
     commonId: subscription.metadata.common.id,
     subscriptionId: validatedPayload.subscriptionId,
-    amount: subscription.amount,
+    price: subscription.price,
     userId: subscription.userId
   }, validatedPayload?.paymentId);
 

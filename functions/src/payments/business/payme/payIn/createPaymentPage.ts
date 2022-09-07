@@ -6,21 +6,21 @@ import { ICreatePaymentPageRedisRecord } from '../../../../shared/interfaces/pay
 import { CONTRIBUTION } from "../../../../shared/enums/CONTRIBUTION";
 import { redis } from "../../../../util/redis";
 import { SALE_TYPES } from "../../../../shared/enums/payme/SALE_TYPES";
-import { CURRENCIES } from "../../../../shared/enums/CURRENCIES";
+import { Price } from "../../../../shared/schemas/price";
 
 
 /**
  * creates a payment page (immediate charge when user enters details) with option to save the card in our systems 
  */
 export const createPaymentPage = async ({
-    amount,
+    price,
     paymentId,
     saveCard,
     contributionType,
     commonId,
     userId,
 }: {
-    amount: number
+    price: Price
     paymentId: string
     saveCard: boolean
     contributionType: CONTRIBUTION
@@ -31,8 +31,8 @@ export const createPaymentPage = async ({
     const body: ICreatePaymentPage = {
         transaction_id: paymentId,
         ...(contributionType === CONTRIBUTION.ONE_TIME && { capture_buyer: saveCard ? 1 : 0 }),
-        sale_price: amount,
-        currency: CURRENCIES.ILS,
+        sale_price: price.amount,
+        currency: price.currency,
         product_name: 'Contribution to Common',
         seller_payme_id: await getSellerStoreKey(),
         sale_callback_url: `${baseUrl}/payments/payme/payin/update-payment-status?saveCard=${Number(saveCard)}&contributionType=${contributionType}`,
@@ -46,7 +46,7 @@ export const createPaymentPage = async ({
 
     logger.notice(`Payment page created, will expire in 3600 seconds`, { paymentId });
 
-    const redisRecord: ICreatePaymentPageRedisRecord = { userId, commonId, amount }
+    const redisRecord: ICreatePaymentPageRedisRecord = { userId, commonId, price }
 
     await redis.setex('payment-' + paymentId, 3600, JSON.stringify(redisRecord));
 

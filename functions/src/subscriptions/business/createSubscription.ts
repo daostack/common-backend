@@ -1,6 +1,6 @@
 import { firestore } from 'firebase-admin';
 import { v4 } from 'uuid';
-import { createSubscriptionPayment } from '../handlers/createPayment';
+import { createSubscriptionPayment } from '../handlers/createSubscriptionPayment';
 import { commonsDb } from '../../commons/db';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
@@ -9,17 +9,18 @@ import { subscriptionDb } from '../db';
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
 import { CONTRIBUTION_SOURCE_TYPE } from '../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
 import { IPayment } from '../../shared/interfaces/payments/IPayment';
+import { Price } from '../../shared/schemas/price';
 
 
-interface CreateSubscriptionImmediateContribution {
+interface CreateSubscription {
   commonId: string
   userId: string
-  amount: number
+  price: Price
   cardId: string
   paymentId: string
 }
 
-export const createSubscriptionImmediateContribution = async ({ commonId, userId, amount, cardId, paymentId }: CreateSubscriptionImmediateContribution): Promise<IPayment> => {
+export const createSubscription = async ({ commonId, userId, price, cardId, paymentId }: CreateSubscription): Promise<IPayment> => {
   // Acquire the required data
   const common = await commonsDb.get(commonId, true);
 
@@ -35,7 +36,7 @@ export const createSubscriptionImmediateContribution = async ({ commonId, userId
 
     dueDate: firestore.Timestamp.now(),
 
-    amount,
+    price,
 
     status: 'Active',
     revoked: false,

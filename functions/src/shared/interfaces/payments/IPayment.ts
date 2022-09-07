@@ -1,11 +1,11 @@
 import { BaseEntity } from '../BaseEntity';
-import { IPaymentAmount } from './IPaymentAmount';
 import { IPaymentError } from './IPaymentError';
 import { IPaymentSource } from './IPaymentSource';
 import { Nullable } from '../../types/Nullable';
 import { IPaymentFees } from './IPaymentFees';
 import { PAYMENT_STATUSES } from '../../enums/PAYMENT_STATUSES';
 import { CONTRIBUTION_SOURCE_TYPE } from '../../enums/CONTRIBUTION_SOURCE_TYPE';
+import { Price } from '../../schemas/price';
 
 
 export interface IPayment extends BaseEntity {
@@ -32,7 +32,7 @@ export interface IPayment extends BaseEntity {
     /**
      * The amount and currency of the payment
      */
-    amount: IPaymentAmount;
+    price: Price;
 
     /**
      * the fee charged

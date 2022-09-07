@@ -5,6 +5,7 @@ import { ISubscriptionMetadata } from './ISubscriptionMetadata';
 import { ISubscriptionPayment } from './ISubscriptionPayment';
 import { SubscriptionStatus } from '../../types/SubscriptionStatus';
 import { CONTRIBUTION_SOURCE_TYPE } from '../../enums/CONTRIBUTION_SOURCE_TYPE';
+import { Price } from '../../schemas/price';
 
 
 export interface ISubscription extends BaseEntity {
@@ -22,8 +23,7 @@ export interface ISubscription extends BaseEntity {
     contributionSourceType: CONTRIBUTION_SOURCE_TYPE
 
     /**
-     * The id of the proposal, from witch the subscription
-     * was created
+     * if the subscription was created because of a proposal, id will be set
      */
     proposalId?: string;
 
@@ -40,7 +40,7 @@ export interface ISubscription extends BaseEntity {
     /**
      * The amount, that we are going to charge monthly
      */
-    amount: number;
+    price: Price;
 
     /**
      * Some metadata related to the subscription (for example data about the common)

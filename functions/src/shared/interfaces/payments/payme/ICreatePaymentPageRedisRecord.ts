@@ -1,6 +1,7 @@
+import { Price } from "../../../schemas/price"
 
 export interface ICreatePaymentPageRedisRecord {
     userId: string
     commonId?: string
-    amount?: number
+    price?: Price
 }

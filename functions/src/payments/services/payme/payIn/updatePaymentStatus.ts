@@ -1,7 +1,6 @@
 import { v4 } from "uuid";
 import { CONTRIBUTION } from "../../../../shared/enums/CONTRIBUTION";
 import { CONTRIBUTION_SOURCE_TYPE } from "../../../../shared/enums/CONTRIBUTION_SOURCE_TYPE";
-import { CURRENCIES } from "../../../../shared/enums/CURRENCIES";
 import { IPaymeCallbackUpdate } from "../../../../shared/interfaces/payments/payme/IPaymeCallbackUpdate";
 import { ArgumentError, CommonError } from '../../../../util/errors';
 import { cardDb } from "../../../db/cards";
@@ -9,7 +8,7 @@ import { paymentDb } from "../../../db/payments";
 import { determinePaymentStatus } from "../../../utils";
 import { getPaymentFee } from "../../../business/payme/payIn/getPaymentFee";
 import { ICard } from "../../../../shared/interfaces/payments/cards/ICard";
-import { createSubscriptionImmediateContribution } from "../../../../subscriptions/business/createImmediateContribution";
+import { createSubscription } from "../../../../subscriptions/business/createSubscription";
 import { throneCard } from "./throneCard";
 import { addBalance } from "../../../../commons/business/balance/addBalance";
 
@@ -36,7 +35,8 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
         buyer_key,
         payme_transaction_card_brand,
         buyer_card_mask,
-        buyer_card_exp
+        buyer_card_exp,
+        currency
     }, identifiers: { commonId, paymentId, userId, amount }, query } = payload;
 
     const { saveCard = '0', contributionType } = query;
@@ -74,13 +74,13 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
         const payment = await paymentDb.add({
             type: 'one-time',
             status: determinePaymentStatus({ providerPaymentStatus: payme_sale_status, details: { payload } }),
-            amount: {
+            price: {
                 amount,
-                currency: CURRENCIES.ILS
+                currency
             },
             fees: {
                 amount: fee,
-                currency: CURRENCIES.ILS,
+                currency,
                 ...(feeError && { error: feeError })
             },
             source: {
@@ -102,7 +102,7 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
             contributionSourceType: CONTRIBUTION_SOURCE_TYPE.COMMON_IMMEDIATE
         }, paymentId);
 
-        await addBalance({ commonId, amount: Number(payment.amount.amount) });
+        await addBalance({ commonId, amount: Number(payment.price.amount) });
 
         return payment;
     }
@@ -129,10 +129,13 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
             throw new CommonError('could not save card!', { payload })
         }
 
-        await createSubscriptionImmediateContribution({
+        await createSubscription({
             commonId,
             userId,
-            amount,
+            price: {
+                amount,
+                currency
+            },
             cardId: card.id,
             paymentId
         })

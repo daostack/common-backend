@@ -38,10 +38,12 @@ export const chargeSubscriptions = async (): Promise<void> => {
     if (subscriptionEntity.status === 'Active' || subscriptionEntity.status === 'PaymentFailed') {
       // eslint-disable-next-line no-loop-func
       promiseArr.push((async () => {
-        logger.info(`Charging subscription (${subscriptionEntity.id}) with $${subscriptionEntity.amount / 100}`, {
-          subscription: subscriptionEntity,
-          date: new Date()
-        });
+        logger.info(
+          `Charging subscription (${subscriptionEntity.id}) with ${subscriptionEntity.price.amount / 100} ${subscriptionEntity.price.currency}`,
+          {
+            subscription: subscriptionEntity,
+            date: new Date()
+          });
 
         // Add try/catch so that if one charge fails
         // the others won't be canceled because of it

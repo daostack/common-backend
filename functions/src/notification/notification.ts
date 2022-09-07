@@ -664,7 +664,7 @@ export const notifyData: Record<string, IEventObject> = {
         commonLink: getCommonLink(subscription.metadata.common.id),
         chargeDate: moment(new Date()).format('MMMM D, YYYY'),
         lastDigits: card.metadata.digits,
-        chargeAmount: (subscription.amount / 100).toLocaleString(LocaleString.il, { style: 'currency', currency: CURRENCIES.ILS }),
+        chargeAmount: (subscription.price.amount / 100).toLocaleString(LocaleString.il, { style: 'currency', currency: subscription.price.currency }),
         fromEmail: env.mail.payoutEmail,
       }
     })

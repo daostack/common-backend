@@ -5,9 +5,9 @@ import { chargeBuyerTokenImmediateContribution } from '../../payments/business/p
 import { createPaymentPage } from '../../payments/business/payme/payIn/createPaymentPage';
 import { isCommonMember } from '../business';
 import { addBalance } from '../business/balance/addBalance';
-import { createSubscriptionImmediateContribution } from '../../subscriptions/business/createImmediateContribution';
+import { createSubscription } from '../../subscriptions/business/createSubscription';
 import { CONTRIBUTION } from '../../shared/enums/CONTRIBUTION';
-import { ImmediateContributionPayload } from '../../shared/types/ImmediateContributionPayload';
+import { ImmediateContributionPayload } from '../../shared/schemas/immediateContribution';
 import { IPayment } from '../../shared/interfaces/payments/IPayment';
 import {
     ArgumentError,
@@ -19,7 +19,7 @@ export const immediateContribution = async (payload: ImmediateContributionPayloa
     await isCommonMember(payload.commonId, payload.userId, true)
 
     const {
-        amount,
+        price,
         commonId,
         saveCard = false,
         userId,
@@ -36,7 +36,7 @@ export const immediateContribution = async (payload: ImmediateContributionPayloa
 
         return await createPaymentPage(
             {
-                amount,
+                price,
                 paymentId: v4(),
                 saveCard,
                 contributionType,
@@ -49,10 +49,10 @@ export const immediateContribution = async (payload: ImmediateContributionPayloa
     let payment: IPayment;
 
     if (contributionType === CONTRIBUTION.MONTHLY) {
-        payment = await createSubscriptionImmediateContribution({
+        payment = await createSubscription({
             commonId,
             userId,
-            amount,
+            price,
             cardId: card.data().id,
             paymentId: v4(),
         });
@@ -60,11 +60,11 @@ export const immediateContribution = async (payload: ImmediateContributionPayloa
     } else if (contributionType === CONTRIBUTION.ONE_TIME) {
         payment = await chargeBuyerTokenImmediateContribution({
             commonId,
-            amount,
+            price,
             userId,
         }, undefined);
 
-        await addBalance({ commonId, amount: Number(payment.amount.amount) });
+        await addBalance({ commonId, amount: Number(payment.price.amount) });
     } else {
         throw new CommonError(`immediateContribution - contributionType not specified`, { contributionType, userId, commonId })
     }
