@@ -1,7 +1,6 @@
 import { firestore } from 'firebase-admin';
 
 import { BaseEntity } from '../BaseEntity';
-import { SubscriptionMetadata } from './SubscriptionMetadata';
 import { SubscriptionPayment } from './SubscriptionPayment';
 import { SubscriptionStatus } from '../../types/SubscriptionStatus';
 import { CONTRIBUTION_SOURCE_TYPE } from '../../enums/CONTRIBUTION_SOURCE_TYPE';
@@ -27,6 +26,8 @@ export interface Subscription extends BaseEntity {
      */
     proposalId?: string;
 
+    commonId: string;
+
     /**
      * When the next payment is going to be created
      */
@@ -41,11 +42,6 @@ export interface Subscription extends BaseEntity {
      * The amount, that we are going to charge monthly
      */
     price: Price;
-
-    /**
-     * Some metadata related to the subscription (for example data about the common)
-     */
-    metadata: SubscriptionMetadata;
 
     /**
      * List of the failed payment only for the current due payment

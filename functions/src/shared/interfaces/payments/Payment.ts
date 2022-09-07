@@ -52,7 +52,7 @@ export interface Payment extends BaseEntity {
     /*
      *  The ID of the common that is the beneficiary of the payment
      */
-    commonId?: string;
+    commonId: string;
 
     /**
      * The ID of the subscription, for which the payment was created

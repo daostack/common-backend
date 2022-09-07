@@ -50,12 +50,7 @@ export const createSubscription = async ({
 
     paymentFailures: [],
 
-    metadata: {
-      common: {
-        id: common.id,
-        name: common.name,
-      },
-    },
+    commonId: common.id
   });
 
   await createEvent({

@@ -66,7 +66,7 @@ export const handleSuccessfulSubscriptionPayment = async (subscription: Subscrip
   subscription.paymentFailures = [];
 
   // Update the commons balance
-  await addBalance({ commonId: subscription.metadata.common.id, amount: subscription.price.amount });
+  await addBalance({ commonId: subscription.commonId, amount: subscription.price.amount });
 
   await subscriptionDb.update(subscription)
 };

@@ -586,22 +586,24 @@ export const notifyData: Record<string, IEventObject> = {
     data: async (subscriptionId: string) => {
       const subscription = await subscriptionDb.get(subscriptionId, true);
       const user = await userDb.get(subscription.userId, true);
+      const common = await commonsDb.get(subscription.commonId, true);
+
       return {
-        subscription,
+        common,
         user
       };
     },
-    email: ({ subscription, user }: {
-      subscription: Subscription;
+    email: ({ user, common }: {
       user: IUser;
+      common: Common;
     }): IDynamicTemplateArgs => ({
       dest: user.email,
       templateId: EMAIL_TEMPLATE_IDS.SUBSCRIPTION_CHARGE_FAILED_USER_EN,
       templateName: "SUBSCRIPTION_CHARGE_FAILED_USER_EN",
       dynamicTemplateData: {
         firstName: user.firstName,
-        commonName: subscription.metadata.common.name,
-        commonLink: getCommonLink(subscription.metadata.common.id),
+        commonName: common.name,
+        commonLink: getCommonLink(common.id),
         fromEmail: env.mail.payoutEmail,
       }
     })
@@ -610,14 +612,18 @@ export const notifyData: Record<string, IEventObject> = {
     data: async (subscriptionId: string) => {
       const subscription = await subscriptionDb.get(subscriptionId, true);
       const user = await userDb.get(subscription.userId, true);
+      const common = await commonsDb.get(subscription.commonId, true);
+
       return {
         subscription,
-        user
+        user,
+        common
       };
     },
-    email: ({ subscription, user }: {
+    email: ({ subscription, user, common }: {
       subscription: Subscription;
       user: IUser;
+      common: Common;
     }): IDynamicTemplateArgs => ({
       dest: user.email,
       templateId: EMAIL_TEMPLATE_IDS.SUBSCRIPTION_CANCELED_USER_EN,
@@ -625,8 +631,8 @@ export const notifyData: Record<string, IEventObject> = {
       dynamicTemplateData: {
         firstName: user.firstName,
         dueDate: moment(subscription.dueDate.toDate()).format('MMMM D, YYYY'),
-        commonName: subscription.metadata.common.name,
-        commonLink: getCommonLink(subscription.metadata.common.id),
+        commonName: common.name,
+        commonLink: getCommonLink(common.id),
         fromEmail: env.mail.payoutEmail,
       }
     })
@@ -641,27 +647,28 @@ export const notifyData: Record<string, IEventObject> = {
 
       const subscription = await subscriptionDb.get(payment.subscriptionId, true);
       const user = await userDb.get(subscription.userId, true);
-      const commonData = subscription.metadata.common;
+      const common = await commonsDb.get(subscription.commonId, true);
 
       return {
         subscription,
         user,
         card,
-        commonData
+        common
       };
     },
-    email: ({ subscription, user, card }: {
+    email: ({ subscription, user, card, common }: {
       subscription: Subscription;
       user: IUser;
       card: ICard;
+      common: Common;
     }): IDynamicTemplateArgs => ({
       dest: user.email,
       templateId: EMAIL_TEMPLATE_IDS.SUBSCRIPTION_CHARGE_SUCCESS_USER_EN,
       templateName: "SUBSCRIPTION_CHARGE_SUCCESS_USER_EN",
       dynamicTemplateData: {
         firstName: user.firstName,
-        commonName: subscription.metadata.common.name,
-        commonLink: getCommonLink(subscription.metadata.common.id),
+        commonName: common.name,
+        commonLink: getCommonLink(subscription.commonId),
         chargeDate: moment(new Date()).format('MMMM D, YYYY'),
         lastDigits: card.metadata.digits,
         chargeAmount: (subscription.price.amount / 100).toLocaleString(LocaleString.il, { style: 'currency', currency: subscription.price.currency }),

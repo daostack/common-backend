@@ -28,7 +28,7 @@ export const createSubscriptionPayment = async (payload: createSubscriptionPayme
   const subscription = await subscriptionDb.get(validatedPayload.subscriptionId, true);
 
   const payment = await createPayment({
-    commonId: subscription.metadata.common.id,
+    commonId: subscription.commonId,
     subscriptionId: validatedPayload.subscriptionId,
     price: subscription.price,
     userId: subscription.userId,
