@@ -8,17 +8,18 @@ import { memberAdmittanceArgs } from '../../../shared/schemas/governance/memberA
 import { fundsAllocationArgs } from '../../../shared/schemas/governance/fundsAllocation';
 import { assignCircleArgs } from '../../../shared/schemas/governance/assignCircle';
 import { removeCircleArgs } from '../../../shared/schemas/governance/removeCircle';
+import { surveyArgs } from '../../../shared/schemas/governance/survey';
+import { createCircleArgs } from '../../../shared/schemas/governance/createCircle';
 
 import { createFundsAllocation } from '../../services/proposals/createFundsAllocation';
 import { createMemberAdmittance } from '../../services/proposals/createMemberAdmittance';
 import { createAssignCircle } from '../../services/proposals/createAssignCircle';
 import { createRemoveCircle } from '../../services/proposals/createRemoveCircle';
 import { createSurvey } from '../../services/proposals/createSurvey';
-
+import { createCircle } from '../../services/proposals/createCircle';
 
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
 import { hasPermission } from '../../../users/business';
-import { surveyArgs } from '../../../shared/schemas/governance/survey';
 
 
 export const create = async (req: Request, res: Response, next: NextFunction) => {
@@ -40,6 +41,11 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
             if (type === PROPOSALS.FUNDS_ALLOCATION) {
                 const validatedPayload = await fundsAllocationArgs.validate({ ...args, proposerId: req.user.uid })
                 return createFundsAllocation(validatedPayload);
+            }
+
+            if (type === PROPOSALS.CREATE_CIRCLE) {
+                const validatedPayload = await createCircleArgs.validate({ ...args, proposerId: req.user.uid })
+                return createCircle(validatedPayload);
             }
 
             if (type === PROPOSALS.SURVEY) {

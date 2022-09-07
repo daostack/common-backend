@@ -1,6 +1,6 @@
 import { GovernanceTemplate } from "../../shared/schemas/governance/governanceTemplate/governanceTemplate";
 
-export const DSGTemplate: GovernanceTemplate = {
+export const DSGTemplate = {
   "circles": [
     {
       "name": "Supporters",

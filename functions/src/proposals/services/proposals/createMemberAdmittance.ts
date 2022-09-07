@@ -4,7 +4,7 @@ import { ProposalsCollection, proposalsDb } from '../../db';
 import { MemberAdmittance } from '../../../shared/interfaces/governance/proposals/MemberAdmittance';
 import { STATUS_CODES } from '../../../shared/enums/STATUS_CODES';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { BasicArgsProposal } from '../../../shared/schemas/governance/basicArgsProposal';
+import { MemberAdmittanceArgs } from '../../../shared/schemas/governance/memberAdmittance';
 import { CommonError } from '../../../util/errors';
 import { isCommonMember } from '../../../commons/business';
 import { createEvent } from '../../../util/db/eventDbService';
@@ -13,7 +13,7 @@ import { governanceDb } from '../../../governance/db';
 import { genericWhere } from '../../../util/db/genericWhere';
 
 
-export const createMemberAdmittance = async (payload: BasicArgsProposal) => {
+export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
     const {
         commonId,
         proposerId,

@@ -121,6 +121,9 @@ export const validatedAnCreateGovernance = async (commonId: string, payload: Gov
             case PROPOSALS.SURVEY:
                 formattedProposals.SURVEY = proposalValidationAndFormat(circles, proposal, PROPOSALS.SURVEY)
                 break
+            case PROPOSALS.CREATE_CIRCLE:
+                formattedProposals.CREATE_CIRCLE = proposalValidationAndFormat(circles, proposal, PROPOSALS.CREATE_CIRCLE)
+                break
             default:
                 throw new CommonError("Unimplemented proposalkey!", { proposalKey, payload })
         }

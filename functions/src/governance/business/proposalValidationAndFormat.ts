@@ -5,14 +5,16 @@ import {
     GovDefinitionFundsAllocation,
     GovDefinitionMemberAdmittance,
     GovDefinitionRemoveCircle,
-    GovDefinitionSurvey
+    GovDefinitionSurvey,
+    GovDefinitionCreateCircle
 } from '../../shared/interfaces/governance/proposals';
 import {
     AssignCircleProposalDefinition,
     FundsAllocationProposal,
     MemberAdmittanceProposal,
     RemoveCircleProposalDefinition,
-    SurveyProposal
+    SurveyProposal,
+    CreateCircleProposal
 } from '../../shared/schemas/governance/governanceTemplate/proposals';
 import { Circles } from '../../shared/schemas/governance/governanceTemplate/circles'
 import { circleIndexGuard } from '../../util/circleIndexGuard';
@@ -24,13 +26,15 @@ type UnformattedProposal =
     FundsAllocationProposal |
     RemoveCircleProposalDefinition |
     AssignCircleProposalDefinition |
-    SurveyProposal
+    SurveyProposal |
+    CreateCircleProposal
 
 function proposalValidationAndFormat(circles: Circles, unformattedProposal: UnformattedProposal, type: PROPOSALS.REMOVE_CIRCLE): GovDefinitionRemoveCircle
 function proposalValidationAndFormat(circles: Circles, unformattedProposal: UnformattedProposal, type: PROPOSALS.ASSIGN_CIRCLE): GovDefinitionAssignCircle
 function proposalValidationAndFormat(circles: Circles, unformattedProposal: UnformattedProposal, type: PROPOSALS.FUNDS_ALLOCATION): GovDefinitionFundsAllocation
 function proposalValidationAndFormat(circles: Circles, unformattedProposal: UnformattedProposal, type: PROPOSALS.SURVEY): GovDefinitionSurvey
 function proposalValidationAndFormat(circles: Circles, unformattedProposal: UnformattedProposal, type: PROPOSALS.MEMBER_ADMITTANCE): GovDefinitionMemberAdmittance
+function proposalValidationAndFormat(circles: Circles, unformattedProposal: UnformattedProposal, type: PROPOSALS.CREATE_CIRCLE): GovDefinitionCreateCircle
 function proposalValidationAndFormat(circles: Circles, unformattedProposal: UnformattedProposal, type: PROPOSALS) {
     const usedCircles: Partial<Record<CircleIndex, unknown>> = {}
     const binaryWeights: { circles: number, value: number }[] = []

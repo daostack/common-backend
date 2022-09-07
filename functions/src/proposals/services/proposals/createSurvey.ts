@@ -2,7 +2,7 @@ import { firestore } from 'firebase-admin';
 import dayjs from 'dayjs';
 import { proposalsDb } from '../../db';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { BasicArgsProposal } from '../../../shared/schemas/governance/basicArgsProposal';
+import { SurveyArgs } from '../../../shared/schemas/governance/survey';
 import { createEvent } from '../../../util/db/eventDbService';
 import { PROPOSALS } from '../../../shared/enums/governance/PROPOSALS';
 import { governanceDb } from '../../../governance/db';
@@ -10,7 +10,7 @@ import { Survey } from '../../../shared/interfaces/governance/proposals/Survey';
 import { CommonError } from '../../../util/errors';
 
 
-export const createSurvey = async (payload: BasicArgsProposal) => {
+export const createSurvey = async (payload: SurveyArgs) => {
     const {
         commonId,
         proposerId,
