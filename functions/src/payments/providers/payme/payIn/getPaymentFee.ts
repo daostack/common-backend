@@ -1,7 +1,6 @@
 import { axios } from '../../../../util/axios';
-import { externalRequestExecutor } from '../../../../util';
-import { ERROR_CODES } from '../../../../shared/enums/ERROR_CODES';
 import { paymeApi } from '../../../../settings';
+import { CommonError } from '../../../../util/errors';
 
 interface PaymentFeeBody {
     seller_payme_id: string,
@@ -10,23 +9,21 @@ interface PaymentFeeBody {
 }
 
 export const getPaymentFee = async (body: PaymentFeeBody) => {
-    const { data } = await externalRequestExecutor(
-        async () => {
-            const options = {
-                headers: {
-                    'Content-type': 'application/json'
-                },
-                ...body
-            };
+    try {
+        const options = {
+            headers: {
+                'Content-type': 'application/json'
+            },
+            ...body
+        };
 
-            return await axios.post(`${paymeApi}/get-sales`, options)
-        },
-        {
-            errorCode: ERROR_CODES.PayMeError,
-            userMessage:
-                'Could not fetch fees!.'
-        }
-    );
+        const res = await axios.post(`${paymeApi}/get-sales`, options)
 
-    return data;
+        if (!res?.data) throw new CommonError("Calling createPaymentPage failed", { body, response: res })
+        return res.data;
+
+    } catch (e) {
+        logger.error('createPaymentPage', { error: e })
+        throw new CommonError("External call failed, try again later")
+    }
 }

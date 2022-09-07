@@ -4,18 +4,25 @@ import { IChargeBuyerTokenRequest } from '../../../../shared/interfaces/payments
 import {
     IChargeBuyerTokenResponse,
 } from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenResponse";
+import { CommonError } from '../../../../util/errors';
 
 
 export const chargeBuyerToken = async (body: IChargeBuyerTokenRequest): Promise<IChargeBuyerTokenResponse> => {
-    const options = {
-        headers: {
-            'Content-type': 'application/json'
-        },
-        ...body
-    };
+    try {
+        const options = {
+            headers: {
+                'Content-type': 'application/json'
+            },
+            ...body
+        };
 
-    const { data } = await axios.post(`${paymeApi}/generate-sale`, options)
+        const res = await axios.post(`${paymeApi}/generate-sale`, options)
 
+        if (!res?.data) throw new CommonError("Calling chargeBuyerToken failed", { body, response: res })
+        return res.data;
 
-    return data;
+    } catch (e) {
+        logger.error('chargeBuyerToken', { error: e })
+        throw new CommonError("External call failed, try again later")
+    }
 }
