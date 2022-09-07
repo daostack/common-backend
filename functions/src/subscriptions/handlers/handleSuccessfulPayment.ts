@@ -7,8 +7,8 @@ import { subscriptionDb } from '../db';
 import { addMonth } from '../../util';
 import { createEvent } from '../../util/db/eventDbService';
 import { ArgumentError, CommonError } from '../../util/errors';
-import { IPayment } from '../../shared/interfaces/payments/IPayment';
-import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
+import { Payment } from '../../shared/interfaces/payments/Payment';
+import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
 import { addBalance } from '../../commons/business/balance/addBalance';
 
@@ -21,7 +21,7 @@ import { addBalance } from '../../commons/business/balance/addBalance';
  * @throws { CommonError } - If there is no subscription passed (or is null/undefined)
  * @throws { CommonError } - If the due date for the subscription is in the future
  */
-export const handleSuccessfulSubscriptionPayment = async (subscription: ISubscription, payment: IPayment): Promise<void> => {
+export const handleSuccessfulSubscriptionPayment = async (subscription: Subscription, payment: Payment): Promise<void> => {
   if (!subscription) {
     throw new CommonError(`
       Cannot handle successful payment without providing subscription object!

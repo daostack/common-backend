@@ -14,7 +14,7 @@ import { discussionDb } from '../discussion/db/index';
 import { Common } from '../shared/interfaces/commons/Common';
 import { Discussion } from '../shared/interfaces/discussions/Discussion';
 import { ICard } from '../shared/interfaces/payments/cards/ICard';
-import { ISubscription } from '../shared/interfaces/subscriptions/ISubscription';
+import { Subscription } from '../shared/interfaces/subscriptions/Subscription';
 import { IUser } from '../shared/interfaces/IUser';
 import { IEventObject } from '../shared/interfaces/events/IEventObject';
 import { INotification } from '../shared/interfaces/INotification';
@@ -592,7 +592,7 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     email: ({ subscription, user }: {
-      subscription: ISubscription;
+      subscription: Subscription;
       user: IUser;
     }): IDynamicTemplateArgs => ({
       dest: user.email,
@@ -616,7 +616,7 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     email: ({ subscription, user }: {
-      subscription: ISubscription;
+      subscription: Subscription;
       user: IUser;
     }): IDynamicTemplateArgs => ({
       dest: user.email,
@@ -651,7 +651,7 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     email: ({ subscription, user, card }: {
-      subscription: ISubscription;
+      subscription: Subscription;
       user: IUser;
       card: ICard;
     }): IDynamicTemplateArgs => ({

@@ -1,14 +1,14 @@
 import { v4 } from 'uuid';
 
 import { CardCollection } from '../../payments/db/cards';
-import { chargeBuyerTokenImmediateContribution } from '../../payments/business/payme/payIn/chargeBuyerTokenImmediateContribution';
+import { createPayment } from '../../payments/business/createPayment';
 import { createPaymentPage } from '../../payments/business/payme/payIn/createPaymentPage';
 import { isCommonMember } from '../business';
 import { addBalance } from '../business/balance/addBalance';
 import { createSubscription } from '../../subscriptions/business/createSubscription';
 import { CONTRIBUTION } from '../../shared/enums/CONTRIBUTION';
 import { ImmediateContributionPayload } from '../../shared/schemas/immediateContribution';
-import { IPayment } from '../../shared/interfaces/payments/IPayment';
+import { Payment } from '../../shared/interfaces/payments/Payment';
 import {
     ArgumentError,
     CommonError,
@@ -46,7 +46,7 @@ export const immediateContribution = async (payload: ImmediateContributionPayloa
         );
     }
 
-    let payment: IPayment;
+    let payment: Payment;
 
     if (contributionType === CONTRIBUTION.MONTHLY) {
         payment = await createSubscription({
@@ -58,7 +58,7 @@ export const immediateContribution = async (payload: ImmediateContributionPayloa
         });
         // common is updated in the create subscription function
     } else if (contributionType === CONTRIBUTION.ONE_TIME) {
-        payment = await chargeBuyerTokenImmediateContribution({
+        payment = await createPayment({
             commonId,
             price,
             userId,

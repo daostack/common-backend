@@ -7,7 +7,7 @@ import { SubscriptionsCollection } from '../../subscriptions/db';
 import { removeCommonMember } from '../business/removeCommonMember'
 import { cancelSubscription } from '../../subscriptions/business';
 import { CANCELLATION_REASON } from '../../shared/enums/CANCELLATION_REASON';
-import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
+import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
 import { Proposal } from '../../shared/interfaces/proposals/Proposal';
 import { genericWhere } from '../../util/db/genericWhere';
 
@@ -27,7 +27,7 @@ export const leave = async (payload: LeaveCommonPayload): Promise<boolean> => {
 
     const proposals = await genericWhere<Proposal>(ProposalsCollection, { data: { args: { commonId } } })
     const commonProposalIds: string[] = proposals.map(e => e.id)
-    const userSubs = await genericWhere<ISubscription>(SubscriptionsCollection, { userId })
+    const userSubs = await genericWhere<Subscription>(SubscriptionsCollection, { userId })
     const userCommonSubs = userSubs.filter(e => {
         if (e?.proposalId) return commonProposalIds.includes(e.proposalId)
     })

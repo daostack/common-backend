@@ -1,32 +1,32 @@
 import { v4 } from "uuid";
-import { UnauthorizedError, NotFoundError, CommonError } from "../../../../util/errors";
-import { paymePayInProvider } from "../../../providers/payme/payIn";
-import { getSellerStoreKey, md5Verification } from '../../../providers/payme/utils';
-import { userDb } from "../../../../users/db";
-import { paymentDb } from "../../../db/payments";
-import { commonsDb } from "../../../../commons/db";
-import { CardCollection } from "../../../db/cards";
-import { IChargeBuyerTokenResponse } from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenResponse";
-import { IChargeBuyerTokenRequest } from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenRequest";
-import { chargeBuyerTokenRequestValidationSchema } from '../../../../shared/schemas/chargeBuyerTokenRequest';
-import { determinePaymentStatus } from "../../../utils";
-import { IPayment } from "../../../../shared/interfaces/payments/IPayment";
-import { getPaymentFee } from "./getPaymentFee";
-import { CONTRIBUTION_SOURCE_TYPE } from "../../../../shared/enums/CONTRIBUTION_SOURCE_TYPE";
-import { Price } from "../../../../shared/schemas/price";
+import { UnauthorizedError, NotFoundError, CommonError } from "../../util/errors";
+import { paymePayInProvider } from "../providers/payme/payIn";
+import { getSellerStoreKey, md5Verification } from '../providers/payme/utils';
+import { userDb } from "../../users/db";
+import { paymentDb } from "../db/payments";
+import { commonsDb } from "../../commons/db";
+import { CardCollection } from "../db/cards";
+import { IChargeBuyerTokenResponse } from "../../shared/interfaces/payments/payme/IChargeBuyerTokenResponse";
+import { IChargeBuyerTokenRequest } from "../../shared/interfaces/payments/payme/IChargeBuyerTokenRequest";
+import { chargeBuyerTokenRequestValidationSchema } from '../../shared/schemas/chargeBuyerTokenRequest';
+import { determinePaymentStatus } from "../utils";
+import { Payment } from "../../shared/interfaces/payments/Payment";
+import { getPaymentFee } from "./payme/payIn/getPaymentFee";
+import { CONTRIBUTION_SOURCE_TYPE } from "../../shared/enums/CONTRIBUTION_SOURCE_TYPE";
+import { Price } from "../../shared/schemas/price";
 
 
-interface ChargeCommonImmediateContributionPayload {
+interface CreatePayment {
     subscriptionId?: string
     commonId: string
     price: Price,
     userId: string
 }
 
-export const chargeBuyerTokenImmediateContribution = async (
-    { subscriptionId, commonId, price, userId }: ChargeCommonImmediateContributionPayload,
+export const createPayment = async (
+    { subscriptionId, commonId, price, userId }: CreatePayment,
     paymentId: string | undefined
-): Promise<IPayment> => {
+): Promise<Payment> => {
 
     const [card] = (await CardCollection.where('ownerId', '==', userId).get()).docs;
 

@@ -4,7 +4,7 @@ import { createSubscriptionPayment } from '../handlers/createSubscriptionPayment
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../util/db/eventDbService';
 import { subscriptionDb } from '../db';
-import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
+import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
 
 /**
  * Charges one subscription (only if the due date is
@@ -24,7 +24,7 @@ export const chargeSubscriptionById = async (subscriptionId: string): Promise<vo
  *
  * @param subscription - the subscription entity
  */
-export const chargeSubscription = async (subscription: ISubscription): Promise<void> => {
+export const chargeSubscription = async (subscription: Subscription): Promise<void> => {
   // Check if the due date is in the past (only the date and not the time)
   if (!moment(subscription.dueDate.toDate()).isSameOrBefore(new Date(), 'day')) {
     logger.error(`Trying to charge subscription ${subscription.id}, but the due date is in the future!`, { subscription });

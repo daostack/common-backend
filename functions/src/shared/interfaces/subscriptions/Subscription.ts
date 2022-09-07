@@ -1,14 +1,14 @@
 import { firestore } from 'firebase-admin';
 
 import { BaseEntity } from '../BaseEntity';
-import { ISubscriptionMetadata } from './ISubscriptionMetadata';
-import { ISubscriptionPayment } from './ISubscriptionPayment';
+import { SubscriptionMetadata } from './SubscriptionMetadata';
+import { SubscriptionPayment } from './SubscriptionPayment';
 import { SubscriptionStatus } from '../../types/SubscriptionStatus';
 import { CONTRIBUTION_SOURCE_TYPE } from '../../enums/CONTRIBUTION_SOURCE_TYPE';
 import { Price } from '../../schemas/price';
 
 
-export interface ISubscription extends BaseEntity {
+export interface Subscription extends BaseEntity {
     /**
      * Link to the current funding card
      */
@@ -45,13 +45,13 @@ export interface ISubscription extends BaseEntity {
     /**
      * Some metadata related to the subscription (for example data about the common)
      */
-    metadata: ISubscriptionMetadata;
+    metadata: SubscriptionMetadata;
 
     /**
      * List of the failed payment only for the current due payment
      * resets to empty array if current due payment succeeded
      */
-    paymentFailures: ISubscriptionPayment[];
+    paymentFailures: SubscriptionPayment[];
 
     /**
      * Whether the membership for the user in the common was revoked

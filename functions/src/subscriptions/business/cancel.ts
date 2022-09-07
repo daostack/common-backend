@@ -3,7 +3,7 @@ import { CANCELLATION_REASON } from '../../shared/enums/CANCELLATION_REASON';
 import { createEvent } from '../../util/db/eventDbService';
 import { updateSubscription } from '../db/update';
 import { revokeMembership } from './revokeMembership';
-import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
+import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
 import { firestore } from 'firebase-admin';
 
 /**
@@ -12,7 +12,7 @@ import { firestore } from 'firebase-admin';
  * @param subscription
  * @param cancellationReason - whether the user canceled or the payment has failed multiple times
  */
-export const cancelSubscription = async (subscription: ISubscription, cancellationReason: CANCELLATION_REASON): Promise<void> => {
+export const cancelSubscription = async (subscription: Subscription, cancellationReason: CANCELLATION_REASON): Promise<void> => {
   subscription.status = cancellationReason;
   subscription.canceledAt = firestore.Timestamp.now();
 

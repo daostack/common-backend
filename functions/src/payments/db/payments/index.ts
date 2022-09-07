@@ -1,6 +1,6 @@
 import { db } from '../../../util';
 import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
-import { IPayment } from '../../../shared/interfaces/payments/IPayment'; // new generic type
+import { Payment } from '../../../shared/interfaces/payments/Payment'; // new generic type
 import { addPayment } from './addPayment';
 import { updatePayment } from './updatePayment';
 import { getPayments } from './getPayments';
@@ -8,12 +8,12 @@ import { getPayment } from './getPayment';
 import { deletePayment } from './deletePayment';
 
 export const PaymentsCollection = db.collection(COLLECTIONS.Payments)
-  .withConverter<IPayment>({
-    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IPayment {
-      return snapshot.data() as IPayment;
+  .withConverter<Payment>({
+    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): Payment {
+      return snapshot.data() as Payment;
     },
 
-    toFirestore(object: IPayment | Partial<IPayment>): FirebaseFirestore.DocumentData {
+    toFirestore(object: Payment | Partial<Payment>): FirebaseFirestore.DocumentData {
       return object;
     }
   });

@@ -2,7 +2,7 @@ import { firestore } from 'firebase-admin';
 
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { chargeSubscription } from './charge';
-import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
+import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
 
 const db = firestore();
 
@@ -17,12 +17,12 @@ export const chargeSubscriptions = async (): Promise<void> => {
     // .where('dueDate', '>=', new Date().setHours(0,0,0,0))
     .where('dueDate', '<=', firestore.Timestamp.fromMillis(new Date().setHours(23, 59, 59, 999)))
     .where('status', 'in', ['Active', 'PaymentFailed'])
-    .get() as firestore.QuerySnapshot<ISubscription>;
+    .get() as firestore.QuerySnapshot<Subscription>;
 
   const promiseArr: Promise<any>[] = [];
 
   for (const subscriptionDueToday of subscriptionsDueToday.docs) {
-    const subscriptionEntity = subscriptionDueToday.data() as ISubscription;
+    const subscriptionEntity = subscriptionDueToday.data() as Subscription;
 
     if (subscriptionEntity.status === 'PaymentFailed') {
       if (subscriptionEntity.paymentFailures.length > 3) {

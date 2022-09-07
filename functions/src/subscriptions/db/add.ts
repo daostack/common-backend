@@ -2,7 +2,7 @@ import { firestore } from 'firebase-admin';
 import { v4 } from 'uuid';
 
 import { BaseEntity } from '../../shared/interfaces';
-import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
+import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
 import { SubscriptionsCollection } from './index';
 
 /**
@@ -11,7 +11,7 @@ import { SubscriptionsCollection } from './index';
  *
  * @param subscription - the subscription to be saves
  */
-export const addSubscription = async (subscription: Omit<ISubscription, keyof BaseEntity>): Promise<ISubscription> => {
+export const addSubscription = async (subscription: Omit<Subscription, keyof BaseEntity>): Promise<Subscription> => {
   const subscriptionDoc = {
 
     id: v4(),

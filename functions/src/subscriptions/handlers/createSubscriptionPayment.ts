@@ -1,13 +1,13 @@
 import * as yup from 'yup';
 
 import { subscriptionDb } from '../db';
-import { IPayment } from '../../shared/interfaces/payments/IPayment';
+import { Payment } from '../../shared/interfaces/payments/Payment';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../util/db/eventDbService';
 import { handleFailedSubscriptionPayment } from './handleFailedPayment'
 import { handleSuccessfulSubscriptionPayment } from './handleSuccessfulPayment'
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
-import { chargeBuyerTokenImmediateContribution } from '../../payments/business/payme/payIn/chargeBuyerTokenImmediateContribution';
+import { createPayment } from '../../payments/business/createPayment';
 
 const createSubscriptionPaymentValidationSchema = yup.object({
   subscriptionId: yup.string()
@@ -22,12 +22,12 @@ const createSubscriptionPaymentValidationSchema = yup.object({
 type createSubscriptionPaymentPayload = yup.InferType<typeof createSubscriptionPaymentValidationSchema>
 
 
-export const createSubscriptionPayment = async (payload: createSubscriptionPaymentPayload): Promise<IPayment> => {
+export const createSubscriptionPayment = async (payload: createSubscriptionPaymentPayload): Promise<Payment> => {
   const validatedPayload = await createSubscriptionPaymentValidationSchema.validate(payload);
 
   const subscription = await subscriptionDb.get(validatedPayload.subscriptionId, true);
 
-  const payment = await chargeBuyerTokenImmediateContribution({
+  const payment = await createPayment({
     commonId: subscription.metadata.common.id,
     subscriptionId: validatedPayload.subscriptionId,
     price: subscription.price,

@@ -3,12 +3,12 @@ import { v4 } from 'uuid';
 import { createSubscriptionPayment } from '../handlers/createSubscriptionPayment';
 import { commonsDb } from '../../commons/db';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
+import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
 import { createEvent } from '../../util/db/eventDbService';
 import { subscriptionDb } from '../db';
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
 import { CONTRIBUTION_SOURCE_TYPE } from '../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
-import { IPayment } from '../../shared/interfaces/payments/IPayment';
+import { Payment } from '../../shared/interfaces/payments/Payment';
 import { Price } from '../../shared/schemas/price';
 
 
@@ -20,12 +20,12 @@ interface CreateSubscription {
   paymentId: string
 }
 
-export const createSubscription = async ({ commonId, userId, price, cardId, paymentId }: CreateSubscription): Promise<IPayment> => {
+export const createSubscription = async ({ commonId, userId, price, cardId, paymentId }: CreateSubscription): Promise<Payment> => {
   // Acquire the required data
   const common = await commonsDb.get(commonId, true);
 
   // Save the created subscription
-  const subscription: ISubscription = await subscriptionDb.add({
+  const subscription: Subscription = await subscriptionDb.add({
     charges: 0,
     lastChargedAt: null,
     canceledAt: null,

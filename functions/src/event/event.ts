@@ -7,11 +7,11 @@ import { subscriptionDb } from '../subscriptions/db';
 import { paymentDb } from '../payments/db/payments';
 import { discussionDb, discussionMessageDb } from '../discussion/db';
 import { NOTIFICATIONS_CONFIG } from '../shared/configs/NOTIFICATIONS_CONFIG';
-import { IPayment } from '../shared/interfaces/payments/IPayment';
+import { Payment } from '../shared/interfaces/payments/Payment';
 import { getCommonNotificationModerators } from '../commons/business';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
 import { Proposal } from '../shared/interfaces/proposals/Proposal';
-import { ISubscription } from '../shared/interfaces/subscriptions/ISubscription';
+import { Subscription } from '../shared/interfaces/subscriptions/Subscription';
 import { IEventData } from '../shared/interfaces/events/IEventData';
 import { MemberAdmittance } from '../shared/interfaces/governance/proposals/MemberAdmittance';
 import { FundsAllocation } from '../shared/interfaces/governance/proposals/FundsAllocation';
@@ -191,21 +191,21 @@ export const eventData: Partial<Record<EVENT_TYPES, IEventData>> = {
   [EVENT_TYPES.SUBSCRIPTION_CANCELED_BY_PAYMENT_FAILURE]: {
     eventObject: async (subscriptionId: string) => (await subscriptionDb.get(subscriptionId, true)),
 
-    notifyUserFilter: async (subscription: ISubscription) => {
+    notifyUserFilter: async (subscription: Subscription) => {
       return [subscription.userId];
     }
   },
   [EVENT_TYPES.SUBSCRIPTION_PAYMENT_CONFIRMED]: {
     eventObject: async (paymentId: string) => (await paymentDb.get(paymentId, true)),
 
-    notifyUserFilter: async (payment: IPayment) => {
+    notifyUserFilter: async (payment: Payment) => {
       return [payment.userId];
     }
   },
   [EVENT_TYPES.SUBSCRIPTION_CANCELED_BY_USER]: {
     eventObject: async (subscriptionId: string) => (await subscriptionDb.get(subscriptionId, true)),
 
-    notifyUserFilter: async (subscription: ISubscription) => {
+    notifyUserFilter: async (subscription: Subscription) => {
       return [subscription.userId];
     }
   },
