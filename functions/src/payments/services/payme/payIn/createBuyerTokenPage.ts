@@ -12,7 +12,7 @@ export const createBuyerTokenPage = async (body: ICreatePaymentPage, { userId, c
 
     const redisRecord: ICreatePaymentPageRedisRecord = { userId }
 
-    await redis.setex('card-' + cardId, 1800, JSON.stringify(redisRecord));
+    await redis.setex('card-' + cardId, 3600, JSON.stringify(redisRecord));
 
     logger.notice(`REDIS: [createBuyerToken] new pending transaction, timeout in 30 minutes`, { userId, cardId });
 
