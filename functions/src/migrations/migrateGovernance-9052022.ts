@@ -6,10 +6,13 @@ import { governanceService } from "../governance/services";
 import { setCircleByBinaryIndex, SET_CIRCLES_BINARY_ACTION } from '../util/helpers/setCircleByBinaryIndex'
 import { generateCirclesBinaryNumber } from "../util/helpers/circlesBinary";
 import { CommonMembersSubcollectionDb } from "../commons/db/commonMembers";
-import { InferType, number, object } from "yup";
+import { db } from "../settings";
+import { COLLECTIONS } from "../shared/enums/COLLECTIONS";
 
-const migration = async () => {
-    const common = await commonsDb.get('e94b8604-88ca-4c3f-a8d6-add86e723683', true)
+
+
+const migration = async (commonId: string) => {
+    const common = await commonsDb.get(commonId, true)
 
     const oldGov = await governanceDb.get({ commonId: common.id }, true)
 
@@ -20,22 +23,6 @@ const migration = async () => {
     )
 
     const newGov = await validatedAnCreateGovernance(common.id, DSGTemplate, unstructuredRules)
-
-    const obj = object({
-        nestedObj: object({
-            arg: object({
-                wow: number().required()
-            }).required()
-        }).noUnknown(true).optional()
-    }).required()
-
-    type ObjType = InferType<typeof obj>
-
-    const myObj: ObjType = {}
-
-    console.log(myObj)
-
-
 
     const circlesIds = newGov.circles.map((c) => c.id)
 
@@ -61,7 +48,8 @@ const migration = async () => {
         })
     )
 
+    await db.collection(COLLECTIONS.Governance).doc(oldGov.id).delete()
 
 }
 
-migration()
+migration('')

@@ -8,6 +8,7 @@ export type AllowedProposals = {
     [PROPOSALS.FUNDS_ALLOCATION]?: true
     [PROPOSALS.SURVEY]?: true
     [PROPOSALS.MEMBER_ADMITTANCE]?: true
+    [PROPOSALS.CREATE_CIRCLE]?: true
     [PROPOSALS.ASSIGN_CIRCLE]?: Partial<Record<CircleIndex, true>>
     [PROPOSALS.REMOVE_CIRCLE]?: Partial<Record<CircleIndex, true>>
 }
