@@ -1,31 +1,28 @@
 import { axios } from '../../../../util/axios';
-import { externalRequestExecutor } from '../../../../util';
-import { ERROR_CODES } from '../../../../shared/enums/ERROR_CODES';
 import { paymeApi } from '../../../../settings';
 import { IChargeBuyerTokenRequest } from '../../../../shared/interfaces/payments/payme/IChargeBuyerTokenRequest';
 import {
     IChargeBuyerTokenResponse,
 } from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenResponse";
+import { CommonError } from '../../../../util/errors';
 
 
 export const chargeBuyerToken = async (body: IChargeBuyerTokenRequest): Promise<IChargeBuyerTokenResponse> => {
-    const { data } = await externalRequestExecutor(
-        async () => {
-            const options = {
-                headers: {
-                    'Content-type': 'application/json'
-                },
-                ...body
-            };
+    try {
+        const options = {
+            headers: {
+                'Content-type': 'application/json'
+            },
+            ...body
+        };
 
-            return await axios.post(`${paymeApi}/generate-sale`, options)
-        },
-        {
-            errorCode: ERROR_CODES.PayMeError,
-            userMessage:
-                'Call failed. Please try again later and if the issue persist contact us.'
-        }
-    );
+        const res = await axios.post(`${paymeApi}/generate-sale`, options)
 
-    return data;
+        if (!res?.data) throw new CommonError("Calling chargeBuyerToken failed", { body, response: res })
+        return res.data;
+
+    } catch (e) {
+        logger.error('chargeBuyerToken', { error: e })
+        throw new CommonError("External call failed, try again later")
+    }
 }
