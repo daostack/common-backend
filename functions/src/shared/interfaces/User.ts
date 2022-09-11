@@ -5,7 +5,7 @@ import { USER_ROLES } from '../enums/USER_ROLES';
  * The main entity, representing the user
  */
 
-export interface IUser extends Omit<BaseEntity, 'id'> {
+export interface User extends Omit<BaseEntity, 'id'> {
   uid: string;
 
   email: string;
@@ -17,6 +17,8 @@ export interface IUser extends Omit<BaseEntity, 'id'> {
   displayName?: string;
 
   tokens: string[];
+
+  deleted?: true;
 
   roles?: USER_ROLES[]
 }

@@ -100,29 +100,30 @@ export const leave = async (payload: LeaveCommonPayload): Promise<boolean> => {
         }
     )
 
-    const activeProposals = [...await genericWhere(ProposalsCollection,
-        {
-            data: { args: { proposerId: userId } },
-            state: [PROPOSAL_STATE.DISCUSSION, PROPOSAL_STATE.VOTING]
-        }),
-    ...await genericWhere(ProposalsCollection,
-        {
-            type: PROPOSALS.ASSIGN_CIRCLE,
-            data: { args: { userId } },
-            state: [PROPOSAL_STATE.DISCUSSION, PROPOSAL_STATE.VOTING]
-        }),
-    ...await genericWhere(ProposalsCollection,
-        {
-            type: PROPOSALS.REMOVE_CIRCLE,
-            data: { args: { userId } },
-            state: [PROPOSAL_STATE.DISCUSSION, PROPOSAL_STATE.VOTING]
-        }),
-    ...await genericWhere(ProposalsCollection,
-        {
-            type: PROPOSALS.FUNDS_ALLOCATION,
-            data: { args: { otherMemberId: userId } },
-            state: [PROPOSAL_STATE.DISCUSSION, PROPOSAL_STATE.VOTING]
-        }),
+    const activeProposals = [
+        ...await genericWhere(ProposalsCollection,
+            {
+                data: { args: { proposerId: userId, commonId } },
+                state: [PROPOSAL_STATE.DISCUSSION, PROPOSAL_STATE.VOTING]
+            }),
+        ...await genericWhere(ProposalsCollection,
+            {
+                type: PROPOSALS.ASSIGN_CIRCLE,
+                data: { args: { userId, commonId } },
+                state: [PROPOSAL_STATE.DISCUSSION, PROPOSAL_STATE.VOTING]
+            }),
+        ...await genericWhere(ProposalsCollection,
+            {
+                type: PROPOSALS.REMOVE_CIRCLE,
+                data: { args: { userId, commonId } },
+                state: [PROPOSAL_STATE.DISCUSSION, PROPOSAL_STATE.VOTING]
+            }),
+        ...await genericWhere(ProposalsCollection,
+            {
+                type: PROPOSALS.FUNDS_ALLOCATION,
+                data: { args: { otherMemberId: userId, commonId } },
+                state: [PROPOSAL_STATE.DISCUSSION, PROPOSAL_STATE.VOTING]
+            }),
     ]
 
     await Promise.all(activeProposals.map(async proposal => {

@@ -4,12 +4,13 @@ import { commonApp } from '../util';
 import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
 
 import { commonRouter } from '../util';
-import { createUser, updateUser } from './controllers';
+import { createUser, updateUser, markAsDeleted } from './controllers';
 
 const usersRouter = commonRouter();
 
 usersRouter.post('/create', createUser);
 usersRouter.put('/update', updateUser);
+usersRouter.put('/delete', markAsDeleted);
 
 export const usersApp = functions
   .runWith(RUNTIME_OPTIONS)
