@@ -91,4 +91,4 @@ export interface Common extends BaseEntity {
     } | null
 }
 
-export type CommonUpdate = Partial<Omit<Common, keyof BaseEntity | 'founderId' | 'members'>>
+export type CommonUpdate = Partial<Omit<Common, keyof BaseEntity | 'founderId'>>

@@ -21,6 +21,11 @@ export enum EVENT_TYPES {
     ASSIGN_CIRCLE_PROPOSAL_REJECTED = 'AssignCircleProposalRejected',
     ASSIGN_CIRCLE_PROPOSAL_COMPLETED = 'AssignCircleProposalCompleted',
 
+    DELETE_COMMON_PROPOSAL_CREATED = 'DeleteCommonProposalCreated',
+    DELETE_COMMON_PROPOSAL_ACCEPTED = 'DeleteCommonProposalAccepted',
+    DELETE_COMMON_PROPOSAL_REJECTED = 'DeleteCommonProposalRejected',
+    DELETE_COMMON_PROPOSAL_COMPLETED = 'DeleteCommonProposalCompleted',
+
     CREATE_CIRCLE_PROPOSAL_CREATED = 'CreateCircleProposalCreated',
     CREATE_CIRCLE_PROPOSAL_ACCEPTED = 'CreateCircleProposalAccepted',
     CREATE_CIRCLE_PROPOSAL_REJECTED = 'CreateCircleProposalRejected',
