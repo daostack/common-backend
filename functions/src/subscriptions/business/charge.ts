@@ -36,6 +36,7 @@ export const chargeSubscription = async (subscription: Subscription): Promise<vo
     await createSubscriptionPayment({
       subscriptionId: subscription.id,
       sessionId: v4(),
+      contributionSourceType: subscription.contributionSourceType
     });
   } catch (e) {
     logger.error('Payment for subscription has failed!', {

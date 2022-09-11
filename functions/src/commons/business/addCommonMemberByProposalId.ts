@@ -12,6 +12,7 @@ import { createPayment } from '../../payments/business/createPayment';
 import { createSubscription } from '../../subscriptions/business/createSubscription';
 import dayjs from 'dayjs';
 import { v4 } from 'uuid';
+import { CONTRIBUTION_SOURCE_TYPE } from '../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
 
 export const addCommonMemberByProposalId = async (proposalId: string) => {
   const proposal = await proposalsDb.get(proposalId, true) as MemberAdmittance;
@@ -47,16 +48,23 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
     if (minFeeMonthly || minFeeOneTime) {
       if (paymentMustGoThrough && !card) throw new CommonError("User doesnt have card", proposal)
       else if (card) {
-        if (minFeeOneTime) {
-          payment = await createPayment({ commonId, price: feeOneTime, proposalId, userId: proposerId })
+        if (minFeeOneTime && feeOneTime) {
+          payment = await createPayment({
+            commonId,
+            price: feeOneTime,
+            proposalId,
+            userId: proposerId,
+            contributionSourceType: CONTRIBUTION_SOURCE_TYPE.MEMBER_ADMITTANCE
+          })
         }
-        if (minFeeMonthly) {
+        if (minFeeMonthly && feeMonthly) {
           payment = await createSubscription({
             commonId, userId: proposerId,
             price: feeMonthly,
             cardId: card.id,
             paymentId: v4(),
-            startAt: minFeeOneTime?.amount ? dayjs().add(1, 'month').toDate() : undefined
+            startAt: minFeeOneTime?.amount ? dayjs().add(1, 'month').toDate() : undefined,
+            contributionSourceType: CONTRIBUTION_SOURCE_TYPE.MEMBER_ADMITTANCE
           })
         }
         logger.notice('charge card according to type, if both types exist, subscription from next month.')

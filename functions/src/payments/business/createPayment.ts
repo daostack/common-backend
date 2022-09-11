@@ -22,11 +22,20 @@ interface CreatePayment {
     price: Price,
     userId: string,
     proposalId?: string,
-    paymentId?: string
+    paymentId?: string,
+    contributionSourceType: CONTRIBUTION_SOURCE_TYPE
 }
 
 export const createPayment = async (
-    { subscriptionId, commonId, price, userId, proposalId, paymentId }: CreatePayment
+    {
+        subscriptionId,
+        commonId,
+        price,
+        userId,
+        proposalId,
+        paymentId,
+        contributionSourceType
+    }: CreatePayment
 ): Promise<Payment> => {
 
     const [card] = (await CardCollection.where('ownerId', '==', userId).get()).docs;
@@ -104,6 +113,6 @@ export const createPayment = async (
             }
         ),
         subscriptionId,
-        contributionSourceType: CONTRIBUTION_SOURCE_TYPE.COMMON_IMMEDIATE
+        contributionSourceType
     }, paymentId);
 }

@@ -19,6 +19,7 @@ interface CreateSubscription {
   cardId: string
   paymentId: string
   startAt?: Date
+  contributionSourceType: CONTRIBUTION_SOURCE_TYPE
 }
 
 export const createSubscription = async ({
@@ -27,7 +28,8 @@ export const createSubscription = async ({
   price,
   cardId,
   paymentId,
-  startAt
+  startAt,
+  contributionSourceType
 }: CreateSubscription) => {
 
   const common = await commonsDb.get(commonId, true);
@@ -39,7 +41,7 @@ export const createSubscription = async ({
 
     userId,
     cardId,
-    contributionSourceType: CONTRIBUTION_SOURCE_TYPE.COMMON_IMMEDIATE,
+    contributionSourceType,
 
     dueDate: startAt ? firestore.Timestamp.fromDate(startAt) : firestore.Timestamp.now(),
 
@@ -65,6 +67,7 @@ export const createSubscription = async ({
     subscriptionId: subscription.id,
     paymentId,
     sessionId: v4(),
+    contributionSourceType
   });
 
   if (payment.status === PAYMENT_STATUSES.PENDING) await subscriptionDb.delete(subscription.id);

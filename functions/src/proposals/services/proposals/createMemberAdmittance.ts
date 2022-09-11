@@ -76,13 +76,13 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
 
         let requiresCard = false;
 
-        if (limitations.minFeeMonthly && limitations.minFeeMonthly.amount) {
+        if (limitations?.minFeeMonthly?.amount) {
             if (!feeMonthly || feeMonthly < limitations.minFeeMonthly)
                 throw new ArgumentError('feeMonthly', { feeMonthly, minFeeMonthly: limitations.minFeeMonthly })
             requiresCard = true
         }
 
-        if (limitations.minFeeOneTime && limitations.minFeeOneTime?.amount) {
+        if (limitations?.minFeeOneTime?.amount) {
             if (!feeOneTime || feeOneTime < limitations.minFeeOneTime)
                 throw new ArgumentError('minFeeOneTime', { feeOneTime, minFeeOneTime: limitations.minFeeOneTime })
             requiresCard = true
@@ -104,8 +104,8 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
                     images,
                     files,
                     links,
-                    feeMonthly: feeMonthly ?? null,
-                    feeOneTime: feeOneTime ?? null
+                    feeMonthly,
+                    feeOneTime
                 },
             },
             local: {

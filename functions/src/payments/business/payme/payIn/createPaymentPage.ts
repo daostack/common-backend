@@ -7,6 +7,7 @@ import { CONTRIBUTION } from "../../../../shared/enums/CONTRIBUTION";
 import { redis } from "../../../../util/redis";
 import { SALE_TYPES } from "../../../../shared/enums/payme/SALE_TYPES";
 import { Price } from "../../../../shared/schemas/price";
+import { CONTRIBUTION_SOURCE_TYPE } from "../../../../shared/enums/CONTRIBUTION_SOURCE_TYPE";
 
 
 /**
@@ -19,6 +20,7 @@ export const createPaymentPage = async ({
     contributionType,
     commonId,
     userId,
+    contributionSourceType
 }: {
     price: Price
     paymentId: string
@@ -26,6 +28,7 @@ export const createPaymentPage = async ({
     contributionType: CONTRIBUTION
     commonId: string
     userId: string
+    contributionSourceType: CONTRIBUTION_SOURCE_TYPE
 }) => {
 
     const body: ICreatePaymentPage = {
@@ -35,7 +38,7 @@ export const createPaymentPage = async ({
         currency: price.currency,
         product_name: 'Contribution to Common',
         seller_payme_id: await getSellerStoreKey(),
-        sale_callback_url: `${baseUrl}/payments/payme/payin/update-payment-status?saveCard=${Number(saveCard)}&contributionType=${contributionType}`,
+        sale_callback_url: `${baseUrl}/payments/payme/payin/update-payment-status?saveCard=${Number(saveCard)}&contributionType=${contributionType}&contributionSourceType=${contributionSourceType}`,
         sale_return_url: 'https://storage.googleapis.com/common-daostack.appspot.com/public_img/payment_loader.html',
         ...(contributionType === CONTRIBUTION.MONTHLY && { sale_type: SALE_TYPES.TOKEN })
     }

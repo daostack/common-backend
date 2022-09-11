@@ -13,6 +13,7 @@ import {
     ArgumentError,
     CommonError,
 } from '../../util/errors';
+import { CONTRIBUTION_SOURCE_TYPE } from '../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
 
 export const immediateContribution = async (payload: ImmediateContributionPayload) => {
 
@@ -42,6 +43,7 @@ export const immediateContribution = async (payload: ImmediateContributionPayloa
                 contributionType,
                 commonId,
                 userId,
+                contributionSourceType: CONTRIBUTION_SOURCE_TYPE.COMMON_IMMEDIATE
             }
         );
     }
@@ -55,6 +57,7 @@ export const immediateContribution = async (payload: ImmediateContributionPayloa
             price,
             cardId: card.id,
             paymentId: v4(),
+            contributionSourceType: CONTRIBUTION_SOURCE_TYPE.COMMON_IMMEDIATE
         }) as Payment;
 
         // common is updated in the create subscription function
@@ -63,6 +66,7 @@ export const immediateContribution = async (payload: ImmediateContributionPayloa
             commonId,
             price,
             userId,
+            contributionSourceType: CONTRIBUTION_SOURCE_TYPE.COMMON_IMMEDIATE
         });
 
         await addBalance({ commonId, amount: Number(payment.price.amount) });

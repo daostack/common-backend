@@ -8,6 +8,7 @@ import { handleFailedSubscriptionPayment } from './handleFailedPayment'
 import { handleSuccessfulSubscriptionPayment } from './handleSuccessfulPayment'
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
 import { createPayment } from '../../payments/business/createPayment';
+import { CONTRIBUTION_SOURCE_TYPE } from '../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
 
 const createSubscriptionPaymentValidationSchema = yup.object({
   subscriptionId: yup.string()
@@ -16,7 +17,9 @@ const createSubscriptionPaymentValidationSchema = yup.object({
   paymentId: yup.string(),
 
   sessionId: yup.string()
-    .required()
+    .required(),
+
+  contributionSourceType: yup.string().oneOf(Object.values(CONTRIBUTION_SOURCE_TYPE)).defined().required()
 });
 
 type createSubscriptionPaymentPayload = yup.InferType<typeof createSubscriptionPaymentValidationSchema>
@@ -32,7 +35,8 @@ export const createSubscriptionPayment = async (payload: createSubscriptionPayme
     subscriptionId: validatedPayload.subscriptionId,
     price: subscription.price,
     userId: subscription.userId,
-    paymentId: validatedPayload?.paymentId
+    paymentId: validatedPayload?.paymentId,
+    contributionSourceType: validatedPayload.contributionSourceType
   });
 
   logger.info(`Charging finished for subscription payment with ID ${payment.id} with status ${payment.status}`, {
