@@ -1,10 +1,10 @@
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { CANCELLATION_REASON } from '../../shared/enums/CANCELLATION_REASON';
 import { createEvent } from '../../util/db/eventDbService';
 import { updateSubscription } from '../db/update';
 import { revokeMembership } from './revokeMembership';
 import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
 import { firestore } from 'firebase-admin';
+import { SUBSCRIPTION_STATUS } from '../../shared/enums/SUBSCRIPTION_STATUS';
 
 /**
  * Cancel recurring payment so the user is not charged again. Does not revoke memberships!
@@ -12,21 +12,25 @@ import { firestore } from 'firebase-admin';
  * @param subscription
  * @param cancellationReason - whether the user canceled or the payment has failed multiple times
  */
-export const cancelSubscription = async (subscription: Subscription, cancellationReason: CANCELLATION_REASON): Promise<void> => {
+export const cancelSubscription = async (
+  subscription: Subscription,
+  cancellationReason: SUBSCRIPTION_STATUS.CanceledByPaymentFailure |
+    SUBSCRIPTION_STATUS.CanceledByUser
+): Promise<void> => {
   subscription.status = cancellationReason;
   subscription.canceledAt = firestore.Timestamp.now();
 
   await updateSubscription(subscription);
 
   // If the subscription is canceled by payment failure we should
-  if (cancellationReason === CANCELLATION_REASON.CanceledByPaymentFailure) {
+  if (cancellationReason === SUBSCRIPTION_STATUS.CanceledByPaymentFailure) {
     await revokeMembership(subscription);
   }
 
   await createEvent({
     userId: subscription.userId,
     objectId: subscription.id,
-    type: cancellationReason === CANCELLATION_REASON.CanceledByPaymentFailure
+    type: cancellationReason === SUBSCRIPTION_STATUS.CanceledByUser
       ? EVENT_TYPES.SUBSCRIPTION_CANCELED_BY_PAYMENT_FAILURE
       : EVENT_TYPES.SUBSCRIPTION_CANCELED_BY_USER
   });

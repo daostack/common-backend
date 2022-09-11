@@ -10,6 +10,7 @@ import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
 import { CONTRIBUTION_SOURCE_TYPE } from '../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
 import { Price } from '../../shared/schemas/price';
 import dayjs from 'dayjs';
+import { SUBSCRIPTION_STATUS } from '../../shared/enums/SUBSCRIPTION_STATUS';
 
 
 interface CreateSubscription {
@@ -47,7 +48,7 @@ export const createSubscription = async ({
 
     price,
 
-    status: 'Active',
+    status: SUBSCRIPTION_STATUS.Active,
     revoked: false,
 
     paymentFailures: [],

@@ -2,7 +2,7 @@ import { firestore } from 'firebase-admin';
 
 import { BaseEntity } from '../BaseEntity';
 import { SubscriptionPayment } from './SubscriptionPayment';
-import { SubscriptionStatus } from '../../types/SubscriptionStatus';
+import { SUBSCRIPTION_STATUS } from '../../enums/SUBSCRIPTION_STATUS';
 import { CONTRIBUTION_SOURCE_TYPE } from '../../enums/CONTRIBUTION_SOURCE_TYPE';
 import { Price } from '../../schemas/price';
 
@@ -36,7 +36,7 @@ export interface Subscription extends BaseEntity {
     /**
      * The currents status of the subscription
      */
-    status: SubscriptionStatus;
+    status: SUBSCRIPTION_STATUS;
 
     /**
      * The amount, that we are going to charge monthly

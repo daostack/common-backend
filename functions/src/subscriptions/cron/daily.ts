@@ -12,8 +12,7 @@ export const dailySubscriptionCron = functions
   .pubsub
   .schedule('17 5 * * *') // => every day at 05:17 AM
   .onRun(async () => {
-    // Execute the subscription charging and revoking asynchronously
     await Promise.all([
-      chargeSubscriptions()
+      chargeSubscriptions(),
     ]);
   });
