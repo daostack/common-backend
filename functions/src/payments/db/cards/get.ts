@@ -1,7 +1,7 @@
 import { ArgumentError, NotFoundError } from '../../../util/errors';
 
 import { ICard } from '../../../shared/interfaces/payments/cards/ICard';
-import { CardCollection } from './index';
+import { CardCollection } from './CardCollection';
 
 /**
  * Gets card by id

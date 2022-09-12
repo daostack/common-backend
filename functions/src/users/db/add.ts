@@ -2,7 +2,7 @@ import admin from 'firebase-admin';
 import Timestamp = admin.firestore.Timestamp;
 
 import { User } from '../../shared/interfaces/User';
-import { UserCollection } from './index';
+import { UserCollection } from './UserCollection';
 import { CommonError } from '../../util/errors';
 import { BaseEntity } from '../../shared/interfaces';
 

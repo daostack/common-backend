@@ -2,7 +2,7 @@ import { firestore } from 'firebase-admin';
 import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { commonsDb } from '../../../commons/db';
-import { proposalsDb } from '../../db';
+import { proposalsDb } from '../../db/proposals';
 import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
 import { createEvent } from '../../../util/db/eventDbService';
 import { ArgumentError } from '../../../util/errors';

@@ -1,6 +1,7 @@
 import * as functions from 'firebase-functions';
 import { firestore } from 'firebase-admin';
-import { CommonsCollection, commonsDb } from '../commons/db'
+import { commonsDb } from '../commons/db'
+import { CommonsCollection } from "../commons/db/CommonsCollection"
 import { Common } from '../shared/interfaces/commons/Common';
 import { genericWhere } from '../util/db/genericWhere';
 import { COMMON_STATE } from '../shared/enums/COMMON_STATE';

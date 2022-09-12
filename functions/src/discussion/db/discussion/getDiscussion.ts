@@ -1,7 +1,7 @@
 import { ArgumentError } from '../../../util/errors';
 import { Discussion } from '../../../shared/interfaces/discussions/Discussion';
 import { NotFoundError } from '../../../util/errors';
-import { discussionCollection } from './index';
+import { discussionCollection } from './discussionCollection';
 
 
 async function getDiscussion(discussionId: string, throws: true): Promise<Discussion | never>;

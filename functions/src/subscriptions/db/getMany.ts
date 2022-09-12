@@ -2,7 +2,7 @@ import { firestore } from 'firebase-admin';
 
 import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
 import { GetSubscriptionsOptions } from '../../shared/interfaces/subscriptions/GetSubscriptionsOptions';
-import { SubscriptionsCollection } from './index';
+import { SubscriptionsCollection } from './SubscriptionsCollection';
 
 /**
  * Returns all subscriptions matching the chosen options

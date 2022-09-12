@@ -3,7 +3,7 @@ import { usersService } from '../services';
 import { userDb } from '../db';
 import { NextFunction, Request, Response } from 'express';
 import { genericWhere } from '../../util/db/genericWhere';
-import { ProposalsCollection } from '../../proposals/db';
+import { ProposalsCollection } from '../../proposals/db/proposals/ProposalsCollection';
 import { PROPOSALS, PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
 import { CommonError } from '../../util/errors';
 

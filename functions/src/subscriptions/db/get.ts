@@ -1,6 +1,6 @@
 import { ArgumentError, NotFoundError } from '../../util/errors';
 import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
-import { SubscriptionsCollection } from '.';
+import { SubscriptionsCollection } from './SubscriptionsCollection';
 
 
 async function getSubscription(subscriptionId: string, throws: true): Promise<Subscription | never>;

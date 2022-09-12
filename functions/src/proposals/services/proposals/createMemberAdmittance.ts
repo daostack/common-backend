@@ -1,6 +1,7 @@
 import { firestore } from 'firebase-admin';
 import dayjs from 'dayjs';
-import { ProposalsCollection, proposalsDb } from '../../db';
+import { proposalsDb } from '../../db/proposals';
+import { ProposalsCollection } from '../../db/proposals/ProposalsCollection';
 import { MemberAdmittance } from '../../../shared/interfaces/governance/proposals/MemberAdmittance';
 import { STATUS_CODES } from '../../../shared/enums/STATUS_CODES';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';

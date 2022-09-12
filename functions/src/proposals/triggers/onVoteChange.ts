@@ -10,7 +10,7 @@ import { IEvent } from '../../shared/interfaces/events/IEvent';
 import { CalculatedVotes } from '../../shared/interfaces/governance/proposals/BaseProposal';
 import { CommonError } from '../../util/errors';
 import { processVote } from '../business';
-import { proposalsDb } from '../db';
+import { proposalsDb } from '../db/proposals';
 import { votesSubcollectionDb } from '../db/votes';
 
 /**

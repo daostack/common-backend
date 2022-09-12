@@ -1,7 +1,7 @@
 import { ArgumentError, NotFoundError } from '../../../util/errors';
 
 import { Payment } from '../../../shared/interfaces/payments/Payment';
-import { PaymentsCollection } from './index';
+import { PaymentsCollection } from './PaymentsCollection';
 
 
 async function getPayment(paymentId: string, throws: true): Promise<Payment | never>;

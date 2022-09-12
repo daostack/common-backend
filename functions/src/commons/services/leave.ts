@@ -2,7 +2,7 @@ import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { LeaveCommonPayload } from '../../shared/types/LeaveCommonPayload';
 import { commonsDb } from '../db';
-import { SubscriptionsCollection } from '../../subscriptions/db';
+import { SubscriptionsCollection } from '../../subscriptions/db/SubscriptionsCollection';
 import { removeCommonMember } from '../business/removeCommonMember'
 import { cancelSubscription } from '../../subscriptions/business';
 import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
@@ -16,8 +16,8 @@ import { isMatch, merge } from 'lodash';
 import { AllowedActions, AllowedProposals } from '../../shared/interfaces/governance/Circles';
 import { ACTIONS } from '../../shared/enums/governance/ACTIONS';
 import { PROPOSALS, PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
-import { ProposalsCollection, proposalsDb } from '../../proposals/db';
-
+import { proposalsDb } from '../../proposals/db/proposals';
+import { ProposalsCollection } from '../../proposals/db/proposals/ProposalsCollection';
 
 
 /**

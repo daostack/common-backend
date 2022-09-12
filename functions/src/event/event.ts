@@ -1,7 +1,7 @@
 import { Common } from '../shared/interfaces/commons/Common';
 import { Discussion } from '../shared/interfaces/discussions/Discussion';
 import { DiscussionMessage } from '../shared/interfaces/discussions/DiscussionMessage';
-import { proposalsDb } from '../proposals/db';
+import { proposalsDb } from '../proposals/db/proposals';
 import { commonsDb } from '../commons/db';
 import { subscriptionDb } from '../subscriptions/db';
 import { paymentDb } from '../payments/db/payments';

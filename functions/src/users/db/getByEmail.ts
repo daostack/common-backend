@@ -1,5 +1,5 @@
 import { ArgumentError, CommonError, NotFoundError } from '../../util/errors';
-import { UserCollection } from './index';
+import { UserCollection } from './UserCollection';
 import { User } from '../../shared/interfaces/User';
 
 /**

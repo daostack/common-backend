@@ -1,7 +1,7 @@
 import { firestore } from 'firebase-admin';
 
 import { CommonError } from '../../util/errors';
-import { UserCollection } from './index';
+import { UserCollection } from './UserCollection';
 import { User } from '../../shared/interfaces/User';
 import { IGetUsersOptions } from '../../shared/interfaces/IGetUsersOptions';
 

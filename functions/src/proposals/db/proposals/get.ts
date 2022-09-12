@@ -1,6 +1,6 @@
 import { firestore } from 'firebase-admin';
 import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
-import { ProposalsCollection } from '../';
+import { ProposalsCollection } from './ProposalsCollection';
 import { ArgumentError, NotFoundError } from '../../../util/errors';
 
 

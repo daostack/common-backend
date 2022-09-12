@@ -5,7 +5,7 @@ import { NextFunction, Request, Response } from 'express';
 import { validateVote } from '../../business/votes/validateVote';
 import { CommonError } from '../../../util/errors';
 import { votesSubcollectionDb } from '../../db/votes';
-import { proposalsDb } from '../../db';
+import { proposalsDb } from '../../db/proposals';
 
 export const create = async (req: Request, res: Response, next: NextFunction) => {
     await responseExecutor(

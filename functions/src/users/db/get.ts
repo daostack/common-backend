@@ -1,6 +1,6 @@
 import { User } from '../../shared/interfaces/User';
 import { ArgumentError, NotFoundError } from '../../util/errors';
-import { UserCollection } from './index';
+import { UserCollection } from './UserCollection';
 
 
 async function getUser(userId: string, throws: true): Promise<User | never>;

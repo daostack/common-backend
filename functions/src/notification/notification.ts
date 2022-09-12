@@ -6,7 +6,7 @@ import { cardDb } from '../payments/db/cards';
 import { paymentDb } from '../payments/db/payments';
 import { commonsDb } from '../commons/db';
 import { env } from '../shared/configs/env';
-import { proposalsDb } from '../proposals/db';
+import { proposalsDb } from '../proposals/db/proposals';
 import { subscriptionDb } from '../subscriptions/db';
 import { userDb } from '../users/db';
 import { discussionMessageDb } from '../discussion/db';

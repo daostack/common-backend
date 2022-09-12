@@ -3,7 +3,7 @@ import { firestore } from 'firebase-admin';
 
 import { Discussion } from '../../../shared/interfaces/discussions/Discussion';
 import { SharedOmit } from '../../../shared/types/SharedOmit';
-import { discussionCollection } from './index';
+import { discussionCollection } from './discussionCollection';
 import { OmittedDiscussionCreationProperties } from '../../../shared/types/OmittedDiscussionCreationProperties';
 
 /**

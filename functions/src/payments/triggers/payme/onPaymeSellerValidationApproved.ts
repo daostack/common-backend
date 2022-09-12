@@ -1,6 +1,7 @@
 import * as functions from 'firebase-functions';
 
-import { ProposalsCollection, proposalsDb } from '../../../proposals/db';
+import { proposalsDb } from '../../../proposals/db/proposals';
+import { ProposalsCollection } from '../../../proposals/db/proposals/ProposalsCollection';
 import { FUNDING_ALLOCATION_STATUS } from '../../../shared/enums/FUNDING_ALLOCATION_STATUS';
 
 import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';

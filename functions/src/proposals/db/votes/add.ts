@@ -4,7 +4,7 @@ import { BaseEntity } from '../../../shared/interfaces';
 import { Vote } from '../../../shared/interfaces/Vote';
 import { v4 } from 'uuid';
 import { ArgumentError } from '../../../util/errors';
-import { VotesSubcollection } from '.';
+import { VotesSubcollection } from "../votes/VotesSubcollection"
 
 interface AddVote {
     vote: Omit<Vote, keyof BaseEntity>

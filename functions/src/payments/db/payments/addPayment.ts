@@ -4,7 +4,7 @@ import { firestore } from 'firebase-admin';
 import { BaseEntity } from '../../../shared/interfaces';
 import { SharedOmit } from '../../../shared/types/SharedOmit';
 import { Payment } from '../../../shared/interfaces/payments/Payment';
-import { PaymentsCollection } from './index';
+import { PaymentsCollection } from './PaymentsCollection';
 
 /**
  * Prepares the passed payment for saving and saves it. Please note that

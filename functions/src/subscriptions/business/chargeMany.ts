@@ -2,7 +2,7 @@ import { firestore } from 'firebase-admin';
 
 import { chargeSubscription } from './charge';
 import { SUBSCRIPTION_STATUS } from '../../shared/enums/SUBSCRIPTION_STATUS';
-import { SubscriptionsCollection } from '../db';
+import { SubscriptionsCollection } from '../db/SubscriptionsCollection';
 
 /**
  *  Charges all subscriptions that are due today. Only

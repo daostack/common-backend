@@ -8,7 +8,7 @@ import { Weight } from "../../../shared/interfaces/governance/proposals/BaseProp
 import { RemoveCircle } from "../../../shared/interfaces/governance/proposals/RemoveCircle";
 import { CommonError } from "../../../util/errors";
 import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex";
-import { OmittedConstantProposalKeys } from "../../db/proposals";
+import { OmittedConstantProposalKeys } from "../../db/proposals/add";
 
 export const calculateTotalMembersWithVotingRights = async (
     proposal: OmittedConstantProposalKeys,

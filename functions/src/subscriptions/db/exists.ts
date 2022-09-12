@@ -1,5 +1,5 @@
 import { ArgumentError } from '../../util/errors';
-import { SubscriptionsCollection } from './index';
+import { SubscriptionsCollection } from './SubscriptionsCollection';
 interface ISubscriptionExistsArgs {
   id?: string;
   proposalId?: string;

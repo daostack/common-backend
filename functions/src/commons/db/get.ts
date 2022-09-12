@@ -1,4 +1,4 @@
-import { CommonsCollection } from './index';
+import { CommonsCollection } from './CommonsCollection';
 import { ArgumentError, NotFoundError } from '../../util/errors';
 import { firestore } from 'firebase-admin';
 import { Common } from '../../shared/interfaces/commons/Common';

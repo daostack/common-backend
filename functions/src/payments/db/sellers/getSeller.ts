@@ -1,7 +1,7 @@
 import { ISeller } from '../../../shared/interfaces/payments/payme/ISeller';
 import { ArgumentError, CommonError } from '../../../util/errors';
 
-import { SellersCollection } from './index';
+import { SellersCollection } from './SellersCollection';
 
 
 interface IGetSellerArgs {

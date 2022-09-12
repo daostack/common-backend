@@ -1,5 +1,5 @@
 import { firestore } from 'firebase-admin';
-import { discussionCollection } from './index';
+import { discussionCollection } from './discussionCollection';
 import { Discussion } from '../../../shared/interfaces/discussions/Discussion';
 import { NotFoundError } from '../../../util/errors';
 

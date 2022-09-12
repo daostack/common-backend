@@ -1,5 +1,5 @@
 import * as functions from 'firebase-functions';
-import { proposalsDb } from '../../proposals/db';
+import { proposalsDb } from '../../proposals/db/proposals';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { IEvent } from '../../shared/interfaces/events/IEvent';

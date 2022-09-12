@@ -4,7 +4,7 @@ import Transaction = admin.firestore.Transaction;
 
 import { Governance } from '../../shared/interfaces/governance/Governance';
 import { get } from './get';
-import { GovernanceCollection } from '.';
+import { GovernanceCollection } from './GovernanceCollection';
 import { RecursivePartial } from '../../shared/utils/RecursivePartial';
 
 

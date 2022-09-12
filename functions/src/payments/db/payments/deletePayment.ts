@@ -3,7 +3,7 @@ import { deletedDb } from '../../../util/deleted/database';
 import { IDeletedEntity } from '../../../util/deleted/types';
 import { Payment } from '../../../shared/interfaces/payments/Payment';
 import { getPayment } from './getPayment';
-import { PaymentsCollection } from './index';
+import { PaymentsCollection } from './PaymentsCollection';
 import { CommonError } from '../../../util/errors';
 
 /**

@@ -7,7 +7,7 @@ import { CreateCircle } from "../../../shared/interfaces/governance/proposals/Cr
 import { CircleIndex, AllowedProposals } from '../../../shared/interfaces/governance/Circles'
 import { createEvent } from "../../../util/db/eventDbService"
 import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex"
-import { proposalsDb } from "../../db"
+import { proposalsDb } from "../../db/proposals"
 import { validateCreateCircle } from "./validateCreateCircle"
 import { Proposals } from "../../../shared/interfaces/governance/proposals"
 import { RecursivePartial } from "../../../shared/utils/RecursivePartial"

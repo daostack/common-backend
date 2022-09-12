@@ -1,6 +1,6 @@
 import { firestore } from 'firebase-admin';
 import { Payment } from '../../../shared/interfaces/payments/Payment';
-import { PaymentsCollection } from './index';
+import { PaymentsCollection } from './PaymentsCollection';
 
 interface IUpdatePaymentOptions {
   useSet: boolean;

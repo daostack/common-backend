@@ -3,7 +3,7 @@ import admin from 'firebase-admin';
 import { redlock } from '../../util/redis';
 import { RedlockAbortSignal } from 'redlock';
 
-import { proposalsDb } from '../db';
+import { proposalsDb } from '../db/proposals';
 import { FUNDING_ALLOCATION_STATUS } from '../../shared/enums/FUNDING_ALLOCATION_STATUS';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { FundsAllocation } from '../../shared/interfaces/governance/proposals/FundsAllocation';
@@ -12,7 +12,7 @@ import { withdrawBalance } from '../../payments/business/payme/payOut/withdrawBa
 import { createEvent } from '../../util/db/eventDbService';
 import { genericWhere } from '../../util/db/genericWhere';
 import { Proposal } from '../../shared/interfaces/proposals/Proposal';
-import { ProposalsCollection } from '../db';
+import { ProposalsCollection } from '../db/proposals/ProposalsCollection';
 import { sellerDb } from '../../payments/db/sellers';
 import { getSellers } from '../../payments/providers/payme/payOut/getSellers';
 import { transferFunds } from '../../payments/business/payme/payOut/transferFunds';

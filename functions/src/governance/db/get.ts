@@ -1,5 +1,5 @@
 import { ArgumentError, CommonError } from "../../util/errors";
-import { GovernanceCollection } from ".";
+import { GovernanceCollection } from './GovernanceCollection';
 import { Governance } from "../../shared/interfaces/governance/Governance";
 import { firestore } from "firebase-admin";
 

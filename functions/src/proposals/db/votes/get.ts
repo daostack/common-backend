@@ -1,7 +1,7 @@
 import { firestore } from 'firebase-admin';
 import { Vote } from '../../../shared/interfaces';
 import { ArgumentError, CommonError } from '../../../util/errors';
-import { VotesSubcollection } from "../votes/"
+import { VotesSubcollection } from "../votes/VotesSubcollection"
 
 interface GetVote {
     proposalId: string

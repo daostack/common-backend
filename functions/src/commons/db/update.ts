@@ -1,6 +1,6 @@
 import { firestore } from 'firebase-admin';
 import { CommonUpdate } from '../../shared/interfaces/commons/Common';
-import { CommonsCollection } from './';
+import { CommonsCollection } from "./CommonsCollection"
 
 /**
  * Updates the common in the backing store

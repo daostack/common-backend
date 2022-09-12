@@ -2,7 +2,7 @@ import admin from 'firebase-admin';
 import QuerySnapshot = admin.firestore.QuerySnapshot;
 
 import { IBankAccountDetails } from '../../../shared/interfaces/payments/bankAccountDetails/IBankAccountDetails';
-import { BankAccountDetailsCollection } from './';
+import { BankAccountDetailsCollection } from './BankAccountDetailsCollection';
 
 interface IBankAccountDetailsListOptions {
     userId?: string;
@@ -16,5 +16,5 @@ export const getBankAccountDetailsList = async (options: IBankAccountDetailsList
     }
 
     return (await bankAccountDetailsQuery.get() as QuerySnapshot<IBankAccountDetails>)
-      .docs.map(x => x.data());
+        .docs.map(x => x.data());
 };

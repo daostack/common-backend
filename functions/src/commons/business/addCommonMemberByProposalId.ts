@@ -1,5 +1,5 @@
 
-import { proposalsDb } from '../../proposals/db';
+import { proposalsDb } from '../../proposals/db/proposals';
 import { commonsDb } from '../db';
 import { CommonError } from '../../util/errors';
 import { MemberAdmittance } from '../../shared/interfaces/governance/proposals/MemberAdmittance';

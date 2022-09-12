@@ -3,7 +3,7 @@ import { v4 } from 'uuid';
 
 import { BaseEntity } from '../../shared/interfaces';
 import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
-import { SubscriptionsCollection } from './index';
+import { SubscriptionsCollection } from './SubscriptionsCollection';
 
 /**
  * Prepares the passed subscription for saving and saves it. Please note that

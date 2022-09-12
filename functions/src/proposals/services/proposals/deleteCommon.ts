@@ -1,6 +1,7 @@
 import { firestore } from 'firebase-admin';
 import dayjs from 'dayjs';
-import { ProposalsCollection, proposalsDb } from '../../db';
+import { proposalsDb } from '../../db/proposals';
+import { ProposalsCollection } from '../../db/proposals/ProposalsCollection';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { DeleteCommonArgs } from '../../../shared/schemas/governance/deleteCommon';
 import { createEvent } from '../../../util/db/eventDbService';
