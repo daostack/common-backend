@@ -1,14 +1,14 @@
 import { BaseEntity } from '../BaseEntity';
-import { IPaymentAmount } from './IPaymentAmount';
-import { IPaymentError } from './IPaymentError';
-import { IPaymentSource } from './IPaymentSource';
+import { PaymentError } from './PaymentError';
+import { PaymentSource } from './PaymentSource';
 import { Nullable } from '../../types/Nullable';
-import { IPaymentFees } from './IPaymentFees';
+import { PaymentFees } from './PaymentFees';
 import { PAYMENT_STATUSES } from '../../enums/PAYMENT_STATUSES';
 import { CONTRIBUTION_SOURCE_TYPE } from '../../enums/CONTRIBUTION_SOURCE_TYPE';
+import { Price } from '../../schemas/price';
 
 
-export interface IPayment extends BaseEntity {
+export interface Payment extends BaseEntity {
     /**
      * Whether the payment was one-time payment or result of a subscription
      */
@@ -32,17 +32,17 @@ export interface IPayment extends BaseEntity {
     /**
      * The amount and currency of the payment
      */
-    amount: IPaymentAmount;
+    price: Price;
 
     /**
      * the fee charged
      */
-    fees: IPaymentFees
+    fees: PaymentFees
 
     /**
      * The source of the payment
      */
-    source: IPaymentSource;
+    source: PaymentSource;
 
     /**
      * The ID of the proposal, for which the payment was created
@@ -52,7 +52,7 @@ export interface IPayment extends BaseEntity {
     /*
      *  The ID of the common that is the beneficiary of the payment
      */
-    commonId?: string;
+    commonId: string;
 
     /**
      * The ID of the subscription, for which the payment was created
@@ -69,5 +69,5 @@ export interface IPayment extends BaseEntity {
     /**
      * Error code and description if exists
      */
-    error?: IPaymentError
+    error?: PaymentError
 }

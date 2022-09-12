@@ -1,7 +1,9 @@
-import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
+import { removeCommonMember } from '../../commons/business';
+import { commonsDb } from '../../commons/db';
+import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
 
-export const revokeMembership = async (subscription: ISubscription): Promise<void> => {
-  logger.info('should revoke subsription for common', {
-    commonId: subscription.metadata.common.id
-  });
+export const revokeMembership = async (subscription: Subscription): Promise<void> => {
+  const common = await commonsDb.get(subscription.commonId, true)
+
+  await removeCommonMember(common, subscription.userId)
 };

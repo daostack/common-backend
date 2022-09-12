@@ -2,14 +2,12 @@ import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { LeaveCommonPayload } from '../../shared/types/LeaveCommonPayload';
 import { commonsDb } from '../db';
-import { ProposalsCollection } from '../../proposals/db';
 import { SubscriptionsCollection } from '../../subscriptions/db';
 import { removeCommonMember } from '../business/removeCommonMember'
 import { cancelSubscription } from '../../subscriptions/business';
-import { CANCELLATION_REASON } from '../../shared/enums/CANCELLATION_REASON';
-import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
-import { Proposal } from '../../shared/interfaces/proposals/Proposal';
+import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
 import { genericWhere } from '../../util/db/genericWhere';
+import { SUBSCRIPTION_STATUS } from '../../shared/enums/SUBSCRIPTION_STATUS';
 
 
 
@@ -23,16 +21,10 @@ import { genericWhere } from '../../util/db/genericWhere';
 export const leave = async (payload: LeaveCommonPayload): Promise<boolean> => {
     const { userId, commonId } = payload;
 
-    // cancel all my subscriptions for this common's proposals
+    const userSubs = await genericWhere<Subscription>(SubscriptionsCollection, { userId, commonId })
 
-    const proposals = await genericWhere<Proposal>(ProposalsCollection, { data: { args: { commonId } } })
-    const commonProposalIds: string[] = proposals.map(e => e.id)
-    const userSubs = await genericWhere<ISubscription>(SubscriptionsCollection, { userId })
-    const userCommonSubs = userSubs.filter(e => {
-        if (e?.proposalId) return commonProposalIds.includes(e.proposalId)
-    })
-    for (const sub of userCommonSubs) {
-        await cancelSubscription(sub, CANCELLATION_REASON.CanceledByUser)
+    for await (const sub of userSubs) {
+        await cancelSubscription(sub, SUBSCRIPTION_STATUS.CanceledByUser)
     }
 
     // remove member from common

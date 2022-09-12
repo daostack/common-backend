@@ -1,7 +1,7 @@
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../util/db/eventDbService';
 import { updateSubscription } from '../db/update';
-import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
+import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
 
 /**
  * Update subscription
@@ -9,15 +9,15 @@ import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscripti
  * @param subscription
  */
 
-export const updateSubscriptionBusiness = async (subscription: ISubscription): Promise<ISubscription> => {
+export const updateSubscriptionBusiness = async (subscription: Subscription): Promise<Subscription> => {
 
   let updatedSubscription = await updateSubscription(subscription);
-  
+
   await createEvent({
     userId: subscription.userId,
     objectId: subscription.id,
     type: EVENT_TYPES.SUBSCRIPTION_UPDATED
   });
   return updatedSubscription
-  
+
 };

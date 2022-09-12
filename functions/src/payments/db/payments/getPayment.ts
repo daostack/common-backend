@@ -1,11 +1,11 @@
 import { ArgumentError, NotFoundError } from '../../../util/errors';
 
-import { IPayment } from '../../../shared/interfaces/payments/IPayment';
+import { Payment } from '../../../shared/interfaces/payments/Payment';
 import { PaymentsCollection } from './index';
 
 
-async function getPayment(paymentId: string, throws: true): Promise<IPayment | never>;
-async function getPayment(paymentId: string, throws: false): Promise<IPayment | undefined>;
+async function getPayment(paymentId: string, throws: true): Promise<Payment | never>;
+async function getPayment(paymentId: string, throws: false): Promise<Payment | undefined>;
 async function getPayment(paymentId: string, throws: boolean) {
   if (!paymentId) throw new ArgumentError('paymentId', paymentId);
 
@@ -14,7 +14,7 @@ async function getPayment(paymentId: string, throws: boolean) {
     .get();
 
   if (throws === true) {
-    if (payment.exists) return payment.data() as IPayment
+    if (payment.exists) return payment.data() as Payment
     else throw new NotFoundError(paymentId, 'payment');
   };
 

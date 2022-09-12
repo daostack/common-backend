@@ -1,8 +1,9 @@
 import { revokeMembership } from '../business';
 import { updateSubscription } from '../db/update';
 import { CommonError } from '../../util/errors';
-import { IPayment } from '../../shared/interfaces/payments/IPayment';
-import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
+import { Payment } from '../../shared/interfaces/payments/Payment';
+import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
+import { SUBSCRIPTION_STATUS } from '../../shared/enums/SUBSCRIPTION_STATUS';
 
 /**
  * Handles update for the subscription document on payment failure
@@ -12,14 +13,14 @@ import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscripti
  *
  * @throws { CommonError } - If the subscription status is not 'Active' or 'PaymentFailed'
  */
-export const handleFailedSubscriptionPayment = async (subscription: ISubscription, payment: IPayment) => {
+export const handleFailedSubscriptionPayment = async (subscription: Subscription, payment: Payment) => {
   const failedPayment = {
     paymentStatus: payment.status,
     paymentId: payment.id
   };
 
   if (subscription.status === 'Active') {
-    subscription.status = 'PaymentFailed';
+    subscription.status = SUBSCRIPTION_STATUS.PaymentFailed
     subscription.paymentFailures = [failedPayment];
   } else if (subscription.status === 'PaymentFailed') {
     subscription.paymentFailures.push(failedPayment);

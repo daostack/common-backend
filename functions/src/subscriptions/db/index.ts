@@ -6,14 +6,14 @@ import { subscriptionExists } from './exists';
 import { deleteSubscription } from './delete';
 import { getSubscriptions } from './getMany';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
+import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
 
 export const SubscriptionsCollection = db.collection(COLLECTIONS.Subscriptions)
-  .withConverter<ISubscription>({
-    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): ISubscription {
-      return snapshot.data() as ISubscription;
+  .withConverter<Subscription>({
+    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): Subscription {
+      return snapshot.data() as Subscription;
     },
-    toFirestore(object: ISubscription | Partial<ISubscription>): FirebaseFirestore.DocumentData {
+    toFirestore(object: Subscription | Partial<Subscription>): FirebaseFirestore.DocumentData {
       return object;
     },
   });

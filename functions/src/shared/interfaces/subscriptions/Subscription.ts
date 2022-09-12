@@ -1,13 +1,13 @@
 import { firestore } from 'firebase-admin';
 
 import { BaseEntity } from '../BaseEntity';
-import { ISubscriptionMetadata } from './ISubscriptionMetadata';
-import { ISubscriptionPayment } from './ISubscriptionPayment';
-import { SubscriptionStatus } from '../../types/SubscriptionStatus';
+import { SubscriptionPayment } from './SubscriptionPayment';
+import { SUBSCRIPTION_STATUS } from '../../enums/SUBSCRIPTION_STATUS';
 import { CONTRIBUTION_SOURCE_TYPE } from '../../enums/CONTRIBUTION_SOURCE_TYPE';
+import { Price } from '../../schemas/price';
 
 
-export interface ISubscription extends BaseEntity {
+export interface Subscription extends BaseEntity {
     /**
      * Link to the current funding card
      */
@@ -22,10 +22,11 @@ export interface ISubscription extends BaseEntity {
     contributionSourceType: CONTRIBUTION_SOURCE_TYPE
 
     /**
-     * The id of the proposal, from witch the subscription
-     * was created
+     * if the subscription was created because of a proposal, id will be set
      */
     proposalId?: string;
+
+    commonId: string;
 
     /**
      * When the next payment is going to be created
@@ -35,23 +36,18 @@ export interface ISubscription extends BaseEntity {
     /**
      * The currents status of the subscription
      */
-    status: SubscriptionStatus;
+    status: SUBSCRIPTION_STATUS;
 
     /**
      * The amount, that we are going to charge monthly
      */
-    amount: number;
-
-    /**
-     * Some metadata related to the subscription (for example data about the common)
-     */
-    metadata: ISubscriptionMetadata;
+    price: Price;
 
     /**
      * List of the failed payment only for the current due payment
      * resets to empty array if current due payment succeeded
      */
-    paymentFailures: ISubscriptionPayment[];
+    paymentFailures: SubscriptionPayment[];
 
     /**
      * Whether the membership for the user in the common was revoked

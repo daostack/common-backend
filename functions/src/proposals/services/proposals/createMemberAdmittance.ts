@@ -5,12 +5,13 @@ import { MemberAdmittance } from '../../../shared/interfaces/governance/proposal
 import { STATUS_CODES } from '../../../shared/enums/STATUS_CODES';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { MemberAdmittanceArgs } from '../../../shared/schemas/governance/memberAdmittance';
-import { CommonError } from '../../../util/errors';
+import { ArgumentError, CommonError } from '../../../util/errors';
 import { isCommonMember } from '../../../commons/business';
 import { createEvent } from '../../../util/db/eventDbService';
 import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 import { governanceDb } from '../../../governance/db';
 import { genericWhere } from '../../../util/db/genericWhere';
+import { cardDb } from '../../../payments/db/cards';
 
 
 export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
@@ -21,7 +22,10 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
         description,
         images,
         files,
-        links } = payload;
+        links,
+        feeMonthly,
+        feeOneTime
+    } = payload;
 
     const governance = await governanceDb.get({ commonId }, true)
 
@@ -49,7 +53,6 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
                 },
             );
 
-        // Check if the user has ongoing join request
         const activeUserJoinRequest = await genericWhere(ProposalsCollection, {
             type: PROPOSALS.MEMBER_ADMITTANCE,
             data: {
@@ -71,6 +74,24 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
                 }
             );
 
+        let requiresCard = false;
+
+        if (limitations?.minFeeMonthly?.amount) {
+            if (!feeMonthly || feeMonthly < limitations.minFeeMonthly)
+                throw new ArgumentError('feeMonthly', { feeMonthly, minFeeMonthly: limitations.minFeeMonthly })
+            requiresCard = true
+        }
+
+        if (limitations?.minFeeOneTime?.amount) {
+            if (!feeOneTime || feeOneTime < limitations.minFeeOneTime)
+                throw new ArgumentError('minFeeOneTime', { feeOneTime, minFeeOneTime: limitations.minFeeOneTime })
+            requiresCard = true
+        }
+
+        if (requiresCard && limitations.paymentMustGoThrough) {
+            if (!(await cardDb.getMany({ ownerId: proposerId })).length) throw new CommonError("User doesnt have card", payload)
+        }
+
         const memberAdmittance = await proposalsDb.add({
             data: {
                 votingExpiresOn: global.discussionDuration ? null : firestore.Timestamp.fromDate(dayjs().add(global.votingDuration, 'h').toDate()),
@@ -82,7 +103,9 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
                     description,
                     images,
                     files,
-                    links
+                    links,
+                    feeMonthly,
+                    feeOneTime
                 },
             },
             local: {

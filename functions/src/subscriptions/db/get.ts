@@ -1,10 +1,10 @@
 import { ArgumentError, NotFoundError } from '../../util/errors';
-import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
+import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
 import { SubscriptionsCollection } from '.';
 
 
-async function getSubscription(subscriptionId: string, throws: true): Promise<ISubscription | never>;
-async function getSubscription(subscriptionId: string, throws: false): Promise<ISubscription | undefined>;
+async function getSubscription(subscriptionId: string, throws: true): Promise<Subscription | never>;
+async function getSubscription(subscriptionId: string, throws: false): Promise<Subscription | undefined>;
 async function getSubscription(subscriptionId: string, throws: boolean) {
   if (!subscriptionId) throw new ArgumentError('subscriptionId', subscriptionId);
 
@@ -13,7 +13,7 @@ async function getSubscription(subscriptionId: string, throws: boolean) {
     .get();
 
   if (throws === true) {
-    if (subscription.exists) return subscription.data() as ISubscription
+    if (subscription.exists) return subscription.data() as Subscription
     else throw new NotFoundError(subscriptionId, 'subscription');
   };
 
