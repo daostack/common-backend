@@ -150,7 +150,3 @@ export const leave = async (payload: LeaveCommonPayload): Promise<boolean> => {
     return true
 
 };
-
-(async () => {
-    console.log(await leave({ commonId: '25e06050-6163-4549-8c15-352efb44e8e6', userId: 'zOIih5kwDzUqAewWetmcsD11QSm2' }))
-})()
