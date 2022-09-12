@@ -1,4 +1,4 @@
-import { CommonMembersSubcollection } from ".";
+import { CommonMembersSubcollection } from "./CommonMembersSubcollection";
 import { ArgumentError, CommonError } from "../../../util/errors";
 
 

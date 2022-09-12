@@ -4,7 +4,7 @@ import { CommonsCollection, commonsDb } from '../commons/db'
 import { Common } from '../shared/interfaces/commons/Common';
 import { genericWhere } from '../util/db/genericWhere';
 import { COMMON_STATE } from '../shared/enums/COMMON_STATE';
-import { CommonMembersSubcollection } from '../commons/db/commonMembers';
+import { CommonMembersSubcollection } from "../commons/db/commonMembers/CommonMembersSubcollection"
 import { num } from '../util/helpers/num';
 
 export const commonScores = functions.pubsub

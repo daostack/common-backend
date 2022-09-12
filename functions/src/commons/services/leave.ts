@@ -8,7 +8,8 @@ import { cancelSubscription } from '../../subscriptions/business';
 import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
 import { genericWhere } from '../../util/db/genericWhere';
 import { SUBSCRIPTION_STATUS } from '../../shared/enums/SUBSCRIPTION_STATUS';
-import { CommonMembersSubcollection, CommonMembersSubcollectionDb } from '../db/commonMembers';
+import { CommonMembersSubcollectionDb } from '../db/commonMembers';
+import { CommonMembersSubcollection } from "../db/commonMembers/CommonMembersSubcollection"
 import { CommonError } from '../../util/errors';
 import { governanceDb } from '../../governance/db';
 import { isMatch, merge } from 'lodash';

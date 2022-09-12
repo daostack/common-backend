@@ -8,7 +8,7 @@ import { validatedAnCreateGovernance } from '../../governance/business/validated
 
 import { subCommonTemplate } from '../../util/templates/subCommonTemplate'
 import { addCommonMember } from '../business';
-import { CommonMembersSubcollection } from '../db/commonMembers';
+import { CommonMembersSubcollection } from '../db/commonMembers/CommonMembersSubcollection';
 import { CreateSubCommonPayload } from '../../shared/schemas/createSubCommon';
 import { governanceService } from '../../governance/services';
 

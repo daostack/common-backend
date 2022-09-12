@@ -15,7 +15,7 @@ import { Subscription } from '../shared/interfaces/subscriptions/Subscription';
 import { IEventData } from '../shared/interfaces/events/IEventData';
 import { MemberAdmittance } from '../shared/interfaces/governance/proposals/MemberAdmittance';
 import { FundsAllocation } from '../shared/interfaces/governance/proposals/FundsAllocation';
-import { CommonMembersSubcollection } from '../commons/db/commonMembers';
+import { CommonMembersSubcollection } from "../commons/db/commonMembers/CommonMembersSubcollection"
 import { ACTIONS } from '../shared/enums/governance/ACTIONS';
 import { User } from '../shared/interfaces';
 import { firestore } from 'firebase-admin';

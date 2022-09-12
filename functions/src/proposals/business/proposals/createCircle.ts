@@ -15,7 +15,8 @@ import { CommonError } from "../../../util/errors"
 import { setCircleByBinaryIndex, SET_CIRCLES_BINARY_ACTION } from "../../../util/helpers/setCircleByBinaryIndex"
 import { circleIndexGuard } from "../../../util/circleIndexGuard"
 import { AssignCircle } from "../../../shared/interfaces/governance/proposals/AssignCircle"
-import { CommonMembersSubcollection, CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers"
+import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers"
+import { CommonMembersSubcollection } from "../../../commons/db/commonMembers/CommonMembersSubcollection"
 import { isEmpty } from "lodash"
 
 
