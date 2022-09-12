@@ -13,7 +13,7 @@ import { CommonMembersSubcollection } from "../db/commonMembers/CommonMembersSub
 import { CommonError } from '../../util/errors';
 import { governanceDb } from '../../governance/db';
 import { isMatch, merge } from 'lodash';
-import { AllowedActions, AllowedProposals } from '../../shared/interfaces/governance/Circles';
+import { AllowedActions, AllowedProposals, Circle } from '../../shared/interfaces/governance/Circles';
 import { ACTIONS } from '../../shared/enums/governance/ACTIONS';
 import { PROPOSALS, PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
 import { proposalsDb } from '../../proposals/db/proposals';
@@ -44,16 +44,21 @@ export const leave = async (payload: LeaveCommonPayload): Promise<boolean> => {
 
     const circlesIds = commonMember.circlesIds;
 
-    const circlesWithMembersAfterLeave = governance.circles.filter(async ({ id }) => {
+    const circlesWithMembersAfterLeaveUnfiltered = await Promise.all(governance.circles.map(async (circle) => {
+        const { id } = circle
+
         if (circlesIds.find(circleId => circleId === id)) {
 
             const circleMembers = await genericWhere(CommonMembersSubcollection(commonId), { circlesIds: [id] })
 
             circleMembers.pop()
 
-            if (circleMembers.length) return true
+            if (circleMembers.length) return circle
+            else return undefined
         }
-    })
+    }))
+
+    const circlesWithMembersAfterLeave = circlesWithMembersAfterLeaveUnfiltered.filter(el => el !== undefined) as Circle[]
 
     const { allowedActions, allowedProposals } = circlesWithMembersAfterLeave.reduce((prev, next) => {
         return {
