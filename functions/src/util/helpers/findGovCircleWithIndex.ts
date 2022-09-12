@@ -14,7 +14,7 @@ function findGovCircleWithIndex(govCircles: Circle[], circleId: string, throws: 
     })
 
     if (throws) {
-        if (!circle || !circleIndex) throw new CommonError("(findGovCircleWithIndex) Circle not found", { govCircles, circleId })
+        if (!circle || !isNaN(circleIndex)) throw new CommonError("(findGovCircleWithIndex) Circle not found", { govCircles, circleId })
         else return { circle, circleIndex }
     }
     return { circle, circleIndex }
