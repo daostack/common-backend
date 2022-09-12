@@ -1,13 +1,13 @@
 import admin from 'firebase-admin';
 import Timestamp = admin.firestore.Timestamp;
 
-import { IUser } from '../../shared/interfaces/IUser';
+import { User } from '../../shared/interfaces/User';
 import { UserCollection } from './index';
 import { CommonError } from '../../util/errors';
 import { BaseEntity } from '../../shared/interfaces';
 
-export const addUser = async (user: Omit<IUser, keyof BaseEntity>): Promise<IUser> => {
-    const userDoc: IUser = {
+export const addUser = async (user: Omit<User, keyof BaseEntity>): Promise<User> => {
+    const userDoc: User = {
         createdAt: Timestamp.now(),
         updatedAt: Timestamp.now(),
 

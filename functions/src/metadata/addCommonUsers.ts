@@ -3,14 +3,14 @@ import { faker } from "@faker-js/faker"
 import { createUser } from "../users/services/create"
 import { addCommonMember } from "../commons/business"
 import { commonsDb } from "../commons/db"
-import { IUser } from "../shared/interfaces"
+import { User } from "../shared/interfaces"
 
 export const addCommonUsers = async (req: Request, res: Response, _next: NextFunction) => {
 
     const { commonId } = req.body
     const common = await commonsDb.get(commonId, true)
 
-    const members: IUser[] = []
+    const members: User[] = []
 
     for (let i = 0; i < 10; i++) {
         const member = await createUser({

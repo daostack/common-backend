@@ -1,11 +1,11 @@
 import admin from 'firebase-admin';
 import Timestamp = admin.firestore.Timestamp;
 
-import { IUser } from '../../shared/interfaces/IUser';
+import { User } from '../../shared/interfaces/User';
 import { UserCollection } from './index';
 import { CommonError } from '../../util/errors';
 
-export const updateUser = async (userId: string, changes: Partial<IUser>) => {
+export const updateUser = async (userId: string, changes: Partial<User>) => {
     const userDoc = {
         uid: userId,
         updatedAt: Timestamp.now(),
