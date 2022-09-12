@@ -9,5 +9,5 @@ export * from './ISendTemplatedEmailData';
 export * from './IStub';
 export * from './subscriptions/Subscription';
 export * from './ITemplatedEmail';
-export * from './IUser';
+export * from './User';
 export * from './Vote';

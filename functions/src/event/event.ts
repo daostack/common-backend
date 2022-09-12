@@ -17,7 +17,7 @@ import { MemberAdmittance } from '../shared/interfaces/governance/proposals/Memb
 import { FundsAllocation } from '../shared/interfaces/governance/proposals/FundsAllocation';
 import { CommonMembersSubcollection } from '../commons/db/commonMembers';
 import { ACTIONS } from '../shared/enums/governance/ACTIONS';
-import { IUser } from '../shared/interfaces';
+import { User } from '../shared/interfaces';
 import { firestore } from 'firebase-admin';
 import { userDb } from '../users/db';
 
@@ -149,7 +149,7 @@ export const eventData: Partial<Record<EVENT_TYPES, IEventData>> = {
 
     notifyUserFilter: async (common: Common) => {
       const allUsers = await userDb.getMany({});
-      const usersId = allUsers.map((user: IUser) => user.uid);
+      const usersId = allUsers.map((user: User) => user.uid);
       return excludeOwner(usersId, common.founderId);
     }
   },

@@ -3,7 +3,7 @@ import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { Common } from '../../shared/interfaces/commons/Common';
 
 import { add, addCommonTransactional } from './add';
-import { update } from './update';
+import { update, updateCommonTransactional } from './update';
 import { get, getCommonTransactional } from './get';
 import { deleteCommon } from './delete';
 import { search } from './search';
@@ -27,6 +27,7 @@ export const commonsDb = {
     delete: deleteCommon,
 
     transactional: {
+        update: updateCommonTransactional,
         add: addCommonTransactional,
         get: getCommonTransactional
     }

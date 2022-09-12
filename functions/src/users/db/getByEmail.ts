@@ -1,6 +1,6 @@
 import { ArgumentError, CommonError, NotFoundError } from '../../util/errors';
 import { UserCollection } from './index';
-import { IUser } from '../../shared/interfaces/IUser';
+import { User } from '../../shared/interfaces/User';
 
 /**
  * Tries to find the user by provided email address
@@ -11,7 +11,7 @@ import { IUser } from '../../shared/interfaces/IUser';
  *
  * @param email - The email of the user we want to find
  */
-export const getUserByEmail = async (email: string): Promise<IUser> => {
+export const getUserByEmail = async (email: string): Promise<User> => {
   if (!email) {
     throw new ArgumentError('email', email);
   }
