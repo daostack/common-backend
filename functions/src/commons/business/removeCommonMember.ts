@@ -7,7 +7,6 @@ import { isCommonMember } from './isCommonMember';
 
 
 export const removeCommonMember = async (common: Common, userId: string): Promise<void> => {
-
   await isCommonMember(common.id, userId, true)
 
   logger.info(

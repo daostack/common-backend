@@ -8,7 +8,7 @@ import { cancelSubscription } from '../../subscriptions/business';
 import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
 import { genericWhere } from '../../util/db/genericWhere';
 import { SUBSCRIPTION_STATUS } from '../../shared/enums/SUBSCRIPTION_STATUS';
-import { CommonMembersSubcollection } from '../db/commonMembers';
+import { CommonMembersSubcollection, CommonMembersSubcollectionDb } from '../db/commonMembers';
 import { CommonError } from '../../util/errors';
 import { governanceDb } from '../../governance/db';
 import { isMatch, merge } from 'lodash';
@@ -35,11 +35,13 @@ export const leave = async (payload: LeaveCommonPayload): Promise<boolean> => {
     const commonMembers = (await CommonMembersSubcollection(commonId).get()).docs
 
     if (commonMembers.length === 1) {
-        if (commonMembers[0].data().userId === userId) throw new CommonError("As the only member in the common, you can only delete it", { commonId, userId })
-        else throw new CommonError("Not a member in the common", { commonId, userId })
+        if (commonMembers[0].data().userId === userId)
+            throw new CommonError("As the only member in the common, you can only delete it", { commonId, userId })
     }
 
-    const circlesIds = commonMembers[0].data().circlesIds;
+    const commonMember = (await CommonMembersSubcollectionDb.get({ commonId, userId }, true))
+
+    const circlesIds = commonMember.circlesIds;
 
     const circlesWithMembersAfterLeave = governance.circles.filter(async ({ id }) => {
         if (circlesIds.find(circleId => circleId === id)) {
@@ -59,38 +61,39 @@ export const leave = async (payload: LeaveCommonPayload): Promise<boolean> => {
         }
     }, { allowedActions: {}, allowedProposals: {} })
 
-    const requiredActions: AllowedActions = {
-        [ACTIONS.CREATE_PROPOSAL]: true,
-        [ACTIONS.CREATE_VOTE]: true,
-        [ACTIONS.CREATE_DISCUSSION]: true,
-        [ACTIONS.CREATE_MESSAGE]: true,
-        [ACTIONS.REPORT_PROPOSAL]: true,
-        [ACTIONS.REPORT_MESSAGE]: true,
-        [ACTIONS.REPORT_DISCUSSION]: true,
-        [ACTIONS.RECEIVE_FUNDS]: true,
-        [ACTIONS.CONTRIBUTE]: true,
-        [ACTIONS.RECEIVE_REPORT_DISCUSSION_NOTIFICATION]: true,
-        [ACTIONS.RECEIVE_REPORT_MESSAGE_NOTIFICATION]: true,
-        [ACTIONS.RECEIVE_REPORT_PROPOSAL_NOTIFICATION]: true,
-        [ACTIONS.DELETE_DISCUSSION]: true,
-        [ACTIONS.DELETE_MESSAGE]: true,
+    if (!commonMember.circlesIds.every(id => circlesWithMembersAfterLeave.find(circle => circle.id === id))) {
+        const requiredActions: AllowedActions = {
+            [ACTIONS.CREATE_PROPOSAL]: true,
+            [ACTIONS.CREATE_VOTE]: true,
+            [ACTIONS.CREATE_DISCUSSION]: true,
+            [ACTIONS.CREATE_MESSAGE]: true,
+            [ACTIONS.REPORT_PROPOSAL]: true,
+            [ACTIONS.REPORT_MESSAGE]: true,
+            [ACTIONS.REPORT_DISCUSSION]: true,
+            [ACTIONS.RECEIVE_FUNDS]: true,
+            [ACTIONS.CONTRIBUTE]: true,
+            [ACTIONS.RECEIVE_REPORT_DISCUSSION_NOTIFICATION]: true,
+            [ACTIONS.RECEIVE_REPORT_MESSAGE_NOTIFICATION]: true,
+            [ACTIONS.RECEIVE_REPORT_PROPOSAL_NOTIFICATION]: true,
+            [ACTIONS.DELETE_DISCUSSION]: true,
+            [ACTIONS.DELETE_MESSAGE]: true,
+        }
+
+        const requiredProposals: AllowedProposals = {
+            [PROPOSALS.MEMBER_ADMITTANCE]: true,
+            [PROPOSALS.FUNDS_ALLOCATION]: true,
+            [PROPOSALS.ASSIGN_CIRCLE]: {
+                ...governance.circles.reduce((prev, _next, index) => {
+                    return { ...prev, [index]: true }
+                }, {})
+            },
+            [PROPOSALS.CREATE_CIRCLE]: true
+        }
+
+        if (!isMatch(allowedActions, requiredActions) || !isMatch(allowedProposals, requiredProposals))
+            throw new CommonError("Required actions and proposals must be available to remaining common members",
+                { requiredProposals, requiredActions, allowedActions, allowedProposals, commonId, userId })
     }
-
-    const requiredProposals: AllowedProposals = {
-        [PROPOSALS.MEMBER_ADMITTANCE]: true,
-        [PROPOSALS.FUNDS_ALLOCATION]: true,
-        [PROPOSALS.ASSIGN_CIRCLE]: {
-            ...governance.circles.reduce((prev, _next, index) => {
-                return { ...prev, [index]: true }
-            }, {})
-        },
-        [PROPOSALS.CREATE_CIRCLE]: true
-    }
-
-    if (!isMatch(allowedActions, requiredActions) || !isMatch(allowedProposals, requiredProposals))
-        throw new CommonError("Required actions and proposals must be available to remaining common members",
-            { requiredProposals, requiredActions, commonId, userId })
-
 
     const userSubs = await genericWhere<Subscription>(SubscriptionsCollection,
         {
@@ -147,3 +150,7 @@ export const leave = async (payload: LeaveCommonPayload): Promise<boolean> => {
     return true
 
 };
+
+(async () => {
+    console.log(await leave({ commonId: '25e06050-6163-4549-8c15-352efb44e8e6', userId: 'zOIih5kwDzUqAewWetmcsD11QSm2' }))
+})()
