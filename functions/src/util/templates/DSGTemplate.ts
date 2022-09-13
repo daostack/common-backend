@@ -247,7 +247,11 @@ export const DSGTemplate = {
         "defaultCircle": 0,
         "optimisticAdmittance": true
       },
-      "limitations": {}
+      "limitations": {
+        "minFeeOneTime": { amount: 1000, currency: 'ILS' },
+        "minFeeMonthly": null,
+        "paymentMustGoThrough": true
+      }
     },
     "FUNDS_ALLOCATION": {
       "global": {

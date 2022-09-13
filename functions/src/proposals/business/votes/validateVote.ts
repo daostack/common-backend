@@ -1,6 +1,6 @@
 import { isCommonMember } from '../../../commons/business';
 import { CommonError } from '../../../util/errors';
-import { proposalsDb } from '../../db';
+import { proposalsDb } from '../../db/proposals';
 import { isExpired } from '..';
 import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';

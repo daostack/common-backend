@@ -1,6 +1,6 @@
 import { firestore } from 'firebase-admin';
 import dayjs from 'dayjs';
-import { proposalsDb } from '../../db';
+import { proposalsDb } from '../../db/proposals';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { CreateCircleArgs } from '../../../shared/schemas/governance/createCircle';
 import { createEvent } from '../../../util/db/eventDbService';

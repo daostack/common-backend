@@ -4,6 +4,7 @@ import { FundsAllocation } from '../governance/proposals/FundsAllocation';
 import { MemberAdmittance } from '../governance/proposals/MemberAdmittance';
 import { RemoveCircle } from '../governance/proposals/RemoveCircle';
 import { Survey } from '../governance/proposals/Survey';
+import { DeleteCommon } from '../governance/proposals/DeleteCommon';
 
 export type Proposal =
     MemberAdmittance |
@@ -11,4 +12,5 @@ export type Proposal =
     AssignCircle |
     RemoveCircle |
     Survey |
-    CreateCircle;
+    CreateCircle |
+    DeleteCommon;

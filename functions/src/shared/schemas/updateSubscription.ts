@@ -1,9 +1,10 @@
-import * as yup from 'yup';
+import { object, string } from 'yup';
+import { price } from './price';
 
-export const updateSubscriptionValidationSchema = yup.object({
+export const updateSubscriptionValidationSchema = object({
 
-  subscriptionId: yup.string().required(),
+  subscriptionId: string().required(),
 
-  amount: yup.number().required(),
+  price: price.required(),
 
 });

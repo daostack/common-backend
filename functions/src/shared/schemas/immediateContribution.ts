@@ -1,14 +1,17 @@
-import * as yup from 'yup';
+import { string, boolean, InferType, object, number } from 'yup';
 import { CONTRIBUTION } from '../enums/CONTRIBUTION';
+import { price } from './price';
 
-export const immediateContributionValidationSchema = yup.object({
-    amount: yup.number().required().min(500),
+export const immediateContributionValidationSchema = object({
+    price: price.shape({ amount: number().min(500).required() }).required(),
 
-    commonId: yup.string().required(),
+    commonId: string().required(),
 
-    saveCard: yup.boolean().optional(),
+    saveCard: boolean().optional(),
 
-    contributionType: yup.mixed<CONTRIBUTION>().oneOf(Object.values(CONTRIBUTION)).required(),
+    contributionType: string().oneOf(Object.values(CONTRIBUTION)).defined().required(),
 
-    userId: yup.string().required(),
+    userId: string().required(),
 });
+
+export type ImmediateContributionPayload = InferType<typeof immediateContributionValidationSchema>;

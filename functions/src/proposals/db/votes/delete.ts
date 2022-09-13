@@ -1,6 +1,6 @@
 
 import { ArgumentError } from '../../../util/errors';
-import { VotesSubcollection } from "../votes/"
+import { VotesSubcollection } from "../votes/VotesSubcollection"
 
 interface DeleteVote {
     voteId?: string

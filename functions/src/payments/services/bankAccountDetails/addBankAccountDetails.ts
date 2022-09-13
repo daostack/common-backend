@@ -1,6 +1,6 @@
 import { IBankAccountDetails } from '../../../shared/interfaces/payments/bankAccountDetails/IBankAccountDetails';
 import { BankAccountDetailsDb } from '../../db/bankAccountDetails';
-import { ProposalsCollection } from '../../../proposals/db';
+import { ProposalsCollection } from '../../../proposals/db/proposals/ProposalsCollection';
 import { sellerDb } from '../../db/sellers';
 import { createSellerDraft } from '../../business/payme/payOut/createSellerDraft';
 import { createSeller } from '../../business/payme/payOut/createSeller';

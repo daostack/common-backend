@@ -2,7 +2,7 @@ import { ACTIONS } from '../../shared/enums/governance/ACTIONS';
 import { CommonMember } from '../../shared/interfaces/commons/CommonMember';
 import { genericWhere } from '../../util/db/genericWhere';
 import { ArgumentError } from '../../util/errors';
-import { CommonMembersSubcollection } from '../db/commonMembers';
+import { CommonMembersSubcollection } from "../db/commonMembers/CommonMembersSubcollection";
 
 export type ModerationActions =
   ACTIONS.RECEIVE_REPORT_DISCUSSION_NOTIFICATION |

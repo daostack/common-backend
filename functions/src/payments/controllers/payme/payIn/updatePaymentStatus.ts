@@ -8,6 +8,7 @@ import { redis } from "../../../../util/redis";
 import { PAYME_STATUS } from '../../../../shared/enums/payme/STATUSES';
 import { commonsDb } from '../../../../commons/db';
 import { CONTRIBUTION } from "../../../../shared/enums/CONTRIBUTION";
+import { CONTRIBUTION_SOURCE_TYPE } from '../../../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
 
 interface Query {
     [key: string]: string,
@@ -38,9 +39,10 @@ export const updatePaymentStatus = async (req: Request<{ [key: string]: string; 
 
             const { commonId, userId, amount } = JSON.parse(paymentRedis)
 
-            const { saveCard, contributionType } = query as unknown as {
+            const { saveCard, contributionType, contributionSourceType } = query as {
                 saveCard: string,
-                contributionType: CONTRIBUTION
+                contributionType: CONTRIBUTION,
+                contributionSourceType: CONTRIBUTION_SOURCE_TYPE
             }
 
             if (!commonId) {
@@ -60,7 +62,10 @@ export const updatePaymentStatus = async (req: Request<{ [key: string]: string; 
             }
 
 
-            await paymePayInService.updatePaymentStatus({ body, identifiers: { paymentId, commonId, userId, amount: Number(amount) }, query: { saveCard, contributionType } });
+            await paymePayInService.updatePaymentStatus({
+                body, identifiers: { paymentId, commonId, userId, amount: Number(amount) },
+                query: { saveCard, contributionType, contributionSourceType }
+            });
             return null;
         },
         {

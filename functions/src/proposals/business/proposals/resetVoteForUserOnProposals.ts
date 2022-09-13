@@ -1,7 +1,8 @@
 import { PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS"
 import { Proposal } from "../../../shared/interfaces/proposals/Proposal"
 import { genericWhere } from "../../../util/db/genericWhere"
-import { ProposalsCollection, proposalsDb } from "../../db"
+import { proposalsDb } from "../../db/proposals"
+import { ProposalsCollection } from '../../db/proposals/ProposalsCollection';
 import { votesSubcollectionDb } from "../../db/votes"
 import { CommonMember } from "../../../shared/interfaces/commons/CommonMember"
 import { firestore } from "firebase-admin"

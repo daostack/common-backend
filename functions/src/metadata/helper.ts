@@ -2,7 +2,8 @@ import { Request, Response, NextFunction } from "express"
 
 import { PROPOSAL_STATE } from '../shared/enums/governance/PROPOSALS';
 import { Proposal } from '../shared/interfaces/proposals/Proposal';
-import { ProposalsCollection, proposalsDb } from '../proposals/db';
+import { proposalsDb } from '../proposals/db/proposals';
+import { ProposalsCollection } from '../proposals/db/proposals/ProposalsCollection';
 import { genericWhere } from '../util/db/genericWhere';
 import { finalizeVotingProposal, isExpired, processVote } from '../proposals/business';
 import { calculateFinalState } from "../proposals/business/proposals/calculateFinalState";

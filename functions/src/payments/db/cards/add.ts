@@ -3,7 +3,7 @@ import { BaseEntity } from '../../../shared/interfaces';
 import { SharedOmit } from '../../../shared/types/SharedOmit';
 
 import { ICard } from '../../../shared/interfaces/payments/cards/ICard';
-import { CardCollection } from './index';
+import { CardCollection } from './CardCollection';
 
 /**
  * Prepares the passed card for saving and saves it. Please note that

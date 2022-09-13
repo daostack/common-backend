@@ -4,7 +4,7 @@ import { notifyData } from '../notification/notification'
 import { createNotification } from '../util/db/notificationDbService';
 import { eventData } from './event';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES'
-import { ProposalsCollection } from '../proposals/db';
+import { ProposalsCollection } from '../proposals/db/proposals/ProposalsCollection';
 import { genericWhere } from '../util/db/genericWhere';
 import { MemberAdmittance } from '../shared/interfaces/governance/proposals/MemberAdmittance';
 import { PROPOSALS } from '../shared/enums/governance/PROPOSALS';

@@ -6,7 +6,8 @@ import {
     GovDefinitionMemberAdmittance,
     GovDefinitionRemoveCircle,
     GovDefinitionSurvey,
-    GovDefinitionCreateCircle
+    GovDefinitionCreateCircle,
+    GovDefinitionDeleteCommon
 } from '../../shared/interfaces/governance/proposals';
 import {
     AssignCircleProposalDefinition,
@@ -14,7 +15,8 @@ import {
     MemberAdmittanceProposal,
     RemoveCircleProposalDefinition,
     SurveyProposal,
-    CreateCircleProposal
+    CreateCircleProposal,
+    DeleteCommonProposal
 } from '../../shared/schemas/governance/governanceTemplate/proposals';
 import { Circles } from '../../shared/schemas/governance/governanceTemplate/circles'
 import { circleIndexGuard } from '../../util/circleIndexGuard';
@@ -27,7 +29,8 @@ type UnformattedProposal =
     RemoveCircleProposalDefinition |
     AssignCircleProposalDefinition |
     SurveyProposal |
-    CreateCircleProposal
+    CreateCircleProposal |
+    DeleteCommonProposal
 
 function proposalValidationAndFormat(circles: Circles, unformattedProposal: UnformattedProposal, type: PROPOSALS.REMOVE_CIRCLE): GovDefinitionRemoveCircle
 function proposalValidationAndFormat(circles: Circles, unformattedProposal: UnformattedProposal, type: PROPOSALS.ASSIGN_CIRCLE): GovDefinitionAssignCircle
@@ -35,6 +38,7 @@ function proposalValidationAndFormat(circles: Circles, unformattedProposal: Unfo
 function proposalValidationAndFormat(circles: Circles, unformattedProposal: UnformattedProposal, type: PROPOSALS.SURVEY): GovDefinitionSurvey
 function proposalValidationAndFormat(circles: Circles, unformattedProposal: UnformattedProposal, type: PROPOSALS.MEMBER_ADMITTANCE): GovDefinitionMemberAdmittance
 function proposalValidationAndFormat(circles: Circles, unformattedProposal: UnformattedProposal, type: PROPOSALS.CREATE_CIRCLE): GovDefinitionCreateCircle
+function proposalValidationAndFormat(circles: Circles, unformattedProposal: UnformattedProposal, type: PROPOSALS.DELETE_COMMON): GovDefinitionDeleteCommon
 function proposalValidationAndFormat(circles: Circles, unformattedProposal: UnformattedProposal, type: PROPOSALS) {
     const usedCircles: Partial<Record<CircleIndex, unknown>> = {}
     const binaryWeights: { circles: number, value: number }[] = []

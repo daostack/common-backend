@@ -1,7 +1,7 @@
 
 import { firestore } from 'firebase-admin';
 import { ISeller } from '../../../shared/interfaces/payments/payme/ISeller';
-import { SellersCollection } from './index';
+import { SellersCollection } from './SellersCollection';
 import { v4 } from 'uuid'
 import { BaseEntity } from '../../../shared/interfaces';
 

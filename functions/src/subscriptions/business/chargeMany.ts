@@ -1,10 +1,8 @@
 import { firestore } from 'firebase-admin';
 
-import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { chargeSubscription } from './charge';
-import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
-
-const db = firestore();
+import { SUBSCRIPTION_STATUS } from '../../shared/enums/SUBSCRIPTION_STATUS';
+import { SubscriptionsCollection } from '../db/SubscriptionsCollection';
 
 /**
  *  Charges all subscriptions that are due today. Only
@@ -13,20 +11,19 @@ const db = firestore();
 export const chargeSubscriptions = async (): Promise<void> => {
   logger.info(`Beginning subscription charging for ${new Date().getDate()}`);
 
-  const subscriptionsDueToday = await db.collection(COLLECTIONS.Subscriptions)
-    // .where('dueDate', '>=', new Date().setHours(0,0,0,0))
+  const subscriptionsDueToday = await SubscriptionsCollection
     .where('dueDate', '<=', firestore.Timestamp.fromMillis(new Date().setHours(23, 59, 59, 999)))
-    .where('status', 'in', ['Active', 'PaymentFailed'])
-    .get() as firestore.QuerySnapshot<ISubscription>;
+    .where('status', 'in', [SUBSCRIPTION_STATUS.Active, SUBSCRIPTION_STATUS.PaymentFailed])
+    .get()
 
-  const promiseArr: Promise<any>[] = [];
+  const promiseArr: Promise<unknown>[] = [];
 
   for (const subscriptionDueToday of subscriptionsDueToday.docs) {
-    const subscriptionEntity = subscriptionDueToday.data() as ISubscription;
+    const subscriptionEntity = subscriptionDueToday.data();
 
-    if (subscriptionEntity.status === 'PaymentFailed') {
+    if (subscriptionEntity.status === SUBSCRIPTION_STATUS.PaymentFailed) {
       if (subscriptionEntity.paymentFailures.length > 3) {
-        logger.warn(`
+        logger.error(`
           Subscription (${subscriptionEntity.id}) with more than 
           3 failed payment was tried to be charged!
         `);
@@ -35,23 +32,17 @@ export const chargeSubscriptions = async (): Promise<void> => {
       }
     }
 
-    if (subscriptionEntity.status === 'Active' || subscriptionEntity.status === 'PaymentFailed') {
-      // eslint-disable-next-line no-loop-func
+    if (subscriptionEntity.status === SUBSCRIPTION_STATUS.Active || subscriptionEntity.status === SUBSCRIPTION_STATUS.PaymentFailed) {
       promiseArr.push((async () => {
-        logger.info(`Charging subscription (${subscriptionEntity.id}) with $${subscriptionEntity.amount / 100}`, {
-          subscription: subscriptionEntity,
-          date: new Date()
-        });
+        logger.info(
+          `Charging subscription (${subscriptionEntity.id}) with ${subscriptionEntity.price.amount / 100} ${subscriptionEntity.price.currency}`,
+          {
+            subscription: subscriptionEntity,
+            date: new Date()
+          });
 
-        // Add try/catch so that if one charge fails
-        // the others won't be canceled because of it
         try {
           await chargeSubscription(subscriptionEntity);
-
-          // logger.info(`Charged subscription (${subscriptionEntity.id}) with $${subscriptionEntity.amount}`, {
-          //   subscription: subscriptionEntity,
-          //   date: new Date()
-          // });
         } catch (e) {
           logger.warn('Error occurred while trying to charge subscription', {
             error: e

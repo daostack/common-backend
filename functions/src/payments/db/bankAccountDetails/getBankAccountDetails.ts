@@ -1,6 +1,6 @@
 import { CommonError } from '../../../util/errors';
 import { IBankAccountDetails } from '../../../shared/interfaces/payments/bankAccountDetails/IBankAccountDetails';
-import { BankAccountDetailsCollection } from './index';
+import { BankAccountDetailsCollection } from './BankAccountDetailsCollection';
 
 
 export const getBankAccountDetails = async (userId: string): Promise<IBankAccountDetails> => {

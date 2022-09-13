@@ -3,7 +3,7 @@ import { firestore } from 'firebase-admin';
 
 import { Common } from '../../shared/interfaces/commons/Common';
 
-import { CommonsCollection } from './';
+import { CommonsCollection } from './CommonsCollection';
 import { BaseEntity } from '../../shared/interfaces';
 
 

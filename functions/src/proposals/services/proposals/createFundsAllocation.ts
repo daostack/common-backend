@@ -3,7 +3,7 @@ import dayjs from 'dayjs';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../../util/db/eventDbService';
 import { ArgumentError, CommonError } from '../../../util/errors';
-import { proposalsDb } from '../../db';
+import { proposalsDb } from '../../db/proposals';
 import { FundsAllocation } from '../../../shared/interfaces/governance/proposals/FundsAllocation';
 import { ALLOCATE_FUNDS_TO, FundsAllocationArgs } from '../../../shared/schemas/governance/fundsAllocation';
 import { PROPOSALS } from '../../../shared/enums/governance/PROPOSALS';

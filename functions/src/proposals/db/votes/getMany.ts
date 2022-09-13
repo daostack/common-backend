@@ -1,5 +1,5 @@
 import { firestore } from "firebase-admin";
-import { VotesSubcollection } from ".";
+import { VotesSubcollection } from "../votes/VotesSubcollection"
 import { ArgumentError, NotFoundError } from "../../../util/errors";
 
 interface GetManyVotes {

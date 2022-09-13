@@ -7,7 +7,7 @@ import { createSeller } from '../../business/payme/payOut/createSeller';
 import { SELLER_STATUSES } from '../../../shared/enums/SELLER_STATUSES';
 
 import * as _ from 'lodash';
-import { ProposalsCollection } from '../../../proposals/db';
+import { ProposalsCollection } from '../../../proposals/db/proposals/ProposalsCollection';
 import { createSellerDraft } from '../../business/payme/payOut/createSellerDraft';
 import { FUNDING_ALLOCATION_STATUS } from '../../../shared/enums/FUNDING_ALLOCATION_STATUS';
 import { genericWhere } from '../../../util/db/genericWhere';

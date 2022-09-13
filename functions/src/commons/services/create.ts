@@ -12,6 +12,7 @@ import { DSGTemplate } from '../../util/templates/DSGTemplate'
 import { addCommonMember } from '../business';
 import { circleIndexGuard } from '../../util/circleIndexGuard';
 import { governanceService } from '../../governance/services';
+import { CommonError } from '../../util/errors';
 
 
 export const create = async (payload: CreateCommonPayload) => {
@@ -25,44 +26,12 @@ export const create = async (payload: CreateCommonPayload) => {
         searchable,
         useTemplate,
         useDSG,
-        unstructuredRules
+        unstructuredRules,
+        memberAdmittanceOptions
     } = payload;
 
     if (!useTemplate) {
-
-        const common = await commonsDb.add({
-            name,
-            image,
-            byline,
-            description,
-            founderId: userId,
-            searchable,
-            links,
-
-            raised: 0,
-            balance: 0,
-            reservedBalance: 0,
-            proposalCount: 0,
-            discussionCount: 0,
-            messageCount: 0,
-            memberCount: 0,
-            register: COMMON_REGISTERED.NA,
-
-            state: COMMON_STATE.DRAFT,
-            governanceId: null,
-            score: 0,
-
-            directParent: null
-
-        });
-
-        await createEvent({
-            userId,
-            objectId: common.id,
-            type: EVENT_TYPES.COMMON_CREATED,
-        });
-
-        return common;
+        throw new CommonError("unsupported", { useTemplate })
     } else {
         const common = await commonsDb.add({
             name,
@@ -92,6 +61,18 @@ export const create = async (payload: CreateCommonPayload) => {
 
         const govTemplate = useDSG ? DSGTemplate : governanceMVPTemplate
 
+        if (memberAdmittanceOptions && govTemplate?.proposals?.MEMBER_ADMITTANCE) {
+
+            const { minFeeMonthly, minFeeOneTime, paymentMustGoThrough } = memberAdmittanceOptions
+
+            govTemplate.proposals.MEMBER_ADMITTANCE.limitations = {
+                ...govTemplate.proposals.MEMBER_ADMITTANCE.limitations,
+                ...(typeof minFeeMonthly !== 'undefined' && { minFeeMonthly }),
+                ...(typeof minFeeOneTime !== 'undefined' && { minFeeOneTime }),
+                ...(typeof paymentMustGoThrough !== 'undefined' && { paymentMustGoThrough }),
+            }
+        }
+
         const structuredGovernance = await validatedAnCreateGovernance(common.id, govTemplate, unstructuredRules)
 
         const governance = await governanceService.create(structuredGovernance)
@@ -99,6 +80,12 @@ export const create = async (payload: CreateCommonPayload) => {
         const circles = governance.circles.map((_c, index) => circleIndexGuard(index))
 
         await addCommonMember(common, userId, circles, {})
+
+        await createEvent({
+            userId,
+            objectId: common.id,
+            type: EVENT_TYPES.COMMON_CREATED,
+        });
 
         return { ...common, governanceId: governance.id }
     }

@@ -1,5 +1,5 @@
 import { firestore } from "firebase-admin";
-import { CommonMembersSubcollection } from ".";
+import { CommonMembersSubcollection } from "./CommonMembersSubcollection";
 import { CommonMember } from "../../../shared/interfaces/commons/CommonMember";
 import { ArgumentError, CommonError } from "../../../util/errors";
 

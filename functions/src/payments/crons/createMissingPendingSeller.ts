@@ -1,9 +1,9 @@
 import * as functions from 'firebase-functions';
-import { ProposalsCollection } from '../../proposals/db';
+import { ProposalsCollection } from '../../proposals/db/proposals/ProposalsCollection';
 import { createSeller } from '../business/payme/payOut/createSeller';
 import { createSellerDraft } from '../business/payme/payOut/createSellerDraft';
 import { BankAccountDetailsDb } from '../db/bankAccountDetails';
-import { SellersCollection } from '../db/sellers';
+import { SellersCollection } from '../db/sellers/SellersCollection';
 import { genericWhere } from '../../util/db/genericWhere';
 import { FUNDING_ALLOCATION_STATUS } from '../../shared/enums/FUNDING_ALLOCATION_STATUS';
 import { FundsAllocation } from '../../shared/interfaces/governance/proposals/FundsAllocation';

@@ -1,6 +1,6 @@
 import { firestore } from "firebase-admin";
 import { v4 } from "uuid";
-import { CommonMembersSubcollection } from ".";
+import { CommonMembersSubcollection } from "./CommonMembersSubcollection";
 import { CommonMember } from '../../../shared/interfaces/commons/CommonMember';
 
 interface AddCommonMember {

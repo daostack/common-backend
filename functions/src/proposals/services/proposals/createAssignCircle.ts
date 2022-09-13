@@ -2,7 +2,7 @@ import { firestore } from 'firebase-admin';
 import dayjs from 'dayjs';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../../util/db/eventDbService';
-import { proposalsDb } from '../../db';
+import { proposalsDb } from '../../db/proposals';
 import { PROPOSALS } from '../../../shared/enums/governance/PROPOSALS';
 import { governanceDb } from '../../../governance/db';
 import { AssignCircleArgs } from '../../../shared/schemas/governance/assignCircle';

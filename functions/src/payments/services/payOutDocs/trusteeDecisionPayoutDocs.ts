@@ -2,7 +2,7 @@ import admin from 'firebase-admin';
 
 import { createEvent } from '../../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { proposalsDb } from '../../../proposals/db';
+import { proposalsDb } from '../../../proposals/db/proposals';
 import { FUNDING_ALLOCATION_STATUS } from '../../../shared/enums/FUNDING_ALLOCATION_STATUS';
 import { createPayoutLog } from '../../../payoutLogs/business'
 import { deletePayoutDocs } from '../../business/payme/payOut/deletePayoutDocs';

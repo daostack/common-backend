@@ -1,4 +1,4 @@
-export interface IPaymentSource {
+export interface PaymentSource {
     /**
      * The id of the payment source (reference to the cardId or whatever is being used)
      */
