@@ -27,6 +27,6 @@ export interface Circle {
     allowedProposals: AllowedProposals
 }
 
-export type Circles = Circle[]
+export type Circles = Partial<Record<CircleIndex, Circle>>
 
 export type CirclesMap = { bin: number, map: { [key in CircleIndex]: string } }
