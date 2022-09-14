@@ -3,6 +3,7 @@ import { PROPOSALS, PROPOSAL_STATE } from "../../../enums/governance/PROPOSALS"
 import { BaseEntity } from "../../BaseEntity"
 import { Moderation } from "../../Moderation"
 import { VOTE_OUTCOME } from "../../../enums/VOTE_OUTCOME"
+import { CirclesMap } from "../Circles"
 
 export interface VoteTracker {
     [key: number]: {
@@ -41,7 +42,7 @@ export interface GlobalDefinition {
     maxReject: number   // weight based percentage
 }
 
-export interface Weight { circles: number, value: number }
+export interface Weight { circles: CirclesMap, value: number }
 export interface BaseProposal extends BaseEntity {
     global: GlobalDefinition
 

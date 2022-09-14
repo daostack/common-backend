@@ -28,3 +28,5 @@ export interface Circle {
 }
 
 export type Circles = Circle[]
+
+export type CirclesMap = { bin: number, map: { [key in CircleIndex]: string } }
