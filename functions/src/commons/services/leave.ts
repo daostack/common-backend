@@ -47,16 +47,14 @@ export const leave = async (payload: LeaveCommonPayload): Promise<boolean> => {
     const circlesWithMembersAfterLeaveUnfiltered = await Promise.all(governance.circles.map(async (circle) => {
         const { id } = circle
 
-        if (circlesIds.find(circleId => circleId === id)) {
+        const circleMembers = [...commonMembers.map(e => e.data())].filter(e => e.circlesIds.find(t => t === id))
 
-            const circleMembers = await genericWhere(CommonMembersSubcollection(commonId), { circlesIds: [id] })
+        if (circlesIds.find(circleId => circleId === id)) circleMembers.pop()
 
-            circleMembers.pop()
-
-            if (circleMembers.length) return circle
-            else return undefined
-        }
+        if (circleMembers.length) return circle
+        else return undefined
     }))
+
 
     const circlesWithMembersAfterLeave = circlesWithMembersAfterLeaveUnfiltered.filter(el => el !== undefined) as Circle[]
 
