@@ -1,6 +1,6 @@
 import { db } from "../../../settings"
 import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES"
-import { PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS"
+import { PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS"
 import { createEvent } from "../../../util/db/eventDbService"
 import { proposalsDb } from "../../db/proposals"
 import { ProposalsCollection } from '../../db/proposals/ProposalsCollection';
@@ -27,10 +27,12 @@ export const deleteCommon = async (proposalId: string) => {
             const activeProposals = await genericWhere(ProposalsCollection,
                 {
                     data: { args: { commonId: proposal.data.args.commonId } },
-                    state: [PROPOSAL_STATE.DISCUSSION, PROPOSAL_STATE.VOTING]
+                    state: [PROPOSAL_STATE.DISCUSSION, PROPOSAL_STATE.VOTING],
                 }, { transaction })
 
-            if (activeProposals.length) throw new CommonError("Cannot delete common with active proposals", { proposalId, activeProposals })
+            const activeProposalsWithOutDeleteCommon = activeProposals.filter(proposal => proposal.type !== PROPOSALS.DELETE_COMMON)
+
+            if (activeProposalsWithOutDeleteCommon.length) throw new CommonError("Cannot delete common with active proposals", { proposalId, activeProposals })
 
             await commonsDb.transactional.update(transaction, {
                 register: COMMON_REGISTERED.NA,
