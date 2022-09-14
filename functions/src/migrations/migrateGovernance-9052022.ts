@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { commonsDb } from "../commons/db";
 import { validatedAnCreateGovernance } from "../governance/business/validatedAnCreateGovernance";
 import { DSGTemplate } from '../util/templates/DSGTemplate'

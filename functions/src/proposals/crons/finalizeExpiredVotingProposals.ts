@@ -41,7 +41,7 @@ export const finalizeExpiredVotingProposals = functions.pubsub
             const commonMember = await CommonMembersSubcollectionDb.get({ userId: vote.voterId, commonId: proposal.data.args.commonId }, true);
 
             safeCalculatedVotes = processVote({
-              commonMemberCircles: commonMember.circles,
+              commonMemberCircles: commonMember.circles.bin,
               proposalWeights: proposal.global.weights,
               proposalVotes: safeCalculatedVotes,
               voteOutcome: vote.outcome

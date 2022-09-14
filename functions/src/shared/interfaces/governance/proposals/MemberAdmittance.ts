@@ -2,7 +2,6 @@ import { PROPOSALS } from "../../../enums/governance/PROPOSALS"
 import { BaseProposal } from "./BaseProposal"
 import { MemberAdmittanceArgs } from "../../../schemas/governance/memberAdmittance"
 import { firestore } from "firebase-admin"
-import { CircleIndex } from "../Circles"
 import { Price } from "../../../schemas/price"
 
 export interface MemberAdmittance extends BaseProposal {
@@ -14,7 +13,7 @@ export interface MemberAdmittance extends BaseProposal {
     },
     type: PROPOSALS.MEMBER_ADMITTANCE,
     local: {
-        defaultCircle: CircleIndex
+        defaultCircle: string
         optimisticAdmittance: boolean
     },
     limitations: {

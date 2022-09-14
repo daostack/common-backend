@@ -1,25 +1,17 @@
-import { Circle, CircleIndex } from "../../shared/interfaces/governance/Circles";
+import { Circles } from "../../shared/interfaces/governance/Circles";
 import { circleIndexGuard } from "../circleIndexGuard";
 import { CommonError } from "../errors";
 
-function findGovCircleWithIndex(govCircles: Circle[], circleId: string, throws: true): { circle: Circle, circleIndex: CircleIndex } | never
-function findGovCircleWithIndex(govCircles: Circle[], circleId: string, throws: boolean): { circle: Circle | undefined, circleIndex: CircleIndex | undefined } {
-    let circleIndex: CircleIndex | undefined;
-
-    const circle = govCircles.find(({ id }, index) => {
-        if (id === circleId) {
-            circleIndex = circleIndexGuard(index)
+function findGovCircleWithIndex(govCircles: Circles, circleId: string) {
+    const circle = Object.entries(govCircles).find(([_index, circle]) => {
+        if (circle.id === circleId) {
             return true
         }
     })
 
-    if (throws) {
-        if (!circle ||
-            typeof circleIndex === 'undefined' ||
-            isNaN(circleIndex)) throw new CommonError("(findGovCircleWithIndex) Circle not found", { govCircles, circleId })
-        else return { circle, circleIndex }
-    }
-    return { circle, circleIndex }
+    if (!circle) throw new CommonError("(findGovCircleWithIndex) Circle not found", { govCircles, circleId })
+    else return { circle: circle[1], circleIndex: circleIndexGuard(Number(circle[0])) }
+
 }
 
 export { findGovCircleWithIndex }

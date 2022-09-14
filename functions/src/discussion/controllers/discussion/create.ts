@@ -24,13 +24,13 @@ export const createDiscussion = async (req: Request, res: Response, next: NextFu
             hasPermission({ commonMember, key: ACTIONS.CREATE_DISCUSSION }, true)
 
             if (validated.circleVisibility?.length) {
-                const commonMemberCircles = new Set(commonMember.circlesIds)
+                const commonMemberCircles = new Set(...Object.values(commonMember.circles.map))
 
                 validated.circleVisibility.forEach(circleId => {
                     if (!commonMemberCircles.has(circleId))
                         throw new CommonError('Cannot set visibility to circle you are not a part of', { circleId })
 
-                    findGovCircleWithIndex(governance.circles, circleId, true)
+                    findGovCircleWithIndex(governance.circles, circleId)
                 })
             }
 

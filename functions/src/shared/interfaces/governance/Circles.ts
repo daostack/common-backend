@@ -10,8 +10,8 @@ export type AllowedProposals = {
     [PROPOSALS.MEMBER_ADMITTANCE]?: true
     [PROPOSALS.DELETE_COMMON]?: true
     [PROPOSALS.CREATE_CIRCLE]?: true
-    [PROPOSALS.ASSIGN_CIRCLE]?: Partial<Record<CircleIndex, true>>
-    [PROPOSALS.REMOVE_CIRCLE]?: Partial<Record<CircleIndex, true>>
+    [PROPOSALS.ASSIGN_CIRCLE]?: Partial<Record<string, true>>
+    [PROPOSALS.REMOVE_CIRCLE]?: Partial<Record<string, true>>
 }
 
 export type CircleIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
@@ -29,4 +29,4 @@ export interface Circle {
 
 export type Circles = Partial<Record<CircleIndex, Circle>>
 
-export type CirclesMap = { bin: number, map: { [key in CircleIndex]: string } }
+export type CirclesMap = { bin: number, map: { [key in CircleIndex]?: string } }

@@ -1,0 +1,281 @@
+{
+  "proposals": {
+    "ASSIGN_CIRCLE": {
+      "c8c5058e-2512-4bce-a61e-c74839295ca1": {
+        "global": {
+          "quorum": 25,
+          "weights": [
+            {
+              "circles": {
+                "bin": 536870912,
+                "map": { "2": "92b50b13-db40-4100-8519-25290ca6ea44" }
+              },
+              "value": 100
+            }
+          ],
+          "minApprove": 50,
+          "maxReject": 20,
+          "votingDuration": 12,
+          "discussionDuration": 12
+        },
+        "local": {},
+        "limitations": {}
+      },
+      "92b50b13-db40-4100-8519-25290ca6ea44": {
+        "global": {
+          "quorum": 25,
+          "weights": [
+            {
+              "circles": {
+                "bin": 536870912,
+                "map": { "2": "92b50b13-db40-4100-8519-25290ca6ea44" }
+              },
+              "value": 100
+            }
+          ],
+          "minApprove": 50,
+          "maxReject": 20,
+          "votingDuration": 12,
+          "discussionDuration": 12
+        },
+        "local": {},
+        "limitations": {}
+      }
+    },
+    "REMOVE_CIRCLE": {
+      "c8c5058e-2512-4bce-a61e-c74839295ca1": {
+        "global": {
+          "quorum": 25,
+          "weights": [
+            {
+              "circles": {
+                "bin": 536870912,
+                "map": { "2": "92b50b13-db40-4100-8519-25290ca6ea44" }
+              },
+              "value": 100
+            }
+          ],
+          "minApprove": 50,
+          "maxReject": 20,
+          "votingDuration": 48,
+          "discussionDuration": 48
+        },
+        "local": {},
+        "limitations": {}
+      },
+      "92b50b13-db40-4100-8519-25290ca6ea44": {
+        "global": {
+          "quorum": 25,
+          "weights": [
+            {
+              "circles": {
+                "bin": 536870912,
+                "map": { "2": "92b50b13-db40-4100-8519-25290ca6ea44" }
+              },
+              "value": 100
+            }
+          ],
+          "minApprove": 50,
+          "maxReject": 20,
+          "votingDuration": 48,
+          "discussionDuration": 48
+        },
+        "local": {},
+        "limitations": {}
+      }
+    },
+    "MEMBER_ADMITTANCE": {
+      "global": {
+        "quorum": 0,
+        "weights": [
+          {
+            "circles": {
+              "bin": 1610612736,
+              "map": {
+                "1": "c8c5058e-2512-4bce-a61e-c74839295ca1",
+                "2": "92b50b13-db40-4100-8519-25290ca6ea44"
+              }
+            },
+            "value": 100
+          }
+        ],
+        "minApprove": 0,
+        "maxReject": 20,
+        "votingDuration": 8,
+        "discussionDuration": 0
+      },
+      "local": { "defaultCircle": 0, "optimisticAdmittance": false },
+      "limitations": {
+        "minFeeOneTime": null,
+        "minFeeMonthly": null,
+        "paymentMustGoThrough": false
+      }
+    },
+    "FUNDS_ALLOCATION": {
+      "global": {
+        "quorum": 10,
+        "weights": [
+          {
+            "circles": {
+              "bin": 3758096384,
+              "map": {
+                "0": "ecad4627-6d84-4457-a94e-4a929e86591c",
+                "1": "c8c5058e-2512-4bce-a61e-c74839295ca1",
+                "2": "92b50b13-db40-4100-8519-25290ca6ea44"
+              }
+            },
+            "value": 100
+          }
+        ],
+        "minApprove": 50,
+        "maxReject": 33,
+        "votingDuration": 36,
+        "discussionDuration": 12
+      },
+      "local": {},
+      "limitations": {}
+    },
+    "SURVEY": {
+      "global": {
+        "quorum": 25,
+        "weights": [
+          {
+            "circles": {
+              "bin": 3758096384,
+              "map": {
+                "0": "ecad4627-6d84-4457-a94e-4a929e86591c",
+                "1": "c8c5058e-2512-4bce-a61e-c74839295ca1",
+                "2": "92b50b13-db40-4100-8519-25290ca6ea44"
+              }
+            },
+            "value": 100
+          }
+        ],
+        "minApprove": 40,
+        "maxReject": 60,
+        "votingDuration": 48,
+        "discussionDuration": 48
+      },
+      "local": {},
+      "limitations": {}
+    }
+  },
+  "circles": {
+    "0": {
+      "id": "ecad4627-6d84-4457-a94e-4a929e86591c",
+      "name": "Contributor",
+      "reputation": {},
+      "allowedActions": {
+        "CONTRIBUTE": true,
+        "RECEIVE_FUNDS": true,
+        "CREATE_VOTE": true,
+        "CREATE_MESSAGE": true,
+        "CREATE_DISCUSSION": true,
+        "CREATE_PROPOSAL": true,
+        "REPORT_PROPOSAL": true,
+        "REPORT_MESSAGE": true,
+        "REPORT_DISCUSSION": true
+      },
+      "allowedProposals": {
+        "ASSIGN_CIRCLE": { "c8c5058e-2512-4bce-a61e-c74839295ca1": true }
+      }
+    },
+    "1": {
+      "id": "c8c5058e-2512-4bce-a61e-c74839295ca1",
+      "name": "Senior",
+      "reputation": {},
+      "allowedActions": {
+        "CONTRIBUTE": true,
+        "RECEIVE_FUNDS": true,
+        "CREATE_PROPOSAL": true,
+        "CREATE_VOTE": true,
+        "CREATE_MESSAGE": true,
+        "CREATE_DISCUSSION": true,
+        "REPORT_PROPOSAL": true,
+        "REPORT_MESSAGE": true,
+        "REPORT_DISCUSSION": true,
+        "DELETE_MESSAGE": true,
+        "DELETE_DISCUSSION": true,
+        "HIDE_OR_UNHIDE_MESSAGE": true,
+        "HIDE_OR_UNHIDE_DISCUSSION": true,
+        "HIDE_OR_UNHIDE_PROPOSAL": true,
+        "RECEIVE_REPORT_MESSAGE_NOTIFICATION": true,
+        "RECEIVE_REPORT_DISCUSSION_NOTIFICATION": true,
+        "RECEIVE_REPORT_PROPOSAL_NOTIFICATION": true
+      },
+      "allowedProposals": {
+        "FUNDS_ALLOCATION": true,
+        "ASSIGN_CIRCLE": {
+          "c8c5058e-2512-4bce-a61e-c74839295ca1": true,
+          "92b50b13-db40-4100-8519-25290ca6ea44": true
+        },
+        "REMOVE_CIRCLE": {
+          "c8c5058e-2512-4bce-a61e-c74839295ca1": true,
+          "92b50b13-db40-4100-8519-25290ca6ea44": true
+        }
+      }
+    },
+    "2": {
+      "id": "92b50b13-db40-4100-8519-25290ca6ea44",
+      "name": "Leader",
+      "reputation": {},
+      "allowedActions": {
+        "CONTRIBUTE": true,
+        "RECEIVE_FUNDS": true,
+        "CREATE_PROPOSAL": true,
+        "CREATE_VOTE": true,
+        "CREATE_MESSAGE": true,
+        "CREATE_DISCUSSION": true,
+        "REPORT_PROPOSAL": true,
+        "REPORT_MESSAGE": true,
+        "REPORT_DISCUSSION": true,
+        "DELETE_MESSAGE": true,
+        "DELETE_DISCUSSION": true,
+        "HIDE_OR_UNHIDE_MESSAGE": true,
+        "HIDE_OR_UNHIDE_DISCUSSION": true,
+        "HIDE_OR_UNHIDE_PROPOSAL": true,
+        "RECEIVE_REPORT_MESSAGE_NOTIFICATION": true,
+        "RECEIVE_REPORT_DISCUSSION_NOTIFICATION": true,
+        "RECEIVE_REPORT_PROPOSAL_NOTIFICATION": true
+      },
+      "allowedProposals": {
+        "SURVEY": true,
+        "FUNDS_ALLOCATION": true,
+        "ASSIGN_CIRCLE": {
+          "c8c5058e-2512-4bce-a61e-c74839295ca1": true,
+          "92b50b13-db40-4100-8519-25290ca6ea44": true
+        },
+        "REMOVE_CIRCLE": {
+          "c8c5058e-2512-4bce-a61e-c74839295ca1": true,
+          "92b50b13-db40-4100-8519-25290ca6ea44": true
+        }
+      }
+    }
+  },
+  "unstructuredRules": {
+    "eb7f98d3-031e-4c18-a758-6d07abd7930b": {
+      "title": "yo",
+      "definition": "wat"
+    }
+  },
+  "actions": {
+    "CONTRIBUTE": true,
+    "RECEIVE_FUNDS": true,
+    "CREATE_PROPOSAL": true,
+    "CREATE_MESSAGE": true,
+    "CREATE_DISCUSSION": true,
+    "CREATE_VOTE": true,
+    "REPORT_PROPOSAL": true,
+    "REPORT_MESSAGE": true,
+    "REPORT_DISCUSSION": true,
+    "DELETE_MESSAGE": true,
+    "DELETE_DISCUSSION": true,
+    "HIDE_OR_UNHIDE_MESSAGE": true,
+    "HIDE_OR_UNHIDE_DISCUSSION": true,
+    "HIDE_OR_UNHIDE_PROPOSAL": true,
+    "RECEIVE_REPORT_MESSAGE_NOTIFICATION": true,
+    "RECEIVE_REPORT_DISCUSSION_NOTIFICATION": true,
+    "RECEIVE_REPORT_PROPOSAL_NOTIFICATION": true
+  },
+  "commonId": "commonId"
+}

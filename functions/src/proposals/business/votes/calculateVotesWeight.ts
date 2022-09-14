@@ -17,11 +17,11 @@ export const calculateVotesWeight = (
 
     if (circles) {
         weights.forEach(({ circles: circleGroup, value }) => {
-            const approvedVotes = circles[circleGroup]?.approved || 0
+            const approvedVotes = circles[circleGroup.bin]?.approved || 0
 
-            const abstainedVotes = circles[circleGroup]?.abstained || 0
+            const abstainedVotes = circles[circleGroup.bin]?.abstained || 0
 
-            const rejectedVotes = circles[circleGroup]?.rejected || 0
+            const rejectedVotes = circles[circleGroup.bin]?.rejected || 0
 
             const totalVotesForWeight = approvedVotes + abstainedVotes + rejectedVotes
 

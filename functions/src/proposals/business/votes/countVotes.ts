@@ -11,12 +11,12 @@ interface CountVotesArgs {
 
 export const countVotes = ({ commonMemberCircles, proposalWeights, proposalVotes, voteOutcome }: CountVotesArgs) => {
 
-    const weight = proposalWeights.find(({ circles }) => commonMemberCircles & circles)
+    const weight = proposalWeights.find(({ circles }) => commonMemberCircles & circles.bin)
 
     if (weight) {
         const { circles } = weight;
 
-        const prevCircleOutcomeCount = proposalVotes.circles?.[circles]?.[voteOutcome];
+        const prevCircleOutcomeCount = proposalVotes.circles?.[circles.bin]?.[voteOutcome];
 
         const total = proposalVotes.total + 1
         const voteOutcomeCount = proposalVotes[voteOutcome] + 1
@@ -25,8 +25,8 @@ export const countVotes = ({ commonMemberCircles, proposalWeights, proposalVotes
             ...proposalVotes,
             circles: {
                 ...proposalVotes.circles,
-                [circles]: {
-                    ...proposalVotes.circles?.[circles],
+                [circles.bin]: {
+                    ...proposalVotes.circles?.[circles.bin],
                     [voteOutcome]: prevCircleOutcomeCount ? prevCircleOutcomeCount + 1 : 1
                 }
             },
