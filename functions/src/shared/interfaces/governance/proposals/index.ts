@@ -8,6 +8,7 @@ import { BasicArgsProposal } from '../../../schemas/governance/basicArgsProposal
 import { CircleIndex } from '../Circles'
 import { Survey } from "./Survey";
 import { CreateCircle } from "./CreateCircle";
+import { DeleteCommon } from "./DeleteCommon";
 
 export type ProposalInProgressKeys =
     'data' |
@@ -27,6 +28,7 @@ export type GovDefinitionFundsAllocation = Omit<FundsAllocation, ProposalInProgr
 export type GovDefinitionAssignCircle = Omit<AssignCircle, ProposalInProgressKeys>
 export type GovDefinitionRemoveCircle = Omit<RemoveCircle, ProposalInProgressKeys>
 export type GovDefinitionCreateCircle = Omit<CreateCircle, ProposalInProgressKeys>
+export type GovDefinitionDeleteCommon = Omit<DeleteCommon, ProposalInProgressKeys>
 
 /**
  * Rules derived from Governance collection based on proposal keys
@@ -36,6 +38,7 @@ export interface Proposals {
     [PROPOSALS.SURVEY]: GovDefinitionSurvey
     [PROPOSALS.FUNDS_ALLOCATION]: GovDefinitionFundsAllocation
     [PROPOSALS.CREATE_CIRCLE]: GovDefinitionCreateCircle
+    [PROPOSALS.DELETE_COMMON]: GovDefinitionDeleteCommon
     [PROPOSALS.ASSIGN_CIRCLE]: { [K in CircleIndex]?: GovDefinitionAssignCircle }
     [PROPOSALS.REMOVE_CIRCLE]: { [K in CircleIndex]?: GovDefinitionRemoveCircle }
     // Expended for each proposal

@@ -2,8 +2,8 @@ import admin, { firestore } from 'firebase-admin';
 import Transaction = admin.firestore.Transaction;
 
 import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
-import { getProposal } from './';
-import { ProposalsCollection } from '../';
+import { getProposal } from './get';
+import { ProposalsCollection } from './ProposalsCollection';
 import { RecursivePartial } from '../../../shared/utils/RecursivePartial';
 
 

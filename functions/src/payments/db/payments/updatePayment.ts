@@ -1,6 +1,6 @@
 import { firestore } from 'firebase-admin';
-import { IPayment } from '../../../shared/interfaces/payments/IPayment';
-import { PaymentsCollection } from './index';
+import { Payment } from '../../../shared/interfaces/payments/Payment';
+import { PaymentsCollection } from './PaymentsCollection';
 
 interface IUpdatePaymentOptions {
   useSet: boolean;
@@ -12,7 +12,7 @@ interface IUpdatePaymentOptions {
  * @param payment - The updated payment
  * @param options - Options object, modifying the set behaviour
  */
-export const updatePayment = async (payment: IPayment, options: Partial<IUpdatePaymentOptions> = {}): Promise<IPayment> => {
+export const updatePayment = async (payment: Payment, options: Partial<IUpdatePaymentOptions> = {}): Promise<Payment> => {
   const paymentDoc = {
     ...payment,
 

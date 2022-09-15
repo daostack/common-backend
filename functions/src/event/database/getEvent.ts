@@ -1,5 +1,5 @@
 import { ArgumentError, NotFoundError } from '../../util/errors';
-import { EventsCollection } from './index';
+import { EventsCollection } from './EventsCollection';
 import { Nullable } from '../../shared/types/Nullable';
 import { IEvent } from '../../shared/interfaces/events/IEvent';
 

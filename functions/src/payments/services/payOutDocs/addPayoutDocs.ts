@@ -1,5 +1,5 @@
 import { AddPayoutDocs } from '../../../shared/types/AddPayoutDocs';
-import { proposalsDb } from '../../../proposals/db';
+import { proposalsDb } from '../../../proposals/db/proposals';
 import { createEvent } from '../../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { ArgumentError } from '../../../util/errors';

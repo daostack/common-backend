@@ -1,7 +1,7 @@
 import { firestore } from 'firebase-admin';
 
 import { ICard } from '../../../shared/interfaces/payments/cards/ICard';
-import { CardCollection } from './index';
+import { CardCollection } from './CardCollection';
 
 
 /**

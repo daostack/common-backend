@@ -1,5 +1,5 @@
 
-import { proposalsDb } from '../../../../proposals/db';
+import { proposalsDb } from '../../../../proposals/db/proposals';
 import { FUNDING_ALLOCATION_STATUS } from '../../../../shared/enums/FUNDING_ALLOCATION_STATUS';
 
 export const deletePayoutDocs = async (proposalId: string, rejectionReason: string | null) => {

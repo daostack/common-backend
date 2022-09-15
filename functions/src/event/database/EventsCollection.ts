@@ -1,0 +1,14 @@
+import { IEvent } from '../../shared/interfaces/events/IEvent';
+import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
+import { db } from '../../util';
+
+
+export const EventsCollection = db.collection(COLLECTIONS.Events)
+    .withConverter<IEvent>({
+        fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IEvent {
+            return snapshot.data() as IEvent;
+        },
+        toFirestore(object: IEvent | Partial<IEvent>): FirebaseFirestore.DocumentData {
+            return object;
+        }
+    });

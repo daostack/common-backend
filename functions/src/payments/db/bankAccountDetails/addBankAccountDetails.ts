@@ -1,7 +1,7 @@
 import { firestore } from 'firebase-admin';
 import { CommonError } from '../../../util/errors';
 import { IBankAccountDetails } from '../../../shared/interfaces/payments/bankAccountDetails/IBankAccountDetails';
-import { BankAccountDetailsCollection } from './index';
+import { BankAccountDetailsCollection } from './BankAccountDetailsCollection';
 
 
 export const addBankAccountDetails = async (bankAccountDetails: IBankAccountDetails): Promise<IBankAccountDetails> => {

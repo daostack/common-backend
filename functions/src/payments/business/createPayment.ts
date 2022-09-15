@@ -1,32 +1,42 @@
 import { v4 } from "uuid";
-import { UnauthorizedError, NotFoundError, CommonError } from "../../../../util/errors";
-import { paymePayInProvider } from "../../../providers/payme/payIn";
-import { getSellerStoreKey, md5Verification } from '../../../providers/payme/utils';
-import { userDb } from "../../../../users/db";
-import { paymentDb } from "../../../db/payments";
-import { commonsDb } from "../../../../commons/db";
-import { CardCollection } from "../../../db/cards";
-import { CURRENCIES } from "../../../../shared/enums/CURRENCIES";
-import { IChargeBuyerTokenResponse } from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenResponse";
-import { IChargeBuyerTokenRequest } from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenRequest";
-import { chargeBuyerTokenRequestValidationSchema } from '../../../../shared/schemas/chargeBuyerTokenRequest';
-import { determinePaymentStatus } from "../../../utils";
-import { IPayment } from "../../../../shared/interfaces/payments/IPayment";
-import { getPaymentFee } from "./getPaymentFee";
-import { CONTRIBUTION_SOURCE_TYPE } from "../../../../shared/enums/CONTRIBUTION_SOURCE_TYPE";
+import { UnauthorizedError, NotFoundError, CommonError } from "../../util/errors";
+import { paymePayInProvider } from "../providers/payme/payIn";
+import { getSellerStoreKey, md5Verification } from '../providers/payme/utils';
+import { userDb } from "../../users/db";
+import { paymentDb } from "../db/payments";
+import { commonsDb } from "../../commons/db";
+import { CardCollection } from "../db/cards/CardCollection";
+import { IChargeBuyerTokenResponse } from "../../shared/interfaces/payments/payme/IChargeBuyerTokenResponse";
+import { IChargeBuyerTokenRequest } from "../../shared/interfaces/payments/payme/IChargeBuyerTokenRequest";
+import { chargeBuyerTokenRequestValidationSchema } from '../../shared/schemas/chargeBuyerTokenRequest';
+import { determinePaymentStatus } from "../utils";
+import { Payment } from "../../shared/interfaces/payments/Payment";
+import { getPaymentFee } from "./payme/payIn/getPaymentFee";
+import { CONTRIBUTION_SOURCE_TYPE } from "../../shared/enums/CONTRIBUTION_SOURCE_TYPE";
+import { Price } from "../../shared/schemas/price";
 
 
-interface ChargeCommonImmediateContributionPayload {
+interface CreatePayment {
     subscriptionId?: string
     commonId: string
-    amount: number,
-    userId: string
+    price: Price,
+    userId: string,
+    proposalId?: string,
+    paymentId?: string,
+    contributionSourceType: CONTRIBUTION_SOURCE_TYPE
 }
 
-export const chargeBuyerTokenImmediateContribution = async (
-    { subscriptionId, commonId, amount, userId }: ChargeCommonImmediateContributionPayload,
-    paymentId: string | undefined
-): Promise<IPayment> => {
+export const createPayment = async (
+    {
+        subscriptionId,
+        commonId,
+        price,
+        userId,
+        proposalId,
+        paymentId,
+        contributionSourceType
+    }: CreatePayment
+): Promise<Payment> => {
 
     const [card] = (await CardCollection.where('ownerId', '==', userId).get()).docs;
 
@@ -44,8 +54,8 @@ export const chargeBuyerTokenImmediateContribution = async (
 
     const data: IChargeBuyerTokenRequest = {
         seller_payme_id: await getSellerStoreKey(),
-        sale_price: amount,
-        currency: CURRENCIES.ILS,
+        sale_price: price.amount,
+        currency: price.currency,
         product_name: commonName,
         buyer_key,
         transaction_id: v4(),
@@ -64,7 +74,8 @@ export const chargeBuyerTokenImmediateContribution = async (
         payme_sale_id,
         payme_sale_status,
         status_error_code,
-        status_error_details
+        status_error_details,
+        currency
     } = chargeBuyerTokenResponse;
 
     if (!await md5Verification(payme_signature, payme_transaction_id, payme_sale_id)) {
@@ -78,13 +89,11 @@ export const chargeBuyerTokenImmediateContribution = async (
     return await paymentDb.add({
         type: 'one-time',
         status: determinePaymentStatus({ providerPaymentStatus: payme_sale_status, details: { chargeBuyerTokenResponse, commonId } }),
-        amount: {
-            amount,
-            currency: CURRENCIES.ILS
-        },
+        price,
+        ...(proposalId && { proposalId }),
         fees: {
             amount: fee,
-            currency: CURRENCIES.ILS,
+            currency,
             ...(feeError && { error: feeError })
         },
         source: {
@@ -104,6 +113,6 @@ export const chargeBuyerTokenImmediateContribution = async (
             }
         ),
         subscriptionId,
-        contributionSourceType: CONTRIBUTION_SOURCE_TYPE.COMMON_IMMEDIATE
+        contributionSourceType
     }, paymentId);
 }

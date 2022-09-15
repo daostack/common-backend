@@ -1,7 +1,7 @@
 import { firestore } from 'firebase-admin';
 
 import { ArgumentError } from '../../../util/errors';
-import { ProposalsCollection } from '../';
+import { ProposalsCollection } from './ProposalsCollection';
 
 /**
  * Deletes proposal. Use carefully. If you want to cleanly delete the
@@ -18,6 +18,6 @@ export const deleteProposal = async (proposalId: string): Promise<firestore.Writ
     logger.notice(`Deleting proposal with ID: ${proposalId}`);
 
     return await ProposalsCollection
-            .doc(proposalId)
-            .delete();
+        .doc(proposalId)
+        .delete();
 };

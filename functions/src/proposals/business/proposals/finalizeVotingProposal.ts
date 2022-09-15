@@ -2,7 +2,7 @@ import { firestore } from 'firebase-admin';
 import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { commonsDb } from '../../../commons/db';
-import { proposalsDb } from '../../db';
+import { proposalsDb } from '../../db/proposals';
 import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
 import { createEvent } from '../../../util/db/eventDbService';
 import { ArgumentError } from '../../../util/errors';
@@ -11,6 +11,7 @@ import { MemberAdmittance } from '../../../shared/interfaces/governance/proposal
 import { AssignCircle } from '../../../shared/interfaces/governance/proposals/AssignCircle';
 import { RemoveCircle } from '../../../shared/interfaces/governance/proposals/RemoveCircle';
 import { CreateCircle } from '../../../shared/interfaces/governance/proposals/CreateCircle';
+import { DeleteCommon } from '../../../shared/interfaces/governance/proposals/DeleteCommon';
 
 
 /**
@@ -178,6 +179,35 @@ export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL
       objectId: id,
       userId: proposerId,
       type: EVENT_TYPES.CREATE_CIRCLE_PROPOSAL_REJECTED,
+    });
+    return;
+  }
+
+  if (proposal.type === PROPOSALS.DELETE_COMMON) {
+    const { data: { args: { proposerId } }, id } = proposal as DeleteCommon
+
+    if (state === PROPOSAL_STATE.PASSED) {
+
+      proposalsDb.update(proposal.id, {
+        state: PROPOSAL_STATE.PASSED,
+        approvalDate: firestore.Timestamp.now()
+      })
+
+      await createEvent({
+        objectId: id,
+        userId: proposerId,
+        type: EVENT_TYPES.DELETE_COMMON_PROPOSAL_ACCEPTED,
+      });
+
+      return;
+    }
+
+    proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED, })
+
+    await createEvent({
+      objectId: id,
+      userId: proposerId,
+      type: EVENT_TYPES.DELETE_COMMON_PROPOSAL_REJECTED,
     });
     return;
   }

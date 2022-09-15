@@ -1,5 +1,5 @@
 
-import { proposalsDb } from '../../proposals/db';
+import { proposalsDb } from '../../proposals/db/proposals';
 import { commonsDb } from '../db';
 import { CommonError } from '../../util/errors';
 import { MemberAdmittance } from '../../shared/interfaces/governance/proposals/MemberAdmittance';
@@ -7,31 +7,97 @@ import { PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
 import { addCommonMember } from './addCommonMember';
 import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
+import { cardDb } from '../../payments/db/cards';
+import { createPayment } from '../../payments/business/createPayment';
+import { createSubscription } from '../../subscriptions/business/createSubscription';
+import dayjs from 'dayjs';
+import { v4 } from 'uuid';
+import { CONTRIBUTION_SOURCE_TYPE } from '../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
 
 export const addCommonMemberByProposalId = async (proposalId: string) => {
   const proposal = await proposalsDb.get(proposalId, true) as MemberAdmittance;
 
-  if (proposal.state !== PROPOSAL_STATE.PASSED && !proposal.local.optimisticAdmittance)
-    throw new CommonError('Cannot add user from proposal, for which the proposal is not approved and member and member admittance is not optimistic', { proposalId });
+  try {
 
-  const common = await commonsDb.get(proposal.data.args.commonId, true);
+    if (proposal.state !== PROPOSAL_STATE.PASSED && !proposal.local.optimisticAdmittance)
+      throw new CommonError('Cannot add user from proposal, for which the proposal is not approved and member and member admittance is not optimistic', { proposalId });
 
-  logger.info(
-    'Adding a new member to the common',
-    {
-      common,
-      proposal,
-      newMemberId: proposal.data.args.proposerId,
+
+    const { limitations, data: { args } } = proposal
+
+    const { minFeeMonthly, minFeeOneTime, paymentMustGoThrough } = limitations
+
+    const { feeMonthly, feeOneTime, proposerId, commonId } = args
+
+    const common = await commonsDb.get(commonId, true);
+
+    if (minFeeMonthly?.amount) {
+      if (!feeMonthly || feeMonthly < minFeeMonthly)
+        throw new CommonError('(addCommonMemberByProposalId) feeMonthly', proposal)
     }
-  );
 
-  await addCommonMember(common, proposal.data.args.proposerId, [proposal.local.defaultCircle], {});
+    if (minFeeOneTime?.amount) {
+      if (!feeOneTime || feeOneTime < minFeeOneTime)
+        throw new CommonError('(addCommonMemberByProposalId) minFeeOneTime', proposal)
+    }
 
-  await proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.COMPLETED })
+    const card = (await cardDb.getMany({ ownerId: proposerId }))[0]
 
-  await createEvent({
-    type: EVENT_TYPES.REQUEST_TO_JOIN_COMPLETED,
-    objectId: proposal.data.args.commonId,
-    userId: proposal.data.args.proposerId
-  });
+    let payment;
+
+    if (minFeeMonthly || minFeeOneTime) {
+      if (paymentMustGoThrough && !card) throw new CommonError("User doesnt have card", proposal)
+      else if (card) {
+        if (minFeeOneTime && feeOneTime) {
+          payment = await createPayment({
+            commonId,
+            price: feeOneTime,
+            proposalId,
+            userId: proposerId,
+            contributionSourceType: CONTRIBUTION_SOURCE_TYPE.MEMBER_ADMITTANCE
+          })
+        }
+        if (minFeeMonthly && feeMonthly) {
+          payment = await createSubscription({
+            commonId, userId: proposerId,
+            price: feeMonthly,
+            cardId: card.id,
+            paymentId: v4(),
+            startAt: minFeeOneTime?.amount ? dayjs().add(1, 'month').toDate() : undefined,
+            contributionSourceType: CONTRIBUTION_SOURCE_TYPE.MEMBER_ADMITTANCE
+          })
+        }
+        logger.notice('charge card according to type, if both types exist, subscription from next month.')
+      }
+    }
+
+    if (paymentMustGoThrough && !payment) throw new CommonError("Payment failed for member admittance proposal.", { proposal, payment })
+
+    logger.info(
+      'Adding a new member to the common',
+      {
+        common,
+        proposal,
+        newMemberId: proposal.data.args.proposerId,
+      }
+    );
+
+    await addCommonMember(common, proposal.data.args.proposerId, [proposal.local.defaultCircle], {});
+
+    await proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.COMPLETED })
+
+    await createEvent({
+      type: EVENT_TYPES.REQUEST_TO_JOIN_COMPLETED,
+      objectId: proposal.data.args.commonId,
+      userId: proposal.data.args.proposerId
+    });
+  } catch (e) {
+    await proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED })
+
+    await createEvent({
+      type: EVENT_TYPES.REQUEST_TO_JOIN_REJECTED,
+      objectId: proposal.data.args.commonId,
+      userId: proposal.data.args.proposerId
+    });
+  }
 };

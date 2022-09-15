@@ -16,7 +16,13 @@ export const update = async (req: Request, res: Response, next: NextFunction) =>
       throw new CommonError(`Cannot update subscription that is not yours`);
     }
 
-    await updateSubscriptionBusiness({ ...subscription, amount: validatedData.amount });
+    await updateSubscriptionBusiness({
+      ...subscription,
+      price: {
+        amount: validatedData.price.amount,
+        currency: validatedData.price.currency
+      }
+    });
 
   }, {
     req,

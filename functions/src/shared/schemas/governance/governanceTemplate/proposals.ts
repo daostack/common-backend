@@ -1,5 +1,6 @@
 import { object, number, string, array, boolean, InferType } from 'yup';
 import { PROPOSALS } from '../../../enums/governance/PROPOSALS';
+import { price } from '../../price';
 
 export const circleIndex = number().integer().min(0).max(31).defined()
 
@@ -75,10 +76,20 @@ export const memberAdmittanceProposal = object({
         defaultCircle: circleIndex.required(),
         optimisticAdmittance: boolean()
     }).required(),
-    limitations: object({}).required()
+    limitations: object({
+        minFeeOneTime: price.shape({ amount: number().min(500).required() }).nullable(),
+        minFeeMonthly: price.shape({ amount: number().min(500).required() }).nullable(),
+        paymentMustGoThrough: boolean().required()
+    }).required()
 }).noUnknown(true)
 
 export const surveyProposal = object({
+    global: globalProposalRules.required(),
+    local: object({}).required(),
+    limitations: object({}).required()
+}).noUnknown(true)
+
+export const deleteCommonProposal = object({
     global: globalProposalRules.required(),
     local: object({}).required(),
     limitations: object({}).required()
@@ -95,6 +106,7 @@ export const proposals = object({
     [PROPOSALS.FUNDS_ALLOCATION]: fundsAllocationProposal.default(undefined).optional(),
     [PROPOSALS.CREATE_CIRCLE]: createCircleProposal.default(undefined).optional(),
     [PROPOSALS.SURVEY]: surveyProposal.default(undefined).optional(),
+    [PROPOSALS.DELETE_COMMON]: deleteCommonProposal.default(undefined).optional(),
 }).noUnknown(true)
 
 export const allowedProposals = object({
@@ -104,6 +116,7 @@ export const allowedProposals = object({
     [PROPOSALS.ASSIGN_CIRCLE]: circleIndexes,
     [PROPOSALS.REMOVE_CIRCLE]: circleIndexes,
     [PROPOSALS.SURVEY]: boolean().isTrue(),
+    [PROPOSALS.DELETE_COMMON]: boolean().isTrue(),
 }).noUnknown(true)
 
 
@@ -126,6 +139,8 @@ export type MemberAdmittanceProposal = InferType<typeof memberAdmittanceProposal
 export type CreateCircleProposal = InferType<typeof createCircleProposal>
 
 export type SurveyProposal = InferType<typeof surveyProposal>
+
+export type DeleteCommonProposal = InferType<typeof deleteCommonProposal>
 
 export type AllowedProposals = InferType<typeof allowedProposals>
 

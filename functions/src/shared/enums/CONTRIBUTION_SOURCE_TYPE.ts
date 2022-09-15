@@ -1,5 +1,5 @@
 
 export enum CONTRIBUTION_SOURCE_TYPE {
-    JOIN_PROPOSAL = "joinProposal",
+    MEMBER_ADMITTANCE = "memberAdmittance",
     COMMON_IMMEDIATE = "commonImmediate"
 }

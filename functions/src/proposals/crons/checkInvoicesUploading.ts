@@ -1,6 +1,6 @@
 import * as functions from 'firebase-functions';
 
-import { ProposalsCollection } from '../db';
+import { ProposalsCollection } from '../db/proposals/ProposalsCollection';
 import { FUNDING_ALLOCATION_STATUS } from '../../shared/enums/FUNDING_ALLOCATION_STATUS';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../util/db/eventDbService';

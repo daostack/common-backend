@@ -6,7 +6,7 @@ import { cardDb } from '../payments/db/cards';
 import { paymentDb } from '../payments/db/payments';
 import { commonsDb } from '../commons/db';
 import { env } from '../shared/configs/env';
-import { proposalsDb } from '../proposals/db';
+import { proposalsDb } from '../proposals/db/proposals';
 import { subscriptionDb } from '../subscriptions/db';
 import { userDb } from '../users/db';
 import { discussionMessageDb } from '../discussion/db';
@@ -14,8 +14,8 @@ import { discussionDb } from '../discussion/db/index';
 import { Common } from '../shared/interfaces/commons/Common';
 import { Discussion } from '../shared/interfaces/discussions/Discussion';
 import { ICard } from '../shared/interfaces/payments/cards/ICard';
-import { ISubscription } from '../shared/interfaces/subscriptions/ISubscription';
-import { IUser } from '../shared/interfaces/IUser';
+import { Subscription } from '../shared/interfaces/subscriptions/Subscription';
+import { User } from '../shared/interfaces/User';
 import { IEventObject } from '../shared/interfaces/events/IEventObject';
 import { INotification } from '../shared/interfaces/INotification';
 import { ICardMetadata } from '../shared/interfaces/payments/cards/ICardMetadata';
@@ -36,7 +36,7 @@ import { CommonError } from '../util/errors';
 
 const messaging = admin.messaging();
 
-const getNameString = (userData: IUser) =>
+const getNameString = (userData: User) =>
   !userData.firstName && !userData.lastName
     ? 'A Common member'
     : `${userData.firstName || ''} ${userData.lastName || ''}`;
@@ -49,7 +49,7 @@ const getNameString = (userData: IUser) =>
  * @param  path       - the path for the notification navigation
  * @param  type       - the type of the item -> discussion, comment, proposals
  */
-const notifyModerators = (reporter: IUser, commonData: Common, path: string, type: string): Record<string, string> => ({
+const notifyModerators = (reporter: User, commonData: Common, path: string, type: string): Record<string, string> => ({
   title: `A ${type} was reported`,
   body: `The member ${getNameString(reporter)} reported a ${type} in "${commonData.name}"`,
   image: commonData.image || '',
@@ -67,7 +67,7 @@ export const notifyData: Record<string, IEventObject> = {
     },
     email: ({ commonData, userData }: {
       commonData: Common;
-      userData: IUser;
+      userData: User;
     }): IDynamicTemplateArgs[] => {
       return [
         {
@@ -123,7 +123,7 @@ export const notifyData: Record<string, IEventObject> = {
     },
     email: ({ commonData, userData }: {
       commonData: Common,
-      userData: IUser,
+      userData: User,
     }): IDynamicTemplateArgs => {
       return {
         dest: userData.email,
@@ -150,7 +150,7 @@ export const notifyData: Record<string, IEventObject> = {
     notification: async ({ proposalData, commonData, userData }: {
       proposalData: FundsAllocation;
       commonData: Common;
-      userData: IUser;
+      userData: User;
     }) => {
       return {
         title: 'A new funding proposal in your Common!',
@@ -181,7 +181,7 @@ export const notifyData: Record<string, IEventObject> = {
     },
     email: ({ commonData, userData }: {
       commonData: Common;
-      userData: IUser;
+      userData: User;
     }): IDynamicTemplateArgs => {
       return {
         dest: userData.email,
@@ -219,7 +219,7 @@ export const notifyData: Record<string, IEventObject> = {
     notification: async ({ reporter, commonData, path }): Promise<Record<string, string>> => notifyModerators(reporter, commonData, path, 'comment'),
     email: ({ commonData, reporter }: {
       commonData: Common;
-      reporter: IUser;
+      reporter: User;
     }): IDynamicTemplateArgs => {
       return {
         dest: env.mail.adminMail,
@@ -257,7 +257,7 @@ export const notifyData: Record<string, IEventObject> = {
     notification: async ({ reporter, commonData, path, type }): Promise<Record<string, string>> => notifyModerators(reporter, commonData, path, type),
     email: ({ commonData, reporter }: {
       commonData: Common;
-      reporter: IUser;
+      reporter: User;
     }): IDynamicTemplateArgs => {
       return {
         dest: env.mail.adminMail,
@@ -296,7 +296,7 @@ export const notifyData: Record<string, IEventObject> = {
     notification: async ({ reporter, commonData, path }): Promise<Record<string, string>> => notifyModerators(reporter, commonData, path, 'post'),
     email: ({ commonData, reporter }: {
       commonData: Common;
-      reporter: IUser;
+      reporter: User;
     }): IDynamicTemplateArgs => {
       return {
         dest: env.mail.adminMail,
@@ -346,7 +346,7 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     email: ({ proposalOwnerData, proposalData, commonData }: {
-      proposalOwnerData: IUser;
+      proposalOwnerData: User;
       proposalData: FundsAllocation;
       commonData: Common;
       cardMetadata: ICardMetadata;
@@ -429,7 +429,7 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     email: ({ user, proposal, common }: {
-      user: IUser;
+      user: User;
       proposal: FundsAllocation;
       common: Common;
     }): IDynamicTemplateArgs => ({
@@ -469,7 +469,7 @@ export const notifyData: Record<string, IEventObject> = {
     },
     email: ({ commonData, userData }: {
       commonData: Common;
-      userData: IUser;
+      userData: User;
     }): IDynamicTemplateArgs => {
       return {
         dest: userData.email,
@@ -519,7 +519,7 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     notification: async ({ sender, commonData, path }: {
-      sender: IUser;
+      sender: User;
       commonData: Common;
       path: string;
     }): Promise<Record<string, string>> => (
@@ -545,7 +545,7 @@ export const notifyData: Record<string, IEventObject> = {
     },
     notification: async ({ discussion, creator, commonData, path }: {
       discussion: Discussion;
-      creator: IUser;
+      creator: User;
       commonData: Common;
       path: string;
     }): Promise<Record<string, string>> => (
@@ -567,7 +567,7 @@ export const notifyData: Record<string, IEventObject> = {
     },
     email: ({ commonData, userData }: {
       commonData: Common;
-      userData: IUser;
+      userData: User;
     }): IDynamicTemplateArgs => {
       return {
         dest: userData.email,
@@ -586,22 +586,24 @@ export const notifyData: Record<string, IEventObject> = {
     data: async (subscriptionId: string) => {
       const subscription = await subscriptionDb.get(subscriptionId, true);
       const user = await userDb.get(subscription.userId, true);
+      const common = await commonsDb.get(subscription.commonId, true);
+
       return {
-        subscription,
+        common,
         user
       };
     },
-    email: ({ subscription, user }: {
-      subscription: ISubscription;
-      user: IUser;
+    email: ({ user, common }: {
+      user: User;
+      common: Common;
     }): IDynamicTemplateArgs => ({
       dest: user.email,
       templateId: EMAIL_TEMPLATE_IDS.SUBSCRIPTION_CHARGE_FAILED_USER_EN,
       templateName: "SUBSCRIPTION_CHARGE_FAILED_USER_EN",
       dynamicTemplateData: {
         firstName: user.firstName,
-        commonName: subscription.metadata.common.name,
-        commonLink: getCommonLink(subscription.metadata.common.id),
+        commonName: common.name,
+        commonLink: getCommonLink(common.id),
         fromEmail: env.mail.payoutEmail,
       }
     })
@@ -610,14 +612,18 @@ export const notifyData: Record<string, IEventObject> = {
     data: async (subscriptionId: string) => {
       const subscription = await subscriptionDb.get(subscriptionId, true);
       const user = await userDb.get(subscription.userId, true);
+      const common = await commonsDb.get(subscription.commonId, true);
+
       return {
         subscription,
-        user
+        user,
+        common
       };
     },
-    email: ({ subscription, user }: {
-      subscription: ISubscription;
-      user: IUser;
+    email: ({ subscription, user, common }: {
+      subscription: Subscription;
+      user: User;
+      common: Common;
     }): IDynamicTemplateArgs => ({
       dest: user.email,
       templateId: EMAIL_TEMPLATE_IDS.SUBSCRIPTION_CANCELED_USER_EN,
@@ -625,8 +631,8 @@ export const notifyData: Record<string, IEventObject> = {
       dynamicTemplateData: {
         firstName: user.firstName,
         dueDate: moment(subscription.dueDate.toDate()).format('MMMM D, YYYY'),
-        commonName: subscription.metadata.common.name,
-        commonLink: getCommonLink(subscription.metadata.common.id),
+        commonName: common.name,
+        commonLink: getCommonLink(common.id),
         fromEmail: env.mail.payoutEmail,
       }
     })
@@ -641,30 +647,31 @@ export const notifyData: Record<string, IEventObject> = {
 
       const subscription = await subscriptionDb.get(payment.subscriptionId, true);
       const user = await userDb.get(subscription.userId, true);
-      const commonData = subscription.metadata.common;
+      const common = await commonsDb.get(subscription.commonId, true);
 
       return {
         subscription,
         user,
         card,
-        commonData
+        common
       };
     },
-    email: ({ subscription, user, card }: {
-      subscription: ISubscription;
-      user: IUser;
+    email: ({ subscription, user, card, common }: {
+      subscription: Subscription;
+      user: User;
       card: ICard;
+      common: Common;
     }): IDynamicTemplateArgs => ({
       dest: user.email,
       templateId: EMAIL_TEMPLATE_IDS.SUBSCRIPTION_CHARGE_SUCCESS_USER_EN,
       templateName: "SUBSCRIPTION_CHARGE_SUCCESS_USER_EN",
       dynamicTemplateData: {
         firstName: user.firstName,
-        commonName: subscription.metadata.common.name,
-        commonLink: getCommonLink(subscription.metadata.common.id),
+        commonName: common.name,
+        commonLink: getCommonLink(subscription.commonId),
         chargeDate: moment(new Date()).format('MMMM D, YYYY'),
         lastDigits: card.metadata.digits,
-        chargeAmount: (subscription.amount / 100).toLocaleString(LocaleString.il, { style: 'currency', currency: CURRENCIES.ILS }),
+        chargeAmount: (subscription.price.amount / 100).toLocaleString(LocaleString.il, { style: 'currency', currency: subscription.price.currency }),
         fromEmail: env.mail.payoutEmail,
       }
     })
@@ -728,7 +735,7 @@ export const notifyData: Record<string, IEventObject> = {
     email: (
       eventNotifyData:
         {
-          proposerData: IUser;
+          proposerData: User;
           proposalData: FundsAllocation;
         }
         | null
@@ -765,8 +772,8 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     email: ({ proposalOwnerData, commonOwnerData, proposalData }: {
-      proposalOwnerData: IUser;
-      commonOwnerData: IUser;
+      proposalOwnerData: User;
+      commonOwnerData: User;
       proposalData: FundsAllocation;
     }): IDynamicTemplateArgs[] => {
 
@@ -852,7 +859,7 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     email: ({ proposerData, proposalData }: {
-      proposerData: IUser;
+      proposerData: User;
       proposalData: FundsAllocation;
     }): IDynamicTemplateArgs[] => {
 
@@ -894,7 +901,7 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     email: ({ user }: {
-      user: IUser;
+      user: User;
     }): IDynamicTemplateArgs => ({
       dest: user.email,
       templateId: EMAIL_TEMPLATE_IDS.PAYME_SELLER_VALIDATION_WARNING_USER_EN,
@@ -914,7 +921,7 @@ export const notifyData: Record<string, IEventObject> = {
       };
     },
     email: ({ user }: {
-      user: IUser;
+      user: User;
     }): IDynamicTemplateArgs => ({
       dest: user.email,
       templateId: EMAIL_TEMPLATE_IDS.PAYME_SELLER_VALIDATION_REJECTED_USER_EN,

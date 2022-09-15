@@ -6,7 +6,7 @@ import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 
 import { responseExecutor } from '../../../util';
 import { CommonError } from '../../../util/errors';
-import { proposalsDb } from '../../db';
+import { proposalsDb } from '../../db/proposals';
 
 import { retract as retractService } from '../../services/proposals/retract'
 

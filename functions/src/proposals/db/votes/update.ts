@@ -2,7 +2,7 @@ import { firestore } from 'firebase-admin';
 import { BaseEntity } from '../../../shared/interfaces';
 import { Vote } from '../../../shared/interfaces/Vote';
 import { ArgumentError } from '../../../util/errors';
-import { VotesSubcollection } from "../votes/"
+import { VotesSubcollection } from "../votes/VotesSubcollection"
 
 interface UpdateVote {
     vote: Partial<Omit<Vote, keyof BaseEntity>>

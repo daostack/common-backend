@@ -1,7 +1,7 @@
 import { CommonError } from '../../util/errors';
 import { Common } from '../../shared/interfaces/commons/Common';
 import { SearchCommonsOptions } from '../../shared/interfaces/commons/SearchCommonsOptions';
-import { CommonsCollection } from './';
+import { CommonsCollection } from './CommonsCollection';
 
 /**
  * Returns array of all commons matching the criteria

@@ -1,23 +1,23 @@
 import { Common } from '../shared/interfaces/commons/Common';
 import { Discussion } from '../shared/interfaces/discussions/Discussion';
 import { DiscussionMessage } from '../shared/interfaces/discussions/DiscussionMessage';
-import { proposalsDb } from '../proposals/db';
+import { proposalsDb } from '../proposals/db/proposals';
 import { commonsDb } from '../commons/db';
 import { subscriptionDb } from '../subscriptions/db';
 import { paymentDb } from '../payments/db/payments';
 import { discussionDb, discussionMessageDb } from '../discussion/db';
 import { NOTIFICATIONS_CONFIG } from '../shared/configs/NOTIFICATIONS_CONFIG';
-import { IPayment } from '../shared/interfaces/payments/IPayment';
+import { Payment } from '../shared/interfaces/payments/Payment';
 import { getCommonNotificationModerators } from '../commons/business';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
 import { Proposal } from '../shared/interfaces/proposals/Proposal';
-import { ISubscription } from '../shared/interfaces/subscriptions/ISubscription';
+import { Subscription } from '../shared/interfaces/subscriptions/Subscription';
 import { IEventData } from '../shared/interfaces/events/IEventData';
 import { MemberAdmittance } from '../shared/interfaces/governance/proposals/MemberAdmittance';
 import { FundsAllocation } from '../shared/interfaces/governance/proposals/FundsAllocation';
-import { CommonMembersSubcollection } from '../commons/db/commonMembers';
+import { CommonMembersSubcollection } from "../commons/db/commonMembers/CommonMembersSubcollection"
 import { ACTIONS } from '../shared/enums/governance/ACTIONS';
-import { IUser } from '../shared/interfaces';
+import { User } from '../shared/interfaces';
 import { firestore } from 'firebase-admin';
 import { userDb } from '../users/db';
 
@@ -149,7 +149,7 @@ export const eventData: Partial<Record<EVENT_TYPES, IEventData>> = {
 
     notifyUserFilter: async (common: Common) => {
       const allUsers = await userDb.getMany({});
-      const usersId = allUsers.map((user: IUser) => user.uid);
+      const usersId = allUsers.map((user: User) => user.uid);
       return excludeOwner(usersId, common.founderId);
     }
   },
@@ -191,21 +191,21 @@ export const eventData: Partial<Record<EVENT_TYPES, IEventData>> = {
   [EVENT_TYPES.SUBSCRIPTION_CANCELED_BY_PAYMENT_FAILURE]: {
     eventObject: async (subscriptionId: string) => (await subscriptionDb.get(subscriptionId, true)),
 
-    notifyUserFilter: async (subscription: ISubscription) => {
+    notifyUserFilter: async (subscription: Subscription) => {
       return [subscription.userId];
     }
   },
   [EVENT_TYPES.SUBSCRIPTION_PAYMENT_CONFIRMED]: {
     eventObject: async (paymentId: string) => (await paymentDb.get(paymentId, true)),
 
-    notifyUserFilter: async (payment: IPayment) => {
+    notifyUserFilter: async (payment: Payment) => {
       return [payment.userId];
     }
   },
   [EVENT_TYPES.SUBSCRIPTION_CANCELED_BY_USER]: {
     eventObject: async (subscriptionId: string) => (await subscriptionDb.get(subscriptionId, true)),
 
-    notifyUserFilter: async (subscription: ISubscription) => {
+    notifyUserFilter: async (subscription: Subscription) => {
       return [subscription.userId];
     }
   },
