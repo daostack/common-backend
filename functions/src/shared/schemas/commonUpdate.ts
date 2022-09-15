@@ -1,5 +1,4 @@
-import { object, string, array } from 'yup';
-import { unstructuredRule } from './governance/governanceTemplate/unstructuredRules';
+import { object, string } from 'yup';
 
 
 export const commonUpdateDataValidationScheme = object({
@@ -15,9 +14,5 @@ export const commonUpdateDataValidationScheme = object({
     description: string().optional(),
     image: string().url().optional(),
     links: string().url().optional(),
-    rules: array().of(unstructuredRule).when('useTemplate', {
-      is: true,
-      then: (array: any) => array.min(1).max(32).required()
-    })
-  })
+  }).required(),
 });
