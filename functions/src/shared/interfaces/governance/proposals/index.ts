@@ -5,7 +5,6 @@ import { MemberAdmittance } from "./MemberAdmittance"
 import { AssignCircle } from "./AssignCircle"
 import { RemoveCircle } from "./RemoveCircle"
 import { BasicArgsProposal } from '../../../schemas/governance/basicArgsProposal'
-import { CircleIndex } from '../Circles'
 import { Survey } from "./Survey";
 import { CreateCircle } from "./CreateCircle";
 import { DeleteCommon } from "./DeleteCommon";
@@ -39,7 +38,7 @@ export interface Proposals {
     [PROPOSALS.FUNDS_ALLOCATION]: GovDefinitionFundsAllocation
     [PROPOSALS.CREATE_CIRCLE]: GovDefinitionCreateCircle
     [PROPOSALS.DELETE_COMMON]: GovDefinitionDeleteCommon
-    [PROPOSALS.ASSIGN_CIRCLE]: { [K in CircleIndex]?: GovDefinitionAssignCircle }
-    [PROPOSALS.REMOVE_CIRCLE]: { [K in CircleIndex]?: GovDefinitionRemoveCircle }
+    [PROPOSALS.ASSIGN_CIRCLE]: Partial<Record<string, GovDefinitionAssignCircle>>
+    [PROPOSALS.REMOVE_CIRCLE]: Partial<Record<string, GovDefinitionRemoveCircle>>
     // Expended for each proposal
 }

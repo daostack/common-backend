@@ -18,7 +18,7 @@ export const validateVote = async (proposalId: string, voterId: string) => {
 
     hasPermission({ commonMember, key: ACTIONS.CREATE_VOTE }, true)
 
-    if (!proposal.global.weights.find(({ circles }) => commonMember.circles & circles)) throw new CommonError("User has no voting weight", { proposalId, voterId })
+    if (!proposal.global.weights.find(({ circles }) => commonMember.circles.bin & circles.bin)) throw new CommonError("User has no voting weight", { proposalId, voterId })
 
     if (proposal.state !== PROPOSAL_STATE.VOTING) throw new CommonError("Proposal is not in voting", { proposalId, voterId })
 

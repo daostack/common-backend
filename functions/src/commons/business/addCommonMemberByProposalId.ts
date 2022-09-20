@@ -13,6 +13,8 @@ import { createSubscription } from '../../subscriptions/business/createSubscript
 import dayjs from 'dayjs';
 import { v4 } from 'uuid';
 import { CONTRIBUTION_SOURCE_TYPE } from '../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
+import { governanceDb } from '../../governance/db';
+import { circleIndexGuard } from '../../util/circleIndexGuard';
 
 export const addCommonMemberByProposalId = async (proposalId: string) => {
   const proposal = await proposalsDb.get(proposalId, true) as MemberAdmittance;
@@ -30,6 +32,12 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
     const { feeMonthly, feeOneTime, proposerId, commonId } = args
 
     const common = await commonsDb.get(commonId, true);
+
+    const governance = await governanceDb.get({ commonId }, true)
+
+    const circleIndex = Object.entries(governance.circles).find(circle => circle[1].id === proposal.local.defaultCircle)
+
+    if (!circleIndex) throw new CommonError("Could not find default circle", { proposal })
 
     if (minFeeMonthly?.amount) {
       if (!feeMonthly || feeMonthly < minFeeMonthly)
@@ -82,7 +90,7 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
       }
     );
 
-    await addCommonMember(common, proposal.data.args.proposerId, [proposal.local.defaultCircle], {});
+    await addCommonMember(common, proposal.data.args.proposerId, [circleIndexGuard(circleIndex[0])], {});
 
     await proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.COMPLETED })
 

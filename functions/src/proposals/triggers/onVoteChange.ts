@@ -38,7 +38,7 @@ export const onVoteChange = functions.firestore
             const commonMember = await CommonMembersSubcollectionDb.get({ userId: vote.voterId, commonId: common.id }, true);
 
             const votes = processVote({
-              commonMemberCircles: commonMember.circles,
+              commonMemberCircles: commonMember.circles.bin,
               proposalWeights: proposal.global.weights,
               proposalVotes: proposal.votes,
               voteOutcome: vote.outcome

@@ -31,18 +31,18 @@ export const updateVote = async ({ proposalId, outcome, voterId }: UpdateVote) =
     });
 
 
-    const weight = proposal.global.weights.find(({ circles }) => commonMember.circles & circles)
+    const weight = proposal.global.weights.find(({ circles }) => commonMember.circles.bin & circles.bin)
 
     if (!weight) throw new CommonError("weight not found", proposal);
 
-    const { circles: circleBin } = weight;
+    const { circles: circlesMap } = weight;
 
-    const prevCircleOutcomeCount = proposal.votes.circles?.[circleBin]?.[vote.outcome];
+    const prevCircleOutcomeCount = proposal.votes.circles?.[circlesMap.bin]?.[vote.outcome];
 
     await proposalsDb.transactional.update(transaction, proposal.id, {
       votes: {
         circles: {
-          [circleBin]: {
+          [circlesMap.bin]: {
             [vote.outcome]: prevCircleOutcomeCount > 0 ? prevCircleOutcomeCount - 1 : 0
           }
         },
