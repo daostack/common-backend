@@ -276,6 +276,18 @@ export const DSGTemplate = {
       },
       "local": {},
       "limitations": {}
+    },
+    "DELETE_COMMON": {
+      "global": {
+        "weights": [{ "circles": [3], "value": 100 }],
+        "quorum": 60,
+        "minApprove": 50,
+        "maxReject": 20,
+        "votingDuration": 48,
+        "discussionDuration": 0
+      },
+      "local": {},
+      "limitations": {}
     }
   }
 } as GovernanceTemplate

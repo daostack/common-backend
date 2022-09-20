@@ -7,6 +7,7 @@ import { votesSubcollectionDb } from "../../db/votes"
 import { CommonMember } from "../../../shared/interfaces/commons/CommonMember"
 import { firestore } from "firebase-admin"
 import { Vote } from "../../../shared/interfaces"
+import { CirclesMap } from "../../../shared/interfaces/governance/Circles";
 
 interface ResetVotes {
     commonId: string,
@@ -35,11 +36,11 @@ export const resetVoteForUserOnProposals = async ({ proposalId, commonId, common
         const vote = await votesSubcollectionDb.transactional.get({ transaction, proposalId: countdownProposal.id, userId: commonMember.userId }, false)
 
         if (vote) {
-            const weight = countdownProposal.global.weights.find(({ circles }) => commonMember.circles & circles)
+            const weight = countdownProposal.global.weights.find(({ circles }) => commonMember.circles.bin & circles.bin)
 
             if (weight) {
-                const { circles: circleBin } = weight
-                return { countdownProposal, vote, circleBin }
+                const { circles } = weight
+                return { countdownProposal, vote, circles }
             }
 
             else return
@@ -52,14 +53,14 @@ export const resetVoteForUserOnProposals = async ({ proposalId, commonId, common
 
         if (!proposalElement) return
 
-        const { countdownProposal, vote, circleBin } = proposalElement
+        const { countdownProposal, vote, circles } = proposalElement
 
-        const prevCircleOutcomeCount = countdownProposal.votes.circles?.[circleBin]?.[vote.outcome];
+        const prevCircleOutcomeCount = countdownProposal.votes.circles?.[circles.bin]?.[vote.outcome];
 
         await proposalsDb.transactional.update(transaction, countdownProposal.id, {
             votes: {
                 circles: {
-                    [circleBin]: {
+                    [circles.bin]: {
                         [vote.outcome]: prevCircleOutcomeCount > 0 ? prevCircleOutcomeCount - 1 : 0
                     }
                 },
@@ -72,6 +73,6 @@ export const resetVoteForUserOnProposals = async ({ proposalId, commonId, common
     return proposalsVotedOn.filter(d => d !== undefined) as {
         countdownProposal: Proposal;
         vote: Vote;
-        circleBin: number;
+        circles: CirclesMap;
     }[]
 }

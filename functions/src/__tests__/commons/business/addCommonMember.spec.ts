@@ -73,17 +73,19 @@ describe("addCommonMember", () => {
         governanceCollectionStub = sinon.stub(governanceDb, 'get')
             .callsFake(async (_args) => {
                 return {
-                    circles: [{
-                        name: "test",
-                        reputation: {},
-                        allowedActions: {
-                            VIEW_PROPOSAL: true
-                        },
-                        allowedProposals: {
-                            FUNDS_ALLOCATION: true
-                        },
-                        id: "test"
-                    }]
+                    circles: {
+                        0: {
+                            name: "test",
+                            reputation: {},
+                            allowedActions: {
+                                VIEW_PROPOSAL: true
+                            },
+                            allowedProposals: {
+                                FUNDS_ALLOCATION: true
+                            },
+                            id: "test"
+                        }
+                    }
                 } as unknown as Governance
             })
 
@@ -135,8 +137,7 @@ describe("addCommonMember", () => {
             commonId: 'test-common-id',
             commonMember: {
                 userId: 'user',
-                circles: 2147483648,
-                circlesIds: ['test'],
+                circles: { bin: 2147483648, map: { 0: 'test' } },
                 allowedActions: { VIEW_PROPOSAL: true },
                 allowedProposals: { FUNDS_ALLOCATION: true },
                 reputation: {}

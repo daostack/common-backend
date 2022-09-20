@@ -1,5 +1,5 @@
 import { merge } from "lodash";
-import { Circle, CircleIndex } from "../../shared/interfaces/governance/Circles";
+import { CircleIndex, Circles } from "../../shared/interfaces/governance/Circles";
 import { circleIndexGuard } from "../circleIndexGuard";
 import { CommonError } from "../errors";
 import { generateCirclesBinaryNumber, numberToBinary } from "./circlesBinary";
@@ -10,7 +10,7 @@ export enum SET_CIRCLES_BINARY_ACTION {
 }
 
 interface SetCirclesByBinary {
-    govCircles: Circle[]
+    govCircles: Circles
     commonMemberCircles: number
     index: CircleIndex,
     action: SET_CIRCLES_BINARY_ACTION
@@ -40,15 +40,22 @@ export const setCircleByBinaryIndex = (payload: SetCirclesByBinary) => {
 
     let allowedProposals = {}
     let allowedActions = {}
+    const map: Partial<Record<CircleIndex, string>> = {}
 
     const circles = Array.from(numberToBinary(newCircleBinary), Number)
 
     circles.forEach((bin, index) => {
-        if (bin) {
-            allowedActions = merge(allowedActions, govCircles[index].allowedActions)
-            allowedProposals = merge(allowedProposals, govCircles[index].allowedProposals)
+        const circle = govCircles[circleIndexGuard(index)]
+
+        if (bin && circle) {
+            allowedActions = merge(allowedActions, circle.allowedActions)
+            allowedProposals = merge(allowedProposals, circle.allowedProposals)
+
+            map[circleIndexGuard(index)] = circle.id
         }
     })
 
-    return { allowedActions, allowedProposals, newCircleBinary }
+    return {
+        allowedActions, allowedProposals, newCircles: { bin: newCircleBinary, map }
+    }
 }

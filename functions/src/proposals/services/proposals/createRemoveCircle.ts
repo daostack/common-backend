@@ -28,23 +28,21 @@ export const createRemoveCircle = async (payload: RemoveCircleArgs) => {
 
     const governance = await governanceDb.get({ commonId }, true)
 
-    const { circleIndex } = findGovCircleWithIndex(governance.circles, circleId, true)
-
-    if (isNaN(circleIndex)) throw new ArgumentError("circleId", circleId)
+    const { circleIndex } = findGovCircleWithIndex(governance.circles, circleId)
 
     const commonMember = await CommonMembersSubcollectionDb.get({ userId: proposerId, commonId }, true)
 
     const proposedCommonMember = await CommonMembersSubcollectionDb.get({ userId, commonId }, true)
 
-    const binaryCirclesArray = Array.from(numberToBinary(proposedCommonMember.circles), Number);
+    const binaryCirclesArray = Array.from(numberToBinary(proposedCommonMember.circles.bin), Number);
 
     if (!binaryCirclesArray[circleIndex]) throw new CommonError('user is not in the circle', payload)
 
-    if (commonMember?.allowedProposals?.REMOVE_CIRCLE && !commonMember.allowedProposals.REMOVE_CIRCLE[circleIndex])
+    if (commonMember?.allowedProposals?.REMOVE_CIRCLE && !commonMember.allowedProposals.REMOVE_CIRCLE[circleId])
         throw new ArgumentError("User cant propose removal of circle", { circleId, proposerId })
 
     if (governance?.proposals?.REMOVE_CIRCLE) {
-        const proposalGovDefinition = governance?.proposals?.REMOVE_CIRCLE[circleIndex]
+        const proposalGovDefinition = governance?.proposals?.REMOVE_CIRCLE[circleId]
 
         if (typeof proposalGovDefinition === "undefined")
             throw new CommonError("Governance definition not found", { payload })

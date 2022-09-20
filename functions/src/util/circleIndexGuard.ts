@@ -1,8 +1,10 @@
 import { CircleIndex } from "../shared/interfaces/governance/Circles"
 import { CommonError } from "./errors"
 
-export const circleIndexGuard = (n: number) => {
-    if (n < 0 || n > 31) throw new CommonError("Circle index (n < 0 || n > 31) validation failed", n)
+export const circleIndexGuard = (n: number | string) => {
+    const castedN = Number(n)
 
-    return n as CircleIndex;
+    if (castedN < 0 || castedN > 31) throw new CommonError("Circle index (n < 0 || n > 31) validation failed", { n, castedN })
+
+    return castedN as CircleIndex;
 }

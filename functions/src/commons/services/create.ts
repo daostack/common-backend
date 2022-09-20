@@ -77,7 +77,7 @@ export const create = async (payload: CreateCommonPayload) => {
 
         const governance = await governanceService.create(structuredGovernance)
 
-        const circles = governance.circles.map((_c, index) => circleIndexGuard(index))
+        const circles = Object.keys(governance.circles).map((index) => circleIndexGuard(Number(index)))
 
         await addCommonMember(common, userId, circles, {})
 
