@@ -39,6 +39,6 @@ export interface Proposals {
     [PROPOSALS.CREATE_CIRCLE]: GovDefinitionCreateCircle
     [PROPOSALS.DELETE_COMMON]: GovDefinitionDeleteCommon
     [PROPOSALS.ASSIGN_CIRCLE]: Partial<Record<string, GovDefinitionAssignCircle>>
-    [PROPOSALS.REMOVE_CIRCLE]: Partial<Record<string, GovDefinitionAssignCircle>>
+    [PROPOSALS.REMOVE_CIRCLE]: Partial<Record<string, GovDefinitionRemoveCircle>>
     // Expended for each proposal
 }
