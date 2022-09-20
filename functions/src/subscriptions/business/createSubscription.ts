@@ -6,7 +6,6 @@ import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
 import { createEvent } from '../../util/db/eventDbService';
 import { subscriptionDb } from '../db';
-import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
 import { CONTRIBUTION_SOURCE_TYPE } from '../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
 import { Price } from '../../shared/schemas/price';
 import dayjs from 'dayjs';
@@ -70,8 +69,6 @@ export const createSubscription = async ({
     sessionId: v4(),
     contributionSourceType
   });
-
-  if (payment.status === PAYMENT_STATUSES.PENDING) await subscriptionDb.delete(subscription.id);
 
   return payment;
 };
