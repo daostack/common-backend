@@ -53,4 +53,4 @@ const migration = async (commonId: string) => {
 
 }
 
-migration('')
+// migration('')

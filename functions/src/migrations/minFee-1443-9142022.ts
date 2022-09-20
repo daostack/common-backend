@@ -96,8 +96,8 @@ const subscriptionsMigration = async () => {
     }
 }
 
-(async () => {
-    await governanceMigration();
-    await paymentsMigration();
-    await subscriptionsMigration();
-})()
+// (async () => {
+//     await governanceMigration();
+//     await paymentsMigration();
+//     await subscriptionsMigration();
+// })()

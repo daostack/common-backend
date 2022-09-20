@@ -42,7 +42,10 @@ export interface GlobalDefinition {
     maxReject: number   // weight based percentage
 }
 
-export interface Weight { circles: CirclesMap, value: number }
+export interface Weight {
+    circles: CirclesMap,
+    value: number
+}
 export interface BaseProposal extends BaseEntity {
     global: GlobalDefinition
 
