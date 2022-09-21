@@ -8,6 +8,7 @@ import { commonApp, commonRouter } from '../util';
 
 import * as triggers from './triggers';
 import * as crons from './crons';
+import { action } from './controllers/proposals/action';
 
 const proposalsRouter = commonRouter();
 
@@ -17,6 +18,8 @@ proposalsRouter.patch('/vote', updateVote);
 
 proposalsRouter.post('/create', createProposal);
 proposalsRouter.post('/retract', retractProposal);
+
+proposalsRouter.post('/action', action);
 
 
 export const proposalsApp = functions.runWith(RUNTIME_OPTIONS).https.onRequest(commonApp(proposalsRouter));
