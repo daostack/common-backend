@@ -117,10 +117,10 @@ export const createCircle = async (proposalId: string) => {
                     const circleAllowedProposals = circle.allowedProposals?.ASSIGN_CIRCLE;
 
                     if (typeof circleAllowedProposals === 'undefined') {
-                        circle.allowedProposals.ASSIGN_CIRCLE = { [newCircleIndex]: true }
+                        circle.allowedProposals.ASSIGN_CIRCLE = { [newCircle.id]: true }
                     }
                     else {
-                        circleAllowedProposals[newCircleIndex] = true
+                        circleAllowedProposals[newCircle.id] = true
                     }
                 }
 
@@ -128,10 +128,10 @@ export const createCircle = async (proposalId: string) => {
                     const circleAllowedProposals = circle.allowedProposals?.REMOVE_CIRCLE;
 
                     if (typeof circleAllowedProposals === 'undefined') {
-                        circle.allowedProposals.REMOVE_CIRCLE = { [newCircleIndex]: true }
+                        circle.allowedProposals.REMOVE_CIRCLE = { [newCircle.id]: true }
                     }
                     else {
-                        circleAllowedProposals[newCircleIndex] = true
+                        circleAllowedProposals[newCircle.id] = true
                     }
                 }
 
@@ -139,8 +139,8 @@ export const createCircle = async (proposalId: string) => {
                     const currentProposalDefinition = governance.proposals.ASSIGN_CIRCLE
 
                     if (typeof currentProposalDefinition === 'undefined') throw new CommonError("Proposal wasnt found on gov!", { type: PROPOSALS.ASSIGN_CIRCLE, existingCircle });
-                    if (typeof currentProposalDefinition[circleIndex] === 'undefined') throw new CommonError("Proposal wasnt found on gov!", { type: PROPOSALS.ASSIGN_CIRCLE, existingCircle });
-                    const { global: { weights } } = currentProposalDefinition[circleIndex] as AssignCircle
+                    if (typeof currentProposalDefinition[circle.id] === 'undefined') throw new CommonError("Proposal wasnt found on gov!", { type: PROPOSALS.ASSIGN_CIRCLE, existingCircle });
+                    const { global: { weights } } = currentProposalDefinition[circle.id] as AssignCircle
 
                     if (weights.length > 1) throw new CommonError("Cannot change circle weight calculation for non 100% weight definition", { proposalKey: PROPOSALS.ASSIGN_CIRCLE, proposalId })
 
@@ -153,10 +153,10 @@ export const createCircle = async (proposalId: string) => {
                     })
 
                     if (typeof newProposalWeights.ASSIGN_CIRCLE === 'undefined') {
-                        newProposalWeights.ASSIGN_CIRCLE = { [circleIndex]: { global: { weights: [{ [newCircles.bin]: 100 }] } } }
+                        newProposalWeights.ASSIGN_CIRCLE = { [circle.id]: { global: { weights: [{ [newCircles.bin]: 100 }] } } }
                     }
                     else {
-                        newProposalWeights.ASSIGN_CIRCLE[circleIndex] = { global: { weights: [{ [newCircles.bin]: 100 }] } }
+                        newProposalWeights.ASSIGN_CIRCLE[circle.id] = { global: { weights: [{ [newCircles.bin]: 100 }] } }
                     }
 
                 }
@@ -165,8 +165,8 @@ export const createCircle = async (proposalId: string) => {
                     const currentProposalDefinition = governance.proposals.REMOVE_CIRCLE
 
                     if (typeof currentProposalDefinition === 'undefined') throw new CommonError("Proposal wasnt found on gov!", { type: PROPOSALS.REMOVE_CIRCLE, existingCircle });
-                    if (typeof currentProposalDefinition[circleIndex] === 'undefined') throw new CommonError("Proposal wasnt found on gov!", { type: PROPOSALS.REMOVE_CIRCLE, existingCircle });
-                    const { global: { weights } } = currentProposalDefinition[circleIndex] as AssignCircle
+                    if (typeof currentProposalDefinition[circle.id] === 'undefined') throw new CommonError("Proposal wasnt found on gov!", { type: PROPOSALS.REMOVE_CIRCLE, existingCircle });
+                    const { global: { weights } } = currentProposalDefinition[circle.id] as AssignCircle
 
                     if (weights.length > 1) throw new CommonError("Cannot change circle weight calculation for non 100% weight definition", { proposalKey: PROPOSALS.REMOVE_CIRCLE, proposalId })
 
@@ -179,10 +179,10 @@ export const createCircle = async (proposalId: string) => {
                     })
 
                     if (typeof newProposalWeights.REMOVE_CIRCLE === 'undefined') {
-                        newProposalWeights.REMOVE_CIRCLE = { [circleIndex]: { global: { weights: [{ circles: newCircles, value: 100 }] } } }
+                        newProposalWeights.REMOVE_CIRCLE = { [circle.id]: { global: { weights: [{ circles: newCircles, value: 100 }] } } }
                     }
                     else {
-                        newProposalWeights.REMOVE_CIRCLE[circleIndex] = { global: { weights: [{ circles: newCircles, value: 100 }] } }
+                        newProposalWeights.REMOVE_CIRCLE[circle.id] = { global: { weights: [{ circles: newCircles, value: 100 }] } }
                     }
 
                 }
@@ -194,17 +194,17 @@ export const createCircle = async (proposalId: string) => {
                 existingCircleChanges.forEach(existing => {
                     if (Object.values(commonMember.circles.map).find(id => id === existing.id)) {
                         if (existing.allowedAssignProposal && typeof allowedProposals.ASSIGN_CIRCLE === 'undefined') {
-                            allowedProposals.ASSIGN_CIRCLE = { [newCircleIndex]: true }
+                            allowedProposals.ASSIGN_CIRCLE = { [newCircle.id]: true }
                         }
                         else if (existing.allowedAssignProposal && allowedProposals.ASSIGN_CIRCLE) {
-                            allowedProposals.ASSIGN_CIRCLE[newCircleIndex] = true
+                            allowedProposals.ASSIGN_CIRCLE[newCircle.id] = true
                         }
 
                         if (existing.removeProposalWeights && typeof allowedProposals.REMOVE_CIRCLE === 'undefined') {
-                            allowedProposals.REMOVE_CIRCLE = { [newCircleIndex]: true }
+                            allowedProposals.REMOVE_CIRCLE = { [newCircle.id]: true }
                         }
                         else if (allowedProposals.REMOVE_CIRCLE) {
-                            allowedProposals.REMOVE_CIRCLE[newCircleIndex] = true
+                            allowedProposals.REMOVE_CIRCLE[newCircle.id] = true
                         }
                     }
                 })
