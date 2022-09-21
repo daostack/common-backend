@@ -99,7 +99,8 @@ export const governanceMVPTemplate = {
         "ASSIGN_CIRCLE": [1, 2],
         "REMOVE_CIRCLE": [1, 2],
         "SURVEY": true,
-        "FUNDS_ALLOCATION": true
+        "FUNDS_ALLOCATION": true,
+        "DELETE_COMMON": true
       },
       "assignProposalDefinition": {
         "global": {
