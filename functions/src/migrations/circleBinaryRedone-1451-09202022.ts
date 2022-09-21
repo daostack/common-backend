@@ -101,7 +101,8 @@ const governanceMigration = async () => {
                                         (prev, [index, _bool]) => {
                                             return {
                                                 ...prev,
-                                                [governance.circles[index].id]: true
+                                                [governance.circles[index].id]: true,
+                                                [index]: firestore.FieldValue.delete()
                                             }
                                         }, {}
                                     ))
@@ -119,7 +120,8 @@ const governanceMigration = async () => {
                                         (prev, [index, _bool]) => {
                                             return {
                                                 ...prev,
-                                                [governance.circles[index].id]: true
+                                                [governance.circles[index].id]: true,
+                                                [index]: firestore.FieldValue.delete()
                                             }
                                         }, {}
                                     ))
