@@ -100,6 +100,7 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
       userId: proposal.data.args.proposerId
     });
   } catch (e) {
+    logger.error('addCommonMemberByProposalId failed', { error: e, proposal })
     await proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED })
 
     await createEvent({
