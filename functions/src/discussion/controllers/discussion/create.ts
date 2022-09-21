@@ -24,7 +24,7 @@ export const createDiscussion = async (req: Request, res: Response, next: NextFu
             hasPermission({ commonMember, key: ACTIONS.CREATE_DISCUSSION }, true)
 
             if (validated.circleVisibility?.length) {
-                const commonMemberCircles = new Set(...Object.values(commonMember.circles.map))
+                const commonMemberCircles = new Set([...Object.values(commonMember.circles.map)])
 
                 validated.circleVisibility.forEach(circleId => {
                     if (!commonMemberCircles.has(circleId))

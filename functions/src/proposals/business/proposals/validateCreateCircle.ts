@@ -15,7 +15,7 @@ export const validateCreateCircle = (governance: Governance, createCirclePayload
 
     if (Object.entries(governance.circles).length >= 32) throw new CommonError("Circles limit reached", createCirclePayload)
 
-    const governanceCircleIds = new Set(...Object.values(governance.circles).map(circle => circle.id))
+    const governanceCircleIds = new Set([...Object.values(governance.circles).map(circle => circle.id)])
 
     // unique name
     Object.entries(governance.circles).forEach(([_key, circle]) => {
