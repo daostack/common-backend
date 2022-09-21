@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { commonsDb } from "../commons/db";
 import { validatedAnCreateGovernance } from "../governance/business/validatedAnCreateGovernance";
 import { DSGTemplate } from '../util/templates/DSGTemplate'
@@ -11,7 +10,7 @@ import { db } from "../settings";
 import { COLLECTIONS } from "../shared/enums/COLLECTIONS";
 
 
-
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const migration = async (commonId: string) => {
     const common = await commonsDb.get(commonId, true)
 
@@ -25,11 +24,9 @@ const migration = async (commonId: string) => {
 
     const newGov = await validatedAnCreateGovernance(common.id, DSGTemplate, unstructuredRules)
 
-    const circlesIds = newGov.circles.map((c) => c.id)
-
     const circleBinNumber = generateCirclesBinaryNumber([0, 1, 2, 3])
 
-    const { allowedActions, allowedProposals, newCircleBinary } = setCircleByBinaryIndex({
+    const { allowedActions, allowedProposals, newCircles } = setCircleByBinaryIndex({
         govCircles: newGov.circles,
         commonMemberCircles: circleBinNumber,
         index: 4,
@@ -44,7 +41,7 @@ const migration = async (commonId: string) => {
             return await CommonMembersSubcollectionDb.update({
                 userId: member.userId,
                 commonId: common.id,
-                update: { circles: newCircleBinary, circlesIds, allowedActions, allowedProposals }
+                update: { circles: newCircles, allowedActions, allowedProposals }
             })
         })
     )
@@ -53,4 +50,3 @@ const migration = async (commonId: string) => {
 
 }
 
-// migration('')
