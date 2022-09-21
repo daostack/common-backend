@@ -50,3 +50,4 @@ const migration = async (commonId: string) => {
 
 }
 
+console.log(migration)
