@@ -1,5 +1,5 @@
-import { object, string } from 'yup';
-
+import { object, string, array } from 'yup';
+import { link } from './link';
 
 export const commonUpdateDataValidationScheme = object({
   commonId: string()
@@ -10,13 +10,9 @@ export const commonUpdateDataValidationScheme = object({
 
   changes: object({
     name: string().optional(),
-
-    metadata: object({
-      byline: string().optional(),
-      description: string().optional()
-    }),
-    image: string()
-      .url()
-      .optional()
-  })
+    byline: string().optional(),
+    description: string().optional(),
+    image: string().url().optional(),
+    links: array(link).optional(),
+  }).required(),
 });

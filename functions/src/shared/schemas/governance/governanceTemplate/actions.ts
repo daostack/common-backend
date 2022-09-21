@@ -20,6 +20,7 @@ export const actions = object({
     [ACTIONS.HIDE_OR_UNHIDE_DISCUSSION]: boolean().isTrue(),
     [ACTIONS.HIDE_OR_UNHIDE_MESSAGE]: boolean().isTrue(),
     [ACTIONS.HIDE_OR_UNHIDE_PROPOSAL]: boolean().isTrue(),
+    [ACTIONS.UPDATE_COMMON]: boolean().isTrue(),
     [ACTIONS.CREATE_CIRCLE]: boolean().isTrue()
 }).noUnknown(true);
 
