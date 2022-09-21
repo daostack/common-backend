@@ -3,7 +3,7 @@ import { GovernanceTemplate } from "../../shared/schemas/governance/governanceTe
 export const governanceMVPTemplate = {
   "circles": [
     {
-      "name": "Contributer",
+      "name": "Contributor",
       "reputation": {},
       "allowedActions": {
         "CONTRIBUTE": true,
