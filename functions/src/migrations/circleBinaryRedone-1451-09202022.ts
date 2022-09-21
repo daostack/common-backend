@@ -101,7 +101,7 @@ const governanceMigration = async () => {
                                         (prev, [index, _bool]) => {
                                             return {
                                                 ...prev,
-                                                [index]: governance.circles[index].id
+                                                [governance.circles[index].id]: true
                                             }
                                         }, {}
                                     ))
@@ -119,7 +119,7 @@ const governanceMigration = async () => {
                                         (prev, [index, _bool]) => {
                                             return {
                                                 ...prev,
-                                                [index]: governance.circles[index].id
+                                                [governance.circles[index].id]: true
                                             }
                                         }, {}
                                     ))
