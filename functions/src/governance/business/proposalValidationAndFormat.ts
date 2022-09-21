@@ -9,6 +9,7 @@ import {
     GovDefinitionCreateCircle,
     GovDefinitionDeleteCommon
 } from '../../shared/interfaces/governance/proposals';
+import { Weight } from '../../shared/interfaces/governance/proposals/BaseProposal';
 import {
     AssignCircleProposalDefinition,
     FundsAllocationProposal,
@@ -18,7 +19,6 @@ import {
     CreateCircleProposal,
     DeleteCommonProposal
 } from '../../shared/schemas/governance/governanceTemplate/proposals';
-import { Circles } from '../../shared/schemas/governance/governanceTemplate/circles'
 import { circleIndexGuard } from '../../util/circleIndexGuard';
 import { ArgumentError } from '../../util/errors';
 import { generateCirclesBinaryNumber } from '../../util/helpers/circlesBinary';
@@ -32,29 +32,38 @@ type UnformattedProposal =
     CreateCircleProposal |
     DeleteCommonProposal
 
-function proposalValidationAndFormat(circles: Circles, unformattedProposal: UnformattedProposal, type: PROPOSALS.REMOVE_CIRCLE): GovDefinitionRemoveCircle
-function proposalValidationAndFormat(circles: Circles, unformattedProposal: UnformattedProposal, type: PROPOSALS.ASSIGN_CIRCLE): GovDefinitionAssignCircle
-function proposalValidationAndFormat(circles: Circles, unformattedProposal: UnformattedProposal, type: PROPOSALS.FUNDS_ALLOCATION): GovDefinitionFundsAllocation
-function proposalValidationAndFormat(circles: Circles, unformattedProposal: UnformattedProposal, type: PROPOSALS.SURVEY): GovDefinitionSurvey
-function proposalValidationAndFormat(circles: Circles, unformattedProposal: UnformattedProposal, type: PROPOSALS.MEMBER_ADMITTANCE): GovDefinitionMemberAdmittance
-function proposalValidationAndFormat(circles: Circles, unformattedProposal: UnformattedProposal, type: PROPOSALS.CREATE_CIRCLE): GovDefinitionCreateCircle
-function proposalValidationAndFormat(circles: Circles, unformattedProposal: UnformattedProposal, type: PROPOSALS.DELETE_COMMON): GovDefinitionDeleteCommon
-function proposalValidationAndFormat(circles: Circles, unformattedProposal: UnformattedProposal, type: PROPOSALS) {
-    const usedCircles: Partial<Record<CircleIndex, unknown>> = {}
-    const binaryWeights: { circles: number, value: number }[] = []
+type C = Record<number, string>
+
+function proposalValidationAndFormat(circlesIds: C, unformattedProposal: UnformattedProposal, type: PROPOSALS.REMOVE_CIRCLE): GovDefinitionRemoveCircle
+function proposalValidationAndFormat(circlesIds: C, unformattedProposal: UnformattedProposal, type: PROPOSALS.ASSIGN_CIRCLE): GovDefinitionAssignCircle
+function proposalValidationAndFormat(circlesIds: C, unformattedProposal: UnformattedProposal, type: PROPOSALS.FUNDS_ALLOCATION): GovDefinitionFundsAllocation
+function proposalValidationAndFormat(circlesIds: C, unformattedProposal: UnformattedProposal, type: PROPOSALS.SURVEY): GovDefinitionSurvey
+function proposalValidationAndFormat(circlesIds: C, unformattedProposal: UnformattedProposal, type: PROPOSALS.MEMBER_ADMITTANCE): GovDefinitionMemberAdmittance
+function proposalValidationAndFormat(circlesIds: C, unformattedProposal: UnformattedProposal, type: PROPOSALS.CREATE_CIRCLE): GovDefinitionCreateCircle
+function proposalValidationAndFormat(circlesIds: C, unformattedProposal: UnformattedProposal, type: PROPOSALS.DELETE_COMMON): GovDefinitionDeleteCommon
+function proposalValidationAndFormat(circlesIds: C, unformattedProposal: UnformattedProposal, type: PROPOSALS): unknown {
+    const usedCircles: Partial<Record<CircleIndex, string>> = {}
+    const binaryWeights: Weight[] = []
     let weightSum = 0
 
     unformattedProposal.global.weights.forEach((weight) => {
         weight.circles.forEach(number => {
             const circleIndex = circleIndexGuard(number)
 
-            if (!circles[circleIndex]) throw new ArgumentError("circle doesnt exist in governance definition", circleIndex)
+            if (!circlesIds[circleIndex]) throw new ArgumentError("circle doesnt exist in governance definition", circleIndex)
             if (usedCircles[circleIndex]) throw new ArgumentError("cant reuse circle in weight", unformattedProposal)
-            else usedCircles[circleIndex] = circleIndex
+            else usedCircles[circleIndex] = circlesIds[circleIndex]
         })
         weightSum = weightSum + weight.value;
         const circleIndexesGuarded = weight.circles.map(number => circleIndexGuard(number))
-        binaryWeights.push({ circles: generateCirclesBinaryNumber(circleIndexesGuarded), value: weight.value })
+        binaryWeights.push({
+            circles:
+            {
+                bin: generateCirclesBinaryNumber(circleIndexesGuarded),
+                map: usedCircles
+            },
+            value: weight.value
+        })
     })
 
     if (weightSum !== 100) throw new ArgumentError("proposal with sum of weights is not 100", unformattedProposal)

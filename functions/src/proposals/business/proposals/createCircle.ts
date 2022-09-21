@@ -50,7 +50,9 @@ export const createCircle = async (proposalId: string) => {
                 id: v4()
             }
 
-            const newCircleIndex = circleIndexGuard(modifiedCircles.push(newCircle) - 1)
+            const newCircleIndex = circleIndexGuard(Math.max(...Object.keys(governance.circles).map(Number)) + 1)
+
+            modifiedCircles[newCircleIndex] = newCircle
 
             Object.entries(circleDefinition.allowedProposals).forEach(([key, value]) => {
                 const proposalKey = key as PROPOSALS
@@ -61,7 +63,7 @@ export const createCircle = async (proposalId: string) => {
                     const circlePermissions: Partial<Record<CircleIndex, true>> = {}
 
                     circleIds.forEach(id => {
-                        const { circleIndex } = findGovCircleWithIndex(governance.circles, id, true)
+                        const { circleIndex } = findGovCircleWithIndex(governance.circles, id)
                         circlePermissions[circleIndex] = true
                     })
 
@@ -95,27 +97,27 @@ export const createCircle = async (proposalId: string) => {
 
                 if (weights.length > 1) throw new CommonError("Cannot change circle weight calculation for non 100% weight definition", { proposalKey, proposalId })
 
-                const { newCircleBinary } = setCircleByBinaryIndex({
+                const { newCircles } = setCircleByBinaryIndex({
                     govCircles: modifiedCircles,
                     index: newCircleIndex,
                     commonMemberCircles:
-                        weights[0].circles,
+                        weights[0].circles.bin,
                     action: SET_CIRCLES_BINARY_ACTION.ASSIGN
                 })
 
-                newProposalWeights[proposalKey] = { global: { weights: [{ [newCircleBinary]: 100 }] } }
+                newProposalWeights[proposalKey] = { global: { weights: [{ [newCircles.bin]: 100 }] } }
             })
 
             // define proposals for assign/remove new circle on gov if needed
             // set permissions for assign/remove new circle on members, and their circle definition
             existingCircleChanges.forEach(existingCircle => {
-                const { circleIndex } = findGovCircleWithIndex(modifiedCircles, existingCircle.id, true)
+                const { circleIndex, circle } = findGovCircleWithIndex(modifiedCircles, existingCircle.id)
 
                 if (existingCircle?.allowedAssignProposal) {
-                    const circleAllowedProposals = modifiedCircles[circleIndex].allowedProposals?.ASSIGN_CIRCLE;
+                    const circleAllowedProposals = circle.allowedProposals?.ASSIGN_CIRCLE;
 
                     if (typeof circleAllowedProposals === 'undefined') {
-                        modifiedCircles[circleIndex].allowedProposals.ASSIGN_CIRCLE = { [newCircleIndex]: true }
+                        circle.allowedProposals.ASSIGN_CIRCLE = { [newCircleIndex]: true }
                     }
                     else {
                         circleAllowedProposals[newCircleIndex] = true
@@ -123,10 +125,10 @@ export const createCircle = async (proposalId: string) => {
                 }
 
                 if (existingCircle?.allowedRemoveProposal) {
-                    const circleAllowedProposals = modifiedCircles[circleIndex].allowedProposals?.REMOVE_CIRCLE;
+                    const circleAllowedProposals = circle.allowedProposals?.REMOVE_CIRCLE;
 
                     if (typeof circleAllowedProposals === 'undefined') {
-                        modifiedCircles[circleIndex].allowedProposals.REMOVE_CIRCLE = { [newCircleIndex]: true }
+                        circle.allowedProposals.REMOVE_CIRCLE = { [newCircleIndex]: true }
                     }
                     else {
                         circleAllowedProposals[newCircleIndex] = true
@@ -142,19 +144,19 @@ export const createCircle = async (proposalId: string) => {
 
                     if (weights.length > 1) throw new CommonError("Cannot change circle weight calculation for non 100% weight definition", { proposalKey: PROPOSALS.ASSIGN_CIRCLE, proposalId })
 
-                    const { newCircleBinary } = setCircleByBinaryIndex({
+                    const { newCircles } = setCircleByBinaryIndex({
                         govCircles: modifiedCircles,
                         index: newCircleIndex,
                         commonMemberCircles:
-                            weights[0].circles,
+                            weights[0].circles.bin,
                         action: SET_CIRCLES_BINARY_ACTION.ASSIGN
                     })
 
                     if (typeof newProposalWeights.ASSIGN_CIRCLE === 'undefined') {
-                        newProposalWeights.ASSIGN_CIRCLE = { [circleIndex]: { global: { weights: [{ [newCircleBinary]: 100 }] } } }
+                        newProposalWeights.ASSIGN_CIRCLE = { [circleIndex]: { global: { weights: [{ [newCircles.bin]: 100 }] } } }
                     }
                     else {
-                        newProposalWeights.ASSIGN_CIRCLE[circleIndex] = { global: { weights: [{ [newCircleBinary]: 100 }] } }
+                        newProposalWeights.ASSIGN_CIRCLE[circleIndex] = { global: { weights: [{ [newCircles.bin]: 100 }] } }
                     }
 
                 }
@@ -168,19 +170,19 @@ export const createCircle = async (proposalId: string) => {
 
                     if (weights.length > 1) throw new CommonError("Cannot change circle weight calculation for non 100% weight definition", { proposalKey: PROPOSALS.REMOVE_CIRCLE, proposalId })
 
-                    const { newCircleBinary } = setCircleByBinaryIndex({
+                    const { newCircles } = setCircleByBinaryIndex({
                         govCircles: modifiedCircles,
                         index: newCircleIndex,
                         commonMemberCircles:
-                            weights[0].circles,
+                            weights[0].circles.bin,
                         action: SET_CIRCLES_BINARY_ACTION.ASSIGN
                     })
 
                     if (typeof newProposalWeights.REMOVE_CIRCLE === 'undefined') {
-                        newProposalWeights.REMOVE_CIRCLE = { [circleIndex]: { global: { weights: [{ [newCircleBinary]: 100 }] } } }
+                        newProposalWeights.REMOVE_CIRCLE = { [circleIndex]: { global: { weights: [{ circles: newCircles, value: 100 }] } } }
                     }
                     else {
-                        newProposalWeights.REMOVE_CIRCLE[circleIndex] = { global: { weights: [{ [newCircleBinary]: 100 }] } }
+                        newProposalWeights.REMOVE_CIRCLE[circleIndex] = { global: { weights: [{ circles: newCircles, value: 100 }] } }
                     }
 
                 }
@@ -190,7 +192,7 @@ export const createCircle = async (proposalId: string) => {
                 const allowedProposals: AllowedProposals = {}
 
                 existingCircleChanges.forEach(existing => {
-                    if (commonMember.circlesIds.find(id => id === existing.id)) {
+                    if (Object.values(commonMember.circles.map).find(id => id === existing.id)) {
                         if (existing.allowedAssignProposal && typeof allowedProposals.ASSIGN_CIRCLE === 'undefined') {
                             allowedProposals.ASSIGN_CIRCLE = { [newCircleIndex]: true }
                         }

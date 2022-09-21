@@ -13,9 +13,9 @@ export const validateCreateCircle = (governance: Governance, createCirclePayload
         includeInProposals
     } = createCirclePayload;
 
-    if (governance.circles.length >= 32) throw new CommonError("Circles limit reached", createCirclePayload)
+    if (Object.entries(governance.circles).length >= 32) throw new CommonError("Circles limit reached", createCirclePayload)
 
-    const governanceCircleIds = new Set(...governance.circles.map(circle => circle.id))
+    const governanceCircleIds = new Set(...Object.values(governance.circles).map(circle => circle.id))
 
     // unique name
     Object.entries(governance.circles).forEach(([_key, circle]) => {
@@ -47,20 +47,20 @@ export const validateCreateCircle = (governance: Governance, createCirclePayload
     existingCircleChanges.forEach(exCircle => {
         if (!governanceCircleIds.has(exCircle.id)) throw new CommonError("circle is not defined on governance", { circleId: exCircle.id, createCirclePayload })
 
-        const { circleIndex, circle } = findGovCircleWithIndex(governance.circles, exCircle.id, true)
+        const { circle } = findGovCircleWithIndex(governance.circles, exCircle.id)
 
         const assignProposals = governance.proposals?.ASSIGN_CIRCLE
         const removeProposals = governance.proposals?.REMOVE_CIRCLE
 
         if (exCircle.assignProposalWeights &&
             typeof assignProposals !== 'undefined' &&
-            !assignProposals[circleIndex]) {
+            !assignProposals[circle.id]) {
             throw new CommonError("Cannot add weight to assign circle proposal for non existant proposal",
                 { circleId: circle.id, createCirclePayload })
         }
         if (exCircle.removeProposalWeights &&
             typeof removeProposals !== 'undefined' &&
-            !removeProposals[circleIndex]) {
+            !removeProposals[circle.id]) {
             throw new CommonError("Cannot add weight to remove circle proposal for non existant proposal",
                 { circleId: circle.id, createCirclePayload })
         }
@@ -90,9 +90,9 @@ export const validateCreateCircle = (governance: Governance, createCirclePayload
         if (proposalKey === PROPOSALS.ASSIGN_CIRCLE || proposalKey === PROPOSALS.REMOVE_CIRCLE) {
             if (Array.isArray(value)) {
                 value.forEach(circleId => {
-                    const { circleIndex } = findGovCircleWithIndex(governance.circles, circleId, true)
+                    findGovCircleWithIndex(governance.circles, circleId)
                     const proposal = governance.proposals[proposalKey];
-                    if (!proposal || !proposal[circleIndex]) throw new CommonError("proposal not defined on governance", { proposalKey, createCirclePayload })
+                    if (!proposal || !proposal[circleId]) throw new CommonError("proposal not defined on governance", { proposalKey, createCirclePayload })
                 })
             }
         }

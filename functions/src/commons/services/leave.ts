@@ -42,12 +42,12 @@ export const leave = async (payload: LeaveCommonPayload): Promise<boolean> => {
 
     const commonMember = (await CommonMembersSubcollectionDb.get({ commonId, userId }, true))
 
-    const circlesIds = commonMember.circlesIds;
+    const circlesIds = Object.values(commonMember.circles.map);
 
-    const circlesWithMembersAfterLeaveUnfiltered = await Promise.all(governance.circles.map(async (circle) => {
+    const circlesWithMembersAfterLeaveUnfiltered = await Promise.all(Object.values(governance.circles).map(async (circle) => {
         const { id } = circle
 
-        const circleMembers = [...commonMembers.map(e => e.data())].filter(e => e.circlesIds.find(t => t === id))
+        const circleMembers = [...commonMembers.map(e => e.data())].filter(e => Object.values(e.circles.map).find(t => t === id))
 
         if (circlesIds.find(circleId => circleId === id)) circleMembers.pop()
 
@@ -65,7 +65,7 @@ export const leave = async (payload: LeaveCommonPayload): Promise<boolean> => {
         }
     }, { allowedActions: {}, allowedProposals: {} })
 
-    if (!commonMember.circlesIds.every(id => circlesWithMembersAfterLeave.find(circle => circle.id === id))) {
+    if (!Object.values(commonMember.circles.map).every(id => circlesWithMembersAfterLeave.find(circle => circle.id === id))) {
         const requiredActions: AllowedActions = {
             [ACTIONS.CREATE_PROPOSAL]: true,
             [ACTIONS.CREATE_VOTE]: true,
@@ -87,8 +87,8 @@ export const leave = async (payload: LeaveCommonPayload): Promise<boolean> => {
             [PROPOSALS.MEMBER_ADMITTANCE]: true,
             [PROPOSALS.FUNDS_ALLOCATION]: true,
             [PROPOSALS.ASSIGN_CIRCLE]: {
-                ...governance.circles.reduce((prev, _next, index) => {
-                    return { ...prev, [index]: true }
+                ...Object.values(governance.circles).reduce((prev, next) => {
+                    return { ...prev, [next.id]: true }
                 }, {})
             },
             [PROPOSALS.CREATE_CIRCLE]: true

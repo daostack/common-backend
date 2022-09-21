@@ -112,7 +112,7 @@ export const createPayment = async (
                 }
             }
         ),
-        subscriptionId,
+        ...(subscriptionId && { subscriptionId }),
         contributionSourceType
     }, paymentId);
 }

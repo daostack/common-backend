@@ -18,6 +18,7 @@ import { Common } from "../../../shared/interfaces/commons/Common"
 import { genericWhere } from "../../../util/db/genericWhere"
 import { addCommonMember } from "../../../commons/business"
 import { validateGov } from "../../../commons/business/validateGov"
+import { CirclesMap } from "../../../shared/interfaces/governance/Circles"
 
 
 export const assignCircleToMember = async (proposalId: string) => {
@@ -27,7 +28,7 @@ export const assignCircleToMember = async (proposalId: string) => {
     let proposalsVotedOn: {
         countdownProposal: Proposal;
         vote: Vote;
-        circleBin: number;
+        circles: CirclesMap;
     }[] = [];
 
     const { circleId, userId } = await db.runTransaction(async transaction => {
@@ -44,22 +45,18 @@ export const assignCircleToMember = async (proposalId: string) => {
 
         const governance = await governanceDb.transactional.get({ governanceId: common?.governanceId, transaction }, true)
 
-        const { circleIndex } = findGovCircleWithIndex(governance.circles, circleId, true)
+        const { circleIndex } = findGovCircleWithIndex(governance.circles, circleId)
 
         if (isNaN(circleIndex)) throw new CommonError('circle not found in governance', { proposal, governance })
 
         proposalsVotedOn = await resetVoteForUserOnProposals({ proposalId, commonId, commonMember, transaction });
 
-        const { allowedActions, allowedProposals, newCircleBinary } = setCircleByBinaryIndex({
+        const { allowedActions, allowedProposals, newCircles } = setCircleByBinaryIndex({
             govCircles: governance.circles,
-            commonMemberCircles: commonMember.circles,
+            commonMemberCircles: commonMember.circles.bin,
             index: circleIndex,
             action: SET_CIRCLES_BINARY_ACTION.ASSIGN
         })
-
-        const circlesIdsSet = new Set([...commonMember.circlesIds])
-        circlesIdsSet.add(circleId);
-        const circlesIds = [...circlesIdsSet]
 
         await CommonMembersSubcollectionDb.transactional.update(
             {
@@ -67,7 +64,7 @@ export const assignCircleToMember = async (proposalId: string) => {
                 commonMemberId: commonMember.id,
                 commonId: governance.commonId,
                 update:
-                    { circles: newCircleBinary, circlesIds, allowedActions, allowedProposals }
+                    { circles: newCircles, allowedActions, allowedProposals }
             })
 
         await proposalsDb.transactional.update(transaction, proposal.id, { state: PROPOSAL_STATE.COMPLETED })

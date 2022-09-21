@@ -13,7 +13,6 @@ import {
   search,
   deactivate,
   immediateContribution,
-  addFounderToCommonMembers
 } from './controllers';
 
 const commonsRouter = commonRouter();
@@ -29,8 +28,6 @@ commonsRouter.get('/search', search);
 commonsRouter.post('/deactivate', deactivate);
 
 commonsRouter.post('/immediate-contribution', immediateContribution);
-
-commonsRouter.post('/add-founder-to-members', addFounderToCommonMembers)
 
 commonsRouter.post('/leave', leave);
 

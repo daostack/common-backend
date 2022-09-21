@@ -29,23 +29,21 @@ export const createAssignCircle = async (payload: AssignCircleArgs) => {
 
     const governance = await governanceDb.get({ commonId }, true)
 
-    const { circleIndex } = findGovCircleWithIndex(governance.circles, circleId, true)
-
-    if (isNaN(circleIndex)) throw new ArgumentError("circleId", circleId)
+    const { circleIndex } = findGovCircleWithIndex(governance.circles, circleId)
 
     const commonMember = await CommonMembersSubcollectionDb.get({ userId: proposerId, commonId }, true)
 
     const proposedCommonMember = await CommonMembersSubcollectionDb.get({ userId, commonId }, true)
 
-    const binaryCirclesArray = Array.from(numberToBinary(proposedCommonMember.circles), Number);
+    const binaryCirclesArray = Array.from(numberToBinary(proposedCommonMember.circles.bin), Number);
 
     if (binaryCirclesArray[circleIndex]) throw new CommonError('circle already assigned to user', payload)
 
-    if (commonMember?.allowedProposals?.ASSIGN_CIRCLE && !commonMember.allowedProposals.ASSIGN_CIRCLE[circleIndex])
+    if (commonMember?.allowedProposals?.ASSIGN_CIRCLE && !commonMember.allowedProposals.ASSIGN_CIRCLE[circleId])
         throw new ArgumentError("User cant propose assign of circle", { circleId, proposerId })
 
     if (governance?.proposals?.ASSIGN_CIRCLE) {
-        const proposalGovDefinition = governance?.proposals?.ASSIGN_CIRCLE[circleIndex]
+        const proposalGovDefinition = governance?.proposals?.ASSIGN_CIRCLE[circleId]
 
         if (typeof proposalGovDefinition === "undefined")
             throw new CommonError("Governance definition not found", { payload })

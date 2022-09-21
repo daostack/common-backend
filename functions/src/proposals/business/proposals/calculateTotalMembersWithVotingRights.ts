@@ -27,13 +27,14 @@ export const calculateTotalMembersWithVotingRights = async (
 
         if (proposal.type === PROPOSALS.ASSIGN_CIRCLE || proposal.type === PROPOSALS.REMOVE_CIRCLE) {
             const castedProposal = proposal as AssignCircle | RemoveCircle;
-            const { circleIndex } = findGovCircleWithIndex(governance.circles, castedProposal.data.args.circleId, true)
+
+            findGovCircleWithIndex(governance.circles, castedProposal.data.args.circleId)
 
             const proposalDefinition = proposals[proposal.type]
 
             if (!proposalDefinition) throw new CommonError("Proposal type is not defined in governance", { proposal, governance })
 
-            const proposalGovDefinition = proposalDefinition[circleIndex]
+            const proposalGovDefinition = proposalDefinition[castedProposal.data.args.circleId]
 
             if (typeof proposalGovDefinition === "undefined")
                 throw new CommonError("Proposal type is not defined in governance", { proposal, governance })
@@ -48,7 +49,7 @@ export const calculateTotalMembersWithVotingRights = async (
         }
 
         return commonMembersRef.reduce((accumulated, commonMember) => {
-            if (proposalWeights.find(({ circles }) => commonMember.circles & circles)) return accumulated + 1
+            if (proposalWeights.find(({ circles }) => commonMember.circles.bin & circles.bin)) return accumulated + 1
             return accumulated
         }, 0)
     })
