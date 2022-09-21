@@ -8,7 +8,7 @@ import {
   beginProposalFunding,
   assignCircleToMember,
   removeCircleFromMember,
-  createCircle,
+  executeCreateCircleProposal,
   deleteCommon
 } from '../business';
 
@@ -32,7 +32,7 @@ export const onProposalApproved = functions.firestore
     }
 
     if (type === EVENT_TYPES.CREATE_CIRCLE_PROPOSAL_ACCEPTED) {
-      await createCircle(proposalId)
+      await executeCreateCircleProposal(proposalId)
     }
 
     if (type === EVENT_TYPES.ASSIGN_CIRCLE_PROPOSAL_ACCEPTED) {
