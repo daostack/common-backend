@@ -36,7 +36,8 @@ const governanceMigration = async () => {
 
                 const batch = db.batch()
                 const governance = gov.data();
-                const common = await commonsDb.get(governance.commonId, true)
+                const common = await commonsDb.get(governance.commonId, false)
+                if (!common) console.log('common doesnt exists', governance.commonId)
                 const proposals = (await ProposalsCollection.where("data.args.commonId", "==", common.id).get()).docs
 
                 const commonMembers = (await CommonMembersSubcollection(common.id).get()).docs
@@ -101,7 +102,8 @@ const governanceMigration = async () => {
                                         (prev, [index, _bool]) => {
                                             return {
                                                 ...prev,
-                                                [index]: governance.circles[index].id
+                                                [governance.circles[index].id]: true,
+                                                [index]: firestore.FieldValue.delete()
                                             }
                                         }, {}
                                     ))
@@ -119,7 +121,8 @@ const governanceMigration = async () => {
                                         (prev, [index, _bool]) => {
                                             return {
                                                 ...prev,
-                                                [index]: governance.circles[index].id
+                                                [governance.circles[index].id]: true,
+                                                [index]: firestore.FieldValue.delete()
                                             }
                                         }, {}
                                     ))

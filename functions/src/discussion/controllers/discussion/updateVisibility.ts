@@ -27,7 +27,7 @@ export const updateVisibility = async (req: Request, res: Response, next: NextFu
             const governance = await governanceDb.get({ commonId: discussion.commonId }, true)
 
             if (validated.circleVisibility.length) {
-                const commonMemberCircles = new Set(...Object.values(commonMember.circles.map))
+                const commonMemberCircles = new Set([...Object.values(commonMember.circles.map)])
 
                 validated.circleVisibility.forEach(circleId => {
                     if (!commonMemberCircles.has(circleId))
