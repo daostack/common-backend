@@ -66,6 +66,7 @@ function proposalValidationAndFormat(circlesIds: C, unformattedProposal: Unforma
         })
     })
 
+
     if (weightSum !== 100) throw new ArgumentError("proposal with sum of weights is not 100", unformattedProposal)
     if (!binaryWeights.length) throw new ArgumentError("created a proposal definition without weights", unformattedProposal)
 
@@ -78,6 +79,15 @@ function proposalValidationAndFormat(circlesIds: C, unformattedProposal: Unforma
             weights: sortedWeights
         }
     }
+
+    if (type === PROPOSALS.MEMBER_ADMITTANCE) {
+        const convertedProposal = unformattedProposal as MemberAdmittanceProposal
+        if (!circlesIds[convertedProposal.local?.defaultCircle]) throw new ArgumentError("circle doesnt exist in governance definition", convertedProposal.local?.defaultCircle)
+        const convertedFormattedProposal = formattedProposal as GovDefinitionMemberAdmittance
+        convertedFormattedProposal.local.defaultCircle = circlesIds[convertedProposal.local?.defaultCircle]
+        return convertedFormattedProposal
+    }
+
 
     if (type) return formattedProposal
 }
