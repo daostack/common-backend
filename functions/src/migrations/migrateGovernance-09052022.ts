@@ -1,6 +1,6 @@
 import { commonsDb } from "../commons/db";
 import { validatedAnCreateGovernance } from "../governance/business/validatedAnCreateGovernance";
-import { DSGTemplate } from '../util/templates/DSGTemplate'
+import { getDSGTemplate } from '../util/templates/DSGTemplate'
 import { governanceDb } from "../governance/db";
 import { governanceService } from "../governance/services";
 import { setCircleByBinaryIndex, SET_CIRCLES_BINARY_ACTION } from '../util/helpers/setCircleByBinaryIndex'
@@ -22,7 +22,7 @@ const migration = async (commonId: string) => {
         }
     )
 
-    const newGov = await validatedAnCreateGovernance(common.id, DSGTemplate, unstructuredRules)
+    const newGov = await validatedAnCreateGovernance(common.id, getDSGTemplate(), unstructuredRules)
 
     const circleBinNumber = generateCirclesBinaryNumber([0, 1, 2, 3])
 
