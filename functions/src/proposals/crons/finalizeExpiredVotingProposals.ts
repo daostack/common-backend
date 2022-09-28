@@ -58,7 +58,7 @@ export const finalizeExpiredVotingProposals = functions.pubsub
         }
 
       } catch (e) {
-        logger.error("An error occured on proposal voting finalization", { proposal })
+        logger.error("An error occured on proposal voting finalization", { proposal, error: e })
       }
     }))
   });
