@@ -10,8 +10,8 @@ import { firestore } from "firebase-admin"
 import { PROPOSALS } from "../shared/enums/governance/PROPOSALS"
 import { GlobalDefinition } from '../shared/interfaces/governance/proposals/BaseProposal'
 import { MemberAdmittance } from "../shared/interfaces/governance/proposals/MemberAdmittance"
-import { AssignCircle } from "../shared/interfaces/governance/proposals/AssignCircle"
 import { circleIndexGuard } from "../util/circleIndexGuard"
+import { GovDefinitionAssignCircle } from "../shared/interfaces/governance/proposals"
 
 /**
  * -- Governance and Proposals
@@ -138,7 +138,7 @@ const governanceMigration = async () => {
 
                     if (key === PROPOSALS.ASSIGN_CIRCLE || key === PROPOSALS.REMOVE_CIRCLE) {
                         const proposalKey = key as PROPOSALS
-                        const proposalDefinition = proposal as AssignCircle;
+                        const proposalDefinition = proposal as GovDefinitionAssignCircle;
 
                         Object.entries(proposalDefinition).forEach(([index, proposal]) => {
 
@@ -149,7 +149,7 @@ const governanceMigration = async () => {
                                             ...proposal,
                                             global: {
                                                 ...proposal.global,
-                                                weights: proposalDefinition.global?.weights.map(w => {
+                                                weights: proposal.global?.weights.map(w => {
                                                     const circlesBin = w.circles as unknown as number
                                                     const circlesBinArray = Array.from(numberToBinary(circlesBin), Number)
 

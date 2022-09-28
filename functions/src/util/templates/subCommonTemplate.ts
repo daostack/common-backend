@@ -22,7 +22,8 @@ export const subCommonTemplate = {
         "HIDE_OR_UNHIDE_PROPOSAL": true,
         "RECEIVE_REPORT_MESSAGE_NOTIFICATION": true,
         "RECEIVE_REPORT_DISCUSSION_NOTIFICATION": true,
-        "RECEIVE_REPORT_PROPOSAL_NOTIFICATION": true
+        "RECEIVE_REPORT_PROPOSAL_NOTIFICATION": true,
+        "UPDATE_COMMON": true
       },
       "allowedProposals": {
         "SURVEY": true,
@@ -70,6 +71,18 @@ export const subCommonTemplate = {
         "maxReject": 60,
         "votingDuration": 48,
         "discussionDuration": 48
+      },
+      "local": {},
+      "limitations": {}
+    },
+    "DELETE_COMMON": {
+      "global": {
+        "weights": [{ "circles": [0], "value": 100 }],
+        "quorum": 60,
+        "minApprove": 50,
+        "maxReject": 20,
+        "votingDuration": 48,
+        "discussionDuration": 0
       },
       "local": {},
       "limitations": {}
