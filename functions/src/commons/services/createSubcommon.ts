@@ -70,9 +70,13 @@ export const createSubcommon = async (payload: CreateSubCommonPayload) => {
     const parentCommonCircleMembers = await genericWhere(CommonMembersSubcollection(commonId),
         {
             circles: {
-                [circleIndex]: circleId
+                map: {
+                    [circleIndex]: circleId
+                }
             }
         })
+
+    console.log(parentCommonCircleMembers)
 
     await Promise.all(parentCommonCircleMembers.map(async member => {
         await addCommonMember(common, member.userId, [0], {})
