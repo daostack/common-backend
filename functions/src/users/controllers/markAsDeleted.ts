@@ -2,9 +2,10 @@ import { responseExecutor } from '../../util/responseExecutor';
 import { usersService } from '../services';
 import { userDb } from '../db';
 import { NextFunction, Request, Response } from 'express';
-import { genericWhere } from '../../util/db/genericWhere';
-import { ProposalsCollection } from '../../proposals/db/proposals/ProposalsCollection';
-import { PROPOSALS, PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
+import { isEmpty } from 'lodash';
+import { checkLeaveCommonErrors, LEAVE_COMMON_ERRORS } from '../../commons/business/checkLeaveCommonErrors';
+import { db } from '../../settings';
+import { SUBCOLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { CommonError } from '../../util/errors';
 
 export const markAsDeleted = async (req: Request, res: Response, next: NextFunction) => {
@@ -12,35 +13,21 @@ export const markAsDeleted = async (req: Request, res: Response, next: NextFunct
         async () => {
             const user = await userDb.get(req.user.uid, true)
 
-            const activeProposals = [
-                ...await genericWhere(ProposalsCollection,
-                    {
-                        data: { args: { proposerId: user.uid } },
-                        state: [PROPOSAL_STATE.DISCUSSION, PROPOSAL_STATE.VOTING]
-                    }),
-                ...await genericWhere(ProposalsCollection,
-                    {
-                        type: PROPOSALS.ASSIGN_CIRCLE,
-                        data: { args: { userId: user.uid } },
-                        state: [PROPOSAL_STATE.DISCUSSION, PROPOSAL_STATE.VOTING]
-                    }),
-                ...await genericWhere(ProposalsCollection,
-                    {
-                        type: PROPOSALS.REMOVE_CIRCLE,
-                        data: { args: { userId: user.uid } },
-                        state: [PROPOSAL_STATE.DISCUSSION, PROPOSAL_STATE.VOTING]
-                    }),
-                ...await genericWhere(ProposalsCollection,
-                    {
-                        type: PROPOSALS.FUNDS_ALLOCATION,
-                        data: { args: { otherMemberId: user.uid } },
-                        state: [PROPOSAL_STATE.DISCUSSION, PROPOSAL_STATE.VOTING]
-                    }),
-            ]
+            const commonsUserMemberAt =
+                (await db.collectionGroup(SUBCOLLECTIONS.Members)
+                    .where('userId', '==', user.uid)
+                    .get()).docs.map(ref => ref.ref.path.split('/')[1])
 
-            if (activeProposals.length) throw new CommonError("cannot delete user when there are still active proposals for it", {
-                activeProposals, userId: user.uid
-            })
+            const errorsByCommonId: Record<string, LEAVE_COMMON_ERRORS[]> = {}
+
+            await Promise.all(commonsUserMemberAt.map(async commonId => {
+                const leaveCommonErrors = await checkLeaveCommonErrors(commonId, user.uid);
+
+                if (leaveCommonErrors.length) errorsByCommonId[commonId] = [...leaveCommonErrors]
+            }))
+
+            if (!isEmpty(errorsByCommonId)) throw new CommonError("Could not delete user", { errorsByCommonId });
+
 
             return await usersService.markAsDeleted(user);
         }, {
