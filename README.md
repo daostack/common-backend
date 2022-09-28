@@ -1,5 +1,6 @@
 # Installation
 1) Extract relevant env files to ./env - see `Env set up` in notion.
+ a) You might need to create empty folder in `functions/src/shared/configs/env`
 2) Install firebase tools globally: `npm install -g firebase-tools`
  a) login: `firebase login`
 3) Install dependencies: `cd functions; npm ci; npm run prepare:hooks`
