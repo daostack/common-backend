@@ -28,7 +28,8 @@ export const getSubCommonTemplate = () => {
         },
         "allowedProposals": {
           "SURVEY": true,
-          "FUNDS_ALLOCATION": true
+          "FUNDS_ALLOCATION": true,
+          "DELETE_COMMON": true
         }
       }
     ],
