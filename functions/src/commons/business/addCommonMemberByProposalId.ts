@@ -15,6 +15,8 @@ import { v4 } from 'uuid';
 import { CONTRIBUTION_SOURCE_TYPE } from '../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
 import { governanceDb } from '../../governance/db';
 import { circleIndexGuard } from '../../util/circleIndexGuard';
+import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
+import { addBalance } from './balance/addBalance';
 
 export const addCommonMemberByProposalId = async (proposalId: string) => {
   const proposal = await proposalsDb.get(proposalId, true) as MemberAdmittance;
@@ -64,16 +66,22 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
             userId: proposerId,
             contributionSourceType: CONTRIBUTION_SOURCE_TYPE.MEMBER_ADMITTANCE
           })
+          if (payment.status === PAYMENT_STATUSES.CONFIRMED) await addBalance({ commonId, amount: Number(payment.price.amount) });
+          else throw new CommonError("Payment failed", { proposal, payment })
         }
         if (minFeeMonthly && feeMonthly) {
+          const startAt = minFeeOneTime?.amount ? dayjs().add(1, 'month').toDate() : undefined
           payment = await createSubscription({
             commonId, userId: proposerId,
             price: feeMonthly,
             cardId: card.id,
             paymentId: v4(),
-            startAt: minFeeOneTime?.amount ? dayjs().add(1, 'month').toDate() : undefined,
+            startAt,
             contributionSourceType: CONTRIBUTION_SOURCE_TYPE.MEMBER_ADMITTANCE
           })
+          if (!startAt && payment.status === PAYMENT_STATUSES.CONFIRMED)
+            await addBalance({ commonId, amount: Number(payment.price.amount) });
+          else throw new CommonError("Payment failed", { proposal, payment })
         }
         logger.notice('charge card according to type, if both types exist, subscription from next month.')
       }
