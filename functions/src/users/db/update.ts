@@ -1,16 +1,16 @@
 import admin from 'firebase-admin';
 import Timestamp = admin.firestore.Timestamp;
 
-import { IUser } from '../../shared/interfaces/IUser';
-import { UserCollection } from './index';
+import { User } from '../../shared/interfaces/User';
+import { UserCollection } from './UserCollection';
 import { CommonError } from '../../util/errors';
 
-export const updateUser = async (userId: string, changes: Partial<IUser>): Promise<IUser> => {
-    const userDoc: IUser = {
+export const updateUser = async (userId: string, changes: Partial<User>) => {
+    const userDoc = {
         uid: userId,
         updatedAt: Timestamp.now(),
 
-        ...(changes as IUser),
+        ...changes,
     };
 
     try {
@@ -18,7 +18,7 @@ export const updateUser = async (userId: string, changes: Partial<IUser>): Promi
             .doc(userDoc.uid)
             .update(userDoc);
     } catch (err) {
-        throw new CommonError('Could not update a user\'s data', err);
+        throw new CommonError('Could not update a user\'s data', { err });
     }
 
     return userDoc;

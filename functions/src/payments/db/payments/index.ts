@@ -1,22 +1,9 @@
-import { db } from '../../../util';
-import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
-import { IPayment } from '../../../shared/interfaces/payments/IPayment'; // new generic type
 import { addPayment } from './addPayment';
 import { updatePayment } from './updatePayment';
 import { getPayments } from './getPayments';
 import { getPayment } from './getPayment';
 import { deletePayment } from './deletePayment';
 
-export const PaymentsCollection = db.collection(COLLECTIONS.Payments)
-  .withConverter<IPayment>({
-    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IPayment {
-      return snapshot.data() as IPayment;
-    },
-
-    toFirestore(object: IPayment | Partial<IPayment>): FirebaseFirestore.DocumentData {
-      return object;
-    }
-  });
 
 export const paymentDb = {
   /**

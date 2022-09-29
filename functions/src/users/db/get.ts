@@ -1,19 +1,23 @@
+import { User } from '../../shared/interfaces/User';
 import { ArgumentError, NotFoundError } from '../../util/errors';
-import { UserCollection } from './index';
+import { UserCollection } from './UserCollection';
 
 
-export const getUser = async (userId: string, throws = false) => {
-  if (!userId) {
-    throw new ArgumentError('userId', userId);
-  }
+async function getUser(userId: string, throws: true): Promise<User | never>;
+async function getUser(userId: string, throws: false): Promise<User | undefined>;
+async function getUser(userId: string, throws: boolean) {
+  if (!userId) throw new ArgumentError('userId', userId);
 
   const user = await UserCollection
     .doc(userId)
     .get();
 
-  if (!user.exists && throws) {
-    throw new NotFoundError('user.userId', userId);
-  }
+  if (throws === true) {
+    if (user.exists) return user.data() as User
+    else throw new NotFoundError('user.userId', userId)
+  };
 
   return user?.data();
-};
+}
+
+export { getUser };

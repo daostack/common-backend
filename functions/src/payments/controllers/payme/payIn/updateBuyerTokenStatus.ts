@@ -7,11 +7,12 @@ import { redis } from "../../../../util/redis";
 import { PAYME_STATUS } from '../../../../shared/enums/payme/STATUSES';
 import { userDb } from '../../../../users/db';
 import { ICreatePaymentPageRedisRecord } from 'src/shared/interfaces/payments/payme/ICreatePaymentPageRedisRecord';
+import { NextFunction, Request, Response } from 'express';
 
 
 // Function to recieve updates from PayMe - about buyer token creations, not charging
 // transaction_id is the cardId
-export const updateBuyerTokenStatus = async (req, res, next) =>
+export const updateBuyerTokenStatus = async (req: Request, res: Response, next: NextFunction) =>
 
     await responseExecutor(
         async () => {
@@ -31,17 +32,17 @@ export const updateBuyerTokenStatus = async (req, res, next) =>
 
             logger.notice(`Recieved update from PayMe`, { cardId }, { ...body });
 
-            const dataString : string = await redis.getdel('card-' + cardId)
+            const dataString = await redis.getdel('card-' + cardId)
 
             if (!dataString) {
                 logger.error(`REDIS: could not find pending transasction, discarding update`, { cardId })
                 throw new NotFoundError(cardId, 'pending transasction')
             }
 
-            const data : ICreatePaymentPageRedisRecord = JSON.parse(dataString)
+            const data: ICreatePaymentPageRedisRecord = JSON.parse(dataString)
             const userId = data.userId
-        
-            if (!await userDb.get(userId)) {
+
+            if (!await userDb.get(userId, false)) {
                 logger.error(`Could not find user!`, { cardId, userId }, body);
                 throw new UnauthorizedError()
             }

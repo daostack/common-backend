@@ -2,7 +2,6 @@ import { CommonError, NotImplementedError } from '../../../../util/errors';
 import { ISellerFile } from '../../../../shared/interfaces/payments/payme/ISellerFile';
 import { DocInfo } from '../../../../shared/interfaces/payments/DocInfo';
 import { LANGUAGES } from '../../../../shared/enums/payme/LANGUAGES';
-import { validate } from '../../../../util/validate';
 import { uploadSellerFilesRequestValidationSchema } from '../../../../shared/schemas/uploadSellerFilesRequest';
 import { sellerFileValidationSchema } from '../../../../shared/schemas/sellerFile';
 import { getClientKey } from '../../../providers/payme/utils';
@@ -40,9 +39,9 @@ export const uploadSellerFiles = async (userId: string) => {
             };
 
             try {
-                await validate(fileData, sellerFileValidationSchema);
+                const validatedFileData = await sellerFileValidationSchema.validate(fileData);
 
-                sellerFiles.push(fileData);
+                sellerFiles.push(validatedFileData);
             } catch (err) {
                 throw new CommonError("Could not validate seller files", {
                     file: {
@@ -57,7 +56,7 @@ export const uploadSellerFiles = async (userId: string) => {
         }
     ));
 
-    if (sellerFiles.length === 0)
+    if (!sellerFiles.length)
         throw new NotImplementedError('The user has not any docs that are suitable for PayMe provider.');
 
     const body = {
@@ -67,9 +66,9 @@ export const uploadSellerFiles = async (userId: string) => {
         language: LANGUAGES.EN,
     };
 
-    await validate(body, uploadSellerFilesRequestValidationSchema);
+    const validatedSellerFiles = await uploadSellerFilesRequestValidationSchema.validate(body);
 
     logger.notice("Trying to upload seller documents (PayMe)...", { seller, identificationDocs })
 
-    return (await paymePayOutProvider.uploadSellerFiles(body));
+    return await paymePayOutProvider.uploadSellerFiles(validatedSellerFiles);
 }

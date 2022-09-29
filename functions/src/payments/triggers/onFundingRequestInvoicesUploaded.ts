@@ -1,5 +1,5 @@
 import * as functions from 'firebase-functions';
-import { proposalsDb } from '../../proposals/db';
+import { proposalsDb } from '../../proposals/db/proposals';
 import { FUNDING_ALLOCATION_STATUS } from '../../shared/enums/FUNDING_ALLOCATION_STATUS';
 
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
@@ -11,7 +11,7 @@ export const onFundingRequestInvoicesUploaded = functions.firestore
     .document(`/${COLLECTIONS.Events}/{id}`)
     .onCreate(async (eventSnap, _context) => {
         const event = eventSnap.data() as IEvent;
-        if (event.type === EVENT_TYPES.FUNDING_REQUEST_INVOICES_UPLOADED) {
+        if (event.type === EVENT_TYPES.FUNDING_REQUEST_INVOICES_UPLOADED && event.objectId) {
             const proposal = await proposalsDb.update(
                 event.objectId,
                 {

@@ -8,6 +8,7 @@ import { redis } from "../../../../util/redis";
 import { PAYME_STATUS } from '../../../../shared/enums/payme/STATUSES';
 import { commonsDb } from '../../../../commons/db';
 import { CONTRIBUTION } from "../../../../shared/enums/CONTRIBUTION";
+import { CONTRIBUTION_SOURCE_TYPE } from '../../../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
 
 interface Query {
     [key: string]: string,
@@ -32,11 +33,16 @@ export const updatePaymentStatus = async (req: Request<{ [key: string]: string; 
 
             logger.notice(`Recieved payment update from PayMe`, { paymentId }, { ...body });
 
-            const { commonId, userId, amount } = JSON.parse(await redis.getdel('payment-' + paymentId))
+            const paymentRedis = await redis.getdel('payment-' + paymentId)
 
-            const { saveCard, contributionType } = query as unknown as {
+            if (!paymentRedis) throw new CommonError("Recieved update for payment that does not exist in REDIS...", { body, req })
+
+            const { commonId, userId, amount } = JSON.parse(paymentRedis)
+
+            const { saveCard, contributionType, contributionSourceType } = query as {
                 saveCard: string,
-                contributionType: CONTRIBUTION
+                contributionType: CONTRIBUTION,
+                contributionSourceType: CONTRIBUTION_SOURCE_TYPE
             }
 
             if (!commonId) {
@@ -44,7 +50,7 @@ export const updatePaymentStatus = async (req: Request<{ [key: string]: string; 
                 throw new NotFoundError(paymentId, 'pending transasction')
             }
 
-            if (!await commonsDb.get(commonId)) {
+            if (!await commonsDb.get(commonId, false)) {
                 logger.error(`Could not find common!`, { commonId, paymentId }, body);
                 throw new UnauthorizedError()
             }
@@ -56,7 +62,10 @@ export const updatePaymentStatus = async (req: Request<{ [key: string]: string; 
             }
 
 
-            await paymePayInService.updatePaymentStatus({ body, identifiers: { paymentId, commonId, userId, amount: Number(amount) }, query: { saveCard, contributionType } });
+            await paymePayInService.updatePaymentStatus({
+                body, identifiers: { paymentId, commonId, userId, amount: Number(amount) },
+                query: { saveCard, contributionType, contributionSourceType }
+            });
             return null;
         },
         {

@@ -1,32 +1,33 @@
 import { v4 } from 'uuid';
 
-import { CardCollection } from '../../payments/db/cards';
-import { chargeBuyerTokenImmediateContribution } from '../../payments/business/payme/payIn/chargeBuyerTokenImmediateContribution';
+import { cardDb } from '../../payments/db/cards';
+import { createPayment } from '../../payments/business/createPayment';
 import { createPaymentPage } from '../../payments/business/payme/payIn/createPaymentPage';
 import { isCommonMember } from '../business';
 import { addBalance } from '../business/balance/addBalance';
-import { createSubscriptionImmediateContribution } from '../../subscriptions/business/createImmediateContribution';
+import { createSubscription } from '../../subscriptions/business/createSubscription';
 import { CONTRIBUTION } from '../../shared/enums/CONTRIBUTION';
-import { ImmediateContributionPayload } from '../../shared/types/ImmediateContributionPayload';
-import { IPayment } from '../../shared/interfaces/payments/IPayment';
+import { ImmediateContributionPayload } from '../../shared/schemas/immediateContribution';
+import { Payment } from '../../shared/interfaces/payments/Payment';
 import {
     ArgumentError,
     CommonError,
 } from '../../util/errors';
+import { CONTRIBUTION_SOURCE_TYPE } from '../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
 
 export const immediateContribution = async (payload: ImmediateContributionPayload) => {
 
     await isCommonMember(payload.commonId, payload.userId, true)
 
     const {
-        amount,
+        price,
         commonId,
         saveCard = false,
         userId,
         contributionType,
     } = payload;
 
-    const [card] = (await CardCollection.where('ownerId', '==', payload.userId).get()).docs;
+    const [card] = await cardDb.getMany({ ownerId: payload.userId })
 
     if (!card) {
         if (
@@ -36,37 +37,41 @@ export const immediateContribution = async (payload: ImmediateContributionPayloa
 
         return await createPaymentPage(
             {
-                amount,
+                price,
                 paymentId: v4(),
                 saveCard,
                 contributionType,
                 commonId,
                 userId,
+                contributionSourceType: CONTRIBUTION_SOURCE_TYPE.COMMON_IMMEDIATE
             }
         );
     }
 
-    let payment: IPayment;
+    let payment: Payment;
 
     if (contributionType === CONTRIBUTION.MONTHLY) {
-        payment = await createSubscriptionImmediateContribution({
+        payment = await createSubscription({
             commonId,
             userId,
-            amount,
-            cardId: card.data().id,
+            price,
+            cardId: card.id,
             paymentId: v4(),
-        });
+            contributionSourceType: CONTRIBUTION_SOURCE_TYPE.COMMON_IMMEDIATE
+        }) as Payment;
+
         // common is updated in the create subscription function
-    }
-
-    if (contributionType === CONTRIBUTION.ONE_TIME) {
-        payment = await chargeBuyerTokenImmediateContribution({
+    } else if (contributionType === CONTRIBUTION.ONE_TIME) {
+        payment = await createPayment({
             commonId,
-            amount,
+            price,
             userId,
+            contributionSourceType: CONTRIBUTION_SOURCE_TYPE.COMMON_IMMEDIATE
         });
 
-        await addBalance({ commonId, amount: Number(payment.amount.amount) });
+        await addBalance({ commonId, amount: Number(payment.price.amount) });
+    } else {
+        throw new CommonError(`immediateContribution - contributionType not specified`, { contributionType, userId, commonId })
     }
 
     if (payment?.error?.code)

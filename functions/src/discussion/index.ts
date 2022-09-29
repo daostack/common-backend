@@ -1,42 +1,27 @@
 import * as functions from 'firebase-functions';
+import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
 
 import { commonApp, commonRouter } from '../util';
-import { responseExecutor } from '../util/responseExecutor';
-import { updateDiscussion } from './business';
-import { createDiscussion } from './business';
-import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
+
+import {
+  createDiscussion,
+  createDiscussionMessage,
+  updateDiscussionMessage,
+  deleteDiscussionMessage,
+  updateVisibility
+} from './controllers';
 
 const discussions = commonRouter();
 
-discussions.post('/update', async (req, res, next) => (
-  await responseExecutor(
-    async () => {
-      return await updateDiscussion({
-        ...req.body,
-        userId: req.user.uid
-      });
-    }, {
-      req,
-      res,
-      next,
-      successMessage: 'Discussion updated successfully'
-    })
-));
+discussions.post('/create', createDiscussion);
 
-discussions.post('/create', async (req, res, next) => (
-  await responseExecutor(
-    async () => {
-      return await createDiscussion({
-        ...req.body,
-        ownerId: req.user.uid
-      });
-    }, {
-      req,
-      res,
-      next,
-      successMessage: 'Discussion created successfully'
-    })
-));
+discussions.patch('/visibility', updateVisibility);
+
+discussions.post('/message', createDiscussionMessage);
+
+discussions.patch('/message', updateDiscussionMessage);
+
+discussions.delete('/message', deleteDiscussionMessage);
 
 export const discussionApp = functions
   .runWith(RUNTIME_OPTIONS)

@@ -1,0 +1,95 @@
+import { createEvent } from '../../util/db/eventDbService';
+import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
+import { commonsDb } from '../db';
+
+import { COMMON_REGISTERED } from '../../shared/enums/COMMON_REGISTERED';
+import { COMMON_STATE } from '../../shared/enums/COMMON_STATE';
+import { validatedAnCreateGovernance } from '../../governance/business/validatedAnCreateGovernance';
+
+import { getSubCommonTemplate } from '../../util/templates/subCommonTemplate'
+import { addCommonMember } from '../business';
+import { CommonMembersSubcollection } from '../db/commonMembers/CommonMembersSubcollection';
+import { CreateSubCommonPayload } from '../../shared/schemas/createSubCommon';
+import { governanceService } from '../../governance/services';
+import { genericWhere } from '../../util/db/genericWhere';
+import { findGovCircleWithIndex } from '../../util/helpers/findGovCircleWithIndex';
+import { governanceDb } from '../../governance/db';
+
+
+export const createSubcommon = async (payload: CreateSubCommonPayload) => {
+    const {
+        userId,
+        circleId,
+        commonId,
+        name,
+        image,
+        byline,
+        description,
+        links,
+        unstructuredRules
+    } = payload;
+
+    const common = await commonsDb.add({
+        name,
+        image,
+        byline,
+        description,
+        founderId: userId,
+        searchable: false,
+        links,
+
+        raised: 0,
+        balance: 0,
+        reservedBalance: 0,
+        proposalCount: 0,
+        discussionCount: 0,
+        messageCount: 0,
+        memberCount: 0,
+        register: COMMON_REGISTERED.NA,
+
+        state: COMMON_STATE.ACTIVE,
+        governanceId: null,
+        score: 0,
+
+        directParent: {
+            commonId,
+            circleId
+        }
+
+    });
+
+
+    const structuredGovernance = await validatedAnCreateGovernance(common.id, getSubCommonTemplate(), unstructuredRules)
+
+    const governance = await governanceService.create(structuredGovernance)
+
+    const parentGovernance = await governanceDb.get({ commonId }, true)
+
+    const { circleIndex } = findGovCircleWithIndex(parentGovernance.circles, circleId)
+
+    const parentCommonCircleMembers = await genericWhere(CommonMembersSubcollection(commonId),
+        {
+            circles: {
+                map: {
+                    [circleIndex]: circleId
+                }
+            }
+        })
+
+    console.log(parentCommonCircleMembers)
+
+    await Promise.all(parentCommonCircleMembers.map(async member => {
+        await addCommonMember(common, member.userId, [0], {})
+    }))
+
+    await commonsDb.update({ memberCount: parentCommonCircleMembers.length }, common.id)
+
+    await createEvent({
+        userId,
+        objectId: common.id,
+        type: EVENT_TYPES.COMMON_CREATED,
+    });
+
+    return { ...common, memberCount: parentCommonCircleMembers.length, governanceId: governance.id }
+
+};

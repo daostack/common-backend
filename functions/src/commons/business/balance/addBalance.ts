@@ -1,8 +1,8 @@
-import { CommonsCollection, commonsDb } from '../../db';
+import { commonsDb } from '../../db';
+import { CommonsCollection } from '../../db/CommonsCollection';
 import { ArgumentError } from '../../../util/errors';
 import { Common } from '../../../shared/interfaces/commons/Common';
 import { db } from '../../../settings';
-
 interface AddBalance {
     commonId: string
     amount: number
@@ -17,7 +17,7 @@ export const addBalance = async (payload: AddBalance) => {
     if (!amount || amount <= 0) throw new ArgumentError('amount', { payload });
 
     await db.runTransaction(async transaction => {
-        const { balance, raised } = await commonsDb.transactional.get({ transaction, commonId });
+        const { balance, raised } = await commonsDb.transactional.get({ transaction, commonId }, true);
 
         const update: Pick<Common, 'balance' | 'raised'> = {
             raised: raised + amount,

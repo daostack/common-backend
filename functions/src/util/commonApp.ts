@@ -54,7 +54,8 @@ export const commonApp = (router?: express.Router, options?: ICommonAppOptions):
     try {
       res.status(200).send(health);
     } catch (e) {
-      health.message = e.message;
+
+      if (e instanceof Error) health.message = e.message;
       health.healthy = false;
 
       res.status(503).send();

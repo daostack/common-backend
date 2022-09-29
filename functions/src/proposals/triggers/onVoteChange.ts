@@ -1,19 +1,67 @@
+import { firestore } from 'firebase-admin';
 import * as functions from 'firebase-functions';
+import { commonsDb } from '../../commons/db';
+import { CommonMembersSubcollectionDb } from '../../commons/db/commonMembers';
+import { db } from '../../settings';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
+import { PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
 import { IEvent } from '../../shared/interfaces/events/IEvent';
+import { CalculatedVotes } from '../../shared/interfaces/governance/proposals/BaseProposal';
+import { CommonError } from '../../util/errors';
 import { processVote } from '../business';
+import { proposalsDb } from '../db/proposals';
+import { votesSubcollectionDb } from '../db/votes';
 
+/**
+ * A vote that is not included in the proposal votes calculation was added.
+ * When a vote changes, it is deleted and re-created.
+ */
 export const onVoteChange = functions.firestore
   .document(`/${COLLECTIONS.Events}/{id}`)
   .onCreate(async (eventSnap, _context) => {
     const event = eventSnap.data() as IEvent;
 
     if (event.type === EVENT_TYPES.PROCESS_VOTE) {
-      if (event.objectIds.length) {
+      if (event.objectIds?.length) {
         const [voteId, proposalId] = event.objectIds;
 
-        await processVote({ voteId, proposalId });
+        try {
+          await db.runTransaction(async transaction => {
+            const proposal = await proposalsDb.transactional.get(transaction, proposalId, true);
+
+            if (proposal.state !== PROPOSAL_STATE.VOTING) throw new CommonError("Unable to process vote for finalized proposal", { voteId, proposalId })
+
+            const vote = await votesSubcollectionDb.transactional.get({ transaction, proposalId, voteId }, true);
+            const common = await commonsDb.transactional.get({ transaction, commonId: proposal.data.args.commonId }, true);
+
+            const commonMember = await CommonMembersSubcollectionDb.get({ userId: vote.voterId, commonId: common.id }, true);
+
+            const votes = processVote({
+              commonMemberCircles: commonMember.circles.bin,
+              proposalWeights: proposal.global.weights,
+              proposalVotes: proposal.votes,
+              voteOutcome: vote.outcome
+            }) as CalculatedVotes
+
+            if (votes.total === proposal.votes.totalMembersWithVotingRight) {
+              logger.notice('All potential voters voted, setting voting duration to end now', { proposal })
+              return await proposalsDb.transactional.update(
+                transaction,
+                proposal.id,
+                {
+                  data: { votingExpiresOn: firestore.Timestamp.now() },
+                  votes
+                }
+              )
+            }
+
+            return await proposalsDb.transactional.update(transaction, proposal.id, { votes })
+          })
+
+        } catch (err) {
+          logger.error('An error occurred while doing the process vote transaction', err);
+        }
       }
     }
   });

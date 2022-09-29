@@ -1,18 +1,18 @@
 import { addPayoutDocsInfoValidationSchema } from '../../../shared/schemas/addPayoutDocsInfo';
 import { responseExecutor } from '../../../util/responseExecutor';
-import { validate } from '../../../util/validate';
 import { payOutDocsService } from '../../services/payOutDocs';
+import { NextFunction, Request, Response } from 'express';
 
-export const addPayoutDocs = async (req, res, next) => {
-    await responseExecutor(
-      async () => {
-        await validate(req.body, addPayoutDocsInfoValidationSchema);
+export const addPayoutDocs = async (req: Request, res: Response, next: NextFunction) => {
+  await responseExecutor(
+    async () => {
+      const validatedPayoutDocs = await addPayoutDocsInfoValidationSchema.validate(req.body);
 
-        return await payOutDocsService.addPayoutDocs(req.body);
-      }, {
-        req,
-        res,
-        next,
-        successMessage: 'Payout docs successfully saved!',
-      });
+      return await payOutDocsService.addPayoutDocs(validatedPayoutDocs);
+    }, {
+    req,
+    res,
+    next,
+    successMessage: 'Payout docs successfully saved!',
+  });
 };

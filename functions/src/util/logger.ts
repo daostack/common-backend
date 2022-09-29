@@ -1,3 +1,5 @@
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+//@ts-nocheck
 import pino from 'pino';
 
 /**
@@ -26,7 +28,7 @@ const customLevels = {
   emergency: 800
 }
 
-const pinoLevelToSeverityLookup = {
+const pinoLevelToSeverityLookup: Record<string, string> = {
   default: "DEFAULT",
   debug: "DEBUG",
   info: "INFO",
@@ -65,7 +67,6 @@ export const logger = pino({
   })
 })
 
-// @ts-ignore
 global.logger = {
   debug: (message, context, args) => {
     logger.debug({ message, context, args })

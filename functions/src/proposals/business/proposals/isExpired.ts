@@ -2,7 +2,7 @@ import { firestore } from 'firebase-admin';
 
 import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
 import { MODERATION_FLAGS } from '../../../shared/enums/MODERATION_FLAGS';
-import { ArgumentError } from '../../../util/errors';
+import { ArgumentError, CommonError } from '../../../util/errors';
 import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 
 
@@ -24,8 +24,10 @@ export const isExpired = async (proposal: Proposal, state: PROPOSAL_STATE.DISCUS
 
   let originalEndTime;
 
-  if (state === PROPOSAL_STATE.VOTING) originalEndTime = votingExpiresOn?.toDate().getTime()
-  else if (state === PROPOSAL_STATE.DISCUSSION) originalEndTime = discussionExpiresOn?.toDate().getTime()
+  if (state === PROPOSAL_STATE.VOTING && votingExpiresOn) originalEndTime = votingExpiresOn.toDate().getTime()
+  else if (state === PROPOSAL_STATE.DISCUSSION && discussionExpiresOn) originalEndTime = discussionExpiresOn.toDate().getTime()
+
+  if (!originalEndTime) throw new CommonError("cannot check expiration if originalEndTime is undefined", proposal)
 
   const expiration = startTime ? new Date(startTime + originalEndTime) : new Date(originalEndTime);
 

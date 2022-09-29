@@ -8,7 +8,8 @@ import { IEvent } from '../../shared/interfaces/events/IEvent';
 import { Proposal } from '../../shared/interfaces/proposals/Proposal';
 import { genericWhere } from '../../util/db/genericWhere';
 import { calculateTotalMembersWithVotingRights } from '../business/proposals/calculateTotalMembersWithVotingRights';
-import { ProposalsCollection, proposalsDb } from '../db';
+import { proposalsDb } from '../db/proposals';
+import { ProposalsCollection } from '../db/proposals/ProposalsCollection';
 
 export const onRecalculateTotalVotingPower = functions.firestore
     .document(`/${COLLECTIONS.Events}/{id}`)
@@ -20,6 +21,8 @@ export const onRecalculateTotalVotingPower = functions.firestore
             event.type === EVENT_TYPES.REQUEST_TO_JOIN_COMPLETED ||
             event.type === EVENT_TYPES.COMMON_MEMBER_ADDED ||
             event.type === EVENT_TYPES.COMMON_MEMBER_REMOVED) {
+
+            if (!event?.objectId) return;
 
             const proposals = await genericWhere<Proposal>(ProposalsCollection,
                 {

@@ -3,11 +3,11 @@ import { firestore } from 'firebase-admin';
 
 import { Common } from '../../shared/interfaces/commons/Common';
 
-import { CommonsCollection } from './';
+import { CommonsCollection } from './CommonsCollection';
 import { BaseEntity } from '../../shared/interfaces';
 
 
-export const add = async (common: Omit<Common, keyof BaseEntity>): Promise<Common> => {
+export const add = async (common: Omit<Common, keyof BaseEntity>) => {
   const id = v4();
 
   const commonDoc = {
@@ -21,3 +21,25 @@ export const add = async (common: Omit<Common, keyof BaseEntity>): Promise<Commo
 
   return commonDoc;
 };
+
+
+interface AddCommonTransactional {
+  transaction: firestore.Transaction,
+  common: Omit<Common, keyof BaseEntity>
+}
+
+export const addCommonTransactional = async ({ transaction, common }: AddCommonTransactional) => {
+  const id = v4();
+
+  const commonDoc = {
+    ...common,
+    createdAt: firestore.Timestamp.now(),
+    updatedAt: firestore.Timestamp.now(),
+    id
+  };
+
+  transaction.set(CommonsCollection.doc(id), commonDoc)
+
+  return commonDoc;
+};
+

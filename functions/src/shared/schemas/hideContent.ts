@@ -5,5 +5,5 @@ export const hideContentDataValidationScheme = yup.object({
     itemId: yup.string().required(),
     commonId: yup.string().required(),
     userId: yup.string().required(),
-    type: yup.string().oneOf(Object.values(MODERATION_TYPES)),
+    type: yup.string().oneOf(Object.values(MODERATION_TYPES)).required(),
 });

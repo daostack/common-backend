@@ -3,7 +3,7 @@ import { BaseEntity } from '../../../shared/interfaces';
 import { SharedOmit } from '../../../shared/types/SharedOmit';
 
 import { ICard } from '../../../shared/interfaces/payments/cards/ICard';
-import { CardCollection } from './index';
+import { CardCollection } from './CardCollection';
 
 /**
  * Prepares the passed card for saving and saves it. Please note that
@@ -20,10 +20,6 @@ export const addCard = async (card: SharedOmit<ICard, keyof BaseEntity>, cardId:
 
     ...card,
   };
-
-  if (process.env.NODE_ENV === 'test') {
-    cardDoc['testCreated'] = true;
-  }
 
   await CardCollection
     .doc(cardId)

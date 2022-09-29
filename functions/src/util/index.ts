@@ -24,4 +24,3 @@ export { externalRequestExecutor } from './externalRequestExecutor';
 export { commonApp, commonRouter } from './commonApp';
 export { addMonth } from './addMonth';
 export { responseExecutor } from './responseExecutor';
-export { validate } from './validate';

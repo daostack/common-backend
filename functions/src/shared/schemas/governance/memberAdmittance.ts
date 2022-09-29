@@ -1,5 +1,10 @@
-import { BasicArgsProposal, basicArgsProposal } from "./basicArgsProposal";
+import { InferType, number } from "yup";
+import { price } from "../price";
+import { basicArgsProposal } from "./basicArgsProposal";
 
-export const memberAdmittanceArgs = basicArgsProposal.shape({})
+export const memberAdmittanceArgs = basicArgsProposal.shape({
+    feeOneTime: price.shape({ amount: number().min(500).required() }).nullable(),
+    feeMonthly: price.shape({ amount: number().min(500).required() }).nullable()
+})
 
-export interface MemberAdmittanceArgs extends BasicArgsProposal { }
+export type MemberAdmittanceArgs = InferType<typeof memberAdmittanceArgs>

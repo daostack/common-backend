@@ -2,16 +2,16 @@ import admin, { firestore } from 'firebase-admin';
 import Transaction = admin.firestore.Transaction;
 
 import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
-import { getProposal } from './';
-import { ProposalsCollection } from '../';
+import { getProposal } from './get';
+import { ProposalsCollection } from './ProposalsCollection';
 import { RecursivePartial } from '../../../shared/utils/RecursivePartial';
 
 
-type UpdatableProposalFields = RecursivePartial<Pick<Proposal, 'votes' | 'state' | 'data' | 'approvalDate' | 'messageCount'>>
+type UpdatableProposalFields = RecursivePartial<Pick<Proposal, 'votes' | 'state' | 'data' | 'approvalDate'>>
 
 
 export const updateProposal = async (proposalId: string, proposalUpdate: UpdatableProposalFields) => {
-    await getProposal(proposalId); // Will automatically throw a NotFoundError(...) if doesn't exist
+    await getProposal(proposalId, true);
 
     const proposalDoc = { ...proposalUpdate, updatedAt: firestore.Timestamp.now(), };
 

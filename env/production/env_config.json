@@ -20,7 +20,7 @@
   },
   "redis": {
     "REDISHOST": "10.77.55.4",
-    "REDISPORT": "6379"
+    "REDISPORT": 6379
   },
   "endpoints": {
     "base": "https://us-central1-common-daostack.cloudfunctions.net",

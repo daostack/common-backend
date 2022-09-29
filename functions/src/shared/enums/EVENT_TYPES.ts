@@ -21,11 +21,26 @@ export enum EVENT_TYPES {
     ASSIGN_CIRCLE_PROPOSAL_REJECTED = 'AssignCircleProposalRejected',
     ASSIGN_CIRCLE_PROPOSAL_COMPLETED = 'AssignCircleProposalCompleted',
 
+    DELETE_COMMON_PROPOSAL_CREATED = 'DeleteCommonProposalCreated',
+    DELETE_COMMON_PROPOSAL_ACCEPTED = 'DeleteCommonProposalAccepted',
+    DELETE_COMMON_PROPOSAL_REJECTED = 'DeleteCommonProposalRejected',
+    DELETE_COMMON_PROPOSAL_COMPLETED = 'DeleteCommonProposalCompleted',
+
+    CREATE_CIRCLE_PROPOSAL_CREATED = 'CreateCircleProposalCreated',
+    CREATE_CIRCLE_PROPOSAL_ACCEPTED = 'CreateCircleProposalAccepted',
+    CREATE_CIRCLE_PROPOSAL_REJECTED = 'CreateCircleProposalRejected',
+    CREATE_CIRCLE_PROPOSAL_COMPLETED = 'CreateCircleProposalCompleted',
+
     // Remove circle proposal related events
     REMOVE_CIRCLE_PROPOSAL_CREATED = 'RemoveCircleProposalCreated',
     REMOVE_CIRCLE_PROPOSAL_ACCEPTED = 'RemoveCircleProposalAccepted',
     REMOVE_CIRCLE_PROPOSAL_REJECTED = 'RemoveCircleProposalRejected',
     REMOVE_CIRCLE_PROPOSAL_COMPLETED = 'RemoveCircleProposalCompleted',
+
+    // Survey proposal related events
+    SURVEY_CREATED = 'surveyCreated',
+    SURVEY_REJECTED = 'surveyRejected',
+    SURVEY_ACCEPTED = 'surveyAccepted',
 
     // Funding request related event
     FUNDING_REQUEST_CREATED = 'fundingRequestCreated',

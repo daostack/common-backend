@@ -1,9 +1,6 @@
-import { string, array, object } from 'yup';
+import { string, array, object, InferType } from 'yup';
+import { link } from '../link';
 
-const link = object({
-    title: string().required(),
-    value: string().required()
-}).noUnknown().strict(true)
 
 export const basicArgsProposal = object({
     commonId: string().uuid().required(),
@@ -22,18 +19,4 @@ export const basicArgsProposal = object({
 
 });
 
-export interface BasicArgsProposal {
-    commonId: string
-
-    proposerId: string
-
-    title: string
-
-    description: string
-
-    images: { title: string, value: string }[]
-
-    files: { title: string, value: string }[]
-
-    links: { title: string, value: string }[]
-}
+export type BasicArgsProposal = InferType<typeof basicArgsProposal>

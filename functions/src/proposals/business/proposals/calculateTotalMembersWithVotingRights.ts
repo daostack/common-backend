@@ -6,12 +6,20 @@ import { CommonMember } from "../../../shared/interfaces/commons/CommonMember";
 import { AssignCircle } from "../../../shared/interfaces/governance/proposals/AssignCircle";
 import { Weight } from "../../../shared/interfaces/governance/proposals/BaseProposal";
 import { RemoveCircle } from "../../../shared/interfaces/governance/proposals/RemoveCircle";
+import { CommonError } from "../../../util/errors";
 import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex";
-import { OmittedConstantProposalKeys } from "../../db/proposals";
+import { OmittedConstantProposalKeys } from "../../db/proposals/add";
 
-export const calculateTotalMembersWithVotingRights = async (proposal: OmittedConstantProposalKeys, commonId: string, commonMembers?: CommonMember[]) => {
+export const calculateTotalMembersWithVotingRights = async (
+    proposal: OmittedConstantProposalKeys,
+    commonId: string,
+    commonMembers?: CommonMember[]
+) => {
     return await db.runTransaction(async transaction => {
-        const governance = await governanceDb.transactional.get({ commonId, transaction });
+        const governance = await governanceDb.transactional.get({ commonId, transaction }, true);
+
+        const { proposals } = governance
+
 
         const commonMembersRef = commonMembers || await CommonMembersSubcollectionDb.transactional.getMany({ commonId, transaction });
 
@@ -19,14 +27,29 @@ export const calculateTotalMembersWithVotingRights = async (proposal: OmittedCon
 
         if (proposal.type === PROPOSALS.ASSIGN_CIRCLE || proposal.type === PROPOSALS.REMOVE_CIRCLE) {
             const castedProposal = proposal as AssignCircle | RemoveCircle;
-            const { circleIndex } = findGovCircleWithIndex(governance.circles, castedProposal.data.args.circleId)
-            proposalWeights = governance.proposals[proposal.type][circleIndex].global.weights
+
+            findGovCircleWithIndex(governance.circles, castedProposal.data.args.circleId)
+
+            const proposalDefinition = proposals[proposal.type]
+
+            if (!proposalDefinition) throw new CommonError("Proposal type is not defined in governance", { proposal, governance })
+
+            const proposalGovDefinition = proposalDefinition[castedProposal.data.args.circleId]
+
+            if (typeof proposalGovDefinition === "undefined")
+                throw new CommonError("Proposal type is not defined in governance", { proposal, governance })
+
+            proposalWeights = proposalGovDefinition.global.weights
         } else {
-            proposalWeights = governance.proposals[proposal.type].global.weights
+            const proposalDefinition = proposals[proposal.type]
+
+            if (!proposalDefinition) throw new CommonError("Proposal type is not defined in governance", { proposal, governance })
+
+            proposalWeights = proposalDefinition.global.weights
         }
 
         return commonMembersRef.reduce((accumulated, commonMember) => {
-            if (proposalWeights.find(({ circles }) => commonMember.circles & circles)) return accumulated + 1
+            if (proposalWeights.find(({ circles }) => commonMember.circles.bin & circles.bin)) return accumulated + 1
             return accumulated
         }, 0)
     })

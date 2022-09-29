@@ -1,43 +1,43 @@
 import { firestore } from 'firebase-admin';
 import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
-import { ProposalsCollection } from '../';
+import { ProposalsCollection } from './ProposalsCollection';
 import { ArgumentError, NotFoundError } from '../../../util/errors';
 
-/**
- * Gets proposal by id
- *
- * @param proposalId - The ID of the proposal, that you want to find
- * @param throwErr - Whether error is thrown if the vote is not found
- *
- * @throws { ArgumentError } - If the proposalId param is with falsy value
- * @throws { NotFoundError } - If the proposal is not found
- *
- * @returns - The found proposal
- */
-export const getProposal = async (proposalId: string, throwErr = true): Promise<Proposal> => {
+
+async function getProposal(proposalId: string, throws: true): Promise<Proposal | never>;
+async function getProposal(proposalId: string, throws: false): Promise<Proposal | undefined>;
+async function getProposal(proposalId: string, throws: boolean) {
     if (!proposalId) throw new ArgumentError('proposalId', proposalId);
 
-    const proposal = (await ProposalsCollection.doc(proposalId).get()).data();
+    const proposal = await ProposalsCollection
+        .doc(proposalId)
+        .get();
 
-    if (!proposal && throwErr) throw new NotFoundError(proposalId, 'proposal');
+    if (throws === true) {
+        if (proposal.exists) return proposal.data() as Proposal
+        else throw new NotFoundError(proposalId, 'proposal');
+    };
 
-    return proposal;
+    return proposal?.data();
 };
 
-/**
- * Get proposal by it with transactional safety
- *
- * @param transaction - The current transaction
- * @param proposalId - The ID of the proposal, that we want
- *
- * @returns - The found proposal
- */
-export const getProposalTransactional = async (transaction: firestore.Transaction, proposalId: string, throws = false) => {
+
+async function getProposalTransactional(transaction: firestore.Transaction, proposalId: string, throws: true): Promise<Proposal | never>;
+async function getProposalTransactional(transaction: firestore.Transaction, proposalId: string, throws: false): Promise<Proposal | undefined>;
+async function getProposalTransactional(transaction: firestore.Transaction, proposalId: string, throws: boolean) {
     if (!proposalId) throw new ArgumentError('proposalId', proposalId);
 
-    const proposal = (await transaction.get(ProposalsCollection.doc(proposalId))).data();
+    const proposal = await transaction.get(ProposalsCollection.doc(proposalId))
 
-    if (!proposal && throws) throw new NotFoundError(proposalId, 'proposal');
+    if (throws === true) {
+        if (proposal.exists) return proposal.data() as Proposal
+        else throw new NotFoundError(proposalId, 'proposal');
+    };
 
-    return proposal;
+    return proposal?.data();
 };
+
+
+
+
+export { getProposal, getProposalTransactional }

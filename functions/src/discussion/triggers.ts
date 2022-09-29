@@ -1,17 +1,19 @@
 import * as functions from 'firebase-functions';
-import { IDiscussion } from '../shared/interfaces/discussions/IDiscussion';
+import { Discussion } from '../shared/interfaces/discussions/Discussion';
 
 import { COLLECTIONS } from '../shared/enums/COLLECTIONS';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
 import { createEvent } from '../util/db/eventDbService';
 
-import { Common } from '../shared/interfaces/commons/Common';
-import { commonsDb } from '../commons/db'
+import { countDiscussions } from './business/discussion/countDiscussions';
+import { DiscussionMessage } from '../shared/interfaces/discussions/DiscussionMessage';
+import { countDiscussionMessages } from './business/discussionMessage/countDiscussionMessages';
+import { updateLastMessage } from './business/discussion/updateLastMessage';
 
 export const onDiscussionCreated = functions.firestore
   .document(`/${COLLECTIONS.Discussion}/{id}`)
   .onCreate(async (discussionSnap) => {
-    const discussion = discussionSnap.data() as IDiscussion;
+    const discussion = discussionSnap.data() as Discussion;
     await countDiscussions(discussion.commonId, +1)
     createEvent({
       userId: discussion.ownerId,
@@ -23,20 +25,28 @@ export const onDiscussionCreated = functions.firestore
 export const onDiscussionDeleted = functions.firestore
   .document(`/${COLLECTIONS.Discussion}/{id}`)
   .onDelete(async (snap) => {
-    const discussion = snap.data() as IDiscussion;
+    const discussion = snap.data() as Discussion;
     await countDiscussions(discussion.commonId, -1);
   });
 
-const countDiscussions = async (commonId: string, v: number) => {
-  if (commonId) {
-    try {
-      const common: Common = await commonsDb.get(commonId)
-      let x: number = common.discussionCount; if (!x) x = 0
-      common.discussionCount = x + v
-      await commonsDb.update(common, common.id)
-    } catch {
-      logger.error("error updating common.discussionCount", { commonId });
-    }
-  }
 
-}
+export const watchForNewMessages = functions.firestore
+  .document(`/${COLLECTIONS.DiscussionMessage}/{id}`)
+  .onCreate(async (snap) => {
+    const discussionMessage = snap.data() as DiscussionMessage;
+    await updateLastMessage(discussionMessage.discussionId)
+    await countDiscussionMessages(discussionMessage, +1);
+    await createEvent({
+      userId: discussionMessage.ownerId,
+      objectId: snap.id,
+      type: EVENT_TYPES.MESSAGE_CREATED
+    });
+  });
+
+export const watchForDeletedMessages = functions.firestore
+  .document(`/${COLLECTIONS.DiscussionMessage}/{id}`)
+  .onDelete(async (snap) => {
+    const discussionMessage = snap.data() as DiscussionMessage;
+    await countDiscussionMessages(discussionMessage, -1);
+  });
+

@@ -1,12 +1,17 @@
-import { Circle, circleIndex } from "../../shared/interfaces/governance/Circles";
+import { Circles } from "../../shared/interfaces/governance/Circles";
+import { circleIndexGuard } from "../circleIndexGuard";
+import { CommonError } from "../errors";
 
-export const findGovCircleWithIndex = (govCircles: Circle[], circleId: string) => {
-    let circleIndex: circleIndex;
-    const circle = govCircles.find(({ id }, index) => {
-        if (id === circleId) {
-            circleIndex = index as circleIndex
+function findGovCircleWithIndex(govCircles: Circles, circleId: string) {
+    const circle = Object.entries(govCircles).find(([_index, circle]) => {
+        if (circle.id === circleId) {
             return true
         }
     })
-    return { circle, circleIndex }
+
+    if (!circle) throw new CommonError("(findGovCircleWithIndex) Circle not found", { govCircles, circleId })
+    else return { circle: circle[1], circleIndex: circleIndexGuard(Number(circle[0])) }
+
 }
+
+export { findGovCircleWithIndex }

@@ -1,5 +1,6 @@
 import { merge } from "lodash";
-import { Circle, circleIndex } from "../../shared/interfaces/governance/Circles";
+import { CircleIndex, Circles } from "../../shared/interfaces/governance/Circles";
+import { circleIndexGuard } from "../circleIndexGuard";
 import { CommonError } from "../errors";
 import { generateCirclesBinaryNumber, numberToBinary } from "./circlesBinary";
 
@@ -9,9 +10,9 @@ export enum SET_CIRCLES_BINARY_ACTION {
 }
 
 interface SetCirclesByBinary {
-    govCircles: Circle[]
+    govCircles: Circles
     commonMemberCircles: number
-    index: circleIndex,
+    index: CircleIndex,
     action: SET_CIRCLES_BINARY_ACTION
 }
 
@@ -23,10 +24,10 @@ export const setCircleByBinaryIndex = (payload: SetCirclesByBinary) => {
 
     const binaryCirclesArray = Array.from(numberToBinary(commonMemberCircles), Number); // [1,1,1,0,0,0,0,...] not a circleIndex array!
 
-    let circleIndexArray = binaryCirclesArray.reduce((prev, curr, currIndex) => {
-        if (curr) return [...prev, currIndex]
+    let circleIndexArray = binaryCirclesArray.reduce<CircleIndex[]>((prev, curr, currIndex) => {
+        if (curr) prev.push(circleIndexGuard(currIndex))
         return prev
-    }, []) as circleIndex[]
+    }, [])
 
     if (!!binaryCirclesArray[index] && action === SET_CIRCLES_BINARY_ACTION.ASSIGN) throw new CommonError('circle already assigned to user', payload)
     if (!binaryCirclesArray[index] && action === SET_CIRCLES_BINARY_ACTION.REMOVE) throw new CommonError('circle already removed user', payload)
@@ -39,15 +40,22 @@ export const setCircleByBinaryIndex = (payload: SetCirclesByBinary) => {
 
     let allowedProposals = {}
     let allowedActions = {}
+    const map: Partial<Record<CircleIndex, string>> = {}
 
     const circles = Array.from(numberToBinary(newCircleBinary), Number)
 
     circles.forEach((bin, index) => {
-        if (bin) {
-            allowedActions = merge(allowedActions, govCircles[index].allowedActions)
-            allowedProposals = merge(allowedProposals, govCircles[index].allowedProposals)
+        const circle = govCircles[circleIndexGuard(index)]
+
+        if (bin && circle) {
+            allowedActions = merge(allowedActions, circle.allowedActions)
+            allowedProposals = merge(allowedProposals, circle.allowedProposals)
+
+            map[circleIndexGuard(index)] = circle.id
         }
     })
 
-    return { allowedActions, allowedProposals, newCircleBinary }
+    return {
+        allowedActions, allowedProposals, newCircles: { bin: newCircleBinary, map }
+    }
 }

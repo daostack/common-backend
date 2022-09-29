@@ -1,0 +1,27 @@
+import { object, boolean, InferType } from 'yup';
+import { ACTIONS } from '../../../enums/governance/ACTIONS';
+
+
+export const actions = object({
+    [ACTIONS.CREATE_PROPOSAL]: boolean().isTrue(),
+    [ACTIONS.CREATE_MESSAGE]: boolean().isTrue(),
+    [ACTIONS.REPORT_PROPOSAL]: boolean().isTrue(),
+    [ACTIONS.CREATE_VOTE]: boolean().isTrue(),
+    [ACTIONS.REPORT_MESSAGE]: boolean().isTrue(),
+    [ACTIONS.DELETE_MESSAGE]: boolean().isTrue(),
+    [ACTIONS.CREATE_DISCUSSION]: boolean().isTrue(),
+    [ACTIONS.REPORT_DISCUSSION]: boolean().isTrue(),
+    [ACTIONS.DELETE_DISCUSSION]: boolean().isTrue(),
+    [ACTIONS.CONTRIBUTE]: boolean().isTrue(),
+    [ACTIONS.RECEIVE_FUNDS]: boolean().isTrue(),
+    [ACTIONS.RECEIVE_REPORT_MESSAGE_NOTIFICATION]: boolean().isTrue(),
+    [ACTIONS.RECEIVE_REPORT_DISCUSSION_NOTIFICATION]: boolean().isTrue(),
+    [ACTIONS.RECEIVE_REPORT_PROPOSAL_NOTIFICATION]: boolean().isTrue(),
+    [ACTIONS.HIDE_OR_UNHIDE_DISCUSSION]: boolean().isTrue(),
+    [ACTIONS.HIDE_OR_UNHIDE_MESSAGE]: boolean().isTrue(),
+    [ACTIONS.HIDE_OR_UNHIDE_PROPOSAL]: boolean().isTrue(),
+    [ACTIONS.UPDATE_COMMON]: boolean().isTrue(),
+    [ACTIONS.CREATE_CIRCLE]: boolean().isTrue()
+}).noUnknown(true);
+
+export type Actions = InferType<typeof actions>

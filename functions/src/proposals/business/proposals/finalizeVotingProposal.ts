@@ -2,7 +2,7 @@ import { firestore } from 'firebase-admin';
 import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { commonsDb } from '../../../commons/db';
-import { proposalsDb } from '../../db';
+import { proposalsDb } from '../../db/proposals';
 import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
 import { createEvent } from '../../../util/db/eventDbService';
 import { ArgumentError } from '../../../util/errors';
@@ -10,6 +10,8 @@ import { FundsAllocation } from '../../../shared/interfaces/governance/proposals
 import { MemberAdmittance } from '../../../shared/interfaces/governance/proposals/MemberAdmittance';
 import { AssignCircle } from '../../../shared/interfaces/governance/proposals/AssignCircle';
 import { RemoveCircle } from '../../../shared/interfaces/governance/proposals/RemoveCircle';
+import { CreateCircle } from '../../../shared/interfaces/governance/proposals/CreateCircle';
+import { DeleteCommon } from '../../../shared/interfaces/governance/proposals/DeleteCommon';
 
 
 /**
@@ -23,7 +25,7 @@ export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL
 
   if (proposal.type === PROPOSALS.FUNDS_ALLOCATION) {
     const { data: { args: { commonId, amount, proposerId } } } = proposal as FundsAllocation
-    const common = await commonsDb.get(commonId);
+    const common = await commonsDb.get(commonId, true);
 
     if (state === PROPOSAL_STATE.PASSED) {
       if (common.balance < amount) {
@@ -149,6 +151,79 @@ export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL
       userId: proposerId,
       type: EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_REJECTED,
     });
+    return;
+  }
+
+  if (proposal.type === PROPOSALS.CREATE_CIRCLE) {
+    const { data: { args: { proposerId } }, id } = proposal as CreateCircle
+
+    if (state === PROPOSAL_STATE.PASSED) {
+
+      proposalsDb.update(proposal.id, {
+        state: PROPOSAL_STATE.PASSED,
+        approvalDate: firestore.Timestamp.now()
+      })
+
+      await createEvent({
+        objectId: id,
+        userId: proposerId,
+        type: EVENT_TYPES.CREATE_CIRCLE_PROPOSAL_ACCEPTED,
+      });
+
+      return;
+    }
+
+    proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED, })
+
+    await createEvent({
+      objectId: id,
+      userId: proposerId,
+      type: EVENT_TYPES.CREATE_CIRCLE_PROPOSAL_REJECTED,
+    });
+    return;
+  }
+
+  if (proposal.type === PROPOSALS.DELETE_COMMON) {
+    const { data: { args: { proposerId } }, id } = proposal as DeleteCommon
+
+    if (state === PROPOSAL_STATE.PASSED) {
+
+      proposalsDb.update(proposal.id, {
+        state: PROPOSAL_STATE.PASSED,
+        approvalDate: firestore.Timestamp.now()
+      })
+
+      await createEvent({
+        objectId: id,
+        userId: proposerId,
+        type: EVENT_TYPES.DELETE_COMMON_PROPOSAL_ACCEPTED,
+      });
+
+      return;
+    }
+
+    proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED, })
+
+    await createEvent({
+      objectId: id,
+      userId: proposerId,
+      type: EVENT_TYPES.DELETE_COMMON_PROPOSAL_REJECTED,
+    });
+    return;
+  }
+
+  if (proposal.type === PROPOSALS.SURVEY) {
+    if (state === PROPOSAL_STATE.PASSED) {
+
+      proposalsDb.update(proposal.id, {
+        state: PROPOSAL_STATE.COMPLETED,
+        approvalDate: firestore.Timestamp.now()
+      })
+
+      return;
+    }
+
+    proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED, })
     return;
   }
 

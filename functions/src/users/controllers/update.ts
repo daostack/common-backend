@@ -1,18 +1,18 @@
 import { responseExecutor } from '../../util/responseExecutor';
-import { validate } from '../../util/validate';
 import { updateUserValidationSchema } from '../../shared/schemas/updateUser';
 import { usersService } from '../services';
+import { NextFunction, Request, Response } from 'express';
 
-export const updateUser = async (req, res, next) => {
-    await responseExecutor(
-        async () => {
-          await validate(req.body, updateUserValidationSchema);
-  
-          return await usersService.update(req.body);
-        }, {
-          req,
-          res,
-          next,
-          successMessage: 'The user successfully updated!',
-        });
+export const updateUser = async (req: Request, res: Response, next: NextFunction) => {
+  await responseExecutor(
+    async () => {
+      const validatedData = await updateUserValidationSchema.validate(req.body)
+
+      return await usersService.update(validatedData);
+    }, {
+    req,
+    res,
+    next,
+    successMessage: 'The user successfully updated!',
+  });
 };

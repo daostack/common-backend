@@ -5,7 +5,7 @@ import { paymeApi } from '../../../../settings';
 import { IWithdrawalRequest } from '../../../../shared/interfaces/payments/payme/IWithdrawalRequest';
 
 
-export const withdrawBalance = async (body: IWithdrawalRequest): Promise<any> => {
+export const withdrawBalance = async (body: IWithdrawalRequest) => {
     const { data } = await externalRequestExecutor(
         async () => {
             const options = {

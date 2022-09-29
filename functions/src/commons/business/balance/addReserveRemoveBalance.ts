@@ -1,4 +1,5 @@
-import { CommonsCollection, commonsDb } from '../../db';
+import { commonsDb } from '../../db';
+import { CommonsCollection } from '../../db/CommonsCollection';
 import { ArgumentError, CommonError } from '../../../util/errors';
 import { Common } from '../../../shared/interfaces/commons/Common';
 import { db } from '../../../settings';
@@ -17,7 +18,7 @@ export const addReserveRemoveBalance = async (payload: AddReserveRemoveBalance) 
     if (!amount || amount <= 0) throw new ArgumentError('amount', { payload });
 
     await db.runTransaction(async transaction => {
-        const { balance, reservedBalance } = await commonsDb.transactional.get({ transaction, commonId });
+        const { balance, reservedBalance } = await commonsDb.transactional.get({ transaction, commonId }, true);
 
         if (balance - amount < 0) throw new CommonError("Cant have a negative balance", { payload })
 

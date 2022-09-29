@@ -1,6 +1,6 @@
 import { isCommonMember } from '../../../commons/business';
 import { CommonError } from '../../../util/errors';
-import { proposalsDb } from '../../db';
+import { proposalsDb } from '../../db/proposals';
 import { isExpired } from '..';
 import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
@@ -14,11 +14,11 @@ export const validateVote = async (proposalId: string, voterId: string) => {
     if (!await isCommonMember(proposal.data.args.commonId, voterId))
         throw new CommonError('Cannot vote for proposals in commons that you are not member of');
 
-    const commonMember = await CommonMembersSubcollectionDb.get({ commonId: proposal.data.args.commonId, userId: voterId })
+    const commonMember = await CommonMembersSubcollectionDb.get({ commonId: proposal.data.args.commonId, userId: voterId }, true)
 
-    if (!await hasPermission({ commonMember, key: ACTIONS.CREATE_VOTE })) throw new CommonError("User not permitted to create vote", { proposalId, voterId })
+    hasPermission({ commonMember, key: ACTIONS.CREATE_VOTE }, true)
 
-    if (!proposal.global.weights.find(({ circles }) => commonMember.circles & circles)) throw new CommonError("User has no voting weight", { proposalId, voterId })
+    if (!proposal.global.weights.find(({ circles }) => commonMember.circles.bin & circles.bin)) throw new CommonError("User has no voting weight", { proposalId, voterId })
 
     if (proposal.state !== PROPOSAL_STATE.VOTING) throw new CommonError("Proposal is not in voting", { proposalId, voterId })
 

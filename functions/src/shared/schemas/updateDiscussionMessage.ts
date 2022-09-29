@@ -1,16 +1,20 @@
-import * as yup from 'yup';
-import { imageValidationSchema } from './image';
+import { link } from './link';
+import { object, string, array, InferType } from 'yup';
 import { tagValidationSchema } from './tag';
 
 // The validation schema for creating a discussion
-export const updateDiscussionMessageDataValidationScheme = yup.object({
+export const updateDiscussionMessageDataValidationScheme = object({
 
-  ownerId: yup.string().required(),
-  
-  text: yup.string().required(),
+  ownerId: string().required(),
 
-  images: yup.array(imageValidationSchema).optional(),
+  discussionMessageId: string().required(),
 
-  tags: yup.array(tagValidationSchema).optional(),  
+  text: string().required(),
+
+  images: array(link).default([]),
+
+  tags: array(tagValidationSchema).default([]).optional(),
 
 });
+
+export type UpdateDiscussionMessage = InferType<typeof updateDiscussionMessageDataValidationScheme> 

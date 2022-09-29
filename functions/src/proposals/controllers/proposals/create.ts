@@ -8,15 +8,20 @@ import { memberAdmittanceArgs } from '../../../shared/schemas/governance/memberA
 import { fundsAllocationArgs } from '../../../shared/schemas/governance/fundsAllocation';
 import { assignCircleArgs } from '../../../shared/schemas/governance/assignCircle';
 import { removeCircleArgs } from '../../../shared/schemas/governance/removeCircle';
+import { surveyArgs } from '../../../shared/schemas/governance/survey';
+import { createCircleArgs } from '../../../shared/schemas/governance/createCircle';
 
 import { createFundsAllocation } from '../../services/proposals/createFundsAllocation';
 import { createMemberAdmittance } from '../../services/proposals/createMemberAdmittance';
 import { createAssignCircle } from '../../services/proposals/createAssignCircle';
 import { createRemoveCircle } from '../../services/proposals/createRemoveCircle';
-
+import { createSurvey } from '../../services/proposals/createSurvey';
+import { deleteCommon } from '../../services/proposals/deleteCommon';
+import { createCircle } from '../../services/proposals/createCircle';
 
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
 import { hasPermission } from '../../../users/business';
+import { deleteCommonArgs } from '../../../shared/schemas/governance/deleteCommon';
 
 
 export const create = async (req: Request, res: Response, next: NextFunction) => {
@@ -31,13 +36,28 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
                 return createMemberAdmittance(validatedPayload);
             }
 
-            const commonMember = await CommonMembersSubcollectionDb.get({ userId: req.user.uid, commonId: args.commonId }, false)
+            const commonMember = await CommonMembersSubcollectionDb.get({ userId: req.user.uid, commonId: args.commonId }, true)
 
             if (!hasPermission({ commonMember, key: type })) throw new CommonError("User not allowed", { type, commonId: args.commonId })
 
             if (type === PROPOSALS.FUNDS_ALLOCATION) {
                 const validatedPayload = await fundsAllocationArgs.validate({ ...args, proposerId: req.user.uid })
                 return createFundsAllocation(validatedPayload);
+            }
+
+            if (type === PROPOSALS.DELETE_COMMON) {
+                const validatedPayload = await deleteCommonArgs.validate({ ...args, proposerId: req.user.uid })
+                return deleteCommon(validatedPayload);
+            }
+
+            if (type === PROPOSALS.CREATE_CIRCLE) {
+                const validatedPayload = await createCircleArgs.validate({ ...args, proposerId: req.user.uid })
+                return createCircle(validatedPayload);
+            }
+
+            if (type === PROPOSALS.SURVEY) {
+                const validatedPayload = await surveyArgs.validate({ ...args, proposerId: req.user.uid })
+                return createSurvey(validatedPayload);
             }
 
             if (type === PROPOSALS.ASSIGN_CIRCLE) {

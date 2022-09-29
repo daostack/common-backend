@@ -1,6 +1,6 @@
 import { IBankAccountDetails } from '../../../shared/interfaces/payments/bankAccountDetails/IBankAccountDetails';
 import { BankAccountDetailsDb } from '../../db/bankAccountDetails';
-import { ProposalsCollection } from '../../../proposals/db';
+import { ProposalsCollection } from '../../../proposals/db/proposals/ProposalsCollection';
 import { sellerDb } from '../../db/sellers';
 import { createSellerDraft } from '../../business/payme/payOut/createSellerDraft';
 import { createSeller } from '../../business/payme/payOut/createSeller';
@@ -36,7 +36,18 @@ export const addBankAccountDetails = async (details: IBankAccountDetails): Promi
         status: FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL
       }
     }
-  }) as FundsAllocation[]).length
+  }) as FundsAllocation[]).concat(
+    (await genericWhere<Proposal>(ProposalsCollection, {
+      data: {
+        args: {
+          otherMemberId: userId
+        },
+        tracker: {
+          status: FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL
+        }
+      }
+    }) as FundsAllocation[])
+  ).length
 
   if (!seller.paymeSellerId && pendingForSellerApproval) {
     const res = await createSeller(userId)

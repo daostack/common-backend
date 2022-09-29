@@ -1,26 +1,26 @@
 
-export const pathToDelimiter = (obj) => {
-    const newObj = {}
+export const pathToDelimiter = (obj: Record<string, unknown>) => {
+    const newObj: Record<string, unknown> = {}
 
-    const isObject = val =>
-        val && typeof val === 'object' && !Array.isArray(val);
+    const isObject = (val: unknown): boolean =>
+        !!val && typeof val === 'object' && !Array.isArray(val);
 
-    const addDelimiter = (a, b) =>
+    const addDelimiter = (a: string | undefined, b: string) =>
         a ? `${a}.${b}` : b;
 
-    const paths = (obj = {}, head = '') => {
+    const paths = (obj: Record<string, unknown>, head = ''): string[] => {
         return Object.entries(obj)
             .reduce((product, [key, value]) => {
                 const fullPath = addDelimiter(head, key)
 
                 if (isObject(value)) {
-                    return product.concat(paths(value, fullPath))
+                    return product.concat(paths(value as Record<string, unknown>, fullPath))
                 } else {
                     newObj[fullPath] = value
                     return product.concat(fullPath)
                 }
 
-            }, []);
+            }, [] as string[]);
     }
 
     paths(obj);

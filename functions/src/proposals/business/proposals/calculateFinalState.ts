@@ -1,19 +1,29 @@
 import { PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS";
-import { Proposal } from "../../../shared/interfaces/proposals/Proposal";
+import { CalculatedVotes, GlobalDefinition } from "../../../shared/interfaces/governance/proposals/BaseProposal";
 
 
-export const calculateFinalState = (proposal: Proposal) => {
-    const {
-        votes: { weightedApproved, weightedRejected, total, totalMembersWithVotingRight },
-        global: { maxReject, minApprove, quorum }
-    } = proposal;
+interface CalculateFinalStateArgs {
+    votes: CalculatedVotes,
+    global: GlobalDefinition
+}
+
+export const calculateFinalState = ({ votes, global }: CalculateFinalStateArgs) => {
+
+    const { weightedApproved, weightedRejected, total, totalMembersWithVotingRight } = votes;
+    const { maxReject, minApprove, quorum } = global
 
     if (!totalMembersWithVotingRight) return PROPOSAL_STATE.FAILED
+
+    if (minApprove === 0 && quorum === 0) {
+        if (maxReject > 0 && weightedRejected <= maxReject) return PROPOSAL_STATE.PASSED
+        if (maxReject > 0 && weightedRejected > maxReject) return PROPOSAL_STATE.FAILED
+        if (maxReject === 0) return PROPOSAL_STATE.PASSED
+    }
 
     if (
         weightedRejected <= maxReject &&
         weightedRejected < weightedApproved &&
-        weightedApproved > minApprove &&
+        weightedApproved >= minApprove &&
         (total / totalMembersWithVotingRight) > quorum / 100
     ) return PROPOSAL_STATE.PASSED
     return PROPOSAL_STATE.FAILED

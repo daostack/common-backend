@@ -6,7 +6,7 @@ interface Fee {
     fee: number
 }
 
-export const getPaymentFee = async (paymeSaleId): Promise<Fee> => {
+export const getPaymentFee = async (paymeSaleId: string): Promise<Fee> => {
 
     const data = {
         seller_payme_id: await getSellerStoreKey(),

@@ -1,8 +1,8 @@
-import { string, array, boolean, object } from 'yup';
+import { string, array, boolean, object, number } from 'yup';
 
-import { linkValidationSchema } from './link';
-import { URL_REGEX } from '../constants/URL_REGEX';
-import { unstructuredRule } from './governance/governanceDraft';
+import { link } from './link';
+import { unstructuredRule } from './governance/governanceTemplate/unstructuredRules';
+import { price } from './price';
 
 
 export const createCommonDataValidationScheme = object({
@@ -10,27 +10,32 @@ export const createCommonDataValidationScheme = object({
 
   name: string().required(),
 
-  image: string()
-    .test(
-      'url',
-      'You must provide a valid URL',
-      (value) => new RegExp(URL_REGEX).test(value)
-    )
-    .required(),
+  image: string().url().required(),
 
-  byline: string(),
+  byline: string().default(''),
 
-  description: string(),
+  description: string().default(''),
 
-  links: array(linkValidationSchema).optional(),
+  links: array(link).default([]).optional(),
 
-  searchable: boolean(),
+  searchable: boolean().default(false),
 
   // If gov becomes dynamic, false will be an option
   useTemplate: boolean().oneOf([true]).required(),
 
+  useDSG: boolean(),
+
   unstructuredRules: array().of(unstructuredRule).when('useTemplate', {
     is: true,
-    then: array().of(unstructuredRule).min(1).max(32).required()
+    then: (array) => array.min(1).max(32).required()
+  }),
+
+  memberAdmittanceOptions: object({
+    minFeeOneTime: price.shape({ amount: number().min(500).required() }).nullable(),
+
+    minFeeMonthly: price.shape({ amount: number().min(500).required() }).nullable(),
+
+    paymentMustGoThrough: boolean()
   })
-}).strict(true).noUnknown(true);
+
+}).noUnknown(true);

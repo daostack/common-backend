@@ -8,17 +8,14 @@ import { firestore } from 'firebase-admin';
 import { BankAccountDetailsDb } from '../../payments/db/bankAccountDetails'
 import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { num } from '../../util/helpers/numeric'
+import { num } from '../../util/helpers/num'
 
 export const checkPendingSellerStatus = async () => {
     const sellers = await sellerDb.getMany({ status: SELLER_STATUSES.PENDING })
-    const paymeSellerIds = sellers.map( seller => seller.paymeSellerId )
-    let paymeSellers
-    if ( paymeSellerIds.length == 0 ) {
-      paymeSellers = []
-    } else {
-      paymeSellers = (await getSellers({ seller_payme_id: paymeSellerIds })).items
-    }
+
+    const paymeSellerIds = sellers.map(seller => seller.paymeSellerId).filter(d => d !== undefined)
+
+    const paymeSellers = (await getSellers({ seller_payme_id: paymeSellerIds })).items
 
     for (const seller of sellers) {
         const userId = seller.userId

@@ -1,5 +1,5 @@
 import { firestore } from 'firebase-admin';
-import { GovernanceCollection } from '.';
+import { GovernanceCollection } from './GovernanceCollection';
 import { BaseEntity } from '../../shared/interfaces';
 import { Governance } from '../../shared/interfaces/governance/Governance';
 import { CommonError } from '../../util/errors';

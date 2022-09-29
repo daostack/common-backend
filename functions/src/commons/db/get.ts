@@ -1,34 +1,25 @@
-import { Nullable } from '../../shared/types/Nullable';
-import { Common } from '../../shared/interfaces/commons/Common';
-import { CommonsCollection } from './index';
+import { CommonsCollection } from './CommonsCollection';
 import { ArgumentError, NotFoundError } from '../../util/errors';
 import { firestore } from 'firebase-admin';
+import { Common } from '../../shared/interfaces/commons/Common';
 
-/**
- * Gets common by id
- *
- * @param commonId - The ID of the common, that you want to find
- *
- * @throws { ArgumentError } - If the commonId param is with falsy value
- * @throws { NotFoundError } - If the common is not found
- *
- * @returns - The found common
- */
-export const get = async (commonId: string, throws = true) => {
+
+async function get(commonId: string, throws: true): Promise<Common | never>;
+async function get(commonId: string, throws: false): Promise<Common | undefined>;
+async function get(commonId: string, throws: boolean) {
     if (!commonId) throw new ArgumentError('commonId', commonId);
 
-    const common = (
-        await CommonsCollection
-            .doc(commonId)
-            .get()
-    ).data() as Nullable<Common>;
+    const common = await CommonsCollection
+        .doc(commonId)
+        .get();
 
-    logger.info(common)
+    if (throws === true) {
+        if (common.exists) return common.data() as Common
+        else throw new NotFoundError(commonId, 'common');
+    };
 
-    if (!common && throws) throw new NotFoundError(commonId, 'common');
-
-    return common;
-};
+    return common?.data();
+}
 
 
 interface GetCommonTransactional {
@@ -36,13 +27,22 @@ interface GetCommonTransactional {
     commonId: string
 }
 
+async function getCommonTransactional(payload: GetCommonTransactional, throws: true): Promise<Common | never>;
+async function getCommonTransactional(payload: GetCommonTransactional, throws: false): Promise<Common | undefined>;
+async function getCommonTransactional(payload: GetCommonTransactional, throws: boolean) {
 
-export const getCommonTransactional = async ({ transaction, commonId }: GetCommonTransactional, throws = false) => {
+    const { transaction, commonId } = payload;
+
     if (!commonId) throw new ArgumentError('commonId', commonId);
 
-    const common = (await transaction.get(CommonsCollection.doc(commonId))).data();
+    const common = await transaction.get(CommonsCollection.doc(commonId))
 
-    if (!common && throws) throw new NotFoundError(commonId, 'common');
+    if (throws === true) {
+        if (common.exists) return common.data() as Common
+        else throw new NotFoundError(commonId, 'common');
+    };
 
-    return common;
-};
+    return common?.data();
+}
+
+export { get, getCommonTransactional };

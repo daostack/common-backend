@@ -1,10 +1,9 @@
 import { ItemType } from '../../shared/types/ItemType';
 import { Proposal } from '../../shared/interfaces/proposals/Proposal';
-import { IDiscussion } from '../../shared/interfaces/discussions/IDiscussion';
-import { IDiscussionMessage } from '../../shared/interfaces/discussions/IDiscussionMessage';
-import { discussionDb } from '../../discussion/database';
-import { discussionMessageDb } from '../../discussionMessage/database';
-import { proposalsDb } from '../../proposals/db';
+import { Discussion } from '../../shared/interfaces/discussions/Discussion';
+import { DiscussionMessage } from '../../shared/interfaces/discussions/DiscussionMessage';
+import { discussionDb, discussionMessageDb } from '../../discussion/db';
+import { proposalsDb } from '../../proposals/db/proposals';
 import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { MODERATION_TYPES } from '../../shared/enums/MODERATION_TYPES';
@@ -23,11 +22,11 @@ export const updateEntity = async (itemId: string, item: RecursivePartial<ItemTy
   switch (type) {
     case MODERATION_TYPES.discussion:
       eventType = EVENT_TYPES.DISCUSSION_REPORTED;
-      await discussionDb.updateDiscussion(itemId, item as IDiscussion);
+      await discussionDb.updateDiscussion(itemId, item as Discussion);
       break;
     case MODERATION_TYPES.discussionMessage:
       eventType = EVENT_TYPES.DISCUSSION_MESSAGE_REPORTED;
-      await discussionMessageDb.updateDiscussionMessage(itemId, item as IDiscussionMessage);
+      await discussionMessageDb.updateDiscussionMessage(itemId, item as DiscussionMessage);
       break;
     case MODERATION_TYPES.proposals:
       eventType = EVENT_TYPES.PROPOSAL_REPORTED;
@@ -38,9 +37,9 @@ export const updateEntity = async (itemId: string, item: RecursivePartial<ItemTy
   }
 
   // this event creats a notification for the moderator that an item was reported
-  if (item.moderation.flag === MODERATION_FLAGS.reported) {
+  if (item?.moderation?.flag === MODERATION_FLAGS.reported) {
     await createEvent({
-      userId: item.moderation.reporter,
+      userId: item.moderation.reporter ?? 'anonymous',
       objectId: itemId,
       type: eventType as EVENT_TYPES,
     });

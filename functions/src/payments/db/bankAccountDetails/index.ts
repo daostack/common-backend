@@ -1,26 +1,10 @@
-import { db } from '../../../util';
-import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
-import { IBankAccountDetails } from '../../../shared/interfaces/payments/bankAccountDetails/IBankAccountDetails';
 import { addBankAccountDetails } from './addBankAccountDetails';
 import { updateBankAccountDetails } from './updateBankAccountDetails';
 import { getBankAccountDetails } from './getBankAccountDetails';
 import { getBankAccountDetailsList } from './getBankAccountDetailsList';
 import { deleteBankAccountDetails } from './deleteBankAccountDetails';
 
-export const BankAccountDetailsCollection = db.collection(COLLECTIONS.bankAccountDetails)
-  .withConverter<IBankAccountDetails>({
-    fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IBankAccountDetails {
-      return snapshot.data() as IBankAccountDetails;
-    },
 
-    toFirestore(object: Partial<IBankAccountDetails>): FirebaseFirestore.DocumentData {
-      return object;
-    }
-  });
-
-/**
- * The BankAccountDetails document id is the user id
- */
 export const BankAccountDetailsDb = {
   /**
    * Get exactly one BankAccountDetails from the firestore

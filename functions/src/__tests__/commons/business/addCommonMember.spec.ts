@@ -17,8 +17,8 @@ import { CommonMember } from '../../../shared/interfaces/commons/CommonMember';
 import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
 import { IEvent } from '../../../shared/interfaces/events/IEvent';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { circleIndex } from '../../../shared/interfaces/governance/Circles';
 import { Governance } from '../../../shared/interfaces/governance/Governance';
+import { circleIndexGuard } from '../../../util/circleIndexGuard';
 
 
 describe("addCommonMember", () => {
@@ -44,13 +44,13 @@ describe("addCommonMember", () => {
         score: 0,
         id: 'test-common-id',
         createdAt: firestore.Timestamp.now(),
-        updatedAt: firestore.Timestamp.now()
+        updatedAt: firestore.Timestamp.now(),
+        directParent: null
     }
 
     const userId = 'user'
 
-    const circles = [0] as circleIndex[]
-
+    const circles = [circleIndexGuard(0)]
     const reputation = {}
 
     const addSpy = sinon.spy();
@@ -73,16 +73,19 @@ describe("addCommonMember", () => {
         governanceCollectionStub = sinon.stub(governanceDb, 'get')
             .callsFake(async (_args) => {
                 return {
-                    circles: [{
-                        name: "test",
-                        reputation: {},
-                        allowedActions: {
-                            VIEW_PROPOSAL: true
-                        },
-                        allowedProposals: {
-                            FUNDS_ALLOCATION: true
+                    circles: {
+                        0: {
+                            name: "test",
+                            reputation: {},
+                            allowedActions: {
+                                VIEW_PROPOSAL: true
+                            },
+                            allowedProposals: {
+                                FUNDS_ALLOCATION: true
+                            },
+                            id: "test"
                         }
-                    }]
+                    }
                 } as unknown as Governance
             })
 
@@ -134,7 +137,7 @@ describe("addCommonMember", () => {
             commonId: 'test-common-id',
             commonMember: {
                 userId: 'user',
-                circles: 2147483648,
+                circles: { bin: 2147483648, map: { 0: 'test' } },
                 allowedActions: { VIEW_PROPOSAL: true },
                 allowedProposals: { FUNDS_ALLOCATION: true },
                 reputation: {}

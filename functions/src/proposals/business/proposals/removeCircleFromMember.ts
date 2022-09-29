@@ -3,16 +3,22 @@ import { createEvent } from "../../../util/db/eventDbService"
 import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES"
 import { resetVoteForUserOnProposals } from "./resetVoteForUserOnProposals"
 import { commonsDb } from "../../../commons/db"
+import { CommonsCollection } from "../../../commons/db/CommonsCollection"
 import { governanceDb } from "../../../governance/db"
 import { PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS"
 import { CommonError } from "../../../util/errors"
-import { proposalsDb } from "../../db"
+import { proposalsDb } from "../../db/proposals"
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers"
 import { Proposal } from "../../../shared/interfaces/proposals/Proposal"
 import { Vote } from "../../../shared/interfaces"
 import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex"
 import { setCircleByBinaryIndex, SET_CIRCLES_BINARY_ACTION } from "../../../util/helpers/setCircleByBinaryIndex"
 import { RemoveCircle } from "../../../shared/interfaces/governance/proposals/RemoveCircle"
+import { Common } from "../../../shared/interfaces/commons/Common"
+import { genericWhere } from "../../../util/db/genericWhere"
+import { commonsServices } from "../../../commons/services"
+import { validateGov } from "../../../commons/business/validateGov"
+import { CirclesMap } from "../../../shared/interfaces/governance/Circles"
 
 
 export const removeCircleFromMember = async (proposalId: string) => {
@@ -22,10 +28,10 @@ export const removeCircleFromMember = async (proposalId: string) => {
     let proposalsVotedOn: {
         countdownProposal: Proposal;
         vote: Vote;
-        circleBin: number;
-    }[];
+        circles: CirclesMap;
+    }[] = [];
 
-    await db.runTransaction(async transaction => {
+    const { circleId, userId } = await db.runTransaction(async transaction => {
 
         const proposal = await proposalsDb.transactional.get(transaction, proposalId, true) as RemoveCircle;
         const { type, state, data: { args: { circleId, commonId, userId } } } = proposal
@@ -33,21 +39,19 @@ export const removeCircleFromMember = async (proposalId: string) => {
         if (type !== PROPOSALS.REMOVE_CIRCLE) throw new CommonError("Wrong proposal type", { proposalId, proposal })
         if (state !== PROPOSAL_STATE.PASSED) throw new CommonError("Proposal is not in passed state", { proposalId, proposal })
 
-        const common = await commonsDb.transactional.get({ transaction, commonId: commonId }, true)
+        const common = validateGov(await commonsDb.transactional.get({ transaction, commonId }, true), true)
 
         const commonMember = await CommonMembersSubcollectionDb.transactional.get({ transaction, commonId, userId }, true)
 
-        const governance = await governanceDb.transactional.get({ governanceId: common?.governanceId, transaction }, true)
+        const governance = await governanceDb.transactional.get({ governanceId: common.governanceId, transaction }, true)
 
         const { circleIndex } = findGovCircleWithIndex(governance.circles, circleId)
 
-        if (isNaN(circleIndex)) throw new CommonError('circle not found in governance', { proposal, governance })
-
         proposalsVotedOn = await resetVoteForUserOnProposals({ proposalId, commonId, commonMember, transaction });
 
-        const { allowedActions, allowedProposals, newCircleBinary } = setCircleByBinaryIndex({
+        const { allowedActions, allowedProposals, newCircles } = setCircleByBinaryIndex({
             govCircles: governance.circles,
-            commonMemberCircles: commonMember.circles,
+            commonMemberCircles: commonMember.circles.bin,
             index: circleIndex,
             action: SET_CIRCLES_BINARY_ACTION.REMOVE
         })
@@ -58,7 +62,7 @@ export const removeCircleFromMember = async (proposalId: string) => {
                 commonMemberId: commonMember.id,
                 commonId: governance.commonId,
                 update:
-                    { circles: newCircleBinary, allowedActions, allowedProposals }
+                    { circles: newCircles, allowedActions, allowedProposals }
             })
 
         await proposalsDb.transactional.update(transaction, proposal.id, { state: PROPOSAL_STATE.COMPLETED })
@@ -68,6 +72,8 @@ export const removeCircleFromMember = async (proposalId: string) => {
             objectId: proposal.data.args.commonId,
             userId: proposal.data.args.proposerId
         });
+
+        return { circleId, userId };
     })
 
     if (proposalsVotedOn.length) {
@@ -78,5 +84,16 @@ export const removeCircleFromMember = async (proposalId: string) => {
                 userId: vote.voterId
             });
         }))
+    }
+
+    const subCommon = await genericWhere<Common>(
+        CommonsCollection,
+        {
+            directParent: { circleId }
+        }
+    )
+
+    if (subCommon.length) {
+        await commonsServices.leave({ userId, commonId: subCommon[0].id })
     }
 }

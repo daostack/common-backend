@@ -1,7 +1,6 @@
 import { v4 } from "uuid";
 import { CONTRIBUTION } from "../../../../shared/enums/CONTRIBUTION";
 import { CONTRIBUTION_SOURCE_TYPE } from "../../../../shared/enums/CONTRIBUTION_SOURCE_TYPE";
-import { CURRENCIES } from "../../../../shared/enums/CURRENCIES";
 import { IPaymeCallbackUpdate } from "../../../../shared/interfaces/payments/payme/IPaymeCallbackUpdate";
 import { ArgumentError, CommonError } from '../../../../util/errors';
 import { cardDb } from "../../../db/cards";
@@ -9,7 +8,7 @@ import { paymentDb } from "../../../db/payments";
 import { determinePaymentStatus } from "../../../utils";
 import { getPaymentFee } from "../../../business/payme/payIn/getPaymentFee";
 import { ICard } from "../../../../shared/interfaces/payments/cards/ICard";
-import { createSubscriptionImmediateContribution } from "../../../../subscriptions/business/createImmediateContribution";
+import { createSubscription } from "../../../../subscriptions/business/createSubscription";
 import { throneCard } from "./throneCard";
 import { addBalance } from "../../../../commons/business/balance/addBalance";
 
@@ -23,7 +22,8 @@ interface UpdatePaymentStatus {
     },
     query: {
         saveCard: string,
-        contributionType: CONTRIBUTION
+        contributionType: CONTRIBUTION,
+        contributionSourceType: CONTRIBUTION_SOURCE_TYPE
     }
 }
 export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
@@ -36,17 +36,18 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
         buyer_key,
         payme_transaction_card_brand,
         buyer_card_mask,
-        buyer_card_exp
+        buyer_card_exp,
+        currency
     }, identifiers: { commonId, paymentId, userId, amount }, query } = payload;
 
-    const { saveCard = '0', contributionType } = query;
+    const { saveCard = '0', contributionType, contributionSourceType } = query;
 
     if (!Number(saveCard) && contributionType === CONTRIBUTION.MONTHLY) throw new ArgumentError("cant create a subscription without saving card details");
 
 
     if (contributionType === CONTRIBUTION.ONE_TIME) {
 
-        let card: ICard;
+        let card: ICard | null = null;
 
         if (Number(saveCard)) {
             try {
@@ -74,17 +75,17 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
         const payment = await paymentDb.add({
             type: 'one-time',
             status: determinePaymentStatus({ providerPaymentStatus: payme_sale_status, details: { payload } }),
-            amount: {
+            price: {
                 amount,
-                currency: CURRENCIES.ILS
+                currency
             },
             fees: {
                 amount: fee,
-                currency: CURRENCIES.ILS,
+                currency,
                 ...(feeError && { error: feeError })
             },
             source: {
-                id: card?.id || 'unsaved',
+                id: card?.id ?? 'unsaved',
                 saleId: payme_sale_id,
                 provider: 'PAYME'
             },
@@ -95,14 +96,14 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
                 status_error_code && {
                     error: {
                         code: Number(status_error_code),
-                        details: status_error_details
+                        details: status_error_details || 'No details'
                     }
                 }
             ),
-            contributionSourceType: CONTRIBUTION_SOURCE_TYPE.COMMON_IMMEDIATE
+            contributionSourceType
         }, paymentId);
 
-        await addBalance({ commonId, amount: Number(payment.amount.amount) });
+        await addBalance({ commonId, amount: Number(payment.price.amount) });
 
         return payment;
     }
@@ -129,12 +130,16 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
             throw new CommonError('could not save card!', { payload })
         }
 
-        await createSubscriptionImmediateContribution({
+        await createSubscription({
             commonId,
             userId,
-            amount,
+            price: {
+                amount,
+                currency
+            },
             cardId: card.id,
-            paymentId
+            paymentId,
+            contributionSourceType
         })
     }
 }

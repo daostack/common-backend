@@ -1,5 +1,5 @@
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { proposalsDb } from '../../db';
+import { proposalsDb } from '../../db/proposals';
 import { votesSubcollectionDb } from '../../db/votes';
 import { createEvent } from '../../../util/db/eventDbService';
 import { CommonError } from '../../../util/errors';
@@ -13,13 +13,13 @@ interface DeleteVote {
 
 export const deleteVote = async ({ voterId, proposalId }: DeleteVote) => {
 
-    const proposal = await proposalsDb.get(proposalId);
+    const proposal = await proposalsDb.get(proposalId, true);
 
     await validateVote(proposal.data.args.commonId, voterId);
 
-    const vote = await votesSubcollectionDb.get({ proposalId, userId: voterId })
+    const vote = await votesSubcollectionDb.get({ proposalId, userId: voterId }, true)
 
-    if (vote) throw new CommonError('You did not yet vote for this proposal', { voterId, proposalId });
+    if (!vote) throw new CommonError('You did not yet vote for this proposal', { voterId, proposalId });
 
     await votesSubcollectionDb.delete({ proposalId, voteId: vote.id })
 

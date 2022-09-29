@@ -9,5 +9,5 @@ export const reportContentDataValidationScheme = yup.object({
   }).required(),
   userId: yup.string().optional(),
   type: yup.string()
-    .oneOf(Object.values(MODERATION_TYPES)),
+    .oneOf(Object.values(MODERATION_TYPES)).required(),
 });

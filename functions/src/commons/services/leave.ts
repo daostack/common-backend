@@ -2,17 +2,16 @@ import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { LeaveCommonPayload } from '../../shared/types/LeaveCommonPayload';
 import { commonsDb } from '../db';
-import { ProposalsCollection } from '../../proposals/db';
-import { SubscriptionsCollection } from '../../subscriptions/db';
+import { SubscriptionsCollection } from '../../subscriptions/db/SubscriptionsCollection';
 import { removeCommonMember } from '../business/removeCommonMember'
 import { cancelSubscription } from '../../subscriptions/business';
-import { CANCELLATION_REASON } from '../../shared/enums/CANCELLATION_REASON';
-import { ISubscription } from '../../shared/interfaces/subscriptions/ISubscription';
-import { Common } from '../../shared/interfaces/commons/Common';
-import { Proposal } from '../../shared/interfaces/proposals/Proposal';
 import { genericWhere } from '../../util/db/genericWhere';
-
-
+import { SUBSCRIPTION_STATUS } from '../../shared/enums/SUBSCRIPTION_STATUS';
+import { PROPOSALS, PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
+import { proposalsDb } from '../../proposals/db/proposals';
+import { ProposalsCollection } from '../../proposals/db/proposals/ProposalsCollection';
+import { CommonError } from '../../util/errors';
+import { checkLeaveCommonErrors, LEAVE_COMMON_ERRORS } from '../business/checkLeaveCommonErrors';
 
 /**
  * Leave the common
@@ -21,21 +20,64 @@ import { genericWhere } from '../../util/db/genericWhere';
  * @return true if success, error if error
  */
 
-export const leave = async (payload: LeaveCommonPayload): Promise<boolean> => {
+export const leave = async (payload: LeaveCommonPayload) => {
     const { userId, commonId } = payload;
 
-    // cancel all my subscriptions for this common's proposals
+    const common = await commonsDb.get(commonId, true)
 
-    const proposals = await genericWhere<Proposal>(ProposalsCollection, { data: { args: { commonId } } })
-    const commonProposalIds: string[] = proposals.map(e => e.id)
-    const userSubs = await genericWhere<ISubscription>(SubscriptionsCollection, { userId })
-    const userCommonSubs = userSubs.filter(e => commonProposalIds.includes(e.proposalId))
-    for (const sub of userCommonSubs) {
-        await cancelSubscription(sub, CANCELLATION_REASON.CanceledByUser)
+    const leaveCommonErrors = new Set(...await checkLeaveCommonErrors(commonId, userId));
+
+    if (leaveCommonErrors.has(LEAVE_COMMON_ERRORS.LAST_IN_CRITICAL_CIRCLE)) {
+        throw new CommonError(LEAVE_COMMON_ERRORS.LAST_IN_CRITICAL_CIRCLE)
+    }
+
+    if (leaveCommonErrors.has(LEAVE_COMMON_ERRORS.LAST_MEMBER)) {
+        throw new CommonError(LEAVE_COMMON_ERRORS.LAST_MEMBER)
+    }
+
+    const userSubs = await genericWhere(SubscriptionsCollection,
+        {
+            userId,
+            commonId,
+            status: [SUBSCRIPTION_STATUS.Active, SUBSCRIPTION_STATUS.PaymentFailed]
+        }
+    )
+
+    const activeProposals = [
+        ...await genericWhere(ProposalsCollection,
+            {
+                data: { args: { proposerId: userId, commonId } },
+                state: [PROPOSAL_STATE.DISCUSSION, PROPOSAL_STATE.VOTING]
+            }),
+        ...await genericWhere(ProposalsCollection,
+            {
+                type: PROPOSALS.ASSIGN_CIRCLE,
+                data: { args: { userId, commonId } },
+                state: [PROPOSAL_STATE.DISCUSSION, PROPOSAL_STATE.VOTING]
+            }),
+        ...await genericWhere(ProposalsCollection,
+            {
+                type: PROPOSALS.REMOVE_CIRCLE,
+                data: { args: { userId, commonId } },
+                state: [PROPOSAL_STATE.DISCUSSION, PROPOSAL_STATE.VOTING]
+            }),
+        ...await genericWhere(ProposalsCollection,
+            {
+                type: PROPOSALS.FUNDS_ALLOCATION,
+                data: { args: { otherMemberId: userId, commonId } },
+                state: [PROPOSAL_STATE.DISCUSSION, PROPOSAL_STATE.VOTING]
+            }),
+    ]
+
+    await Promise.all(activeProposals.map(async proposal => {
+        await proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.RETRACTED })
+    }))
+
+    for await (const sub of userSubs) {
+        await cancelSubscription(sub, SUBSCRIPTION_STATUS.CanceledByUser)
     }
 
     // remove member from common
-    const common: Common = await commonsDb.get(commonId)
     await removeCommonMember(common, userId)
 
     // fire the event

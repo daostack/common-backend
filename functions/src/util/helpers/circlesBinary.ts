@@ -1,7 +1,8 @@
-import { circleIndex } from "../../shared/interfaces/governance/Circles";
+import { CircleIndex } from "../../shared/interfaces/governance/Circles";
+import { circleIndexGuard } from "../circleIndexGuard";
 import { CommonError } from "../errors";
 
-export const generateCirclesBinaryNumber = (circles: circleIndex[]) => {
+export const generateCirclesBinaryNumber = (circles: CircleIndex[]) => {
     const circlesSet = new Set(circles)
 
     if (circlesSet.size > 32) throw new CommonError("bad circle index", circlesSet)
@@ -9,7 +10,7 @@ export const generateCirclesBinaryNumber = (circles: circleIndex[]) => {
     let binary = '';
 
     for (let i = 0; i < 32; i++) {
-        if (circlesSet.has(i as circleIndex)) binary = binary + '1'
+        if (circlesSet.has(circleIndexGuard(i))) binary = binary + '1'
         else binary = binary + 0
     }
 

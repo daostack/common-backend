@@ -1,4 +1,4 @@
-import { CardCollection } from './index';
+import { CardCollection } from './CardCollection';
 
 /**
  * Handles deleting a card

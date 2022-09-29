@@ -1,12 +1,11 @@
 import { responseExecutor } from '../../../util';
 import { AlreadyExistsError } from '../../../util/errors';
-import { validate } from '../../../util/validate';
 import { bankAccountDetailsValidationSchema } from '../../../shared/schemas/bankAccounts';
 import { bankAccountDetailsService } from '../../services/bankAccountDetails'
 import { BankAccountDetailsDb } from '../../db/bankAccountDetails';
+import { NextFunction, Request, Response } from 'express';
 
-
-export const addBankAccountDetails = async (req, res, next) =>
+export const addBankAccountDetails = async (req: Request, res: Response, next: NextFunction) =>
     await responseExecutor(
         async () => {
             const { user: { uid: userId } } = req;
@@ -15,11 +14,11 @@ export const addBankAccountDetails = async (req, res, next) =>
 
             if (existingBankAccountDetails) throw new AlreadyExistsError(userId);
 
-            await validate(req.body, bankAccountDetailsValidationSchema);
+            const validatedBankAccountDetails = await bankAccountDetailsValidationSchema.validate(req.body);
 
-            logger.info(`Adding bank account details`, { userId }, req.body);
+            logger.info(`Adding bank account details`, { userId }, validatedBankAccountDetails);
 
-            return await bankAccountDetailsService.addBankAccountDetails({ ...req.body, userId });
+            return await bankAccountDetailsService.addBankAccountDetails({ ...validatedBankAccountDetails, userId });
         },
         {
             req,

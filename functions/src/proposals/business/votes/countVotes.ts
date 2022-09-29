@@ -1,52 +1,39 @@
-import { proposalsDb } from "../../db"
-import { PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS"
-import { CommonError } from "../../../util/errors"
-import { Proposal } from "../../../shared/interfaces/proposals/Proposal"
-import { firestore } from "firebase-admin"
-import { CalculatedVotes } from "../../../shared/interfaces/governance/proposals/BaseProposal"
-import { RecursivePartial } from "../../../shared/utils/RecursivePartial"
-import { round2Decimal } from "../../../util/round"
+import { CalculatedVotes, Weight } from '../../../shared/interfaces/governance/proposals/BaseProposal';
+import { VOTE_OUTCOME } from '../../../shared/enums/VOTE_OUTCOME';
+import { CommonError } from '../../../util/errors';
 
-const relativeOutcomePercentage = (
-    weight: number,
-    outcomeCount: number,
-    totalVotesForWeight: number) => {
-    if (totalVotesForWeight === 0) return 0
-    return (weight * outcomeCount) / totalVotesForWeight
+interface CountVotesArgs {
+    commonMemberCircles: number,
+    proposalWeights: Weight[],
+    proposalVotes: CalculatedVotes
+    voteOutcome: VOTE_OUTCOME
 }
 
-export const countVotes = async (proposal: Proposal, votes: RecursivePartial<CalculatedVotes>, transaction: firestore.Transaction) => {
-    const {
-        state,
-        global: { weights }
-    } = proposal
+export const countVotes = ({ commonMemberCircles, proposalWeights, proposalVotes, voteOutcome }: CountVotesArgs) => {
 
-    const { circles } = votes
+    const weight = proposalWeights.find(({ circles }) => commonMemberCircles & circles.bin)
 
-    if (state !== PROPOSAL_STATE.VOTING) throw new CommonError("Unable to process vote for finalized proposal", { proposal })
+    if (weight) {
+        const { circles } = weight;
 
-    let weightedAbstained = 0,
-        weightedApproved = 0,
-        weightedRejected = 0;
+        const prevCircleOutcomeCount = proposalVotes.circles?.[circles.bin]?.[voteOutcome];
 
-    weights.forEach(({ circles: circleGroup, value }) => {
-        const approvedVotes = circles[circleGroup]?.approved || 0
+        const total = proposalVotes.total + 1
+        const voteOutcomeCount = proposalVotes[voteOutcome] + 1
 
-        const abstainedVotes = circles[circleGroup]?.abstained || 0
+        return {
+            ...proposalVotes,
+            circles: {
+                ...proposalVotes.circles,
+                [circles.bin]: {
+                    ...proposalVotes.circles?.[circles.bin],
+                    [voteOutcome]: prevCircleOutcomeCount ? prevCircleOutcomeCount + 1 : 1
+                }
+            },
+            total,
+            [voteOutcome]: voteOutcomeCount
+        }
+    } else
+        throw new CommonError("weight not found!", { commonMemberCircles, proposalWeights, proposalVotes, voteOutcome })
 
-        const rejectedVotes = circles[circleGroup]?.rejected || 0
-
-        const totalVotesForWeight = approvedVotes + abstainedVotes + rejectedVotes
-
-        weightedApproved =
-            weightedApproved + round2Decimal(relativeOutcomePercentage(value, approvedVotes, totalVotesForWeight))
-
-        weightedAbstained =
-            weightedAbstained + round2Decimal(relativeOutcomePercentage(value, abstainedVotes, totalVotesForWeight))
-
-        weightedRejected =
-            weightedRejected + round2Decimal(relativeOutcomePercentage(value, rejectedVotes, totalVotesForWeight))
-    })
-
-    await proposalsDb.transactional.update(transaction, proposal.id, { votes: { ...votes, weightedAbstained, weightedApproved, weightedRejected } })
 }
