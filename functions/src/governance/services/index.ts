@@ -1,3 +1,4 @@
-import { create } from './create'
+import { create } from './create';
+import { updateRules } from './updateRules';
 
-export const governanceService = { create }
+export const governanceService = { create, updateRules }

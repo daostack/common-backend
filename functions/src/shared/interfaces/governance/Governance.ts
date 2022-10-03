@@ -12,3 +12,10 @@ export interface Governance extends BaseEntity {
     unstructuredRules: UnstructuredRules,
     readonly commonId: string
 }
+
+export interface GovernanceUpdate {
+	unstructuredRules: UnstructuredRules,
+	userId: string;
+	readonly commonId: string;
+
+}
