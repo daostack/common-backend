@@ -25,7 +25,10 @@ export const validatedAnCreateGovernance = async (commonId: string, payload: Gov
 
     const formattedProposals: Partial<Proposals> = {};
 
-    const circleIds = circles.reduce<Record<number, string>>((prev, _next, index) => {
+    let hierarchy: Set<number> = new Set()
+
+    const circleIds = circles.reduce<Record<number, string>>((prev, next, index) => {
+        if (next.hierarchy) hierarchy = new Set([...hierarchy, ...next.hierarchy.exclusions, next.hierarchy.tier])
         return { ...prev, [index]: v4() }
     }, {})
 
@@ -103,8 +106,15 @@ export const validatedAnCreateGovernance = async (commonId: string, payload: Gov
             name: next.name,
             reputation: next.reputation,
             allowedActions: next.allowedActions,
-            allowedProposals
+            allowedProposals,
+            hierarchy: next.hierarchy
         };
+
+        if (next.hierarchy) {
+            [...next.hierarchy.exclusions, next.hierarchy.tier].forEach(tier => {
+                if (!hierarchy.has(tier)) throw new CommonError("tier not specified in governance", { circle: next, tier, hierarchy })
+            })
+        }
 
         return { ...prev, [index]: circle };
     }, {});

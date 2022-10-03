@@ -1,4 +1,4 @@
-import { object, string, array, InferType } from 'yup';
+import { object, string, array, InferType, number } from 'yup';
 import { actions } from './actions';
 import {
     allowedProposals,
@@ -14,7 +14,11 @@ export const circle = object({
     allowedActions: actions.required(),
     allowedProposals: allowedProposals.required(),
     assignProposalDefinition: assignCircleProposalDefinition.default(undefined).optional(),
-    removeProposalDefinition: removeCircleProposalDefinition.default(undefined).optional()
+    removeProposalDefinition: removeCircleProposalDefinition.default(undefined).optional(),
+    hierarchy: object({
+        tier: number().integer().min(0).required(),
+        exclusions: array().of(number().integer().min(0).required()).default([])
+    }).nullable()
 }).noUnknown(true)
 
 export const circles = array().of(circle).min(1).max(32).required()

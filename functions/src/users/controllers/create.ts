@@ -10,21 +10,21 @@ export const createUser = async (req: Request, res: Response, next: NextFunction
   await responseExecutor(
     async () => {
 
-      let userId: string, email: string;
+      // let userId: string, email: string;
 
       if (!req.headers.authorization || typeof req.headers.authorization !== 'string') {
         throw new UnauthorizedError();
       }
 
 
-      if (process.env.NODE_ENV !== 'local') {
-        const userData = await auth().verifyIdToken(req.headers.authorization);
-        userId = userData.uid;
-        email = userData.email || '';
-      } else {
-        userId = JSON.parse(req.headers.authorization).uid;
-        email = JSON.parse(req.headers.authorization).email;
-      }
+      // if (process.env.NODE_ENV !== 'local') {
+      const userData = await auth().verifyIdToken(req.headers.authorization);
+      const userId = userData.uid;
+      const email = userData.email || '';
+      // } else {
+      //   userId = JSON.parse(req.headers.authorization).uid;
+      //   email = JSON.parse(req.headers.authorization).email;
+      // }
 
       if (!userId) throw new UnauthorizedError(req, { userId })
 

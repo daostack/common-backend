@@ -19,7 +19,8 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
         },
         "allowedProposals": {
           "ASSIGN_CIRCLE": [1]
-        }
+        },
+        "hierarchy": null
       },
       {
         "name": "Senior",
@@ -71,7 +72,8 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           },
           "local": {},
           "limitations": {}
-        }
+        },
+        "hierarchy": null
       },
       {
         "name": "Leader",
@@ -126,7 +128,8 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           },
           "local": {},
           "limitations": {}
-        }
+        },
+        "hierarchy": null
       }
     ],
     "actions": {
