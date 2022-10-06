@@ -53,7 +53,7 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
 
     const card = (await cardDb.getMany({ ownerId: proposerId }))[0]
 
-    let payment;
+    let payment, subscriptionPayment;
 
     if (minFeeMonthly || minFeeOneTime) {
       if (paymentMustGoThrough && !card) throw new CommonError("User doesnt have card", proposal)
@@ -66,12 +66,15 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
             userId: proposerId,
             contributionSourceType: CONTRIBUTION_SOURCE_TYPE.MEMBER_ADMITTANCE
           })
-          if (payment.status === PAYMENT_STATUSES.CONFIRMED) await addBalance({ commonId, amount: Number(payment.price.amount) });
-          else throw new CommonError("Payment failed", { proposal, payment })
+          if (payment.status === PAYMENT_STATUSES.CONFIRMED) {
+            logger.notice('Adding balance for one time payment', { payment, proposal })
+            await addBalance({ commonId, amount: Number(payment.price.amount) });
+          }
+          else throw new CommonError("payment failed", { proposal, payment })
         }
         if (minFeeMonthly && feeMonthly) {
           const startAt = minFeeOneTime?.amount ? dayjs().add(1, 'month').toDate() : undefined
-          payment = await createSubscription({
+          subscriptionPayment = await createSubscription({
             commonId, userId: proposerId,
             price: feeMonthly,
             cardId: card.id,
@@ -79,9 +82,12 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
             startAt,
             contributionSourceType: CONTRIBUTION_SOURCE_TYPE.MEMBER_ADMITTANCE
           })
-          if (!startAt && payment.status === PAYMENT_STATUSES.CONFIRMED)
-            await addBalance({ commonId, amount: Number(payment.price.amount) });
-          else throw new CommonError("Payment failed", { proposal, payment })
+          if (!startAt && subscriptionPayment.status === PAYMENT_STATUSES.CONFIRMED) {
+            logger.notice('Adding balance for subscriptionPayment', { subscriptionPayment, proposal })
+            await addBalance({ commonId, amount: Number(subscriptionPayment.price.amount) });
+          }
+          else if (!startAt && paymentMustGoThrough)
+            throw new CommonError("subscriptionPayment failed", { proposal, subscriptionPayment })
         }
         logger.notice('charge card according to type, if both types exist, subscription from next month.')
       }
