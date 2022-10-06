@@ -18,81 +18,84 @@ export const onFundingRequestTrusteeApproved = functions.firestore
     .onCreate(async (eventSnap, _context) => {
         const event = eventSnap.data() as IEvent;
 
-        if (!event.objectId) throw new CommonError("(onFundingRequestTrusteeApproved) event.objectId not specified", event)
-
         if (event.type === EVENT_TYPES.FUNDING_REQUEST_TRUSTEE_APPROVED) {
 
-            logger.notice("Trustees approved payout docs for proposal", { proposalId: event.objectId });
+            if (!event.objectId) throw new CommonError("(onFundingRequestTrusteeApproved) event.objectId not specified", event)
 
-            const fundsAllocationProposal = await proposalsDb.get(event.objectId, true) as FundsAllocation;
-            const proposerId = fundsAllocationProposal.data.args.proposerId
+            if (event.type === EVENT_TYPES.FUNDING_REQUEST_TRUSTEE_APPROVED) {
 
-            // check if user already has a seller
-            let seller = await sellerDb.get({ userId: proposerId }, false)
+                logger.notice("Trustees approved payout docs for proposal", { proposalId: event.objectId });
 
-            if (!seller) {
-                try {
-                    seller = await createSellerDraft(proposerId)
-                } catch (e) {
-                    logger.error('[onFundingRequestTrusteeApproved] Couldnt create a seller draft', event)
-                    createPayoutLog({
-                        proposalId: event.objectId,
-                        description: `[onFundingRequestTrusteeApproved] Couldnt create a seller draft`,
-                        data: { fundsAllocationProposal }
-                    })
-                    return;
+                const fundsAllocationProposal = await proposalsDb.get(event.objectId, true) as FundsAllocation;
+                const proposerId = fundsAllocationProposal.data.args.proposerId
+
+                // check if user already has a seller
+                let seller = await sellerDb.get({ userId: proposerId }, false)
+
+                if (!seller) {
+                    try {
+                        seller = await createSellerDraft(proposerId)
+                    } catch (e) {
+                        logger.error('[onFundingRequestTrusteeApproved] Couldnt create a seller draft', event)
+                        createPayoutLog({
+                            proposalId: event.objectId,
+                            description: `[onFundingRequestTrusteeApproved] Couldnt create a seller draft`,
+                            data: { fundsAllocationProposal }
+                        })
+                        return;
+                    }
                 }
-            }
 
-            if (seller.status === SELLER_STATUSES.DRAFT) {
-                try {
-                    const seller = await createSeller(proposerId)
+                if (seller.status === SELLER_STATUSES.DRAFT) {
+                    try {
+                        const seller = await createSeller(proposerId)
+                        createPayoutLog({
+                            proposalId: event.objectId,
+                            description: 'Seller created successfuly',
+                            data: { seller, fundsAllocationProposal }
+                        })
+                    } catch (e) {
+                        createPayoutLog({
+                            proposalId: event.objectId,
+                            description: 'Seller creation failed',
+                            data: { proposerId, fundsAllocationProposal }
+                        })
+                        logger.error('[onFundingRequestTrusteeApproved] An error occured when created seller', e)
+                    }
+                }
+
+                if (seller.status === SELLER_STATUSES.PENDING) {
                     createPayoutLog({
                         proposalId: event.objectId,
-                        description: 'Seller created successfuly',
+                        description: 'Seller is in status pending',
                         data: { seller, fundsAllocationProposal }
                     })
-                } catch (e) {
+                }
+
+                if (seller.status === SELLER_STATUSES.REJECTED) {
                     createPayoutLog({
                         proposalId: event.objectId,
-                        description: 'Seller creation failed',
-                        data: { proposerId, fundsAllocationProposal }
+                        description: 'Seller is in status rejected',
+                        data: { seller, fundsAllocationProposal }
                     })
-                    logger.error('[onFundingRequestTrusteeApproved] An error occured when created seller', e)
                 }
-            }
 
-            if (seller.status === SELLER_STATUSES.PENDING) {
-                createPayoutLog({
-                    proposalId: event.objectId,
-                    description: 'Seller is in status pending',
-                    data: { seller, fundsAllocationProposal }
-                })
-            }
-
-            if (seller.status === SELLER_STATUSES.REJECTED) {
-                createPayoutLog({
-                    proposalId: event.objectId,
-                    description: 'Seller is in status rejected',
-                    data: { seller, fundsAllocationProposal }
-                })
-            }
-
-            if (seller.status === SELLER_STATUSES.APPROVED) {
-                createPayoutLog({
-                    proposalId: event.objectId,
-                    description: `found an ${seller.status} seller for ${proposerId}`,
-                    data: { fundsAllocationProposal }
-                })
-                await proposalsDb.update(
-                    event.objectId,
-                    {
-                        data: {
-                            tracker: {
-                                status: FUNDING_ALLOCATION_STATUS.PENDING_BANK_WITHDRAWAL
-                            }
-                        }
+                if (seller.status === SELLER_STATUSES.APPROVED) {
+                    createPayoutLog({
+                        proposalId: event.objectId,
+                        description: `found an ${seller.status} seller for ${proposerId}`,
+                        data: { fundsAllocationProposal }
                     })
+                    await proposalsDb.update(
+                        event.objectId,
+                        {
+                            data: {
+                                tracker: {
+                                    status: FUNDING_ALLOCATION_STATUS.PENDING_BANK_WITHDRAWAL
+                                }
+                            }
+                        })
+                }
             }
         }
     });
