@@ -75,25 +75,26 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
         if (minFeeMonthly && feeMonthly) {
           const startAt = minFeeOneTime?.amount ? dayjs().add(1, 'month').toDate() : undefined
           subscriptionPayment = await createSubscription({
-            commonId, userId: proposerId,
+            commonId,
+            userId: proposerId,
             price: feeMonthly,
             cardId: card.id,
             paymentId: v4(),
             startAt,
+            proposalId,
             contributionSourceType: CONTRIBUTION_SOURCE_TYPE.MEMBER_ADMITTANCE
           })
           if (!startAt && subscriptionPayment.status === PAYMENT_STATUSES.CONFIRMED) {
-            logger.notice('Adding balance for subscriptionPayment', { subscriptionPayment, proposal })
-            await addBalance({ commonId, amount: Number(subscriptionPayment.price.amount) });
+            logger.notice('Added balance for subscriptionPayment', { subscriptionPayment, proposal })
           }
-          else if (!startAt && paymentMustGoThrough)
+          else if (!startAt && paymentMustGoThrough && subscriptionPayment?.status !== PAYMENT_STATUSES.CONFIRMED)
             throw new CommonError("subscriptionPayment failed", { proposal, subscriptionPayment })
         }
         logger.notice('charge card according to type, if both types exist, subscription from next month.')
       }
     }
 
-    if (paymentMustGoThrough && !payment) throw new CommonError("Payment failed for member admittance proposal.", { proposal, payment })
+    if (paymentMustGoThrough && !payment && !subscriptionPayment) throw new CommonError("Payment failed for member admittance proposal.", { proposal, payment })
 
     logger.info(
       'Adding a new member to the common',
@@ -110,7 +111,7 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
 
     await createEvent({
       type: EVENT_TYPES.REQUEST_TO_JOIN_COMPLETED,
-      objectId: proposal.data.args.commonId,
+      objectId: proposal.id,
       userId: proposal.data.args.proposerId
     });
   } catch (e) {
@@ -119,7 +120,7 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
 
     await createEvent({
       type: EVENT_TYPES.REQUEST_TO_JOIN_REJECTED,
-      objectId: proposal.data.args.commonId,
+      objectId: proposal.id,
       userId: proposal.data.args.proposerId
     });
   }

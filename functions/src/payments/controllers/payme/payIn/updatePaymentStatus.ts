@@ -19,6 +19,7 @@ export const updatePaymentStatus = async (req: Request<{ [key: string]: string; 
     await responseExecutor(
         async () => {
             const { body, query } = req;
+
             const {
                 payme_transaction_id,
                 payme_signature,
