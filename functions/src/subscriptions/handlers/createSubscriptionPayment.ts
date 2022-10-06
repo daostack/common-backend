@@ -19,6 +19,8 @@ const createSubscriptionPaymentValidationSchema = yup.object({
   sessionId: yup.string()
     .required(),
 
+  proposalId: yup.string(),
+
   contributionSourceType: yup.string().oneOf(Object.values(CONTRIBUTION_SOURCE_TYPE)).defined().required()
 });
 
@@ -36,7 +38,8 @@ export const createSubscriptionPayment = async (payload: createSubscriptionPayme
     price: subscription.price,
     userId: subscription.userId,
     paymentId: validatedPayload?.paymentId,
-    contributionSourceType: validatedPayload.contributionSourceType
+    contributionSourceType: validatedPayload.contributionSourceType,
+    ...(validatedPayload?.proposalId && { proposalId: validatedPayload?.proposalId })
   });
 
   logger.info(`Charging finished for subscription payment with ID ${payment.id} with status ${payment.status}`, {

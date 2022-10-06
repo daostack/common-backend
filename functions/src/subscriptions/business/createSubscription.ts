@@ -17,6 +17,7 @@ interface CreateSubscription {
   userId: string
   price: Price
   cardId: string
+  proposalId?: string
   paymentId: string
   startAt?: Date
   contributionSourceType: CONTRIBUTION_SOURCE_TYPE
@@ -28,6 +29,7 @@ export const createSubscription = async ({
   price,
   cardId,
   paymentId,
+  proposalId,
   startAt,
   contributionSourceType
 }: CreateSubscription) => {
@@ -38,7 +40,7 @@ export const createSubscription = async ({
     charges: 0,
     lastChargedAt: null,
     canceledAt: null,
-
+    ...(proposalId && { proposalId }),
     userId,
     cardId,
     contributionSourceType,
