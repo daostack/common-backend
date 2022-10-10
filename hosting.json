@@ -20,6 +20,11 @@
       "type": 302
     },
     {
+      "source": "/common/:commonId/support",
+      "destination": "https://common.io/commons/:commonId/support",
+      "type": 302
+    },
+    {
       "source": "/common/:commonId",
       "destination": "https://common.io/commons/:commonId",
       "type": 302
