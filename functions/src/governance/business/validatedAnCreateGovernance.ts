@@ -8,6 +8,7 @@ import { proposalValidationAndFormat } from '../business/proposalValidationAndFo
 import { Governance } from '../../shared/interfaces/governance/Governance';
 import { BaseEntity } from '../../shared/interfaces';
 import { UnstructuredRules, unstructuredRules as unstructuredRulesSchema } from '../../shared/schemas/governance/governanceTemplate/unstructuredRules';
+import { UnstructuredRule } from '../../shared/interfaces/governance/UnstructuredRules';
 
 /**
  * The assumption is the common id is final
@@ -145,7 +146,7 @@ export const validatedAnCreateGovernance = async (commonId: string, payload: Gov
         }
     })
 
-    const formattedUnstructuredRules = unstructuredRules.reduce((prev, next) => ({ ...prev, [v4()]: next }), {})
+    const formattedUnstructuredRules = unstructuredRules.reduce<UnstructuredRule[]>((prev, next) => ([...prev, { ...next, id: v4() }]), [])
 
     const structuredGovernance: Omit<Governance, keyof BaseEntity> = {
         proposals: formattedProposals,
