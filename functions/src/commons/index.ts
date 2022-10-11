@@ -13,6 +13,7 @@ import {
   search,
   deactivate,
   immediateContribution,
+  setSupportersFlow
 } from './controllers';
 
 const commonsRouter = commonRouter();
@@ -30,6 +31,8 @@ commonsRouter.post('/deactivate', deactivate);
 commonsRouter.post('/immediate-contribution', immediateContribution);
 
 commonsRouter.post('/leave', leave);
+
+commonsRouter.post('/set-supporters-flow', setSupportersFlow);
 
 export const commonsApp = functions
   .runWith(RUNTIME_OPTIONS)
