@@ -17,7 +17,8 @@ export enum COLLECTIONS {
     Sellers = 'sellers',
     PayoutLogs = 'payoutLogs',
     Governance = 'governance',
-    Notification = 'notification'
+    Notification = 'notification',
+    Supporters = 'supporters'
 }
 
 export enum SUBCOLLECTIONS {
