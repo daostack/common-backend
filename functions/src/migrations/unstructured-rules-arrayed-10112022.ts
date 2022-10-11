@@ -13,7 +13,7 @@ const migration = async () => {
         const govData = gov.data() as Governance
 
         batch.update(gov.ref, {
-            unstructuredRules: govData.unstructuredRules.reduce<UnstructuredRule[]>((prev, next) => ([...prev, next]), [])
+            unstructuredRules: Object.values(govData.unstructuredRules).reduce<UnstructuredRule[]>((prev, next) => ([...prev, next]), [])
         })
     }))
     await batch.commit()
