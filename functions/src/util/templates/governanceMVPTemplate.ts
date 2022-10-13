@@ -156,7 +156,7 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           "weights": [{ "circles": [2, 1], "value": 100 }],
           "minApprove": 0,
           "maxReject": 20,
-          "votingDuration": 8,
+          "votingDuration": 0,
           "discussionDuration": 0
         },
         "local": {
