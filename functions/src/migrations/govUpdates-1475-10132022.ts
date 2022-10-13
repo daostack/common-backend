@@ -20,6 +20,9 @@ const migration = async () => {
 
             const proposals = Object.entries(governance.proposals || {}).reduce((prev, [key, _definition]) => {
                 if (key !== PROPOSALS.ASSIGN_CIRCLE && key !== PROPOSALS.REMOVE_CIRCLE && key !== PROPOSALS.DELETE_COMMON) {
+                    if (key === PROPOSALS.MEMBER_ADMITTANCE) {
+                        return { ...prev, [key]: { global: { discussionDuration: 0, votingDuration: 0 } } }
+                    }
                     return { ...prev, [key]: { global: { discussionDuration: 0 } } }
                 }
                 else return prev
