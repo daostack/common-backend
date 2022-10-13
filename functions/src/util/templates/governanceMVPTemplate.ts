@@ -4,7 +4,7 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
   return {
     "circles": [
       {
-        "name": "Contributor",
+        "name": "Supporters",
         "reputation": {},
         "allowedActions": {
           "CONTRIBUTE": true,
@@ -23,7 +23,7 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
         "hierarchy": null
       },
       {
-        "name": "Senior",
+        "name": "Team",
         "reputation": {},
         "allowedActions": {
           "CONTRIBUTE": true,
@@ -56,7 +56,7 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
             "minApprove": 50,
             "maxReject": 20,
             "votingDuration": 12,
-            "discussionDuration": 12
+            "discussionDuration": 0
           },
           "local": {},
           "limitations": {}
@@ -76,7 +76,7 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
         "hierarchy": null
       },
       {
-        "name": "Leader",
+        "name": "Leaders",
         "reputation": {},
         "allowedActions": {
           "CONTRIBUTE": true,
@@ -112,7 +112,7 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
             "minApprove": 50,
             "maxReject": 20,
             "votingDuration": 12,
-            "discussionDuration": 12
+            "discussionDuration": 0
           },
           "local": {},
           "limitations": {}
@@ -191,7 +191,7 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           "minApprove": 40,
           "maxReject": 60,
           "votingDuration": 48,
-          "discussionDuration": 48
+          "discussionDuration": 0
         },
         "local": {},
         "limitations": {}
