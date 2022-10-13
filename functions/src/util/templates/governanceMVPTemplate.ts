@@ -55,7 +55,7 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
             "minApprove": 50,
             "maxReject": 20,
             "votingDuration": 12,
-            "discussionDuration": 12
+            "discussionDuration": 0
           },
           "local": {},
           "limitations": {}
@@ -110,7 +110,7 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
             "minApprove": 50,
             "maxReject": 20,
             "votingDuration": 12,
-            "discussionDuration": 12
+            "discussionDuration": 0
           },
           "local": {},
           "limitations": {}
@@ -176,7 +176,7 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           "minApprove": 50,
           "maxReject": 33,
           "votingDuration": 36,
-          "discussionDuration": 12
+          "discussionDuration": 0
         },
         "local": {},
         "limitations": {}
@@ -188,7 +188,7 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           "minApprove": 40,
           "maxReject": 60,
           "votingDuration": 48,
-          "discussionDuration": 48
+          "discussionDuration": 0
         },
         "local": {},
         "limitations": {}
