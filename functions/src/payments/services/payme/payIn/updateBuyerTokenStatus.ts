@@ -1,40 +1,39 @@
-import { IPaymeCallbackUpdate } from "../../../../shared/interfaces/payments/payme/IPaymeCallbackUpdate";
 import { cardDb } from "../../../db/cards";
 import { CommonError } from "../../../../util/errors";
 import { throneCard } from "./throneCard";
+import { GetBuyerTokenReponse } from "../../../providers/payme/payIn/getBuyerToken";
 
 interface UpdateBuyerTokenStatus {
     userId: string
     cardId: string
 }
 
-export const updateBuyerTokenStatus = async (data: IPaymeCallbackUpdate, { userId, cardId }: UpdateBuyerTokenStatus) => {
+export const updateBuyerTokenStatus = async (buyer_name: string, buyerToken: GetBuyerTokenReponse, { userId, cardId }: UpdateBuyerTokenStatus) => {
 
     const {
-        buyer_card_mask,
-        buyer_name,
-        payme_transaction_card_brand,
         buyer_key,
-        buyer_card_exp
-    } = data;
+        buyer_card_mask,
+        buyer_card_expiry,
+        buyer_card_brand,
+    } = buyerToken
 
     try {
-        let card = await cardDb.add({
+        const card = await cardDb.add({
             token: buyer_key,
             provider: "PAYME",
             ownerId: userId,
-            fullName: buyer_name,
+            fullName: buyer_name as string,
             metadata: {
-                network: payme_transaction_card_brand.toUpperCase(),
+                network: buyer_card_brand.toUpperCase(),
                 digits: buyer_card_mask.substring(12),
-                expiration: buyer_card_exp
+                expiration: buyer_card_expiry
             }
         }, cardId);
 
         await throneCard(card)
 
     } catch (e) {
-        throw new CommonError('could not save card!', { userId, cardId, ...data },)
+        throw new CommonError('could not save card!', { userId, cardId, buyerToken },)
     }
 
 }

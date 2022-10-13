@@ -2,13 +2,14 @@ import { NextFunction, Request, Response } from 'express';
 import { responseExecutor } from '../../../../util';
 import { UnauthorizedError, NotFoundError, CommonError } from "../../../../util/errors";
 import { paymePayInService } from '../../../services/payme/payIn'
-import { md5Verification } from '../../../providers/payme/utils';
+import { getClientKey, getSellerStoreKey, md5Verification } from '../../../providers/payme/utils';
 import { IPaymeCallbackUpdate } from "../../../../shared/interfaces/payments/payme/IPaymeCallbackUpdate";
 import { redis } from "../../../../util/redis";
 import { PAYME_STATUS } from '../../../../shared/enums/payme/STATUSES';
 import { commonsDb } from '../../../../commons/db';
 import { CONTRIBUTION } from "../../../../shared/enums/CONTRIBUTION";
 import { CONTRIBUTION_SOURCE_TYPE } from '../../../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
+import { paymePayInProvider } from '../../../providers/payme/payIn';
 
 interface Query {
     [key: string]: string,
@@ -62,12 +63,19 @@ export const updatePaymentStatus = async (req: Request<{ [key: string]: string; 
                 throw new CommonError('Could not save card!')
             }
 
+            const payment = await paymePayInProvider.getPayment({
+                seller_payme_id: await getSellerStoreKey(),
+                payme_client_key: await getClientKey(),
+                sale_payme_id: payme_sale_id,
+            })
+
 
             await paymePayInService.updatePaymentStatus({
-                body, identifiers: { paymentId, commonId, userId, amount: Number(amount) },
+                payment, identifiers: { paymentId, commonId, userId, amount: Number(amount) },
                 query: { saveCard, contributionType, contributionSourceType }
             });
-            return null;
+
+            return 'https://storage.googleapis.com/common-daostack.appspot.com/public_img/payment_loader.html';
         },
         {
             req,
