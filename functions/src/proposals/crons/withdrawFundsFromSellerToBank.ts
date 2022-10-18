@@ -1,5 +1,7 @@
 import * as functions from 'firebase-functions';
 import admin from 'firebase-admin';
+import { VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
+
 import { redlock } from '../../util/redis';
 import { RedlockAbortSignal } from 'redlock';
 
@@ -25,7 +27,7 @@ import { addBalance } from '../../commons/business/balance/addBalance';
 import { ALLOCATE_FUNDS_TO } from '../../shared/schemas/governance/fundsAllocation';
 
 
-export const withdrawFundsFromSellerToBank = functions.pubsub
+export const withdrawFundsFromSellerToBank = functions.runWith(VPC_CONNECTOR).pubsub
     .schedule('*/15 * * * *') // every 15 minutes
     .onRun(async () => {
 

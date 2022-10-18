@@ -1,6 +1,6 @@
 import * as functions from 'firebase-functions';
 
-import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
+import { RUNTIME_OPTIONS, VPC_CONNECTOR } from '../shared/configs/RUNTIME_OPTIONS';
 import { create as createVote, update as updateVote } from './controllers/votes';
 import { create as createProposal } from './controllers/proposals';
 import { retract as retractProposal } from './controllers/proposals/retract';
@@ -22,7 +22,7 @@ proposalsRouter.post('/retract', retractProposal);
 proposalsRouter.post('/action', action);
 
 
-export const proposalsApp = functions.runWith(RUNTIME_OPTIONS).https.onRequest(commonApp(proposalsRouter));
+export const proposalsApp = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).https.onRequest(commonApp(proposalsRouter));
 
 export const proposalsTriggers = triggers;
 export const proposalsCrons = crons;

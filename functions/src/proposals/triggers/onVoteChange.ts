@@ -3,6 +3,7 @@ import * as functions from 'firebase-functions';
 import { commonsDb } from '../../commons/db';
 import { CommonMembersSubcollectionDb } from '../../commons/db/commonMembers';
 import { db } from '../../settings';
+import { RUNTIME_OPTIONS, VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
@@ -17,7 +18,7 @@ import { votesSubcollectionDb } from '../db/votes';
  * A vote that is not included in the proposal votes calculation was added.
  * When a vote changes, it is deleted and re-created.
  */
-export const onVoteChange = functions.firestore
+export const onVoteChange = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
   .document(`/${COLLECTIONS.Events}/{id}`)
   .onCreate(async (eventSnap, _context) => {
     const event = eventSnap.data() as IEvent;
