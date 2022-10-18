@@ -9,6 +9,7 @@ import { PAYME_STATUS } from '../../../../shared/enums/payme/STATUSES';
 import { commonsDb } from '../../../../commons/db';
 import { CONTRIBUTION } from "../../../../shared/enums/CONTRIBUTION";
 import { CONTRIBUTION_SOURCE_TYPE } from '../../../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
+import { ICreatePaymentPageRedisRecord } from '../../../../shared/interfaces/payments/payme/ICreatePaymentPageRedisRecord';
 
 interface Query {
     [key: string]: string,
@@ -25,6 +26,7 @@ export const updatePaymentStatus = async (req: Request<{ [key: string]: string; 
                 payme_signature,
                 payme_sale_id,
                 payme_status,
+                price: priceRawPayme,
                 transaction_id: paymentId } = body;
 
             if (!await md5Verification(payme_signature, payme_transaction_id, payme_sale_id)) {
@@ -38,7 +40,7 @@ export const updatePaymentStatus = async (req: Request<{ [key: string]: string; 
 
             if (!paymentRedis) throw new CommonError("Recieved update for payment that does not exist in REDIS...", { body, req })
 
-            const { commonId, userId, amount } = JSON.parse(paymentRedis)
+            const { commonId, userId, price } = JSON.parse(paymentRedis) as ICreatePaymentPageRedisRecord
 
             const { saveCard, contributionType, contributionSourceType } = query as {
                 saveCard: string,
@@ -64,7 +66,7 @@ export const updatePaymentStatus = async (req: Request<{ [key: string]: string; 
 
 
             await paymePayInService.updatePaymentStatus({
-                body, identifiers: { paymentId, commonId, userId, amount: Number(amount) },
+                body, identifiers: { paymentId, commonId, userId, amount: Number(price?.amount || priceRawPayme) },
                 query: { saveCard, contributionType, contributionSourceType }
             });
             return null;
