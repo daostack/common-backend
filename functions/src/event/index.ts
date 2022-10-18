@@ -11,6 +11,7 @@ import { PROPOSALS } from '../shared/enums/governance/PROPOSALS';
 import { Proposal } from '../shared/interfaces/proposals/Proposal';
 import { IEvent } from '../shared/interfaces/events/IEvent';
 import { firestore } from 'firebase-admin';
+import { RUNTIME_OPTIONS, VPC_CONNECTOR } from '../shared/configs/RUNTIME_OPTIONS';
 
 /**
  * COMMON_MEMBER_ADDED contains the common data and not the requestToJoin, so we
@@ -63,6 +64,7 @@ const processEvent = async (event: IEvent): Promise<void> => {
 };
 
 exports.commonEventListeners = functions
+  .runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR })
   .firestore
   .document('/event/{id}')
   .onCreate(async (snap) => {

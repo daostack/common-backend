@@ -1,4 +1,5 @@
 import * as functions from 'firebase-functions';
+import { RUNTIME_OPTIONS, VPC_CONNECTOR } from '../shared/configs/RUNTIME_OPTIONS';
 import { Discussion } from '../shared/interfaces/discussions/Discussion';
 
 import { COLLECTIONS } from '../shared/enums/COLLECTIONS';
@@ -10,7 +11,7 @@ import { DiscussionMessage } from '../shared/interfaces/discussions/DiscussionMe
 import { countDiscussionMessages } from './business/discussionMessage/countDiscussionMessages';
 import { updateLastMessage } from './business/discussion/updateLastMessage';
 
-export const onDiscussionCreated = functions.firestore
+export const onDiscussionCreated = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
   .document(`/${COLLECTIONS.Discussion}/{id}`)
   .onCreate(async (discussionSnap) => {
     const discussion = discussionSnap.data() as Discussion;
@@ -22,7 +23,7 @@ export const onDiscussionCreated = functions.firestore
     });
   });
 
-export const onDiscussionDeleted = functions.firestore
+export const onDiscussionDeleted = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
   .document(`/${COLLECTIONS.Discussion}/{id}`)
   .onDelete(async (snap) => {
     const discussion = snap.data() as Discussion;
@@ -30,7 +31,7 @@ export const onDiscussionDeleted = functions.firestore
   });
 
 
-export const watchForNewMessages = functions.firestore
+export const watchForNewMessages = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
   .document(`/${COLLECTIONS.DiscussionMessage}/{id}`)
   .onCreate(async (snap) => {
     const discussionMessage = snap.data() as DiscussionMessage;
@@ -43,7 +44,7 @@ export const watchForNewMessages = functions.firestore
     });
   });
 
-export const watchForDeletedMessages = functions.firestore
+export const watchForDeletedMessages = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
   .document(`/${COLLECTIONS.DiscussionMessage}/{id}`)
   .onDelete(async (snap) => {
     const discussionMessage = snap.data() as DiscussionMessage;

@@ -1,4 +1,5 @@
 import * as functions from 'firebase-functions';
+import { VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
 import { getSellers } from '../providers/payme/payOut/getSellers';
 import { transferFunds } from '../providers/payme/payOut/transferFunds';
 import { getSellerStoreKey, getTrusteeStoreKey } from '../providers/payme/utils';
@@ -6,7 +7,7 @@ import { ITransferFundsRequest } from '../../shared/interfaces/payments/payme/IT
 import { CURRENCIES } from '../../shared/enums/CURRENCIES';
 
 
-export const transferFromDaostackToTrusteeWallet = functions.pubsub
+export const transferFromDaostackToTrusteeWallet = functions.runWith(VPC_CONNECTOR).pubsub
     .schedule('0 0 * * *') // every day at 00:00
     .onRun(async () => {
 
