@@ -105,7 +105,7 @@ export const createPayment = async (
         userId,
         paymentMethod: 'card',
         ...(
-            status_error_code && {
+            Number(status_error_code) && {
                 error: {
                     code: status_error_code,
                     details: status_error_details || 'No details'
