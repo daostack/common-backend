@@ -19,11 +19,11 @@ export const getPaymentFee = async (body: PaymentFeeBody) => {
 
         const res = await axios.post(`${paymeApi}/get-sales`, options)
 
-        if (!res?.data) throw new CommonError("Calling createPaymentPage failed", { body, response: res })
+        if (!res?.data) throw new CommonError("Calling getPaymentFee failed", { body, response: res })
         return res.data;
 
     } catch (e) {
-        logger.error('createPaymentPage', { error: e })
+        logger.error('getPaymentFee', { error: e })
         throw new CommonError("External call failed, try again later")
     }
 }

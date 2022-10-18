@@ -30,7 +30,8 @@ export const getSubCommonTemplate = () => {
           "SURVEY": true,
           "FUNDS_ALLOCATION": true,
           "DELETE_COMMON": true
-        }
+        },
+        "hierarchy": null
       }
     ],
     "actions": {

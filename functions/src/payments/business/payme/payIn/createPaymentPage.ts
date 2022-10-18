@@ -38,8 +38,7 @@ export const createPaymentPage = async ({
         currency: price.currency,
         product_name: 'Contribution to Common',
         seller_payme_id: await getSellerStoreKey(),
-        sale_callback_url: `${baseUrl}/payments/payme/payin/update-payment-status?saveCard=${Number(saveCard)}&contributionType=${contributionType}&contributionSourceType=${contributionSourceType}`,
-        sale_return_url: 'https://storage.googleapis.com/common-daostack.appspot.com/public_img/payment_loader.html',
+        sale_return_url: `${baseUrl}/payments/payme/payin/update-payment-status?saveCard=${Number(saveCard)}&contributionType=${contributionType}&contributionSourceType=${contributionSourceType}`,
         ...(contributionType === CONTRIBUTION.MONTHLY && { sale_type: SALE_TYPES.TOKEN })
     }
 

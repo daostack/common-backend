@@ -13,12 +13,13 @@ import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers"
 import { Proposal } from "../../../shared/interfaces/proposals/Proposal"
 import { Vote } from "../../../shared/interfaces"
 import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex"
-import { setCircleByBinaryIndex, SET_CIRCLES_BINARY_ACTION } from "../../../util/helpers/setCircleByBinaryIndex"
 import { Common } from "../../../shared/interfaces/commons/Common"
 import { genericWhere } from "../../../util/db/genericWhere"
 import { addCommonMember } from "../../../commons/business"
 import { validateGov } from "../../../commons/business/validateGov"
-import { CirclesMap } from "../../../shared/interfaces/governance/Circles"
+import { CircleIndex, CirclesMap } from "../../../shared/interfaces/governance/Circles"
+import { CommonMembersSubcollection } from "../../../commons/db/commonMembers/CommonMembersSubcollection"
+import { generateCirclesDataForCommonMember } from "../../../commons/business/generateCirclesDataForCommonMember"
 
 
 export const assignCircleToMember = async (proposalId: string) => {
@@ -51,21 +52,18 @@ export const assignCircleToMember = async (proposalId: string) => {
 
         proposalsVotedOn = await resetVoteForUserOnProposals({ proposalId, commonId, commonMember, transaction });
 
-        const { allowedActions, allowedProposals, newCircles } = setCircleByBinaryIndex({
-            govCircles: governance.circles,
-            commonMemberCircles: commonMember.circles.bin,
-            index: circleIndex,
-            action: SET_CIRCLES_BINARY_ACTION.ASSIGN
-        })
+        const circlesCommonMemberData = generateCirclesDataForCommonMember(
+            governance.circles,
+            [...new Set(Object.values(commonMember.circles.map).reduce<CircleIndex[]>((prev, next) => {
+                const { circleIndex } = findGovCircleWithIndex(governance.circles, next)
+                return [...prev, circleIndex]
+            }, []).concat([circleIndex]))]
+        )
 
-        await CommonMembersSubcollectionDb.transactional.update(
-            {
-                transaction,
-                commonMemberId: commonMember.id,
-                commonId: governance.commonId,
-                update:
-                    { circles: newCircles, allowedActions, allowedProposals }
-            })
+        transaction.set(CommonMembersSubcollection(commonId).doc(commonMember.id), {
+            ...commonMember,
+            ...circlesCommonMemberData
+        }, { merge: false })
 
         await proposalsDb.transactional.update(transaction, proposal.id, { state: PROPOSAL_STATE.COMPLETED })
 

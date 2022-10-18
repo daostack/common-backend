@@ -19,7 +19,7 @@ export const createPaymentPage = async (body: ICreatePaymentPage) => {
         return res.data;
 
     } catch (e) {
-        console.error('createPaymentPage', { error: e })
+        logger.error('createPaymentPage', { error: e })
         throw new CommonError("External call failed, try again later")
     }
 }
