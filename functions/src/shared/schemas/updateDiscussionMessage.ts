@@ -11,6 +11,8 @@ export const updateDiscussionMessageDataValidationScheme = object({
 
   text: string().required(),
 
+  parentId: string(),
+
   images: array(link).default([]),
 
   tags: array(tagValidationSchema).default([]).optional(),
