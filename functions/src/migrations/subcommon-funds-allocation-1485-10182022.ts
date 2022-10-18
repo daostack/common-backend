@@ -20,7 +20,7 @@ const migration = async () => {
 
         console.log('Found proposal ', data.id)
 
-        batch.set<FundsAllocation>(proposal.ref, { state: PROPOSAL_STATE.COMPLETED })
+        batch.set<FundsAllocation>(proposal.ref, { state: PROPOSAL_STATE.COMPLETED }, { merge: true })
     })
 
     await batch.commit()
