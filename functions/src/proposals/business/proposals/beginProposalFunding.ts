@@ -46,6 +46,7 @@ export const beginProposalFunding = async (proposalId: string) => {
             status: FUNDING_ALLOCATION_STATUS.COMPLETED
           }
         },
+        state: PROPOSAL_STATE.COMPLETED
       }
     );
   }
