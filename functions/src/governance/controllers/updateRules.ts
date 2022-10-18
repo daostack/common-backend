@@ -19,14 +19,14 @@ export const updateRules = async (req: Request, res: Response, next: NextFunctio
 			const commonMember = await CommonMembersSubcollectionDb.get({userId: req.user.uid, commonId}, true);	
 			hasPermission({commonMember, key: ACTIONS.UPDATE_COMMON}, true);
 
-			return await governanceService.updateRules(validatePayload);
+			return await governanceService.updateRules(validatePayload.governanceId, validatePayload.changes.unstructuredRules);
 			
 		},
 		{
 			req,
 			res,
 			next,
-			successMessage: 'Governance updated successfully'
+			successMessage: 'Rules updated successfully'
 		}
 	)
 };

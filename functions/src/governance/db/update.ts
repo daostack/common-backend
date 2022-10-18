@@ -8,7 +8,7 @@ import { GovernanceCollection } from './GovernanceCollection';
 import { RecursivePartial } from '../../shared/utils/RecursivePartial';
 
 
-type UpdatableGovernanceFields = RecursivePartial<Omit<Governance, 'commonId' | 'createdAt' | 'id'>>
+export type UpdatableGovernanceFields = RecursivePartial<Omit<Governance, 'commonId' | 'createdAt' | 'id'>>
 
 
 export const updateGovernance = async (governanceId: string, governanceUpdate: UpdatableGovernanceFields) => {
