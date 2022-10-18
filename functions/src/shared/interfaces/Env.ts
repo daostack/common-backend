@@ -30,6 +30,8 @@ export interface Env {
     REDISPORT: number
   }
 
+  vpcConnector: string
+
   endpoints: {
     base: string;
     notifications: string;
