@@ -1,4 +1,5 @@
 import * as functions from 'firebase-functions';
+import { VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
 import { ProposalsCollection } from '../../proposals/db/proposals/ProposalsCollection';
 import { createSeller } from '../business/payme/payOut/createSeller';
 import { createSellerDraft } from '../business/payme/payOut/createSellerDraft';
@@ -13,7 +14,7 @@ import { ALLOCATE_FUNDS_TO } from '../../shared/schemas/governance/fundsAllocati
 import { CommonError } from '../../util/errors';
 
 
-export const createMissingPendingSeller = functions.pubsub
+export const createMissingPendingSeller = functions.runWith(VPC_CONNECTOR).pubsub
     .schedule('*/15 * * * *') // every 15 minutes
     .onRun(async () => {
         const pendingSellerProposals = await genericWhere<Proposal>(ProposalsCollection,

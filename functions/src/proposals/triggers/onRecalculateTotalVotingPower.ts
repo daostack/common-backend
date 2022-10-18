@@ -1,4 +1,5 @@
 import * as functions from 'firebase-functions';
+import { RUNTIME_OPTIONS, VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
 import { CommonMembersSubcollectionDb } from '../../commons/db/commonMembers';
 import { db } from '../../settings';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
@@ -11,7 +12,7 @@ import { calculateTotalMembersWithVotingRights } from '../business/proposals/cal
 import { proposalsDb } from '../db/proposals';
 import { ProposalsCollection } from '../db/proposals/ProposalsCollection';
 
-export const onRecalculateTotalVotingPower = functions.firestore
+export const onRecalculateTotalVotingPower = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
     .document(`/${COLLECTIONS.Events}/{id}`)
     .onCreate(async (eventSnap, _context) => {
         const event = eventSnap.data() as IEvent;
