@@ -6,11 +6,14 @@ import { COMMON_REGISTERED } from '../../shared/enums/COMMON_REGISTERED';
 import { COMMON_STATE } from '../../shared/enums/COMMON_STATE';
 import { validatedAnCreateGovernance } from '../../governance/business/validatedAnCreateGovernance';
 
-import { subCommonTemplate } from '../../util/templates/subCommonTemplate'
+import { getSubCommonTemplate } from '../../util/templates/subCommonTemplate'
 import { addCommonMember } from '../business';
 import { CommonMembersSubcollection } from '../db/commonMembers/CommonMembersSubcollection';
 import { CreateSubCommonPayload } from '../../shared/schemas/createSubCommon';
 import { governanceService } from '../../governance/services';
+import { genericWhere } from '../../util/db/genericWhere';
+import { findGovCircleWithIndex } from '../../util/helpers/findGovCircleWithIndex';
+import { governanceDb } from '../../governance/db';
 
 
 export const createSubcommon = async (payload: CreateSubCommonPayload) => {
@@ -56,18 +59,26 @@ export const createSubcommon = async (payload: CreateSubCommonPayload) => {
     });
 
 
-    const structuredGovernance = await validatedAnCreateGovernance(common.id, subCommonTemplate, unstructuredRules)
+    const structuredGovernance = await validatedAnCreateGovernance(common.id, getSubCommonTemplate(), unstructuredRules)
 
     const governance = await governanceService.create(structuredGovernance)
 
-    const parentCommonCircleMembers =
-        (await CommonMembersSubcollection(commonId)
-            .where("circlesIds", "array-contains", circleId).get())
-            .docs
+    const parentGovernance = await governanceDb.get({ commonId }, true)
 
-    await Promise.all(parentCommonCircleMembers.map(async doc => {
-        const member = doc.data();
+    const { circleIndex } = findGovCircleWithIndex(parentGovernance.circles, circleId)
 
+    const parentCommonCircleMembers = await genericWhere(CommonMembersSubcollection(commonId),
+        {
+            circles: {
+                map: {
+                    [circleIndex]: circleId
+                }
+            }
+        })
+
+    console.log(parentCommonCircleMembers)
+
+    await Promise.all(parentCommonCircleMembers.map(async member => {
         await addCommonMember(common, member.userId, [0], {})
     }))
 

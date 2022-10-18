@@ -19,4 +19,6 @@ export const markAsDeleted = async (user: User) => {
     await userDb.update(user.uid, { deleted: true });
 
     await auth().deleteUser(user.uid)
+
+    return true;
 }

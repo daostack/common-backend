@@ -25,8 +25,7 @@ export const createBuyerTokenPage = async (req: Request, res: Response, next: Ne
                 buyer_perform_validation: true,
                 product_name: 'Save card details',
                 seller_payme_id: await getSellerStoreKey(),
-                sale_callback_url: `${baseUrl}/payments/payme/payin/update-buyer-token-status`,
-                sale_return_url: 'https://storage.googleapis.com/common-daostack.appspot.com/public_img/payment_loader.html'
+                sale_return_url: `${baseUrl}/payments/payme/payin/update-buyer-token-status`
             }
 
             logger.notice(`Creating a buyer token creation page`, { userId }, { ...body });

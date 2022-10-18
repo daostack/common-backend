@@ -7,36 +7,28 @@ import { userDb } from '../db';
 import { NextFunction, Request, Response } from 'express';
 
 export const createUser = async (req: Request, res: Response, next: NextFunction) => {
-  await responseExecutor(
-    async () => {
+      await responseExecutor(
+            async () => {
 
-      let userId: string, email: string;
+                  if (!req.headers.authorization || typeof req.headers.authorization !== 'string') {
+                        throw new UnauthorizedError();
+                  }
 
-      if (!req.headers.authorization || typeof req.headers.authorization !== 'string') {
-        throw new UnauthorizedError();
-      }
+                  const userData = await auth().verifyIdToken(req.headers.authorization);
+                  const userId = userData.uid;
+                  const email = userData.email || '';
 
+                  if (!userId) throw new UnauthorizedError(req, { userId })
 
-      if (process.env.NODE_ENV !== 'local') {
-        const userData = await auth().verifyIdToken(req.headers.authorization);
-        userId = userData.uid;
-        email = userData.email || '';
-      } else {
-        userId = JSON.parse(req.headers.authorization).uid;
-        email = JSON.parse(req.headers.authorization).email;
-      }
+                  if (await userDb.get(userId, false)) throw new CommonError("user already exists", { userId })
 
-      if (!userId) throw new UnauthorizedError(req, { userId })
+                  const validatedUser = await createUserValidationSchema.validate(req.body);
 
-      if (await userDb.get(userId, false)) throw new CommonError("user already exists", { userId })
-
-      const validatedUser = await createUserValidationSchema.validate(req.body);
-
-      return await usersService.create({ ...validatedUser, email, uid: userId, tokens: [] });
-    }, {
-    req,
-    res,
-    next,
-    successMessage: 'The user successfully saved!',
-  });
+                  return await usersService.create({ ...validatedUser, email, uid: userId, tokens: [] });
+            }, {
+            req,
+            res,
+            next,
+            successMessage: 'The user successfully saved!',
+      });
 };

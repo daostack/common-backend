@@ -8,9 +8,9 @@ import { updatePaymentStatus } from '../controllers/payme/payIn/updatePaymentSta
 
 const paymePayInRouter = commonRouter();
 
-paymePayInRouter.post('/update-buyer-token-status', updateBuyerTokenStatus);
+paymePayInRouter.get('/update-buyer-token-status', updateBuyerTokenStatus);
 
-paymePayInRouter.post('/update-payment-status', updatePaymentStatus);
+paymePayInRouter.get('/update-payment-status', updatePaymentStatus);
 
 paymePayInRouter.post('/create-buyer-token-page', createBuyerTokenPage);
 

@@ -1,7 +1,5 @@
-export interface UnstructuredRules {
-    [key: string]: {
-        readonly id: string
-        title: string
-        definition: string
-    }
+export interface UnstructuredRule {
+    readonly id: string
+    title: string
+    definition: string
 }

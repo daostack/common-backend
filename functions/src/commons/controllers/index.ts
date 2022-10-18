@@ -5,3 +5,4 @@ export { update } from './update';
 export { deactivate } from './deactivate';
 export { immediateContribution } from './immediateContribution';
 export { leave } from './leave';
+export { setSupportersFlow } from './setSupportersFlow';

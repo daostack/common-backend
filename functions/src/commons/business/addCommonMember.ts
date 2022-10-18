@@ -2,14 +2,13 @@ import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { Common } from '../../shared/interfaces/commons/Common';
 import { commonsDb } from '../db';
 import { createEvent } from '../../util/db/eventDbService';
-import { ArgumentError, CommonError } from '../../util/errors';
+import { ArgumentError } from '../../util/errors';
 import { isCommonMember } from './';
 import { Reputation } from '../../shared/interfaces/governance/Reputation';
 import { governanceDb } from '../../governance/db';
 import { CircleIndex } from '../../shared/interfaces/governance/Circles';
-import { generateCirclesBinaryNumber } from '../../util/helpers/circlesBinary';
 import { CommonMembersSubcollectionDb } from '../db/commonMembers';
-import { merge } from 'lodash';
+import { generateCirclesDataForCommonMember } from './generateCirclesDataForCommonMember';
 
 export const addCommonMember = async (
   common: Common,
@@ -21,32 +20,14 @@ export const addCommonMember = async (
 
   const governance = await governanceDb.get({ commonId: common.id }, true)
 
-  const circlesBin = generateCirclesBinaryNumber(circles)
-  const circlesMap = circles.reduce((prev, next) => {
-    const circle = governance.circles[next];
-    if (!circle) throw new CommonError("could not find cirlce in governance", { circleIndex: next, circles, userId, common })
-    return { ...prev, [next]: circle.id }
-  }, {})
-
-  let allowedActions = {}
-  let allowedProposals = {}
-
-  circles.forEach(circleIndex => {
-    const circle = governance.circles[circleIndex];
-    if (!circle) throw new CommonError("could not find cirlce in governance", { circleIndex, circles, userId, common })
-
-    allowedActions = merge(allowedActions, circle.allowedActions)
-    allowedProposals = merge(allowedProposals, circle.allowedProposals)
-  })
+  const circlesCommonMemberData = generateCirclesDataForCommonMember(governance.circles, circles)
 
   await CommonMembersSubcollectionDb.add(
     {
       commonId: common.id,
       commonMember: {
+        ...circlesCommonMemberData,
         userId,
-        circles: { bin: circlesBin, map: circlesMap },
-        allowedActions,
-        allowedProposals,
         reputation
       }
     })

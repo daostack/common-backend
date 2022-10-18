@@ -4,6 +4,7 @@ import { deactivate } from './deactivate';
 import { immediateContribution } from './immediateContribution';
 import { leave } from './leave';
 import { createSubcommon } from './createSubcommon'
+import { setSupportersFlow } from './setSupportersFlow'
 
 export const commonsServices = {
     create,
@@ -11,5 +12,6 @@ export const commonsServices = {
     deactivate,
     immediateContribution,
     leave,
-    createSubcommon
+    createSubcommon,
+    setSupportersFlow
 };

@@ -18,6 +18,8 @@ const governanceMigration = async () => {
         await db.runTransaction(async transaction => {
             (await transaction.get(GovernanceCollection)).docs.map(gov => {
 
+                if (!gov.data().proposals?.MEMBER_ADMITTANCE) return
+
                 return transaction.set(gov.ref, {
                     proposals:
                     {

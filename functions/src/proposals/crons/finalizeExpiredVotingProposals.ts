@@ -12,53 +12,55 @@ import { calculateTotalMembersWithVotingRights } from '../business/proposals/cal
 import { CalculatedVotes } from '../../shared/interfaces/governance/proposals/BaseProposal';
 import { CommonMembersSubcollectionDb } from '../../commons/db/commonMembers';
 
-export const finalizeExpiredVotingProposals = functions.pubsub
-  .schedule('*/1 * * * *') // every 1 min
-  .onRun(async () => {
-    const proposals = await genericWhere<Proposal>(ProposalsCollection, { state: PROPOSAL_STATE.VOTING })
+export const finalizeExpiredVotingProposalsCb = async () => {
+  const proposals = await genericWhere<Proposal>(ProposalsCollection, { state: PROPOSAL_STATE.VOTING })
 
-    await Promise.all(proposals.map(async proposal => {
-      try {
-        if (await isExpired(proposal, PROPOSAL_STATE.VOTING)) {
+  await Promise.all(proposals.map(async proposal => {
+    try {
+      if (await isExpired(proposal, PROPOSAL_STATE.VOTING)) {
 
-          const votes = await votesSubcollectionDb.getMany({ proposalId: proposal.id }, false)
+        const votes = await votesSubcollectionDb.getMany({ proposalId: proposal.id }, false)
 
-          const totalMembersWithVotingRight = await calculateTotalMembersWithVotingRights(proposal, proposal.data.args.commonId)
+        const totalMembersWithVotingRight = await calculateTotalMembersWithVotingRights(proposal, proposal.data.args.commonId)
 
-          let safeCalculatedVotes = {
-            circles: {},
-            weightedApproved: 0,
-            weightedAbstained: 0,
-            weightedRejected: 0,
-            total: 0,
-            abstained: 0,
-            approved: 0,
-            rejected: 0,
-            totalMembersWithVotingRight
-          }
-
-          for await (const vote of votes) {
-            const commonMember = await CommonMembersSubcollectionDb.get({ userId: vote.voterId, commonId: proposal.data.args.commonId }, true);
-
-            safeCalculatedVotes = processVote({
-              commonMemberCircles: commonMember.circles.bin,
-              proposalWeights: proposal.global.weights,
-              proposalVotes: safeCalculatedVotes,
-              voteOutcome: vote.outcome
-            }) as CalculatedVotes
-          }
-
-          const finalState = calculateFinalState({ votes: safeCalculatedVotes, global: proposal.global });
-
-          await proposalsDb.update(proposal.id, { votes: safeCalculatedVotes })
-
-          logger.info(`Finalizing expired proposal with ID: ${proposal.id} as ${finalState}`, { proposal });
-
-          return await finalizeVotingProposal({ ...proposal, votes: safeCalculatedVotes }, finalState);
+        let safeCalculatedVotes = {
+          circles: {},
+          weightedApproved: 0,
+          weightedAbstained: 0,
+          weightedRejected: 0,
+          total: 0,
+          abstained: 0,
+          approved: 0,
+          rejected: 0,
+          totalMembersWithVotingRight
         }
 
-      } catch (e) {
-        logger.error("An error occured on proposal voting finalization", { proposal })
+        for await (const vote of votes) {
+          const commonMember = await CommonMembersSubcollectionDb.get({ userId: vote.voterId, commonId: proposal.data.args.commonId }, true);
+
+          safeCalculatedVotes = processVote({
+            commonMemberCircles: commonMember.circles.bin,
+            proposalWeights: proposal.global.weights,
+            proposalVotes: safeCalculatedVotes,
+            voteOutcome: vote.outcome
+          }) as CalculatedVotes
+        }
+
+        const finalState = calculateFinalState({ votes: safeCalculatedVotes, global: proposal.global });
+
+        await proposalsDb.update(proposal.id, { votes: safeCalculatedVotes })
+
+        logger.info(`Finalizing expired proposal with ID: ${proposal.id} as ${finalState}`, { proposal });
+
+        return await finalizeVotingProposal({ ...proposal, votes: safeCalculatedVotes }, finalState);
       }
-    }))
-  });
+
+    } catch (e) {
+      logger.error("An error occured on proposal voting finalization", { proposal, error: e })
+    }
+  }))
+}
+
+export const finalizeExpiredVotingProposals = functions.pubsub
+  .schedule('*/1 * * * *') // every 1 min
+  .onRun(finalizeExpiredVotingProposalsCb);

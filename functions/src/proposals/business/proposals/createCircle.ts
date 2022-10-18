@@ -39,6 +39,7 @@ export const createCircle = async (args: CreateCircleArgs, transaction: firestor
         allowedActions: circleDefinition.allowedActions,
         allowedProposals: generatedAssignRemoveProposals,
         reputation: circleDefinition.reputation,
+        hierarchy: null,
         id: v4()
     }
 
