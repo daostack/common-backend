@@ -6,7 +6,8 @@ export const updateDiscussionMessageService = async (payload: UpdateDiscussionMe
     return await discussionMessageDb.updateDiscussionMessage(payload.discussionMessageId, {
         text: payload.text,
         images: payload.images,
-        tags: payload.tags
+        tags: payload.tags,
+        ...(typeof payload?.parentId !== 'undefined' && { parentId: payload.parentId })
     })
 
 }
