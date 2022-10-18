@@ -23,6 +23,7 @@ export const notificationsApp = functions
   .https.onRequest(commonApp(notifications, options));
 
 export const commonNotificationListener = functions
+  .runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR })
   .firestore
   .document('/notification/{id}')
   .onCreate(async (snap) => {
