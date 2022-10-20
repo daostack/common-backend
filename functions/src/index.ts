@@ -17,6 +17,7 @@ import { dailySubscriptionCron } from './subscriptions/cron/daily';
 import { moderationApp } from './moderation';
 import { notificationsApp, commonNotificationListener } from './notification';
 import { governanceApp } from './governance';
+import { reportsApp } from './reports';
 
 // --- Express apps
 export const users = usersApp;
@@ -29,6 +30,7 @@ export const discussions = discussionApp;
 export const moderation = moderationApp;
 export const notifications = notificationsApp;
 export const governance = governanceApp;
+export const reports = reportsApp;
 
 // --- Triggers and Subscriptions
 exports.eventSub = event;
