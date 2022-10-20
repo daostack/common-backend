@@ -16,6 +16,7 @@ import { PaymentsCollection } from '../../payments/db/payments/PaymentsCollectio
 import { db } from '../../settings';
 import { SUBCOLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { commonsDb } from '../../commons/db';
+import { isEmpty } from 'lodash'
 
 const getMemberProposalsData = async (commonId: string, userId: string) => {
     if (!commonId || !userId) return null;
@@ -126,7 +127,7 @@ export const getUsersSummaries = async () => {
     };
 
     return (await Promise.all(
-        users
+        users.filter(user => user && !isEmpty(user))
             .map(
                 async user => {
                     try {
