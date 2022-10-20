@@ -1,3 +1,4 @@
+import { firestore } from "firebase-admin";
 import { v4 } from "uuid";
 import { db } from "../settings";
 import { COLLECTIONS, SUBCOLLECTIONS } from "../shared/enums/COLLECTIONS";
@@ -24,7 +25,9 @@ const generateNewPayment = (payment: Payment, userId: string, paymentId: string)
             amount: getRandomInt(500, 20000) * 10
         },
         type: 'one-time',
-        contributionSourceType: CONTRIBUTION_SOURCE_TYPE.COMMON_IMMEDIATE
+        contributionSourceType: CONTRIBUTION_SOURCE_TYPE.COMMON_IMMEDIATE,
+        createdAt: firestore.Timestamp.now(),
+        updatedAt: firestore.Timestamp.now()
     }
 }
 
@@ -44,7 +47,7 @@ const inflate = async (commonId: string) => {
         const commonMember = ref.data() as CommonMember
         const paymentId = v4()
         const newPaymentRef = db.collection(COLLECTIONS.Payments).doc(paymentId)
-        const newPaymentData = generateNewPayment(payment, commonMember.id, paymentId)
+        const newPaymentData = generateNewPayment(payment, commonMember.userId, paymentId)
         batch.set(newPaymentRef, newPaymentData)
         addedFunds.push(newPaymentData.price.amount)
     })
