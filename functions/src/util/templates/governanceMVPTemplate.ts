@@ -189,7 +189,7 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           "minApprove": 50,
           "maxReject": 33,
           "votingDuration": 36,
-          "discussionDuration": 12
+          "discussionDuration": 0
         },
         "local": {},
         "limitations": {}
