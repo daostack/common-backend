@@ -2,6 +2,7 @@ import { ACTIONS } from "../../shared/enums/governance/ACTIONS";
 import { PROPOSALS } from "../../shared/enums/governance/PROPOSALS";
 import { CircleIndex } from "../../shared/interfaces/governance/Circles";
 import { Governance } from "../../shared/interfaces/governance/Governance";
+import { circleIndexGuard } from "../../util/circleIndexGuard";
 import { CommonError } from "../../util/errors";
 import { generateCirclesBinaryNumber } from "../../util/helpers/circlesBinary";
 
@@ -9,12 +10,7 @@ export const generateCirclesDataForCommonMember = (
     governanceCircles: Governance['circles'],
     circlesIndexes: CircleIndex[]
 ) => {
-    const circlesBin = generateCirclesBinaryNumber(circlesIndexes)
-    const circlesMap = circlesIndexes.reduce((prev, next) => {
-        const circle = governanceCircles[next];
-        if (!circle) throw new CommonError("could not find cirlce in governance", { circleIndex: next, governanceCircles })
-        return { ...prev, [next]: circle.id }
-    }, {})
+    const uniqueCirclesIndexes = new Set(circlesIndexes)
 
     const circleIdsByHierarchy = new Set<string>();
 
@@ -41,17 +37,24 @@ export const generateCirclesDataForCommonMember = (
     const removeCircleProposal = new Set<string>()
 
     circleIdsByHierarchy.forEach(circleId => {
-        const circle = Object.values(governanceCircles).find(circle => circle.id === circleId)
+        const circle = Object.entries(governanceCircles).find(([index, circle]) => {
+
+            if (circle.id === circleId) {
+                uniqueCirclesIndexes.add(circleIndexGuard(index))
+                return true
+            }
+        })
+
         if (!circle) throw new CommonError("could not find cirlce in governance", { circleId, governanceCircles })
 
-        Object.keys(circle.allowedActions).forEach((action) => {
+        Object.keys(circle[1].allowedActions).forEach((action) => {
             allowedActions.add(action as ACTIONS)
         })
 
-        Object.keys(circle.allowedProposals).forEach((proposal) => {
+        Object.keys(circle[1].allowedProposals).forEach((proposal) => {
 
             if (proposal === PROPOSALS.ASSIGN_CIRCLE || proposal === PROPOSALS.REMOVE_CIRCLE) {
-                Object.keys(circle.allowedProposals[proposal] as Record<string, boolean>).forEach((circleId) => {
+                Object.keys(circle[1].allowedProposals[proposal] as Record<string, boolean>).forEach((circleId) => {
                     if (proposal === PROPOSALS.ASSIGN_CIRCLE) assignCircleProposal.add(circleId)
                     if (proposal === PROPOSALS.REMOVE_CIRCLE) removeCircleProposal.add(circleId)
                 })
@@ -60,6 +63,14 @@ export const generateCirclesDataForCommonMember = (
             }
         })
     })
+
+    const circlesBin = generateCirclesBinaryNumber(circlesIndexes)
+
+    const circlesMap = circlesIndexes.reduce((prev, next) => {
+        const circle = governanceCircles[next];
+        if (!circle) throw new CommonError("could not find cirlce in governance", { circleIndex: next, governanceCircles })
+        return { ...prev, [next]: circle.id }
+    }, {})
 
     return {
         circles: { bin: circlesBin, map: circlesMap },
