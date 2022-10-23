@@ -1,11 +1,10 @@
 import { Logger } from '@types/pino'
+import { User } from './shared/interfaces';
 
 declare global {
   declare namespace Express {
     export interface Request {
-      user: {
-        uid: string;
-      }
+      user: User
 
       /**
        * Unique ID for each request made
