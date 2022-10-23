@@ -13,6 +13,7 @@ import { addCommonMember } from '../business';
 import { circleIndexGuard } from '../../util/circleIndexGuard';
 import { governanceService } from '../../governance/services';
 import { CommonError } from '../../util/errors';
+import { getGovernanceHierarchyTemplate } from '../../util/templates/governanceHierarchyTemplate';
 
 
 export const create = async (payload: CreateCommonPayload) => {
@@ -26,6 +27,7 @@ export const create = async (payload: CreateCommonPayload) => {
         searchable,
         useTemplate,
         useDSG,
+        useHierarchy,
         unstructuredRules,
         memberAdmittanceOptions
     } = payload;
@@ -59,7 +61,10 @@ export const create = async (payload: CreateCommonPayload) => {
 
         });
 
-        const govTemplate = useDSG ? getDSGTemplate() : getGovernanceMVPTemplate()
+        let govTemplate = useDSG ? getDSGTemplate() : getGovernanceMVPTemplate()
+
+        govTemplate = useDSG ? getDSGTemplate() : getGovernanceMVPTemplate()
+        govTemplate = useHierarchy ? getGovernanceHierarchyTemplate() : getGovernanceMVPTemplate()
 
         if (memberAdmittanceOptions && govTemplate?.proposals?.MEMBER_ADMITTANCE) {
 
