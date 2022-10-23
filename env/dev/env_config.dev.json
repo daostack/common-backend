@@ -22,6 +22,7 @@
     "REDISHOST": "10.77.55.12",
     "REDISPORT": 6379
   },
+  "vpcConnector": "dev-vpcconnector",
   "endpoints": {
     "base": "https://us-central1-common-dev-dea4e.cloudfunctions.net",
     "notifications": "/notifications/ping",

@@ -10,7 +10,7 @@
 // THIS LOGIC IS WRONG AND JUST REMOVES THE FUNDS FROM WALLETS
 // NEEDS TO BE REIMPLEMENTED
 
-// export const retrieveUnusedFundsFromWallets = functions.pubsub
+// export const retrieveUnusedFundsFromWallets = functions.runWith(VPC_CONNECTOR).pubsub
 //     .schedule('0 0 * * 0') // once a week at 00:00
 //     .onRun(async () => {
 //         const approvedSellers = (
