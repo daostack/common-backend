@@ -6,6 +6,9 @@
 .idea
 **/node_modules/*
 
+### Firebase emulators related ###
+.imports
+
 ### Firebase Patch ###
 .runtimeconfig.json
 .firebase/
