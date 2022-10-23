@@ -15,6 +15,8 @@ export const updateRules = async (req: Request, res: Response, next: NextFunctio
 
             const validatePayload = await object({
                 changes: array().of(unstructuredRule.shape({
+                    title: string(),
+                    definition: string(),
                     id: string().uuid().required()
                 })).min(1).max(32).required(),
                 commonId: string().uuid().required()
@@ -32,11 +34,14 @@ export const updateRules = async (req: Request, res: Response, next: NextFunctio
 
             validatePayload.changes.forEach(updatedRule => {
                 const matchingRuleIndex = unstructuredRules.findIndex((originalRule) => originalRule.id === updatedRule.id);
-                if (matchingRuleIndex !== -1)
+                if (matchingRuleIndex !== -1) {
+                    if (!updatedRule.definition && !updatedRule.title) throw new CommonError("update for rule is not defined", { updatedRule })
                     clonedOriginalRules[matchingRuleIndex] = {
-                        ...updatedRule,
+                        title: updatedRule.title || clonedOriginalRules[matchingRuleIndex].title,
+                        definition: updatedRule.definition || clonedOriginalRules[matchingRuleIndex].definition,
                         id: clonedOriginalRules[matchingRuleIndex].id
                     }
+                }
                 else throw new CommonError('rule is not defined in governance', { updatedRule })
             })
 
