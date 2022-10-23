@@ -18,7 +18,7 @@ export const updateRules = async (req: Request, res: Response, next: NextFunctio
                     id: string().uuid().required()
                 })).min(1).max(32).required(),
                 commonId: string().uuid().required()
-            }).validate({
+            }).required().validate({
                 ...req.body,
             });
 
