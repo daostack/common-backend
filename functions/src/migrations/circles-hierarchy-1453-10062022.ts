@@ -19,18 +19,18 @@ const migration = async () => {
         const commonMembers = await db.collection(COLLECTIONS.Commons).doc(govData.id).collection(SUBCOLLECTIONS.Members).get()
 
         // first run this snippet without the second
-        Object.keys(govData.circles).map(async (index) => {
-            const hierarchy: Circle['hierarchy'] = {
-                tier: Number(index) * 10,
-                exclusions: []
-            }
+        // Object.keys(govData.circles).map(async (index) => {
+        //     const hierarchy: Circle['hierarchy'] = {
+        //         tier: Number(index) * 10,
+        //         exclusions: []
+        //     }
 
-            batch.set(gov.ref, {
-                circles: {
-                    [index]: { hierarchy }
-                }
-            }, { merge: true })
-        })
+        //     batch.set(gov.ref, {
+        //         circles: {
+        //             [index]: { hierarchy }
+        //         }
+        //     }, { merge: true })
+        // })
 
         // seconds this snippet without the first
         commonMembers.forEach(commonMember => {

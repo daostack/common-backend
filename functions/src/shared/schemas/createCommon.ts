@@ -25,6 +25,8 @@ export const createCommonDataValidationScheme = object({
 
   useDSG: boolean(),
 
+  useHierarchy: boolean(),
+
   unstructuredRules: array().of(unstructuredRule).when('useTemplate', {
     is: true,
     then: (array) => array.min(1).max(32).required()
