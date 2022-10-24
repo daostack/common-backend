@@ -127,6 +127,62 @@ export const getGovernanceHierarchyTemplate = (): GovernanceTemplate => {
         }
       },
       {
+        "name": "Project",
+        "reputation": {},
+        "allowedActions": {
+          "CONTRIBUTE": true,
+          "RECEIVE_FUNDS": true,
+          "CREATE_PROPOSAL": true,
+          "CREATE_VOTE": true,
+          "CREATE_MESSAGE": true,
+          "CREATE_DISCUSSION": true,
+          "REPORT_PROPOSAL": true,
+          "REPORT_MESSAGE": true,
+          "REPORT_DISCUSSION": true,
+          "DELETE_MESSAGE": true,
+          "DELETE_DISCUSSION": true,
+          "HIDE_OR_UNHIDE_MESSAGE": true,
+          "HIDE_OR_UNHIDE_DISCUSSION": true,
+          "HIDE_OR_UNHIDE_PROPOSAL": true,
+          "RECEIVE_REPORT_MESSAGE_NOTIFICATION": true,
+          "RECEIVE_REPORT_DISCUSSION_NOTIFICATION": true,
+          "RECEIVE_REPORT_PROPOSAL_NOTIFICATION": true
+        },
+        "allowedProposals": {
+          "ASSIGN_CIRCLE": [1, 2],
+          "REMOVE_CIRCLE": [1, 2],
+          "FUNDS_ALLOCATION": true
+        },
+        "assignProposalDefinition": {
+          "global": {
+            "quorum": 25,
+            "weights": [{ "circles": [2], "value": 100 }],
+            "minApprove": 50,
+            "maxReject": 20,
+            "votingDuration": 12,
+            "discussionDuration": 0
+          },
+          "local": {},
+          "limitations": {}
+        },
+        "removeProposalDefinition": {
+          "global": {
+            "quorum": 25,
+            "weights": [{ "circles": [2], "value": 100 }],
+            "minApprove": 50,
+            "maxReject": 20,
+            "votingDuration": 48,
+            "discussionDuration": 48
+          },
+          "local": {},
+          "limitations": {}
+        },
+        "hierarchy": {
+          tier: 20,
+          exclusions: [10]
+        }
+      },
+      {
         "name": "Leaders",
         "reputation": {},
         "allowedActions": {
