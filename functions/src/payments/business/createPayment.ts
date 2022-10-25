@@ -14,6 +14,9 @@ import { Payment } from "../../shared/interfaces/payments/Payment";
 import { getPaymentFee } from "./payme/payIn/getPaymentFee";
 import { CONTRIBUTION_SOURCE_TYPE } from "../../shared/enums/CONTRIBUTION_SOURCE_TYPE";
 import { Price } from "../../shared/schemas/price";
+import { PAYMENT_STATUSES } from "../../shared/enums/PAYMENT_STATUSES";
+import { createEvent } from "../../util/db/eventDbService";
+import { EVENT_TYPES } from "../../shared/enums/EVENT_TYPES";
 
 
 interface CreatePayment {
@@ -86,7 +89,7 @@ export const createPayment = async (
 
     const { fee, error: feeError } = await getPaymentFee(payme_sale_id);
 
-    return await paymentDb.add({
+    const payment = await paymentDb.add({
         type: 'one-time',
         status: determinePaymentStatus({ providerPaymentStatus: payme_sale_status, details: { chargeBuyerTokenResponse, commonId } }),
         price,
@@ -115,4 +118,20 @@ export const createPayment = async (
         ...(subscriptionId && { subscriptionId }),
         contributionSourceType
     }, paymentId);
+
+    if (payment.status === PAYMENT_STATUSES.CONFIRMED) {
+        await createEvent({
+            type: EVENT_TYPES.PAYMENT_CONFIRMED,
+            objectId: payment.id,
+            userId: payment.userId
+        });
+    } else {
+        await createEvent({
+            type: EVENT_TYPES.PAYMENT_FAILED,
+            objectId: payment.id,
+            userId: payment.userId
+        });
+    }
+
+    return payment;
 }
