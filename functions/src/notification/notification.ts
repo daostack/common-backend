@@ -347,7 +347,7 @@ export const notifyData: Record<string, IEventObject> = {
     }): IDynamicTemplateArgs[] => {
       const from = proposalData.data.args.amount === 0 ? env.mail.sender : env.mail.payoutEmail;
       return [
-        ...(proposalData.data.args.amount ? [{
+        ...(!proposalData.data.args.subcommonId && proposalData.data.args.amount ? [{
           dest: proposalFundsRecipient.email,
           from,
           bcc: [env.mail.payoutEmail],
