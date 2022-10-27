@@ -12,4 +12,4 @@ reportsRouter.get('/', getReportsArchive);
 
 export const reportsApp = functions
     .runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR, memory: '1GB' })
-    .https.onRequest(commonApp(reportsRouter, { unauthenticatedRoutes: ['/'] }));
+    .https.onRequest(commonApp(reportsRouter));
