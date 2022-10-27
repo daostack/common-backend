@@ -30,7 +30,7 @@ export const updateRules = async (req: Request, res: Response, next: NextFunctio
 
             const { unstructuredRules, id: governanceId } = await governanceDb.get({ commonId: validatePayload.commonId }, true)
 
-            const clonedOriginalRules = structuredClone(unstructuredRules)
+            const clonedOriginalRules = JSON.parse(JSON.stringify(unstructuredRules))
 
             validatePayload.changes.forEach(updatedRule => {
                 const matchingRuleIndex = unstructuredRules.findIndex((originalRule) => originalRule.id === updatedRule.id);
