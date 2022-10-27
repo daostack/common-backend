@@ -15,4 +15,4 @@ export const commonUpdateDataValidationScheme = object({
     image: string().url().optional(),
     links: array(link).optional(),
   }).required(),
-});
+}).noUnknown();
