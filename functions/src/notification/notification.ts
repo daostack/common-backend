@@ -1164,6 +1164,15 @@ export const notifyData: Record<string, IEventObject> = {
       }
     }])
   },
+  [EVENT_TYPES.USER_COMPLETED_SUPPORTERS_FLOW]: {
+    data: async () => ({}),
+
+    email: (): IDynamicTemplateArgs => ({
+      dest: env.mail.sender,
+      templateId: EMAIL_TEMPLATE_IDS.USER_COMPLETED_SUPPORTERS_FLOW_ADMIN,
+      templateName: "USER_COMPLETED_SUPPORTERS_FLOW_ADMIN"
+    })
+  }
 };
 
 export default new class Notification implements INotification {

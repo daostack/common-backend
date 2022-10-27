@@ -17,6 +17,7 @@ import { governanceDb } from '../../governance/db';
 import { circleIndexGuard } from '../../util/circleIndexGuard';
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
 import { addBalance } from './balance/addBalance';
+import { db } from '../../settings';
 
 export const addCommonMemberByProposalId = async (proposalId: string) => {
   const proposal = await proposalsDb.get(proposalId, true) as MemberAdmittance;
@@ -108,6 +109,19 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
     await addCommonMember(common, proposal.data.args.proposerId, [circleIndexGuard(circleIndex[0])], {});
 
     await proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.COMPLETED })
+
+    const fromSupportersFlow = (await db.collection("supportersFlowTracker").where("memberAdmittaceProposalId", "==", proposal.id).get()).docs
+
+    if (fromSupportersFlow.length && fromSupportersFlow[0]) {
+
+      await fromSupportersFlow[0].ref.set({ completed: true })
+
+      await createEvent({
+        type: EVENT_TYPES.USER_COMPLETED_SUPPORTERS_FLOW,
+        objectId: proposal.id,
+        userId: proposal.data.args.proposerId
+      });
+    }
 
     await createEvent({
       type: EVENT_TYPES.REQUEST_TO_JOIN_COMPLETED,
