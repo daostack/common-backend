@@ -28,7 +28,7 @@ export const addCommonUsers = async (req: Request, res: Response, _next: NextFun
     }
 
     await Promise.all(members.map(async member => {
-        await addCommonMember(common, member.uid, [0, 1], {})
+        await addCommonMember(common, member.uid, [0], {})
     }))
 
     res.status(200).send('added common users')

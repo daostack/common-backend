@@ -1,7 +1,6 @@
 import * as functions from 'firebase-functions';
 import admin from 'firebase-admin';
 import { VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
-
 import { redlock } from '../../util/redis';
 import { RedlockAbortSignal } from 'redlock';
 

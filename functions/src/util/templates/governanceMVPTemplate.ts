@@ -1,4 +1,5 @@
 import { GovernanceTemplate } from "../../shared/schemas/governance/governanceTemplate/governanceTemplate";
+import { Proposals } from "../../shared/schemas/governance/governanceTemplate/proposals";
 
 export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
   return {
@@ -19,6 +20,10 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
         },
         "allowedProposals": {
           "ASSIGN_CIRCLE": [1]
+        },
+        "hierarchy": {
+          tier: 0,
+          exclusions: []
         }
       },
       {
@@ -71,6 +76,10 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           },
           "local": {},
           "limitations": {}
+        },
+        "hierarchy": {
+          tier: 10,
+          exclusions: []
         }
       },
       {
@@ -126,6 +135,10 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           },
           "local": {},
           "limitations": {}
+        },
+        "hierarchy": {
+          tier: 20,
+          exclusions: []
         }
       }
     ],
@@ -205,7 +218,6 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
         "local": {},
         "limitations": {}
       }
-    }
+    } as Partial<Proposals>
   } as GovernanceTemplate
-
 }

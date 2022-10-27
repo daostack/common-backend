@@ -13,6 +13,7 @@ import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROP
 import { governanceDb } from '../../../governance/db';
 import { genericWhere } from '../../../util/db/genericWhere';
 import { cardDb } from '../../../payments/db/cards';
+import { db } from '../../../settings';
 
 
 export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
@@ -25,7 +26,8 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
         files,
         links,
         feeMonthly,
-        feeOneTime
+        feeOneTime,
+        fromSupportersFlow
     } = payload;
 
     const governance = await governanceDb.get({ commonId }, true)
@@ -123,6 +125,10 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
             objectId: memberAdmittance.id,
             type: EVENT_TYPES.REQUEST_TO_JOIN_CREATED,
         });
+
+        if (fromSupportersFlow) {
+            await db.collection("supportersFlowTracker").doc().set({ memberAdmittaceProposalId: memberAdmittance.id, completed: false })
+        }
 
         return memberAdmittance;
     } else {

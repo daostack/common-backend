@@ -1,4 +1,5 @@
 import * as functions from 'firebase-functions';
+import { RUNTIME_OPTIONS, VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
 import { CommonMembersSubcollectionDb } from '../../commons/db/commonMembers';
 import { db } from '../../settings';
 import { RUNTIME_OPTIONS, VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';

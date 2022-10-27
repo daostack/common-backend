@@ -1,19 +1,20 @@
 import { v4 } from "uuid";
 import { CONTRIBUTION } from "../../../../shared/enums/CONTRIBUTION";
 import { CONTRIBUTION_SOURCE_TYPE } from "../../../../shared/enums/CONTRIBUTION_SOURCE_TYPE";
-import { IPaymeCallbackUpdate } from "../../../../shared/interfaces/payments/payme/IPaymeCallbackUpdate";
 import { ArgumentError, CommonError } from '../../../../util/errors';
 import { cardDb } from "../../../db/cards";
 import { paymentDb } from "../../../db/payments";
 import { determinePaymentStatus } from "../../../utils";
-import { getPaymentFee } from "../../../business/payme/payIn/getPaymentFee";
 import { ICard } from "../../../../shared/interfaces/payments/cards/ICard";
 import { createSubscription } from "../../../../subscriptions/business/createSubscription";
 import { throneCard } from "./throneCard";
 import { addBalance } from "../../../../commons/business/balance/addBalance";
+import { PaymePayment } from "../../../providers/payme/payIn/getPayment";
+import { paymePayInProvider } from "../../../providers/payme/payIn";
+import { getClientKey } from "../../../providers/payme/utils";
 
 interface UpdatePaymentStatus {
-    body: IPaymeCallbackUpdate,
+    payment: PaymePayment,
     identifiers: {
         commonId: string,
         paymentId: string
@@ -28,16 +29,17 @@ interface UpdatePaymentStatus {
 }
 export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
 
-    const { body: {
-        status_error_code,
-        payme_sale_status,
-        payme_sale_id,
-        status_error_details,
-        buyer_key,
-        payme_transaction_card_brand,
-        buyer_card_mask,
-        buyer_card_exp,
-        currency
+    const { payment: {
+        sale_status,
+        sale_payme_id,
+        sale_buyer_details: {
+            buyer_card_brand,
+            buyer_card_mask,
+            buyer_card_expiry,
+            buyer_name
+        },
+        sale_fees,
+        sale_currency
     }, identifiers: { commonId, paymentId, userId, amount }, query } = payload;
 
     const { saveCard = '0', contributionType, contributionSourceType } = query;
@@ -51,15 +53,20 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
 
         if (Number(saveCard)) {
             try {
+                const buyerToken = await paymePayInProvider.getBuyerToken({
+                    payme_client_key: await getClientKey(),
+                    payme_sale_id: sale_payme_id
+                })
+
                 card = await cardDb.add({
-                    token: buyer_key,
+                    token: buyerToken.buyer_key,
                     provider: "PAYME",
                     ownerId: userId,
-                    fullName: payload.body.buyer_name,
+                    fullName: buyer_name,
                     metadata: {
-                        network: payme_transaction_card_brand.toUpperCase(),
+                        network: buyer_card_brand.toUpperCase(),
                         digits: buyer_card_mask.substring(12),
-                        expiration: buyer_card_exp
+                        expiration: buyer_card_expiry
                     }
                 }, v4());
 
@@ -70,36 +77,27 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
             }
         }
 
-        const { fee, error: feeError } = await getPaymentFee(payme_sale_id);
+        const { sale_processing_fee } = sale_fees;
 
         const payment = await paymentDb.add({
             type: 'one-time',
-            status: determinePaymentStatus({ providerPaymentStatus: payme_sale_status, details: { payload } }),
+            status: determinePaymentStatus({ providerPaymentStatus: sale_status, details: { payload } }),
             price: {
                 amount,
-                currency
+                currency: sale_currency
             },
             fees: {
-                amount: fee,
-                currency,
-                ...(feeError && { error: feeError })
+                amount: Number(sale_processing_fee),
+                currency: sale_currency,
             },
             source: {
                 id: card?.id ?? 'unsaved',
-                saleId: payme_sale_id,
+                saleId: sale_payme_id,
                 provider: 'PAYME'
             },
             commonId,
             userId,
             paymentMethod: 'card',
-            ...(
-                Number(status_error_code) && {
-                    error: {
-                        code: Number(status_error_code),
-                        details: status_error_details || 'No details'
-                    }
-                }
-            ),
             contributionSourceType
         }, paymentId);
 
@@ -111,16 +109,21 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
     if (contributionType === CONTRIBUTION.MONTHLY) {
         let card: ICard;
 
+        const buyerToken = await paymePayInProvider.getBuyerToken({
+            payme_client_key: await getClientKey(),
+            payme_sale_id: sale_payme_id
+        })
+
         try {
             card = await cardDb.add({
-                token: buyer_key,
+                token: buyerToken.buyer_key,
                 provider: "PAYME",
                 ownerId: userId,
-                fullName: payload.body.buyer_name,
+                fullName: buyer_name,
                 metadata: {
-                    network: payme_transaction_card_brand.toUpperCase(),
+                    network: buyer_card_brand.toUpperCase(),
                     digits: buyer_card_mask.substring(12),
-                    expiration: buyer_card_exp
+                    expiration: buyer_card_expiry
                 }
             }, v4());
 
@@ -135,7 +138,7 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
             userId,
             price: {
                 amount,
-                currency
+                currency: sale_currency
             },
             cardId: card.id,
             paymentId,

@@ -19,7 +19,8 @@ export const getDSGTemplate = (): GovernanceTemplate => {
         },
         "allowedProposals": {
           "ASSIGN_CIRCLE": [1]
-        }
+        },
+        "hierarchy": null
       },
       {
         "name": "Contributors",
@@ -62,7 +63,8 @@ export const getDSGTemplate = (): GovernanceTemplate => {
           },
           "local": {},
           "limitations": {}
-        }
+        },
+        "hierarchy": null
       },
       {
         "name": "Seniors",
@@ -114,7 +116,8 @@ export const getDSGTemplate = (): GovernanceTemplate => {
           },
           "local": {},
           "limitations": {}
-        }
+        },
+        "hierarchy": null
       },
       {
         "name": "Leader",
@@ -168,7 +171,8 @@ export const getDSGTemplate = (): GovernanceTemplate => {
           },
           "local": {},
           "limitations": {}
-        }
+        },
+        "hierarchy": null
       },
       {
         "name": "Board",
@@ -213,7 +217,8 @@ export const getDSGTemplate = (): GovernanceTemplate => {
           },
           "local": {},
           "limitations": {}
-        }
+        },
+        "hierarchy": null
       }
     ],
     "actions": {
