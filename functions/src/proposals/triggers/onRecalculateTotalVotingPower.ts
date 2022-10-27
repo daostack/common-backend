@@ -2,7 +2,6 @@ import * as functions from 'firebase-functions';
 import { RUNTIME_OPTIONS, VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
 import { CommonMembersSubcollectionDb } from '../../commons/db/commonMembers';
 import { db } from '../../settings';
-import { RUNTIME_OPTIONS, VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
