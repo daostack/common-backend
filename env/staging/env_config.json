@@ -11,7 +11,7 @@
     }
   },
   "mail": {
-    "sender": "team@common.io",
+    "sender": "support@common.io",
     "payoutEmail": "payout@common.io",
     "adminMail": "support@common.io",
     "office": "hi@common.io"

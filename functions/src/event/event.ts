@@ -20,6 +20,11 @@ import { ACTIONS } from '../shared/enums/governance/ACTIONS';
 import { User } from '../shared/interfaces';
 import { firestore } from 'firebase-admin';
 import { userDb } from '../users/db';
+import { AssignCircle } from '../shared/interfaces/governance/proposals/AssignCircle';
+import { RemoveCircle } from '../shared/interfaces/governance/proposals/RemoveCircle';
+import { CreateCircle } from '../shared/interfaces/governance/proposals/CreateCircle';
+import { Survey } from '../shared/interfaces/governance/proposals/Survey';
+import { DeleteCommon } from '../shared/interfaces/governance/proposals/DeleteCommon';
 
 /**
  * [handleUserFilter      - handles adding users to the userFilter of the notification]
@@ -188,6 +193,13 @@ export const eventData: Partial<Record<EVENT_TYPES, IEventData>> = {
       return [proposal.data.args.proposerId];
     }
   },
+  [EVENT_TYPES.PAYMENT_CONFIRMED]: {
+    eventObject: async (paymentId: string) => (await paymentDb.get(paymentId, true)),
+
+    notifyUserFilter: async (payingUserId: string) => {
+      return [payingUserId];
+    }
+  },
   [EVENT_TYPES.SUBSCRIPTION_CANCELED_BY_PAYMENT_FAILURE]: {
     eventObject: async (subscriptionId: string) => (await subscriptionDb.get(subscriptionId, true)),
 
@@ -265,6 +277,41 @@ export const eventData: Partial<Record<EVENT_TYPES, IEventData>> = {
       await proposalsDb.get(proposalId, true) as FundsAllocation,
 
     notifyUserFilter: async (proposal: FundsAllocation) =>
+      [proposal.data.args.proposerId],
+  },
+  [EVENT_TYPES.ASSIGN_CIRCLE_PROPOSAL_ACCEPTED]: {
+    eventObject: async (proposalId: string) =>
+      await proposalsDb.get(proposalId, true) as AssignCircle,
+
+    notifyUserFilter: async (proposal: AssignCircle) =>
+      [proposal.data.args.proposerId],
+  },
+  [EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_ACCEPTED]: {
+    eventObject: async (proposalId: string) =>
+      await proposalsDb.get(proposalId, true) as RemoveCircle,
+
+    notifyUserFilter: async (proposal: RemoveCircle) =>
+      [proposal.data.args.proposerId],
+  },
+  [EVENT_TYPES.CREATE_CIRCLE_PROPOSAL_ACCEPTED]: {
+    eventObject: async (proposalId: string) =>
+      await proposalsDb.get(proposalId, true) as CreateCircle,
+
+    notifyUserFilter: async (proposal: CreateCircle) =>
+      [proposal.data.args.proposerId],
+  },
+  [EVENT_TYPES.SURVEY_ACCEPTED]: {
+    eventObject: async (proposalId: string) =>
+      await proposalsDb.get(proposalId, true) as Survey,
+
+    notifyUserFilter: async (proposal: Survey) =>
+      [proposal.data.args.proposerId],
+  },
+  [EVENT_TYPES.DELETE_COMMON_PROPOSAL_ACCEPTED]: {
+    eventObject: async (proposalId: string) =>
+      await proposalsDb.get(proposalId, true) as DeleteCommon,
+
+    notifyUserFilter: async (proposal: DeleteCommon) =>
       [proposal.data.args.proposerId],
   },
 };

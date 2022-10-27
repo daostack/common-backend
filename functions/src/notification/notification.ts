@@ -32,6 +32,12 @@ import { FundsAllocation } from '../shared/interfaces/governance/proposals/Funds
 import { FUNDING_ALLOCATION_STATUS } from '../shared/enums/FUNDING_ALLOCATION_STATUS';
 import { removeReserveAddBalance } from '../commons/business/balance/removeReserveAddBalance';
 import { CommonError } from '../util/errors';
+import { AssignCircle } from '../shared/interfaces/governance/proposals/AssignCircle';
+import { RemoveCircle } from '../shared/interfaces/governance/proposals/RemoveCircle';
+import { CreateCircle } from '../shared/interfaces/governance/proposals/CreateCircle';
+import { Survey } from '../shared/interfaces/governance/proposals/Survey';
+import { DeleteCommon } from '../shared/interfaces/governance/proposals/DeleteCommon';
+import { Payment } from '../shared/interfaces/payments/Payment';
 
 const messaging = admin.messaging();
 
@@ -467,6 +473,7 @@ export const notifyData: Record<string, IEventObject> = {
     }): IDynamicTemplateArgs => {
       return {
         dest: userData.email,
+        bcc: [env.mail.sender],
         templateId: EMAIL_TEMPLATE_IDS.COMMON_MEMBER_ADDED_USER_EN,
         templateName: "COMMON_MEMBER_ADDED_USER_EN",
         dynamicTemplateData: {
@@ -655,7 +662,7 @@ export const notifyData: Record<string, IEventObject> = {
       user: User;
       card: ICard;
       common: Common;
-    }): IDynamicTemplateArgs => ({
+    }): IDynamicTemplateArgs[] => ([{
       dest: user.email,
       templateId: EMAIL_TEMPLATE_IDS.SUBSCRIPTION_CHARGE_SUCCESS_USER_EN,
       templateName: "SUBSCRIPTION_CHARGE_SUCCESS_USER_EN",
@@ -666,6 +673,56 @@ export const notifyData: Record<string, IEventObject> = {
         chargeDate: moment(new Date()).format('MMMM D, YYYY'),
         lastDigits: card.metadata.digits,
         chargeAmount: (subscription.price.amount / 100).toLocaleString(LocaleString.il, { style: 'currency', currency: subscription.price.currency }),
+        fromEmail: env.mail.payoutEmail,
+      }
+    },
+    {
+      dest: env.mail.sender,
+      templateId: EMAIL_TEMPLATE_IDS.USER_CONTRIBUTED_ADMIN,
+      templateName: "USER_CONTRIBUTED_ADMIN",
+      dynamicTemplateData: {
+        firstName: user.firstName,
+        commonName: common.name,
+        commonLink: getCommonLink(subscription.commonId),
+        chargeDate: moment(new Date()).format('MMMM D, YYYY'),
+        lastDigits: card.metadata.digits,
+        chargeAmount: (subscription.price.amount / 100).toLocaleString(LocaleString.il, { style: 'currency', currency: subscription.price.currency }),
+        fromEmail: env.mail.payoutEmail,
+      }
+    }
+    ])
+  },
+  [EVENT_TYPES.PAYMENT_CONFIRMED]: {
+    data: async (paymentId: string) => {
+      const payment = await paymentDb.get(paymentId, true);
+      const card = await cardDb.get(payment.source.id);
+
+      const user = await userDb.get(payment.userId, true);
+      const common = await commonsDb.get(payment.commonId, true);
+
+      return {
+        payment,
+        user,
+        card,
+        common
+      };
+    },
+    email: ({ payment, user, card, common }: {
+      payment: Payment;
+      user: User;
+      card: ICard;
+      common: Common;
+    }): IDynamicTemplateArgs => ({
+      dest: env.mail.sender,
+      templateId: EMAIL_TEMPLATE_IDS.USER_CONTRIBUTED_ADMIN,
+      templateName: "USER_CONTRIBUTED_ADMIN",
+      dynamicTemplateData: {
+        firstName: user.firstName,
+        commonName: common.name,
+        commonLink: getCommonLink(payment.commonId),
+        chargeDate: moment(new Date()).format('MMMM D, YYYY'),
+        lastDigits: card.metadata.digits,
+        chargeAmount: (payment.price.amount / 100).toLocaleString(LocaleString.il, { style: 'currency', currency: payment.price.currency }),
         fromEmail: env.mail.payoutEmail,
       }
     })
@@ -936,6 +993,186 @@ export const notifyData: Record<string, IEventObject> = {
     })
   },
 
+  [EVENT_TYPES.ASSIGN_CIRCLE_PROPOSAL_ACCEPTED]: {
+    data: async (proposalId: string) => {
+      const proposal = await proposalsDb.get(proposalId, true) as AssignCircle
+      const proposer = await userDb.get(proposal.data.args.proposerId, true);
+
+      return {
+        proposer
+      }
+    },
+
+    email: ({
+      proposer
+    }: {
+      proposer: User
+    }): IDynamicTemplateArgs[] => ([{
+      dest: env.mail.sender,
+      templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_ADMIN,
+      templateName: 'PROPOSAL_ACCEPTED_ADMIN',
+      dynamicTemplateData: {
+        firstName: proposer.firstName,
+        fromEmail: env.mail.sender,
+      }
+    },
+    {
+      dest: proposer.email,
+      templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_USER,
+      templateName: 'PROPOSAL_ACCEPTED_USER',
+      dynamicTemplateData: {
+        firstName: proposer.firstName,
+        fromEmail: env.mail.sender,
+      }
+    }])
+  },
+
+
+  [EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_ACCEPTED]: {
+    data: async (proposalId: string) => {
+      const proposal = await proposalsDb.get(proposalId, true) as RemoveCircle
+      const proposer = await userDb.get(proposal.data.args.proposerId, true);
+
+      return {
+        proposer
+      }
+    },
+
+    email: ({
+      proposer
+    }: {
+      proposer: User
+    }): IDynamicTemplateArgs[] => ([{
+      dest: env.mail.sender,
+      templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_ADMIN,
+      templateName: 'PROPOSAL_ACCEPTED_ADMIN',
+      dynamicTemplateData: {
+        firstName: proposer.firstName,
+        fromEmail: env.mail.sender,
+      }
+    },
+    {
+      dest: proposer.email,
+      templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_USER,
+      templateName: 'PROPOSAL_ACCEPTED_USER',
+      dynamicTemplateData: {
+        firstName: proposer.firstName,
+        fromEmail: env.mail.sender,
+      }
+    }])
+  },
+
+
+  [EVENT_TYPES.CREATE_CIRCLE_PROPOSAL_ACCEPTED]: {
+    data: async (proposalId: string) => {
+      const proposal = await proposalsDb.get(proposalId, true) as CreateCircle
+      const proposer = await userDb.get(proposal.data.args.proposerId, true);
+
+      return {
+        proposer
+      }
+    },
+
+    email: ({
+      proposer
+    }: {
+      proposer: User
+    }): IDynamicTemplateArgs[] => ([{
+      dest: env.mail.sender,
+      templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_ADMIN,
+      templateName: 'PROPOSAL_ACCEPTED_ADMIN',
+      dynamicTemplateData: {
+        firstName: proposer.firstName,
+        fromEmail: env.mail.sender,
+      }
+    },
+    {
+      dest: proposer.email,
+      templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_USER,
+      templateName: 'PROPOSAL_ACCEPTED_USER',
+      dynamicTemplateData: {
+        firstName: proposer.firstName,
+        fromEmail: env.mail.sender,
+      }
+    }])
+  },
+
+  [EVENT_TYPES.SURVEY_ACCEPTED]: {
+    data: async (proposalId: string) => {
+      const proposal = await proposalsDb.get(proposalId, true) as Survey
+      const proposer = await userDb.get(proposal.data.args.proposerId, true);
+
+      return {
+        proposer
+      }
+    },
+
+    email: ({
+      proposer
+    }: {
+      proposer: User
+    }): IDynamicTemplateArgs[] => ([{
+      dest: env.mail.sender,
+      templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_ADMIN,
+      templateName: 'PROPOSAL_ACCEPTED_ADMIN',
+      dynamicTemplateData: {
+        firstName: proposer.firstName,
+        fromEmail: env.mail.sender,
+      }
+    },
+    {
+      dest: proposer.email,
+      templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_USER,
+      templateName: 'PROPOSAL_ACCEPTED_USER',
+      dynamicTemplateData: {
+        firstName: proposer.firstName,
+        fromEmail: env.mail.sender,
+      }
+    }])
+  },
+
+  [EVENT_TYPES.DELETE_COMMON_PROPOSAL_ACCEPTED]: {
+    data: async (proposalId: string) => {
+      const proposal = await proposalsDb.get(proposalId, true) as DeleteCommon
+      const proposer = await userDb.get(proposal.data.args.proposerId, true);
+
+      return {
+        proposer
+      }
+    },
+
+    email: ({
+      proposer
+    }: {
+      proposer: User
+    }): IDynamicTemplateArgs[] => ([{
+      dest: env.mail.sender,
+      templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_ADMIN,
+      templateName: 'PROPOSAL_ACCEPTED_ADMIN',
+      dynamicTemplateData: {
+        firstName: proposer.firstName,
+        fromEmail: env.mail.sender,
+      }
+    },
+    {
+      dest: proposer.email,
+      templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_USER,
+      templateName: 'PROPOSAL_ACCEPTED_USER',
+      dynamicTemplateData: {
+        firstName: proposer.firstName,
+        fromEmail: env.mail.sender,
+      }
+    }])
+  },
+  [EVENT_TYPES.USER_COMPLETED_SUPPORTERS_FLOW]: {
+    data: async () => ({}),
+
+    email: (): IDynamicTemplateArgs => ({
+      dest: env.mail.sender,
+      templateId: EMAIL_TEMPLATE_IDS.USER_COMPLETED_SUPPORTERS_FLOW_ADMIN,
+      templateName: "USER_COMPLETED_SUPPORTERS_FLOW_ADMIN"
+    })
+  }
 };
 
 export default new class Notification implements INotification {

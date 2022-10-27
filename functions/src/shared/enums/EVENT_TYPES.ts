@@ -93,4 +93,6 @@ export enum EVENT_TYPES {
     DISCUSSION_MESSAGE_REPORTED = 'discussionMessageReported',
     PROPOSAL_REPORTED = 'proposalReported',
     DISCUSSION_REPORTED = 'discussionReported',
+
+    USER_COMPLETED_SUPPORTERS_FLOW = 'userCompletedSupportersFlow'
 }
