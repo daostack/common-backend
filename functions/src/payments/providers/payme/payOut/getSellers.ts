@@ -6,19 +6,28 @@ import { CURRENCIES } from '../../../../shared/enums/CURRENCIES';
 import { getClientKey } from '../utils'
 
 interface IPaymeRawSeller {
-    "seller_payme_id": string,
-    "seller_id": string,
-    "seller_created": Date,
-    "seller_active": boolean,
-    "seller_approved": boolean,
-    "seller_approved_date": Date,
-    "seller_currencies": CURRENCIES[],
-    "seller_wallets": {
+    seller_payme_id: string,
+    seller_id: string,
+    seller_created: Date,
+    seller_active: boolean,
+    seller_approved: boolean,
+    seller_approved_date: Date,
+    seller_currencies: CURRENCIES[],
+    seller_wallets: {
         [key in CURRENCIES]: {
-            "wallet_currency": CURRENCIES,
-            "wallet_total": number,
-            "wallet_releasable": number
+            wallet_currency: CURRENCIES,
+            wallet_total: number,
+            wallet_releasable: number
         }
+    },
+    seller_personal_details: {
+        seller_first_name: string,
+        seller_last_name: string,
+        seller_social_id: string,
+        seller_birthdate: string,
+        seller_gender: string,
+        seller_email: string,
+        seller_phone: string
     },
 }
 
