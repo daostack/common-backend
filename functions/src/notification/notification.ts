@@ -38,6 +38,8 @@ import { CreateCircle } from '../shared/interfaces/governance/proposals/CreateCi
 import { Survey } from '../shared/interfaces/governance/proposals/Survey';
 import { DeleteCommon } from '../shared/interfaces/governance/proposals/DeleteCommon';
 import { Payment } from '../shared/interfaces/payments/Payment';
+import { getUserFullName } from '../reports/utils/getUserFullName';
+import { getProposalLink } from '../util/getProposalLink';
 
 const messaging = admin.messaging();
 
@@ -997,34 +999,35 @@ export const notifyData: Record<string, IEventObject> = {
     data: async (proposalId: string) => {
       const proposal = await proposalsDb.get(proposalId, true) as AssignCircle
       const proposer = await userDb.get(proposal.data.args.proposerId, true);
+      const common = await commonsDb.get(proposal.data.args.commonId, true);
 
       return {
-        proposer
+        proposer,
+        proposal,
+        common
       }
     },
 
     email: ({
-      proposer
+      proposer,
+      proposal,
+      common
     }: {
-      proposer: User
-    }): IDynamicTemplateArgs[] => ([{
-      dest: env.mail.sender,
-      templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_ADMIN,
-      templateName: 'PROPOSAL_ACCEPTED_ADMIN',
-      dynamicTemplateData: {
-        firstName: proposer.firstName,
-        fromEmail: env.mail.sender,
-      }
-    },
-    {
+      proposer: User,
+      proposal: AssignCircle,
+      common: Common
+    }): IDynamicTemplateArgs => ({
       dest: proposer.email,
+      bcc: [env.mail.sender],
       templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_USER,
       templateName: 'PROPOSAL_ACCEPTED_USER',
       dynamicTemplateData: {
-        firstName: proposer.firstName,
-        fromEmail: env.mail.sender,
+        "proposerName": getUserFullName(proposer),
+        "proposalTitle": proposal.data.args.title,
+        "commonName": common.name,
+        "proposalLink": getProposalLink(proposal.id)
       }
-    }])
+    })
   },
 
 
@@ -1032,34 +1035,35 @@ export const notifyData: Record<string, IEventObject> = {
     data: async (proposalId: string) => {
       const proposal = await proposalsDb.get(proposalId, true) as RemoveCircle
       const proposer = await userDb.get(proposal.data.args.proposerId, true);
+      const common = await commonsDb.get(proposal.data.args.commonId, true);
 
       return {
-        proposer
+        proposer,
+        proposal,
+        common
       }
     },
 
     email: ({
-      proposer
+      proposer,
+      proposal,
+      common
     }: {
-      proposer: User
-    }): IDynamicTemplateArgs[] => ([{
-      dest: env.mail.sender,
-      templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_ADMIN,
-      templateName: 'PROPOSAL_ACCEPTED_ADMIN',
-      dynamicTemplateData: {
-        firstName: proposer.firstName,
-        fromEmail: env.mail.sender,
-      }
-    },
-    {
+      proposer: User,
+      proposal: RemoveCircle,
+      common: Common
+    }): IDynamicTemplateArgs => ({
       dest: proposer.email,
+      bcc: [env.mail.sender],
       templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_USER,
       templateName: 'PROPOSAL_ACCEPTED_USER',
       dynamicTemplateData: {
-        firstName: proposer.firstName,
-        fromEmail: env.mail.sender,
+        "proposerName": getUserFullName(proposer),
+        "proposalTitle": proposal.data.args.title,
+        "commonName": common.name,
+        "proposalLink": getProposalLink(proposal.id)
       }
-    }])
+    })
   },
 
 
@@ -1067,110 +1071,132 @@ export const notifyData: Record<string, IEventObject> = {
     data: async (proposalId: string) => {
       const proposal = await proposalsDb.get(proposalId, true) as CreateCircle
       const proposer = await userDb.get(proposal.data.args.proposerId, true);
+      const common = await commonsDb.get(proposal.data.args.commonId, true);
 
       return {
-        proposer
+        proposer,
+        proposal,
+        common
       }
     },
 
     email: ({
-      proposer
+      proposer,
+      proposal,
+      common
     }: {
-      proposer: User
-    }): IDynamicTemplateArgs[] => ([{
-      dest: env.mail.sender,
-      templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_ADMIN,
-      templateName: 'PROPOSAL_ACCEPTED_ADMIN',
-      dynamicTemplateData: {
-        firstName: proposer.firstName,
-        fromEmail: env.mail.sender,
-      }
-    },
-    {
+      proposer: User,
+      proposal: CreateCircle,
+      common: Common
+    }): IDynamicTemplateArgs => ({
       dest: proposer.email,
+      bcc: [env.mail.sender],
       templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_USER,
       templateName: 'PROPOSAL_ACCEPTED_USER',
       dynamicTemplateData: {
-        firstName: proposer.firstName,
-        fromEmail: env.mail.sender,
+        "proposerName": getUserFullName(proposer),
+        "proposalTitle": proposal.data.args.title,
+        "commonName": common.name,
+        "proposalLink": getProposalLink(proposal.id)
       }
-    }])
+    })
   },
 
   [EVENT_TYPES.SURVEY_ACCEPTED]: {
     data: async (proposalId: string) => {
       const proposal = await proposalsDb.get(proposalId, true) as Survey
       const proposer = await userDb.get(proposal.data.args.proposerId, true);
+      const common = await commonsDb.get(proposal.data.args.commonId, true);
 
       return {
-        proposer
+        proposer,
+        proposal,
+        common
       }
     },
 
     email: ({
-      proposer
+      proposer,
+      proposal,
+      common
     }: {
-      proposer: User
-    }): IDynamicTemplateArgs[] => ([{
-      dest: env.mail.sender,
-      templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_ADMIN,
-      templateName: 'PROPOSAL_ACCEPTED_ADMIN',
-      dynamicTemplateData: {
-        firstName: proposer.firstName,
-        fromEmail: env.mail.sender,
-      }
-    },
-    {
+      proposer: User,
+      proposal: Survey,
+      common: Common
+    }): IDynamicTemplateArgs => ({
       dest: proposer.email,
+      bcc: [env.mail.sender],
       templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_USER,
       templateName: 'PROPOSAL_ACCEPTED_USER',
       dynamicTemplateData: {
-        firstName: proposer.firstName,
-        fromEmail: env.mail.sender,
+        "proposerName": getUserFullName(proposer),
+        "proposalTitle": proposal.data.args.title,
+        "commonName": common.name,
+        "proposalLink": getProposalLink(proposal.id)
       }
-    }])
+    })
   },
 
   [EVENT_TYPES.DELETE_COMMON_PROPOSAL_ACCEPTED]: {
     data: async (proposalId: string) => {
       const proposal = await proposalsDb.get(proposalId, true) as DeleteCommon
       const proposer = await userDb.get(proposal.data.args.proposerId, true);
+      const common = await commonsDb.get(proposal.data.args.commonId, true);
 
       return {
-        proposer
+        proposer,
+        proposal,
+        common
       }
     },
 
     email: ({
-      proposer
+      proposer,
+      proposal,
+      common
     }: {
-      proposer: User
-    }): IDynamicTemplateArgs[] => ([{
-      dest: env.mail.sender,
-      templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_ADMIN,
-      templateName: 'PROPOSAL_ACCEPTED_ADMIN',
-      dynamicTemplateData: {
-        firstName: proposer.firstName,
-        fromEmail: env.mail.sender,
-      }
-    },
-    {
+      proposer: User,
+      proposal: DeleteCommon,
+      common: Common
+    }): IDynamicTemplateArgs => ({
       dest: proposer.email,
+      bcc: [env.mail.sender],
       templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_USER,
       templateName: 'PROPOSAL_ACCEPTED_USER',
       dynamicTemplateData: {
-        firstName: proposer.firstName,
-        fromEmail: env.mail.sender,
+        "proposerName": getUserFullName(proposer),
+        "proposalTitle": proposal.data.args.title,
+        "commonName": common.name,
+        "proposalLink": getProposalLink(proposal.id)
       }
-    }])
+    })
   },
-  [EVENT_TYPES.USER_COMPLETED_SUPPORTERS_FLOW]: {
-    data: async () => ({}),
 
-    email: (): IDynamicTemplateArgs => ({
+  [EVENT_TYPES.USER_COMPLETED_SUPPORTERS_FLOW]: {
+    data: async (proposalId: string) => {
+      const proposal = await proposalsDb.get(proposalId, true) as DeleteCommon
+      const proposer = await userDb.get(proposal.data.args.proposerId, true);
+      const common = await commonsDb.get(proposal.data.args.commonId, true);
+
+      return {
+        proposer,
+        common
+      }
+    },
+    email: ({
+      user,
+      common
+    }: {
+      user: User,
+      common: Common
+    }): IDynamicTemplateArgs => ({
       dest: env.mail.sender,
       templateId: EMAIL_TEMPLATE_IDS.USER_COMPLETED_SUPPORTERS_FLOW_ADMIN,
-      templateName: "USER_COMPLETED_SUPPORTERS_FLOW_ADMIN"
+      templateName: "USER_COMPLETED_SUPPORTERS_FLOW_ADMIN",
+      dynamicTemplateData: {
+        "userName": getUserFullName(user),
+        "commonName": common.name
+      }
     })
   }
 };

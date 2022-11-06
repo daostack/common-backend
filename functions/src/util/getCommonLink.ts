@@ -1,3 +1,4 @@
+import { env } from "../shared/configs/env";
 
 export const getCommonLink = (commonId: string) =>
-    `https://app.common.io/common/${commonId}`
+    `${env.endpoints.appDomain}/common/${commonId}`
