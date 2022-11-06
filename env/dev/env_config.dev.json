@@ -26,7 +26,7 @@
   "endpoints": {
     "base": "https://us-central1-common-dev-dea4e.cloudfunctions.net",
     "notifications": "/notifications/ping",
-    "appDomain": "localhost:3000"
+    "appDomain": "https://web-dev.common.io"
   },
   "secretManagerProject": "common-dev-dea4e"
 }
