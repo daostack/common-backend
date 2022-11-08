@@ -17,6 +17,7 @@ import { Price } from "../../shared/schemas/price";
 import { PAYMENT_STATUSES } from "../../shared/enums/PAYMENT_STATUSES";
 import { createEvent } from "../../util/db/eventDbService";
 import { EVENT_TYPES } from "../../shared/enums/EVENT_TYPES";
+import { getUserFullName } from "../../reports/utils/getUserFullName";
 
 
 interface CreatePayment {
@@ -54,12 +55,13 @@ export const createPayment = async (
     if (!user) throw new NotFoundError("Card owner", userId)
 
     const { name: commonName } = await commonsDb.get(commonId, true);
+    const userFullName = getUserFullName(user)
 
     const data: IChargeBuyerTokenRequest = {
         seller_payme_id: await getSellerStoreKey(),
         sale_price: price.amount,
         currency: price.currency,
-        product_name: commonName,
+        product_name: `Contribution to ${commonName} from ${userFullName}`,
         buyer_key,
         transaction_id: v4(),
         market_fee: 0
