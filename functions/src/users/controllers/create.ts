@@ -5,6 +5,7 @@ import { auth } from 'firebase-admin';
 import { CommonError, UnauthorizedError } from '../../util/errors';
 import { userDb } from '../db';
 import { NextFunction, Request, Response } from 'express';
+import { ENVIRONMENTS } from '../../shared/enums/ENVIRONMENTS';
 
 export const createUser = async (req: Request, res: Response, next: NextFunction) => {
       await responseExecutor(
@@ -14,7 +15,13 @@ export const createUser = async (req: Request, res: Response, next: NextFunction
                         throw new UnauthorizedError();
                   }
 
-                  const userData = await auth().verifyIdToken(req.headers.authorization);
+                  const useTest = process.env.NODE_ENV === ENVIRONMENTS.LOCAL && req.body?.test;
+
+                  const userData = useTest ? {
+                        uid: JSON.parse(req.headers.authorization).uid,
+                        email: JSON.parse(req.headers.authorization).email,
+                  } : await auth().verifyIdToken(req.headers.authorization);
+
                   const userId = userData.uid;
                   const email = userData.email || '';
 

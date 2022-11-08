@@ -8,6 +8,9 @@ import { redis } from "../../../../util/redis";
 import { SALE_TYPES } from "../../../../shared/enums/payme/SALE_TYPES";
 import { Price } from "../../../../shared/schemas/price";
 import { CONTRIBUTION_SOURCE_TYPE } from "../../../../shared/enums/CONTRIBUTION_SOURCE_TYPE";
+import { commonsDb } from "../../../../commons/db";
+import { userDb } from "../../../../users/db";
+import { getUserFullName } from "../../../../reports/utils/getUserFullName";
 
 
 /**
@@ -31,12 +34,15 @@ export const createPaymentPage = async ({
     contributionSourceType: CONTRIBUTION_SOURCE_TYPE
 }) => {
 
+    const commonName = (await commonsDb.get(commonId, true)).name
+    const userFullName = getUserFullName((await userDb.get(userId, true)))
+
     const body: ICreatePaymentPage = {
         transaction_id: paymentId,
         ...(contributionType === CONTRIBUTION.ONE_TIME && { capture_buyer: saveCard ? 1 : 0 }),
         sale_price: price.amount,
         currency: price.currency,
-        product_name: 'Contribution to Common',
+        product_name: `Contribution to ${commonName} from ${userFullName}`,
         seller_payme_id: await getSellerStoreKey(),
         sale_return_url: `${baseUrl}/payments/payme/payin/update-payment-status?saveCard=${Number(saveCard)}&contributionType=${contributionType}&contributionSourceType=${contributionSourceType}`,
         ...(contributionType === CONTRIBUTION.MONTHLY && { sale_type: SALE_TYPES.TOKEN })
