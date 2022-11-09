@@ -40,7 +40,7 @@ export const updateRules = async (req: Request, res: Response, next: NextFunctio
 
             validatePayload.changes.forEach(updatedRule => {
                 const matchingRuleIndex = unstructuredRules.findIndex((originalRule) => originalRule.id === updatedRule.id);
-                if (matchingRuleIndex !== -1 && (updatedRule.definition || updatedRule.title)) {
+                if (matchingRuleIndex !== -1) {
                     clonedOriginalRules[matchingRuleIndex] = {
                         title: updatedRule.title || clonedOriginalRules[matchingRuleIndex].title,
                         definition: updatedRule.definition || clonedOriginalRules[matchingRuleIndex].definition,
