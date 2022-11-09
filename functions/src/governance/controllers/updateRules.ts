@@ -40,8 +40,7 @@ export const updateRules = async (req: Request, res: Response, next: NextFunctio
 
             validatePayload.changes.forEach(updatedRule => {
                 const matchingRuleIndex = unstructuredRules.findIndex((originalRule) => originalRule.id === updatedRule.id);
-                if (matchingRuleIndex !== -1) {
-                    if (!updatedRule.definition && !updatedRule.title) throw new CommonError("update for rule is not defined", { updatedRule })
+                if (matchingRuleIndex !== -1 && (updatedRule.definition || updatedRule.title)) {
                     clonedOriginalRules[matchingRuleIndex] = {
                         title: updatedRule.title || clonedOriginalRules[matchingRuleIndex].title,
                         definition: updatedRule.definition || clonedOriginalRules[matchingRuleIndex].definition,
