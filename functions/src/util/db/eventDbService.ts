@@ -23,3 +23,16 @@ export const createEvent = async (doc: Omit<IEvent, keyof BaseEntity>) => {
 
   return eventDoc;
 };
+
+export const createEventTransactional = async (doc: Omit<IEvent, keyof BaseEntity>, transaction: firestore.Transaction) => {
+  const eventDoc: IEvent = {
+    ...doc,
+    id: v4(),
+
+    createdAt: firestore.Timestamp.fromDate(new Date()),
+    updatedAt: firestore.Timestamp.fromDate(new Date())
+  };
+
+  return transaction.set(eventCollection
+    .doc(eventDoc.id), eventDoc)
+};

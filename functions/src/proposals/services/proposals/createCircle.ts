@@ -11,7 +11,7 @@ import { CommonError } from '../../../util/errors';
 import { validateCreateCircle } from '../../business/proposals/validateCreateCircle';
 
 
-export const createCircle = async (payload: CreateCircleArgs) => {
+export const createCircleAction = async (payload: CreateCircleArgs) => {
     const {
         commonId,
         proposerId,
@@ -31,7 +31,7 @@ export const createCircle = async (payload: CreateCircleArgs) => {
 
     if (governance?.proposals?.CREATE_CIRCLE) {
         const { proposals: { CREATE_CIRCLE: { global, local, limitations } } } = governance;
-        const createCircle = await proposalsDb.add({
+        const createCircleAction = await proposalsDb.add({
             data: {
                 votingExpiresOn: global.discussionDuration ? null : firestore.Timestamp.fromDate(dayjs().add(global.votingDuration, 'h').toDate()),
                 discussionExpiresOn: global.discussionDuration ? firestore.Timestamp.fromDate(dayjs().add(global.discussionDuration, 'h').toDate()) : null,
@@ -56,11 +56,11 @@ export const createCircle = async (payload: CreateCircleArgs) => {
 
         await createEvent({
             userId: proposerId,
-            objectId: createCircle.id,
+            objectId: createCircleAction.id,
             type: EVENT_TYPES.CREATE_CIRCLE_PROPOSAL_CREATED,
         });
 
-        return createCircle;
+        return createCircleAction;
     } else {
         throw new CommonError("Governance definition not found", { payload })
     }
