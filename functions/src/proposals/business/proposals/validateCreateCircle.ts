@@ -1,11 +1,11 @@
 import { PROPOSALS } from "../../../shared/enums/governance/PROPOSALS";
 import { Governance } from "../../../shared/interfaces/governance/Governance"
-import { CreateCircleArgs } from "../../../shared/schemas/governance/createCircle"
+import { CreateCircleActionArgs } from "../../../shared/schemas/governance/createCircle"
 import { CommonError } from "../../../util/errors"
 import { findGovCircleWithIndex } from '../../../util/helpers/findGovCircleWithIndex';
 
 
-export const validateCreateCircle = (governance: Governance, createCirclePayload: CreateCircleArgs) => {
+export const validateCreateCircle = (governance: Governance, createCirclePayload: CreateCircleActionArgs) => {
 
     const {
         circleDefinition,

@@ -6,7 +6,7 @@ import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { IEvent } from '../../shared/interfaces/events/IEvent';
 import {
   beginProposalFunding,
-  assignCircleToMember,
+  executeAssignCircleToMemberProposal,
   removeCircleFromMember,
   executeCreateCircleProposal,
   deleteCommon
@@ -36,7 +36,7 @@ export const onProposalApproved = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC
     }
 
     if (type === EVENT_TYPES.ASSIGN_CIRCLE_PROPOSAL_ACCEPTED) {
-      await assignCircleToMember(proposalId)
+      await executeAssignCircleToMemberProposal(proposalId)
     }
 
     if (type === EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_ACCEPTED) {

@@ -11,7 +11,8 @@ import {
     circleIds
 } from "./governanceTemplate/proposals";
 
-export const createCircleArgs = basicArgsProposal.shape({
+export const createCircleActionArgs = object({
+    commonId: string().uuid().required(),
 
     circleDefinition: circle.shape({
         assignProposalDefinition: assignCircleProposalDefinition.shape({
@@ -46,6 +47,10 @@ export const createCircleArgs = basicArgsProposal.shape({
         .of(string().oneOf(Object.values(PROPOSALS)).defined())
         .default([])
 
-}).noUnknown(true)
+})
+
+export const createCircleArgs = basicArgsProposal.concat(createCircleActionArgs).noUnknown(true)
+
+export type CreateCircleActionArgs = InferType<typeof createCircleActionArgs>
 
 export type CreateCircleArgs = InferType<typeof createCircleArgs>

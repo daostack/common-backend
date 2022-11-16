@@ -22,6 +22,7 @@ export const updateRules = async (req: Request, res: Response, next: NextFunctio
                     id: string().uuid().required()
                 })).min(1).max(32).required(),
                 new: array().of(unstructuredRule).max(32).default([]),
+                remove: array().of(string().uuid()).max(32).default([]),
                 commonId: string().uuid().required()
             }).required().validate({
                 ...req.body,
@@ -40,7 +41,6 @@ export const updateRules = async (req: Request, res: Response, next: NextFunctio
             validatePayload.changes.forEach(updatedRule => {
                 const matchingRuleIndex = unstructuredRules.findIndex((originalRule) => originalRule.id === updatedRule.id);
                 if (matchingRuleIndex !== -1) {
-                    if (!updatedRule.definition && !updatedRule.title) throw new CommonError("update for rule is not defined", { updatedRule })
                     clonedOriginalRules[matchingRuleIndex] = {
                         title: updatedRule.title || clonedOriginalRules[matchingRuleIndex].title,
                         definition: updatedRule.definition || clonedOriginalRules[matchingRuleIndex].definition,
@@ -54,7 +54,10 @@ export const updateRules = async (req: Request, res: Response, next: NextFunctio
                 clonedOriginalRules.push({ ...newRule, id: v4() })
             })
 
-            return await governanceService.updateRules(clonedOriginalRules, governanceId);
+            const removeRuleIds = new Set(validatePayload.remove)
+
+
+            return await governanceService.updateRules(clonedOriginalRules.filter(rule => !removeRuleIds.has(rule.id)), governanceId);
         },
         {
             req,
