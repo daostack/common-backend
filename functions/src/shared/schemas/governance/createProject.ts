@@ -4,15 +4,26 @@ import { createCircleActionArgs } from './createCircle'
 
 export const createProjectActionArgs = object({
 
-    circleDefinition: createCircleActionArgs.required(),
+    newCircleArgs: createCircleActionArgs.pick([
+        'circleDefinition',
+        'existingCircleChanges',
+        'includeInProposals'
+    ]).required(),
 
-    subcommonDefinition: createSubCommon.required(),
+    subcommonDefinition: createSubCommon.pick([
+        'name',
+        'byline',
+        'description',
+        'image',
+        'links',
+        'unstructuredRules'
+    ]).required(),
 
     commonMembersToAdd: array().of(string().uuid().defined()).default([]),
 
     commonId: string().uuid().required(),
 
-    userId: string().uuid().required()
+    userId: string().required()
 }).noUnknown()
 
-export type CreateProjectActionArgs = InferType<typeof createProjectActionArgs> 
+export type CreateProjectActionArgs = InferType<typeof createProjectActionArgs>
