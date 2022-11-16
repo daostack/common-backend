@@ -3,27 +3,22 @@ import { commonsDb } from "../../../commons/db";
 import { createSubcommon } from "../../../commons/services/createSubcommon";
 import { db } from "../../../settings";
 import { CreateProjectActionArgs } from "../../../shared/schemas/governance/createProject";
-import { CommonError } from "../../../util/errors";
 import { assignCircleToMemberAction } from "./assignCircleToMemberAction";
 import { createCircleAction } from "./createCircleAction";
 
 
 
 export const createProjectAction = async (args: CreateProjectActionArgs) => {
-    const { circleDefinition, commonMembersToAdd, subcommonDefinition, commonId, userId } = args;
+    const { newCircleArgs, commonMembersToAdd, subcommonDefinition, commonId, userId } = args;
 
     await commonsDb.get(commonId, true)
-
-    if (subcommonDefinition.commonId !== commonId) throw new CommonError("subcommonDefinition.commonId")
-    if (subcommonDefinition.userId !== userId) throw new CommonError("subcommonDefinition.userId")
-    if (circleDefinition.commonId !== commonId) throw new CommonError("circleDefinition.commonId")
 
     await Promise.all(commonMembersToAdd.map(async commonMemberId => {
         await isCommonMember(commonId, commonMemberId, true)
     }))
 
     const newProjectCircle = await db.runTransaction(async transaction => {
-        return await createCircleAction(circleDefinition, transaction);
+        return await createCircleAction({ ...newCircleArgs, commonId }, transaction);
     })
 
     const commonMembersToAddSet = [...new Set([...commonMembersToAdd, userId])]
@@ -34,7 +29,12 @@ export const createProjectAction = async (args: CreateProjectActionArgs) => {
         }))
     })
 
-    const circleProjectSubcommon = await createSubcommon(subcommonDefinition)
+    const circleProjectSubcommon = await createSubcommon({
+        ...subcommonDefinition,
+        commonId,
+        userId,
+        circleId: newProjectCircle.id
+    })
 
     return { newProjectCircle, circleProjectSubcommon }
 }

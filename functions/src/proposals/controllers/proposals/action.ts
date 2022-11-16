@@ -32,7 +32,7 @@ export const action = async (req: Request, res: Response, next: NextFunction) =>
             }
 
             if (type === ACTIONS.CREATE_PROJECT) {
-                const validatedPayload = await createProjectActionArgs.validate({ ...args, proposerId: req.user.uid })
+                const validatedPayload = await createProjectActionArgs.validate({ ...args, userId: req.user.uid })
                 return await createProjectAction(validatedPayload)
             }
 
