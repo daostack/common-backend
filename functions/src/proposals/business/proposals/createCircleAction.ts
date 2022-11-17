@@ -4,7 +4,7 @@ import { db } from "../../../settings"
 import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES"
 import { PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS"
 import { CreateCircle } from "../../../shared/interfaces/governance/proposals/CreateCircle"
-import { CircleIndex, AllowedProposals } from '../../../shared/interfaces/governance/Circles'
+import { CircleIndex, AllowedProposals, CIRCLE_TYPES } from '../../../shared/interfaces/governance/Circles'
 import { createEventTransactional } from "../../../util/db/eventDbService"
 import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex"
 import { proposalsDb } from "../../db/proposals"
@@ -24,7 +24,7 @@ import { firestore } from "firebase-admin"
 
 
 export const createCircleAction = async (args: CreateCircleActionArgs, transaction: firestore.Transaction) => {
-    const { circleDefinition, existingCircleChanges, commonId, includeInProposals } = args
+    const { circleDefinition, existingCircleChanges, commonId, includeInProposals, type } = args
 
     const governance = await governanceDb.transactional.get({ commonId, transaction }, true)
 
@@ -37,12 +37,13 @@ export const createCircleAction = async (args: CreateCircleActionArgs, transacti
     const generatedAssignRemoveProposals: AllowedProposals = {}
 
     const newCircle = {
+        ...(type === CIRCLE_TYPES.project && { type: CIRCLE_TYPES.project }),
         name: circleDefinition.name,
         allowedActions: circleDefinition.allowedActions,
         allowedProposals: generatedAssignRemoveProposals,
         reputation: circleDefinition.reputation,
         hierarchy: null,
-        id: v4()
+        id: v4(),
     }
 
     const newCircleIndex = circleIndexGuard(Math.max(...Object.keys(governance.circles).map(Number)) + 1)

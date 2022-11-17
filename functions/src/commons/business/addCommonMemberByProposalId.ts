@@ -18,6 +18,7 @@ import { circleIndexGuard } from '../../util/circleIndexGuard';
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
 import { addBalance } from './balance/addBalance';
 import { db } from '../../settings';
+import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 
 export const addCommonMemberByProposalId = async (proposalId: string) => {
   const proposal = await proposalsDb.get(proposalId, true) as MemberAdmittance;
@@ -110,7 +111,7 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
 
     await proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.COMPLETED })
 
-    const fromSupportersFlow = (await db.collection("supportersFlowTracker").where("memberAdmittaceProposalId", "==", proposal.id).get()).docs
+    const fromSupportersFlow = (await db.collection(COLLECTIONS.SupportersFlowTracker).where("memberAdmittaceProposalId", "==", proposal.id).get()).docs
 
     if (fromSupportersFlow.length && fromSupportersFlow[0]) {
 

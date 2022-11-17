@@ -22,7 +22,8 @@ export const actions = object({
     [ACTIONS.HIDE_OR_UNHIDE_PROPOSAL]: boolean().isTrue(),
     [ACTIONS.UPDATE_COMMON]: boolean().isTrue(),
     [ACTIONS.CREATE_CIRCLE]: boolean().isTrue(),
-    [ACTIONS.CREATE_PROJECT]: boolean().isTrue()
+    [ACTIONS.CREATE_PROJECT]: boolean().isTrue(),
+    [ACTIONS.INVITE_TO_CIRCLE]: boolean().isTrue()
 }).noUnknown(true);
 
 export type Actions = InferType<typeof actions>
