@@ -94,5 +94,15 @@ export enum EVENT_TYPES {
     PROPOSAL_REPORTED = 'proposalReported',
     DISCUSSION_REPORTED = 'discussionReported',
 
-    USER_COMPLETED_SUPPORTERS_FLOW = 'userCompletedSupportersFlow'
+    USER_COMPLETED_SUPPORTERS_FLOW = 'userCompletedSupportersFlow',
+
+    CIRCLE_INVITATION_CREATED = 'circleInvitationCreated',
+    CIRCLE_INVITATION_ACCEPTED = 'circleInvitationAccepted',
+    CIRCLE_INVITATION_DECLINED = 'circleInvitationDeclined',
+    CIRCLE_INVITATION_EXPIRED = 'circleInvitationExpired',
+
+    COMMON_INVITATION_CREATED = 'commonInvitationCreated',
+    COMMON_INVITATION_ACCEPTED = 'commonInvitationAccepted',
+    COMMON_INVITATION_DECLINED = 'commonInvitationDeclined',
+    COMMON_INVITATION_EXPIRED = 'commonInvitationExpired',
 }

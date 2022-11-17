@@ -11,6 +11,7 @@ import { createCircleArgs } from '../../../shared/schemas/governance/createCircl
 import { db } from '../../../settings';
 import { createProjectActionArgs } from '../../../shared/schemas/governance/createProject';
 import { createProjectAction } from '../../business/proposals/createProjectAction';
+import { circleInvitationActionArgs, inviteToCircleAction } from '../../business/proposals/inviteToCircleAction';
 
 
 export const action = async (req: Request, res: Response, next: NextFunction) => {
@@ -36,6 +37,10 @@ export const action = async (req: Request, res: Response, next: NextFunction) =>
                 return await createProjectAction(validatedPayload)
             }
 
+            if (type === ACTIONS.INVITE_TO_CIRCLE) {
+                const validatedPayload = await circleInvitationActionArgs.validate({ ...args, inviterId: req.user.uid })
+                return await inviteToCircleAction(validatedPayload)
+            }
 
             throw new ArgumentError("Unimplemented type was used", req.body)
         },
@@ -43,7 +48,7 @@ export const action = async (req: Request, res: Response, next: NextFunction) =>
             req,
             res,
             next,
-            successMessage: `${req.body.type} action successfully executed`,
+            successMessage: `${req.body.type.toString().replace(/_/g, ' ').toLowerCase()} action successfully executed`,
         }
     );
 };

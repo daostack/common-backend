@@ -145,7 +145,7 @@ export const eventData: Partial<Record<EVENT_TYPES, IEventData>> = {
 
     notifyUserFilter: async (discussion: Discussion) => {
       const common = await commonsDb.get(discussion.commonId, true);
-      const members = (await CommonMembersSubcollection(common.id).get()).docs.map(member => member.id);
+      const members = (await CommonMembersSubcollection(common.id).get()).docs.map(member => member.data().userId);
       return excludeOwner(members, discussion.ownerId);
     }
   },
