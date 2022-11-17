@@ -1,5 +1,6 @@
 import { InferType, array, string, object, boolean } from "yup";
 import { PROPOSALS } from "../../enums/governance/PROPOSALS";
+import { CIRCLE_TYPES } from "../../interfaces/governance/Circles";
 import { basicArgsProposal } from "./basicArgsProposal";
 import { circle } from "./governanceTemplate/circles";
 import {
@@ -45,8 +46,9 @@ export const createCircleActionArgs = object({
 
     includeInProposals: array()
         .of(string().oneOf(Object.values(PROPOSALS)).defined())
-        .default([])
+        .default([]),
 
+    type: string().oneOf(Object.values(CIRCLE_TYPES))
 })
 
 export const createCircleArgs = basicArgsProposal.concat(createCircleActionArgs).noUnknown(true)
