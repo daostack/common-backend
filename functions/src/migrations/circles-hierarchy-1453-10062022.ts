@@ -40,7 +40,7 @@ const migration = async () => {
 
             const circleData = generateCirclesDataForCommonMember(govData.circles, commonMemberCircleIndexes)
 
-            batch.set(commonMember.ref, { ...commonMemberData, circleData }, { merge: false })
+            batch.set(commonMember.ref, { ...commonMemberData, ...circleData }, { merge: false })
         })
 
         await batch.commit()
