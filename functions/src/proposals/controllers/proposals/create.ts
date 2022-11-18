@@ -17,7 +17,7 @@ import { createAssignCircle } from '../../services/proposals/createAssignCircle'
 import { createRemoveCircle } from '../../services/proposals/createRemoveCircle';
 import { createSurvey } from '../../services/proposals/createSurvey';
 import { deleteCommon } from '../../services/proposals/deleteCommon';
-import { createCircle } from '../../services/proposals/createCircle';
+import { createCircleAction } from '../../services/proposals/createCircle';
 
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
 import { hasPermission } from '../../../users/business';
@@ -52,7 +52,7 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
 
             if (type === PROPOSALS.CREATE_CIRCLE) {
                 const validatedPayload = await createCircleArgs.validate({ ...args, proposerId: req.user.uid })
-                return createCircle(validatedPayload);
+                return createCircleAction(validatedPayload);
             }
 
             if (type === PROPOSALS.SURVEY) {

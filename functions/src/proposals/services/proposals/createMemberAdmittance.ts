@@ -14,6 +14,7 @@ import { governanceDb } from '../../../governance/db';
 import { genericWhere } from '../../../util/db/genericWhere';
 import { cardDb } from '../../../payments/db/cards';
 import { db } from '../../../settings';
+import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
 
 
 export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
@@ -127,7 +128,7 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
         });
 
         if (fromSupportersFlow) {
-            await db.collection("supportersFlowTracker").doc().set({ memberAdmittaceProposalId: memberAdmittance.id, completed: false })
+            await db.collection(COLLECTIONS.SupportersFlowTracker).doc().set({ memberAdmittaceProposalId: memberAdmittance.id, completed: false })
         }
 
         return memberAdmittance;

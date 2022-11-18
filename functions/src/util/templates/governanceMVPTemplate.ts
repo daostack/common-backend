@@ -103,7 +103,7 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           "RECEIVE_REPORT_MESSAGE_NOTIFICATION": true,
           "RECEIVE_REPORT_DISCUSSION_NOTIFICATION": true,
           "RECEIVE_REPORT_PROPOSAL_NOTIFICATION": true,
-          "UPDATE_COMMON": true
+          "UPDATE_COMMON": true,
         },
         "allowedProposals": {
           "ASSIGN_CIRCLE": [1, 2],
@@ -160,7 +160,9 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
       "RECEIVE_REPORT_MESSAGE_NOTIFICATION": true,
       "RECEIVE_REPORT_DISCUSSION_NOTIFICATION": true,
       "RECEIVE_REPORT_PROPOSAL_NOTIFICATION": true,
-      "UPDATE_COMMON": true
+      "UPDATE_COMMON": true,
+      "CREATE_PROJECT": true,
+      "INVITE_TO_CIRCLE": true
     },
     "proposals": {
       "MEMBER_ADMITTANCE": {

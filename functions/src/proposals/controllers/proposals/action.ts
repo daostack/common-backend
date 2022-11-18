@@ -6,9 +6,12 @@ import { ArgumentError, CommonError } from '../../../util/errors';
 
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
 import { hasPermission } from '../../../users/business';
-import { createCircle } from '../../business';
+import { createCircleAction } from '../../business';
 import { createCircleArgs } from '../../../shared/schemas/governance/createCircle';
 import { db } from '../../../settings';
+import { createProjectActionArgs } from '../../../shared/schemas/governance/createProject';
+import { createProjectAction } from '../../business/proposals/createProjectAction';
+import { circleInvitationActionArgs, inviteToCircleAction } from '../../business/proposals/inviteToCircleAction';
 
 
 export const action = async (req: Request, res: Response, next: NextFunction) => {
@@ -18,17 +21,26 @@ export const action = async (req: Request, res: Response, next: NextFunction) =>
 
             if (!Object.values(ACTIONS).includes(type)) throw new ArgumentError("Unknown action type", req.body)
 
-            const commonMember = await CommonMembersSubcollectionDb.get({ userId: req.user.uid, commonId: args.commonId }, true)
+            const commonMember = await CommonMembersSubcollectionDb.get({ userId: req.user.uid, commonId: args?.commonId }, true)
 
             if (!hasPermission({ commonMember, key: type })) throw new CommonError("User not allowed", { type, commonId: args.commonId })
 
             if (type === ACTIONS.CREATE_CIRCLE) {
                 const validatedPayload = await createCircleArgs.validate({ ...args, proposerId: req.user.uid })
                 return await db.runTransaction(async transaction => {
-                    return await createCircle(validatedPayload, transaction)
+                    return await createCircleAction(validatedPayload, transaction)
                 });
             }
 
+            if (type === ACTIONS.CREATE_PROJECT) {
+                const validatedPayload = await createProjectActionArgs.validate({ ...args, userId: req.user.uid })
+                return await createProjectAction(validatedPayload)
+            }
+
+            if (type === ACTIONS.INVITE_TO_CIRCLE) {
+                const validatedPayload = await circleInvitationActionArgs.validate({ ...args, inviterId: req.user.uid })
+                return await inviteToCircleAction(validatedPayload)
+            }
 
             throw new ArgumentError("Unimplemented type was used", req.body)
         },
@@ -36,7 +48,7 @@ export const action = async (req: Request, res: Response, next: NextFunction) =>
             req,
             res,
             next,
-            successMessage: `${req.body.type} action successfully executed`,
+            successMessage: `${req.body.type.toString().replace(/_/g, ' ').toLowerCase()} action successfully executed`,
         }
     );
 };

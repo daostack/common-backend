@@ -19,6 +19,9 @@ export type CircleIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
     | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29
     | 30 | 31
 
+export enum CIRCLE_TYPES {
+    project = 'project'
+}
 export interface Circle {
     name: string,
     reputation: Partial<Reputation>,
@@ -28,7 +31,8 @@ export interface Circle {
     hierarchy: {
         tier: number,
         exclusions: number[]
-    } | null
+    } | null,
+    type?: CIRCLE_TYPES | null
 }
 
 export type Circles = Partial<Record<CircleIndex, Circle>>

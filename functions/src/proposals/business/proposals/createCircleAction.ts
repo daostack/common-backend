@@ -4,8 +4,8 @@ import { db } from "../../../settings"
 import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES"
 import { PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS"
 import { CreateCircle } from "../../../shared/interfaces/governance/proposals/CreateCircle"
-import { CircleIndex, AllowedProposals } from '../../../shared/interfaces/governance/Circles'
-import { createEvent } from "../../../util/db/eventDbService"
+import { CircleIndex, AllowedProposals, CIRCLE_TYPES } from '../../../shared/interfaces/governance/Circles'
+import { createEventTransactional } from "../../../util/db/eventDbService"
 import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex"
 import { proposalsDb } from "../../db/proposals"
 import { validateCreateCircle } from "./validateCreateCircle"
@@ -18,11 +18,13 @@ import { AssignCircle } from "../../../shared/interfaces/governance/proposals/As
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers"
 import { CommonMembersSubcollection } from "../../../commons/db/commonMembers/CommonMembersSubcollection"
 import { isEmpty } from "lodash"
-import { CreateCircleArgs } from "../../../shared/schemas/governance/createCircle"
+import { CreateCircleActionArgs } from "../../../shared/schemas/governance/createCircle"
 import { firestore } from "firebase-admin"
 
-export const createCircle = async (args: CreateCircleArgs, transaction: firestore.Transaction) => {
-    const { circleDefinition, existingCircleChanges, commonId, includeInProposals } = args
+
+
+export const createCircleAction = async (args: CreateCircleActionArgs, transaction: firestore.Transaction) => {
+    const { circleDefinition, existingCircleChanges, commonId, includeInProposals, type } = args
 
     const governance = await governanceDb.transactional.get({ commonId, transaction }, true)
 
@@ -35,12 +37,13 @@ export const createCircle = async (args: CreateCircleArgs, transaction: firestor
     const generatedAssignRemoveProposals: AllowedProposals = {}
 
     const newCircle = {
+        ...(type === CIRCLE_TYPES.project && { type: CIRCLE_TYPES.project }),
         name: circleDefinition.name,
         allowedActions: circleDefinition.allowedActions,
         allowedProposals: generatedAssignRemoveProposals,
         reputation: circleDefinition.reputation,
         hierarchy: null,
-        id: v4()
+        id: v4(),
     }
 
     const newCircleIndex = circleIndexGuard(Math.max(...Object.keys(governance.circles).map(Number)) + 1)
@@ -81,7 +84,7 @@ export const createCircle = async (args: CreateCircleArgs, transaction: firestor
 
     const newProposalWeights: RecursivePartial<Proposals> = {}
 
-    includeInProposals.forEach(proposalKey => {
+    includeInProposals.forEach((proposalKey: PROPOSALS) => {
         if (proposalKey === PROPOSALS.ASSIGN_CIRCLE || proposalKey === PROPOSALS.REMOVE_CIRCLE) return
         const currentProposalDefinition = governance.proposals[proposalKey]
 
@@ -224,15 +227,15 @@ export const executeCreateCircleProposal = async (proposalId: string) => {
 
             const { data: { args } } = proposal
 
-            await createCircle(args, transaction)
+            await createCircleAction(args, transaction)
 
             await proposalsDb.transactional.update(transaction, proposal.id, { state: PROPOSAL_STATE.COMPLETED })
 
-            await createEvent({
-                type: EVENT_TYPES.ASSIGN_CIRCLE_PROPOSAL_COMPLETED,
+            await createEventTransactional({
+                type: EVENT_TYPES.CREATE_CIRCLE_PROPOSAL_COMPLETED,
                 objectId: args.commonId,
                 userId: proposal.data.args.proposerId
-            });
+            }, transaction);
         })
 
 

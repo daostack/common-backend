@@ -4,6 +4,7 @@ import { RUNTIME_OPTIONS, VPC_CONNECTOR } from '../shared/configs/RUNTIME_OPTION
 import { create as createVote, update as updateVote } from './controllers/votes';
 import { create as createProposal } from './controllers/proposals';
 import { retract as retractProposal } from './controllers/proposals/retract';
+import { completeInvitation } from './controllers/completeInvitation';
 import { commonApp, commonRouter } from '../util';
 
 import * as triggers from './triggers';
@@ -18,6 +19,8 @@ proposalsRouter.patch('/vote', updateVote);
 
 proposalsRouter.post('/create', createProposal);
 proposalsRouter.post('/retract', retractProposal);
+
+proposalsRouter.post('/invitation/complete', completeInvitation)
 
 proposalsRouter.post('/action', action);
 

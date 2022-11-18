@@ -14,7 +14,7 @@ async function getUser(userId: string, throws: boolean) {
 
   if (throws === true) {
     if (user.exists) return user.data() as User
-    else throw new NotFoundError('user.userId', userId)
+    else throw new NotFoundError('user', userId)
   };
 
   return user?.data();
