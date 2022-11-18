@@ -20,7 +20,7 @@ export const updateRules = async (req: Request, res: Response, next: NextFunctio
                     title: string(),
                     definition: string(),
                     id: string().uuid().required()
-                })).min(1).max(32).required(),
+                })).max(32).required(),
                 new: array().of(unstructuredRule).max(32).default([]),
                 remove: array().of(string().uuid()).max(32).default([]),
                 commonId: string().uuid().required()
