@@ -115,7 +115,7 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
 
     if (fromSupportersFlow.length && fromSupportersFlow[0]) {
 
-      await fromSupportersFlow[0].ref.set({ completed: true })
+      await fromSupportersFlow[0].ref.set({ completed: true }, { merge: true })
 
       await createEvent({
         type: EVENT_TYPES.USER_COMPLETED_SUPPORTERS_FLOW,
