@@ -96,7 +96,8 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
       }
     }
 
-    if (paymentMustGoThrough && !payment && !subscriptionPayment) throw new CommonError("Payment failed for member admittance proposal.", { proposal, payment })
+    if (paymentMustGoThrough && !payment && !subscriptionPayment
+      && (minFeeMonthly || minFeeOneTime)) throw new CommonError("Payment failed for member admittance proposal.", { proposal, payment })
 
     logger.info(
       'Adding a new member to the common',

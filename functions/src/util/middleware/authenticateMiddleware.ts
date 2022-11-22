@@ -11,13 +11,20 @@ export const authenticate: RequestHandler = async (req, _res, next) => {
   try {
     if (!req.headers.authorization) throw new UnauthorizedError();
 
-    try {
-      const userId =
-        process.env.NODE_ENV === ENVIRONMENTS.LOCAL ?
-          JSON.parse(req.headers.authorization).uid :
-          (await auth().verifyIdToken(req.headers.authorization)).uid
+    let userId: string;
 
+    try {
       if (process.env.NODE_ENV === ENVIRONMENTS.LOCAL) logger.warn(`Testing authorization is being used! ${req.requestId}`);
+
+      try {
+        userId = (await auth().verifyIdToken(req.headers.authorization)).uid
+      } catch (e) {
+        if (process.env.NODE_ENV === ENVIRONMENTS.LOCAL) {
+          userId = JSON.parse(req.headers.authorization).uid
+        }
+        else throw new CommonError("Authentication failed", { requestId: req.requestId });
+      }
+
 
       req.user = await userDb.get(userId, true);
 
