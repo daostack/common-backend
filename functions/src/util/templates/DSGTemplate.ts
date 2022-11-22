@@ -168,7 +168,7 @@ export const getDSGTemplate = (): GovernanceTemplate => {
         "limitations": {
           "minFeeOneTime": null,
           "minFeeMonthly": null,
-          "paymentMustGoThrough": true
+          "paymentMustGoThrough": false
         }
       },
       "FUNDS_ALLOCATION": {
