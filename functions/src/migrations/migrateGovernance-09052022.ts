@@ -50,4 +50,4 @@ const migration = async (commonId: string) => {
 }
 
 
-(async () => await migration('a5421eb5-14b1-4160-8034-695f0e24766f'))()
+(async () => await migration(''))()
