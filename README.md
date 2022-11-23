@@ -5,9 +5,11 @@
  a) login: `firebase login`
 3) Install dependencies: `cd functions; npm ci; npm run prepare:hooks`
 4) Run `tsc`
-5) Sync env files: `npm run use:staging` (see them below)
+5) Sync env files: `npm run use:dev` (see them below)
 6) install docker and run a Redis container: `docker run --name common-redis -p 6379:6379 -d redis` or `docker start common-redis` if this container is already installed.
-7) Run emulators in dev mode: `npm run dev` (run the project locally using emulators, if you need a public env, see `public Dev env` below)
+7) open 2 terminals:
+ a) npx tsc -w
+ b) NODE_ENV=local FIRESTORE_EMULATOR_HOST=localhost:8080 firebase emulators:start
 
 # public Dev env
 If you want to have a safe dev space for tests, use the dedicated Firebase project for it (make sure you have the relevant env files from `Env set up` in Notion)

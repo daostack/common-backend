@@ -11,17 +11,12 @@
   "scripts": {
     "test": "NODE_ENV=test mocha --check-leaks -r ts-node/register -r tsconfig-paths/register \"src/__tests__/**/*.spec.ts\"",
     "build": "npm test && tsc -p tsconfig.prod.json",
-    "tab:types:functions": "ttab -t 'Function Types compilation' npx tsc -w",
-    "tab:start": "ttab -t 'Firebase emulators' NODE_ENV=local firebase emulators:start",
-    "dev": "npm run use:dev; npm run tab:start && npm run tab:types:functions",
     "deploy:dev": "npm run use:dev && ../env/env.sh -check && firebase deploy --only functions",
     "deploy:staging": "npm run use:staging && ../env/env.sh -check && firebase deploy --only functions",
     "deploy:production": "npm run use:production && ../env/env.sh -check && firebase deploy --only functions",
     "use:dev": "firebase use dev && ../env/env.sh -dev",
     "use:staging": "firebase use staging && ../env/env.sh -stg",
     "use:production": "firebase use production && ../env/env.sh -prod",
-    "deploy:indexes:prod": "npm run use:production && firebase deploy -only firestore:indexes",
-    "deploy:hosting:prod": "npm run use:production && firebase deploy --only hosting",
     "prepare:hooks": "cd .. ; husky install"
   },
   "lint-staged": {
@@ -41,7 +36,7 @@
     "express-pino-logger": "^7.0.0",
     "firebase": "^8.2.5",
     "firebase-admin": "^10.0.2",
-    "firebase-functions": "^4.0.2",
+    "firebase-functions": "^4.1.0",
     "google-libphonenumber": "^3.2.28",
     "ioredis": "^4.28.2",
     "json2csv": "^5.0.7",
