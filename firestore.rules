@@ -52,5 +52,9 @@ service cloud.firestore {
       allow read: if !exists(/databases/$(database)/documents/cards/$(cardId));
       allow read: if request.auth.uid == resource.data.ownerId;
     }
+
+    match /supporters/{supportersFlowId} {
+    	allow read;
+    }
   }
 }
