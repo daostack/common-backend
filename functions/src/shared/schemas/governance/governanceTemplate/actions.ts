@@ -23,6 +23,7 @@ export const actions = object({
     [ACTIONS.UPDATE_COMMON]: boolean().isTrue(),
     [ACTIONS.CREATE_CIRCLE]: boolean().isTrue(),
     [ACTIONS.CREATE_PROJECT]: boolean().isTrue(),
+    [ACTIONS.CREATE_SUBCOMMON]: boolean().isTrue(),
     [ACTIONS.INVITE_TO_CIRCLE]: boolean().isTrue()
 }).noUnknown(true);
 
