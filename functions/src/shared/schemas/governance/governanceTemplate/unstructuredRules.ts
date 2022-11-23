@@ -6,7 +6,7 @@ export const unstructuredRule = object({
     definition: string().required()
 }).noUnknown(true)
 
-export const unstructuredRules = array().of(unstructuredRule).min(1).max(32).required();
+export const unstructuredRules = array().of(unstructuredRule).max(32).default([]);
 
 export type UnstructuredRule = InferType<typeof unstructuredRule>
 

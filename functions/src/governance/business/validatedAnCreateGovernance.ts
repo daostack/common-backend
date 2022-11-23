@@ -38,7 +38,7 @@ export const validatedAnCreateGovernance = async (commonId: string, payload: Gov
         const allowedActions = Object.keys(next.allowedActions);
 
         const actionsContained = allowedActions.every(action => governanceActions.includes(action));
-        if (!actionsContained) throw new ArgumentError("actions in circle are not contained in the governance definition", next)
+        if (!actionsContained) throw new CommonError("actions in circle are not contained in the governance definition", { next })
 
         const allowedProposals: AllowedProposals = {};
 
