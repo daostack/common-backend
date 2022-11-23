@@ -203,7 +203,8 @@ export const getGovernanceHierarchyTemplate = (): GovernanceTemplate => {
           "RECEIVE_REPORT_MESSAGE_NOTIFICATION": true,
           "RECEIVE_REPORT_DISCUSSION_NOTIFICATION": true,
           "RECEIVE_REPORT_PROPOSAL_NOTIFICATION": true,
-          "UPDATE_COMMON": true
+          "UPDATE_COMMON": true,
+          "CREATE_SUBCOMMON": true
         },
         "allowedProposals": {
           "ASSIGN_CIRCLE": [1, 2],
