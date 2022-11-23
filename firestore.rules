@@ -35,7 +35,7 @@ service cloud.firestore {
     }
 
     match /subscriptions/{subscriptionId} {
-      allow read: if "trustee" in request.auth.roles;
+    	allow read: if "trustee" in get(/databases/$(database)/documents/users/$(request.auth.uid)).data.roles;
       allow read: if request.auth.uid == resource.data.userId;
     }
     
@@ -44,7 +44,7 @@ service cloud.firestore {
     }
 
     match /bankAccountDetails/{bankAccountDetailsId}{
-    	allow read: if "trustee" in request.auth.roles;
+    	allow read: if "trustee" in get(/databases/$(database)/documents/users/$(request.auth.uid)).data.roles;
       allow read: if request.auth.uid == resource.data.userId;
     }
 
