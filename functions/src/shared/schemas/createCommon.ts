@@ -18,6 +18,12 @@ export const createCommonDataValidationScheme = object({
 
   links: array(link).default([]).optional(),
 
+  video: link.default(null).optional(),
+
+  gallery: array(link).default([]).optional(),
+
+  tags: array(string().required()).default([]),
+
   searchable: boolean().default(false),
 
   // If gov becomes dynamic, false will be an option
