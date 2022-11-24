@@ -64,7 +64,7 @@
     "@typescript-eslint/eslint-plugin": "^5.12.0",
     "@typescript-eslint/parser": "^5.12.0",
     "chai": "^4.3.6",
-    "concurrently": "^7.0.0",
+    "concurrently": "^7.6.0",
     "eslint": "^8.9.0",
     "eslint-config-prettier": "^8.3.0",
     "firebase-functions-test": "^2.0.2",
