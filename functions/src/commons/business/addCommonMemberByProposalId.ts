@@ -25,6 +25,10 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
 
   try {
 
+    if (proposal.state === PROPOSAL_STATE.COMPLETED) {
+      logger.notice("tried to executed a completed proposal", { proposal })
+    }
+
     if (proposal.state !== PROPOSAL_STATE.PASSED && !proposal.local.optimisticAdmittance)
       throw new CommonError('Cannot add user from proposal, for which the proposal is not approved and member and member admittance is not optimistic', { proposalId });
 
