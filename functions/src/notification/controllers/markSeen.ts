@@ -1,5 +1,4 @@
-const admin = require('firebase-admin');
-const db = admin.firestore();
+import { db } from '../../settings';
 
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { responseExecutor } from '../../util/responseExecutor';

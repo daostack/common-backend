@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 import dayjs from 'dayjs';
 import { proposalsDb } from '../../db/proposals';
 import { ProposalsCollection } from '../../db/proposals/ProposalsCollection';
@@ -98,8 +98,8 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
 
         const memberAdmittance = await proposalsDb.add({
             data: {
-                votingExpiresOn: global.discussionDuration ? null : firestore.Timestamp.fromDate(dayjs().add(global.votingDuration, 'h').toDate()),
-                discussionExpiresOn: global.discussionDuration ? firestore.Timestamp.fromDate(dayjs().add(global.discussionDuration, 'h').toDate()) : null,
+                votingExpiresOn: global.discussionDuration ? null : Timestamp.fromDate(dayjs().add(global.votingDuration, 'h').toDate()),
+                discussionExpiresOn: global.discussionDuration ? Timestamp.fromDate(dayjs().add(global.discussionDuration, 'h').toDate()) : null,
                 args: {
                     commonId,
                     proposerId,

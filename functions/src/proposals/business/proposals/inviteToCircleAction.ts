@@ -1,5 +1,5 @@
 import dayjs from "dayjs";
-import { firestore } from "firebase-admin";
+import { Timestamp } from 'firebase-admin/firestore';
 import { object, string, date, InferType } from "yup";
 import { commonsDb } from "../../../commons/db";
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers";
@@ -48,7 +48,7 @@ export const inviteToCircleAction = async (args: CircleInvitationActionArgs) => 
             ...args,
             acceptedAt: null,
             declinedAt: null,
-            expiresAt: firestore.Timestamp.fromDate(expiresAt || dayjs().add(30, 'd').toDate()),
+            expiresAt: Timestamp.fromDate(expiresAt || dayjs().add(30, 'd').toDate()),
             status: INVITATION_STATUS.PENDING,
             type: INVITATION_TYPES.INVITE_TO_CIRCLE
         }

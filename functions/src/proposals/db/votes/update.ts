@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Transaction, Timestamp } from 'firebase-admin/firestore';
 import { BaseEntity } from '../../../shared/interfaces';
 import { Vote } from '../../../shared/interfaces/Vote';
 import { ArgumentError } from '../../../util/errors';
@@ -17,7 +17,7 @@ export const updateVote = async ({ vote, voteId, proposalId }: UpdateVote) => {
 
     const voteDoc = {
         ...vote,
-        updatedAt: firestore.Timestamp.fromDate(new Date()),
+        updatedAt: Timestamp.fromDate(new Date()),
     };
 
     await VotesSubcollection(proposalId).doc(voteId).update(voteDoc)
@@ -29,7 +29,7 @@ interface UpdateVoteTransactional {
     vote: Partial<Omit<Vote, keyof BaseEntity>>
     voteId: string
     proposalId: string
-    transaction: firestore.Transaction
+    transaction: Transaction
 }
 
 export const updateVoteTransactional = async (payload: UpdateVoteTransactional) => {
@@ -42,7 +42,7 @@ export const updateVoteTransactional = async (payload: UpdateVoteTransactional) 
 
     const voteDoc = {
         ...vote,
-        updatedAt: firestore.Timestamp.fromDate(new Date()),
+        updatedAt: Timestamp.fromDate(new Date()),
     };
 
     transaction.update(VotesSubcollection(proposalId).doc(voteId), voteDoc)

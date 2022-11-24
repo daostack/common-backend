@@ -8,7 +8,7 @@ export const EventsCollection = db.collection(COLLECTIONS.Events)
         fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IEvent {
             return snapshot.data() as IEvent;
         },
-        toFirestore(object: IEvent | Partial<IEvent>): FirebaseFirestore.DocumentData {
+        toFirestore(object): FirebaseFirestore.DocumentData {
             return object;
         }
     });

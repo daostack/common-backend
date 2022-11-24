@@ -1,4 +1,4 @@
-import { firestore } from "firebase-admin"
+import { Timestamp } from 'firebase-admin/firestore'
 import { PROPOSALS } from "../../../enums/governance/PROPOSALS"
 import { BaseProposal } from "./BaseProposal"
 import { CreateCircleArgs } from "../../../schemas/governance/createCircle"
@@ -6,8 +6,8 @@ import { CreateCircleArgs } from "../../../schemas/governance/createCircle"
 
 export interface CreateCircle extends BaseProposal {
     data: {
-        votingExpiresOn: firestore.Timestamp | null
-        discussionExpiresOn: firestore.Timestamp | null
+        votingExpiresOn: Timestamp | null
+        discussionExpiresOn: Timestamp | null
         args: CreateCircleArgs
     },
     type: PROPOSALS.CREATE_CIRCLE

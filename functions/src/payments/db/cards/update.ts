@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 
 import { ICard } from '../../../shared/interfaces/payments/cards/ICard';
 import { CardCollection } from './CardCollection';
@@ -17,7 +17,7 @@ export const updateCardInDatabase = async (card: ICard): Promise<ICard> => {
   const cardDoc = {
     ...card,
 
-    updatedAt: firestore.Timestamp.now()
+    updatedAt: Timestamp.now()
   };
 
   await CardCollection

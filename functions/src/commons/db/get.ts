@@ -1,6 +1,6 @@
 import { CommonsCollection } from './CommonsCollection';
 import { ArgumentError, NotFoundError } from '../../util/errors';
-import { firestore } from 'firebase-admin';
+import { Transaction } from 'firebase-admin/firestore';
 import { Common } from '../../shared/interfaces/commons/Common';
 
 
@@ -23,7 +23,7 @@ async function get(commonId: string, throws: boolean) {
 
 
 interface GetCommonTransactional {
-    transaction: firestore.Transaction,
+    transaction: Transaction,
     commonId: string
 }
 

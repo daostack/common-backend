@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 import { discussionCollection } from './discussionCollection';
 import { Discussion } from '../../../shared/interfaces/discussions/Discussion';
 import { NotFoundError } from '../../../util/errors';
@@ -9,7 +9,7 @@ export const updateDiscussion = async (discussionId: string, update: UpdateDiscu
 
   const discussionDoc = {
     ...update,
-    updatedAt: firestore.Timestamp.now(),
+    updatedAt: Timestamp.now(),
   };
 
   const discussion = discussionCollection.doc(discussionId)

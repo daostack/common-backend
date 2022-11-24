@@ -1,9 +1,9 @@
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 
 export interface BaseEntity {
   id: string;
 
-  createdAt: firestore.Timestamp;
+  createdAt: Timestamp;
 
-  updatedAt: firestore.Timestamp;
+  updatedAt: Timestamp;
 }

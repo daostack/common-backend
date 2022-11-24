@@ -1,4 +1,4 @@
-import { firestore } from "firebase-admin";
+import { Transaction } from 'firebase-admin/firestore';
 import { CommonMembersSubcollection } from "./CommonMembersSubcollection";
 import { CommonMember } from "../../../shared/interfaces/commons/CommonMember";
 import { RecursivePartial } from "../../../shared/utils/RecursivePartial";
@@ -23,7 +23,7 @@ export const update = async ({ userId, commonId, update }: UpdateCommonMemberQue
 }
 
 interface UpdateCommonMemberTransactional {
-    transaction: firestore.Transaction
+    transaction: Transaction
     commonId: string,
     commonMemberId: string
     update: RecursivePartial<Omit<CommonMember, 'joinedAt'>>,

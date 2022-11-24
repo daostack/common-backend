@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 import { Link } from '../../schemas/link';
 import { BaseEntity } from '../BaseEntity';
 
@@ -57,6 +57,6 @@ export interface DiscussionMessage extends BaseEntity {
    */
   tags?: DiscussionMessageTag[];
 
-  editedAt?: firestore.Timestamp
+  editedAt?: Timestamp
 
 }

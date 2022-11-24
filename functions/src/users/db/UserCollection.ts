@@ -8,7 +8,7 @@ export const UserCollection = db.collection(COLLECTIONS.Users)
         fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): User {
             return snapshot.data() as User;
         },
-        toFirestore(object: User | Partial<User>): FirebaseFirestore.DocumentData {
+        toFirestore(object): FirebaseFirestore.DocumentData {
             return object;
         }
     });

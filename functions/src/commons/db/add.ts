@@ -1,5 +1,5 @@
 import { v4 } from 'uuid';
-import { firestore } from 'firebase-admin';
+import { Timestamp, Transaction } from 'firebase-admin/firestore';
 
 import { Common } from '../../shared/interfaces/commons/Common';
 
@@ -12,8 +12,8 @@ export const add = async (common: Omit<Common, keyof BaseEntity>) => {
 
   const commonDoc = {
     ...common,
-    createdAt: firestore.Timestamp.now(),
-    updatedAt: firestore.Timestamp.now(),
+    createdAt: Timestamp.now(),
+    updatedAt: Timestamp.now(),
     id
   };
 
@@ -24,7 +24,7 @@ export const add = async (common: Omit<Common, keyof BaseEntity>) => {
 
 
 interface AddCommonTransactional {
-  transaction: firestore.Transaction,
+  transaction: Transaction,
   common: Omit<Common, keyof BaseEntity>
 }
 
@@ -33,8 +33,8 @@ export const addCommonTransactional = async ({ transaction, common }: AddCommonT
 
   const commonDoc = {
     ...common,
-    createdAt: firestore.Timestamp.now(),
-    updatedAt: firestore.Timestamp.now(),
+    createdAt: Timestamp.now(),
+    updatedAt: Timestamp.now(),
     id
   };
 

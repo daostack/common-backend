@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 
 import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
 import { MODERATION_FLAGS } from '../../../shared/enums/MODERATION_FLAGS';
@@ -13,7 +13,7 @@ export const isExpired = async (proposal: Proposal, state: PROPOSAL_STATE.DISCUS
 
   const { moderation, createdAt, data: { votingExpiresOn, discussionExpiresOn } } = proposal;
 
-  const now = firestore.Timestamp.now()?.toDate();
+  const now = Timestamp.now()?.toDate();
 
   // If the proposal changed from hidden to visible, we start the countdown from the time it was changed to visible and not 
   const startTime = (

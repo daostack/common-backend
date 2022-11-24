@@ -1,5 +1,4 @@
-import admin from 'firebase-admin';
-import QuerySnapshot = admin.firestore.QuerySnapshot;
+import { Query } from 'firebase-admin/firestore';
 
 import { IBankAccountDetails } from '../../../shared/interfaces/payments/bankAccountDetails/IBankAccountDetails';
 import { BankAccountDetailsCollection } from './BankAccountDetailsCollection';
@@ -9,12 +8,12 @@ interface IBankAccountDetailsListOptions {
 }
 
 export const getBankAccountDetailsList = async (options: IBankAccountDetailsListOptions): Promise<IBankAccountDetails[]> => {
-    let bankAccountDetailsQuery: any = BankAccountDetailsCollection;
+    let bankAccountDetailsQuery: Query = BankAccountDetailsCollection;
 
     if (options.userId) {
         bankAccountDetailsQuery = bankAccountDetailsQuery.where('userId', '==', options.userId);
     }
 
-    return (await bankAccountDetailsQuery.get() as QuerySnapshot<IBankAccountDetails>)
-        .docs.map(x => x.data());
+    return (await bankAccountDetailsQuery.get())
+        .docs.map(x => x.data()) as IBankAccountDetails[];
 };

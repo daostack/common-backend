@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 import * as functions from 'firebase-functions';
 import { RUNTIME_OPTIONS, VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
 import { commonsDb } from '../../commons/db';
@@ -51,7 +51,7 @@ export const onVoteChange = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNE
                 transaction,
                 proposal.id,
                 {
-                  data: { votingExpiresOn: firestore.Timestamp.now() },
+                  data: { votingExpiresOn: Timestamp.now() },
                   votes
                 }
               )

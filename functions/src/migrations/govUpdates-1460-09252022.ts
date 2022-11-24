@@ -1,7 +1,7 @@
 import { db } from "../settings";
 import { COLLECTIONS, SUBCOLLECTIONS } from "../shared/enums/COLLECTIONS";
 import { generateCirclesBinaryNumber } from "../util/helpers/circlesBinary";
-import { firestore } from "firebase-admin"
+import { FieldValue } from 'firebase-admin/firestore'
 
 const migration = async () => {
 
@@ -190,7 +190,7 @@ const migration = async () => {
                         "local": {},
                         "limitations": {}
                     },
-                    "MEMBER_ADMITTANCE": firestore.FieldValue.delete()
+                    "MEMBER_ADMITTANCE": FieldValue.delete()
                 }
             }, { merge: true })
 

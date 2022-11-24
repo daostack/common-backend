@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Transaction } from 'firebase-admin/firestore';
 import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
 import { ProposalsCollection } from './ProposalsCollection';
 import { ArgumentError, NotFoundError } from '../../../util/errors';
@@ -22,9 +22,9 @@ async function getProposal(proposalId: string, throws: boolean) {
 };
 
 
-async function getProposalTransactional(transaction: firestore.Transaction, proposalId: string, throws: true): Promise<Proposal | never>;
-async function getProposalTransactional(transaction: firestore.Transaction, proposalId: string, throws: false): Promise<Proposal | undefined>;
-async function getProposalTransactional(transaction: firestore.Transaction, proposalId: string, throws: boolean) {
+async function getProposalTransactional(transaction: Transaction, proposalId: string, throws: true): Promise<Proposal | never>;
+async function getProposalTransactional(transaction: Transaction, proposalId: string, throws: false): Promise<Proposal | undefined>;
+async function getProposalTransactional(transaction: Transaction, proposalId: string, throws: boolean) {
     if (!proposalId) throw new ArgumentError('proposalId', proposalId);
 
     const proposal = await transaction.get(ProposalsCollection.doc(proposalId))

@@ -1,5 +1,4 @@
-import admin from 'firebase-admin';
-import Query = admin.firestore.Query;
+import { Query } from 'firebase-admin/firestore';
 
 import { IEvent } from '../../shared/interfaces/events/IEvent';
 import { IGetEventsOptions } from '../../shared/interfaces/events/IGetEventsOptions';

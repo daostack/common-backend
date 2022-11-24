@@ -1,10 +1,8 @@
 import moment from 'moment';
-import admin from 'firebase-admin';
-
-import Timestamp = admin.firestore.Timestamp;
+import { Timestamp } from 'firebase-admin/firestore';
 
 export const addMonth = (date: Date | Timestamp): Date => {
-  if(!(date instanceof Date)) {
+  if (!(date instanceof Date)) {
     date = date.toDate();
   }
 

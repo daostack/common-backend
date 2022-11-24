@@ -1,8 +1,5 @@
-import admin from 'firebase-admin';
-import QuerySnapshot = admin.firestore.QuerySnapshot;
 
 import { discussionMessageCollection } from './index';
-import { DiscussionMessage } from '../../../shared/interfaces/discussions/DiscussionMessage';
 import { QueryDocumentSnapshot } from 'firebase-functions/v1/firestore';
 
 
@@ -19,6 +16,6 @@ export const getDiscussionMessagsSnapshot = async (discussionId: string, limit =
 
     return (await discussionMessageQuery
         .limit(limit)
-        .get() as QuerySnapshot<DiscussionMessage>)
+        .get())
         .docs;
 };

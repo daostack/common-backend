@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 
 import { updateEntity } from './updateEntity';
 import { MODERATION_FLAGS } from '../../shared/enums/MODERATION_FLAGS';
@@ -24,7 +24,7 @@ export const hideContent = async (hideContentPayload: HideContentPayload) => {
   if (type === MODERATION_TYPES.proposals) hasPermission({ commonMember, key: ACTIONS.HIDE_OR_UNHIDE_PROPOSAL }, true)
 
   const item = (await db.collection(type).doc(itemId).get()).data();
-  const updatedAt = firestore.Timestamp.now();
+  const updatedAt = Timestamp.now();
 
   const updatedItem = {
     ...item,

@@ -1,7 +1,7 @@
 import { ArgumentError, CommonError } from "../../util/errors";
 import { GovernanceCollection } from './GovernanceCollection';
 import { Governance } from "../../shared/interfaces/governance/Governance";
-import { firestore } from "firebase-admin";
+import { Transaction } from 'firebase-admin/firestore';
 
 
 interface Query {
@@ -34,7 +34,7 @@ async function get(payload: Query, throws: boolean) {
 
 
 interface TransactionalQuery extends Query {
-    transaction: firestore.Transaction
+    transaction: Transaction
 }
 
 async function getGovernanceTransactional(payload: TransactionalQuery, throws: true): Promise<Governance | never>;

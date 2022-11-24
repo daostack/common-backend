@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 import { v4 } from 'uuid';
 
 import { BaseEntity } from '../../shared/interfaces';
@@ -15,8 +15,8 @@ export const addSubscription = async (subscription: Omit<Subscription, keyof Bas
   const subscriptionDoc = {
 
     id: v4(),
-    createdAt: firestore.Timestamp.now(),
-    updatedAt: firestore.Timestamp.now(),
+    createdAt: Timestamp.now(),
+    updatedAt: Timestamp.now(),
 
     ...subscription,
   };

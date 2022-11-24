@@ -9,7 +9,7 @@ export const GovernanceCollection = db.collection(COLLECTIONS.Governance)
             return snapshot.data() as Governance;
         },
 
-        toFirestore(object: Partial<Governance>): FirebaseFirestore.DocumentData {
+        toFirestore(object): FirebaseFirestore.DocumentData {
             return object;
         }
     });

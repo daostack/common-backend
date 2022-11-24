@@ -4,7 +4,7 @@ import { getSellers } from '../../payments/providers/payme/payOut/getSellers';
 import { sellerDb } from '../../payments/db/sellers/index'
 import { ISeller } from '../../shared/interfaces/payments/payme/ISeller'
 import { SELLER_STATUSES } from '../../shared/enums/SELLER_STATUSES';
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 import { BankAccountDetailsDb } from '../../payments/db/bankAccountDetails'
 import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
@@ -20,7 +20,7 @@ export const checkPendingSellerStatus = async () => {
     for (const seller of sellers) {
         const userId = seller.userId
         const paymeSeller = paymeSellers.find(e => e.seller_payme_id = seller.paymeSellerId)
-        const secondsSinceCreated = firestore.Timestamp.now().seconds - seller.createdAt.seconds
+        const secondsSinceCreated = Timestamp.now().seconds - seller.createdAt.seconds
 
         logger.notice('pendingSeller', { localSeller: seller, paymeSeller })
 

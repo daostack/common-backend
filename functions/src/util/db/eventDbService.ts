@@ -1,5 +1,5 @@
 import { v4 } from 'uuid';
-import { firestore } from 'firebase-admin';
+import { Timestamp, Transaction } from 'firebase-admin/firestore';
 
 import { db } from '../index';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
@@ -13,8 +13,8 @@ export const createEvent = async (doc: Omit<IEvent, keyof BaseEntity>) => {
     ...doc,
     id: v4(),
 
-    createdAt: firestore.Timestamp.fromDate(new Date()),
-    updatedAt: firestore.Timestamp.fromDate(new Date())
+    createdAt: Timestamp.fromDate(new Date()),
+    updatedAt: Timestamp.fromDate(new Date())
   };
 
   await eventCollection
@@ -24,13 +24,13 @@ export const createEvent = async (doc: Omit<IEvent, keyof BaseEntity>) => {
   return eventDoc;
 };
 
-export const createEventTransactional = async (doc: Omit<IEvent, keyof BaseEntity>, transaction: firestore.Transaction) => {
+export const createEventTransactional = async (doc: Omit<IEvent, keyof BaseEntity>, transaction: Transaction) => {
   const eventDoc: IEvent = {
     ...doc,
     id: v4(),
 
-    createdAt: firestore.Timestamp.fromDate(new Date()),
-    updatedAt: firestore.Timestamp.fromDate(new Date())
+    createdAt: Timestamp.fromDate(new Date()),
+    updatedAt: Timestamp.fromDate(new Date())
   };
 
   return transaction.set(eventCollection

@@ -1,5 +1,5 @@
 import { v4 } from 'uuid';
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 
 import { discussionMessageCollection } from './index';
 import { DiscussionMessage } from '../../../shared/interfaces/discussions/DiscussionMessage';
@@ -13,8 +13,8 @@ export const addDiscussionMessage = async (discussionMessage: Omit<DiscussionMes
   const discussionMessageDoc: DiscussionMessage = {
     ...discussionMessage,
     id,
-    createdAt: firestore.Timestamp.now(),
-    updatedAt: firestore.Timestamp.now()
+    createdAt: Timestamp.now(),
+    updatedAt: Timestamp.now()
   };
 
   await discussionMessageCollection

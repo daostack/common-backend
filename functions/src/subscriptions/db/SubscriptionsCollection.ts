@@ -8,7 +8,7 @@ export const SubscriptionsCollection = db.collection(COLLECTIONS.Subscriptions)
         fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): Subscription {
             return snapshot.data() as Subscription;
         },
-        toFirestore(object: Subscription | Partial<Subscription>): FirebaseFirestore.DocumentData {
+        toFirestore(object): FirebaseFirestore.DocumentData {
             return object;
         },
     });

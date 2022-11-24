@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 import { GovernanceCollection } from './GovernanceCollection';
 import { BaseEntity } from '../../shared/interfaces';
 import { Governance } from '../../shared/interfaces/governance/Governance';
@@ -11,8 +11,8 @@ export const create = async (governance: Omit<Governance, keyof BaseEntity>): Pr
 
     const governanceDoc: Governance = {
         id,
-        createdAt: firestore.Timestamp.now(),
-        updatedAt: firestore.Timestamp.now(),
+        createdAt: Timestamp.now(),
+        updatedAt: Timestamp.now(),
         ...governance
     };
 

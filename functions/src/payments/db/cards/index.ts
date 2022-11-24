@@ -7,18 +7,9 @@ import { updateCardInDatabase } from './update';
 
 
 export const cardDb = {
-  /**
-   * Method, used for adding new cards in the firestore.
-   * Requires nice and formatted documents as it does not do any
-   * validation on them. It will return the created card with the
-   * generated values for createdAt, updatedAt and the ID of the document
-   */
+
   add: addCard,
 
-  /**
-   * Returns just one card by it's document ID. If no card is found NotFoundError
-   * will be thrown
-   */
   get: getCard,
 
   /**
