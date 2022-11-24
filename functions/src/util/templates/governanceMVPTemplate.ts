@@ -163,7 +163,8 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
       "RECEIVE_REPORT_PROPOSAL_NOTIFICATION": true,
       "UPDATE_COMMON": true,
       "CREATE_PROJECT": true,
-      "INVITE_TO_CIRCLE": true
+      "INVITE_TO_CIRCLE": true,
+      "CREATE_SUBCOMMON": true
     },
     "proposals": {
       "MEMBER_ADMITTANCE": {
