@@ -21,10 +21,10 @@ import { CircleIndex, CirclesMap } from "../../../shared/interfaces/governance/C
 import { CommonMembersSubcollection } from "../../../commons/db/commonMembers/CommonMembersSubcollection"
 import { generateCirclesDataForCommonMember } from "../../../commons/business/generateCirclesDataForCommonMember"
 import { AssignCircleActionArgs } from "../../../shared/schemas/governance/assignCircle"
-import { firestore } from "firebase-admin"
+import { Transaction } from 'firebase-admin/firestore'
 
 
-export const assignCircleToMemberAction = async (args: AssignCircleActionArgs, transaction: firestore.Transaction, proposalId?: string) => {
+export const assignCircleToMemberAction = async (args: AssignCircleActionArgs, transaction: Transaction, proposalId?: string) => {
 
 
     const { circleId, commonId, userId } = args

@@ -1,5 +1,4 @@
-import admin from 'firebase-admin';
-import Timestamp = admin.firestore.Timestamp;
+import { Timestamp } from 'firebase-admin/firestore';
 import { v4 } from 'uuid';
 
 import { Proposal } from '../../../shared/interfaces/proposals/Proposal';

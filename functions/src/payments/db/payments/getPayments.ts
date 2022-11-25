@@ -1,8 +1,7 @@
-import admin from 'firebase-admin';
 
 import { Payment } from '../../../shared/interfaces/payments/Payment';
 import { PaymentsCollection } from './PaymentsCollection';
-import Query = admin.firestore.Query;
+import { Query } from 'firebase-admin/firestore';
 import { CommonError } from '../../../util/errors';
 import { PAYMENT_STATUSES } from '../../../shared/enums/PAYMENT_STATUSES';
 export interface GetPaymentsOptions {

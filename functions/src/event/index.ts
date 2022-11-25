@@ -10,7 +10,7 @@ import { MemberAdmittance } from '../shared/interfaces/governance/proposals/Memb
 import { PROPOSALS } from '../shared/enums/governance/PROPOSALS';
 import { Proposal } from '../shared/interfaces/proposals/Proposal';
 import { IEvent } from '../shared/interfaces/events/IEvent';
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 import { RUNTIME_OPTIONS, VPC_CONNECTOR } from '../shared/configs/RUNTIME_OPTIONS';
 
 /**
@@ -46,7 +46,7 @@ const processEventObject = async (objectId: string, event: IEvent): Promise<void
       eventType: event.type,
       eventObjectId: objectId,
       userFilter,
-      createdAt: firestore.Timestamp.now(),
+      createdAt: Timestamp.now(),
       seen: [],
     });
   }

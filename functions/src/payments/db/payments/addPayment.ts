@@ -1,6 +1,6 @@
 
 import { v4 } from 'uuid';
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 import { BaseEntity } from '../../../shared/interfaces';
 import { SharedOmit } from '../../../shared/types/SharedOmit';
 import { Payment } from '../../../shared/interfaces/payments/Payment';
@@ -15,8 +15,8 @@ import { PaymentsCollection } from './PaymentsCollection';
 export const addPayment = async (payment: SharedOmit<Payment, keyof BaseEntity>, id?: string): Promise<Payment> => {
   const paymentDoc: Payment = {
     id: id || v4(),
-    createdAt: firestore.Timestamp.now(),
-    updatedAt: firestore.Timestamp.now(),
+    createdAt: Timestamp.now(),
+    updatedAt: Timestamp.now(),
     ...payment
   };
 

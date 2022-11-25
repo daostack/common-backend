@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 import { CommonError } from '../../../util/errors';
 import { IBankAccountDetails } from '../../../shared/interfaces/payments/bankAccountDetails/IBankAccountDetails';
 import { BankAccountDetailsCollection } from './BankAccountDetailsCollection';
@@ -6,8 +6,8 @@ import { BankAccountDetailsCollection } from './BankAccountDetailsCollection';
 
 export const addBankAccountDetails = async (bankAccountDetails: IBankAccountDetails): Promise<IBankAccountDetails> => {
   const bankAccountDetailsDoc: IBankAccountDetails = {
-    createdAt: firestore.Timestamp.now(),
-    updatedAt: firestore.Timestamp.now(),
+    createdAt: Timestamp.now(),
+    updatedAt: Timestamp.now(),
     ...bankAccountDetails
   };
 

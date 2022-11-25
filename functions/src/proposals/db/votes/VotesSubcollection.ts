@@ -10,7 +10,7 @@ export const VotesSubcollection = (proposalId: string) =>
                 return snapshot.data()
             },
 
-            toFirestore(object: Partial<Vote>): FirebaseFirestore.DocumentData {
+            toFirestore(object): FirebaseFirestore.DocumentData {
                 return object;
             }
         });

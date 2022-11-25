@@ -9,7 +9,7 @@ export const PayoutLogCollection = db.collection(COLLECTIONS.PayoutLogs)
     fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): IPayoutLog {
       return snapshot.data() as IPayoutLog;
     },
-    toFirestore(object: IPayoutLog | Partial<IPayoutLog>): FirebaseFirestore.DocumentData {
+    toFirestore(object): FirebaseFirestore.DocumentData {
       return object;
     }
   });

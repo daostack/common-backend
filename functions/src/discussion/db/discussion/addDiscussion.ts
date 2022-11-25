@@ -1,5 +1,5 @@
 import { v4 } from 'uuid';
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 
 import { Discussion } from '../../../shared/interfaces/discussions/Discussion';
 import { SharedOmit } from '../../../shared/types/SharedOmit';
@@ -17,9 +17,9 @@ export const addDiscussion = async (discussion: SharedOmit<Discussion, OmittedDi
 
   const discussionDoc: Discussion = {
     id: v4(),
-    createdAt: firestore.Timestamp.fromDate(new Date()),
-    updatedAt: firestore.Timestamp.fromDate(new Date()),
-    lastMessage: firestore.Timestamp.fromDate(new Date()),
+    createdAt: Timestamp.fromDate(new Date()),
+    updatedAt: Timestamp.fromDate(new Date()),
+    lastMessage: Timestamp.fromDate(new Date()),
     messageCount: 0,
     followers: [],
 

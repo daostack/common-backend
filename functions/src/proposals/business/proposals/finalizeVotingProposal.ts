@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { commonsDb } from '../../../commons/db';
@@ -46,7 +46,7 @@ export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL
 
       proposalsDb.update(proposal.id, {
         state: PROPOSAL_STATE.PASSED,
-        approvalDate: firestore.Timestamp.now()
+        approvalDate: Timestamp.now()
       })
 
       await createEvent({
@@ -74,7 +74,7 @@ export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL
 
       proposalsDb.update(proposal.id, {
         state: PROPOSAL_STATE.PASSED,
-        approvalDate: firestore.Timestamp.now()
+        approvalDate: Timestamp.now()
       })
 
       await createEvent({
@@ -103,7 +103,7 @@ export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL
 
       proposalsDb.update(proposal.id, {
         state: PROPOSAL_STATE.PASSED,
-        approvalDate: firestore.Timestamp.now()
+        approvalDate: Timestamp.now()
       })
 
       await createEvent({
@@ -132,7 +132,7 @@ export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL
 
       proposalsDb.update(proposal.id, {
         state: PROPOSAL_STATE.PASSED,
-        approvalDate: firestore.Timestamp.now()
+        approvalDate: Timestamp.now()
       })
 
       await createEvent({
@@ -161,7 +161,7 @@ export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL
 
       proposalsDb.update(proposal.id, {
         state: PROPOSAL_STATE.PASSED,
-        approvalDate: firestore.Timestamp.now()
+        approvalDate: Timestamp.now()
       })
 
       await createEvent({
@@ -190,7 +190,7 @@ export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL
 
       proposalsDb.update(proposal.id, {
         state: PROPOSAL_STATE.PASSED,
-        approvalDate: firestore.Timestamp.now()
+        approvalDate: Timestamp.now()
       })
 
       await createEvent({
@@ -217,7 +217,7 @@ export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL
 
       proposalsDb.update(proposal.id, {
         state: PROPOSAL_STATE.COMPLETED,
-        approvalDate: firestore.Timestamp.now()
+        approvalDate: Timestamp.now()
       })
 
       return;

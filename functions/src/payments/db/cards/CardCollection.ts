@@ -8,7 +8,7 @@ export const CardCollection = db.collection(COLLECTIONS.Cards)
         fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): ICard {
             return snapshot.data() as ICard;
         },
-        toFirestore(object: ICard | Partial<ICard>): FirebaseFirestore.DocumentData {
+        toFirestore(object): FirebaseFirestore.DocumentData {
             return object;
         }
     });

@@ -1,7 +1,7 @@
 import { responseExecutor } from '../../util/responseExecutor';
 import { createUserValidationSchema } from '../../shared/schemas/createUser';
 import { usersService } from '../services';
-import { auth } from 'firebase-admin';
+import { getAuth } from 'firebase-admin/auth';
 import { CommonError, UnauthorizedError } from '../../util/errors';
 import { userDb } from '../db';
 import { NextFunction, Request, Response } from 'express';
@@ -20,7 +20,7 @@ export const createUser = async (req: Request, res: Response, next: NextFunction
                   const userData = useTest ? {
                         uid: JSON.parse(req.headers.authorization).uid,
                         email: JSON.parse(req.headers.authorization).email,
-                  } : await auth().verifyIdToken(req.headers.authorization);
+                  } : await getAuth().verifyIdToken(req.headers.authorization);
 
                   const userId = userData.uid;
                   const email = userData.email || '';

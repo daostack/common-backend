@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 
 import { BaseEntity } from '../BaseEntity';
 import { SubscriptionPayment } from './SubscriptionPayment';
@@ -31,7 +31,7 @@ export interface Subscription extends BaseEntity {
     /**
      * When the next payment is going to be created
      */
-    dueDate: firestore.Timestamp;
+    dueDate: Timestamp;
 
     /**
      * The currents status of the subscription
@@ -62,10 +62,10 @@ export interface Subscription extends BaseEntity {
     /**
      * The last time the subscription was successfully charged
      */
-    lastChargedAt: firestore.Timestamp | null;
+    lastChargedAt: Timestamp | null;
 
     /**
      * The cancellation date
      */
-    canceledAt: firestore.Timestamp | null;
+    canceledAt: Timestamp | null;
 }

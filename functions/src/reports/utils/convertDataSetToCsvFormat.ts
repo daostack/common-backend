@@ -1,6 +1,5 @@
 /* eslint-disable no-prototype-builtins */
-import admin from 'firebase-admin';
-import Timestamp = admin.firestore.Timestamp;
+import { Timestamp } from 'firebase-admin/firestore';
 
 export const convertDataSetToCsvFormat = (dataSet: Array<Record<string, any>>) => {
     if (!dataSet) return null;

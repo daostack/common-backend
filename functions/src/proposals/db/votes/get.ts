@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Transaction } from 'firebase-admin/firestore';
 import { Vote } from '../../../shared/interfaces';
 import { ArgumentError, CommonError } from '../../../util/errors';
 import { VotesSubcollection } from "../votes/VotesSubcollection"
@@ -35,7 +35,7 @@ async function getVote(payload: GetVote, throws: boolean) {
 
 
 interface GetVoteTransactional {
-    transaction: firestore.Transaction,
+    transaction: Transaction,
     voteId?: string
     userId?: string
     proposalId: string

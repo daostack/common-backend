@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 import { BaseEntity } from '../../../shared/interfaces';
 import { SharedOmit } from '../../../shared/types/SharedOmit';
 
@@ -15,8 +15,8 @@ export const addCard = async (card: SharedOmit<ICard, keyof BaseEntity>, cardId:
   const cardDoc: ICard = {
     id: cardId,
 
-    createdAt: firestore.Timestamp.now(),
-    updatedAt: firestore.Timestamp.now(),
+    createdAt: Timestamp.now(),
+    updatedAt: Timestamp.now(),
 
     ...card,
   };

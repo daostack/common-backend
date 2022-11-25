@@ -1,4 +1,4 @@
-import { auth } from 'firebase-admin';
+import { getAuth } from 'firebase-admin/auth';
 import { leave } from '../../commons/services/leave';
 import { db } from '../../settings';
 import { SUBCOLLECTIONS } from '../../shared/enums/COLLECTIONS';
@@ -18,7 +18,7 @@ export const markAsDeleted = async (user: User) => {
 
     await userDb.update(user.uid, { deleted: true });
 
-    await auth().deleteUser(user.uid)
+    await getAuth().deleteUser(user.uid)
 
     return true;
 }

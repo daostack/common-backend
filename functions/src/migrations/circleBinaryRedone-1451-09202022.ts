@@ -6,7 +6,7 @@ import { GovernanceCollection } from "../governance/db/GovernanceCollection"
 import { ProposalsCollection } from "../proposals/db/proposals/ProposalsCollection"
 import { db } from "../settings"
 import { numberToBinary } from "../util/helpers/circlesBinary"
-import { firestore } from "firebase-admin"
+import { FieldValue } from 'firebase-admin/firestore'
 import { PROPOSALS } from "../shared/enums/governance/PROPOSALS"
 import { GlobalDefinition } from '../shared/interfaces/governance/proposals/BaseProposal'
 import { MemberAdmittance } from "../shared/interfaces/governance/proposals/MemberAdmittance"
@@ -90,7 +90,7 @@ const governanceMigration = async () => {
                                 }, {}
                             )
                         },
-                        circlesIds: firestore.FieldValue.delete()
+                        circlesIds: FieldValue.delete()
                     }, { merge: true })
 
                     if (commonMember.data().allowedProposals.ASSIGN_CIRCLE) {
@@ -103,7 +103,7 @@ const governanceMigration = async () => {
                                             return {
                                                 ...prev,
                                                 [governance.circles[index].id]: true,
-                                                [index]: firestore.FieldValue.delete()
+                                                [index]: FieldValue.delete()
                                             }
                                         }, {}
                                     ))
@@ -122,7 +122,7 @@ const governanceMigration = async () => {
                                             return {
                                                 ...prev,
                                                 [governance.circles[index].id]: true,
-                                                [index]: firestore.FieldValue.delete()
+                                                [index]: FieldValue.delete()
                                             }
                                         }, {}
                                     ))
@@ -168,7 +168,7 @@ const governanceMigration = async () => {
                                                 })
                                             }
                                         },
-                                        [index]: firestore.FieldValue.delete()
+                                        [index]: FieldValue.delete()
                                     }
                                 }
                             }, { merge: true })

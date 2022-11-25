@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 
 import { chargeSubscription } from './charge';
 import { SUBSCRIPTION_STATUS } from '../../shared/enums/SUBSCRIPTION_STATUS';
@@ -12,7 +12,7 @@ export const chargeSubscriptions = async (): Promise<void> => {
   logger.info(`Beginning subscription charging for ${new Date().getDate()}`);
 
   const subscriptionsDueToday = await SubscriptionsCollection
-    .where('dueDate', '<=', firestore.Timestamp.fromMillis(new Date().setHours(23, 59, 59, 999)))
+    .where('dueDate', '<=', Timestamp.fromMillis(new Date().setHours(23, 59, 59, 999)))
     .where('status', 'in', [SUBSCRIPTION_STATUS.Active, SUBSCRIPTION_STATUS.PaymentFailed])
     .get()
 

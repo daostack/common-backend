@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 import { Payment } from '../../../shared/interfaces/payments/Payment';
 import { PaymentsCollection } from './PaymentsCollection';
 
@@ -16,7 +16,7 @@ export const updatePayment = async (payment: Payment, options: Partial<IUpdatePa
   const paymentDoc = {
     ...payment,
 
-    updatedAt: firestore.Timestamp.now()
+    updatedAt: Timestamp.now()
   };
 
   if (options.useSet) {

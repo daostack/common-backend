@@ -19,11 +19,11 @@ import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers"
 import { CommonMembersSubcollection } from "../../../commons/db/commonMembers/CommonMembersSubcollection"
 import { isEmpty } from "lodash"
 import { CreateCircleActionArgs } from "../../../shared/schemas/governance/createCircle"
-import { firestore } from "firebase-admin"
+import { CommonMember } from "../../../shared/interfaces/commons/CommonMember"
+import { Transaction } from 'firebase-admin/firestore';
 
 
-
-export const createCircleAction = async (args: CreateCircleActionArgs, transaction: firestore.Transaction) => {
+export const createCircleAction = async (args: CreateCircleActionArgs, transaction: Transaction) => {
     const { circleDefinition, existingCircleChanges, commonId, includeInProposals, type } = args
 
     const governance = await governanceDb.transactional.get({ commonId, transaction }, true)
@@ -184,7 +184,7 @@ export const createCircleAction = async (args: CreateCircleActionArgs, transacti
         }
     })
 
-    commonMemberCircles.forEach(commonMember => {
+    commonMemberCircles.forEach((commonMember: CommonMember) => {
         const allowedProposals: AllowedProposals = {}
 
         existingCircleChanges.forEach(existing => {

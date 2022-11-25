@@ -1,7 +1,7 @@
 // @ts-nocheck
 // https://github.com/daostack/common-backend/issues/1443
 
-import { firestore } from "firebase-admin"
+import { FieldValue } from 'firebase-admin/firestore'
 import { GovernanceCollection } from "../governance/db/GovernanceCollection"
 import { PaymentsCollection } from "../payments/db/payments/PaymentsCollection"
 import { proposalsDb } from "../proposals/db/proposals"
@@ -58,7 +58,7 @@ const paymentsMigration = async () => {
 
                 return transaction.set(payment.ref, {
                     ...(commonId && { commonId }),
-                    amount: firestore.FieldValue.delete(),
+                    amount: FieldValue.delete(),
                     price: { ...payment.data().amount }
                 }, { merge: true })
             }))
@@ -86,8 +86,8 @@ const subscriptionsMigration = async () => {
 
                 return transaction.set(subscription.ref, {
                     ...(commonId && { commonId }),
-                    metadata: firestore.FieldValue.delete(),
-                    amount: firestore.FieldValue.delete(),
+                    metadata: FieldValue.delete(),
+                    amount: FieldValue.delete(),
                     price: { amount: subscription.data().amount, currency: CURRENCIES.ILS }
                 }, { merge: true })
             }))

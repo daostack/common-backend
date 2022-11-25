@@ -1,4 +1,4 @@
-import { firestore } from "firebase-admin";
+import { Timestamp } from 'firebase-admin/firestore';
 import { v4 } from "uuid";
 import { db } from "../settings";
 import { COLLECTIONS, SUBCOLLECTIONS } from "../shared/enums/COLLECTIONS";
@@ -26,8 +26,8 @@ const generateNewPayment = (payment: Payment, userId: string, paymentId: string)
         },
         type: 'one-time',
         contributionSourceType: CONTRIBUTION_SOURCE_TYPE.COMMON_IMMEDIATE,
-        createdAt: firestore.Timestamp.now(),
-        updatedAt: firestore.Timestamp.now()
+        createdAt: Timestamp.now(),
+        updatedAt: Timestamp.now()
     }
 }
 

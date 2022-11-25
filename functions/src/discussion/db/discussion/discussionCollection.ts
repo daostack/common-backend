@@ -9,7 +9,7 @@ export const discussionCollection = db.collection(COLLECTIONS.Discussion)
             return snapshot.data() as Discussion;
         },
 
-        toFirestore(object: Partial<Discussion>): FirebaseFirestore.DocumentData {
+        toFirestore(object): FirebaseFirestore.DocumentData {
             return object;
         }
     });
