@@ -1,4 +1,4 @@
-import { firestore } from "firebase-admin"
+import { Timestamp } from 'firebase-admin/firestore'
 import { PROPOSALS, PROPOSAL_STATE } from "../../../enums/governance/PROPOSALS"
 import { BaseEntity } from "../../BaseEntity"
 import { Moderation } from "../../Moderation"
@@ -56,13 +56,13 @@ export interface BaseProposal extends BaseEntity {
     votes: CalculatedVotes
 
     data: Record<string, unknown> & {
-        votingExpiresOn: firestore.Timestamp | null
-        discussionExpiresOn: firestore.Timestamp | null
+        votingExpiresOn: Timestamp | null
+        discussionExpiresOn: Timestamp | null
     }
 
     state: PROPOSAL_STATE
 
-    approvalDate: firestore.Timestamp | null
+    approvalDate: Timestamp | null
 
     discussionId: string;
 

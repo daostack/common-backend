@@ -1,5 +1,5 @@
 
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 import { db } from '../../../util';
 import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS'
 import { ISeller } from '../../../shared/interfaces/payments/payme/ISeller';
@@ -9,7 +9,7 @@ export const updateSeller = async (seller: Partial<ISeller>, userId: string): Pr
 
   const sellerDoc = {
     ...seller,
-    updatedAt: firestore.Timestamp.now()
+    updatedAt: Timestamp.now()
   };
 
   logger.info('Updating seller', { updatedSeller: sellerDoc, updatedAt: sellerDoc.updatedAt });

@@ -1,4 +1,4 @@
-import { firestore } from "firebase-admin";
+import { Transaction } from 'firebase-admin/firestore';
 import { CommonMembersSubcollection } from "./CommonMembersSubcollection";
 import { CommonMember } from "../../../shared/interfaces/commons/CommonMember";
 import { ArgumentError, CommonError } from "../../../util/errors";
@@ -29,7 +29,7 @@ async function get(payload: GetCommonMemberQuery, throws: boolean) {
 }
 
 interface GetCommonMemberTransactional {
-    transaction: firestore.Transaction
+    transaction: Transaction
     commonId: string,
     userId: string
 }
@@ -70,7 +70,7 @@ export const getMany = async ({ commonId }: GetManyCommonMemberQuery, throws = t
 }
 
 interface GetCommonMembersTransactional {
-    transaction: firestore.Transaction
+    transaction: Transaction
     commonId: string
 }
 

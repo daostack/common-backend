@@ -1,6 +1,6 @@
 import * as functions from 'firebase-functions';
 import { VPC_CONNECTOR } from '../shared/configs/RUNTIME_OPTIONS';
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 import { commonsDb } from '../commons/db'
 import { CommonsCollection } from "../commons/db/CommonsCollection"
 import { Common } from '../shared/interfaces/commons/Common';
@@ -27,8 +27,8 @@ export const commonScores = functions.runWith(VPC_CONNECTOR).pubsub
       common.score += num(common.proposalCount) * 30
       common.score += num(common.discussionCount) * 10
       common.score += num(common.messageCount) * 1
-      if (common.updatedAt?.seconds) common.score += (firestore.Timestamp.now().seconds - common.updatedAt.seconds) / 86400 * -100
-      if (common.createdAt?.seconds) common.score += (firestore.Timestamp.now().seconds - common.createdAt.seconds) / 86400 * -2
+      if (common.updatedAt?.seconds) common.score += (Timestamp.now().seconds - common.updatedAt.seconds) / 86400 * -100
+      if (common.createdAt?.seconds) common.score += (Timestamp.now().seconds - common.createdAt.seconds) / 86400 * -2
       common.score = num(Math.floor(common.score))
       await commonsDb.update({ score: common.score }, common.id, false)
     }

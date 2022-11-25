@@ -1,4 +1,4 @@
-import admin from 'firebase-admin';
+import { getMessaging } from 'firebase-admin/messaging'
 import moment from 'moment';
 
 import { getCommonLink } from '../util/getCommonLink';
@@ -41,7 +41,7 @@ import { Payment } from '../shared/interfaces/payments/Payment';
 import { getUserFullName } from '../reports/utils/getUserFullName';
 import { getProposalLink } from '../util/getProposalLink';
 
-const messaging = admin.messaging();
+const messaging = getMessaging();
 
 const getNameString = (userData: User) =>
   !userData.firstName && !userData.lastName

@@ -1,4 +1,4 @@
-import { firestore } from "firebase-admin"
+import { Timestamp } from 'firebase-admin/firestore'
 import { UpdateDiscussionMessage } from "../../../shared/schemas/updateDiscussionMessage"
 import { discussionMessageDb } from "../../db"
 
@@ -9,7 +9,7 @@ export const updateDiscussionMessageService = async (payload: UpdateDiscussionMe
         images: payload.images,
         tags: payload.tags,
         ...(typeof payload?.parentId !== 'undefined' && { parentId: payload.parentId }),
-        editedAt: firestore.Timestamp.now()
+        editedAt: Timestamp.now()
     })
 
 }

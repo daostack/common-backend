@@ -1,4 +1,4 @@
-import { firestore } from "firebase-admin";
+import { Transaction } from 'firebase-admin/firestore';
 import { VotesSubcollection } from "../votes/VotesSubcollection"
 import { ArgumentError, NotFoundError } from "../../../util/errors";
 
@@ -18,7 +18,7 @@ export const getManyVotes = async ({ proposalId }: GetManyVotes, throws = false)
 };
 
 interface GetManyVotesTransactional {
-    transaction: firestore.Transaction,
+    transaction: Transaction,
     proposalId: string
 }
 

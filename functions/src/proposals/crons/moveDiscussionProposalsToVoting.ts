@@ -8,7 +8,7 @@ import { genericWhere } from '../../util/db/genericWhere';
 import { isExpired } from '../business';
 import { db } from '../../settings';
 import dayjs from 'dayjs';
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 
 export const moveDiscussionProposalsToVotingCb = async () => {
   const proposals = await genericWhere<Proposal>(ProposalsCollection, { state: PROPOSAL_STATE.DISCUSSION })
@@ -22,7 +22,7 @@ export const moveDiscussionProposalsToVotingCb = async () => {
         await proposalsDb.transactional.update(transaction, proposal.id, {
           state: PROPOSAL_STATE.VOTING,
           data: {
-            votingExpiresOn: firestore.Timestamp.fromDate(dayjs().add(proposal.global.votingDuration, 'h').toDate()),
+            votingExpiresOn: Timestamp.fromDate(dayjs().add(proposal.global.votingDuration, 'h').toDate()),
           }
         })
       })

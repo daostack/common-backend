@@ -16,7 +16,7 @@ export const discussionMessageCollection = db.collection(COLLECTIONS.DiscussionM
 			return snapshot.data() as DiscussionMessage;
 		},
 
-		toFirestore(object: Partial<DiscussionMessage>): FirebaseFirestore.DocumentData {
+		toFirestore(object): FirebaseFirestore.DocumentData {
 			return object;
 		}
 	});

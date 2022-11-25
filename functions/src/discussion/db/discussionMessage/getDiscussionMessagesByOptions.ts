@@ -1,5 +1,4 @@
-import admin from 'firebase-admin';
-import QuerySnapshot = admin.firestore.QuerySnapshot;
+import { Query } from 'firebase-admin/firestore';
 
 import { discussionMessageCollection } from './index';
 import { DiscussionMessage } from '../../../shared/interfaces/discussions/DiscussionMessage';
@@ -12,7 +11,7 @@ interface IGetDiscussionMessagesOptions {
 }
 
 export const getDiscussionMessagesByOptions = async (options: IGetDiscussionMessagesOptions): Promise<DiscussionMessage[]> => {
-    let discussionMessagesQuery: any = discussionMessageCollection;
+    let discussionMessagesQuery: Query = discussionMessageCollection;
 
     if (options.commonId) {
         discussionMessagesQuery = discussionMessagesQuery.where('commonId', '==', options.commonId);
@@ -26,6 +25,6 @@ export const getDiscussionMessagesByOptions = async (options: IGetDiscussionMess
         discussionMessagesQuery = discussionMessagesQuery.where('parentId', '==', options.parentId);
     }
 
-    return (await discussionMessagesQuery.get() as QuerySnapshot<DiscussionMessage>)
-        .docs.map(x => x.data());
+    return (await discussionMessagesQuery.get())
+        .docs.map(x => x.data()) as DiscussionMessage[];
 };

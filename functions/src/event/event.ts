@@ -1,3 +1,4 @@
+import { QueryDocumentSnapshot } from 'firebase-admin/firestore';
 import { Common } from '../shared/interfaces/commons/Common';
 import { Discussion } from '../shared/interfaces/discussions/Discussion';
 import { DiscussionMessage } from '../shared/interfaces/discussions/DiscussionMessage';
@@ -18,7 +19,6 @@ import { FundsAllocation } from '../shared/interfaces/governance/proposals/Funds
 import { CommonMembersSubcollection } from "../commons/db/commonMembers/CommonMembersSubcollection"
 import { ACTIONS } from '../shared/enums/governance/ACTIONS';
 import { User } from '../shared/interfaces';
-import { firestore } from 'firebase-admin';
 import { userDb } from '../users/db';
 import { AssignCircle } from '../shared/interfaces/governance/proposals/AssignCircle';
 import { RemoveCircle } from '../shared/interfaces/governance/proposals/RemoveCircle';
@@ -73,7 +73,7 @@ const limitRecipients = async (discussionOwner: string, discussionId: string, di
   const userFilter: string[] = [];
 
   do {
-    const messages: firestore.QueryDocumentSnapshot<DiscussionMessage>[] =
+    const messages: QueryDocumentSnapshot<DiscussionMessage>[] =
       await discussionMessageDb.getDiscussionMessagsSnapshot(discussionId, NOTIFICATIONS_CONFIG.MESSAGES_LIMIT, lastDoc);
 
     // the last doc from which to start counting the next batch of messages

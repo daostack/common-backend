@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 
 import { updateEntity } from './updateEntity';
 import { ItemType } from '../../shared/types/ItemType';
@@ -32,7 +32,7 @@ export const showContent = async (showContentPayload: ShowContentPayload) => {
     moderation: {
       ...item?.moderation,
       flag: MODERATION_FLAGS.visible,
-      updatedAt: firestore.Timestamp.now(),
+      updatedAt: Timestamp.now(),
       moderator: userId,
     } as Moderation,
   };

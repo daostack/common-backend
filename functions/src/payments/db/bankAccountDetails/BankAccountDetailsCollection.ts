@@ -9,7 +9,7 @@ export const BankAccountDetailsCollection = db.collection(COLLECTIONS.bankAccoun
             return snapshot.data() as IBankAccountDetails;
         },
 
-        toFirestore(object: Partial<IBankAccountDetails>): FirebaseFirestore.DocumentData {
+        toFirestore(object): FirebaseFirestore.DocumentData {
             return object;
         }
     });

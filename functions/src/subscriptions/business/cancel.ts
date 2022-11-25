@@ -3,7 +3,7 @@ import { createEvent } from '../../util/db/eventDbService';
 import { updateSubscription } from '../db/update';
 import { revokeMembership } from './revokeMembership';
 import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 import { SUBSCRIPTION_STATUS } from '../../shared/enums/SUBSCRIPTION_STATUS';
 
 /**
@@ -18,7 +18,7 @@ export const cancelSubscription = async (
     SUBSCRIPTION_STATUS.CanceledByUser
 ): Promise<void> => {
   subscription.status = cancellationReason;
-  subscription.canceledAt = firestore.Timestamp.now();
+  subscription.canceledAt = Timestamp.now();
 
   await updateSubscription(subscription);
 

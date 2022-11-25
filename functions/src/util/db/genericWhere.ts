@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Transaction, CollectionReference, Query } from 'firebase-admin/firestore';
 import { RecursivePartialArrayed } from '../../shared/utils/RecursivePartial';
 import { pathToDelimiter } from '../helpers/pathToDelimiter'
 import { CommonError } from '../errors/CommonError'
@@ -37,17 +37,17 @@ interface QueryOptions {
     first?: number
     last?: number
     after?: number
-    transaction?: firestore.Transaction
+    transaction?: Transaction
 }
 
 export const genericWhere = async <T>(
-    collection: firestore.CollectionReference<T>,
+    collection: CollectionReference<T>,
     query: RecursivePartialArrayed<T>,
     options: QueryOptions = {}
 ): Promise<T[]> => {
     const formattedQueries = pathToDelimiter(query)
 
-    let compoundQuery: firestore.Query<T> = collection;
+    let compoundQuery: Query<T> = collection;
 
     Object.entries(formattedQueries).forEach(([key, value]) => {
         if (isArray(value)) compoundQuery = compoundQuery.where(key, "in", value)

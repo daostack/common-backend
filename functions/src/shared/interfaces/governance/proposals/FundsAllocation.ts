@@ -2,14 +2,14 @@ import { PROPOSALS } from "../../../enums/governance/PROPOSALS"
 import { FUNDING_ALLOCATION_STATUS } from "../../../enums/FUNDING_ALLOCATION_STATUS"
 import { BaseProposal } from "./BaseProposal"
 import { DocInfo } from "../../payments/DocInfo"
-import { firestore } from "firebase-admin"
+import { Timestamp } from 'firebase-admin/firestore'
 import { FundsAllocationArgs } from "../../../schemas/governance/fundsAllocation"
 
 
 export interface FundsAllocation extends BaseProposal {
     data: {
-        votingExpiresOn: firestore.Timestamp | null
-        discussionExpiresOn: firestore.Timestamp | null
+        votingExpiresOn: Timestamp | null
+        discussionExpiresOn: Timestamp | null
         args: FundsAllocationArgs
         legal: {
             payoutDocs: DocInfo[]
@@ -25,9 +25,9 @@ export interface FundsAllocation extends BaseProposal {
 
             invoicesNotUploadedNotificationsCounter: number
 
-            trusteeApprovedAt: firestore.Timestamp | null
+            trusteeApprovedAt: Timestamp | null
 
-            withdrawnAt: firestore.Timestamp | null,
+            withdrawnAt: Timestamp | null,
         }
     },
     type: PROPOSALS.FUNDS_ALLOCATION

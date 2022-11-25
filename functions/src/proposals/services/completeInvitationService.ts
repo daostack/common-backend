@@ -1,4 +1,4 @@
-import { firestore } from "firebase-admin";
+import { Timestamp } from 'firebase-admin/firestore';
 import { db } from "../../settings";
 import { CircleInvitation } from "../../shared/interfaces/invitations/CircleInvitation";
 import { INVITATION_STATUS, INVITATION_TYPES } from "../../shared/interfaces/invitations/Invitation";
@@ -20,7 +20,7 @@ export const completeInvitationService = async (invitation: InvitationTypes, acc
 
                 await invitationsDb.update(invitation.id, {
                     status: INVITATION_STATUS.ACCEPTED,
-                    acceptedAt: firestore.Timestamp.now()
+                    acceptedAt: Timestamp.now()
                 })
             } catch (e) {
                 logger.error("An error occured completing invitation, marking as expired", { invitation, error: e })
@@ -31,7 +31,7 @@ export const completeInvitationService = async (invitation: InvitationTypes, acc
         } else {
             await invitationsDb.update(invitation.id, {
                 status: INVITATION_STATUS.DECLINED,
-                declinedAt: firestore.Timestamp.now()
+                declinedAt: Timestamp.now()
             })
         }
     }

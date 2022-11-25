@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 
 import { BaseEntity } from '../../../shared/interfaces';
 import { Vote } from '../../../shared/interfaces/Vote';
@@ -15,8 +15,8 @@ export const addVote = async ({ vote }: AddVote) => {
 
     const voteDoc: Vote = {
         id: v4(),
-        createdAt: firestore.Timestamp.fromDate(new Date()),
-        updatedAt: firestore.Timestamp.fromDate(new Date()),
+        createdAt: Timestamp.fromDate(new Date()),
+        updatedAt: Timestamp.fromDate(new Date()),
         ...vote,
     };
 

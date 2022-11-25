@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { WriteResult } from 'firebase-admin/firestore';
 
 import { ArgumentError } from '../../../util/errors';
 import { ProposalsCollection } from './ProposalsCollection';
@@ -11,7 +11,7 @@ import { ProposalsCollection } from './ProposalsCollection';
  *
  * @throws { ArgumentError } - If the proposal ID is not provided
  */
-export const deleteProposal = async (proposalId: string): Promise<firestore.WriteResult> => {
+export const deleteProposal = async (proposalId: string): Promise<WriteResult> => {
     if (!proposalId)
         throw new ArgumentError('proposalId');
 

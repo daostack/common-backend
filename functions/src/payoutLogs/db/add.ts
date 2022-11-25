@@ -1,5 +1,5 @@
 import { v4 } from 'uuid';
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 import { IPayoutLog } from '../../shared/interfaces/IPayoutLog';
 import { BaseEntity } from '../../shared/interfaces';
 import { PayoutLogCollection } from './index';
@@ -13,8 +13,8 @@ import { PayoutLogCollection } from './index';
 export const addPayoutLog = async (payoutLog: Omit<IPayoutLog, keyof BaseEntity>): Promise<IPayoutLog> => {
   const payoutLogDoc: IPayoutLog = {
     id: v4(),
-    createdAt: firestore.Timestamp.fromDate(new Date()),
-    updatedAt: firestore.Timestamp.fromDate(new Date()),
+    createdAt: Timestamp.fromDate(new Date()),
+    updatedAt: Timestamp.fromDate(new Date()),
     ...payoutLog
   };
 

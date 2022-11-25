@@ -1,4 +1,4 @@
-import admin from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 
 import { createEvent } from '../../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
@@ -18,7 +18,7 @@ export const trusteeDecisionPayoutDocs = async ({ approved, proposalId, rejectio
                 data: {
                     tracker: {
                         status: FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL,
-                        trusteeApprovedAt: admin.firestore.Timestamp.now()
+                        trusteeApprovedAt: Timestamp.now()
                     }
                 }
             })

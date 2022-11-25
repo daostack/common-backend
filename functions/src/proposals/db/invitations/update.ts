@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 
 import { Invitation } from '../../../shared/interfaces/invitations/Invitation';
 import { getInvitation } from './get';
@@ -12,7 +12,7 @@ type UpdatableInvitationFields = RecursivePartial<Pick<Invitation, 'acceptedAt' 
 export const updateInvitation = async (invitationId: string, InvitationUpdate: UpdatableInvitationFields) => {
     await getInvitation({ invitationId }, true);
 
-    const InvitationDoc = { ...InvitationUpdate, updatedAt: firestore.Timestamp.now(), };
+    const InvitationDoc = { ...InvitationUpdate, updatedAt: Timestamp.now(), };
 
     await InvitationsCollection.doc(invitationId).set(InvitationDoc as Invitation, { merge: true });
 

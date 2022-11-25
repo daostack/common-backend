@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Query } from 'firebase-admin/firestore';
 
 import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
 import { GetSubscriptionsOptions } from '../../shared/interfaces/subscriptions/GetSubscriptionsOptions';
@@ -10,7 +10,7 @@ import { SubscriptionsCollection } from './SubscriptionsCollection';
  * @param options - The options for filtering the subscriptions
  */
 export const getSubscriptions = async (options: GetSubscriptionsOptions): Promise<Subscription[]> => {
-  let subscriptionsQuery: firestore.Query<Subscription> = SubscriptionsCollection;
+  let subscriptionsQuery: Query<Subscription> = SubscriptionsCollection;
 
   if (options.userId) {
     subscriptionsQuery = subscriptionsQuery.where('userId', '==', options.userId);

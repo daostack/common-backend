@@ -1,5 +1,5 @@
 import { RequestHandler } from 'express';
-import { auth } from 'firebase-admin';
+import { getAuth } from 'firebase-admin/auth';
 
 import { CommonError, UnauthorizedError } from '../errors';
 import { ERROR_CODES } from '../../shared/enums/ERROR_CODES';
@@ -17,7 +17,7 @@ export const authenticate: RequestHandler = async (req, _res, next) => {
       if (process.env.NODE_ENV === ENVIRONMENTS.LOCAL) logger.warn(`Testing authorization is being used! ${req.requestId}`);
 
       try {
-        userId = (await auth().verifyIdToken(req.headers.authorization)).uid
+        userId = (await getAuth().verifyIdToken(req.headers.authorization)).uid
       } catch (e) {
         if (process.env.NODE_ENV === ENVIRONMENTS.LOCAL) {
           userId = JSON.parse(req.headers.authorization).uid

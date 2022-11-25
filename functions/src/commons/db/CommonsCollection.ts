@@ -9,7 +9,7 @@ export const CommonsCollection = db.collection(COLLECTIONS.Commons)
             return snapshot.data()
         },
 
-        toFirestore(object: Partial<Common>): FirebaseFirestore.DocumentData {
+        toFirestore(object): FirebaseFirestore.DocumentData {
             return object;
         }
     });

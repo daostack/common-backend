@@ -1,4 +1,4 @@
-import { firestore } from "firebase-admin"
+import { Timestamp } from 'firebase-admin/firestore';
 import { BaseEntity } from "../BaseEntity"
 
 export enum INVITATION_STATUS {
@@ -20,11 +20,11 @@ export interface Invitation extends BaseEntity {
 
     inviteeId: string
 
-    expiresAt: firestore.Timestamp
+    expiresAt: Timestamp
 
-    acceptedAt: firestore.Timestamp | null
+    acceptedAt: Timestamp | null
 
-    declinedAt: firestore.Timestamp | null
+    declinedAt: Timestamp | null
 
     status: INVITATION_STATUS
 

@@ -1,4 +1,5 @@
-import admin from 'firebase-admin';
+import { cert, initializeApp } from 'firebase-admin/app';
+import { getFirestore } from 'firebase-admin/firestore';
 
 import { env } from './shared/configs/env';
 import { ADMIN_KEYS } from './shared/configs/ADMIN_KEYS';
@@ -13,8 +14,8 @@ export const baseUrl = env.endpoints.base;
 export const REDISHOST = env.redis.REDISHOST;
 export const REDISPORT = env.redis.REDISPORT;
 
-admin.initializeApp({
-  credential: admin.credential.cert(ADMIN_KEYS as unknown as string),
+initializeApp({
+  credential: cert(ADMIN_KEYS as unknown as string),
   databaseURL
 });
 
@@ -28,7 +29,7 @@ const getSecretFn = async (secretName: string) => {
 };
 
 
-export const db = admin.firestore();
+export const db = getFirestore();
 export const getSecret = getSecretFn;
 
 db.settings({

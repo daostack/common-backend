@@ -10,7 +10,7 @@ export const CommonMembersSubcollection = (commonId: string) =>
                 return snapshot.data()
             },
 
-            toFirestore(object: Partial<CommonMember>): FirebaseFirestore.DocumentData {
+            toFirestore(object): FirebaseFirestore.DocumentData {
                 return object;
             }
         });

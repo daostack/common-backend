@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 
 import { updateEntity } from './updateEntity';
 import { MODERATION_FLAGS } from '../../shared/enums/MODERATION_FLAGS';
@@ -28,7 +28,7 @@ export const reportContent = async (reportContentPayload: ReportContentPayload) 
       flag: MODERATION_FLAGS.reported,
       reasons: moderationData.reasons.split(',') || [],
       moderatorNote: moderationData.moderatorNote || '',
-      updatedAt: firestore.Timestamp.now(),
+      updatedAt: Timestamp.now(),
       moderator: [''],
       reporter: userId || "anonymous"
     },

@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Timestamp, Transaction } from 'firebase-admin/firestore';
 import { CommonUpdate } from '../../shared/interfaces/commons/Common';
 import { CommonsCollection } from "./CommonsCollection"
 
@@ -14,11 +14,11 @@ export const update = async (common: CommonUpdate, commonId: string, setUpdatedA
     delete common.reservedBalance;
     delete common.raised;
 
-    const updatingCommonEntity: { updatedAt?: firestore.Timestamp } & CommonUpdate = {
+    const updatingCommonEntity: { updatedAt?: Timestamp } & CommonUpdate = {
         ...common,
     };
 
-    if (setUpdatedAt) updatingCommonEntity.updatedAt = firestore.Timestamp.now(),
+    if (setUpdatedAt) updatingCommonEntity.updatedAt = Timestamp.now(),
 
         await CommonsCollection
             .doc(commonId)
@@ -27,16 +27,16 @@ export const update = async (common: CommonUpdate, commonId: string, setUpdatedA
     return updatingCommonEntity;
 };
 
-export const updateCommonTransactional = async (transaction: firestore.Transaction, common: CommonUpdate, commonId: string, setUpdatedAt = true): Promise<CommonUpdate> => {
+export const updateCommonTransactional = async (transaction: Transaction, common: CommonUpdate, commonId: string, setUpdatedAt = true): Promise<CommonUpdate> => {
     delete common.balance;
     delete common.reservedBalance;
     delete common.raised;
 
-    const updatingCommonEntity: { updatedAt?: firestore.Timestamp } & CommonUpdate = {
+    const updatingCommonEntity: { updatedAt?: Timestamp } & CommonUpdate = {
         ...common,
     };
 
-    if (setUpdatedAt) updatingCommonEntity.updatedAt = firestore.Timestamp.now(),
+    if (setUpdatedAt) updatingCommonEntity.updatedAt = Timestamp.now(),
 
         transaction.set(CommonsCollection
             .doc(commonId), updatingCommonEntity, { merge: true })

@@ -1,5 +1,4 @@
-import admin from 'firebase-admin';
-import Timestamp = admin.firestore.Timestamp;
+import { Timestamp } from 'firebase-admin/firestore';
 
 import { User } from '../../shared/interfaces/User';
 import { UserCollection } from './UserCollection';
