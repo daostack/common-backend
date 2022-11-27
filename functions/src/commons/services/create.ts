@@ -29,7 +29,10 @@ export const create = async (payload: CreateCommonPayload) => {
         useDSG,
         useHierarchy,
         unstructuredRules,
-        memberAdmittanceOptions
+        memberAdmittanceOptions,
+        gallery,
+        video,
+        tags
     } = payload;
 
     if (!useTemplate) {
@@ -43,6 +46,9 @@ export const create = async (payload: CreateCommonPayload) => {
             founderId: userId,
             searchable,
             links,
+            gallery,
+            video,
+            tags,
 
             raised: 0,
             balance: 0,
