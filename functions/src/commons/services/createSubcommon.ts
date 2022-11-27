@@ -26,7 +26,10 @@ export const createSubcommon = async (payload: CreateSubCommonPayload) => {
         byline,
         description,
         links,
-        unstructuredRules
+        unstructuredRules,
+        gallery,
+        video,
+        tags
     } = payload;
 
     const common = await commonsDb.add({
@@ -37,6 +40,9 @@ export const createSubcommon = async (payload: CreateSubCommonPayload) => {
         founderId: userId,
         searchable: false,
         links,
+        gallery,
+        video,
+        tags,
 
         raised: 0,
         balance: 0,

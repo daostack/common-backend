@@ -24,10 +24,13 @@ export interface Common extends BaseEntity {
      */
     image: string;
 
-    /**
-     * List of links, that the common provided
-     */
     links: Link[];
+
+    gallery: Link[];
+
+    tags: string[];
+
+    video: Link | null
 
     /**
     * Will this common appear in the search results page
@@ -36,7 +39,7 @@ export interface Common extends BaseEntity {
 
     /**
      * The currently available funds of
-     * the common in cents
+     * the common in ILS
      */
     balance: number;
 
