@@ -16,7 +16,10 @@ export const createProjectActionArgs = object({
         'description',
         'image',
         'links',
-        'unstructuredRules'
+        'unstructuredRules',
+        'gallery',
+        'video',
+        'tags'
     ]).required(),
 
     commonMembersToAdd: array().of(string().uuid().defined()).default([]),

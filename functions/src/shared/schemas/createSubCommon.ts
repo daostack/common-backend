@@ -2,7 +2,6 @@ import { string, object, array, InferType } from 'yup';
 import { unstructuredRule } from './governance/governanceTemplate/unstructuredRules';
 import { link } from './link';
 
-
 export const createSubCommon = object({
   userId: string().required(),
 
@@ -19,6 +18,12 @@ export const createSubCommon = object({
   description: string().default(''),
 
   links: array(link).default([]).optional(),
+
+  video: link.default(null).optional(),
+
+  gallery: array(link).default([]).optional(),
+
+  tags: array(string().required()).default([]),
 
   unstructuredRules: array().of(unstructuredRule).min(1).max(32).required()
 
