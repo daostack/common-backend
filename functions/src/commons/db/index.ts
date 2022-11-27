@@ -1,7 +1,7 @@
 
 import { add, addCommonTransactional } from './add';
 import { update, updateCommonTransactional } from './update';
-import { get, getCommonTransactional } from './get';
+import { get, getCommonTransactional, getSubcommonByCircleId } from './get';
 import { search } from './search';
 
 
@@ -10,6 +10,7 @@ export const commonsDb = {
     update,
     search,
     get,
+    getSubcommonByCircleId,
 
     transactional: {
         update: updateCommonTransactional,

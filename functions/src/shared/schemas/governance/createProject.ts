@@ -1,4 +1,4 @@
-import { array, object, InferType, string } from 'yup'
+import { object, InferType, string } from 'yup'
 import { createSubCommon } from '../createSubCommon'
 import { createCircleActionArgs } from './createCircle'
 
@@ -21,8 +21,6 @@ export const createProjectActionArgs = object({
         'video',
         'tags'
     ]).required(),
-
-    commonMembersToAdd: array().of(string().uuid().defined()).default([]),
 
     commonId: string().uuid().required(),
 
