@@ -48,7 +48,7 @@ export const calculateTotalMembersWithVotingRights = async (
             proposalWeights = proposalDefinition.global.weights
         }
 
-        return commonMembersRef.reduce((accumulated, commonMember) => {
+        return commonMembersRef.reduce((accumulated: number, commonMember: CommonMember) => {
             if (proposalWeights.find(({ circles }) => commonMember.circles.bin & circles.bin)) return accumulated + 1
             return accumulated
         }, 0)

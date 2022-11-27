@@ -1,8 +1,8 @@
-import { firestore } from "firebase-admin";
+import { Timestamp } from 'firebase-admin/firestore';
 
 export interface INotificationModel {
     userFilter: string[];
-    createdAt: firestore.Timestamp;
+    createdAt: Timestamp;
     eventObjectId: string;
     eventType: string;
     eventId: string;

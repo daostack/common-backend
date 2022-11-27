@@ -1,4 +1,4 @@
-import { firestore } from "firebase-admin";
+import { Timestamp } from 'firebase-admin/firestore';
 import { v4 } from "uuid";
 import { CommonMembersSubcollection } from "./CommonMembersSubcollection";
 import { CommonMember } from '../../../shared/interfaces/commons/CommonMember';
@@ -14,7 +14,7 @@ export const add = async ({ commonId, commonMember }: AddCommonMember) => {
 
     const memberDoc = {
         id,
-        joinedAt: firestore.Timestamp.now(),
+        joinedAt: Timestamp.now(),
         tokenBalance: 0,
         ...commonMember
     }

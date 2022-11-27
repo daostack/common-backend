@@ -1,9 +1,7 @@
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 
 import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
-import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
-
-const db = firestore();
+import { SubscriptionsCollection } from './SubscriptionsCollection';
 
 /**
  * Updates subscription in the firestore using .update()
@@ -12,11 +10,11 @@ const db = firestore();
  * @param subscriptionId - **Optional** - The id of the subscription. If not provided the id from the subscription object will be used
  */
 export const updateSubscription = async (subscription: Subscription, subscriptionId?: string): Promise<Subscription> => {
-  subscription.updatedAt = firestore.Timestamp.now();
+  subscription.updatedAt = Timestamp.now();
 
-  await db.collection(COLLECTIONS.Subscriptions)
+  await SubscriptionsCollection
     .doc(subscriptionId || subscription.id)
-    .update(subscription);
+    .set(subscription, { merge: true });
 
   return subscription
 };

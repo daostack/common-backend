@@ -5,7 +5,7 @@ import { proposalsDb } from "../../db/proposals"
 import { ProposalsCollection } from '../../db/proposals/ProposalsCollection';
 import { votesSubcollectionDb } from "../../db/votes"
 import { CommonMember } from "../../../shared/interfaces/commons/CommonMember"
-import { firestore } from "firebase-admin"
+import { Transaction } from 'firebase-admin/firestore'
 import { Vote } from "../../../shared/interfaces"
 import { CirclesMap } from "../../../shared/interfaces/governance/Circles";
 
@@ -13,7 +13,7 @@ interface ResetVotes {
     commonId: string,
     proposalId: string
     commonMember: CommonMember,
-    transaction: firestore.Transaction
+    transaction: Transaction
 }
 
 export const resetVoteForUserOnProposals = async ({ proposalId, commonId, commonMember, transaction }: ResetVotes) => {

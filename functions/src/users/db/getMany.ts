@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Query } from 'firebase-admin/firestore';
 
 import { CommonError } from '../../util/errors';
 import { UserCollection } from './UserCollection';
@@ -11,7 +11,7 @@ import { IGetUsersOptions } from '../../shared/interfaces/IGetUsersOptions';
  * @param options - List of params that all of the returned user must match
  */
 export const getUsers = async (options: IGetUsersOptions): Promise<User[]> => {
-  let usersQuery: firestore.Query<User> = UserCollection;
+  let usersQuery: Query = UserCollection;
 
   // Validators and warners
   if (options.sortByAsc && options.sortByDesc) {
@@ -61,6 +61,6 @@ export const getUsers = async (options: IGetUsersOptions): Promise<User[]> => {
     }
   }
 
-  return (await usersQuery.get() as firestore.QuerySnapshot<User>)
-    .docs.map(x => x.data());
+  return (await usersQuery.get())
+    .docs.map(x => x.data()) as User[];
 };

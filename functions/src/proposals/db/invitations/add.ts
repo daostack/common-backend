@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 
 import { BaseEntity } from '../../../shared/interfaces';
 import { v4 } from 'uuid';
@@ -14,8 +14,8 @@ export const addInvitation = async ({ invitation }: AddInvitationTypes) => {
 
     const invitationDoc = {
         id: v4(),
-        createdAt: firestore.Timestamp.now(),
-        updatedAt: firestore.Timestamp.now(),
+        createdAt: Timestamp.now(),
+        updatedAt: Timestamp.now(),
         ...invitation,
     } as InvitationTypes;
 

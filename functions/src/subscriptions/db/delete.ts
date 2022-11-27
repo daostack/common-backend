@@ -1,11 +1,10 @@
-import admin from 'firebase-admin';
-import WriteResult = admin.firestore.WriteResult;
+import { WriteResult, getFirestore } from 'firebase-admin/firestore';
 
 import { Nullable } from '../../shared/types/Nullable';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { CommonError } from '../../util/errors';
 
-const db = admin.firestore();
+const db = getFirestore();
 
 /**
  * Deletes subscription

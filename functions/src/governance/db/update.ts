@@ -1,5 +1,4 @@
-import admin, { firestore } from 'firebase-admin';
-import Transaction = admin.firestore.Transaction;
+import { Timestamp, Transaction } from 'firebase-admin/firestore';
 
 
 import { Governance } from '../../shared/interfaces/governance/Governance';
@@ -14,7 +13,7 @@ type UpdatableGovernanceFields = RecursivePartial<Omit<Governance, 'commonId' | 
 export const updateGovernance = async (governanceId: string, governanceUpdate: UpdatableGovernanceFields) => {
     await get({ governanceId }, true);
 
-    const governanceDoc = { ...governanceUpdate, updatedAt: firestore.Timestamp.now(), };
+    const governanceDoc = { ...governanceUpdate, updatedAt: Timestamp.now(), };
 
     await GovernanceCollection.doc(governanceId).set(governanceDoc as Governance, { merge: true });
 
@@ -31,7 +30,7 @@ export const updateGovernanceTransactional = async (
 ) => {
     const governanceDoc = {
         ...governanceUpdate,
-        updatedAt: firestore.Timestamp.now(),
+        updatedAt: Timestamp.now(),
     };
 
     transaction.set<Governance>(GovernanceCollection.doc(governanceId), governanceDoc as Governance, { merge: true });

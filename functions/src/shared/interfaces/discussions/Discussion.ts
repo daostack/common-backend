@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 import { Link } from '../../schemas/link';
 
 import { BaseEntity } from '../BaseEntity';
@@ -28,7 +28,7 @@ export interface Discussion extends BaseEntity {
   /**
    * When was the last message sent in this discussion
    */
-  lastMessage: firestore.Timestamp;
+  lastMessage: Timestamp;
 
   /**
    * File URLs the discussion owner added in discussion creation

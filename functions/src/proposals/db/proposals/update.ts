@@ -1,5 +1,4 @@
-import admin, { firestore } from 'firebase-admin';
-import Transaction = admin.firestore.Transaction;
+import { Timestamp, Transaction } from 'firebase-admin/firestore';
 
 import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
 import { getProposal } from './get';
@@ -13,7 +12,7 @@ type UpdatableProposalFields = RecursivePartial<Pick<Proposal, 'votes' | 'state'
 export const updateProposal = async (proposalId: string, proposalUpdate: UpdatableProposalFields) => {
     await getProposal(proposalId, true);
 
-    const proposalDoc = { ...proposalUpdate, updatedAt: firestore.Timestamp.now(), };
+    const proposalDoc = { ...proposalUpdate, updatedAt: Timestamp.now(), };
 
     await ProposalsCollection.doc(proposalId).set(proposalDoc as Proposal, { merge: true });
 
@@ -30,7 +29,7 @@ export const updateProposalTransactional = async (
 ) => {
     const proposalDoc = {
         ...proposalUpdate,
-        updatedAt: firestore.Timestamp.now(),
+        updatedAt: Timestamp.now(),
     };
 
     transaction.set<Proposal>(ProposalsCollection.doc(proposalId), proposalDoc as Proposal, { merge: true });

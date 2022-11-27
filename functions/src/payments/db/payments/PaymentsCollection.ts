@@ -9,7 +9,7 @@ export const PaymentsCollection = db.collection(COLLECTIONS.Payments)
             return snapshot.data() as Payment;
         },
 
-        toFirestore(object: Payment | Partial<Payment>): FirebaseFirestore.DocumentData {
+        toFirestore(object): FirebaseFirestore.DocumentData {
             return object;
         }
     });

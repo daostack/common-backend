@@ -1,6 +1,6 @@
 import { Nullable } from '../shared/types/Nullable';
 import { db as settingsDb } from '../settings';
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 
 export const db = settingsDb;
 
@@ -9,8 +9,8 @@ export const isNullOrUndefined = (obj: Nullable<any>): boolean =>
   obj === undefined;
 
 export const convertTimestampToDate = <T extends Record<string, any>>(obj: T & {
-  createdAt: firestore.Timestamp;
-  updatedAt: firestore.Timestamp;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
 }): T => {
   return {
     ...obj,

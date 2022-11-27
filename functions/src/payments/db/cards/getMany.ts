@@ -1,7 +1,7 @@
 import { ICard } from '../../../shared/interfaces/payments/cards/ICard';
 import { CardCollection } from './CardCollection';
 import { IGetCardsOptions } from '../../../shared/interfaces/payments/cards/IGetCardsOptions';
-import { firestore } from 'firebase-admin';
+import { Query } from 'firebase-admin/firestore';
 
 /**
  * Returns all cards matching the chosen options
@@ -9,7 +9,7 @@ import { firestore } from 'firebase-admin';
  * @param options - The options for filtering the cards
  */
 export const getCards = async (options: IGetCardsOptions): Promise<ICard[]> => {
-  let cardsQuery: firestore.Query<ICard> = CardCollection;
+  let cardsQuery: Query<ICard> = CardCollection;
 
   if (options.ownerId) {
     cardsQuery = cardsQuery.where('ownerId', '==', options.ownerId);

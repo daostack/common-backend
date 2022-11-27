@@ -9,7 +9,7 @@ export const SellersCollection = db.collection(COLLECTIONS.Sellers)
             return snapshot.data() as ISeller;
         },
 
-        toFirestore(object: ISeller | Partial<ISeller>): FirebaseFirestore.DocumentData {
+        toFirestore(object): FirebaseFirestore.DocumentData {
             return object;
         }
     });

@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 import { v4 } from 'uuid';
 import { createSubscriptionPayment } from '../handlers/createSubscriptionPayment';
 import { commonsDb } from '../../commons/db';
@@ -45,7 +45,7 @@ export const createSubscription = async ({
     cardId,
     contributionSourceType,
 
-    dueDate: startAt ? firestore.Timestamp.fromDate(startAt) : firestore.Timestamp.now(),
+    dueDate: startAt ? Timestamp.fromDate(startAt) : Timestamp.now(),
 
     price,
 

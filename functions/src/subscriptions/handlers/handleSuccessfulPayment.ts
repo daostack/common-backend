@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 import moment from 'moment';
 
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
@@ -50,7 +50,7 @@ export const handleSuccessfulSubscriptionPayment = async (subscription: Subscrip
 
   // Update the date only if it is in the past (it should always be!)
   if (moment(subscription.dueDate.toDate()).isSameOrBefore(new Date(), 'day')) {
-    subscription.dueDate = firestore.Timestamp.fromDate(addMonth(subscription.dueDate));
+    subscription.dueDate = Timestamp.fromDate(addMonth(subscription.dueDate));
   } else {
     logger.error(
       `Trying to update due date that is in the future 
@@ -62,7 +62,7 @@ export const handleSuccessfulSubscriptionPayment = async (subscription: Subscrip
 
   // Update metadata about the subscription
   subscription.charges = (subscription.charges || 0) + 1;
-  subscription.lastChargedAt = firestore.Timestamp.now();
+  subscription.lastChargedAt = Timestamp.now();
   subscription.paymentFailures = [];
 
   // Update the commons balance

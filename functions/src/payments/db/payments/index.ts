@@ -2,7 +2,6 @@ import { addPayment } from './addPayment';
 import { updatePayment } from './updatePayment';
 import { getPayments } from './getPayments';
 import { getPayment } from './getPayment';
-import { deletePayment } from './deletePayment';
 
 
 export const paymentDb = {
@@ -29,10 +28,4 @@ export const paymentDb = {
    * Update existing payment in the database
    */
   update: updatePayment,
-
-  /**
-   * Delete payment from the payments collection and
-   * created deleted entity for it
-   */
-  delete: deletePayment
 };

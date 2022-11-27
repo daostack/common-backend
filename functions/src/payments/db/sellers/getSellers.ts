@@ -1,5 +1,4 @@
-import admin from 'firebase-admin';
-import QuerySnapshot = admin.firestore.QuerySnapshot;
+import { Query } from 'firebase-admin/firestore';
 import { ArgumentError, CommonError } from '../../../util/errors';
 import { ISeller } from '../../../shared/interfaces/payments/payme/ISeller';
 import { SellersCollection } from './SellersCollection';
@@ -14,15 +13,15 @@ export const getSellers = async (options: getSellersOptions, throwErr = true): P
     throw new ArgumentError('Missing args');
   }
 
-  let sellersQuery: any = SellersCollection;
+  let sellersQuery: Query = SellersCollection;
 
   if (options.status) {
     sellersQuery = sellersQuery.where('status', '==', options.status);
   }
 
   try {
-    let sellers: ISeller[] = (await sellersQuery.get() as QuerySnapshot<ISeller>).docs.map(seller => seller.data());
-    return sellers;
+    const sellers = (await sellersQuery.get()).docs.map(seller => seller.data());
+    return sellers as ISeller[];
   } catch (e) {
     if (throwErr) throw new CommonError('Could not get Sellers', e);
     return []

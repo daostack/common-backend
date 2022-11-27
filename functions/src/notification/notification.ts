@@ -1,4 +1,4 @@
-import admin from 'firebase-admin';
+import { getMessaging } from 'firebase-admin/messaging'
 import moment from 'moment';
 
 import { getCommonLink } from '../util/getCommonLink';
@@ -13,6 +13,7 @@ import { discussionMessageDb } from '../discussion/db';
 import { discussionDb } from '../discussion/db/index';
 import { Common } from '../shared/interfaces/commons/Common';
 import { Discussion } from '../shared/interfaces/discussions/Discussion';
+import { DiscussionMessage } from '../shared/interfaces/discussions/DiscussionMessage';
 import { ICard } from '../shared/interfaces/payments/cards/ICard';
 import { Subscription } from '../shared/interfaces/subscriptions/Subscription';
 import { User } from '../shared/interfaces/User';
@@ -40,8 +41,11 @@ import { DeleteCommon } from '../shared/interfaces/governance/proposals/DeleteCo
 import { Payment } from '../shared/interfaces/payments/Payment';
 import { getUserFullName } from '../reports/utils/getUserFullName';
 import { getProposalLink } from '../util/getProposalLink';
+import { formatPrice } from '../reports/utils/formatPrice';
+import { getDiscussionLink } from '../util/getDiscussionLink';
+import { getDiscussionMessageLink } from '../util/getDiscussionMessageLink';
 
-const messaging = admin.messaging();
+const messaging = getMessaging();
 
 const getNameString = (userData: User) =>
   !userData.firstName && !userData.lastName
@@ -508,6 +512,7 @@ export const notifyData: Record<string, IEventObject> = {
   [EVENT_TYPES.MESSAGE_CREATED]: {
     data: async (messageId: string) => {
       const discussionMessage = await discussionMessageDb.getDiscussionMessage(messageId, true);
+      const discussion = await discussionDb.getDiscussion(discussionMessage.discussionId, true);
       const commonId = discussionMessage.commonId
         || (await proposalsDb.get(discussionMessage.discussionId, true))?.data.args.commonId;
 
@@ -515,10 +520,23 @@ export const notifyData: Record<string, IEventObject> = {
         ? `Discussions/${commonId}/${discussionMessage.discussionId}`
         : `ProposalScreen/${commonId}/${discussionMessage.discussionId}/1`; // 1 is tabIndex of chats in ProposalScreen
 
+      let reciever = undefined;
+
+      try {
+        if (discussionMessage.parentId) {
+          const recieverId = (await discussionMessageDb.getDiscussionMessage(discussionMessage.parentId, true)).ownerId
+          reciever = await userDb.get(recieverId, true)
+        };
+
+      } catch (e) { logger.error('reciever not found', { discussionMessage }) }
+
       return {
         sender: (await userDb.get(discussionMessage.ownerId, true)),
+        reciever,
+        discussionMessage,
         commonData: (await commonsDb.get(commonId, true)),
-        path
+        path,
+        discussion
       };
     },
     notification: async ({ sender, commonData, path }: {
@@ -532,7 +550,32 @@ export const notifyData: Record<string, IEventObject> = {
         image: commonData.image || '',
         path
       }
-    )
+    ),
+    email: ({ sender, commonData, reciever, discussionMessage, discussion }: {
+      sender: User;
+      commonData: Common;
+      reciever: User | undefined,
+      discussionMessage: DiscussionMessage
+      discussion: Discussion
+    }): IDynamicTemplateArgs => {
+      const dest = reciever ? reciever.email : env.mail.sender
+      const bcc = []
+      if (reciever) bcc.push(env.mail.sender)
+      return {
+        dest,
+        bcc,
+        templateId: EMAIL_TEMPLATE_IDS.REPLY_ON_MY_MESSAGE,
+        templateName: "REPLY_ON_MY_MESSAGE",
+        dynamicTemplateData: {
+          userName: reciever ? getUserFullName(reciever) : 'Admin',
+          commonName: commonData.name,
+          discussionName: discussion.title,
+          replyUser: getUserFullName(sender),
+          messageLink: getDiscussionMessageLink(discussionMessage.id),
+          messageContent: discussionMessage.text
+        }
+      }
+    }
   },
   [EVENT_TYPES.DISCUSSION_CREATED]: {
     data: async (discussionId: string) => {
@@ -558,7 +601,27 @@ export const notifyData: Record<string, IEventObject> = {
         image: commonData.image || '',
         path
       }
-    )
+    ),
+    email: ({
+      discussion,
+      creator,
+      commonData
+    }: {
+      discussion: Discussion,
+      creator: User,
+      commonData: Common
+    }): IDynamicTemplateArgs => ({
+      dest: creator.email,
+      bcc: [env.mail.sender],
+      templateId: EMAIL_TEMPLATE_IDS.NEW_DISCUSSION_CREATED,
+      templateName: "NEW_DISCUSSION_CREATED",
+      dynamicTemplateData: {
+        "userName": getUserFullName(creator),
+        "commonName": commonData.name,
+        "discussionName": discussion.title,
+        "discussionLink": getDiscussionLink(discussion.id)
+      }
+    })
   },
   [EVENT_TYPES.PAYMENT_FAILED]: {
     data: async (proposalId: string) => {
@@ -1174,31 +1237,40 @@ export const notifyData: Record<string, IEventObject> = {
 
   [EVENT_TYPES.USER_COMPLETED_SUPPORTERS_FLOW]: {
     data: async (proposalId: string) => {
-      const proposal = await proposalsDb.get(proposalId, true) as DeleteCommon
+      const proposal = await proposalsDb.get(proposalId, true) as MemberAdmittance
       const proposer = await userDb.get(proposal.data.args.proposerId, true);
       const common = await commonsDb.get(proposal.data.args.commonId, true);
+      const payment = proposal.data?.paymentId ? await paymentDb.get(proposal.data.paymentId, false) : undefined
 
       return {
         proposer,
-        common
+        common,
+        proposal,
+        payment
       }
     },
     email: ({
-      user,
-      common
+      proposer,
+      common,
+      payment
     }: {
-      user: User,
-      common: Common
+      proposer: User,
+      common: Common,
+      proposal: MemberAdmittance,
+      payment: Payment | undefined
     }): IDynamicTemplateArgs => ({
-      dest: env.mail.sender,
-      templateId: EMAIL_TEMPLATE_IDS.USER_COMPLETED_SUPPORTERS_FLOW_ADMIN,
-      templateName: "USER_COMPLETED_SUPPORTERS_FLOW_ADMIN",
+      dest: proposer.email,
+      bcc: [env.mail.sender],
+      templateId: EMAIL_TEMPLATE_IDS.USER_COMPLETED_SUPPORTERS_FLOW,
+      templateName: "USER_COMPLETED_SUPPORTERS_FLOW",
       dynamicTemplateData: {
-        "userName": getUserFullName(user),
-        "commonName": common.name
+        "userName": getUserFullName(proposer),
+        "commonName": common.name,
+        "supportSum": payment ? formatPrice(payment.price) : 0,
+        "transactionId": payment ? payment.id : "-"
       }
     })
-  }
+  },
 };
 
 export default new class Notification implements INotification {

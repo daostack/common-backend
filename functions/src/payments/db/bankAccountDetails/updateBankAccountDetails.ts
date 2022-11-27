@@ -1,4 +1,4 @@
-import { firestore } from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 import { CommonError } from '../../../util/errors';
 import { IOnlyBankAccountDetails } from '../../../shared/interfaces/payments/bankAccountDetails/IBankAccountDetails'
 import { BankAccountDetailsCollection } from './BankAccountDetailsCollection';
@@ -7,7 +7,7 @@ export const updateBankAccountDetails = async (bankAccount: Partial<IOnlyBankAcc
     const bankAccountDoc = {
         ...bankAccount,
 
-        updatedAt: firestore.Timestamp.now()
+        updatedAt: Timestamp.now()
     };
 
     try {

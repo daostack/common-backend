@@ -1,5 +1,4 @@
-import admin from 'firebase-admin';
-import Timestamp = admin.firestore.Timestamp;
+import { Timestamp } from 'firebase-admin/firestore';
 
 import { getUserFullName } from '../utils/getUserFullName';
 import { sortByUserNames } from '../utils/sortByUserNames';
