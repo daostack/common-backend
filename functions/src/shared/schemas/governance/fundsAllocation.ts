@@ -1,5 +1,6 @@
 import { basicArgsProposal } from "./basicArgsProposal";
-import { number, string, InferType } from 'yup'
+import { string, InferType } from 'yup'
+import { price } from "../price";
 
 
 export enum ALLOCATE_FUNDS_TO {
@@ -9,7 +10,7 @@ export enum ALLOCATE_FUNDS_TO {
 }
 
 export const fundsAllocationArgs = basicArgsProposal.shape({
-    amount: number().min(0).required(),
+    amount: price.required(),
     subcommonId: string().uuid().optional(),
     otherMemberId: string().optional(),
     to: string().oneOf(Object.values(ALLOCATE_FUNDS_TO)).defined().required()

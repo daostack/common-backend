@@ -74,7 +74,7 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
           })
           if (payment.status === PAYMENT_STATUSES.CONFIRMED) {
             logger.notice('Adding balance for one time payment', { payment, proposal })
-            await addBalance({ commonId, amount: Number(payment.price.amount) });
+            await addBalance({ commonId, amount: payment.price });
           }
           else throw new CommonError("payment failed", { proposal, payment })
         }

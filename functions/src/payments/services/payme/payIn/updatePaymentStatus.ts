@@ -101,7 +101,7 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
             contributionSourceType
         }, paymentId);
 
-        await addBalance({ commonId, amount: Number(payment.price.amount) });
+        await addBalance({ commonId, amount: payment.price });
 
         return payment;
     }

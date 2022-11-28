@@ -22,8 +22,8 @@ export const commonScores = functions.runWith(VPC_CONNECTOR).pubsub
       common.score = 0
       if (Array.isArray(commonMembers)) common.score += commonMembers.length * 100
 
-      common.score += num(common.balance) * 20
-      common.score += num(common.raised) * 5
+      common.score += num(common.balance.amount) * 20
+      common.score += num(common.raised.amount) * 5
       common.score += num(common.proposalCount) * 30
       common.score += num(common.discussionCount) * 10
       common.score += num(common.messageCount) * 1

@@ -55,8 +55,8 @@ const inflate = async (commonId: string) => {
     const calculateExtraFunds = addedFunds.reduce((prev, next) => { return prev + next }, 0)
 
     batch.set<Partial<Common>>(commonRef.ref, {
-        balance: commonData.balance + calculateExtraFunds,
-        raised: commonData.raised + calculateExtraFunds
+        balance: { amount: commonData.balance.amount + calculateExtraFunds, currency: CURRENCIES.ILS },
+        raised: { amount: commonData.raised.amount + calculateExtraFunds, currency: CURRENCIES.ILS }
     }, { merge: true })
 
     await batch.commit()
