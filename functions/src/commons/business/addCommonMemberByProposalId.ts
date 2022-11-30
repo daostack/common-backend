@@ -27,6 +27,7 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
 
     if (proposal.state === PROPOSAL_STATE.COMPLETED) {
       logger.notice("tried to executed a completed proposal", { proposal })
+      return;
     }
 
     if (proposal.state !== PROPOSAL_STATE.PASSED && !proposal.local.optimisticAdmittance)
