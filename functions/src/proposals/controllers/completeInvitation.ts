@@ -2,7 +2,7 @@ import dayjs from 'dayjs';
 import { Request, Response, NextFunction } from 'express';
 import { boolean, object, string } from 'yup';
 import { isCommonMember } from '../../commons/business';
-import { INVITATION_STATUS } from '../../shared/interfaces/invitations/Invitation';
+import { INVITATION_STATUS, INVITATION_TYPES } from '../../shared/interfaces/invitations/Invitation';
 import { responseExecutor } from '../../util';
 import { CommonError } from '../../util/errors';
 import { invitationsDb } from '../db/invitations';
@@ -20,7 +20,16 @@ export const completeInvitation = async (req: Request, res: Response, next: Next
 
             const invitation = await invitationsDb.get({ invitationId }, true)
 
-            await isCommonMember(invitation.commonId, userId, true)
+            if (invitation.type === INVITATION_TYPES.INVITE_TO_CIRCLE) {
+                await isCommonMember(invitation.commonId, userId, true)
+            }
+
+            if (invitation.type === INVITATION_TYPES.INVITE_TO_COMMON) {
+                if (await isCommonMember(invitation.commonId, userId, false))
+                    throw new CommonError("Cannot invite a user that is already a common member to common",
+                        { commonId: invitation.commonId, userId })
+            }
+
 
             if (dayjs(invitation.expiresAt.toDate()).isBefore(dayjs())) {
                 await invitationsDb.update(invitation.id, {

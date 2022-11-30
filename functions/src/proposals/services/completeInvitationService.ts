@@ -1,7 +1,11 @@
 import { Timestamp } from 'firebase-admin/firestore';
+import { addCommonMember } from '../../commons/business';
+import { commonsDb } from '../../commons/db';
 import { db } from "../../settings";
 import { CircleInvitation } from "../../shared/interfaces/invitations/CircleInvitation";
+import { CommonInvitation } from '../../shared/interfaces/invitations/CommonInvitation';
 import { INVITATION_STATUS, INVITATION_TYPES } from "../../shared/interfaces/invitations/Invitation";
+import { circleIndexGuard } from '../../util/circleIndexGuard';
 import { assignCircleToMemberAction } from "../business";
 import { invitationsDb } from "../db/invitations";
 import { InvitationTypes } from "../db/invitations/invitationsCollection";
@@ -17,6 +21,33 @@ export const completeInvitationService = async (invitation: InvitationTypes, acc
                 await db.runTransaction(async transaction => {
                     await assignCircleToMemberAction({ circleId: circleInvitation.circleId, commonId: circleInvitation.commonId, userId: circleInvitation.inviteeId }, transaction)
                 })
+
+                await invitationsDb.update(invitation.id, {
+                    status: INVITATION_STATUS.ACCEPTED,
+                    acceptedAt: Timestamp.now()
+                })
+            } catch (e) {
+                logger.error("An error occured completing invitation, marking as expired", { invitation, error: e })
+                await invitationsDb.update(invitation.id, {
+                    status: INVITATION_STATUS.EXPIRED,
+                })
+            }
+        } else {
+            await invitationsDb.update(invitation.id, {
+                status: INVITATION_STATUS.DECLINED,
+                declinedAt: Timestamp.now()
+            })
+        }
+    }
+
+    if (invitation.type === INVITATION_TYPES.INVITE_TO_COMMON) {
+        if (accept) {
+            try {
+                const commonInvitation = invitation as CommonInvitation
+
+                const common = await commonsDb.get(commonInvitation.commonId, true)
+
+                await addCommonMember(common, invitation.inviteeId, commonInvitation.circleIds.map(circleIndexGuard), {})
 
                 await invitationsDb.update(invitation.id, {
                     status: INVITATION_STATUS.ACCEPTED,

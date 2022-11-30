@@ -12,6 +12,7 @@ import { db } from '../../../settings';
 import { createProjectActionArgs } from '../../../shared/schemas/governance/createProject';
 import { createProjectAction } from '../../business/proposals/createProjectAction';
 import { circleInvitationActionArgs, inviteToCircleAction } from '../../business/proposals/inviteToCircleAction';
+import { commonInvitationActionArgs, inviteToCommonAction } from '../../business/proposals/inviteToCommonAction';
 
 
 export const action = async (req: Request, res: Response, next: NextFunction) => {
@@ -40,6 +41,11 @@ export const action = async (req: Request, res: Response, next: NextFunction) =>
             if (type === ACTIONS.INVITE_TO_CIRCLE) {
                 const validatedPayload = await circleInvitationActionArgs.validate({ ...args, inviterId: req.user.uid })
                 return await inviteToCircleAction(validatedPayload)
+            }
+
+            if (type === ACTIONS.INVITE_TO_COMMON) {
+                const validatedPayload = await commonInvitationActionArgs.validate({ ...args, inviterId: req.user.uid })
+                return await inviteToCommonAction(validatedPayload)
             }
 
             throw new ArgumentError("Unimplemented type was used", req.body)

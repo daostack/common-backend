@@ -21,6 +21,25 @@ async function get(commonId: string, throws: boolean) {
     return common?.data();
 }
 
+async function getSubcommonByCircleId(parentCommonId: string, circleId: string, throws: true): Promise<Common | never>;
+async function getSubcommonByCircleId(parentCommonId: string, circleId: string, throws: false): Promise<Common | undefined>;
+async function getSubcommonByCircleId(parentCommonId: string, circleId: string, throws: boolean) {
+    if (!parentCommonId) throw new ArgumentError('parentCommonId', parentCommonId);
+    if (!circleId) throw new ArgumentError('circleId', circleId);
+
+    const common = await CommonsCollection
+        .where("directParent.commonId", "==", parentCommonId)
+        .where("directParent.circleId", "==", circleId)
+        .get();
+
+    if (throws === true) {
+        if (common.docs) return common.docs[0].data() as Common
+        else throw new NotFoundError('Subcommon by circleId', circleId);
+    };
+
+    return common.docs[0]?.data();
+}
+
 
 interface GetCommonTransactional {
     transaction: Transaction,
@@ -45,4 +64,4 @@ async function getCommonTransactional(payload: GetCommonTransactional, throws: b
     return common?.data();
 }
 
-export { get, getCommonTransactional };
+export { get, getCommonTransactional, getSubcommonByCircleId };
