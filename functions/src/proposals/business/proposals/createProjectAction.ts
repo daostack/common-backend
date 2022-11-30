@@ -1,6 +1,6 @@
-import { isCommonMember } from "../../../commons/business";
 import { commonsDb } from "../../../commons/db";
 import { createSubcommon } from "../../../commons/services/createSubcommon";
+import { governanceDb } from "../../../governance/db";
 import { db } from "../../../settings";
 import { CreateProjectActionArgs } from "../../../shared/schemas/governance/createProject";
 import { assignCircleToMemberAction } from "./assignCircleToMemberAction";
@@ -9,24 +9,45 @@ import { createCircleAction } from "./createCircleAction";
 
 
 export const createProjectAction = async (args: CreateProjectActionArgs) => {
-    const { newCircleArgs, commonMembersToAdd, subcommonDefinition, commonId, userId } = args;
+    const { newCircleArgs, subcommonDefinition, commonId, userId } = args;
 
     await commonsDb.get(commonId, true)
 
-    await Promise.all(commonMembersToAdd.map(async commonMemberId => {
-        await isCommonMember(commonId, commonMemberId, true)
-    }))
+    const governance = await governanceDb.get({ commonId }, true);
 
-    const newProjectCircle = await db.runTransaction(async transaction => {
-        return await createCircleAction({ ...newCircleArgs, commonId }, transaction);
+    let lowestHierarchyTier: number;
+
+    Object.values(governance.circles).find(circle => {
+        if (circle.hierarchy === null) return false
+        if (isNaN(lowestHierarchyTier)) lowestHierarchyTier = circle.hierarchy?.tier
+        else {
+            if (circle.hierarchy?.tier < lowestHierarchyTier) lowestHierarchyTier = circle.hierarchy?.tier
+        }
     })
 
-    const commonMembersToAddSet = [...new Set([...commonMembersToAdd, userId])]
+    const newCircleArgsCopy = JSON.parse(JSON.stringify(newCircleArgs)) as CreateProjectActionArgs['newCircleArgs']
+
+    Object.values(governance.circles).forEach(circle => {
+        if (circle.hierarchy === null) return
+        else {
+            if (circle.hierarchy.tier === lowestHierarchyTier) {
+                newCircleArgsCopy.existingCircleChanges.push({
+                    id: circle.id,
+                    allowedAssignProposal: true,
+                    allowedRemoveProposal: false,
+                    assignProposalWeights: false,
+                    removeProposalWeights: false
+                })
+            }
+        }
+    })
+
+    const newProjectCircle = await db.runTransaction(async transaction => {
+        return await createCircleAction({ ...newCircleArgsCopy, commonId }, transaction);
+    })
 
     await db.runTransaction(async transaction => {
-        await Promise.all(commonMembersToAddSet.map(async commonMemberId => {
-            await assignCircleToMemberAction({ commonId, userId: commonMemberId, circleId: newProjectCircle.id }, transaction)
-        }))
+        await assignCircleToMemberAction({ commonId, userId, circleId: newProjectCircle.id }, transaction)
     })
 
     const circleProjectSubcommon = await createSubcommon({
