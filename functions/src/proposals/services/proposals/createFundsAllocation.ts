@@ -102,8 +102,8 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
                     files,
                     links,
                     to,
-                    ...(subcommonId && { subcommonId }),
-                    ...(otherMemberId && { otherMemberId })
+                    ...(subcommonId && to === ALLOCATE_FUNDS_TO.subcommon && { subcommonId }),
+                    ...(otherMemberId && to === ALLOCATE_FUNDS_TO.otherMember && { otherMemberId })
                 },
                 legal: {
                     payoutDocs: [],

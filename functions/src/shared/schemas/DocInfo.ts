@@ -12,7 +12,7 @@ export const DocInfoValidationSchema = object({
   legalType: number().min(1).max(28).required(),
 
   //how much money is charged (per invoice if exists) - if it's an id doc amount won't exist so keep this optional
-  amount: price.optional(),
+  amount: price.default(null).notRequired(),
 
   //file's format
   mimeType: string()
