@@ -69,7 +69,7 @@ export const immediateContribution = async (payload: ImmediateContributionPayloa
             contributionSourceType: CONTRIBUTION_SOURCE_TYPE.COMMON_IMMEDIATE
         });
 
-        await addBalance({ commonId, amount: Number(payment.price.amount) });
+        await addBalance({ commonId, amount: payment.price });
     } else {
         throw new CommonError(`immediateContribution - contributionType not specified`, { contributionType, userId, commonId })
     }

@@ -18,7 +18,7 @@ export const onProposalCreated = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_
 
     if (proposal.type === PROPOSALS.FUNDS_ALLOCATION) {
       const { data: { args: { amount } } } = proposal as FundsAllocation
-      if (amount > 0) await createSellerDraft(proposal.data.args.proposerId);
+      if (amount.amount > 0) await createSellerDraft(proposal.data.args.proposerId);
     }
     if (proposal.type === PROPOSALS.MEMBER_ADMITTANCE) {
       const { global: { votingDuration, discussionDuration, quorum } } = proposal as MemberAdmittance;
