@@ -1,4 +1,3 @@
-import { getMessaging } from 'firebase-admin/messaging'
 import moment from 'moment';
 
 import { getCommonLink } from '../util/getCommonLink';
@@ -18,7 +17,6 @@ import { ICard } from '../shared/interfaces/payments/cards/ICard';
 import { Subscription } from '../shared/interfaces/subscriptions/Subscription';
 import { User } from '../shared/interfaces/User';
 import { IEventObject } from '../shared/interfaces/events/IEventObject';
-import { INotification } from '../shared/interfaces/INotification';
 import { IDynamicTemplateArgs } from '../shared/interfaces/ISendTemplatedEmailData';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
 import { CURRENCIES, LocaleString, CurrencySymbols } from '../shared/enums/CURRENCIES';
@@ -45,7 +43,6 @@ import { formatPrice } from '../reports/utils/formatPrice';
 import { getDiscussionLink } from '../util/getDiscussionLink';
 import { getDiscussionMessageLink } from '../util/getDiscussionMessageLink';
 
-const messaging = getMessaging();
 
 const getNameString = (userData: User) =>
   !userData.firstName && !userData.lastName
@@ -1271,37 +1268,4 @@ export const notifyData: Record<string, IEventObject> = {
       }
     })
   },
-};
-
-export default new class Notification implements INotification {
-  send = async (
-    tokens: string[],
-    title: string,
-    body: string,
-    image = '',
-    path: string,
-    options = {
-      contentAvailable: true,
-      mutableContent: true,
-      priority: 'high',
-    }
-  ): Promise<void> => {
-    const payload = {
-      data: {
-        path,
-      },
-      notification: {
-        title,
-        body,
-        image,
-      }
-    };
-
-    // sendToDevice cannot have an empty tokens array
-    if (tokens.length > 0) {
-      const messageSent = await messaging.sendToDevice(tokens, payload, options);
-
-      logger.debug('Send Success', messageSent);
-    }
-  }
 };
