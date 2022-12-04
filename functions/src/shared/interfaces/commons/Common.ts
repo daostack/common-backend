@@ -2,6 +2,7 @@ import { BaseEntity } from '../BaseEntity';
 import { COMMON_STATE } from '../../enums/COMMON_STATE';
 import { COMMON_REGISTERED } from '../../enums/COMMON_REGISTERED';
 import { Link } from '../../schemas/link';
+import { Price } from '../../schemas/price';
 
 
 /**
@@ -39,21 +40,20 @@ export interface Common extends BaseEntity {
 
     /**
      * The currently available funds of
-     * the common in ILS
      */
-    balance: number;
+    balance: Price;
 
     /**
      * Reserved amount that is due to leave the common
      * until the process of payout is completed
      */
-    reservedBalance: number;
+    reservedBalance: Price;
 
     /**
      * The total amount of funds that the
      * common has raised to date in cents
      */
-    raised: number;
+    raised: Price;
 
     /**
      * Number of proposals in common
@@ -71,7 +71,6 @@ export interface Common extends BaseEntity {
     messageCount: number;
 
     memberCount: number;
-
 
     /**
      * The whitelisting status of the common

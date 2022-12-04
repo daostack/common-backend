@@ -1,4 +1,3 @@
-import { getMessaging } from 'firebase-admin/messaging'
 import moment from 'moment';
 
 import { getCommonLink } from '../util/getCommonLink';
@@ -18,7 +17,6 @@ import { ICard } from '../shared/interfaces/payments/cards/ICard';
 import { Subscription } from '../shared/interfaces/subscriptions/Subscription';
 import { User } from '../shared/interfaces/User';
 import { IEventObject } from '../shared/interfaces/events/IEventObject';
-import { INotification } from '../shared/interfaces/INotification';
 import { IDynamicTemplateArgs } from '../shared/interfaces/ISendTemplatedEmailData';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
 import { CURRENCIES, LocaleString, CurrencySymbols } from '../shared/enums/CURRENCIES';
@@ -45,7 +43,6 @@ import { formatPrice } from '../reports/utils/formatPrice';
 import { getDiscussionLink } from '../util/getDiscussionLink';
 import { getDiscussionMessageLink } from '../util/getDiscussionMessageLink';
 
-const messaging = getMessaging();
 
 const getNameString = (userData: User) =>
   !userData.firstName && !userData.lastName
@@ -165,7 +162,7 @@ export const notifyData: Record<string, IEventObject> = {
     }) => {
       return {
         title: 'A new funding proposal in your Common!',
-        body: `Your fellow member ${getNameString(userData)} is asking for ${CurrencySymbols.SHEKEL}${proposalData.data.args.amount / 100} for their proposal in "${commonData.name}". See the proposal and vote.`,
+        body: `Your fellow member ${getNameString(userData)} is asking for ${CurrencySymbols.SHEKEL}${proposalData.data.args.amount.amount / 100} for their proposal in "${commonData.name}". See the proposal and vote.`,
         image: commonData.image || '',
         path: `ProposalScreen/${commonData.id}/${proposalData.id}`
       };
@@ -357,7 +354,7 @@ export const notifyData: Record<string, IEventObject> = {
       proposalData: FundsAllocation;
       commonData: Common;
     }): IDynamicTemplateArgs[] => {
-      const from = proposalData.data.args.amount === 0 ? env.mail.sender : env.mail.payoutEmail;
+      const from = proposalData.data.args.amount.amount === 0 ? env.mail.sender : env.mail.payoutEmail;
       return [
         ...(!proposalData.data.args.subcommonId && proposalData.data.args.amount ? [{
           dest: proposalFundsRecipient.email,
@@ -370,7 +367,7 @@ export const notifyData: Record<string, IEventObject> = {
             proposerName: getNameString(proposalFundsRecipient),
             proposal: proposalData.data.args.title,
             proposalId: proposalData.id,
-            fundingAmount: (proposalData.data.args.amount / 100).toLocaleString(LocaleString.il, {
+            fundingAmount: (proposalData.data.args.amount.amount / 100).toLocaleString(LocaleString.il, {
               style: 'currency',
               currency: CURRENCIES.ILS
             }),
@@ -403,13 +400,13 @@ export const notifyData: Record<string, IEventObject> = {
             testFlag: testFlag(),
             commonName: commonData.name,
             commonLink: getCommonLink(commonData.id),
-            commonBalance: (commonData.balance / 100).toLocaleString(LocaleString.il, { style: 'currency', currency: CURRENCIES.ILS }),
+            commonBalance: (commonData.balance.amount / 100).toLocaleString(LocaleString.il, { style: 'currency', currency: CURRENCIES.ILS }),
             commonId: commonData.id,
             proposalId: proposalData.id,
             userName: getNameString(proposalOwnerData),
             userEmail: proposalOwnerData.email,
             userId: proposalOwnerData.uid,
-            fundingAmount: (proposalData.data.args.amount / 100).toLocaleString(LocaleString.il, {
+            fundingAmount: (proposalData.data.args.amount.amount / 100).toLocaleString(LocaleString.il, {
               style: 'currency',
               currency: CURRENCIES.ILS
             }),
@@ -447,9 +444,9 @@ export const notifyData: Record<string, IEventObject> = {
         firstName: user.firstName,
         commonName: common.name,
         proposalName: proposal.data.args.title,
-        amountRequested: (proposal.data.args.amount / 100)
+        amountRequested: (proposal.data.args.amount.amount / 100)
           .toLocaleString(LocaleString.il, { style: 'currency', currency: CURRENCIES.ILS }),
-        commonBalance: (common.balance / 100)
+        commonBalance: (common.balance.amount / 100)
           .toLocaleString(LocaleString.il, { style: 'currency', currency: CURRENCIES.ILS }),
         fromEmail: env.mail.sender,
       }
@@ -1271,37 +1268,4 @@ export const notifyData: Record<string, IEventObject> = {
       }
     })
   },
-};
-
-export default new class Notification implements INotification {
-  send = async (
-    tokens: string[],
-    title: string,
-    body: string,
-    image = '',
-    path: string,
-    options = {
-      contentAvailable: true,
-      mutableContent: true,
-      priority: 'high',
-    }
-  ): Promise<void> => {
-    const payload = {
-      data: {
-        path,
-      },
-      notification: {
-        title,
-        body,
-        image,
-      }
-    };
-
-    // sendToDevice cannot have an empty tokens array
-    if (tokens.length > 0) {
-      const messageSent = await messaging.sendToDevice(tokens, payload, options);
-
-      logger.debug('Send Success', messageSent);
-    }
-  }
 };

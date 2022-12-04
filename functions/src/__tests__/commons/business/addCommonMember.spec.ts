@@ -19,6 +19,7 @@ import { IEvent } from '../../../shared/interfaces/events/IEvent';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { Governance } from '../../../shared/interfaces/governance/Governance';
 import { circleIndexGuard } from '../../../util/circleIndexGuard';
+import { CURRENCIES } from '../../../shared/enums/CURRENCIES';
 
 
 describe("addCommonMember", () => {
@@ -33,9 +34,9 @@ describe("addCommonMember", () => {
         tags: [],
         links: [],
         searchable: false,
-        balance: 0,
-        reservedBalance: 0,
-        raised: 0,
+        raised: { amount: 0, currency: CURRENCIES.ILS },
+        balance: { amount: 0, currency: CURRENCIES.ILS },
+        reservedBalance: { amount: 0, currency: CURRENCIES.ILS },
         proposalCount: 0,
         discussionCount: 0,
         messageCount: 0,

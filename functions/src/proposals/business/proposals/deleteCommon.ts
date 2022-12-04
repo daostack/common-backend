@@ -22,7 +22,7 @@ export const deleteCommon = async (proposalId: string) => {
 
             const common = await commonsDb.transactional.get({ transaction, commonId: proposal.data.args.commonId }, true)
 
-            if (common.balance > 1) throw new CommonError("Cannot delete common with positive balance", { proposalId, balance: common.balance })
+            if (common.balance.amount > 1) throw new CommonError("Cannot delete common with positive balance", { proposalId, balance: common.balance })
 
             const activeProposals = await genericWhere(ProposalsCollection,
                 {
