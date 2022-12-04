@@ -3,7 +3,6 @@ export * from './IEmailTemplate';
 export * from './Env';
 export * from './IGetUsersOptions';
 export * from './Moderation';
-export * from './INotification';
 export * from './INotificationModel';
 export * from './ISendTemplatedEmailData';
 export * from './IStub';

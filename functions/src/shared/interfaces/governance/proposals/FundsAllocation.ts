@@ -4,6 +4,7 @@ import { BaseProposal } from "./BaseProposal"
 import { DocInfo } from "../../payments/DocInfo"
 import { Timestamp } from 'firebase-admin/firestore'
 import { FundsAllocationArgs } from "../../../schemas/governance/fundsAllocation"
+import { Price } from "../../../schemas/price"
 
 
 export interface FundsAllocation extends BaseProposal {
@@ -16,7 +17,7 @@ export interface FundsAllocation extends BaseProposal {
 
             payoutDocsUserComment: string | null
 
-            totalInvoicesAmount: number | null
+            totalInvoicesAmount: Price | null
 
             payoutDocsRejectionReason: string | null
         },

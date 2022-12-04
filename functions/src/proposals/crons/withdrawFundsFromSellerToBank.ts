@@ -24,6 +24,7 @@ import { PROPOSALS, PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSA
 import { removeReserve } from '../../commons/business/balance/removeReserve';
 import { addBalance } from '../../commons/business/balance/addBalance';
 import { ALLOCATE_FUNDS_TO } from '../../shared/schemas/governance/fundsAllocation';
+import { CURRENCIES } from '../../shared/enums/CURRENCIES';
 
 
 export const withdrawFundsFromSellerToBank = functions.runWith(VPC_CONNECTOR).pubsub
@@ -51,7 +52,7 @@ export const withdrawFundsFromSellerToBank = functions.runWith(VPC_CONNECTOR).pu
                 }
             } = proposal;
 
-            if (!totalInvoicesAmount) throw new CommonError("(withdrawFundsFromSellerToBank) totalInvoicesAmount not defined!", proposal)
+            if (!totalInvoicesAmount || totalInvoicesAmount.amount <= 0) throw new CommonError("(withdrawFundsFromSellerToBank) totalInvoicesAmount not defined!", proposal)
 
             let userId: string;
 
@@ -76,7 +77,7 @@ export const withdrawFundsFromSellerToBank = functions.runWith(VPC_CONNECTOR).pu
                     if (wallet_total) {
                         logger.notice('found money in seller wallet, transferring back to trustee', seller)
                         try {
-                            await transferFunds({ fromSeller: seller.paymeSellerId, toSeller: await getTrusteeStoreKey(), totalInvoicesAmount: wallet_total })
+                            await transferFunds({ fromSeller: seller.paymeSellerId, toSeller: await getTrusteeStoreKey(), totalInvoicesAmount: { amount: wallet_total, currency: CURRENCIES.ILS } })
                         } catch (e) {
                             throw new PaymentError('Couldnt transfer unused funds to trustees from seller, aborting', { seller, proposal })
                         }
@@ -109,8 +110,8 @@ export const withdrawFundsFromSellerToBank = functions.runWith(VPC_CONNECTOR).pu
 
                             await removeReserve({ commonId, amount: fundingAmount })
 
-                            if (fundingAmount - totalInvoicesAmount > 0) {
-                                await addBalance({ commonId, amount: fundingAmount - totalInvoicesAmount })
+                            if (fundingAmount.amount - totalInvoicesAmount.amount > 0) {
+                                await addBalance({ commonId, amount: { amount: fundingAmount.amount - totalInvoicesAmount.amount, currency: CURRENCIES.ILS } })
                             }
 
                             logger.info(
