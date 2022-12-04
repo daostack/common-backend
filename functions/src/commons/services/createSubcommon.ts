@@ -86,7 +86,7 @@ export const createSubcommon = async (payload: CreateSubCommonPayload) => {
     const commonMembersToAdd = [...new Set([...parentCommonCircleMembers.map(member => member.userId), common.founderId])]
 
     await Promise.all(commonMembersToAdd.map(async uid => {
-        await addCommonMember(common, uid, [0], {})
+        await addCommonMember(common, uid, [0])
     }))
 
     await commonsDb.update({ memberCount: parentCommonCircleMembers.length }, common.id)

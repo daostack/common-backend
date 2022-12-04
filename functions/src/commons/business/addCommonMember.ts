@@ -4,7 +4,6 @@ import { commonsDb } from '../db';
 import { createEvent } from '../../util/db/eventDbService';
 import { ArgumentError } from '../../util/errors';
 import { isCommonMember } from './';
-import { Reputation } from '../../shared/interfaces/governance/Reputation';
 import { governanceDb } from '../../governance/db';
 import { CircleIndex } from '../../shared/interfaces/governance/Circles';
 import { CommonMembersSubcollectionDb } from '../db/commonMembers';
@@ -14,7 +13,6 @@ export const addCommonMember = async (
   common: Common,
   userId: string,
   circles: CircleIndex[],
-  reputation: Partial<Reputation>
 ) => {
   if (await isCommonMember(common.id, userId, false)) throw new ArgumentError("Already a common member", userId)
 
@@ -28,7 +26,6 @@ export const addCommonMember = async (
       commonMember: {
         ...circlesCommonMemberData,
         userId,
-        reputation
       }
     })
 

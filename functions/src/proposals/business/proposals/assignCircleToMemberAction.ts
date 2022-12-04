@@ -82,7 +82,7 @@ export const assignCircleToMemberAction = async (args: AssignCircleActionArgs, t
     )
 
     if (subCommon.length) {
-        await addCommonMember(subCommon[0], userId, [0], {})
+        await addCommonMember(subCommon[0], userId, [0])
     }
 }
 

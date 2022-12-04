@@ -13,6 +13,7 @@ export const baseUrl = env.endpoints.base;
 
 export const REDISHOST = env.redis.REDISHOST;
 export const REDISPORT = env.redis.REDISPORT;
+process.env.FIRESTORE_EMULATOR_HOST = 'localhost:8080'
 
 initializeApp({
   credential: cert(ADMIN_KEYS as unknown as string),

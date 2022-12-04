@@ -41,7 +41,6 @@ export const createCircleAction = async (args: CreateCircleActionArgs, transacti
         name: circleDefinition.name,
         allowedActions: circleDefinition.allowedActions,
         allowedProposals: generatedAssignRemoveProposals,
-        reputation: circleDefinition.reputation,
         hierarchy: null,
         id: v4(),
     }

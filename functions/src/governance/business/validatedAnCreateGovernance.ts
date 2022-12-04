@@ -105,7 +105,6 @@ export const validatedAnCreateGovernance = async (commonId: string, payload: Gov
         const circle = {
             id: circleIds[index],
             name: next.name,
-            reputation: next.reputation,
             allowedActions: next.allowedActions,
             allowedProposals,
             hierarchy: next.hierarchy

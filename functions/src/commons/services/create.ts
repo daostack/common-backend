@@ -91,7 +91,7 @@ export const create = async (payload: CreateCommonPayload) => {
 
         const circles = Object.keys(governance.circles).map((index) => circleIndexGuard(Number(index)))
 
-        await addCommonMember(common, userId, circles, {})
+        await addCommonMember(common, userId, circles)
 
         await createEvent({
             userId,
