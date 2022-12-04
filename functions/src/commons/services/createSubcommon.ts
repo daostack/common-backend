@@ -14,6 +14,7 @@ import { governanceService } from '../../governance/services';
 import { genericWhere } from '../../util/db/genericWhere';
 import { findGovCircleWithIndex } from '../../util/helpers/findGovCircleWithIndex';
 import { governanceDb } from '../../governance/db';
+import { CURRENCIES } from '../../shared/enums/CURRENCIES';
 
 
 export const createSubcommon = async (payload: CreateSubCommonPayload) => {
@@ -44,9 +45,9 @@ export const createSubcommon = async (payload: CreateSubCommonPayload) => {
         video,
         tags,
 
-        raised: 0,
-        balance: 0,
-        reservedBalance: 0,
+        raised: { amount: 0, currency: CURRENCIES.ILS },
+        balance: { amount: 0, currency: CURRENCIES.ILS },
+        reservedBalance: { amount: 0, currency: CURRENCIES.ILS },
         proposalCount: 0,
         discussionCount: 0,
         messageCount: 0,
