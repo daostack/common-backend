@@ -22,17 +22,6 @@ export const circleIds = array()
     .min(1)
     .max(32)
 
-export const reputation = object({
-    contribution: number().min(0),
-    tokens: number().min(0),
-    posts: number().min(0),
-    discussion: number().min(0),
-    successfulInvitations: number().min(0),
-    failedVoting: number().min(0),
-    successfulVoting: number().min(0),
-    timeInCommon: number().min(0)
-}).noUnknown(true)
-
 export const weight = object({
     circles: circleIndexes.required(),
     value: number().min(0).max(100).required()
@@ -119,8 +108,6 @@ export const allowedProposals = object({
     [PROPOSALS.DELETE_COMMON]: boolean().isTrue(),
 }).noUnknown(true)
 
-
-export type Reputation = InferType<typeof reputation>
 
 export type Weight = InferType<typeof weight>
 

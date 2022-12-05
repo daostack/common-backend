@@ -6,7 +6,6 @@ export const getGovernanceHierarchyTemplate = (): GovernanceTemplate => {
     "circles": [
       {
         "name": "Supporters",
-        "reputation": {},
         "allowedActions": {
           "CONTRIBUTE": true,
           "RECEIVE_FUNDS": true,
@@ -28,7 +27,6 @@ export const getGovernanceHierarchyTemplate = (): GovernanceTemplate => {
       },
       {
         "name": "Proposers",
-        "reputation": {},
         "allowedActions": {
           "CONTRIBUTE": true,
           "RECEIVE_FUNDS": true,
@@ -50,7 +48,6 @@ export const getGovernanceHierarchyTemplate = (): GovernanceTemplate => {
       },
       {
         "name": "Voters",
-        "reputation": {},
         "allowedActions": {
           "CONTRIBUTE": true,
           "RECEIVE_FUNDS": true,
@@ -72,7 +69,6 @@ export const getGovernanceHierarchyTemplate = (): GovernanceTemplate => {
       },
       {
         "name": "Team",
-        "reputation": {},
         "allowedActions": {
           "CONTRIBUTE": true,
           "RECEIVE_FUNDS": true,
@@ -128,7 +124,6 @@ export const getGovernanceHierarchyTemplate = (): GovernanceTemplate => {
       },
       {
         "name": "Project",
-        "reputation": {},
         "allowedActions": {
           "CONTRIBUTE": true,
           "RECEIVE_FUNDS": true,
@@ -184,7 +179,6 @@ export const getGovernanceHierarchyTemplate = (): GovernanceTemplate => {
       },
       {
         "name": "Leaders",
-        "reputation": {},
         "allowedActions": {
           "CONTRIBUTE": true,
           "RECEIVE_FUNDS": true,
