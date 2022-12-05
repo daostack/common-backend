@@ -1,7 +1,8 @@
 import axios from 'axios';
+import { ENVIRONMENTS } from '../shared/enums/ENVIRONMENTS';
 
 axios.interceptors.request.use(function (config) {
-    logger.notice(config)
+    if (process.env.NODE_ENV !== ENVIRONMENTS.LOCAL) logger.notice(config)
     return config;
 }, function (error) {
     logger.error(error)
@@ -10,7 +11,7 @@ axios.interceptors.request.use(function (config) {
 
 // Add a response interceptor
 axios.interceptors.response.use(function (response) {
-    logger.notice(response)
+    if (process.env.NODE_ENV !== ENVIRONMENTS.LOCAL) logger.notice(response)
     return response;
 }, function (error) {
     logger.error(error)

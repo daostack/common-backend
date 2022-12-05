@@ -32,7 +32,7 @@ const migration = async () => {
         const payoutDocs: DocInfo[] = [];
 
         if (fundAllocationRef.data().data.legal.payoutDocs.length) {
-            fundAllocationRef.data().data.legal.payoutDocs.forEacH(doc => {
+            fundAllocationRef.data().data.legal.payoutDocs.forEach(doc => {
                 payoutDocs.push({
                     ...doc,
                     ...(doc.amount && { amount: { amount: doc.amount, currency: CURRENCIES.ILS } })
