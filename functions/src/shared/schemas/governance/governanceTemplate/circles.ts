@@ -4,13 +4,11 @@ import {
     allowedProposals,
     assignCircleProposalDefinition,
     removeCircleProposalDefinition,
-    reputation
 } from './proposals';
 
 
 export const circle = object({
     name: string().required(),
-    reputation: reputation.required(),
     allowedActions: actions.required(),
     allowedProposals: allowedProposals.required(),
     assignProposalDefinition: assignCircleProposalDefinition.default(undefined).optional(),

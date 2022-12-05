@@ -21,8 +21,8 @@ export const sendMailDynamicTemplate = async (
   dynamicTemplateArgs: IDynamicTemplateArgs
 ) => {
 
-  if ( dynamicTemplateArgs.cbFunction ) {
-    dynamicTemplateArgs.cbFunction( SEND_EMAIL_PHASE.BEGIN, dynamicTemplateArgs )
+  if (dynamicTemplateArgs.cbFunction) {
+    dynamicTemplateArgs.cbFunction(SEND_EMAIL_PHASE.BEGIN, dynamicTemplateArgs)
   }
 
   await setApiKey();
@@ -35,11 +35,16 @@ export const sendMailDynamicTemplate = async (
     templateName
   } = dynamicTemplateArgs;
 
+  if (!dest) {
+    logger.info('Couldnt send email to user without email defined', { dynamicTemplateArgs })
+    return
+  }
+
   const from = env.mail.sender
 
   if (!templateId)
     throw new Error('Attempt to send dynamic email without templatedId!');
-    logger.notice(`Sending ${templateName} (${templateId}) to ${dest}`);
+  logger.notice(`Sending ${templateName} (${templateId}) to ${dest}`);
 
   try {
     await sendgrid.send({
@@ -50,16 +55,16 @@ export const sendMailDynamicTemplate = async (
       dynamicTemplateData: { ...dynamicTemplateData, ...globalDefaultStubs, userEmail: dynamicTemplateArgs.from }
     });
 
-    if ( dynamicTemplateArgs.cbFunction ) {
-      dynamicTemplateArgs.cbFunction( SEND_EMAIL_PHASE.SUCCESS, dynamicTemplateArgs )
+    if (dynamicTemplateArgs.cbFunction) {
+      dynamicTemplateArgs.cbFunction(SEND_EMAIL_PHASE.SUCCESS, dynamicTemplateArgs)
     }
 
     logger.notice(`Successfully sent ${templateName} (${templateId}) to ${dest}`);
 
   } catch (e) {
-    if ( dynamicTemplateArgs.cbFunction ) {
-      dynamicTemplateArgs.cbFunction( SEND_EMAIL_PHASE.FAILURE, dynamicTemplateArgs )
+    if (dynamicTemplateArgs.cbFunction) {
+      dynamicTemplateArgs.cbFunction(SEND_EMAIL_PHASE.FAILURE, dynamicTemplateArgs)
     }
-      logger.error('An error occured sending email', e);
+    logger.error('An error occured sending email', e);
   }
 };

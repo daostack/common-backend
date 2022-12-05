@@ -47,7 +47,7 @@ export const completeInvitationService = async (invitation: InvitationTypes, acc
 
                 const common = await commonsDb.get(commonInvitation.commonId, true)
 
-                await addCommonMember(common, invitation.inviteeId, commonInvitation.circleIds.map(circleIndexGuard), {})
+                await addCommonMember(common, invitation.inviteeId, commonInvitation.circleIds.map(circleIndexGuard))
 
                 await invitationsDb.update(invitation.id, {
                     status: INVITATION_STATUS.ACCEPTED,

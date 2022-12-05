@@ -8,15 +8,16 @@ import { USER_ROLES } from '../enums/USER_ROLES';
 export interface User extends Omit<BaseEntity, 'id'> {
   uid: string;
 
-  email: string;
+  email?: string;
+  phoneNumber?: string;
+  country: string;
+
   photoURL: string;
   intro: string;
 
   firstName: string;
   lastName: string;
   displayName?: string;
-
-  tokens: string[];
 
   deleted?: true;
 

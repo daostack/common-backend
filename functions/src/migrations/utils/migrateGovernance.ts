@@ -1,13 +1,13 @@
-import { commonsDb } from "../commons/db";
-import { validatedAnCreateGovernance } from "../governance/business/validatedAnCreateGovernance";
-import { getDSGTemplate } from '../util/templates/DSGTemplate'
-import { governanceDb } from "../governance/db";
-import { governanceService } from "../governance/services";
-import { setCircleByBinaryIndex, SET_CIRCLES_BINARY_ACTION } from '../util/helpers/setCircleByBinaryIndex'
-import { generateCirclesBinaryNumber } from "../util/helpers/circlesBinary";
-import { CommonMembersSubcollectionDb } from "../commons/db/commonMembers";
-import { db } from "../settings";
-import { COLLECTIONS } from "../shared/enums/COLLECTIONS";
+import { commonsDb } from "../../commons/db";
+import { validatedAnCreateGovernance } from "../../governance/business/validatedAnCreateGovernance";
+import { getDSGTemplate } from '../../util/templates/DSGTemplate'
+import { governanceDb } from "../../governance/db";
+import { governanceService } from "../../governance/services";
+import { setCircleByBinaryIndex, SET_CIRCLES_BINARY_ACTION } from '../../util/helpers/setCircleByBinaryIndex'
+import { generateCirclesBinaryNumber } from "../../util/helpers/circlesBinary";
+import { CommonMembersSubcollectionDb } from "../../commons/db/commonMembers";
+import { db } from "../../settings";
+import { COLLECTIONS } from "../../shared/enums/COLLECTIONS";
 
 
 const migration = async (commonId: string) => {

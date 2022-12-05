@@ -113,7 +113,7 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
       }
     );
 
-    await addCommonMember(common, proposal.data.args.proposerId, [circleIndexGuard(circleIndex[0])], {});
+    await addCommonMember(common, proposal.data.args.proposerId, [circleIndexGuard(circleIndex[0])]);
 
     await proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.COMPLETED })
 
