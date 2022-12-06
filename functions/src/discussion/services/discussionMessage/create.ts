@@ -1,7 +1,5 @@
 
 import { discussionMessageDb } from '../../db';
-import { createEvent } from '../../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { userDb } from '../../../users/db';
 import { CreateDiscussionMessage } from '../../../shared/schemas/createDiscussionMessage';
 
@@ -21,11 +19,6 @@ export const createDiscussionMessageService = async (payload: CreateDiscussionMe
         ownerAvatar: user.photoURL,
         ownerName: `${user.firstName} ${user.lastName}`,
     })
-
-    await createEvent({
-        userId: discussionMessage.ownerId,
-        type: EVENT_TYPES.MESSAGE_CREATED
-    });
 
     return discussionMessage;
 };
