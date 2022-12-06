@@ -8,6 +8,8 @@ import { CommonMember } from "../../../shared/interfaces/commons/CommonMember"
 import { Transaction } from 'firebase-admin/firestore'
 import { Vote } from "../../../shared/interfaces"
 import { CirclesMap } from "../../../shared/interfaces/governance/Circles";
+import { governanceDb } from "../../../governance/db";
+import { generateCirclesDataForCommonMember } from "../../../commons/business/generateCirclesDataForCommonMember";
 
 interface ResetVotes {
     commonId: string,
@@ -35,8 +37,12 @@ export const resetVoteForUserOnProposals = async ({ proposalId, commonId, common
 
         const vote = await votesSubcollectionDb.transactional.get({ transaction, proposalId: countdownProposal.id, userId: commonMember.userId }, false)
 
+        const governance = await governanceDb.transactional.get({ transaction, commonId: countdownProposal.data.args.commonId }, true)
+
+        const circlesData = generateCirclesDataForCommonMember(governance.circles, commonMember.circleIds)
+
         if (vote) {
-            const weight = countdownProposal.global.weights.find(({ circles }) => commonMember.circles.bin & circles.bin)
+            const weight = countdownProposal.global.weights.find(({ circles }) => circlesData.circles.bin & circles.bin)
 
             if (weight) {
                 const { circles } = weight

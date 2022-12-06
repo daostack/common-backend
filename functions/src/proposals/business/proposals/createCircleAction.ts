@@ -15,11 +15,7 @@ import { CommonError } from "../../../util/errors"
 import { setCircleByBinaryIndex, SET_CIRCLES_BINARY_ACTION } from "../../../util/helpers/setCircleByBinaryIndex"
 import { circleIndexGuard } from "../../../util/circleIndexGuard"
 import { AssignCircle } from "../../../shared/interfaces/governance/proposals/AssignCircle"
-import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers"
-import { CommonMembersSubcollection } from "../../../commons/db/commonMembers/CommonMembersSubcollection"
-import { isEmpty } from "lodash"
 import { CreateCircleActionArgs } from "../../../shared/schemas/governance/createCircle"
-import { CommonMember } from "../../../shared/interfaces/commons/CommonMember"
 import { Transaction } from 'firebase-admin/firestore';
 
 
@@ -29,8 +25,6 @@ export const createCircleAction = async (args: CreateCircleActionArgs, transacti
     const governance = await governanceDb.transactional.get({ commonId, transaction }, true)
 
     validateCreateCircle(governance, args)
-
-    const commonMemberCircles = await CommonMembersSubcollectionDb.transactional.getMany({ transaction, commonId }, true)
 
     const modifiedCircles = Object.assign({}, governance.circles);
 
@@ -182,32 +176,6 @@ export const createCircleAction = async (args: CreateCircleActionArgs, transacti
 
         }
     })
-
-    commonMemberCircles.forEach((commonMember: CommonMember) => {
-        const allowedProposals: AllowedProposals = {}
-
-        existingCircleChanges.forEach(existing => {
-            if (Object.values(commonMember.circles.map).find(id => id === existing.id)) {
-                if (existing.allowedAssignProposal && typeof allowedProposals.ASSIGN_CIRCLE === 'undefined') {
-                    allowedProposals.ASSIGN_CIRCLE = { [newCircle.id]: true }
-                }
-                else if (existing.allowedAssignProposal && allowedProposals.ASSIGN_CIRCLE) {
-                    allowedProposals.ASSIGN_CIRCLE[newCircle.id] = true
-                }
-
-                if (existing.removeProposalWeights && typeof allowedProposals.REMOVE_CIRCLE === 'undefined') {
-                    allowedProposals.REMOVE_CIRCLE = { [newCircle.id]: true }
-                }
-                else if (allowedProposals.REMOVE_CIRCLE) {
-                    allowedProposals.REMOVE_CIRCLE[newCircle.id] = true
-                }
-            }
-        })
-
-        if (!isEmpty(allowedProposals)) transaction.set(CommonMembersSubcollection(commonId).doc(commonMember.id),
-            { allowedProposals }, { merge: true })
-    })
-
 
     await governanceDb.transactional.update(transaction, governance.id, {
         circles: modifiedCircles

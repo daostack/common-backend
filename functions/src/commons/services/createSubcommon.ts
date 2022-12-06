@@ -11,7 +11,6 @@ import { addCommonMember } from '../business';
 import { CommonMembersSubcollection } from '../db/commonMembers/CommonMembersSubcollection';
 import { CreateSubCommonPayload } from '../../shared/schemas/createSubCommon';
 import { governanceService } from '../../governance/services';
-import { genericWhere } from '../../util/db/genericWhere';
 import { findGovCircleWithIndex } from '../../util/helpers/findGovCircleWithIndex';
 import { governanceDb } from '../../governance/db';
 import { CURRENCIES } from '../../shared/enums/CURRENCIES';
@@ -65,28 +64,22 @@ export const createSubcommon = async (payload: CreateSubCommonPayload) => {
 
     });
 
-
     const structuredGovernance = await validatedAnCreateGovernance(common.id, getSubCommonTemplate(), unstructuredRules)
 
     const governance = await governanceService.create(structuredGovernance)
 
+    const circleIds = Object.values(governance.circles).map(circle => circle.id)
+
     const parentGovernance = await governanceDb.get({ commonId }, true)
 
-    const { circleIndex } = findGovCircleWithIndex(parentGovernance.circles, circleId)
+    findGovCircleWithIndex(parentGovernance.circles, circleId)
 
-    const parentCommonCircleMembers = await genericWhere(CommonMembersSubcollection(commonId),
-        {
-            circles: {
-                map: {
-                    [circleIndex]: circleId
-                }
-            }
-        })
+    const parentCommonCircleMembers = (await CommonMembersSubcollection(commonId).where('circleIds', 'array-contains', circleId).get()).docs.map(mod => mod.data())
 
     const commonMembersToAdd = [...new Set([...parentCommonCircleMembers.map(member => member.userId), common.founderId])]
 
     await Promise.all(commonMembersToAdd.map(async uid => {
-        await addCommonMember(common, uid, [0])
+        await addCommonMember(common, uid, circleIds)
     }))
 
     await commonsDb.update({ memberCount: parentCommonCircleMembers.length }, common.id)

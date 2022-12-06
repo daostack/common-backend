@@ -3,8 +3,6 @@ import { validatedAnCreateGovernance } from "../../governance/business/validated
 import { getDSGTemplate } from '../../util/templates/DSGTemplate'
 import { governanceDb } from "../../governance/db";
 import { governanceService } from "../../governance/services";
-import { setCircleByBinaryIndex, SET_CIRCLES_BINARY_ACTION } from '../../util/helpers/setCircleByBinaryIndex'
-import { generateCirclesBinaryNumber } from "../../util/helpers/circlesBinary";
 import { CommonMembersSubcollectionDb } from "../../commons/db/commonMembers";
 import { db } from "../../settings";
 import { COLLECTIONS } from "../../shared/enums/COLLECTIONS";
@@ -23,24 +21,16 @@ const migration = async (commonId: string) => {
 
     const newGov = await validatedAnCreateGovernance(common.id, getDSGTemplate(), unstructuredRules)
 
-    const circleBinNumber = generateCirclesBinaryNumber([0, 1])
-
-    const { allowedActions, allowedProposals, newCircles } = setCircleByBinaryIndex({
-        govCircles: newGov.circles,
-        commonMemberCircles: circleBinNumber,
-        index: 2,
-        action: SET_CIRCLES_BINARY_ACTION.ASSIGN
-    })
+    const circleIds = Object.values(newGov.circles).map(circle => circle.id)
 
     await governanceService.create(newGov)
-
 
     await Promise.all(
         (await CommonMembersSubcollectionDb.getMany({ commonId: common.id }, true)).map(async member => {
             return await CommonMembersSubcollectionDb.update({
                 userId: member.userId,
                 commonId: common.id,
-                update: { circles: newCircles, allowedActions, allowedProposals }
+                update: { circleIds }
             })
         })
     )

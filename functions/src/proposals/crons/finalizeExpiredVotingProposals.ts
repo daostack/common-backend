@@ -11,6 +11,8 @@ import { votesSubcollectionDb } from '../db/votes';
 import { calculateTotalMembersWithVotingRights } from '../business/proposals/calculateTotalMembersWithVotingRights';
 import { CalculatedVotes } from '../../shared/interfaces/governance/proposals/BaseProposal';
 import { CommonMembersSubcollectionDb } from '../../commons/db/commonMembers';
+import { generateCirclesDataForCommonMember } from '../../commons/business/generateCirclesDataForCommonMember';
+import { governanceDb } from '../../governance/db';
 
 export const finalizeExpiredVotingProposalsCb = async () => {
   const proposals = await genericWhere<Proposal>(ProposalsCollection, { state: PROPOSAL_STATE.VOTING })
@@ -38,8 +40,12 @@ export const finalizeExpiredVotingProposalsCb = async () => {
         for await (const vote of votes) {
           const commonMember = await CommonMembersSubcollectionDb.get({ userId: vote.voterId, commonId: proposal.data.args.commonId }, true);
 
+          const governance = await governanceDb.get({ commonId: proposal.data.args.commonId }, true)
+
+          const circlesData = generateCirclesDataForCommonMember(governance.circles, commonMember.circleIds)
+
           safeCalculatedVotes = processVote({
-            commonMemberCircles: commonMember.circles.bin,
+            commonMemberCircles: circlesData.circles.bin,
             proposalWeights: proposal.global.weights,
             proposalVotes: safeCalculatedVotes,
             voteOutcome: vote.outcome

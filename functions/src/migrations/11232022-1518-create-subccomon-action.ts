@@ -1,3 +1,5 @@
+// @ts-nocheck
+
 import { CommonMembersSubcollection } from "../commons/db/commonMembers/CommonMembersSubcollection";
 import { db } from "../settings";
 import { COLLECTIONS, SUBCOLLECTIONS } from "../shared/enums/COLLECTIONS";

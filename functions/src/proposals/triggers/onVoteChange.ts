@@ -13,6 +13,8 @@ import { CommonError } from '../../util/errors';
 import { processVote } from '../business';
 import { proposalsDb } from '../db/proposals';
 import { votesSubcollectionDb } from '../db/votes';
+import { generateCirclesDataForCommonMember } from '../../commons/business/generateCirclesDataForCommonMember';
+import { governanceDb } from '../../governance/db';
 
 /**
  * A vote that is not included in the proposal votes calculation was added.
@@ -35,11 +37,14 @@ export const onVoteChange = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNE
 
             const vote = await votesSubcollectionDb.transactional.get({ transaction, proposalId, voteId }, true);
             const common = await commonsDb.transactional.get({ transaction, commonId: proposal.data.args.commonId }, true);
+            const governance = await governanceDb.transactional.get({ transaction, commonId: proposal.data.args.commonId }, true);
 
             const commonMember = await CommonMembersSubcollectionDb.get({ userId: vote.voterId, commonId: common.id }, true);
 
+            const circlesData = generateCirclesDataForCommonMember(governance.circles, commonMember.circleIds)
+
             const votes = processVote({
-              commonMemberCircles: commonMember.circles.bin,
+              commonMemberCircles: circlesData.circles.bin,
               proposalWeights: proposal.global.weights,
               proposalVotes: proposal.votes,
               voteOutcome: vote.outcome

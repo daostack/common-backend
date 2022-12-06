@@ -7,6 +7,7 @@ import { CommonError } from "../../../util/errors";
 import { governanceDb } from "../../../governance/db";
 import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex";
 import { discussionDb } from "../../db";
+import { generateCirclesDataForCommonMember } from "../../../commons/business/generateCirclesDataForCommonMember";
 
 export const updateVisibility = async (req: Request, res: Response, next: NextFunction) => (
     await responseExecutor(
@@ -26,8 +27,10 @@ export const updateVisibility = async (req: Request, res: Response, next: NextFu
 
             const governance = await governanceDb.get({ commonId: discussion.commonId }, true)
 
+            const circlesData = generateCirclesDataForCommonMember(governance.circles, commonMember.circleIds)
+
             if (validated.circleVisibility.length) {
-                const commonMemberCircles = new Set([...Object.values(commonMember.circles.map)])
+                const commonMemberCircles = new Set([...Object.values(circlesData.circles.map)])
 
                 validated.circleVisibility.forEach(circleId => {
                     if (!commonMemberCircles.has(circleId))

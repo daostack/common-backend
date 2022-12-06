@@ -1,6 +1,6 @@
 import { ACTIONS } from "../../shared/enums/governance/ACTIONS";
 import { PROPOSALS } from "../../shared/enums/governance/PROPOSALS";
-import { CircleIndex } from "../../shared/interfaces/governance/Circles";
+import { AllowedActions, AllowedProposals, CircleIndex, CirclesMap } from "../../shared/interfaces/governance/Circles";
 import { Governance } from "../../shared/interfaces/governance/Governance";
 import { circleIndexGuard } from "../../util/circleIndexGuard";
 import { CommonError } from "../../util/errors";
@@ -8,23 +8,27 @@ import { generateCirclesBinaryNumber } from "../../util/helpers/circlesBinary";
 
 export const generateCirclesDataForCommonMember = (
     governanceCircles: Governance['circles'],
-    circlesIndexes: CircleIndex[]
-) => {
-    const uniqueCirclesIndexes = new Set(circlesIndexes)
+    circleIds: string[]
+): { circles: CirclesMap, allowedActions: AllowedActions, allowedProposals: AllowedProposals } => {
+    const circleIdsSet = new Set(circleIds)
+
+    const circlesIndexesByHierarchy = new Set<CircleIndex>()
 
     const circleIdsByHierarchy = new Set<string>();
 
-    circlesIndexes.forEach(index => {
-        const circle = governanceCircles[index]
-        if (!circle) throw new CommonError("could not find cirlce in governance", index)
-        circleIdsByHierarchy.add(circle.id)
+    circleIdsSet.forEach(id => {
+        const circle = Object.entries(governanceCircles).find(([_, circle]) => circle.id === id)
+        if (!circle || !circle[1] || circle?.[1]?.id) throw new CommonError("could not find circle in governance", id)
+        circleIdsByHierarchy.add(circle?.[1]?.id)
+        circlesIndexesByHierarchy.add(circleIndexGuard(circle[0]))
 
-        if (circle.hierarchy) {
-            Object.values(governanceCircles).forEach(govCircle => {
-                if (govCircle?.hierarchy && circle.hierarchy &&
-                    govCircle.hierarchy.tier < circle.hierarchy.tier &&
-                    !circle.hierarchy.exclusions.find(tier => govCircle.hierarchy && govCircle.hierarchy.tier === tier))
+        if (circle[1].hierarchy) {
+            Object.entries(governanceCircles).forEach(([index, govCircle]) => {
+                if (govCircle?.hierarchy && circle[1].hierarchy &&
+                    govCircle.hierarchy.tier < circle[1].hierarchy.tier &&
+                    !circle[1].hierarchy.exclusions.find(tier => govCircle.hierarchy && govCircle.hierarchy.tier === tier))
                     circleIdsByHierarchy.add(govCircle.id)
+                circlesIndexesByHierarchy.add(circleIndexGuard(index))
             })
         }
     })
@@ -37,13 +41,7 @@ export const generateCirclesDataForCommonMember = (
     const removeCircleProposal = new Set<string>()
 
     circleIdsByHierarchy.forEach(circleId => {
-        const circle = Object.entries(governanceCircles).find(([index, circle]) => {
-
-            if (circle.id === circleId) {
-                uniqueCirclesIndexes.add(circleIndexGuard(index))
-                return true
-            }
-        })
+        const circle = Object.entries(governanceCircles).find(([_, circle]) => circle.id === circleId)
 
         if (!circle) throw new CommonError("could not find cirlce in governance", { circleId, governanceCircles })
 
@@ -64,9 +62,9 @@ export const generateCirclesDataForCommonMember = (
         })
     })
 
-    const circlesBin = generateCirclesBinaryNumber(circlesIndexes)
+    const circlesBin = generateCirclesBinaryNumber([...circlesIndexesByHierarchy])
 
-    const circlesMap = circlesIndexes.reduce((prev, next) => {
+    const circlesMap = [...circlesIndexesByHierarchy].reduce((prev, next) => {
         const circle = governanceCircles[next];
         if (!circle) throw new CommonError("could not find cirlce in governance", { circleIndex: next, governanceCircles })
         return { ...prev, [next]: circle.id }

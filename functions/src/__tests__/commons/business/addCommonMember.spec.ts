@@ -18,7 +18,6 @@ import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
 import { IEvent } from '../../../shared/interfaces/events/IEvent';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { Governance } from '../../../shared/interfaces/governance/Governance';
-import { circleIndexGuard } from '../../../util/circleIndexGuard';
 import { CURRENCIES } from '../../../shared/enums/CURRENCIES';
 
 
@@ -54,7 +53,7 @@ describe("addCommonMember", () => {
 
     const userId = 'user'
 
-    const circles = [circleIndexGuard(0)]
+    const circles = ['test']
 
     const addSpy = sinon.spy();
     const updateSpy = sinon.spy();
@@ -140,9 +139,7 @@ describe("addCommonMember", () => {
             commonId: 'test-common-id',
             commonMember: {
                 userId: 'user',
-                circles: { bin: 2147483648, map: { 0: 'test' } },
-                allowedActions: { VIEW_PROPOSAL: true },
-                allowedProposals: { FUNDS_ALLOCATION: true },
+                circleIds: ['test'],
             }
         }))).to.be.true
     })

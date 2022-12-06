@@ -35,10 +35,10 @@ export const inviteToCircleAction = async (args: CircleInvitationActionArgs) => 
     const commonMemberInviter = await CommonMembersSubcollectionDb.get({ commonId, userId: inviterId }, true)
     const commonMemberInvitee = await CommonMembersSubcollectionDb.get({ commonId, userId: inviteeId }, true)
 
-    if (!Object.values(commonMemberInviter.circles.map).find(commonMemberCircleId => commonMemberCircleId === circleId))
+    if (!Object.values(commonMemberInviter.circleIds).find(commonMemberCircleId => commonMemberCircleId === circleId))
         throw new CommonError("Cannot create invite to a circle you are not assigned to", circleId)
 
-    if (Object.values(commonMemberInvitee.circles.map).find(commonMemberCircleId => commonMemberCircleId === circleId))
+    if (Object.values(commonMemberInvitee.circleIds).find(commonMemberCircleId => commonMemberCircleId === circleId))
         throw new CommonError("Cannot create invite to circle that is already assigned to member", { circleId, inviteeId })
 
     if (expiresAt && dayjs(expiresAt).isBefore(dayjs().add(1, 'h').toDate())) throw new CommonError("cannot create invitation with expiration less than an hour", { expiresAt })

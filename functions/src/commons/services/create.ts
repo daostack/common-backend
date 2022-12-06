@@ -10,7 +10,6 @@ import { validatedAnCreateGovernance } from '../../governance/business/validated
 import { getGovernanceMVPTemplate } from '../../util/templates/governanceMVPTemplate'
 import { getDSGTemplate } from '../../util/templates/DSGTemplate'
 import { addCommonMember } from '../business';
-import { circleIndexGuard } from '../../util/circleIndexGuard';
 import { governanceService } from '../../governance/services';
 import { CommonError } from '../../util/errors';
 import { getGovernanceHierarchyTemplate } from '../../util/templates/governanceHierarchyTemplate';
@@ -89,9 +88,9 @@ export const create = async (payload: CreateCommonPayload) => {
 
         const governance = await governanceService.create(structuredGovernance)
 
-        const circles = Object.keys(governance.circles).map((index) => circleIndexGuard(Number(index)))
+        const circleIds = Object.values(governance.circles).map(circle => circle.id)
 
-        await addCommonMember(common, userId, circles)
+        await addCommonMember(common, userId, circleIds)
 
         await createEvent({
             userId,

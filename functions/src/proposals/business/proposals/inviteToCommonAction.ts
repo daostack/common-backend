@@ -33,19 +33,17 @@ export const inviteToCommonAction = async (args: CommonInvitationActionArgs) => 
 
     const commonMemberInviter = await CommonMembersSubcollectionDb.get({ commonId, userId: inviterId }, true)
 
-    hasPermission({ commonMember: commonMemberInviter, key: ACTIONS.INVITE_TO_COMMON }, true)
+    hasPermission({ commonMember: commonMemberInviter, circles: governance.circles, key: ACTIONS.INVITE_TO_COMMON }, true)
 
     if (await isCommonMember(commonId, inviteeId, false)) throw new CommonError("Cannot invite a user that is already a common member to common", { commonId, userId: inviteeId })
 
     const circleIdsInGovernance = new Set(Object.values(governance.circles).map(circle => circle.id));
 
-    const circleIdsInviter = new Set(Object.values(commonMemberInviter.circles.map))
-
     const circleIdsSet = new Set(circleIds);
 
     circleIdsSet.forEach(circleId => {
         if (!circleIdsInGovernance.has(circleId)) throw new CommonError("circle not defined in governance", { circleId })
-        if (!circleIdsInviter.has(circleId)) throw new CommonError("Inviter is not a part of circle", { circleId })
+        if (!commonMemberInviter.circleIds.find(id => id === circleId)) throw new CommonError("Inviter is not a part of circle", { circleId })
     })
 
     if (expiresAt && dayjs(expiresAt).isBefore(dayjs().add(1, 'h').toDate())) throw new CommonError("cannot create invitation with expiration less than an hour", { expiresAt })

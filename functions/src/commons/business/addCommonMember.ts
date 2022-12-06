@@ -2,29 +2,24 @@ import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { Common } from '../../shared/interfaces/commons/Common';
 import { commonsDb } from '../db';
 import { createEvent } from '../../util/db/eventDbService';
-import { ArgumentError } from '../../util/errors';
+import { ArgumentError, CommonError } from '../../util/errors';
 import { isCommonMember } from './';
-import { governanceDb } from '../../governance/db';
-import { CircleIndex } from '../../shared/interfaces/governance/Circles';
 import { CommonMembersSubcollectionDb } from '../db/commonMembers';
-import { generateCirclesDataForCommonMember } from './generateCirclesDataForCommonMember';
 
 export const addCommonMember = async (
   common: Common,
   userId: string,
-  circles: CircleIndex[],
+  circleIds: string[],
 ) => {
   if (await isCommonMember(common.id, userId, false)) throw new ArgumentError("Already a common member", userId)
 
-  const governance = await governanceDb.get({ commonId: common.id }, true)
-
-  const circlesCommonMemberData = generateCirclesDataForCommonMember(governance.circles, circles)
+  if (circleIds.length < 1) throw new CommonError("cant add member without circle", { common, userId, circleIds })
 
   await CommonMembersSubcollectionDb.add(
     {
       commonId: common.id,
       commonMember: {
-        ...circlesCommonMemberData,
+        circleIds,
         userId,
       }
     })

@@ -60,7 +60,7 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
             if (amount.amount > 0) {
                 const othercommonMember = await CommonMembersSubcollectionDb.get({ userId: otherMemberId, commonId }, true)
 
-                if (!hasPermission({ commonMember: othercommonMember, key: ACTIONS.RECEIVE_FUNDS }))
+                if (!hasPermission({ commonMember: othercommonMember, circles: governance.circles, key: ACTIONS.RECEIVE_FUNDS }))
                     throw new CommonError("User not allowed", { type: ACTIONS.RECEIVE_FUNDS, commonId: commonId })
 
                 const bankAccountDetails = await BankAccountDetailsDb.get(otherMemberId)
