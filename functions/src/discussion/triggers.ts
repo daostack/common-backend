@@ -16,11 +16,14 @@ export const onDiscussionCreated = functions.runWith({ ...RUNTIME_OPTIONS, ...VP
   .onCreate(async (discussionSnap) => {
     const discussion = discussionSnap.data() as Discussion;
     await countDiscussions(discussion.commonId, +1)
-    createEvent({
-      userId: discussion.ownerId,
-      objectId: discussionSnap.id,
-      type: EVENT_TYPES.DISCUSSION_CREATED
-    });
+
+    if (!discussion?.proposalId) {
+      createEvent({
+        userId: discussion.ownerId,
+        objectId: discussionSnap.id,
+        type: EVENT_TYPES.DISCUSSION_CREATED
+      });
+    }
   });
 
 export const onDiscussionDeleted = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
