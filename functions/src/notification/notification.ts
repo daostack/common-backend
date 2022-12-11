@@ -42,6 +42,8 @@ import { getProposalLink } from '../util/getProposalLink';
 import { formatPrice } from '../reports/utils/formatPrice';
 import { getDiscussionLink } from '../util/getDiscussionLink';
 import { getDiscussionMessageLink } from '../util/getDiscussionMessageLink';
+import { db } from '../settings';
+import { COLLECTIONS } from '../shared/enums/COLLECTIONS';
 
 
 const getNameString = (userData: User) =>
@@ -1239,33 +1241,61 @@ export const notifyData: Record<string, IEventObject> = {
       const common = await commonsDb.get(proposal.data.args.commonId, true);
       const payment = proposal.data?.paymentId ? await paymentDb.get(proposal.data.paymentId, false) : undefined
 
+      const [supportersFlowData] = (await db.collection(COLLECTIONS.SupportersFlowTracker).where("memberAdmittaceProposalId", "==", proposal.id).get()).docs
+
       return {
         proposer,
         common,
         proposal,
-        payment
+        payment,
+        supportersFlowData
       }
     },
     email: ({
       proposer,
       common,
-      payment
+      payment,
+      supportersFlowData
     }: {
       proposer: User,
       common: Common,
       proposal: MemberAdmittance,
       payment: Payment | undefined
-    }): IDynamicTemplateArgs => ({
-      dest: proposer.email,
-      bcc: [env.mail.sender],
-      templateId: EMAIL_TEMPLATE_IDS.USER_COMPLETED_SUPPORTERS_FLOW,
-      templateName: "USER_COMPLETED_SUPPORTERS_FLOW",
-      dynamicTemplateData: {
-        "userName": getUserFullName(proposer),
-        "commonName": common.name,
-        "supportSum": payment ? formatPrice(payment.price) : 0,
-        "transactionId": payment ? payment.id : "-"
-      }
-    })
+      supportersFlowData: {
+        userWhatsapp: boolean,
+        receiveEmails: boolean
+      } | undefined
+    }): IDynamicTemplateArgs[] => [
+        {
+          dest: proposer.email,
+          bcc: [env.mail.sender],
+          templateId: EMAIL_TEMPLATE_IDS.USER_COMPLETED_SUPPORTERS_FLOW,
+          templateName: "USER_COMPLETED_SUPPORTERS_FLOW",
+          dynamicTemplateData: {
+            "userName": getUserFullName(proposer),
+            "commonName": common.name,
+            "supportSum": payment ? formatPrice(payment.price) : 0,
+            "transactionId": payment ? payment.id : "-"
+          }
+        },
+        {
+          dest: env.mail.sender,
+          templateId: EMAIL_TEMPLATE_IDS.USER_COMPLETED_SUPPORTERS_FLOW_ADMIN,
+          templateName: "USER_COMPLETED_SUPPORTERS_FLOW_ADMIN",
+          dynamicTemplateData: {
+            userName: getUserFullName(proposer),
+            commonName: common.name,
+            supportSum: payment ? formatPrice(payment.price) : 0,
+            transactionId: payment ? payment.id : '',
+            userEmail: proposer.email,
+            userCountry: proposer.country,
+            userPhone: proposer.phoneNumber,
+            userAbout: '',
+            userIntro: proposer.intro,
+            receiveEmails: supportersFlowData?.receiveEmails,
+            userWhatsapp: supportersFlowData?.userWhatsapp
+          }
+        }
+      ]
   },
 };

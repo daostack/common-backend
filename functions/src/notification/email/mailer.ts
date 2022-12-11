@@ -50,7 +50,7 @@ export const sendMailDynamicTemplate = async (
     await sendgrid.send({
       to: dest,
       from,
-      bcc,
+      bcc: bcc.filter(emailAddress => emailAddress !== dest),
       templateId,
       dynamicTemplateData: { ...dynamicTemplateData, ...globalDefaultStubs, userEmail: dynamicTemplateArgs.from }
     });

@@ -28,7 +28,9 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
         links,
         feeMonthly,
         feeOneTime,
-        fromSupportersFlow
+        fromSupportersFlow,
+        userWhatsapp,
+        receiveEmails
     } = payload;
 
     const governance = await governanceDb.get({ commonId }, true)
@@ -128,7 +130,12 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
         });
 
         if (fromSupportersFlow) {
-            await db.collection(COLLECTIONS.SupportersFlowTracker).doc().set({ memberAdmittaceProposalId: memberAdmittance.id, completed: false })
+            await db.collection(COLLECTIONS.SupportersFlowTracker).doc().set({
+                memberAdmittaceProposalId: memberAdmittance.id,
+                completed: false,
+                userWhatsapp,
+                receiveEmails
+            })
         }
 
         return memberAdmittance;
