@@ -20,5 +20,9 @@ export interface User extends Omit<BaseEntity, 'id'> {
 
   deleted?: true;
 
-  roles?: USER_ROLES[]
+  roles?: USER_ROLES[],
+
+  phoneNumber?: string;
+
+  country: string;
 }

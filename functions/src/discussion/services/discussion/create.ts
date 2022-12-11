@@ -1,7 +1,5 @@
 
 import { discussionDb } from '../../db';
-import { createEvent } from '../../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { CreateDiscussionPayload } from '../../../shared/interfaces/CreateDiscussionPayload';
 
 
@@ -19,12 +17,6 @@ export const createDiscussionService = async (payload: CreateDiscussionPayload) 
     }
 
     const discussion = await discussionDb.addDiscussion(discussionPayload)
-
-    await createEvent({
-        userId: discussion.ownerId,
-        objectId: discussion.id,
-        type: EVENT_TYPES.DISCUSSION_CREATED
-    });
 
     return discussion;
 }

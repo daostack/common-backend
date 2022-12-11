@@ -28,7 +28,10 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
         links,
         feeMonthly,
         feeOneTime,
-        fromSupportersFlow
+        fromSupportersFlow,
+        userWhatsapp,
+        receiveEmails
+
     } = payload;
 
     const governance = await governanceDb.get({ commonId }, true)
@@ -126,13 +129,17 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
             objectId: memberAdmittance.id,
             type: EVENT_TYPES.REQUEST_TO_JOIN_CREATED,
         });
-
         if (fromSupportersFlow) {
-            await db.collection(COLLECTIONS.SupportersFlowTracker).doc().set({ memberAdmittaceProposalId: memberAdmittance.id, completed: false })
-        }
+            await db.collection(COLLECTIONS.SupportersFlowTracker).doc().set({
+                memberAdmittaceProposalId: memberAdmittance.id,
+                completed: false,
+                userWhatsapp,
+                receiveEmails
+            })
 
-        return memberAdmittance;
-    } else {
-        throw new CommonError("Governance definition not found", { payload })
-    }
-};
+            return memberAdmittance;
+        } else {
+            throw new CommonError("Governance definition not found", { payload })
+        }
+    };
+}
