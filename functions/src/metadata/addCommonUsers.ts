@@ -21,7 +21,9 @@ export const addCommonUsers = async (req: Request, res: Response, _next: NextFun
             intro: faker.company.bs(),
             email: faker.internet.email(),
             uid: faker.datatype.uuid(),
-            tokens: []
+            tokens: [],
+            phoneNumber: '',
+            country: ''
         })
 
         members.push(member)
