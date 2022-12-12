@@ -18,8 +18,10 @@ export const generateCirclesDataForCommonMember = (
 
     circleIdsSet.forEach(id => {
         const circle = Object.entries(governanceCircles).find(([_, circle]) => circle.id === id)
-        if (!circle || !circle[1] || circle?.[1]?.id) throw new CommonError("could not find circle in governance", id)
-        circleIdsByHierarchy.add(circle?.[1]?.id)
+        if (!circle || !circle[1] || !circle[1]?.id) {
+            throw new CommonError("could not find circle in governance", id)
+        }
+        circleIdsByHierarchy.add(circle[1].id)
         circlesIndexesByHierarchy.add(circleIndexGuard(circle[0]))
 
         if (circle[1].hierarchy) {
