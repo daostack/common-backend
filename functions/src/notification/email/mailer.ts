@@ -52,7 +52,12 @@ export const sendMailDynamicTemplate = async (
       from,
       bcc: bcc.filter(emailAddress => emailAddress !== dest),
       templateId,
-      dynamicTemplateData: { ...dynamicTemplateData, ...globalDefaultStubs, userEmail: dynamicTemplateArgs.from }
+      dynamicTemplateData: { ...dynamicTemplateData, ...globalDefaultStubs, userEmail: dynamicTemplateArgs.from },
+      trackingSettings: {
+        subscriptionTracking: {
+          enable: false
+        }
+      }
     });
 
     if (dynamicTemplateArgs.cbFunction) {
