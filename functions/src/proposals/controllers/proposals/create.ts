@@ -22,6 +22,7 @@ import { createCircleAction } from '../../services/proposals/createCircle';
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
 import { hasPermission } from '../../../users/business';
 import { deleteCommonArgs } from '../../../shared/schemas/governance/deleteCommon';
+import { governanceDb } from '../../../governance/db';
 
 
 export const create = async (req: Request, res: Response, next: NextFunction) => {
@@ -38,7 +39,9 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
 
             const commonMember = await CommonMembersSubcollectionDb.get({ userId: req.user.uid, commonId: args.commonId }, true)
 
-            if (!hasPermission({ commonMember, key: type })) throw new CommonError("User not allowed", { type, commonId: args.commonId })
+            const governance = await governanceDb.get({ commonId: args.commonId }, true)
+
+            if (!hasPermission({ commonMember, circles: governance.circles, key: type })) throw new CommonError("User not allowed", { type, commonId: args.commonId })
 
             if (type === PROPOSALS.FUNDS_ALLOCATION) {
                 const validatedPayload = await fundsAllocationArgs.validate({ ...args, proposerId: req.user.uid })

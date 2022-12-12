@@ -35,6 +35,11 @@ export const sendMailDynamicTemplate = async (
     templateName
   } = dynamicTemplateArgs;
 
+  if (!dest) {
+    logger.info('Couldnt send email to user without email defined', { dynamicTemplateArgs })
+    return
+  }
+
   const from = env.mail.sender
 
   if (!templateId)

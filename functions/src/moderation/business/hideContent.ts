@@ -9,6 +9,7 @@ import { CommonMembersSubcollectionDb } from '../../commons/db/commonMembers';
 import { ACTIONS } from '../../shared/enums/governance/ACTIONS';
 import { MODERATION_TYPES } from '../../shared/enums/MODERATION_TYPES';
 import { hasPermission } from '../../users/business';
+import { governanceDb } from '../../governance/db';
 
 
 export const hideContent = async (hideContentPayload: HideContentPayload) => {
@@ -19,9 +20,11 @@ export const hideContent = async (hideContentPayload: HideContentPayload) => {
 
   const commonMember = await CommonMembersSubcollectionDb.get({ commonId, userId }, true)
 
-  if (type === MODERATION_TYPES.discussion) hasPermission({ commonMember, key: ACTIONS.HIDE_OR_UNHIDE_DISCUSSION }, true)
-  if (type === MODERATION_TYPES.discussionMessage) hasPermission({ commonMember, key: ACTIONS.HIDE_OR_UNHIDE_MESSAGE }, true)
-  if (type === MODERATION_TYPES.proposals) hasPermission({ commonMember, key: ACTIONS.HIDE_OR_UNHIDE_PROPOSAL }, true)
+  const governance = await governanceDb.get({ commonId }, true)
+
+  if (type === MODERATION_TYPES.discussion) hasPermission({ commonMember, circles: governance.circles, key: ACTIONS.HIDE_OR_UNHIDE_DISCUSSION }, true)
+  if (type === MODERATION_TYPES.discussionMessage) hasPermission({ commonMember, circles: governance.circles, key: ACTIONS.HIDE_OR_UNHIDE_MESSAGE }, true)
+  if (type === MODERATION_TYPES.proposals) hasPermission({ commonMember, circles: governance.circles, key: ACTIONS.HIDE_OR_UNHIDE_PROPOSAL }, true)
 
   const item = (await db.collection(type).doc(itemId).get()).data();
   const updatedAt = Timestamp.now();

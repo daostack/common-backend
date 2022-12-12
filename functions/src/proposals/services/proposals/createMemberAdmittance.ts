@@ -31,7 +31,6 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
         fromSupportersFlow,
         userWhatsapp,
         receiveEmails
-
     } = payload;
 
     const governance = await governanceDb.get({ commonId }, true)
@@ -136,10 +135,10 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
                 userWhatsapp,
                 receiveEmails
             })
-
-            return memberAdmittance;
-        } else {
-            throw new CommonError("Governance definition not found", { payload })
         }
-    };
-}
+
+        return memberAdmittance;
+    } else {
+        throw new CommonError("Governance definition not found", { payload })
+    }
+};

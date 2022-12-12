@@ -8,6 +8,7 @@ import { ACTIONS } from "../../../shared/enums/governance/ACTIONS";
 import { CommonError } from "../../../util/errors";
 import { governanceDb } from "../../../governance/db";
 import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex";
+import { generateCirclesDataForCommonMember } from "../../../commons/business/generateCirclesDataForCommonMember";
 
 export const createDiscussion = async (req: Request, res: Response, next: NextFunction) => (
     await responseExecutor(
@@ -21,10 +22,12 @@ export const createDiscussion = async (req: Request, res: Response, next: NextFu
             const commonMember = await CommonMembersSubcollectionDb.get({ userId: req.user.uid, commonId: validated.commonId }, true)
             const governance = await governanceDb.get({ commonId: validated.commonId }, true)
 
-            hasPermission({ commonMember, key: ACTIONS.CREATE_DISCUSSION }, true)
+            hasPermission({ commonMember, circles: governance.circles, key: ACTIONS.CREATE_DISCUSSION }, true)
+
+            const circlesData = generateCirclesDataForCommonMember(governance.circles, commonMember.circleIds)
 
             if (validated.circleVisibility?.length) {
-                const commonMemberCircles = new Set([...Object.values(commonMember.circles.map)])
+                const commonMemberCircles = new Set([...Object.values(circlesData.circles.map)])
 
                 validated.circleVisibility.forEach(circleId => {
                     if (!commonMemberCircles.has(circleId))

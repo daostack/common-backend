@@ -30,9 +30,10 @@ export const updateRules = async (req: Request, res: Response, next: NextFunctio
 
             const commonMember = await CommonMembersSubcollectionDb.get({ userId: req.user.uid, commonId: validatePayload.commonId }, true);
 
-            hasPermission({ commonMember, key: ACTIONS.UPDATE_COMMON }, true);
+            const { unstructuredRules, id: governanceId, circles } = await governanceDb.get({ commonId: validatePayload.commonId }, true)
 
-            const { unstructuredRules, id: governanceId } = await governanceDb.get({ commonId: validatePayload.commonId }, true)
+            hasPermission({ commonMember, circles, key: ACTIONS.UPDATE_COMMON }, true);
+
 
             if (unstructuredRules.length + validatePayload.new.length > 32) throw new CommonError("Reached max rules limit", validatePayload.new)
 

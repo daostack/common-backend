@@ -18,7 +18,7 @@ import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
 import { IEvent } from '../../../shared/interfaces/events/IEvent';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { Governance } from '../../../shared/interfaces/governance/Governance';
-import { circleIndexGuard } from '../../../util/circleIndexGuard';
+import { CURRENCIES } from '../../../shared/enums/CURRENCIES';
 
 
 describe("addCommonMember", () => {
@@ -33,9 +33,9 @@ describe("addCommonMember", () => {
         tags: [],
         links: [],
         searchable: false,
-        balance: 0,
-        reservedBalance: 0,
-        raised: 0,
+        raised: { amount: 0, currency: CURRENCIES.ILS },
+        balance: { amount: 0, currency: CURRENCIES.ILS },
+        reservedBalance: { amount: 0, currency: CURRENCIES.ILS },
         proposalCount: 0,
         discussionCount: 0,
         messageCount: 0,
@@ -53,8 +53,7 @@ describe("addCommonMember", () => {
 
     const userId = 'user'
 
-    const circles = [circleIndexGuard(0)]
-    const reputation = {}
+    const circles = ['test']
 
     const addSpy = sinon.spy();
     const updateSpy = sinon.spy();
@@ -124,7 +123,7 @@ describe("addCommonMember", () => {
         isCommonMemberStub.withArgs(common.id, userId).returns(new Promise((res, _rej) => res(true)))
 
         try {
-            await addCommonMember(common, userId, circles, reputation)
+            await addCommonMember(common, userId, circles)
         } catch (e) {
             expect(e).to.be.an('error').with.property('errorCode', ERROR_CODES.ArgumentError)
         }
@@ -134,16 +133,13 @@ describe("addCommonMember", () => {
     it('should call `CommonMembersSubcollectionDb.add` if not common member with correct payload', async () => {
         isCommonMemberStub.withArgs(common.id, userId).returns(new Promise((res, _rej) => res(false)))
 
-        await addCommonMember(common, userId, circles, reputation)
+        await addCommonMember(common, userId, circles)
 
         expect(addSpy.getCall(0).calledWith(sinon.match({
             commonId: 'test-common-id',
             commonMember: {
                 userId: 'user',
-                circles: { bin: 2147483648, map: { 0: 'test' } },
-                allowedActions: { VIEW_PROPOSAL: true },
-                allowedProposals: { FUNDS_ALLOCATION: true },
-                reputation: {}
+                circleIds: ['test'],
             }
         }))).to.be.true
     })
@@ -151,7 +147,7 @@ describe("addCommonMember", () => {
     it('should call `commonsDb.update` if not common member with correct payload', async () => {
         isCommonMemberStub.withArgs(common.id, userId).returns(new Promise((res, _rej) => res(false)))
 
-        await addCommonMember(common, userId, circles, reputation)
+        await addCommonMember(common, userId, circles)
 
         expect(updateSpy.calledWith(1, common.id)).to.be.true
     })
@@ -159,7 +155,7 @@ describe("addCommonMember", () => {
     it('should call `createEvent` with correct payload if not common member', async () => {
         isCommonMemberStub.withArgs(common.id, userId).returns(new Promise((res, _rej) => res(false)))
 
-        await addCommonMember(common, userId, circles, reputation)
+        await addCommonMember(common, userId, circles)
 
         expect(eventSpy.calledWith(userId, common.id, EVENT_TYPES.COMMON_MEMBER_ADDED)).to.be.true
     })

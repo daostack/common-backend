@@ -6,7 +6,6 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
     "circles": [
       {
         "name": "Supporters",
-        "reputation": {},
         "allowedActions": {
           "CONTRIBUTE": true,
           "RECEIVE_FUNDS": true,
@@ -28,7 +27,6 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
       },
       {
         "name": "Team",
-        "reputation": {},
         "allowedActions": {
           "CONTRIBUTE": true,
           "RECEIVE_FUNDS": true,
@@ -84,7 +82,6 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
       },
       {
         "name": "Leaders",
-        "reputation": {},
         "allowedActions": {
           "CONTRIBUTE": true,
           "RECEIVE_FUNDS": true,

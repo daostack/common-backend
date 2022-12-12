@@ -6,7 +6,6 @@ export const getDSGTemplate = (): GovernanceTemplate => {
     "circles": [
       {
         "name": "Supporters",
-        "reputation": {},
         "allowedActions": {
           "CONTRIBUTE": true,
           "RECEIVE_FUNDS": true,
@@ -26,7 +25,6 @@ export const getDSGTemplate = (): GovernanceTemplate => {
       },
       {
         "name": "Team",
-        "reputation": {},
         "allowedActions": {
           "CONTRIBUTE": true,
           "RECEIVE_FUNDS": true,
@@ -73,7 +71,6 @@ export const getDSGTemplate = (): GovernanceTemplate => {
       },
       {
         "name": "Leaders",
-        "reputation": {},
         "allowedActions": {
           "CONTRIBUTE": true,
           "RECEIVE_FUNDS": true,

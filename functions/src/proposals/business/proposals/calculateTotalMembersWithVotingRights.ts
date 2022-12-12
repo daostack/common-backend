@@ -1,3 +1,4 @@
+import { generateCirclesDataForCommonMember } from "../../../commons/business/generateCirclesDataForCommonMember";
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers";
 import { governanceDb } from "../../../governance/db";
 import { db } from "../../../settings";
@@ -48,8 +49,11 @@ export const calculateTotalMembersWithVotingRights = async (
             proposalWeights = proposalDefinition.global.weights
         }
 
+
+
         return commonMembersRef.reduce((accumulated: number, commonMember: CommonMember) => {
-            if (proposalWeights.find(({ circles }) => commonMember.circles.bin & circles.bin)) return accumulated + 1
+            const circlesData = generateCirclesDataForCommonMember(governance.circles, commonMember.circleIds)
+            if (proposalWeights.find(({ circles }) => circlesData.circles.bin & circles.bin)) return accumulated + 1
             return accumulated
         }, 0)
     })

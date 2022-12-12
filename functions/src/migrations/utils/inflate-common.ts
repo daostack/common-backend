@@ -1,12 +1,12 @@
 import { Timestamp } from 'firebase-admin/firestore';
 import { v4 } from "uuid";
-import { db } from "../settings";
-import { COLLECTIONS, SUBCOLLECTIONS } from "../shared/enums/COLLECTIONS";
-import { CONTRIBUTION_SOURCE_TYPE } from "../shared/enums/CONTRIBUTION_SOURCE_TYPE";
-import { CURRENCIES } from "../shared/enums/CURRENCIES";
-import { Common } from "../shared/interfaces/commons/Common";
-import { CommonMember } from "../shared/interfaces/commons/CommonMember";
-import { Payment } from "../shared/interfaces/payments/Payment";
+import { db } from "../../settings";
+import { COLLECTIONS, SUBCOLLECTIONS } from "../../shared/enums/COLLECTIONS";
+import { CONTRIBUTION_SOURCE_TYPE } from "../../shared/enums/CONTRIBUTION_SOURCE_TYPE";
+import { CURRENCIES } from "../../shared/enums/CURRENCIES";
+import { Common } from "../../shared/interfaces/commons/Common";
+import { CommonMember } from "../../shared/interfaces/commons/CommonMember";
+import { Payment } from "../../shared/interfaces/payments/Payment";
 
 const getRandomInt = (min: number, max: number) => {
     min = Math.ceil(min);
@@ -55,8 +55,8 @@ const inflate = async (commonId: string) => {
     const calculateExtraFunds = addedFunds.reduce((prev, next) => { return prev + next }, 0)
 
     batch.set<Partial<Common>>(commonRef.ref, {
-        balance: commonData.balance + calculateExtraFunds,
-        raised: commonData.raised + calculateExtraFunds
+        balance: { amount: commonData.balance.amount + calculateExtraFunds, currency: CURRENCIES.ILS },
+        raised: { amount: commonData.raised.amount + calculateExtraFunds, currency: CURRENCIES.ILS }
     }, { merge: true })
 
     await batch.commit()

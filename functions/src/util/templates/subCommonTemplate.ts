@@ -5,7 +5,6 @@ export const getSubCommonTemplate = () => {
     "circles": [
       {
         "name": "Leader",
-        "reputation": {},
         "allowedActions": {
           "CONTRIBUTE": true,
           "RECEIVE_FUNDS": true,
