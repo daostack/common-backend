@@ -16,11 +16,11 @@ export const createCommonDataValidationScheme = object({
 
   description: string().default(''),
 
-  links: array(link).default([]).optional(),
+  links: array(link).default([]),
 
-  video: link.default(null).optional(),
+  video: link.default(null).notRequired(),
 
-  gallery: array(link).default([]).optional(),
+  gallery: array(link).default([]),
 
   tags: array(string().required()).default([]),
 
