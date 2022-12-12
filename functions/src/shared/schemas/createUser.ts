@@ -19,9 +19,7 @@ export const createUserValidationSchema = object({
 
     provider: string(),
 
-    test: boolean(),
-
-    country: string().default(''),
+    test: boolean()
 });
 
 export type CreateUser = InferType<typeof createUserValidationSchema>
