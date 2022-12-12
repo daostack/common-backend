@@ -28,9 +28,11 @@ export const generateCirclesDataForCommonMember = (
             Object.entries(governanceCircles).forEach(([index, govCircle]) => {
                 if (govCircle?.hierarchy && circle[1].hierarchy &&
                     govCircle.hierarchy.tier < circle[1].hierarchy.tier &&
-                    !circle[1].hierarchy.exclusions.find(tier => govCircle.hierarchy && govCircle.hierarchy.tier === tier))
+                    !circle[1].hierarchy.exclusions.find(tier => govCircle.hierarchy &&
+                        govCircle.hierarchy.tier === tier)) {
                     circleIdsByHierarchy.add(govCircle.id)
-                circlesIndexesByHierarchy.add(circleIndexGuard(index))
+                    circlesIndexesByHierarchy.add(circleIndexGuard(index))
+                }
             })
         }
     })
@@ -45,7 +47,7 @@ export const generateCirclesDataForCommonMember = (
     circleIdsByHierarchy.forEach(circleId => {
         const circle = Object.entries(governanceCircles).find(([_, circle]) => circle.id === circleId)
 
-        if (!circle) throw new CommonError("could not find cirlce in governance", { circleId, governanceCircles })
+        if (!circle) throw new CommonError("could not find circle in governance", { circleId, governanceCircles })
 
         Object.keys(circle[1].allowedActions).forEach((action) => {
             allowedActions.add(action as ACTIONS)
