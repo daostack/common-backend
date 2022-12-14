@@ -138,8 +138,10 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
             })
 
             return memberAdmittance;
-        } else {
-            throw new CommonError("Governance definition not found", { payload })
         }
-    };
-}
+
+    }
+    else {
+        throw new CommonError("Governance definition not found", { payload })
+    }
+};
