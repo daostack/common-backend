@@ -49,11 +49,6 @@ export const assignCircleToMemberAction = async (args: AssignCircleActionArgs, t
         }, []).concat([circleIndex]))]
     )
 
-    transaction.set(CommonMembersSubcollection(commonId).doc(commonMember.id), {
-        ...commonMember,
-        ...circlesCommonMemberData
-    }, { merge: false })
-
     if (proposalId) {
         let proposalsVotedOn: {
             countdownProposal: Proposal;
@@ -73,6 +68,11 @@ export const assignCircleToMemberAction = async (args: AssignCircleActionArgs, t
             }))
         }
     }
+
+    transaction.set(CommonMembersSubcollection(commonId).doc(commonMember.id), {
+        ...commonMember,
+        ...circlesCommonMemberData
+    }, { merge: false })
 
     const subCommon = await genericWhere<Common>(
         CommonsCollection,
@@ -112,7 +112,7 @@ export const executeAssignCircleToMemberProposal = async (proposalId: string) =>
 
 
     } catch (e) {
-        logger.notice("Failed to assign a new circle", { proposalId, error: e })
+        logger.error("Failed to assign a new circle", { proposalId, error: e })
         await proposalsDb.update(proposalId, { state: PROPOSAL_STATE.FAILED })
 
         return;
