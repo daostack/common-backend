@@ -35,13 +35,7 @@ export const assignCircleToMemberAction = async (args: AssignCircleActionArgs, t
 
     const governance = await governanceDb.transactional.get({ governanceId: common?.governanceId, transaction }, true)
 
-    const { circleIndex } = findGovCircleWithIndex(governance.circles, circleId)
-
-    if (isNaN(circleIndex)) throw new CommonError('circle not found in governance', { args, governance })
-
-    transaction.set(CommonMembersSubcollection(commonId).doc(commonMember.id), {
-        circleIds: [...new Set([...commonMember.circleIds, circleId])]
-    }, { merge: true })
+    findGovCircleWithIndex(governance.circles, circleId)
 
     if (proposalId) {
         let proposalsVotedOn: {
@@ -62,6 +56,10 @@ export const assignCircleToMemberAction = async (args: AssignCircleActionArgs, t
             }))
         }
     }
+
+    transaction.set(CommonMembersSubcollection(commonId).doc(commonMember.id), {
+        circleIds: [...new Set([...commonMember.circleIds, circleId])]
+    }, { merge: true })
 
     const subCommon = await genericWhere<Common>(
         CommonsCollection,
@@ -102,7 +100,7 @@ export const executeAssignCircleToMemberProposal = async (proposalId: string) =>
 
 
     } catch (e) {
-        logger.notice("Failed to assign a new circle", { proposalId, error: e })
+        logger.error("Failed to assign a new circle", { proposalId, error: e })
         await proposalsDb.update(proposalId, { state: PROPOSAL_STATE.FAILED })
 
         return;
