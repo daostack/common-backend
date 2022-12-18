@@ -1,4 +1,4 @@
-import sinon, { SinonStub } from 'sinon'
+import sinon from 'sinon'
 import { describe, it } from "mocha";
 import { expect } from "chai";
 
@@ -26,49 +26,36 @@ describe("addCommonMember", async () => {
 
     const circles = Object.values(governance.circles).map(circle => circle.id)
 
-    let CommonMembersSubcollectionDbStub: SinonStub;
-    let governanceCollectionStub: SinonStub;
-    let eventDbStub: SinonStub;
-    let commonDbStub: SinonStub;
-
-    let isCommonMemberStub: SinonStub;
-
     const addSpy = sinon.spy();
     const updateSpy = sinon.spy();
     const eventSpy = sinon.spy();
 
-    beforeEach(() => {
-        CommonMembersSubcollectionDbStub = sinon.stub(CommonMembersSubcollectionDb, "add")
-            .callsFake(async ({ commonId, commonMember }) => {
-                addSpy({ commonId, commonMember })
-                return createCommonMemberMock({ user, circleIds: [] })
-            })
+    sinon.stub(CommonMembersSubcollectionDb, "add")
+        .callsFake(async ({ commonId, commonMember }) => {
+            addSpy({ commonId, commonMember })
+            return createCommonMemberMock({ user, circleIds: [] })
+        })
 
-        governanceCollectionStub = sinon.stub(governanceDb, 'get')
-            .callsFake(async (_args) => governance)
+    sinon.stub(governanceDb, 'get')
+        .callsFake(async (_args) => governance)
 
-        commonDbStub = sinon.stub(commonsDb, "update")
-            .callsFake(async ({ memberCount }, commonId) => {
-                updateSpy(memberCount, commonId)
-                return {}
-            });
+    sinon.stub(commonsDb, "update")
+        .callsFake(async ({ memberCount }, commonId) => {
+            updateSpy(memberCount, commonId)
+            return {}
+        });
 
-        eventDbStub = sinon.stub(eventDb, 'createEvent')
-            .callsFake(async ({ userId, objectId, type }) => {
-                eventSpy(userId, objectId, type)
-                return {} as IEvent
-            })
+    sinon.stub(eventDb, 'createEvent')
+        .callsFake(async ({ userId, objectId, type }) => {
+            eventSpy(userId, objectId, type)
+            return {} as IEvent
+        })
 
-        isCommonMemberStub = sinon.stub(isCommonMember, "isCommonMember");
-    })
+    const isCommonMemberStub = sinon.stub(isCommonMember, "isCommonMember");
 
     afterEach(() => {
-        CommonMembersSubcollectionDbStub.restore()
-        governanceCollectionStub.restore()
-        commonDbStub.restore()
-        eventDbStub.restore()
 
-        isCommonMemberStub.restore()
+        isCommonMemberStub.resetHistory()
 
         addSpy.resetHistory()
         updateSpy.resetHistory()
