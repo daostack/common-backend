@@ -8,7 +8,6 @@ import { proposalsDb } from '../db/proposals';
 import { FUNDING_ALLOCATION_STATUS } from '../../shared/enums/FUNDING_ALLOCATION_STATUS';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { FundsAllocation } from '../../shared/interfaces/governance/proposals/FundsAllocation';
-import { createPayoutLog } from '../../payoutLogs/business';
 import { withdrawBalance } from '../../payments/business/payme/payOut/withdrawBalance';
 import { createEvent } from '../../util/db/eventDbService';
 import { genericWhere } from '../../util/db/genericWhere';
@@ -100,14 +99,6 @@ export const withdrawFundsFromSellerToBankCb = async () => {
 
                     if (withdrawnBalanceResponse === true) {
 
-                        await createPayoutLog(
-                            {
-                                proposalId,
-                                description: `[withdrawFundsFromSellerToBank cron] Successfully withdrawn balance for the proposal: ${proposalId}`,
-                                data: proposal
-                            }
-                        );
-
                         await removeReserve({ commonId, amount: fundingAmount })
 
                         if (fundingAmount.amount - totalInvoicesAmount.amount > 0) {
@@ -138,13 +129,11 @@ export const withdrawFundsFromSellerToBankCb = async () => {
                         });
 
                     } else {
-                        await createPayoutLog(
-                            {
-                                proposalId,
-                                description: `[withdrawFundsFromSellerToBank cron] Couldnt withdraw balance for the proposal: ${proposalId}`,
-                                data: { withdrawnBalanceResponse }
-                            }
-                        );
+                        logger.error({
+                            proposalId,
+                            description: `[withdrawFundsFromSellerToBank cron] Couldnt withdraw balance for the proposal: ${proposalId}`,
+                            data: { withdrawnBalanceResponse }
+                        });
 
                         if (withdrawnBalanceResponse?.status_error_details === "Seller not validated") {
                             await proposalsDb.update(proposalId,

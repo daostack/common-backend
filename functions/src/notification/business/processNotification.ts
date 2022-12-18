@@ -1,6 +1,6 @@
 import { INotificationModel } from '../../shared/interfaces/INotificationModel';
 import { notifyData } from '../notification';
-import { sendMailDynamicTemplate } from '../email/mailer';
+import { sendMailDynamicTemplate } from '../utils/mailer';
 
 export const processNotification = async (notification: INotificationModel) => {
   const currNotifyObj = notifyData[notification.eventType];
@@ -14,8 +14,7 @@ export const processNotification = async (notification: INotificationModel) => {
   // handling email sending separately  from notifications because we don't want to send as many emails as userFilter.length
   if (currNotifyObj.email) {
     const emailTemplate = currNotifyObj.email(eventNotifyData);
-    const emailTemplateArr = Array.isArray(emailTemplate) ? emailTemplate : [emailTemplate];
-    emailTemplateArr.forEach(async (currEmailTemplate) => {
+    emailTemplate.forEach(async (currEmailTemplate) => {
       const template = currEmailTemplate;
       await sendMailDynamicTemplate(template);
     });

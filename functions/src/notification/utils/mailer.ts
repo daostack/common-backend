@@ -1,13 +1,14 @@
 import sendgrid from '@sendgrid/mail';
-
+import { logger } from '../../util/logger';
 import { env } from '../../shared/configs/env';
 import { getSecret } from '../../settings';
 import { IDynamicTemplateArgs } from '../../shared/interfaces/ISendTemplatedEmailData';
-import { SEND_EMAIL_PHASE } from '../../shared/enums/SEND_EMAIL_PHASE';
+import { getEnumKeyByEnumValue } from '../../util/getEnumKeyByEnumValue';
+import { EMAIL_TEMPLATE_IDS } from '../../shared/enums/EMAIL_TEMPLATES';
 
 
 const globalDefaultStubs = {
-  supportChatLink: 'https://common.io/help'
+  supportChatLink: `${env.endpoints.appDomain}/help`
 };
 
 const SENDGRID_APIKEY = 'SENDGRID_APIKEY';
@@ -21,9 +22,6 @@ export const sendMailDynamicTemplate = async (
   dynamicTemplateArgs: IDynamicTemplateArgs
 ) => {
 
-  if (dynamicTemplateArgs.cbFunction) {
-    dynamicTemplateArgs.cbFunction(SEND_EMAIL_PHASE.BEGIN, dynamicTemplateArgs)
-  }
 
   await setApiKey();
 
@@ -32,7 +30,6 @@ export const sendMailDynamicTemplate = async (
     bcc = [],
     dynamicTemplateData,
     templateId,
-    templateName
   } = dynamicTemplateArgs;
 
   if (!dest) {
@@ -42,8 +39,14 @@ export const sendMailDynamicTemplate = async (
 
   const from = env.mail.sender
 
+  const templateName = getEnumKeyByEnumValue(EMAIL_TEMPLATE_IDS, templateId)
+
   if (!templateId)
     throw new Error('Attempt to send dynamic email without templatedId!');
+
+  if (!templateName)
+    throw ({ error: 'Attempt to send dynamic email without known templateId!', dynamicTemplateArgs });
+
   logger.notice(`Sending ${templateName} (${templateId}) to ${dest}`);
 
   try {
@@ -60,16 +63,9 @@ export const sendMailDynamicTemplate = async (
       }
     });
 
-    if (dynamicTemplateArgs.cbFunction) {
-      dynamicTemplateArgs.cbFunction(SEND_EMAIL_PHASE.SUCCESS, dynamicTemplateArgs)
-    }
-
     logger.notice(`Successfully sent ${templateName} (${templateId}) to ${dest}`);
 
   } catch (e) {
-    if (dynamicTemplateArgs.cbFunction) {
-      dynamicTemplateArgs.cbFunction(SEND_EMAIL_PHASE.FAILURE, dynamicTemplateArgs)
-    }
     logger.error('An error occured sending email', e);
   }
 };

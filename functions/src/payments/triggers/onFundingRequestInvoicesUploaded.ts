@@ -6,7 +6,6 @@ import { FUNDING_ALLOCATION_STATUS } from '../../shared/enums/FUNDING_ALLOCATION
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { IEvent } from '../../shared/interfaces/events/IEvent';
-import { createPayoutLog } from '../../payoutLogs/business'
 
 export const onFundingRequestInvoicesUploaded = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
     .document(`/${COLLECTIONS.Events}/{id}`)
@@ -22,6 +21,6 @@ export const onFundingRequestInvoicesUploaded = functions.runWith({ ...RUNTIME_O
                         }
                     }
                 })
-            createPayoutLog({ proposalId: event.objectId, description: 'Invoices Uploaded', data: { proposal } })
+            logger.notice({ proposalId: event.objectId, description: 'Invoices Uploaded', data: { proposal } })
         }
     });

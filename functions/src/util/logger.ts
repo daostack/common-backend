@@ -1,6 +1,7 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 //@ts-nocheck
 import pino from 'pino';
+import { ENVIRONMENTS } from '../shared/enums/ENVIRONMENTS';
 
 /**
   https://cloud.google.com/logging/docs/reference/v2/rest/v2/LogEntry#logseverity
@@ -54,7 +55,7 @@ export const logger = pino({
       return { ...message }
     }
   },
-  ...(process.env.NODE_ENV === 'local' && {
+  ...(process.env.NODE_ENV === ENVIRONMENTS.LOCAL && {
     transport: {
       target: 'pino-pretty',
       options: {

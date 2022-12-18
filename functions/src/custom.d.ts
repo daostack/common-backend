@@ -1,4 +1,5 @@
 import { Logger } from '@types/pino'
+import { ENVIRONMENTS } from './shared/enums/ENVIRONMENTS';
 import { User } from './shared/interfaces';
 
 declare global {
@@ -22,7 +23,7 @@ declare global {
 
   declare namespace NodeJS {
     export interface ProcessEnv {
-      NODE_ENV: 'dev' | 'production' | 'staging' | 'test' | 'local';
+      NODE_ENV: ENVIRONMENTS;
     }
   }
 
