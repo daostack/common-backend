@@ -31,7 +31,7 @@ export const createCircleProposalAccepted = {
         proposer: User,
         proposal: CreateCircle,
         common: Common
-    }): IDynamicTemplateArgs => ({
+    }): IDynamicTemplateArgs[] => ([{
         dest: proposer.email,
         bcc: [env.mail.sender],
         templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_USER,
@@ -42,5 +42,5 @@ export const createCircleProposalAccepted = {
             "commonName": common.name,
             "proposalLink": getProposalLink(proposal.id)
         }
-    })
+    }])
 }

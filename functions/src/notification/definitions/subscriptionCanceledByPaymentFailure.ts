@@ -22,7 +22,7 @@ export const subscriptionCanceledByPaymentFailure = {
     email: ({ user, common }: {
         user: User;
         common: Common;
-    }): IDynamicTemplateArgs => ({
+    }): IDynamicTemplateArgs[] => ([{
         dest: user.email,
         templateId: EMAIL_TEMPLATE_IDS.SUBSCRIPTION_CHARGE_FAILED_USER_EN,
         templateName: "SUBSCRIPTION_CHARGE_FAILED_USER_EN",
@@ -32,5 +32,5 @@ export const subscriptionCanceledByPaymentFailure = {
             commonLink: getCommonLink(common.id),
             fromEmail: env.mail.payoutEmail,
         }
-    })
+    }])
 }

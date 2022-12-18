@@ -7,6 +7,5 @@ export interface IDynamicTemplateArgs {
   dynamicTemplateData?: { [key: string]: any };
   templateId: EMAIL_TEMPLATE_IDS;
   templateName: string;
-  cbFunction?: (phase: string, emailPayload: any) => any;
 }
 

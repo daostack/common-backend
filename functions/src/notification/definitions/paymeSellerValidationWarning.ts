@@ -13,7 +13,7 @@ export const paymeSellerValidationWarning = {
     },
     email: ({ user }: {
         user: User;
-    }): IDynamicTemplateArgs => ({
+    }): IDynamicTemplateArgs[] => ([{
         dest: user.email,
         templateId: EMAIL_TEMPLATE_IDS.PAYME_SELLER_VALIDATION_WARNING_USER_EN,
         templateName: 'PAYME_SELLER_VALIDATION_WARNING_USER_EN',
@@ -21,5 +21,5 @@ export const paymeSellerValidationWarning = {
             firstName: user.firstName,
             fromEmail: env.mail.payoutEmail,
         }
-    })
+    }])
 }

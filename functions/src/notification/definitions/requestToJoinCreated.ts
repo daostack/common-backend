@@ -33,17 +33,15 @@ export const requestToJoinCreated = {
     email: ({ commonData, userData }: {
         commonData: Common,
         userData: User,
-    }): IDynamicTemplateArgs => {
-        return {
-            dest: userData.email,
-            templateId: EMAIL_TEMPLATE_IDS.REQUEST_TO_JOIN_SUBMITTED_USER_EN,
-            templateName: "REQUEST_TO_JOIN_SUBMITTED_USER_EN",
-            dynamicTemplateData: {
-                userName: getUserFullName(userData),
-                link: getCommonLink(commonData.id),
-                commonName: commonData.name,
-                fromEmail: env.mail.sender,
-            }
-        };
-    }
+    }): IDynamicTemplateArgs[] => [{
+        dest: userData.email,
+        templateId: EMAIL_TEMPLATE_IDS.REQUEST_TO_JOIN_SUBMITTED_USER_EN,
+        templateName: "REQUEST_TO_JOIN_SUBMITTED_USER_EN",
+        dynamicTemplateData: {
+            userName: getUserFullName(userData),
+            link: getCommonLink(commonData.id),
+            commonName: commonData.name,
+            fromEmail: env.mail.sender,
+        }
+    }]
 }

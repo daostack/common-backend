@@ -26,7 +26,7 @@ export const fundingRequestAcceptedInsufficientFunds = {
         user: User;
         proposal: FundsAllocation;
         common: Common;
-    }): IDynamicTemplateArgs => ({
+    }): IDynamicTemplateArgs[] => ([{
         dest: user.email,
         templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_ACCEPTED_INSUFFICIENT_FUNDS_USER_EN,
         templateName: "FUNDING_REQUEST_ACCEPTED_INSUFFICIENT_FUNDS_USER_EN",
@@ -41,5 +41,5 @@ export const fundingRequestAcceptedInsufficientFunds = {
                 .toLocaleString(LocaleString.il, { style: 'currency', currency: CURRENCIES.ILS }),
             fromEmail: env.mail.sender,
         }
-    })
+    }])
 }

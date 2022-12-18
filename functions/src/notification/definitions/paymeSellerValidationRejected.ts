@@ -12,7 +12,7 @@ export const paymeSellerValidationRejected = {
     },
     email: ({ user }: {
         user: User;
-    }): IDynamicTemplateArgs => ({
+    }): IDynamicTemplateArgs[] => ([{
         dest: user.email,
         templateId: EMAIL_TEMPLATE_IDS.PAYME_SELLER_VALIDATION_REJECTED_USER_EN,
         templateName: 'PAYME_SELLER_VALIDATION_REJECTED_USER_EN',
@@ -20,5 +20,5 @@ export const paymeSellerValidationRejected = {
             firstName: user.firstName,
             fromEmail: env.mail.payoutEmail,
         }
-    })
+    }])
 }

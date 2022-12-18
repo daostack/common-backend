@@ -3,7 +3,6 @@ import sendgrid from '@sendgrid/mail';
 import { env } from '../../shared/configs/env';
 import { getSecret } from '../../settings';
 import { IDynamicTemplateArgs } from '../../shared/interfaces/ISendTemplatedEmailData';
-import { SEND_EMAIL_PHASE } from '../../shared/enums/SEND_EMAIL_PHASE';
 
 
 const globalDefaultStubs = {
@@ -21,9 +20,6 @@ export const sendMailDynamicTemplate = async (
   dynamicTemplateArgs: IDynamicTemplateArgs
 ) => {
 
-  if (dynamicTemplateArgs.cbFunction) {
-    dynamicTemplateArgs.cbFunction(SEND_EMAIL_PHASE.BEGIN, dynamicTemplateArgs)
-  }
 
   await setApiKey();
 
@@ -60,16 +56,10 @@ export const sendMailDynamicTemplate = async (
       }
     });
 
-    if (dynamicTemplateArgs.cbFunction) {
-      dynamicTemplateArgs.cbFunction(SEND_EMAIL_PHASE.SUCCESS, dynamicTemplateArgs)
-    }
-
     logger.notice(`Successfully sent ${templateName} (${templateId}) to ${dest}`);
 
   } catch (e) {
-    if (dynamicTemplateArgs.cbFunction) {
-      dynamicTemplateArgs.cbFunction(SEND_EMAIL_PHASE.FAILURE, dynamicTemplateArgs)
-    }
+
     logger.error('An error occured sending email', e);
   }
 };

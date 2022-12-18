@@ -30,7 +30,7 @@ export const deleteCommonProposalAccepted = {
         proposer: User,
         proposal: DeleteCommon,
         common: Common
-    }): IDynamicTemplateArgs => ({
+    }): IDynamicTemplateArgs[] => ([{
         dest: proposer.email,
         bcc: [env.mail.sender],
         templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_USER,
@@ -41,5 +41,5 @@ export const deleteCommonProposalAccepted = {
             "commonName": common.name,
             "proposalLink": getProposalLink(proposal.id)
         }
-    })
+    }])
 }

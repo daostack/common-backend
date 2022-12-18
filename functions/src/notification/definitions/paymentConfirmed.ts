@@ -33,7 +33,7 @@ export const paymentConfirmed = {
         user: User;
         card: ICard;
         common: Common;
-    }): IDynamicTemplateArgs => ({
+    }): IDynamicTemplateArgs[] => ([{
         dest: env.mail.sender,
         templateId: EMAIL_TEMPLATE_IDS.USER_CONTRIBUTED_ADMIN,
         templateName: "USER_CONTRIBUTED_ADMIN",
@@ -46,5 +46,5 @@ export const paymentConfirmed = {
             chargeAmount: (payment.price.amount / 100).toLocaleString(LocaleString.il, { style: 'currency', currency: payment.price.currency }),
             fromEmail: env.mail.payoutEmail,
         }
-    })
+    }])
 }

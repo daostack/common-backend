@@ -25,7 +25,7 @@ export const subscriptionCanceledByUser = {
         subscription: Subscription;
         user: User;
         common: Common;
-    }): IDynamicTemplateArgs => ({
+    }): IDynamicTemplateArgs[] => ([{
         dest: user.email,
         templateId: EMAIL_TEMPLATE_IDS.SUBSCRIPTION_CANCELED_USER_EN,
         templateName: 'SUBSCRIPTION_CANCELED_USER_EN',
@@ -36,5 +36,5 @@ export const subscriptionCanceledByUser = {
             commonLink: getCommonLink(common.id),
             fromEmail: env.mail.payoutEmail,
         }
-    })
+    }])
 }

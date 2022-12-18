@@ -33,20 +33,18 @@ export const discussionReported = {
     email: ({ commonData, reporter }: {
         commonData: Common;
         reporter: User;
-    }): IDynamicTemplateArgs => {
-        return {
-            dest: env.mail.adminMail,
-            templateId: EMAIL_TEMPLATE_IDS.CONTENT_REPORTED_ADMIN_EN,
-            templateName: "CONTENT_REPORTED_ADMIN_EN [Discussion]",
-            dynamicTemplateData: {
-                commonName: commonData.name,
-                commonId: commonData.id,
-                commonLink: getCommonLink(commonData.id),
-                userName: getUserFullName(reporter),
-                userId: reporter.uid,
-                userEmail: reporter.email,
-                contentType: 'post',
-            }
-        };
-    }
+    }): IDynamicTemplateArgs[] => [{
+        dest: env.mail.adminMail,
+        templateId: EMAIL_TEMPLATE_IDS.CONTENT_REPORTED_ADMIN_EN,
+        templateName: "CONTENT_REPORTED_ADMIN_EN [Discussion]",
+        dynamicTemplateData: {
+            commonName: commonData.name,
+            commonId: commonData.id,
+            commonLink: getCommonLink(commonData.id),
+            userName: getUserFullName(reporter),
+            userId: reporter.uid,
+            userEmail: reporter.email,
+            contentType: 'post',
+        }
+    }]
 }

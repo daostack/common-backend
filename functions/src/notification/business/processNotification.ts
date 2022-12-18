@@ -14,8 +14,7 @@ export const processNotification = async (notification: INotificationModel) => {
   // handling email sending separately  from notifications because we don't want to send as many emails as userFilter.length
   if (currNotifyObj.email) {
     const emailTemplate = currNotifyObj.email(eventNotifyData);
-    const emailTemplateArr = Array.isArray(emailTemplate) ? emailTemplate : [emailTemplate];
-    emailTemplateArr.forEach(async (currEmailTemplate) => {
+    emailTemplate.forEach(async (currEmailTemplate) => {
       const template = currEmailTemplate;
       await sendMailDynamicTemplate(template);
     });

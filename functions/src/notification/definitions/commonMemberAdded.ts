@@ -31,18 +31,17 @@ export const commonMemberAdded = {
     email: ({ commonData, userData }: {
         commonData: Common;
         userData: User;
-    }): IDynamicTemplateArgs => {
-        return {
-            dest: userData.email,
-            bcc: [env.mail.sender],
-            templateId: EMAIL_TEMPLATE_IDS.COMMON_MEMBER_ADDED_USER_EN,
-            templateName: "COMMON_MEMBER_ADDED_USER_EN",
-            dynamicTemplateData: {
-                userName: getUserFullName(userData),
-                commonLink: getCommonLink(commonData.id),
-                commonName: commonData.name,
-                fromEmail: env.mail.sender,
-            }
-        };
-    }
+    }): IDynamicTemplateArgs[] => [{
+        dest: userData.email,
+        bcc: [env.mail.sender],
+        templateId: EMAIL_TEMPLATE_IDS.COMMON_MEMBER_ADDED_USER_EN,
+        templateName: "COMMON_MEMBER_ADDED_USER_EN",
+        dynamicTemplateData: {
+            userName: getUserFullName(userData),
+            commonLink: getCommonLink(commonData.id),
+            commonName: commonData.name,
+            fromEmail: env.mail.sender,
+        }
+    }]
+
 }

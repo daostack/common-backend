@@ -60,11 +60,11 @@ export const messageCreated = {
         reciever: User | undefined,
         discussionMessage: DiscussionMessage
         discussion: Discussion
-    }): IDynamicTemplateArgs => {
+    }): IDynamicTemplateArgs[] => {
         const dest = reciever ? reciever.email : env.mail.sender
         const bcc = []
         if (reciever) bcc.push(env.mail.sender)
-        return {
+        return [{
             dest,
             bcc,
             templateId: EMAIL_TEMPLATE_IDS.REPLY_ON_MY_MESSAGE,
@@ -77,6 +77,6 @@ export const messageCreated = {
                 messageLink: getDiscussionMessageLink(discussionMessage.id),
                 messageContent: discussionMessage.text
             }
-        }
+        }]
     }
 }

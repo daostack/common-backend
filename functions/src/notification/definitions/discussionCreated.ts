@@ -42,7 +42,7 @@ export const discussionCreated = {
         discussion: Discussion,
         creator: User,
         commonData: Common
-    }): IDynamicTemplateArgs => ({
+    }): IDynamicTemplateArgs[] => ([{
         dest: creator.email,
         bcc: [env.mail.sender],
         templateId: EMAIL_TEMPLATE_IDS.NEW_DISCUSSION_CREATED,
@@ -53,5 +53,5 @@ export const discussionCreated = {
             "discussionName": discussion.title,
             "discussionLink": getDiscussionLink(discussion.id)
         }
-    })
+    }])
 }

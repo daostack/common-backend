@@ -81,12 +81,12 @@ export const fundingRequestInvoicesNotUploaded = {
                 proposalData: FundsAllocation;
             }
             | null
-    ): IDynamicTemplateArgs => {
+    ): IDynamicTemplateArgs[] => {
         if (!eventNotifyData) throw new CommonError("eventNotifyData is undefined", { eventNotifyData });
 
         const { proposalData, proposalFundsRecipient } = eventNotifyData;
 
-        return {
+        return [{
             dest: proposalFundsRecipient.email,
             from: env.mail.payoutEmail,
             bcc: [env.mail.adminMail],
@@ -98,6 +98,6 @@ export const fundingRequestInvoicesNotUploaded = {
                 proposalId: proposalData.id,
                 uploadInvoicesPageLink: `${env.endpoints.appDomain}/invoices/submission/${proposalData.id}`,
             }
-        }
+        }]
     }
 }
