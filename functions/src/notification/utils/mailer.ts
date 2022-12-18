@@ -7,7 +7,7 @@ import { SEND_EMAIL_PHASE } from '../../shared/enums/SEND_EMAIL_PHASE';
 
 
 const globalDefaultStubs = {
-  supportChatLink: 'https://common.io/help'
+  supportChatLink: `${env.endpoints.appDomain}/help`
 };
 
 const SENDGRID_APIKEY = 'SENDGRID_APIKEY';

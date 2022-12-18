@@ -7,7 +7,6 @@ import { IEvent } from '../../shared/interfaces/events/IEvent';
 import { createSeller } from '../business/payme/payOut/createSeller';
 
 import { sellerDb } from '../db/sellers';
-import { createPayoutLog } from '../../payoutLogs/business'
 import { FundsAllocation } from '../../shared/interfaces/governance/proposals/FundsAllocation';
 import { SELLER_STATUSES } from '../../shared/enums/SELLER_STATUSES';
 import { createSellerDraft } from '../business/payme/payOut/createSellerDraft';
@@ -37,8 +36,7 @@ export const onFundingRequestTrusteeApproved = functions.runWith({ ...RUNTIME_OP
                     try {
                         seller = await createSellerDraft(proposerId)
                     } catch (e) {
-                        logger.error('[onFundingRequestTrusteeApproved] Couldnt create a seller draft', event)
-                        createPayoutLog({
+                        logger.error({
                             proposalId: event.objectId,
                             description: `[onFundingRequestTrusteeApproved] Couldnt create a seller draft`,
                             data: { fundsAllocationProposal }
@@ -50,13 +48,13 @@ export const onFundingRequestTrusteeApproved = functions.runWith({ ...RUNTIME_OP
                 if (seller.status === SELLER_STATUSES.DRAFT) {
                     try {
                         const seller = await createSeller(proposerId)
-                        createPayoutLog({
+                        logger.notice({
                             proposalId: event.objectId,
                             description: 'Seller created successfuly',
                             data: { seller, fundsAllocationProposal }
                         })
                     } catch (e) {
-                        createPayoutLog({
+                        logger.error({
                             proposalId: event.objectId,
                             description: 'Seller creation failed',
                             data: { proposerId, fundsAllocationProposal }
@@ -66,7 +64,7 @@ export const onFundingRequestTrusteeApproved = functions.runWith({ ...RUNTIME_OP
                 }
 
                 if (seller.status === SELLER_STATUSES.PENDING) {
-                    createPayoutLog({
+                    logger.notice({
                         proposalId: event.objectId,
                         description: 'Seller is in status pending',
                         data: { seller, fundsAllocationProposal }
@@ -74,7 +72,7 @@ export const onFundingRequestTrusteeApproved = functions.runWith({ ...RUNTIME_OP
                 }
 
                 if (seller.status === SELLER_STATUSES.REJECTED) {
-                    createPayoutLog({
+                    logger.notice({
                         proposalId: event.objectId,
                         description: 'Seller is in status rejected',
                         data: { seller, fundsAllocationProposal }
@@ -82,7 +80,7 @@ export const onFundingRequestTrusteeApproved = functions.runWith({ ...RUNTIME_OP
                 }
 
                 if (seller.status === SELLER_STATUSES.APPROVED) {
-                    createPayoutLog({
+                    logger.notice({
                         proposalId: event.objectId,
                         description: `found an ${seller.status} seller for ${proposerId}`,
                         data: { fundsAllocationProposal }

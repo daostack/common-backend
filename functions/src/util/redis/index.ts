@@ -1,9 +1,10 @@
 import Redis from 'ioredis';
 import Redlock from 'redlock';
 import { REDISHOST, REDISPORT } from "../../settings";
+import { ENVIRONMENTS } from '../../shared/enums/ENVIRONMENTS';
 
-const port = process.env.NODE_ENV === 'local' ? 6379 : REDISPORT;
-const host = process.env.NODE_ENV === 'local' ? 'localhost' : REDISHOST;
+const port = process.env.NODE_ENV === ENVIRONMENTS.LOCAL ? 6379 : REDISPORT;
+const host = process.env.NODE_ENV === ENVIRONMENTS.LOCAL ? 'localhost' : REDISHOST;
 
 export const redis = new Redis(port, host);
 

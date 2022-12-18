@@ -4,7 +4,7 @@ import { sendEmailValidationSchema } from '../../shared/schemas/sendEmail';
 import { EMAIL_TEMPLATE_IDS } from '../../shared/enums/EMAIL_TEMPLATES';
 import { CLIENT_EMAIL_TYPES } from '../../shared/enums/CLIENT_EMAIL_TYPES';
 import { IDynamicTemplateArgs } from '../../shared/interfaces/ISendTemplatedEmailData';
-import { sendMailDynamicTemplate } from '../email/mailer';
+import { sendMailDynamicTemplate } from '../utils/mailer';
 import { NextFunction, Request, Response } from 'express';
 
 export const sendEmail = async (req: Request, res: Response, next: NextFunction) => {

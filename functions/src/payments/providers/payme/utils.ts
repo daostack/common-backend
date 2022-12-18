@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { API_KEYS } from '../../../shared/enums/API_KEYS';
 import { getSecret } from '../../../settings';
+import { ENVIRONMENTS } from '../../../shared/enums/ENVIRONMENTS';
 
 export const getSellerStoreKey = async (): Promise<string> => await getSecret(API_KEYS.STORE_KEY);
 
@@ -15,7 +16,7 @@ export const md5Verification = async (signature: string, payme_transaction_id: s
 
     const localSignature = crypto.createHash('md5').update(str).digest("hex");
 
-    if (process.env.NODE_ENV === 'local') return true;
+    if (process.env.NODE_ENV === ENVIRONMENTS.LOCAL) return true;
 
     return localSignature === signature;
 }

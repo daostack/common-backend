@@ -1,6 +1,6 @@
 import { INotificationModel } from '../../shared/interfaces/INotificationModel';
 import { notifyData } from '../notification';
-import { sendMailDynamicTemplate } from '../email/mailer';
+import { sendMailDynamicTemplate } from '../utils/mailer';
 
 export const processNotification = async (notification: INotificationModel) => {
   const currNotifyObj = notifyData[notification.eventType];
