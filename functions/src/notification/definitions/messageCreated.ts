@@ -2,7 +2,6 @@ import { commonsDb } from "../../commons/db";
 import { discussionMessageDb, discussionDb } from "../../discussion/db";
 import { proposalsDb } from "../../proposals/db/proposals";
 import { getUserFullName } from "../../reports/utils/getUserFullName";
-import { env } from "../../shared/configs/env";
 import { EMAIL_TEMPLATE_IDS } from "../../shared/enums/EMAIL_TEMPLATES";
 import { User, IDynamicTemplateArgs } from "../../shared/interfaces";
 import { Common } from "../../shared/interfaces/commons/Common";
@@ -61,22 +60,22 @@ export const messageCreated = {
         discussionMessage: DiscussionMessage
         discussion: Discussion
     }): IDynamicTemplateArgs[] => {
-        const dest = reciever ? reciever.email : env.mail.sender
-        const bcc = []
-        if (reciever) bcc.push(env.mail.sender)
-        return [{
-            dest,
-            bcc,
+        const emailsToSend = []
+
+        if (reciever?.email && reciever.uid !== sender.uid) emailsToSend.push({
+            dest: reciever?.email,
             templateId: EMAIL_TEMPLATE_IDS.REPLY_ON_MY_MESSAGE,
-            templateName: "REPLY_ON_MY_MESSAGE",
             dynamicTemplateData: {
-                userName: reciever ? getUserFullName(reciever) : 'Admin',
+                userName: getUserFullName(reciever),
                 commonName: commonData.name,
                 discussionName: discussion.title,
                 replyUser: getUserFullName(sender),
                 messageLink: getDiscussionMessageLink(discussionMessage.id),
                 messageContent: discussionMessage.text
             }
-        }]
+        })
+
+        return emailsToSend
+
     }
 }

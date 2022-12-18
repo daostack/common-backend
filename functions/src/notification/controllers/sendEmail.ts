@@ -27,7 +27,6 @@ export const sendEmail = async (req: Request, res: Response, next: NextFunction)
           text,
         },
         templateId: EMAIL_TEMPLATE_IDS[CLIENT_EMAIL_TYPES[type]],
-        templateName: CLIENT_EMAIL_TYPES[type],
       };
 
       return await sendMailDynamicTemplate(emailTemplate);

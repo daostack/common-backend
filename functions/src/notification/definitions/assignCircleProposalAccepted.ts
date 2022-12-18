@@ -31,16 +31,20 @@ export const assignCircleProposalAccepted = {
         proposer: User,
         proposal: AssignCircle,
         common: Common
-    }): IDynamicTemplateArgs[] => ([{
-        dest: proposer.email,
-        bcc: [env.mail.sender],
-        templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_USER,
-        templateName: 'PROPOSAL_ACCEPTED_USER',
-        dynamicTemplateData: {
-            "proposerName": getUserFullName(proposer),
-            "proposalTitle": proposal.data.args.title,
-            "commonName": common.name,
-            "proposalLink": getProposalLink(proposal.id)
-        }
-    }])
+    }): IDynamicTemplateArgs[] => {
+
+        if (!proposer.email) return []
+
+        return [{
+            dest: proposer.email,
+            bcc: [env.mail.sender],
+            templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_USER,
+            dynamicTemplateData: {
+                "proposerName": getUserFullName(proposer),
+                "proposalTitle": proposal.data.args.title,
+                "commonName": common.name,
+                "proposalLink": getProposalLink(proposal.id)
+            }
+        }]
+    }
 }

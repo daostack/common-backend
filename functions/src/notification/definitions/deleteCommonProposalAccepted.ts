@@ -30,16 +30,21 @@ export const deleteCommonProposalAccepted = {
         proposer: User,
         proposal: DeleteCommon,
         common: Common
-    }): IDynamicTemplateArgs[] => ([{
-        dest: proposer.email,
-        bcc: [env.mail.sender],
-        templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_USER,
-        templateName: 'PROPOSAL_ACCEPTED_USER',
-        dynamicTemplateData: {
-            "proposerName": getUserFullName(proposer),
-            "proposalTitle": proposal.data.args.title,
-            "commonName": common.name,
-            "proposalLink": getProposalLink(proposal.id)
-        }
-    }])
+    }): IDynamicTemplateArgs[] => {
+        const emailsToSend = []
+
+        if (proposer.email) emailsToSend.push({
+            dest: proposer.email,
+            bcc: [env.mail.sender],
+            templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_USER,
+            dynamicTemplateData: {
+                "proposerName": getUserFullName(proposer),
+                "proposalTitle": proposal.data.args.title,
+                "commonName": common.name,
+                "proposalLink": getProposalLink(proposal.id)
+            }
+        })
+
+        return emailsToSend
+    }
 }

@@ -36,7 +36,6 @@ export const paymentConfirmed = {
     }): IDynamicTemplateArgs[] => ([{
         dest: env.mail.sender,
         templateId: EMAIL_TEMPLATE_IDS.USER_CONTRIBUTED_ADMIN,
-        templateName: "USER_CONTRIBUTED_ADMIN",
         dynamicTemplateData: {
             firstName: user.firstName,
             commonName: common.name,

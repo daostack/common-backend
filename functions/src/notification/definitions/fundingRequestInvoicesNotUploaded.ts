@@ -86,18 +86,21 @@ export const fundingRequestInvoicesNotUploaded = {
 
         const { proposalData, proposalFundsRecipient } = eventNotifyData;
 
-        return [{
+        const emailsToSend = []
+
+        if (proposalFundsRecipient.email) emailsToSend.push({
             dest: proposalFundsRecipient.email,
             from: env.mail.payoutEmail,
             bcc: [env.mail.adminMail],
             templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_INVOICES_NOT_UPLOADED_REMINDER_USER_ADMIN_EN,
-            templateName: "FUNDING_REQUEST_INVOICES_NOT_UPLOADED_REMINDER_USER_ADMIN_EN",
             dynamicTemplateData: {
                 proposerName: getUserFullName(proposalFundsRecipient),
                 proposalName: proposalData.data.args.title,
                 proposalId: proposalData.id,
                 uploadInvoicesPageLink: `${env.endpoints.appDomain}/invoices/submission/${proposalData.id}`,
             }
-        }]
+        })
+
+        return emailsToSend
     }
 }

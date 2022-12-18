@@ -1,8 +1,10 @@
 import sendgrid from '@sendgrid/mail';
-
+import { logger } from '../../util/logger';
 import { env } from '../../shared/configs/env';
 import { getSecret } from '../../settings';
 import { IDynamicTemplateArgs } from '../../shared/interfaces/ISendTemplatedEmailData';
+import { getEnumKeyByEnumValue } from '../../util/getEnumKeyByEnumValue';
+import { EMAIL_TEMPLATE_IDS } from '../../shared/enums/EMAIL_TEMPLATES';
 
 
 const globalDefaultStubs = {
@@ -28,7 +30,6 @@ export const sendMailDynamicTemplate = async (
     bcc = [],
     dynamicTemplateData,
     templateId,
-    templateName
   } = dynamicTemplateArgs;
 
   if (!dest) {
@@ -38,8 +39,14 @@ export const sendMailDynamicTemplate = async (
 
   const from = env.mail.sender
 
+  const templateName = getEnumKeyByEnumValue(EMAIL_TEMPLATE_IDS, templateId)
+
   if (!templateId)
     throw new Error('Attempt to send dynamic email without templatedId!');
+
+  if (!templateName)
+    throw ({ error: 'Attempt to send dynamic email without known templateId!', dynamicTemplateArgs });
+
   logger.notice(`Sending ${templateName} (${templateId}) to ${dest}`);
 
   try {
@@ -59,7 +66,6 @@ export const sendMailDynamicTemplate = async (
     logger.notice(`Successfully sent ${templateName} (${templateId}) to ${dest}`);
 
   } catch (e) {
-
     logger.error('An error occured sending email', e);
   }
 };

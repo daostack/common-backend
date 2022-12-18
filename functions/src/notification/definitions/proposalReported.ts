@@ -38,7 +38,6 @@ export const proposalReported = {
     }): IDynamicTemplateArgs[] => [{
         dest: env.mail.adminMail,
         templateId: EMAIL_TEMPLATE_IDS.CONTENT_REPORTED_ADMIN_EN,
-        templateName: "CONTENT_REPORTED_ADMIN_EN [Proposal]",
         dynamicTemplateData: {
             commonName: commonData.name,
             commonId: commonData.id,

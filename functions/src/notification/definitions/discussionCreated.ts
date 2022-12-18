@@ -42,16 +42,21 @@ export const discussionCreated = {
         discussion: Discussion,
         creator: User,
         commonData: Common
-    }): IDynamicTemplateArgs[] => ([{
-        dest: creator.email,
-        bcc: [env.mail.sender],
-        templateId: EMAIL_TEMPLATE_IDS.NEW_DISCUSSION_CREATED,
-        templateName: "NEW_DISCUSSION_CREATED",
-        dynamicTemplateData: {
-            "userName": getUserFullName(creator),
-            "commonName": commonData.name,
-            "discussionName": discussion.title,
-            "discussionLink": getDiscussionLink(discussion.id)
-        }
-    }])
+    }): IDynamicTemplateArgs[] => {
+        const emailsToSend = []
+
+        if (creator.email) emailsToSend.push({
+            dest: creator.email,
+            bcc: [env.mail.sender],
+            templateId: EMAIL_TEMPLATE_IDS.NEW_DISCUSSION_CREATED,
+            dynamicTemplateData: {
+                "userName": getUserFullName(creator),
+                "commonName": commonData.name,
+                "discussionName": discussion.title,
+                "discussionLink": getDiscussionLink(discussion.id)
+            }
+        })
+
+        return emailsToSend
+    }
 }

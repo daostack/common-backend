@@ -29,42 +29,44 @@ export const proposerFundingRequestTransferCompleted = {
         proposalData: FundsAllocation;
     }): IDynamicTemplateArgs[] => {
 
-        return [
-            {
-                dest: proposalFundsRecipient.email,
-                from: env.mail.payoutEmail,
-                templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_TRANSFER_COMPLETED_USER_EN,
-                templateName: "FUNDING_REQUEST_TRANSFER_COMPLETED_USER_EN",
-                dynamicTemplateData: {
-                    userName: getUserFullName(proposalFundsRecipient),
-                    userId: proposalFundsRecipient.uid,
-                    proposalName: proposalData.data.args.title,
-                    proposalId: proposalData.id
-                }
-            },
-            {
-                dest: commonOwnerData.email,
-                from: env.mail.payoutEmail,
-                templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_TRANSFER_COMPLETED_COMMON_OWNER_EN,
-                templateName: "FUNDING_REQUEST_TRANSFER_COMPLETED_COMMON_OWNER_EN",
-                dynamicTemplateData: {
-                    userName: getUserFullName(commonOwnerData),
-                    proposalName: proposalData.data.args.title,
-                    proposalId: proposalData.id,
-                    commonId: proposalData.data.args.commonId
-                },
-            },
-            {
-                dest: env.mail.adminMail,
-                templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_TRANSFER_COMPLETED_ADMIN_EN,
-                templateName: "FUNDING_REQUEST_TRANSFER_COMPLETED_ADMIN_EN",
-                dynamicTemplateData: {
-                    proposalName: proposalData.data.args.title,
-                    proposalId: proposalData.id,
-                    proposerId: proposalData.data.args.proposerId,
-                    commonId: proposalData.data.args.commonId
-                }
+        const emailsToSend = []
+
+        if (proposalFundsRecipient.email) emailsToSend.push({
+            dest: proposalFundsRecipient.email,
+            from: env.mail.payoutEmail,
+            templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_TRANSFER_COMPLETED_USER_EN,
+            dynamicTemplateData: {
+                userName: getUserFullName(proposalFundsRecipient),
+                userId: proposalFundsRecipient.uid,
+                proposalName: proposalData.data.args.title,
+                proposalId: proposalData.id
             }
-        ];
+        }
+        )
+
+        if (commonOwnerData.email) emailsToSend.push({
+            dest: commonOwnerData.email,
+            from: env.mail.payoutEmail,
+            templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_TRANSFER_COMPLETED_COMMON_OWNER_EN,
+            dynamicTemplateData: {
+                userName: getUserFullName(commonOwnerData),
+                proposalName: proposalData.data.args.title,
+                proposalId: proposalData.id,
+                commonId: proposalData.data.args.commonId
+            },
+        })
+
+        emailsToSend.push({
+            dest: env.mail.adminMail,
+            templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_TRANSFER_COMPLETED_ADMIN_EN,
+            dynamicTemplateData: {
+                proposalName: proposalData.data.args.title,
+                proposalId: proposalData.id,
+                proposerId: proposalData.data.args.proposerId,
+                commonId: proposalData.data.args.commonId
+            }
+        })
+
+        return emailsToSend
     }
 }

@@ -31,32 +31,33 @@ export const fundingRequestTrusteeRejected = {
         proposalData: FundsAllocation;
     }): IDynamicTemplateArgs[] => {
 
-        return [
-            {
-                dest: proposerData.email,
-                from: env.mail.payoutEmail,
-                templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_INVOICES_REJECTED_USER_EN,
-                templateName: "FUNDING_REQUEST_INVOICES_REJECTED_USER_EN",
-                dynamicTemplateData: {
-                    proposalId: proposalData.id,
-                    proposerName: getUserFullName(proposerData),
-                    uploadInvoicesPageLink: `${env.endpoints.appDomain}/invoices/submission/${proposalData.id}`,
-                    rejectionReason: proposalData.data.legal.payoutDocsRejectionReason,
-                    proposalName: proposalData.data.args.title
-                },
+        const emailsToSend = []
+
+        if (proposerData.email) emailsToSend.push({
+            dest: proposerData.email,
+            from: env.mail.payoutEmail,
+            templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_INVOICES_REJECTED_USER_EN,
+            dynamicTemplateData: {
+                proposalId: proposalData.id,
+                proposerName: getUserFullName(proposerData),
+                uploadInvoicesPageLink: `${env.endpoints.appDomain}/invoices/submission/${proposalData.id}`,
+                rejectionReason: proposalData.data.legal.payoutDocsRejectionReason,
+                proposalName: proposalData.data.args.title
             },
-            {
-                dest: env.mail.adminMail,
-                templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_INVOICES_REJECTED_ADMIN_EN,
-                templateName: "FUNDING_REQUEST_INVOICES_REJECTED_ADMIN_EN",
-                dynamicTemplateData: {
-                    proposalId: proposalData.id,
-                    proposerEmail: proposerData.email,
-                    proposerId: proposerData.uid,
-                    rejectionReason: proposalData.data.legal.payoutDocsRejectionReason,
-                    proposalName: proposalData.data.args.title
-                }
+        })
+
+        emailsToSend.push({
+            dest: env.mail.adminMail,
+            templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_INVOICES_REJECTED_ADMIN_EN,
+            dynamicTemplateData: {
+                proposalId: proposalData.id,
+                proposerEmail: proposerData.email,
+                proposerId: proposerData.uid,
+                rejectionReason: proposalData.data.legal.payoutDocsRejectionReason,
+                proposalName: proposalData.data.args.title
             }
-        ];
+        })
+
+        return emailsToSend
     }
 }

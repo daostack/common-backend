@@ -21,15 +21,20 @@ export const paymentFailed = {
     email: ({ commonData, userData }: {
         commonData: Common;
         userData: User;
-    }): IDynamicTemplateArgs[] => [{
-        dest: userData.email,
-        templateId: EMAIL_TEMPLATE_IDS.JOINED_COMMON_BUT_PAYMENT_FAILED_USER_EN,
-        templateName: "JOINED_COMMON_BUT_PAYMENT_FAILED_USER_EN",
-        dynamicTemplateData: {
-            userName: getUserFullName(userData),
-            commonLink: getCommonLink(commonData.id),
-            commonName: commonData.name,
-            fromEmail: env.mail.payoutEmail,
-        }
-    }]
+    }): IDynamicTemplateArgs[] => {
+        const emailsToSend = []
+
+        if (userData.email) emailsToSend.push({
+            dest: userData.email,
+            templateId: EMAIL_TEMPLATE_IDS.JOINED_COMMON_BUT_PAYMENT_FAILED_USER_EN,
+            dynamicTemplateData: {
+                userName: getUserFullName(userData),
+                commonLink: getCommonLink(commonData.id),
+                commonName: commonData.name,
+                fromEmail: env.mail.payoutEmail,
+            }
+        })
+
+        return emailsToSend
+    }
 } 

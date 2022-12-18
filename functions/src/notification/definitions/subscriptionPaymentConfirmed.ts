@@ -38,33 +38,37 @@ export const subscriptionPaymentConfirmed = {
         user: User;
         card: ICard;
         common: Common;
-    }): IDynamicTemplateArgs[] => ([{
-        dest: user.email,
-        templateId: EMAIL_TEMPLATE_IDS.SUBSCRIPTION_CHARGE_SUCCESS_USER_EN,
-        templateName: "SUBSCRIPTION_CHARGE_SUCCESS_USER_EN",
-        dynamicTemplateData: {
-            firstName: user.firstName,
-            commonName: common.name,
-            commonLink: getCommonLink(subscription.commonId),
-            chargeDate: moment(new Date()).format('MMMM D, YYYY'),
-            lastDigits: card.metadata.digits,
-            chargeAmount: (subscription.price.amount / 100).toLocaleString(LocaleString.il, { style: 'currency', currency: subscription.price.currency }),
-            fromEmail: env.mail.payoutEmail,
-        }
-    },
-    {
-        dest: env.mail.sender,
-        templateId: EMAIL_TEMPLATE_IDS.USER_CONTRIBUTED_ADMIN,
-        templateName: "USER_CONTRIBUTED_ADMIN",
-        dynamicTemplateData: {
-            firstName: user.firstName,
-            commonName: common.name,
-            commonLink: getCommonLink(subscription.commonId),
-            chargeDate: moment(new Date()).format('MMMM D, YYYY'),
-            lastDigits: card.metadata.digits,
-            chargeAmount: (subscription.price.amount / 100).toLocaleString(LocaleString.il, { style: 'currency', currency: subscription.price.currency }),
-            fromEmail: env.mail.payoutEmail,
-        }
+    }): IDynamicTemplateArgs[] => {
+        const emailsToSend = []
+
+        if (user.email) emailsToSend.push({
+            dest: user.email,
+            templateId: EMAIL_TEMPLATE_IDS.SUBSCRIPTION_CHARGE_SUCCESS_USER_EN,
+            dynamicTemplateData: {
+                firstName: user.firstName,
+                commonName: common.name,
+                commonLink: getCommonLink(subscription.commonId),
+                chargeDate: moment(new Date()).format('MMMM D, YYYY'),
+                lastDigits: card.metadata.digits,
+                chargeAmount: (subscription.price.amount / 100).toLocaleString(LocaleString.il, { style: 'currency', currency: subscription.price.currency }),
+                fromEmail: env.mail.payoutEmail,
+            }
+        })
+
+        emailsToSend.push({
+            dest: env.mail.sender,
+            templateId: EMAIL_TEMPLATE_IDS.USER_CONTRIBUTED_ADMIN,
+            dynamicTemplateData: {
+                firstName: user.firstName,
+                commonName: common.name,
+                commonLink: getCommonLink(subscription.commonId),
+                chargeDate: moment(new Date()).format('MMMM D, YYYY'),
+                lastDigits: card.metadata.digits,
+                chargeAmount: (subscription.price.amount / 100).toLocaleString(LocaleString.il, { style: 'currency', currency: subscription.price.currency }),
+                fromEmail: env.mail.payoutEmail,
+            }
+        })
+
+        return emailsToSend;
     }
-    ])
 }

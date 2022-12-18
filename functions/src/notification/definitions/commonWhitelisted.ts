@@ -28,15 +28,20 @@ export const commonWhitelisted = {
     email: ({ commonData, userData }: {
         commonData: Common;
         userData: User;
-    }): IDynamicTemplateArgs[] => ([{
-        dest: userData.email,
-        templateId: EMAIL_TEMPLATE_IDS.COMMON_FEATURED_USER_EN,
-        templateName: "COMMON_FEATURED_USER_EN",
-        dynamicTemplateData: {
-            commonName: commonData.name,
-            commonLink: getCommonLink(commonData.id),
-            userName: getUserFullName(userData),
-            fromEmail: env.mail.sender,
-        }
-    }])
+    }): IDynamicTemplateArgs[] => {
+        const emailsToSend = []
+
+        if (userData.email) emailsToSend.push({
+            dest: userData.email,
+            templateId: EMAIL_TEMPLATE_IDS.COMMON_FEATURED_USER_EN,
+            dynamicTemplateData: {
+                commonName: commonData.name,
+                commonLink: getCommonLink(commonData.id),
+                userName: getUserFullName(userData),
+                fromEmail: env.mail.sender,
+            }
+        })
+
+        return emailsToSend
+    }
 }

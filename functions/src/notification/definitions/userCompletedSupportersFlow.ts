@@ -44,36 +44,39 @@ export const userCompletedSupportersFlow = {
             userWhatsapp: boolean,
             receiveEmails: boolean
         } | undefined
-    }): IDynamicTemplateArgs[] => [
-            {
-                dest: proposer.email,
-                bcc: [env.mail.sender],
-                templateId: EMAIL_TEMPLATE_IDS.USER_COMPLETED_SUPPORTERS_FLOW,
-                templateName: "USER_COMPLETED_SUPPORTERS_FLOW",
-                dynamicTemplateData: {
-                    "userName": getUserFullName(proposer),
-                    "commonName": common.name,
-                    "supportSum": payment ? formatPrice(payment.price) : 0,
-                    "transactionId": payment ? payment.id : "-"
-                }
-            },
-            {
-                dest: env.mail.sender,
-                templateId: EMAIL_TEMPLATE_IDS.USER_COMPLETED_SUPPORTERS_FLOW_ADMIN,
-                templateName: "USER_COMPLETED_SUPPORTERS_FLOW_ADMIN",
-                dynamicTemplateData: {
-                    userName: getUserFullName(proposer),
-                    commonName: common.name,
-                    supportSum: payment ? formatPrice(payment.price) : 0,
-                    transactionId: payment ? payment.id : '',
-                    userEmail: proposer.email,
-                    userCountry: proposer.country,
-                    userPhone: proposer.phoneNumber,
-                    userAbout: '',
-                    userIntro: proposer.intro,
-                    receiveEmails: supportersFlowData?.receiveEmails,
-                    userWhatsapp: supportersFlowData?.userWhatsapp
-                }
+    }): IDynamicTemplateArgs[] => {
+        const emailsToSend = []
+
+        if (proposer.email) emailsToSend.push({
+            dest: proposer.email,
+            bcc: [env.mail.sender],
+            templateId: EMAIL_TEMPLATE_IDS.USER_COMPLETED_SUPPORTERS_FLOW,
+            dynamicTemplateData: {
+                "userName": getUserFullName(proposer),
+                "commonName": common.name,
+                "supportSum": payment ? formatPrice(payment.price) : 0,
+                "transactionId": payment ? payment.id : "-"
             }
-        ]
+        })
+
+        emailsToSend.push({
+            dest: env.mail.sender,
+            templateId: EMAIL_TEMPLATE_IDS.USER_COMPLETED_SUPPORTERS_FLOW_ADMIN,
+            dynamicTemplateData: {
+                userName: getUserFullName(proposer),
+                commonName: common.name,
+                supportSum: payment ? formatPrice(payment.price) : 0,
+                transactionId: payment ? payment.id : '',
+                userEmail: proposer.email,
+                userCountry: proposer.country,
+                userPhone: proposer.phoneNumber,
+                userAbout: '',
+                userIntro: proposer.intro,
+                receiveEmails: supportersFlowData?.receiveEmails,
+                userWhatsapp: supportersFlowData?.userWhatsapp
+            }
+        })
+
+        return emailsToSend
+    }
 }

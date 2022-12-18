@@ -26,20 +26,25 @@ export const fundingRequestAcceptedInsufficientFunds = {
         user: User;
         proposal: FundsAllocation;
         common: Common;
-    }): IDynamicTemplateArgs[] => ([{
-        dest: user.email,
-        templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_ACCEPTED_INSUFFICIENT_FUNDS_USER_EN,
-        templateName: "FUNDING_REQUEST_ACCEPTED_INSUFFICIENT_FUNDS_USER_EN",
-        dynamicTemplateData: {
-            testFlag: testFlag(),
-            firstName: user.firstName,
-            commonName: common.name,
-            proposalName: proposal.data.args.title,
-            amountRequested: (proposal.data.args.amount.amount / 100)
-                .toLocaleString(LocaleString.il, { style: 'currency', currency: CURRENCIES.ILS }),
-            commonBalance: (common.balance.amount / 100)
-                .toLocaleString(LocaleString.il, { style: 'currency', currency: CURRENCIES.ILS }),
-            fromEmail: env.mail.sender,
-        }
-    }])
+    }): IDynamicTemplateArgs[] => {
+        const emailsToSend = []
+
+        if (user.email) emailsToSend.push({
+            dest: user.email,
+            templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_ACCEPTED_INSUFFICIENT_FUNDS_USER_EN,
+            dynamicTemplateData: {
+                testFlag: testFlag(),
+                firstName: user.firstName,
+                commonName: common.name,
+                proposalName: proposal.data.args.title,
+                amountRequested: (proposal.data.args.amount.amount / 100)
+                    .toLocaleString(LocaleString.il, { style: 'currency', currency: CURRENCIES.ILS }),
+                commonBalance: (common.balance.amount / 100)
+                    .toLocaleString(LocaleString.il, { style: 'currency', currency: CURRENCIES.ILS }),
+                fromEmail: env.mail.sender,
+            }
+        })
+
+        return emailsToSend
+    }
 }

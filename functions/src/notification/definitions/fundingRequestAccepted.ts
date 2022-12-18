@@ -44,14 +44,16 @@ export const fundingRequestAccepted = {
         proposalData: FundsAllocation;
         commonData: Common;
     }): IDynamicTemplateArgs[] => {
+        const emailsToSend = []
+
         const from = proposalData.data.args.amount.amount === 0 ? env.mail.sender : env.mail.payoutEmail;
-        return [
-            ...(!proposalData.data.args.subcommonId && proposalData.data.args.amount ? [{
-                dest: proposalFundsRecipient.email,
+
+        if (proposalData.data.args.amount) {
+            emailsToSend.push({
+                dest: proposalFundsRecipient.email || env.mail.payoutEmail,
                 from,
                 bcc: [env.mail.payoutEmail],
                 templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_ACCEPTED_USER_EN,
-                templateName: "FUNDING_REQUEST_ACCEPTED_USER_EN",
                 dynamicTemplateData: {
                     testFlag: testFlag(),
                     proposerName: getUserFullName(proposalFundsRecipient),
@@ -65,12 +67,13 @@ export const fundingRequestAccepted = {
                     fromEmail: from,
                     uploadInvoicesPageLink: `${env.endpoints.appDomain}/invoices/submission/${proposalData.id}`,
                 }
-            }] : [{
-                dest: proposalOwnerData.email,
+            })
+        } else {
+            emailsToSend.push({
+                dest: proposalOwnerData.email || env.mail.payoutEmail,
                 from,
                 bcc: [env.mail.payoutEmail],
                 templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_ACCEPTED_ZERO_AMOUNT_USER_EN,
-                templateName: "FUNDING_REQUEST_ACCEPTED_ZERO_AMOUNT_USER_EN",
                 dynamicTemplateData: {
                     testFlag: testFlag(),
                     userName: getUserFullName(proposalOwnerData),
@@ -79,30 +82,32 @@ export const fundingRequestAccepted = {
                     commonName: commonData.name,
                     fromEmail: from
                 }
-            }]),
-            {
-                dest: env.mail.adminMail,
-                templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_ACCEPTED_ADMIN_EN,
-                templateName: "FUNDING_REQUEST_ACCEPTED_ADMIN_EN",
-                dynamicTemplateData: {
-                    testFlag: testFlag(),
-                    commonName: commonData.name,
-                    commonLink: getCommonLink(commonData.id),
-                    commonBalance: (commonData.balance.amount / 100).toLocaleString(LocaleString.il, { style: 'currency', currency: CURRENCIES.ILS }),
-                    commonId: commonData.id,
-                    proposalId: proposalData.id,
-                    userName: getUserFullName(proposalOwnerData),
-                    userEmail: proposalOwnerData.email,
-                    userId: proposalOwnerData.uid,
-                    fundingAmount: (proposalData.data.args.amount.amount / 100).toLocaleString(LocaleString.il, {
-                        style: 'currency',
-                        currency: CURRENCIES.ILS
-                    }),
-                    submittedOn: proposalData.createdAt.toDate(),
-                    passedOn: new Date(),
-                    log: 'Funding request accepted'
-                }
+            })
+        }
+
+        emailsToSend.push({
+            dest: env.mail.adminMail,
+            templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_ACCEPTED_ADMIN_EN,
+            dynamicTemplateData: {
+                testFlag: testFlag(),
+                commonName: commonData.name,
+                commonLink: getCommonLink(commonData.id),
+                commonBalance: (commonData.balance.amount / 100).toLocaleString(LocaleString.il, { style: 'currency', currency: CURRENCIES.ILS }),
+                commonId: commonData.id,
+                proposalId: proposalData.id,
+                userName: getUserFullName(proposalOwnerData),
+                userEmail: proposalOwnerData.email,
+                userId: proposalOwnerData.uid,
+                fundingAmount: (proposalData.data.args.amount.amount / 100).toLocaleString(LocaleString.il, {
+                    style: 'currency',
+                    currency: CURRENCIES.ILS
+                }),
+                submittedOn: proposalData.createdAt.toDate(),
+                passedOn: new Date(),
+                log: 'Funding request accepted'
             }
-        ];
+        })
+
+        return emailsToSend
     }
 }

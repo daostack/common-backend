@@ -1,11 +1,10 @@
 import { EMAIL_TEMPLATE_IDS } from '../enums/EMAIL_TEMPLATES';
 
 export interface IDynamicTemplateArgs {
-  dest?: string | string[];
+  dest: string;
   from?: string;
   bcc?: string[];
-  dynamicTemplateData?: { [key: string]: any };
+  dynamicTemplateData?: Record<string, unknown>;
   templateId: EMAIL_TEMPLATE_IDS;
-  templateName: string;
 }
 
