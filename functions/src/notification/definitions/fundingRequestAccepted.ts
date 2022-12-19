@@ -1,4 +1,7 @@
 import { commonsDb } from "../../commons/db";
+import { CommonMembersSubcollection } from "../../commons/db/commonMembers/CommonMembersSubcollection";
+import { getHighestCircle } from "../../governance/business/getHighestCircle";
+import { governanceDb } from "../../governance/db";
 import { proposalsDb } from "../../proposals/db/proposals";
 import { getUserFullName } from "../../reports/utils/getUserFullName";
 import { env } from "../../shared/configs/env";
@@ -9,22 +12,33 @@ import { Common } from "../../shared/interfaces/commons/Common";
 import { FundsAllocation } from "../../shared/interfaces/governance/proposals/FundsAllocation";
 import { userDb } from "../../users/db";
 import { getCommonLink } from "../../util/getCommonLink";
+import { getUserEmails } from "../utils/getUserEmails";
 import { testFlag } from "../utils/testFlag";
 
 
 export const fundingRequestAccepted = {
     data: async (objectId: string) => {
         const proposalData = (await proposalsDb.get(objectId, true)) as FundsAllocation;
-
         const commonData = await commonsDb.get(proposalData.data.args.commonId, true);
-
+        const governance = await governanceDb.get({ commonId: commonData.id }, true)
         const proposalOwnerData = await userDb.get(proposalData.data.args.proposerId, true)
+        const proposalFundsRecipient = proposalData.data.args.otherMemberId ? (await userDb.get(proposalData.data.args.otherMemberId, true)) : proposalOwnerData
+
+        const highestCircle = getHighestCircle(governance.circles)
+
+        const highestCircleCommonMembers = (await CommonMembersSubcollection(commonData.id)
+            .where('circleIds', 'array-contains', highestCircle.id).get())
+            .docs.map(doc => doc.data().userId)
+
+        const bccRecepients = await getUserEmails(highestCircleCommonMembers, { userIds: [proposalFundsRecipient.uid] })
+
 
         return {
             proposalData,
             commonData,
             proposalOwnerData,
-            proposalFundsRecipient: proposalData.data.args.otherMemberId ? (await userDb.get(proposalData.data.args.otherMemberId, true)) : proposalOwnerData
+            proposalFundsRecipient,
+            bccRecepients
         };
     },
     notification: async ({ proposalData, commonData }: {
@@ -38,11 +52,12 @@ export const fundingRequestAccepted = {
             path: `Explore/${commonData.id}/${proposalData.id}`
         };
     },
-    email: ({ proposalOwnerData, proposalData, commonData, proposalFundsRecipient }: {
+    email: ({ proposalOwnerData, proposalData, commonData, proposalFundsRecipient, bccRecepients }: {
         proposalOwnerData: User;
         proposalFundsRecipient: User;
         proposalData: FundsAllocation;
         commonData: Common;
+        bccRecepients: string[]
     }): IDynamicTemplateArgs[] => {
         const emailsToSend = []
 
@@ -52,7 +67,7 @@ export const fundingRequestAccepted = {
             emailsToSend.push({
                 dest: proposalFundsRecipient.email || env.mail.payoutEmail,
                 from,
-                bcc: [env.mail.payoutEmail],
+                bcc: [...bccRecepients, env.mail.adminMail],
                 templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_ACCEPTED_USER_EN,
                 dynamicTemplateData: {
                     testFlag: testFlag(),
@@ -70,9 +85,8 @@ export const fundingRequestAccepted = {
             })
         } else {
             emailsToSend.push({
-                dest: proposalOwnerData.email || env.mail.payoutEmail,
+                dest: proposalOwnerData.email || env.mail.sender,
                 from,
-                bcc: [env.mail.payoutEmail],
                 templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_ACCEPTED_ZERO_AMOUNT_USER_EN,
                 dynamicTemplateData: {
                     testFlag: testFlag(),

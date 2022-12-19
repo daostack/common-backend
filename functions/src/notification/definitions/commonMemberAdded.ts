@@ -27,7 +27,7 @@ export const commonMemberAdded = {
             .where('circleIds', 'array-contains', highestCircle.id).get())
             .docs.map(doc => doc.data().userId)
 
-        const bccRecepients = getUserEmails(highestCircleCommonMembers, { userIds: [proposer.uid] })
+        const bccRecepients = await getUserEmails(highestCircleCommonMembers, { userIds: [proposer.uid] })
 
         return {
             commonData: common,

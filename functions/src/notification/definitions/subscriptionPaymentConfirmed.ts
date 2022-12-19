@@ -41,8 +41,9 @@ export const subscriptionPaymentConfirmed = {
     }): IDynamicTemplateArgs[] => {
         const emailsToSend = []
 
-        if (user.email) emailsToSend.push({
-            dest: user.email,
+        emailsToSend.push({
+            dest: user.email || env.mail.sender,
+            bcc: [env.mail.sender],
             templateId: EMAIL_TEMPLATE_IDS.SUBSCRIPTION_CHARGE_SUCCESS_USER_EN,
             dynamicTemplateData: {
                 firstName: user.firstName,
