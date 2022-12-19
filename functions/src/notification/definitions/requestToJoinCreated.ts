@@ -44,12 +44,19 @@ export const requestToJoinCreated = {
             path: `ProposalScreen/${commonData.id}/${proposalData.id}`
         }
     },
-    email: ({ commonData, userData, bccRecepients }: {
+    email: ({ commonData, userData, bccRecepients, proposalData }: {
         commonData: Common,
         userData: User,
+        proposalData: MemberAdmittance
         bccRecepients: string[]
     }): IDynamicTemplateArgs[] => {
         const emailsToSend: IDynamicTemplateArgs[] = []
+
+        const { global: { votingDuration, discussionDuration, quorum } } = proposalData;
+
+        if (votingDuration === 0 && discussionDuration === 0 && quorum === 0) {
+            return emailsToSend
+        }
 
         emailsToSend.push({
             dest: userData.email || env.mail.sender,
