@@ -59,7 +59,7 @@ export const fundingRequestAccepted = {
         commonData: Common;
         bccRecepients: string[]
     }): IDynamicTemplateArgs[] => {
-        const emailsToSend = []
+        const emailsToSend: IDynamicTemplateArgs[] = []
 
         const from = proposalData.data.args.amount.amount === 0 ? env.mail.sender : env.mail.payoutEmail;
 

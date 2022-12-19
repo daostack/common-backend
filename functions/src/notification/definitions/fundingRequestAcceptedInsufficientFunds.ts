@@ -43,7 +43,7 @@ export const fundingRequestAcceptedInsufficientFunds = {
         common: Common;
         bccRecepients: string[];
     }): IDynamicTemplateArgs[] => {
-        const emailsToSend = []
+        const emailsToSend: IDynamicTemplateArgs[] = []
 
         emailsToSend.push({
             dest: user.email || env.mail.sender,

@@ -52,7 +52,7 @@ export const discussionCreated = {
         commonData: Common,
         bccRecepients: string[]
     }): IDynamicTemplateArgs[] => {
-        const emailsToSend = []
+        const emailsToSend: IDynamicTemplateArgs[] = []
 
         if (creator.email) emailsToSend.push({
             dest: creator.email,

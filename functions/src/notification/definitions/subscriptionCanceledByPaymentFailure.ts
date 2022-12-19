@@ -23,7 +23,7 @@ export const subscriptionCanceledByPaymentFailure = {
         user: User;
         common: Common;
     }): IDynamicTemplateArgs[] => {
-        const emailsToSend = []
+        const emailsToSend: IDynamicTemplateArgs[] = []
 
         emailsToSend.push({
             dest: user.email || env.mail.sender,

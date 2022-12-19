@@ -39,7 +39,7 @@ export const deleteCommonProposalAccepted = {
         common: Common,
         bccRecepients: string[]
     }): IDynamicTemplateArgs[] => {
-        const emailsToSend = []
+        const emailsToSend: IDynamicTemplateArgs[] = []
 
         if (proposer.email) emailsToSend.push({
             dest: proposer.email,

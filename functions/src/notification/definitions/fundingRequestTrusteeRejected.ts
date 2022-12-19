@@ -51,12 +51,12 @@ export const fundingRequestTrusteeRejected = {
         bccRecepients: string[];
     }): IDynamicTemplateArgs[] => {
 
-        const emailsToSend = []
+        const emailsToSend: IDynamicTemplateArgs[] = []
 
         emailsToSend.push({
             dest: proposerData.email || env.mail.sender,
             from: env.mail.payoutEmail,
-            bccRecepients: [...bccRecepients, env.mail.sender],
+            bcc: [...bccRecepients, env.mail.sender],
             templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_INVOICES_REJECTED_USER_EN,
             dynamicTemplateData: {
                 proposalId: proposalData.id,

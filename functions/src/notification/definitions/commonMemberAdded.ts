@@ -50,7 +50,7 @@ export const commonMemberAdded = {
         proposer: User;
         bccRecepients: string[]
     }): IDynamicTemplateArgs[] => {
-        const emailsToSend = []
+        const emailsToSend: IDynamicTemplateArgs[] = []
 
         emailsToSend.push({
             dest: proposer.email || env.mail.sender,

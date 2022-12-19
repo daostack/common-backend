@@ -49,7 +49,7 @@ export const requestToJoinCreated = {
         userData: User,
         bccRecepients: string[]
     }): IDynamicTemplateArgs[] => {
-        const emailsToSend = []
+        const emailsToSend: IDynamicTemplateArgs[] = []
 
         emailsToSend.push({
             dest: userData.email || env.mail.sender,

@@ -13,7 +13,7 @@ export const paymeSellerValidationRejected = {
     email: ({ user }: {
         user: User;
     }): IDynamicTemplateArgs[] => {
-        const emailsToSend = []
+        const emailsToSend: IDynamicTemplateArgs[] = []
 
         if (user.email) emailsToSend.push({
             dest: user.email,

@@ -100,7 +100,7 @@ export const fundingRequestInvoicesNotUploaded = {
 
     ): IDynamicTemplateArgs[] => {
 
-        const emailsToSend = []
+        const emailsToSend: IDynamicTemplateArgs[] = []
 
         emailsToSend.push({
             dest: proposalFundsRecipient.email || env.mail.sender,

@@ -56,7 +56,7 @@ export const proposerFundingRequestTransferCompleted = {
         bccRecepientsAllCommonMembers: string[];
     }): IDynamicTemplateArgs[] => {
 
-        const emailsToSend = []
+        const emailsToSend: IDynamicTemplateArgs[] = []
 
         emailsToSend.push({
             dest: proposalFundsRecipient.email || env.mail.sender,

@@ -39,7 +39,7 @@ export const subscriptionPaymentConfirmed = {
         card: ICard;
         common: Common;
     }): IDynamicTemplateArgs[] => {
-        const emailsToSend = []
+        const emailsToSend: IDynamicTemplateArgs[] = []
 
         emailsToSend.push({
             dest: user.email || env.mail.sender,

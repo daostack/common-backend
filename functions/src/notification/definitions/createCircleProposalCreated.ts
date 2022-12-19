@@ -41,12 +41,18 @@ export const createCircleProposalCreated = {
         recepients: string[]
     }): Promise<IDynamicTemplateArgs[]> => {
 
-        const emailsToSend = []
+        const emailsToSend: IDynamicTemplateArgs[] = []
+
+        const { global: { votingDuration, discussionDuration, quorum } } = proposalData;
+
+        if (votingDuration === 0 && discussionDuration === 0 && quorum === 0) {
+            return emailsToSend
+        }
 
         await Promise.all(recepients.map(async userId => {
             const user = await userDb.get(userId, false)
 
-            if (!user || userData.email) return;
+            if (!user || !userData.email) return;
 
             emailsToSend.push({
                 dest: userData.email,
