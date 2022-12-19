@@ -1,5 +1,6 @@
 import { commonsDb } from "../../commons/db";
 import { CommonMembersSubcollectionDb } from "../../commons/db/commonMembers";
+import { CommonMembersSubcollection } from "../../commons/db/commonMembers/CommonMembersSubcollection";
 import { discussionDb } from "../../discussion/db";
 import { getUserFullName } from "../../reports/utils/getUserFullName";
 import { env } from "../../shared/configs/env";
@@ -17,15 +18,20 @@ export const discussionCreated = {
         const commonId = discussion.commonId;
         const path = `Discussions/${commonId}/${discussionId}`;
 
-        const allCommonMembers = (await CommonMembersSubcollectionDb.getMany({ commonId })).map(commonMember => commonMember.userId)
-        const bccRecepients = await getUserEmails(allCommonMembers, { userIds: [discussion.ownerId] })
+        const commonMembersByVisibility = discussion.circleVisibility?.length ?
+            (await CommonMembersSubcollection(commonId)
+                .where('circleIds', 'array-contains-any', [...discussion.circleVisibility]).get())
+                .docs.map(doc => doc.data().userId) :
+            (await CommonMembersSubcollectionDb.getMany({ commonId })).map(commonMember => commonMember.userId)
+
+        const recepients = await getUserEmails(commonMembersByVisibility, { userIds: [discussion.ownerId] })
 
         return {
             discussion,
             creator: (await userDb.get(discussion.ownerId, true)),
             commonData: (await commonsDb.get(commonId, true)),
             path,
-            bccRecepients
+            recepients
         };
     },
     notification: async ({ discussion, creator, commonData, path }: {
@@ -41,22 +47,40 @@ export const discussionCreated = {
             path
         }
     ),
-    email: ({
+    email: async ({
         discussion,
         creator,
         commonData,
-        bccRecepients
+        recepients
     }: {
         discussion: Discussion,
         creator: User,
         commonData: Common,
-        bccRecepients: string[]
-    }): IDynamicTemplateArgs[] => {
+        recepients: string[]
+    }): Promise<IDynamicTemplateArgs[]> => {
         const emailsToSend: IDynamicTemplateArgs[] = []
 
-        if (creator.email) emailsToSend.push({
-            dest: creator.email,
-            bcc: [...bccRecepients, env.mail.sender],
+        await Promise.all(recepients.map(async userId => {
+            const user = await userDb.get(userId, false)
+
+            if (!user || !user.email) return
+
+            emailsToSend.push({
+                dest: user?.email,
+                bcc: [env.mail.sender],
+                templateId: EMAIL_TEMPLATE_IDS.NEW_DISCUSSION_CREATED,
+                dynamicTemplateData: {
+                    "userName": getUserFullName(creator),
+                    "commonName": commonData.name,
+                    "discussionName": discussion.title,
+                    "discussionLink": getDiscussionLink(discussion.id)
+                }
+            })
+        }))
+
+        emailsToSend.push({
+            dest: creator.email || env.mail.sender,
+            bcc: [env.mail.sender],
             templateId: EMAIL_TEMPLATE_IDS.NEW_DISCUSSION_CREATED,
             dynamicTemplateData: {
                 "userName": getUserFullName(creator),

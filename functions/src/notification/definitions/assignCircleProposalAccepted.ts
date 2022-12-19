@@ -41,10 +41,10 @@ export const assignCircleProposalAccepted = {
         bccRecepients: string[]
     }): IDynamicTemplateArgs[] => {
 
-        if (!proposer.email) return []
+        const emailsToSend: IDynamicTemplateArgs[] = []
 
-        return [{
-            dest: proposer.email,
+        emailsToSend.push({
+            dest: proposer.email || env.mail.sender,
             bcc: [...bccRecepients, env.mail.sender],
             templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_USER,
             dynamicTemplateData: {
@@ -53,6 +53,8 @@ export const assignCircleProposalAccepted = {
                 "commonName": common.name,
                 "proposalLink": getProposalLink(proposal.id)
             }
-        }]
+        })
+
+        return emailsToSend
     }
 }
