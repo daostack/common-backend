@@ -31,6 +31,11 @@ import { paymeSellerValidationRejected } from './definitions/paymeSellerValidati
 import { removeCircleProposalAccepted } from './definitions/removeCircleProposalAccepted';
 import { surveyAccepted } from './definitions/surveyAccepted';
 import { userCompletedSupportersFlow } from './definitions/userCompletedSupportersFlow';
+import { assignCircleProposalCreated } from './definitions/assignCircleProposalCreated';
+import { deleteCommonProposalCreated } from './definitions/deleteCommonProposalCreated';
+import { createCircleProposalCreated } from './definitions/createCircleProposalCreated';
+import { removeCircleProposalCreated } from './definitions/removeCircleProposalCreated';
+import { surveyCreated } from './definitions/surveyCreated';
 
 export const notifyData: Record<string, IEventObject> = {
   [EVENT_TYPES.COMMON_CREATED]: commonCreated,
@@ -63,4 +68,10 @@ export const notifyData: Record<string, IEventObject> = {
   [EVENT_TYPES.SURVEY_ACCEPTED]: surveyAccepted,
   [EVENT_TYPES.DELETE_COMMON_PROPOSAL_ACCEPTED]: deleteCommonProposalAccepted,
   [EVENT_TYPES.USER_COMPLETED_SUPPORTERS_FLOW]: userCompletedSupportersFlow,
+  [EVENT_TYPES.ASSIGN_CIRCLE_PROPOSAL_CREATED]: assignCircleProposalCreated,
+  [EVENT_TYPES.DELETE_COMMON_PROPOSAL_CREATED]: deleteCommonProposalCreated,
+  [EVENT_TYPES.CREATE_CIRCLE_PROPOSAL_CREATED]: createCircleProposalCreated,
+  [EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_CREATED]: removeCircleProposalCreated,
+  [EVENT_TYPES.SURVEY_CREATED]: surveyCreated,
+
 };

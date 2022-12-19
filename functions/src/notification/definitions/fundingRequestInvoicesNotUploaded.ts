@@ -1,4 +1,7 @@
 import { removeReserveAddBalance } from "../../commons/business/balance/removeReserveAddBalance";
+import { CommonMembersSubcollection } from "../../commons/db/commonMembers/CommonMembersSubcollection";
+import { getHighestCircle } from "../../governance/business/getHighestCircle";
+import { governanceDb } from "../../governance/db";
 import { proposalsDb } from "../../proposals/db/proposals";
 import { getUserFullName } from "../../reports/utils/getUserFullName";
 import { env } from "../../shared/configs/env";
@@ -10,13 +13,13 @@ import { User, IDynamicTemplateArgs } from "../../shared/interfaces";
 import { FundsAllocation } from "../../shared/interfaces/governance/proposals/FundsAllocation";
 import { userDb } from "../../users/db";
 import { createEvent } from "../../util/db/eventDbService";
-import { CommonError } from "../../util/errors";
+import { getUserEmails } from "../utils/getUserEmails";
 
 
 export const fundingRequestInvoicesNotUploaded = {
     data: async (objectId: string) => {
 
-        const { data: { tracker: { invoicesNotUploadedNotificationsCounter }, args: { proposerId } } } =
+        const { data: { tracker: { invoicesNotUploadedNotificationsCounter }, args: { proposerId, commonId } } } =
             await proposalsDb.get(objectId, true) as FundsAllocation;
 
         const proposal = await proposalsDb.update(
@@ -56,11 +59,22 @@ export const fundingRequestInvoicesNotUploaded = {
 
         const proposalOwnerData = await userDb.get(proposal.data.args.proposerId, true)
 
+        const governance = await governanceDb.get({ commonId }, true)
+        const proposalFundsRecipient = proposal.data.args.otherMemberId ? (await userDb.get(proposal.data.args.otherMemberId, true)) : proposalOwnerData
+
+        const highestCircle = getHighestCircle(governance.circles)
+
+        const highestCircleCommonMembers = (await CommonMembersSubcollection(commonId)
+            .where('circleIds', 'array-contains', highestCircle.id).get())
+            .docs.map(doc => doc.data().userId)
+
+        const bccRecepients = await getUserEmails(highestCircleCommonMembers, { userIds: [proposalFundsRecipient.uid] })
 
         return {
             proposalData: proposal,
             proposerData: proposalOwnerData,
-            proposalFundsRecipient: proposal.data.args.otherMemberId ? (await userDb.get(proposal.data.args.otherMemberId, true)) : proposalOwnerData
+            proposalFundsRecipient,
+            bccRecepients
         };
     },
     notification: async ({ proposalData }: {
@@ -73,25 +87,25 @@ export const fundingRequestInvoicesNotUploaded = {
             path: `${env.endpoints.appDomain}/invoices/submission/${proposalData.id}`,
         };
     },
-    email: (
-        eventNotifyData:
-            {
-                proposerData: User;
-                proposalFundsRecipient: User;
-                proposalData: FundsAllocation;
-            }
-            | null
+    email: ({
+        proposalData,
+        proposalFundsRecipient,
+        bccRecepients
+    }: {
+        proposerData: User;
+        proposalFundsRecipient: User;
+        proposalData: FundsAllocation;
+        bccRecepients: string[]
+    }
+
     ): IDynamicTemplateArgs[] => {
-        if (!eventNotifyData) throw new CommonError("eventNotifyData is undefined", { eventNotifyData });
 
-        const { proposalData, proposalFundsRecipient } = eventNotifyData;
+        const emailsToSend: IDynamicTemplateArgs[] = []
 
-        const emailsToSend = []
-
-        if (proposalFundsRecipient.email) emailsToSend.push({
-            dest: proposalFundsRecipient.email,
+        emailsToSend.push({
+            dest: proposalFundsRecipient.email || env.mail.sender,
             from: env.mail.payoutEmail,
-            bcc: [env.mail.adminMail],
+            bcc: [...bccRecepients, env.mail.sender],
             templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_INVOICES_NOT_UPLOADED_REMINDER_USER_ADMIN_EN,
             dynamicTemplateData: {
                 proposerName: getUserFullName(proposalFundsRecipient),
