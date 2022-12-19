@@ -70,7 +70,7 @@ export const discussionCreated = {
                 bcc: [env.mail.sender],
                 templateId: EMAIL_TEMPLATE_IDS.NEW_DISCUSSION_CREATED,
                 dynamicTemplateData: {
-                    "userName": getUserFullName(creator),
+                    "userName": getUserFullName(user),
                     "commonName": commonData.name,
                     "discussionName": discussion.title,
                     "discussionLink": getDiscussionLink(discussion.id)
