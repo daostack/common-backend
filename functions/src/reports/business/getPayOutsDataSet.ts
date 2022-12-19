@@ -7,7 +7,7 @@ import { FundsAllocation } from '../../shared/interfaces/governance/proposals/Fu
 import { genericWhere } from '../../util/db/genericWhere';
 import { ProposalsCollection } from '../../proposals/db/proposals/ProposalsCollection';
 import { ALLOCATE_FUNDS_TO } from '../../shared/schemas/governance/fundsAllocation';
-import { PROPOSALS } from '../../shared/enums/governance/PROPOSALS';
+import { PROPOSALS, PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
 import { RecursivePartialArrayed } from '../../shared/utils/RecursivePartial';
 import { BankAccountDetailsDb } from '../../payments/db/bankAccountDetails';
 import { CommonError } from '../../util/errors';
@@ -52,7 +52,9 @@ export const getPayOutsDataSet = async () => {
 
                     const bankAccountDetails = await BankAccountDetailsDb.get(reciver.uid)
 
-                    paymentsOutData.push(
+
+
+                    if (proposal.state === PROPOSAL_STATE.COMPLETED) paymentsOutData.push(
                         {
                             proposal_state: proposal.state,
                             reciver_name: getUserFullName(reciver),
