@@ -1,5 +1,4 @@
 import { FUNDING_ALLOCATION_STATUS } from '../../../shared/enums/FUNDING_ALLOCATION_STATUS';
-import { createPayoutLog } from '../../../payoutLogs/business';
 import { proposalsDb } from '../../db/proposals';
 import { commonsDb } from '../../../commons/db';
 import { CommonError } from '../../../util/errors';
@@ -14,7 +13,7 @@ export const beginProposalFunding = async (proposalId: string) => {
   const proposal = await proposalsDb.get(proposalId, true) as FundsAllocation;
   const common = await commonsDb.get(proposal.data.args.commonId, true);
 
-  createPayoutLog({ proposalId, description: 'Begin proposal funding', data: { proposal } })
+  logger.notice({ proposalId, description: 'Begin proposal funding', data: { proposal } })
 
   let error = ''
 
@@ -29,7 +28,7 @@ export const beginProposalFunding = async (proposalId: string) => {
   }
 
   if (error) {
-    createPayoutLog({ proposalId, description: 'update common balance error', data: { error } })
+    logger.error({ proposalId, description: 'update common balance error', data: { error } })
     throw new CommonError(error)
   }
 
@@ -64,6 +63,6 @@ export const beginProposalFunding = async (proposalId: string) => {
     }
   );
 
-  createPayoutLog({ description: 'Common balance updated successfully', data: { proposal: updatedProposal }, proposalId })
+  logger.notice({ description: 'Common balance updated successfully', data: { proposal: updatedProposal }, proposalId })
 
 };

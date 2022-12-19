@@ -17,9 +17,8 @@ import { Common } from "../../../shared/interfaces/commons/Common"
 import { genericWhere } from "../../../util/db/genericWhere"
 import { addCommonMember } from "../../../commons/business"
 import { validateGov } from "../../../commons/business/validateGov"
-import { CircleIndex, CirclesMap } from "../../../shared/interfaces/governance/Circles"
+import { CirclesMap } from "../../../shared/interfaces/governance/Circles"
 import { CommonMembersSubcollection } from "../../../commons/db/commonMembers/CommonMembersSubcollection"
-import { generateCirclesDataForCommonMember } from "../../../commons/business/generateCirclesDataForCommonMember"
 import { AssignCircleActionArgs } from "../../../shared/schemas/governance/assignCircle"
 import { Transaction } from 'firebase-admin/firestore'
 
@@ -36,18 +35,7 @@ export const assignCircleToMemberAction = async (args: AssignCircleActionArgs, t
 
     const governance = await governanceDb.transactional.get({ governanceId: common?.governanceId, transaction }, true)
 
-    const { circleIndex } = findGovCircleWithIndex(governance.circles, circleId)
-
-    if (isNaN(circleIndex)) throw new CommonError('circle not found in governance', { args, governance })
-
-
-    const circlesCommonMemberData = generateCirclesDataForCommonMember(
-        governance.circles,
-        [...new Set(Object.values(commonMember.circles.map).reduce<CircleIndex[]>((prev, next) => {
-            const { circleIndex } = findGovCircleWithIndex(governance.circles, next)
-            return [...prev, circleIndex]
-        }, []).concat([circleIndex]))]
-    )
+    findGovCircleWithIndex(governance.circles, circleId)
 
     if (proposalId) {
         let proposalsVotedOn: {
@@ -70,9 +58,8 @@ export const assignCircleToMemberAction = async (args: AssignCircleActionArgs, t
     }
 
     transaction.set(CommonMembersSubcollection(commonId).doc(commonMember.id), {
-        ...commonMember,
-        ...circlesCommonMemberData
-    }, { merge: false })
+        circleIds: [...new Set([...commonMember.circleIds, circleId])]
+    }, { merge: true })
 
     const subCommon = await genericWhere<Common>(
         CommonsCollection,
@@ -82,7 +69,8 @@ export const assignCircleToMemberAction = async (args: AssignCircleActionArgs, t
     )
 
     if (subCommon.length) {
-        await addCommonMember(subCommon[0], userId, [0], {})
+        const subCommonGovernance = await governanceDb.get({ commonId: subCommon[0].id }, false)
+        if (subCommonGovernance && subCommonGovernance.circles[0]) await addCommonMember(subCommon[0], userId, [subCommonGovernance.circles[0].id])
     }
 }
 

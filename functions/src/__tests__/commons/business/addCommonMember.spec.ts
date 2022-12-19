@@ -1,166 +1,104 @@
-import sinon, { SinonStub } from 'sinon'
+import sinon from 'sinon'
 import { describe, it } from "mocha";
 import { expect } from "chai";
 
-import { firestore } from "firebase-admin";
+import { IEvent } from '../../../shared/interfaces/events/IEvent';
+import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
+import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
 
-import { Common } from "../../../shared/interfaces/commons/Common";
-import { addCommonMember } from '../../../commons/business/addCommonMember'
-import { COMMON_REGISTERED } from "../../../shared/enums/COMMON_REGISTERED";
-import { COMMON_STATE } from "../../../shared/enums/COMMON_STATE";
-import * as isCommonMember from '../../../commons/business/isCommonMember';
 import * as eventDb from '../../../util/db/eventDbService'
 import { commonsDb } from '../../../commons/db';
 import { governanceDb } from '../../../governance/db/index'
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
-import { CommonMember } from '../../../shared/interfaces/commons/CommonMember';
-import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
-import { IEvent } from '../../../shared/interfaces/events/IEvent';
-import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { Governance } from '../../../shared/interfaces/governance/Governance';
-import { circleIndexGuard } from '../../../util/circleIndexGuard';
 
+import { createCommonMock } from '../../__mocks__/createCommonMock';
+import { createUserMock } from '../../__mocks__/createUserMock';
+import { createCommonMemberMock } from '../../__mocks__/createCommonMemberMock';
+import { createGovernanceMock } from '../../__mocks__/createGovernanceMock';
 
-describe("addCommonMember", () => {
+import { addCommonMember } from '../../../commons/business/addCommonMember'
+import * as isCommonMember from '../../../commons/business/isCommonMember';
 
-    const common: Common = {
-        name: 'test common',
-        byline: 'test byline',
-        image: 'test.png',
-        description: 'test description',
-        gallery: [],
-        video: null,
-        tags: [],
-        links: [],
-        searchable: false,
-        balance: 0,
-        reservedBalance: 0,
-        raised: 0,
-        proposalCount: 0,
-        discussionCount: 0,
-        messageCount: 0,
-        memberCount: 0,
-        register: COMMON_REGISTERED.NA,
-        governanceId: 'test-gov-id',
-        founderId: 'user',
-        state: COMMON_STATE.ACTIVE,
-        score: 0,
-        id: 'test-common-id',
-        createdAt: firestore.Timestamp.now(),
-        updatedAt: firestore.Timestamp.now(),
-        directParent: null
-    }
+describe("addCommonMember", async () => {
+    const common = createCommonMock({})
+    const user = createUserMock()
+    const governance = await createGovernanceMock({ common })
 
-    const userId = 'user'
-
-    const circles = [circleIndexGuard(0)]
-    const reputation = {}
+    const circles = Object.values(governance.circles).map(circle => circle.id)
 
     const addSpy = sinon.spy();
     const updateSpy = sinon.spy();
     const eventSpy = sinon.spy();
 
-    let CommonMembersSubcollectionDbStub: SinonStub;
-    let governanceCollectionStub: SinonStub;
-    let eventDbStub: SinonStub;
-    let isCommonMemberStub: SinonStub;
-    let commonDbStub: SinonStub;
+    sinon.stub(CommonMembersSubcollectionDb, "add")
+        .callsFake(async ({ commonId, commonMember }) => {
+            addSpy({ commonId, commonMember })
+            return createCommonMemberMock({ user, circleIds: [] })
+        })
 
-    beforeEach(() => {
-        CommonMembersSubcollectionDbStub = sinon.stub(CommonMembersSubcollectionDb, "add")
-            .callsFake(async ({ commonId, commonMember }) => {
-                addSpy({ commonId, commonMember })
-                return { commonId, commonMember } as unknown as CommonMember
-            })
+    sinon.stub(governanceDb, 'get')
+        .callsFake(async (_args) => governance)
 
-        governanceCollectionStub = sinon.stub(governanceDb, 'get')
-            .callsFake(async (_args) => {
-                return {
-                    circles: {
-                        0: {
-                            name: "test",
-                            reputation: {},
-                            allowedActions: {
-                                VIEW_PROPOSAL: true
-                            },
-                            allowedProposals: {
-                                FUNDS_ALLOCATION: true
-                            },
-                            id: "test"
-                        }
-                    }
-                } as unknown as Governance
-            })
+    sinon.stub(commonsDb, "update")
+        .callsFake(async ({ memberCount }, commonId) => {
+            updateSpy(memberCount, commonId)
+            return {}
+        });
 
-        isCommonMemberStub = sinon.stub(isCommonMember, "isCommonMember");
+    sinon.stub(eventDb, 'createEvent')
+        .callsFake(async ({ userId, objectId, type }) => {
+            eventSpy(userId, objectId, type)
+            return {} as IEvent
+        })
 
-        commonDbStub = sinon.stub(commonsDb, "update")
-            .callsFake(async ({ memberCount }, commonId) => {
-                updateSpy(memberCount, commonId)
-                return {}
-            });
-
-        eventDbStub = sinon.stub(eventDb, 'createEvent')
-            .callsFake(async ({ userId, objectId, type }) => {
-                eventSpy(userId, objectId, type)
-                return {} as IEvent
-            })
-
-    })
+    const isCommonMemberStub = sinon.stub(isCommonMember, "isCommonMember");
 
     afterEach(() => {
-        CommonMembersSubcollectionDbStub.restore()
-        governanceCollectionStub.restore()
-        isCommonMemberStub.restore()
-        commonDbStub.restore()
-        eventDbStub.restore()
+
+        isCommonMemberStub.resetHistory()
+
         addSpy.resetHistory()
         updateSpy.resetHistory()
         eventSpy.resetHistory()
     })
 
-
     it('should throw if already a common member', async () => {
-        isCommonMemberStub.withArgs(common.id, userId).returns(new Promise((res, _rej) => res(true)))
+        isCommonMemberStub.withArgs(common.id, user.uid).returns((async () => false)())
 
         try {
-            await addCommonMember(common, userId, circles, reputation)
+            await addCommonMember(common, user.uid, circles)
         } catch (e) {
             expect(e).to.be.an('error').with.property('errorCode', ERROR_CODES.ArgumentError)
         }
-
     })
 
     it('should call `CommonMembersSubcollectionDb.add` if not common member with correct payload', async () => {
-        isCommonMemberStub.withArgs(common.id, userId).returns(new Promise((res, _rej) => res(false)))
+        isCommonMemberStub.withArgs(common.id, user.uid).returns((async () => false)())
 
-        await addCommonMember(common, userId, circles, reputation)
+        await addCommonMember(common, user.uid, circles)
 
         expect(addSpy.getCall(0).calledWith(sinon.match({
-            commonId: 'test-common-id',
+            commonId: common.id,
             commonMember: {
-                userId: 'user',
-                circles: { bin: 2147483648, map: { 0: 'test' } },
-                allowedActions: { VIEW_PROPOSAL: true },
-                allowedProposals: { FUNDS_ALLOCATION: true },
-                reputation: {}
+                userId: user.uid,
+                circleIds: circles,
             }
         }))).to.be.true
     })
 
     it('should call `commonsDb.update` if not common member with correct payload', async () => {
-        isCommonMemberStub.withArgs(common.id, userId).returns(new Promise((res, _rej) => res(false)))
+        isCommonMemberStub.withArgs(common.id, user.uid).returns((async () => false)())
 
-        await addCommonMember(common, userId, circles, reputation)
+        await addCommonMember(common, user.uid, circles)
 
         expect(updateSpy.calledWith(1, common.id)).to.be.true
     })
 
     it('should call `createEvent` with correct payload if not common member', async () => {
-        isCommonMemberStub.withArgs(common.id, userId).returns(new Promise((res, _rej) => res(false)))
+        isCommonMemberStub.withArgs(common.id, user.uid).returns((async () => false)())
 
-        await addCommonMember(common, userId, circles, reputation)
+        await addCommonMember(common, user.uid, circles)
 
-        expect(eventSpy.calledWith(userId, common.id, EVENT_TYPES.COMMON_MEMBER_ADDED)).to.be.true
+        expect(eventSpy.calledWith(user.uid, common.id, EVENT_TYPES.COMMON_MEMBER_ADDED)).to.be.true
     })
 })

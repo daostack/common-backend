@@ -3,12 +3,14 @@ import { CommonsCollection } from '../../db/CommonsCollection';
 import { ArgumentError, CommonError } from '../../../util/errors';
 import { Common } from '../../../shared/interfaces/commons/Common';
 import { db } from '../../../settings';
+import { Price } from '../../../shared/schemas/price';
+import { CURRENCIES } from '../../../shared/enums/CURRENCIES';
 
 
 
 interface RemoveReserveAddBalance {
     commonId: string
-    amount: number
+    amount: Price
 }
 
 
@@ -17,16 +19,16 @@ export const removeReserveAddBalance = async (payload: RemoveReserveAddBalance) 
     const { commonId, amount } = payload;
 
     if (!commonId) throw new ArgumentError('commonId', { payload });
-    if (!amount || amount <= 0) throw new ArgumentError('amount', { payload });
+    if (!amount || amount.amount <= 0) throw new ArgumentError('amount', { payload });
 
     await db.runTransaction(async transaction => {
         const { balance, reservedBalance } = await commonsDb.transactional.get({ transaction, commonId }, true);
 
-        if (reservedBalance - amount < 0) throw new CommonError("Cant have a negative reservedBalance", { payload })
+        if (reservedBalance.amount - amount.amount < 0) throw new CommonError("Cant have a negative reservedBalance", { payload })
 
         const update: Pick<Common, 'balance' | 'reservedBalance'> = {
-            reservedBalance: reservedBalance - amount,
-            balance: balance + amount
+            reservedBalance: { amount: reservedBalance.amount - amount.amount, currency: CURRENCIES.ILS },
+            balance: { amount: balance.amount + amount.amount, currency: CURRENCIES.ILS }
         };
 
         transaction.set(CommonsCollection.doc(commonId), update, { merge: true })

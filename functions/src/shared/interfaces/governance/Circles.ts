@@ -1,6 +1,5 @@
 import { ACTIONS } from "../../enums/governance/ACTIONS"
 import { PROPOSALS } from "../../enums/governance/PROPOSALS"
-import { Reputation } from "./Reputation"
 
 export type AllowedActions = { [key in ACTIONS]?: true }
 
@@ -24,7 +23,6 @@ export enum CIRCLE_TYPES {
 }
 export interface Circle {
     name: string,
-    reputation: Partial<Reputation>,
     id: string,
     allowedActions: AllowedActions,
     allowedProposals: AllowedProposals,

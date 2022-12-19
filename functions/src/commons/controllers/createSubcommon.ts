@@ -31,7 +31,7 @@ export const createSubcommon = async (req: Request, res: Response, next: NextFun
 
             const commonMember = await CommonMembersSubcollectionDb.get({ commonId, userId }, true)
 
-            hasPermission({ commonMember, key: ACTIONS.CREATE_SUBCOMMON }, true)
+            hasPermission({ commonMember, circles: governance.circles, key: ACTIONS.CREATE_SUBCOMMON }, true)
 
             if (!Object.values(governance.circles).find(circle => circle.id === circleId))
                 throw new CommonError('Circle doesnt exist', { circleId, commonId })

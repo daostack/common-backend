@@ -11,15 +11,15 @@ export const createUserValidationSchema = object({
 
     displayName: string(),
 
+    country: string().default(''),
+
     phoneNumber: string(),
 
     intro: string().default(''),
 
     provider: string(),
 
-    test: boolean(),
-
-    country: string().default(''),
+    test: boolean()
 });
 
 export type CreateUser = InferType<typeof createUserValidationSchema>

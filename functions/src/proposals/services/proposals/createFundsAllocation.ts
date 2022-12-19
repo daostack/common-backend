@@ -41,7 +41,7 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
 
         const { proposals: { FUNDS_ALLOCATION: { global, limitations, local } } } = governance;
 
-        if (amount > 0 && to === ALLOCATE_FUNDS_TO.proposer) {
+        if (amount.amount > 0 && to === ALLOCATE_FUNDS_TO.proposer) {
             const bankAccountDetails = await BankAccountDetailsDb.get(proposerId)
             if (!bankAccountDetails) throw new CommonError("can't create funding proposal without bank account details",
                 { payload, errorCode: ERROR_CODES.PayMeErrorSellerRejected })
@@ -52,15 +52,15 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
             }
         }
 
-        if (amount > 0 && to === ALLOCATE_FUNDS_TO.otherMember && otherMemberId) {
+        if (amount.amount > 0 && to === ALLOCATE_FUNDS_TO.otherMember && otherMemberId) {
             if (otherMemberId === proposerId) throw new CommonError("cant assign yourself as other member", { otherMemberId, proposerId })
 
             await isCommonMember(commonId, otherMemberId, true)
 
-            if (amount > 0) {
+            if (amount.amount > 0) {
                 const othercommonMember = await CommonMembersSubcollectionDb.get({ userId: otherMemberId, commonId }, true)
 
-                if (!hasPermission({ commonMember: othercommonMember, key: ACTIONS.RECEIVE_FUNDS }))
+                if (!hasPermission({ commonMember: othercommonMember, circles: governance.circles, key: ACTIONS.RECEIVE_FUNDS }))
                     throw new CommonError("User not allowed", { type: ACTIONS.RECEIVE_FUNDS, commonId: commonId })
 
                 const bankAccountDetails = await BankAccountDetailsDb.get(otherMemberId)
@@ -102,8 +102,8 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
                     files,
                     links,
                     to,
-                    ...(subcommonId && { subcommonId }),
-                    ...(otherMemberId && { otherMemberId })
+                    ...(subcommonId && to === ALLOCATE_FUNDS_TO.subcommon && { subcommonId }),
+                    ...(otherMemberId && to === ALLOCATE_FUNDS_TO.otherMember && { otherMemberId })
                 },
                 legal: {
                     payoutDocs: [],

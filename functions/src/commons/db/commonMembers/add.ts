@@ -5,7 +5,7 @@ import { CommonMember } from '../../../shared/interfaces/commons/CommonMember';
 
 interface AddCommonMember {
     commonId: string,
-    commonMember: Omit<CommonMember, "tokenBalance" | 'joinedAt' | 'id'>
+    commonMember: Omit<CommonMember, 'joinedAt' | 'id'>
 }
 
 export const add = async ({ commonId, commonMember }: AddCommonMember) => {
@@ -15,7 +15,6 @@ export const add = async ({ commonId, commonMember }: AddCommonMember) => {
     const memberDoc = {
         id,
         joinedAt: Timestamp.now(),
-        tokenBalance: 0,
         ...commonMember
     }
 

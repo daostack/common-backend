@@ -1,5 +1,7 @@
 import { merge } from 'lodash';
+import { generateCirclesDataForCommonMember } from '../../../commons/business/generateCirclesDataForCommonMember';
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
+import { governanceDb } from '../../../governance/db';
 import { db } from '../../../settings';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { UpdateVote } from '../../../shared/schemas/updateVote';
@@ -23,6 +25,10 @@ export const updateVote = async ({ proposalId, outcome, voterId }: UpdateVote) =
       commonId: proposal.data.args.commonId
     }, true)
 
+    const governance = await governanceDb.transactional.get({ transaction, commonId: proposal.data.args.commonId }, true);
+
+    const circlesData = generateCirclesDataForCommonMember(governance.circles, commonMember.circleIds)
+
     const updatedVote = await votesSubcollectionDb.transactional.update({
       transaction,
       vote: { outcome },
@@ -31,7 +37,7 @@ export const updateVote = async ({ proposalId, outcome, voterId }: UpdateVote) =
     });
 
 
-    const weight = proposal.global.weights.find(({ circles }) => commonMember.circles.bin & circles.bin)
+    const weight = proposal.global.weights.find(({ circles }) => circlesData.circles.bin & circles.bin)
 
     if (!weight) throw new CommonError("weight not found", proposal);
 

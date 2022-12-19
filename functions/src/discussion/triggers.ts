@@ -16,6 +16,7 @@ export const onDiscussionCreated = functions.runWith({ ...RUNTIME_OPTIONS, ...VP
   .onCreate(async (discussionSnap) => {
     const discussion = discussionSnap.data() as Discussion;
     await countDiscussions(discussion.commonId, +1)
+
     if (!discussion?.proposalId) {
       createEvent({
         userId: discussion.ownerId,

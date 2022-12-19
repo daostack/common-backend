@@ -5,7 +5,6 @@ import { db } from "../../settings";
 import { CircleInvitation } from "../../shared/interfaces/invitations/CircleInvitation";
 import { CommonInvitation } from '../../shared/interfaces/invitations/CommonInvitation';
 import { INVITATION_STATUS, INVITATION_TYPES } from "../../shared/interfaces/invitations/Invitation";
-import { circleIndexGuard } from '../../util/circleIndexGuard';
 import { assignCircleToMemberAction } from "../business";
 import { invitationsDb } from "../db/invitations";
 import { InvitationTypes } from "../db/invitations/invitationsCollection";
@@ -47,7 +46,7 @@ export const completeInvitationService = async (invitation: InvitationTypes, acc
 
                 const common = await commonsDb.get(commonInvitation.commonId, true)
 
-                await addCommonMember(common, invitation.inviteeId, commonInvitation.circleIds.map(circleIndexGuard), {})
+                await addCommonMember(common, invitation.inviteeId, commonInvitation.circleIds)
 
                 await invitationsDb.update(invitation.id, {
                     status: INVITATION_STATUS.ACCEPTED,

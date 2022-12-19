@@ -2,24 +2,19 @@ import { db } from "../../../settings"
 import { createEvent } from "../../../util/db/eventDbService"
 import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES"
 import { resetVoteForUserOnProposals } from "./resetVoteForUserOnProposals"
-import { commonsDb } from "../../../commons/db"
-import { CommonsCollection } from "../../../commons/db/CommonsCollection"
-import { governanceDb } from "../../../governance/db"
 import { PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS"
 import { CommonError } from "../../../util/errors"
 import { proposalsDb } from "../../db/proposals"
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers"
 import { Proposal } from "../../../shared/interfaces/proposals/Proposal"
 import { Vote } from "../../../shared/interfaces"
-import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex"
 import { RemoveCircle } from "../../../shared/interfaces/governance/proposals/RemoveCircle"
 import { Common } from "../../../shared/interfaces/commons/Common"
 import { genericWhere } from "../../../util/db/genericWhere"
 import { commonsServices } from "../../../commons/services"
-import { validateGov } from "../../../commons/business/validateGov"
-import { CircleIndex, CirclesMap } from "../../../shared/interfaces/governance/Circles"
+import { CirclesMap } from "../../../shared/interfaces/governance/Circles"
 import { CommonMembersSubcollection } from "../../../commons/db/commonMembers/CommonMembersSubcollection"
-import { generateCirclesDataForCommonMember } from "../../../commons/business/generateCirclesDataForCommonMember"
+import { CommonsCollection } from "../../../commons/db/CommonsCollection"
 
 
 export const removeCircleFromMember = async (proposalId: string) => {
@@ -40,28 +35,13 @@ export const removeCircleFromMember = async (proposalId: string) => {
         if (type !== PROPOSALS.REMOVE_CIRCLE) throw new CommonError("Wrong proposal type", { proposalId, proposal })
         if (state !== PROPOSAL_STATE.PASSED) throw new CommonError("Proposal is not in passed state", { proposalId, proposal })
 
-        const common = validateGov(await commonsDb.transactional.get({ transaction, commonId }, true), true)
-
         const commonMember = await CommonMembersSubcollectionDb.transactional.get({ transaction, commonId, userId }, true)
-
-        const governance = await governanceDb.transactional.get({ governanceId: common.governanceId, transaction }, true)
-
-        const { circleIndex } = findGovCircleWithIndex(governance.circles, circleId)
 
         proposalsVotedOn = await resetVoteForUserOnProposals({ proposalId, commonId, commonMember, transaction });
 
-        const circlesCommonMemberData = generateCirclesDataForCommonMember(
-            governance.circles,
-            [...new Set(Object.values(commonMember.circles.map).reduce<CircleIndex[]>((prev, next) => {
-                const { circleIndex } = findGovCircleWithIndex(governance.circles, next)
-                return [...prev, circleIndex]
-            }, []).concat([circleIndex]))]
-        )
-
         transaction.set(CommonMembersSubcollection(commonId).doc(commonMember.id), {
-            ...commonMember,
-            ...circlesCommonMemberData
-        }, { merge: false })
+            circleIds: commonMember.circleIds.filter(id => id !== circleId)
+        }, { merge: true })
 
 
         await proposalsDb.transactional.update(transaction, proposal.id, { state: PROPOSAL_STATE.COMPLETED })

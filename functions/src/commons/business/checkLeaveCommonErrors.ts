@@ -8,6 +8,7 @@ import { PROPOSALS, PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSA
 import { ProposalsCollection } from '../../proposals/db/proposals/ProposalsCollection';
 import { CommonMember } from '../../shared/interfaces/commons/CommonMember';
 import { Governance } from '../../shared/interfaces/governance/Governance';
+import { generateCirclesDataForCommonMember } from './generateCirclesDataForCommonMember';
 
 
 export enum LEAVE_COMMON_ERRORS {
@@ -30,13 +31,13 @@ const checkIfLastInCriticalCircle = async (
     commonMember: CommonMember
 ) => {
 
-    const circlesIds = Object.values(commonMember.circles.map);
+    const circlesIds = commonMember.circleIds;
 
     const circlesWithMembersAfterLeaveUnfiltered =
         await Promise.all(Object.values(governance.circles).map(async (circle) => {
             const { id } = circle
 
-            const circleMembers = commonMembers.filter(e => Object.values(e.circles.map).find(t => t === id))
+            const circleMembers = commonMembers.filter(cm => cm.circleIds.find(circleId => circleId === id))
 
             if (circlesIds.find(circleId => circleId === id)) circleMembers.pop()
 
@@ -56,7 +57,9 @@ const checkIfLastInCriticalCircle = async (
             }
         }, { allowedActions: {}, allowedProposals: {} })
 
-    if (!Object.values(commonMember.circles.map).every(id =>
+    const circlesData = generateCirclesDataForCommonMember(governance.circles, commonMember.circleIds)
+
+    if (!Object.values(circlesData.circles.map).every(id =>
         circlesWithMembersAfterLeave.find(circle => circle.id === id))) {
         const requiredActions: AllowedActions = {
             [ACTIONS.CREATE_PROPOSAL]: true,

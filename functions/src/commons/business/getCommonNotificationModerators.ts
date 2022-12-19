@@ -1,6 +1,5 @@
+import { governanceDb } from '../../governance/db';
 import { ACTIONS } from '../../shared/enums/governance/ACTIONS';
-import { CommonMember } from '../../shared/interfaces/commons/CommonMember';
-import { genericWhere } from '../../util/db/genericWhere';
 import { ArgumentError } from '../../util/errors';
 import { CommonMembersSubcollection } from "../db/commonMembers/CommonMembersSubcollection";
 
@@ -19,7 +18,11 @@ export const getCommonNotificationModerators = async (commonId: string, type: Mo
     ACTIONS.RECEIVE_REPORT_PROPOSAL_NOTIFICATION
   ) throw new ArgumentError(type)
 
-  const moderators = await genericWhere<CommonMember>(CommonMembersSubcollection(commonId), { allowedActions: { [type]: true } })
+  const governance = await governanceDb.get({ commonId }, true)
+
+  const allowedCircleIds = Object.values(governance.circles).filter(circle => circle.allowedActions[type]).map(circle => circle.id)
+
+  const moderators = (await CommonMembersSubcollection(commonId).where('circleIds', 'array-contains-any', allowedCircleIds).get()).docs.map(mod => mod.data())
 
   return moderators.map(({ userId }) => userId)
 };

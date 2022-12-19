@@ -16,26 +16,26 @@ export enum EVENT_TYPES {
     REQUEST_TO_JOIN_COMPLETED = 'requestToJoinCompleted',
 
     // Assign circle proposal related events
-    ASSIGN_CIRCLE_PROPOSAL_CREATED = 'AssignCircleProposalCreated',
-    ASSIGN_CIRCLE_PROPOSAL_ACCEPTED = 'AssignCircleProposalAccepted',
-    ASSIGN_CIRCLE_PROPOSAL_REJECTED = 'AssignCircleProposalRejected',
-    ASSIGN_CIRCLE_PROPOSAL_COMPLETED = 'AssignCircleProposalCompleted',
+    ASSIGN_CIRCLE_PROPOSAL_CREATED = 'assignCircleProposalCreated',
+    ASSIGN_CIRCLE_PROPOSAL_ACCEPTED = 'assignCircleProposalAccepted',
+    ASSIGN_CIRCLE_PROPOSAL_REJECTED = 'assignCircleProposalRejected',
+    ASSIGN_CIRCLE_PROPOSAL_COMPLETED = 'assignCircleProposalCompleted',
 
-    DELETE_COMMON_PROPOSAL_CREATED = 'DeleteCommonProposalCreated',
-    DELETE_COMMON_PROPOSAL_ACCEPTED = 'DeleteCommonProposalAccepted',
-    DELETE_COMMON_PROPOSAL_REJECTED = 'DeleteCommonProposalRejected',
-    DELETE_COMMON_PROPOSAL_COMPLETED = 'DeleteCommonProposalCompleted',
+    DELETE_COMMON_PROPOSAL_CREATED = 'deleteCommonProposalCreated',
+    DELETE_COMMON_PROPOSAL_ACCEPTED = 'deleteCommonProposalAccepted',
+    DELETE_COMMON_PROPOSAL_REJECTED = 'deleteCommonProposalRejected',
+    DELETE_COMMON_PROPOSAL_COMPLETED = 'deleteCommonProposalCompleted',
 
-    CREATE_CIRCLE_PROPOSAL_CREATED = 'CreateCircleProposalCreated',
-    CREATE_CIRCLE_PROPOSAL_ACCEPTED = 'CreateCircleProposalAccepted',
-    CREATE_CIRCLE_PROPOSAL_REJECTED = 'CreateCircleProposalRejected',
-    CREATE_CIRCLE_PROPOSAL_COMPLETED = 'CreateCircleProposalCompleted',
+    CREATE_CIRCLE_PROPOSAL_CREATED = 'createCircleProposalCreated',
+    CREATE_CIRCLE_PROPOSAL_ACCEPTED = 'createCircleProposalAccepted',
+    CREATE_CIRCLE_PROPOSAL_REJECTED = 'createCircleProposalRejected',
+    CREATE_CIRCLE_PROPOSAL_COMPLETED = 'createCircleProposalCompleted',
 
     // Remove circle proposal related events
-    REMOVE_CIRCLE_PROPOSAL_CREATED = 'RemoveCircleProposalCreated',
-    REMOVE_CIRCLE_PROPOSAL_ACCEPTED = 'RemoveCircleProposalAccepted',
-    REMOVE_CIRCLE_PROPOSAL_REJECTED = 'RemoveCircleProposalRejected',
-    REMOVE_CIRCLE_PROPOSAL_COMPLETED = 'RemoveCircleProposalCompleted',
+    REMOVE_CIRCLE_PROPOSAL_CREATED = 'removeCircleProposalCreated',
+    REMOVE_CIRCLE_PROPOSAL_ACCEPTED = 'removeCircleProposalAccepted',
+    REMOVE_CIRCLE_PROPOSAL_REJECTED = 'removeCircleProposalRejected',
+    REMOVE_CIRCLE_PROPOSAL_COMPLETED = 'removeCircleProposalCompleted',
 
     // Survey proposal related events
     SURVEY_CREATED = 'surveyCreated',
