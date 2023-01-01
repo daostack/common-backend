@@ -1,4 +1,3 @@
-import { getUserFullName } from '../utils/getUserFullName';
 import { sortByCommonNames } from '../utils/sortByCommonNames';
 
 import { sellerDb } from '../../payments/db/sellers';
@@ -28,7 +27,7 @@ export const getPayOutsDataSet = async () => {
 
     if (!fundsAllocationProposals.length) return [{}];
 
-    const paymentsOutData: Array<Record<string, any>> = [];
+    const paymentsOutData: Array<Record<string, unknown>> = [];
 
     await Promise.all(
         fundsAllocationProposals.map(
@@ -52,25 +51,35 @@ export const getPayOutsDataSet = async () => {
 
                     const bankAccountDetails = await BankAccountDetailsDb.get(reciver.uid)
 
-
-
                     if (proposal.state === PROPOSAL_STATE.COMPLETED) paymentsOutData.push(
                         {
-                            proposal_state: proposal.state,
-                            reciver_name: getUserFullName(reciver),
-                            reciver_email: reciver.email,
-                            sum_requested: proposal.data.args.amount,
-                            sum_transferred: proposal.data.legal.totalInvoicesAmount,
-                            bank_account_details: bankAccountDetails,
-                            proposal_title: proposal.data.args.title,
-                            invoices_amount: proposal.data.legal.payoutDocs.length,
-                            invoices_links: JSON.stringify(proposal.data.legal.payoutDocs.map(doc => doc.downloadURL)),
-                            approved_at: proposal.approvalDate,
-                            withdrawn_at: proposal.data.tracker.withdrawnAt,
-                            trustee_approved_at: proposal.data.tracker.trusteeApprovedAt,
+                            receiver_name: `${bankAccountDetails.firstName} ${bankAccountDetails.lastName}`,
+                            receiver_email: bankAccountDetails.email,
+                            sum_requested_amount: proposal.data.args.amount.amount,
+                            sum_requested_currency: proposal.data.args.amount.currency,
+                            bank_account_details_createdAt: bankAccountDetails.createdAt?.toDate(),
+                            bank_account_details_socialId: bankAccountDetails.socialId,
+                            bank_account_details_accountNumber: bankAccountDetails.accountNumber,
+                            bank_account_details_birthdate: bankAccountDetails.birthdate,
+                            bank_account_details_phoneNumber: bankAccountDetails.phoneNumber,
+                            bank_account_details_identificationDocs_downloadURLs: bankAccountDetails.identificationDocs,
+                            bank_account_details_streetAddress: bankAccountDetails.streetAddress,
+                            bank_account_details_streetNumber: bankAccountDetails.streetNumber,
+                            bank_account_details_city: bankAccountDetails.city,
+                            bank_account_details_country: bankAccountDetails.country,
+                            bank_account_details_gender: bankAccountDetails.gender,
                             common_name: common.name,
-                            currency: 'ILS',
-                            seller
+                            proposal_title: proposal.data.args.title,
+                            approved_at: proposal.approvalDate?.toDate(),
+                            invoices_amount: proposal.data.legal.totalInvoicesAmount,
+                            invoices_links: proposal.data.legal.payoutDocs,
+                            withdrawn_at: proposal.data.tracker.withdrawnAt?.toDate(),
+                            trustee_approved_at: proposal.data.tracker.trusteeApprovedAt?.toDate(),
+                            seller_warningCounter: seller?.warningCounter,
+                            seller_userId: seller?.userId,
+                            seller_status: seller?.status,
+                            seller_createdAt: seller?.createdAt,
+                            seller_paymeSellerId: seller?.paymeSellerId,
                         }
                     );
                 } catch (err) {
