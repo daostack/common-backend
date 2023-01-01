@@ -2,8 +2,8 @@ import moment from "moment";
 import { commonsDb } from "../../commons/db";
 import { cardDb } from "../../payments/db/cards";
 import { paymentDb } from "../../payments/db/payments";
+import { formatPrice } from "../../reports/utils/formatPrice";
 import { env } from "../../shared/configs/env";
-import { LocaleString } from "../../shared/enums/CURRENCIES";
 import { EMAIL_TEMPLATE_IDS } from "../../shared/enums/EMAIL_TEMPLATES";
 import { Subscription, User, IDynamicTemplateArgs } from "../../shared/interfaces";
 import { Common } from "../../shared/interfaces/commons/Common";
@@ -51,21 +51,7 @@ export const subscriptionPaymentConfirmed = {
                 commonLink: getCommonLink(subscription.commonId),
                 chargeDate: moment(new Date()).format('MMMM D, YYYY'),
                 lastDigits: card.metadata.digits,
-                chargeAmount: (subscription.price.amount / 100).toLocaleString(LocaleString.il, { style: 'currency', currency: subscription.price.currency }),
-                fromEmail: env.mail.payoutEmail,
-            }
-        })
-
-        emailsToSend.push({
-            dest: env.mail.sender,
-            templateId: EMAIL_TEMPLATE_IDS.USER_CONTRIBUTED_ADMIN,
-            dynamicTemplateData: {
-                firstName: user.firstName,
-                commonName: common.name,
-                commonLink: getCommonLink(subscription.commonId),
-                chargeDate: moment(new Date()).format('MMMM D, YYYY'),
-                lastDigits: card.metadata.digits,
-                chargeAmount: (subscription.price.amount / 100).toLocaleString(LocaleString.il, { style: 'currency', currency: subscription.price.currency }),
+                chargeAmount: formatPrice(subscription.price),
                 fromEmail: env.mail.payoutEmail,
             }
         })
