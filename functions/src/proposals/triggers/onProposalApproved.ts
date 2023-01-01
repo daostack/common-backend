@@ -7,7 +7,7 @@ import { IEvent } from '../../shared/interfaces/events/IEvent';
 import {
   beginProposalFunding,
   executeAssignCircleToMemberProposal,
-  removeCircleFromMember,
+  executeRemoveCircleFromMemberProposal,
   executeCreateCircleProposal,
   deleteCommon
 } from '../business';
@@ -40,6 +40,6 @@ export const onProposalApproved = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC
     }
 
     if (type === EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_ACCEPTED) {
-      await removeCircleFromMember(proposalId)
+      await executeRemoveCircleFromMemberProposal(proposalId)
     }
   });
