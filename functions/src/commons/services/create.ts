@@ -8,11 +8,9 @@ import { COMMON_STATE } from '../../shared/enums/COMMON_STATE';
 import { validatedAnCreateGovernance } from '../../governance/business/validatedAnCreateGovernance';
 
 import { getGovernanceMVPTemplate } from '../../util/templates/governanceMVPTemplate'
-import { getDSGTemplate } from '../../util/templates/DSGTemplate'
 import { addCommonMember } from '../business';
 import { governanceService } from '../../governance/services';
 import { CommonError } from '../../util/errors';
-import { getGovernanceHierarchyTemplate } from '../../util/templates/governanceHierarchyTemplate';
 import { CURRENCIES } from '../../shared/enums/CURRENCIES';
 
 
@@ -26,8 +24,6 @@ export const create = async (payload: CreateCommonPayload) => {
         description,
         searchable,
         useTemplate,
-        useDSG,
-        useHierarchy,
         unstructuredRules,
         memberAdmittanceOptions,
         gallery,
@@ -67,10 +63,7 @@ export const create = async (payload: CreateCommonPayload) => {
 
         });
 
-        let govTemplate = useDSG ? getDSGTemplate() : getGovernanceMVPTemplate()
-
-        govTemplate = useDSG ? getDSGTemplate() : getGovernanceMVPTemplate()
-        govTemplate = useHierarchy ? getGovernanceHierarchyTemplate() : getGovernanceMVPTemplate()
+        const govTemplate = getGovernanceMVPTemplate()
 
         if (memberAdmittanceOptions && govTemplate?.proposals?.MEMBER_ADMITTANCE) {
 
