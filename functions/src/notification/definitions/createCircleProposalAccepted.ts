@@ -42,8 +42,8 @@ export const createCircleProposalAccepted = {
     }): IDynamicTemplateArgs[] => {
         const emailsToSend: IDynamicTemplateArgs[] = []
 
-        if (proposer.email) emailsToSend.push({
-            dest: proposer.email,
+        emailsToSend.push({
+            dest: proposer.email || env.mail.sender,
             bcc: [...bccRecepients, env.mail.sender],
             templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_USER,
             dynamicTemplateData: {
