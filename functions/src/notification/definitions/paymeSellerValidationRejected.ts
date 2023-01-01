@@ -13,10 +13,11 @@ export const paymeSellerValidationRejected = {
     email: ({ user }: {
         user: User;
     }): IDynamicTemplateArgs[] => {
-        const emailsToSend = []
+        const emailsToSend: IDynamicTemplateArgs[] = []
 
         if (user.email) emailsToSend.push({
             dest: user.email,
+            bcc: [env.mail.sender],
             templateId: EMAIL_TEMPLATE_IDS.PAYME_SELLER_VALIDATION_REJECTED_USER_EN,
             dynamicTemplateData: {
                 firstName: user.firstName,

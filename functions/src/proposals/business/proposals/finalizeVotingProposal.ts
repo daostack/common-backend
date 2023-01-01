@@ -65,6 +65,8 @@ export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL
       userId: proposerId,
       type: EVENT_TYPES.FUNDING_REQUEST_REJECTED,
     });
+
+    return
   }
 
   if (proposal.type === PROPOSALS.MEMBER_ADMITTANCE) {

@@ -3,6 +3,8 @@ import { userDb } from "../../users/db"
 import { isTest } from "../../util/environment";
 import { isDefined } from "../../util/isDefined"
 
+export const isValidEmail = async (email: string) => await string().email().isValid(email)
+
 export const getValidUserEmail = async (userId: string, filterEmails: string[] = []) => {
     const user = await userDb.get(userId, false);
 
@@ -11,7 +13,7 @@ export const getValidUserEmail = async (userId: string, filterEmails: string[] =
 
     const { email } = user;
 
-    if (await string().email().isValid(email)) return email
+    if (await isValidEmail(email)) return email
     else if (!isTest) logger.error(`Invalid email format ${email}`)
 
 }

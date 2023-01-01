@@ -15,7 +15,8 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           "CREATE_PROPOSAL": true,
           "REPORT_PROPOSAL": true,
           "REPORT_MESSAGE": true,
-          "REPORT_DISCUSSION": true
+          "REPORT_DISCUSSION": true,
+          "LEAVE_CIRCLE": true
         },
         "allowedProposals": {
           "ASSIGN_CIRCLE": [1]
@@ -44,7 +45,8 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           "HIDE_OR_UNHIDE_PROPOSAL": true,
           "RECEIVE_REPORT_MESSAGE_NOTIFICATION": true,
           "RECEIVE_REPORT_DISCUSSION_NOTIFICATION": true,
-          "RECEIVE_REPORT_PROPOSAL_NOTIFICATION": true
+          "RECEIVE_REPORT_PROPOSAL_NOTIFICATION": true,
+          "LEAVE_CIRCLE": true
         },
         "allowedProposals": {
           "ASSIGN_CIRCLE": [1, 2],
@@ -101,7 +103,8 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           "RECEIVE_REPORT_DISCUSSION_NOTIFICATION": true,
           "RECEIVE_REPORT_PROPOSAL_NOTIFICATION": true,
           "UPDATE_COMMON": true,
-          "CREATE_SUBCOMMON": true
+          "CREATE_SUBCOMMON": true,
+          "LEAVE_CIRCLE": true
         },
         "allowedProposals": {
           "ASSIGN_CIRCLE": [1, 2],
@@ -161,7 +164,8 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
       "UPDATE_COMMON": true,
       "CREATE_PROJECT": true,
       "INVITE_TO_CIRCLE": true,
-      "CREATE_SUBCOMMON": true
+      "CREATE_SUBCOMMON": true,
+      "LEAVE_CIRCLE": true
     },
     "proposals": {
       "MEMBER_ADMITTANCE": {
