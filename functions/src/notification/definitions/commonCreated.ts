@@ -20,7 +20,7 @@ export const commonCreated = {
         userData: User;
     }): IDynamicTemplateArgs[] => {
 
-        const emailsToSend = []
+        const emailsToSend: IDynamicTemplateArgs[] = []
 
         if (userData.email) emailsToSend.push({
             dest: userData.email,

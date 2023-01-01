@@ -23,7 +23,8 @@ export const getSubCommonTemplate = () => {
           "RECEIVE_REPORT_MESSAGE_NOTIFICATION": true,
           "RECEIVE_REPORT_DISCUSSION_NOTIFICATION": true,
           "RECEIVE_REPORT_PROPOSAL_NOTIFICATION": true,
-          "UPDATE_COMMON": true
+          "UPDATE_COMMON": true,
+          "LEAVE_CIRCLE": true
         },
         "allowedProposals": {
           "SURVEY": true,
@@ -51,7 +52,8 @@ export const getSubCommonTemplate = () => {
       "RECEIVE_REPORT_MESSAGE_NOTIFICATION": true,
       "RECEIVE_REPORT_DISCUSSION_NOTIFICATION": true,
       "RECEIVE_REPORT_PROPOSAL_NOTIFICATION": true,
-      "UPDATE_COMMON": true
+      "UPDATE_COMMON": true,
+      "LEAVE_CIRCLE": true
     },
     "proposals": {
       "FUNDS_ALLOCATION": {

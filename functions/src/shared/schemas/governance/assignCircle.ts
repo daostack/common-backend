@@ -10,7 +10,6 @@ export const assignCircleActionArgs = object({
 
 export const assignCircleArgs = basicArgsProposal.concat(assignCircleActionArgs)
 
-
 export type AssignCircleActionArgs = InferType<typeof assignCircleActionArgs>
 
 export type AssignCircleArgs = InferType<typeof assignCircleArgs>

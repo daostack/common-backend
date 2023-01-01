@@ -13,10 +13,10 @@ export const processNotification = async (notification: INotificationModel) => {
 
   // handling email sending separately  from notifications because we don't want to send as many emails as userFilter.length
   if (currNotifyObj.email) {
-    const emailTemplate = currNotifyObj.email(eventNotifyData);
-    emailTemplate.forEach(async (currEmailTemplate) => {
+    const emailTemplate = await currNotifyObj.email(eventNotifyData);
+    await Promise.all(emailTemplate.map(async (currEmailTemplate) => {
       const template = currEmailTemplate;
       await sendMailDynamicTemplate(template);
-    });
+    }));
   }
 };
