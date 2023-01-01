@@ -14,6 +14,8 @@ import { createProjectAction } from '../../business/proposals/createProjectActio
 import { circleInvitationActionArgs, inviteToCircleAction } from '../../business/proposals/inviteToCircleAction';
 import { commonInvitationActionArgs, inviteToCommonAction } from '../../business/proposals/inviteToCommonAction';
 import { governanceDb } from '../../../governance/db';
+import { removeCircleArgs } from '../../../shared/schemas/governance/removeCircle';
+import { removeCircleFromMemberAction } from '../../business/proposals/removeCircleFromMemberAction';
 
 
 export const action = async (req: Request, res: Response, next: NextFunction) => {
@@ -33,6 +35,13 @@ export const action = async (req: Request, res: Response, next: NextFunction) =>
                 const validatedPayload = await createCircleArgs.validate({ ...args, proposerId: req.user.uid })
                 return await db.runTransaction(async transaction => {
                     return await createCircleAction(validatedPayload, transaction)
+                });
+            }
+
+            if (type === ACTIONS.LEAVE_CIRCLE) {
+                const validatedPayload = await removeCircleArgs.validate({ ...args, userId: req.user.uid })
+                return await db.runTransaction(async transaction => {
+                    return await removeCircleFromMemberAction(validatedPayload, transaction)
                 });
             }
 

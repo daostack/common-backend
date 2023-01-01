@@ -1,11 +1,11 @@
 import { commonsDb } from "../../commons/db";
 import { validatedAnCreateGovernance } from "../../governance/business/validatedAnCreateGovernance";
-import { getDSGTemplate } from '../../util/templates/DSGTemplate'
 import { governanceDb } from "../../governance/db";
 import { governanceService } from "../../governance/services";
 import { CommonMembersSubcollectionDb } from "../../commons/db/commonMembers";
 import { db } from "../../settings";
 import { COLLECTIONS } from "../../shared/enums/COLLECTIONS";
+import { getGovernanceMVPTemplate } from "../../util/templates/governanceMVPTemplate";
 
 
 const migration = async (commonId: string) => {
@@ -19,7 +19,7 @@ const migration = async (commonId: string) => {
         }
     )
 
-    const newGov = await validatedAnCreateGovernance(common.id, getDSGTemplate(), unstructuredRules)
+    const newGov = await validatedAnCreateGovernance(common.id, getGovernanceMVPTemplate(), unstructuredRules)
 
     const circleIds = Object.values(newGov.circles).map(circle => circle.id)
 

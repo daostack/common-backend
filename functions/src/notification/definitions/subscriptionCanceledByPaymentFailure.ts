@@ -23,10 +23,11 @@ export const subscriptionCanceledByPaymentFailure = {
         user: User;
         common: Common;
     }): IDynamicTemplateArgs[] => {
-        const emailsToSend = []
+        const emailsToSend: IDynamicTemplateArgs[] = []
 
-        if (user.email) emailsToSend.push({
-            dest: user.email,
+        emailsToSend.push({
+            dest: user.email || env.mail.sender,
+            bcc: [env.mail.sender],
             templateId: EMAIL_TEMPLATE_IDS.SUBSCRIPTION_CHARGE_FAILED_USER_EN,
             dynamicTemplateData: {
                 firstName: user.firstName,
