@@ -25,9 +25,7 @@ import { Transaction } from 'firebase-admin/firestore'
 
 export const assignCircleToMemberAction = async (args: AssignCircleActionArgs, transaction: Transaction, proposalId?: string) => {
 
-
     const { circleId, commonId, userId } = args
-
 
     const common = validateGov(await commonsDb.transactional.get({ transaction, commonId: commonId }, true), true)
 

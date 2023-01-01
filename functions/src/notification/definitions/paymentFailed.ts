@@ -22,10 +22,11 @@ export const paymentFailed = {
         commonData: Common;
         userData: User;
     }): IDynamicTemplateArgs[] => {
-        const emailsToSend = []
+        const emailsToSend: IDynamicTemplateArgs[] = []
 
         if (userData.email) emailsToSend.push({
             dest: userData.email,
+            bcc: [env.mail.adminMail],
             templateId: EMAIL_TEMPLATE_IDS.JOINED_COMMON_BUT_PAYMENT_FAILED_USER_EN,
             dynamicTemplateData: {
                 userName: getUserFullName(userData),
@@ -37,4 +38,4 @@ export const paymentFailed = {
 
         return emailsToSend
     }
-} 
+}

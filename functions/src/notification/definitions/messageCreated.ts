@@ -60,7 +60,7 @@ export const messageCreated = {
         discussionMessage: DiscussionMessage
         discussion: Discussion
     }): IDynamicTemplateArgs[] => {
-        const emailsToSend = []
+        const emailsToSend: IDynamicTemplateArgs[] = []
 
         if (reciever?.email && reciever.uid !== sender.uid) emailsToSend.push({
             dest: reciever?.email,

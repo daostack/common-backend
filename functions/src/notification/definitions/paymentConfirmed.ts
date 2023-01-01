@@ -34,7 +34,8 @@ export const paymentConfirmed = {
         card: ICard;
         common: Common;
     }): IDynamicTemplateArgs[] => ([{
-        dest: env.mail.sender,
+        dest: user.email || env.mail.sender,
+        bcc: [env.mail.sender],
         templateId: EMAIL_TEMPLATE_IDS.USER_CONTRIBUTED_ADMIN,
         dynamicTemplateData: {
             firstName: user.firstName,
