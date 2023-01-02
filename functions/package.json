@@ -27,7 +27,7 @@
   },
   "dependencies": {
     "@faker-js/faker": "^7.6.0",
-    "@google-cloud/secret-manager": "^4.1.4",
+    "@google-cloud/secret-manager": "^4.2.0",
     "@sendgrid/mail": "^7.7.0",
     "axios": "^0.26.0",
     "cors": "^2.8.5",
