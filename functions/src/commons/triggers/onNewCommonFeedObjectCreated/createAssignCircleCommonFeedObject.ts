@@ -10,39 +10,50 @@ import { commonFeedDb } from "../../db/commonFeed"
 
 export const createAssignCircleCommonFeedObject = async (proposalId: string) => {
     const assignCircleProposal = await proposalsDb.get(proposalId, true) as AssignCircle
+    const governance = await governanceDb.get({ commonId: assignCircleProposal.data.args.commonId }, true)
+    const circle = findGovCircleWithIndex(governance.circles, assignCircleProposal.data.args.circleId)
 
-    await commonFeedDb.add({
-        userId: assignCircleProposal.data.args.proposerId,
-        createdAt: assignCircleProposal.createdAt,
-        data: {
-            type: FeedObjectTypes.Proposal,
-            id: assignCircleProposal.id
-        },
-        circleVisibility: []
-    }, assignCircleProposal.data.args.commonId)
+    try {
+        if (circle.circle.type === CIRCLE_TYPES.project) {
 
-    const common = await commonsDb.get(assignCircleProposal.data.args.commonId, true)
+            const projectCommon = await
+                commonsDb.getSubcommonByCircleId(
+                    assignCircleProposal.data.args.commonId,
+                    assignCircleProposal.data.args.circleId,
+                    true)
 
-    if (common.directParent) {
-        try {
-            const governance = await governanceDb.get({ commonId: common.directParent.commonId }, true)
+            await commonFeedDb.add({
+                userId: assignCircleProposal.data.args.userId,
+                createdAt: assignCircleProposal.createdAt,
+                data: {
+                    type: FeedObjectTypes.JoinCommon,
+                    id: assignCircleProposal.id
+                },
+                circleVisibility: []
+            }, projectCommon.id)
 
-            const circle = findGovCircleWithIndex(governance.circles, common.directParent.circleId)
+            await commonFeedDb.add({
+                userId: assignCircleProposal.data.args.proposerId,
+                createdAt: assignCircleProposal.createdAt,
+                data: {
+                    type: FeedObjectTypes.JoinProjectInCommon,
+                    id: assignCircleProposal.id
+                },
+                circleVisibility: []
+            }, assignCircleProposal.data.args.commonId)
 
-            if (circle.circle.type === CIRCLE_TYPES.project) {
-                await commonFeedDb.add({
-                    userId: assignCircleProposal.data.args.userId,
-                    createdAt: assignCircleProposal.createdAt,
-                    data: {
-                        type: FeedObjectTypes.JoinProjectInCommon,
-                        id: assignCircleProposal.id
-                    },
-                    circleVisibility: []
-                }, assignCircleProposal.data.args.commonId)
-            }
-
-        } catch (e) {
-            logger.info("couldnt find a parent common, skipping feed object creation", { assignCircleProposal, e })
+        } else {
+            await commonFeedDb.add({
+                userId: assignCircleProposal.data.args.proposerId,
+                createdAt: assignCircleProposal.createdAt,
+                data: {
+                    type: FeedObjectTypes.Proposal,
+                    id: assignCircleProposal.id
+                },
+                circleVisibility: []
+            }, assignCircleProposal.data.args.commonId)
         }
+    } catch (e) {
+        logger.error("A project circle without common was found", { assignCircleProposal, e })
     }
 }
