@@ -1,4 +1,4 @@
-import { commonsDb } from "../../commons/db";
+import { commonsDb } from "../../commons/db/common";
 import { discussionDb } from "../../discussion/db";
 import { getUserFullName } from "../../reports/utils/getUserFullName";
 import { env } from "../../shared/configs/env";

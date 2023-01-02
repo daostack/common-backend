@@ -1,4 +1,4 @@
-import { commonsDb } from "../../../commons/db"
+import { commonsDb } from "../../../commons/db/common"
 import { DiscussionMessage } from "../../../shared/interfaces/discussions/DiscussionMessage"
 import { num } from "../../../util/helpers/num"
 import { discussionDb } from "../../db"

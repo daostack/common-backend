@@ -1,8 +1,10 @@
-import { commonsDb } from "../../../commons/db";
+import { commonsDb } from "../../../commons/db/common";
 import { createSubcommon } from "../../../commons/services/createSubcommon";
 import { governanceDb } from "../../../governance/db";
 import { db } from "../../../settings";
+import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES";
 import { CreateProjectActionArgs } from "../../../shared/schemas/governance/createProject";
+import { createEvent } from "../../../util/db/eventDbService";
 import { assignCircleToMemberAction } from "./assignCircleToMemberAction";
 import { createCircleAction } from "./createCircleAction";
 
@@ -56,6 +58,12 @@ export const createProjectAction = async (args: CreateProjectActionArgs) => {
         userId,
         circleId: newProjectCircle.id
     })
+
+    await createEvent({
+        userId,
+        objectId: circleProjectSubcommon.id,
+        type: EVENT_TYPES.PROJECT_CREATED,
+    });
 
     return { newProjectCircle, circleProjectSubcommon }
 }

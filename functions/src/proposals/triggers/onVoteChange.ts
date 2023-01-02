@@ -1,7 +1,7 @@
 import { Timestamp } from 'firebase-admin/firestore';
 import * as functions from 'firebase-functions';
 import { RUNTIME_OPTIONS, VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
-import { commonsDb } from '../../commons/db';
+import { commonsDb } from '../../commons/db/common';
 import { CommonMembersSubcollectionDb } from '../../commons/db/commonMembers';
 import { db } from '../../settings';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';

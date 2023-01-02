@@ -5,7 +5,7 @@ import { createEvent } from "../../../util/db/eventDbService"
 import { proposalsDb } from "../../db/proposals"
 import { ProposalsCollection } from '../../db/proposals/ProposalsCollection';
 import { DeleteCommon } from "../../../shared/interfaces/governance/proposals/DeleteCommon"
-import { commonsDb } from "../../../commons/db"
+import { commonsDb } from "../../../commons/db/common"
 import { CommonError } from "../../../util/errors"
 import { genericWhere } from "../../../util/db/genericWhere"
 import { COMMON_REGISTERED } from "../../../shared/enums/COMMON_REGISTERED"

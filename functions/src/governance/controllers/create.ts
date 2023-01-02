@@ -2,7 +2,7 @@ import { NextFunction, Request, Response } from 'express';
 import { responseExecutor } from '../../util';
 import { validatedAnCreateGovernance } from '../business/validatedAnCreateGovernance';
 import { governanceDb } from '../db';
-import { commonsDb } from '../../commons/db';
+import { commonsDb } from '../../commons/db/common';
 import { ArgumentError, CommonError } from '../../util/errors';
 import { governanceService } from '../services';
 

@@ -96,6 +96,8 @@ export enum EVENT_TYPES {
 
     USER_COMPLETED_SUPPORTERS_FLOW = 'userCompletedSupportersFlow',
 
+    PROJECT_CREATED = 'projectCreated',
+
     CIRCLE_INVITATION_CREATED = 'circleInvitationCreated',
     CIRCLE_INVITATION_ACCEPTED = 'circleInvitationAccepted',
     CIRCLE_INVITATION_DECLINED = 'circleInvitationDeclined',

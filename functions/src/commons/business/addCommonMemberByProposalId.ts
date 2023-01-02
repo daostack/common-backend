@@ -1,6 +1,6 @@
 
 import { proposalsDb } from '../../proposals/db/proposals';
-import { commonsDb } from '../db';
+import { commonsDb } from '../db/common';
 import { CommonError } from '../../util/errors';
 import { MemberAdmittance } from '../../shared/interfaces/governance/proposals/MemberAdmittance';
 import { PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
