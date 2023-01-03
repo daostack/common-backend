@@ -8,19 +8,20 @@ import { commonFeedDb } from "../../db/commonFeed"
 
 
 export const createMemberAdmittanceCommonFeedObject = async (proposalId: string) => {
-    const memberAdmittanceProposal = await proposalsDb.get(proposalId, true)
+    const { data: { args: { proposerId, commonId } }, id, createdAt, discussionId } = await proposalsDb.get(proposalId, true)
 
     await commonFeedDb.add({
-        userId: memberAdmittanceProposal.data.args.proposerId,
-        createdAt: memberAdmittanceProposal.createdAt,
+        userId: proposerId,
+        createdAt,
         data: {
             type: FeedObjectTypes.JoinCommon,
-            id: memberAdmittanceProposal.id
+            id,
+            discussionId
         },
         circleVisibility: []
-    }, memberAdmittanceProposal.data.args.commonId)
+    }, commonId)
 
-    const common = await commonsDb.get(memberAdmittanceProposal.data.args.commonId, true)
+    const common = await commonsDb.get(commonId, true)
 
     if (common.directParent) {
         try {
@@ -30,18 +31,19 @@ export const createMemberAdmittanceCommonFeedObject = async (proposalId: string)
 
             if (circle.circle.type === CIRCLE_TYPES.project) {
                 await commonFeedDb.add({
-                    userId: memberAdmittanceProposal.data.args.proposerId,
-                    createdAt: memberAdmittanceProposal.createdAt,
+                    userId: proposerId,
+                    createdAt,
                     data: {
                         type: FeedObjectTypes.JoinProjectInCommon,
-                        id: memberAdmittanceProposal.id
+                        id,
+                        discussionId
                     },
                     circleVisibility: []
-                }, memberAdmittanceProposal.data.args.commonId)
+                }, commonId)
             }
 
         } catch (e) {
-            logger.info("couldnt find a parent common, skipping feed object creation", { memberAdmittanceProposal, e })
+            logger.info("couldnt find a parent common, skipping feed object creation", { proposalId, e })
         }
     }
 }

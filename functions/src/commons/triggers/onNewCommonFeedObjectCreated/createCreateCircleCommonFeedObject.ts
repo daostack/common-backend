@@ -4,15 +4,16 @@ import { commonFeedDb } from "../../db/commonFeed"
 
 
 export const createCreateCircleCommonFeedObject = async (proposalId: string) => {
-    const circleCreatedProposal = await proposalsDb.get(proposalId, true)
+    const { data: { args: { proposerId, commonId } }, id, createdAt, discussionId } = await proposalsDb.get(proposalId, true)
 
     await commonFeedDb.add({
-        userId: circleCreatedProposal.data.args.proposerId,
-        createdAt: circleCreatedProposal.createdAt,
+        userId: proposerId,
+        createdAt,
         data: {
             type: FeedObjectTypes.Proposal,
-            id: circleCreatedProposal.id
+            id,
+            discussionId
         },
         circleVisibility: []
-    }, circleCreatedProposal.data.args.commonId)
+    }, commonId)
 }

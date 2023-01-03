@@ -4,15 +4,22 @@ import { commonFeedDb } from "../../db/commonFeed"
 
 
 export const createDiscussionCommonFeedObject = async (discussionId: string) => {
-    const discussion = await discussionDb.getDiscussion(discussionId, true)
+    const {
+        ownerId,
+        createdAt,
+        id,
+        commonId,
+        circleVisibility
+    } = await discussionDb.getDiscussion(discussionId, true)
 
     await commonFeedDb.add({
-        userId: discussion.ownerId,
-        createdAt: discussion.createdAt,
+        userId: ownerId,
+        createdAt,
         data: {
             type: FeedObjectTypes.Discussion,
-            id: discussion.id
+            id,
+            discussionId: ''
         },
-        circleVisibility: discussion.circleVisibility || []
-    }, discussion.commonId)
+        circleVisibility: circleVisibility || []
+    }, commonId)
 }

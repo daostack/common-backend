@@ -1,6 +1,6 @@
 import { CommonFeedObject } from '../../../shared/interfaces/commons/CommonFeedObject';
 import { NotFoundError } from '../../../util/errors';
-import { CommonMembersSubcollection } from './CommonFeedSubcollection';
+import { CommonFeedSubcollection } from './CommonFeedSubcollection';
 
 /**
  * 
@@ -12,7 +12,7 @@ async function get(id: string, commonId: string, throws: boolean) {
     if (!id) return undefined;
     if (!commonId) return undefined;
 
-    const commonFeedObject = (await CommonMembersSubcollection(commonId)
+    const commonFeedObject = (await CommonFeedSubcollection(commonId)
         .where('data.id', '==', id)
         .get()).docs || [];
 

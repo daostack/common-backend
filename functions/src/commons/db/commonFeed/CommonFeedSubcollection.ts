@@ -3,7 +3,7 @@ import { CommonFeedObject } from '../../../shared/interfaces/commons/CommonFeedO
 import { db } from '../../../util';
 
 
-export const CommonMembersSubcollection = (commonId: string) =>
+export const CommonFeedSubcollection = (commonId: string) =>
     db.collection(COLLECTIONS.Commons).doc(commonId).collection(SUBCOLLECTIONS.CommonFeed)
         .withConverter<CommonFeedObject>({
             fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot<CommonFeedObject>): CommonFeedObject {

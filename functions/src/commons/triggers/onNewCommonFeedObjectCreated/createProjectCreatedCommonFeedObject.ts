@@ -7,25 +7,31 @@ import { commonFeedDb } from "../../db/commonFeed"
 
 
 export const createProjectCreatedCommonFeedObject = async (projectId: string) => {
-    const projectCommon = await commonsDb.get(projectId, true)
+    const {
+        directParent,
+        founderId,
+        createdAt,
+        id
+    } = await commonsDb.get(projectId, true)
 
-    if (projectCommon.directParent?.commonId && projectCommon.directParent?.circleId) {
+    if (directParent?.commonId && directParent?.circleId) {
 
-        const governance = await governanceDb.get({ commonId: projectCommon.directParent.commonId }, true)
+        const governance = await governanceDb.get({ commonId: directParent.commonId }, true)
 
-        const circle = findGovCircleWithIndex(governance.circles, projectCommon.directParent.circleId)
+        const circle = findGovCircleWithIndex(governance.circles, directParent.circleId)
 
         if (circle.circle.type === CIRCLE_TYPES.project) {
 
             await commonFeedDb.add({
-                userId: projectCommon.founderId,
-                createdAt: projectCommon.createdAt,
+                userId: founderId,
+                createdAt: createdAt,
                 data: {
                     type: FeedObjectTypes.ProjectCreation,
-                    id: projectCommon.id
+                    id: id,
+                    discussionId: ''
                 },
                 circleVisibility: []
-            }, projectCommon.directParent.commonId)
+            }, directParent.commonId)
         }
     }
 }

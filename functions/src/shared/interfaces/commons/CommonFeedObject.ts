@@ -1,5 +1,4 @@
 import { BaseEntity } from "../BaseEntity";
-import { Timestamp } from 'firebase-admin/firestore';
 
 export enum FeedObjectTypes {
     Proposal = 'Proposal',
@@ -12,12 +11,12 @@ export enum FeedObjectTypes {
 
 export interface CommonFeedObject extends BaseEntity {
     userId: string
-    createdAt: Timestamp
-    data: {
+    data: Record<string, unknown> & {
         type: FeedObjectTypes,
         id: string
+        discussionId: string
     }
     circleVisibility: string[]
 }
 
-export type CommonFeedObjectUpdate = Pick<CommonFeedObject, 'circleVisibility'>
+export type CommonFeedObjectUpdate = Partial<Pick<CommonFeedObject, 'circleVisibility' | 'updatedAt'>>

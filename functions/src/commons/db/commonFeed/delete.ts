@@ -1,5 +1,5 @@
 
-import { CommonMembersSubcollection } from './CommonFeedSubcollection';
+import { CommonFeedSubcollection } from './CommonFeedSubcollection';
 
 /**
  * 
@@ -11,7 +11,7 @@ export const deleteCommonFeedObject = async (id: string, commonId: string) => {
 
     logger.notice(`Deleting common feed object with ID: ${id}`);
 
-    const feedObjects = (await CommonMembersSubcollection(commonId).where('data.id', '==', id).get()).docs
+    const feedObjects = (await CommonFeedSubcollection(commonId).where('data.id', '==', id).get()).docs
 
     await Promise.all(feedObjects.map(async feedObject => feedObject.ref.delete()))
 };

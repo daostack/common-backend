@@ -4,15 +4,25 @@ import { commonFeedDb } from "../../db/commonFeed"
 
 
 export const createPayInCommonFeedObject = async (paymentId: string) => {
-    const payment = await paymentDb.get(paymentId, true)
+    const {
+        userId,
+        id,
+        commonId,
+        createdAt,
+        type: paymentType,
+        price,
+    } = await paymentDb.get(paymentId, true)
 
     await commonFeedDb.add({
-        userId: payment.userId,
-        createdAt: payment.createdAt,
+        userId,
+        createdAt,
         data: {
             type: FeedObjectTypes.PayIn,
-            id: payment.id
+            id,
+            paymentType,
+            price,
+            discussionId: ''
         },
         circleVisibility: []
-    }, payment.commonId)
+    }, commonId)
 }

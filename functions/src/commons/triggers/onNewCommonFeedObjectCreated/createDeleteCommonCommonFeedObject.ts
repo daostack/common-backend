@@ -4,15 +4,16 @@ import { commonFeedDb } from "../../db/commonFeed"
 
 
 export const createDeleteCommonCommonFeedObject = async (proposalId: string) => {
-    const deleteCommon = await proposalsDb.get(proposalId, true)
+    const { data: { args: { proposerId, commonId } }, id, createdAt, discussionId } = await proposalsDb.get(proposalId, true)
 
     await commonFeedDb.add({
-        userId: deleteCommon.data.args.proposerId,
-        createdAt: deleteCommon.createdAt,
+        userId: proposerId,
+        createdAt,
         data: {
             type: FeedObjectTypes.Proposal,
-            id: deleteCommon.id
+            id,
+            discussionId
         },
         circleVisibility: []
-    }, deleteCommon.data.args.commonId)
+    }, commonId)
 }

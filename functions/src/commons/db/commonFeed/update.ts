@@ -1,6 +1,6 @@
 import { Timestamp } from 'firebase-admin/firestore';
 import { CommonFeedObjectUpdate } from '../../../shared/interfaces/commons/CommonFeedObject';
-import { CommonMembersSubcollection } from './CommonFeedSubcollection';
+import { CommonFeedSubcollection } from './CommonFeedSubcollection';
 
 /**
  * 
@@ -20,7 +20,7 @@ export const update = async (
 
     if (setUpdatedAt) updatingCommonEntity.updatedAt = Timestamp.now(),
 
-        await Promise.all((await CommonMembersSubcollection(commonId)
+        await Promise.all((await CommonFeedSubcollection(commonId)
             .where('data.id', '==', commonFeedObjectUpdateId)
             .get()).docs.map(async object => object.ref.set(updatingCommonEntity, { merge: true })))
 
