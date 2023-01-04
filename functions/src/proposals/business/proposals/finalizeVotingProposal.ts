@@ -31,7 +31,7 @@ export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL
       if (common.balance < amount) {
         logger.info('Common lacks the funds required to fund passed proposal', { common, proposal, });
 
-        proposalsDb.update(proposal.id, {
+        await proposalsDb.update(proposal.id, {
           state: PROPOSAL_STATE.FAILED
         })
 
@@ -44,7 +44,7 @@ export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL
         return;
       }
 
-      proposalsDb.update(proposal.id, {
+      await proposalsDb.update(proposal.id, {
         state: PROPOSAL_STATE.PASSED,
         approvalDate: Timestamp.now()
       })
@@ -58,7 +58,7 @@ export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL
       return;
     }
 
-    proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED, })
+    await proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED, })
 
     await createEvent({
       objectId: proposal.id,
@@ -74,7 +74,7 @@ export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL
 
     if (state === PROPOSAL_STATE.PASSED) {
 
-      proposalsDb.update(proposal.id, {
+      await proposalsDb.update(proposal.id, {
         state: PROPOSAL_STATE.PASSED,
         approvalDate: Timestamp.now()
       })
@@ -88,7 +88,7 @@ export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL
       return;
     }
 
-    proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED, })
+    await proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED, })
 
     await createEvent({
       objectId: id,
@@ -103,7 +103,7 @@ export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL
 
     if (state === PROPOSAL_STATE.PASSED) {
 
-      proposalsDb.update(proposal.id, {
+      await proposalsDb.update(proposal.id, {
         state: PROPOSAL_STATE.PASSED,
         approvalDate: Timestamp.now()
       })
@@ -117,7 +117,7 @@ export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL
       return;
     }
 
-    proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED, })
+    await proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED, })
 
     await createEvent({
       objectId: id,
@@ -132,7 +132,7 @@ export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL
 
     if (state === PROPOSAL_STATE.PASSED) {
 
-      proposalsDb.update(proposal.id, {
+      await proposalsDb.update(proposal.id, {
         state: PROPOSAL_STATE.PASSED,
         approvalDate: Timestamp.now()
       })
@@ -146,7 +146,7 @@ export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL
       return;
     }
 
-    proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED, })
+    await proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED, })
 
     await createEvent({
       objectId: id,
@@ -161,7 +161,7 @@ export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL
 
     if (state === PROPOSAL_STATE.PASSED) {
 
-      proposalsDb.update(proposal.id, {
+      await proposalsDb.update(proposal.id, {
         state: PROPOSAL_STATE.PASSED,
         approvalDate: Timestamp.now()
       })
@@ -175,7 +175,7 @@ export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL
       return;
     }
 
-    proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED, })
+    await proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED, })
 
     await createEvent({
       objectId: id,
@@ -190,7 +190,7 @@ export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL
 
     if (state === PROPOSAL_STATE.PASSED) {
 
-      proposalsDb.update(proposal.id, {
+      await proposalsDb.update(proposal.id, {
         state: PROPOSAL_STATE.PASSED,
         approvalDate: Timestamp.now()
       })
@@ -204,7 +204,7 @@ export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL
       return;
     }
 
-    proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED, })
+    await proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED, })
 
     await createEvent({
       objectId: id,
@@ -217,7 +217,7 @@ export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL
   if (proposal.type === PROPOSALS.SURVEY) {
     if (state === PROPOSAL_STATE.PASSED) {
 
-      proposalsDb.update(proposal.id, {
+      await proposalsDb.update(proposal.id, {
         state: PROPOSAL_STATE.COMPLETED,
         approvalDate: Timestamp.now()
       })
@@ -225,9 +225,9 @@ export const finalizeVotingProposal = async (proposal: Proposal, state: PROPOSAL
       return;
     }
 
-    proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED, })
+    await proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED, })
     return;
   }
 
-  throw new ArgumentError("Could not finalize proposal", { proposal, state })
+  throw new ArgumentError("Could not finalize proposal (function did not return)", { proposal, state })
 };
