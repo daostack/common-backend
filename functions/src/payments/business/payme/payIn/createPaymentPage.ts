@@ -8,7 +8,7 @@ import { redis } from "../../../../util/redis";
 import { SALE_TYPES } from "../../../../shared/enums/payme/SALE_TYPES";
 import { Price } from "../../../../shared/schemas/price";
 import { CONTRIBUTION_SOURCE_TYPE } from "../../../../shared/enums/CONTRIBUTION_SOURCE_TYPE";
-import { commonsDb } from "../../../../commons/db";
+import { commonsDb } from "../../../../commons/db/common";
 import { userDb } from "../../../../users/db";
 import { getUserFullName } from "../../../../reports/utils/getUserFullName";
 

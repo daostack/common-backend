@@ -13,7 +13,7 @@ import { BankAccountDetailsDb } from '../../../payments/db/bankAccountDetails';
 import { sellerDb } from '../../../payments/db/sellers'
 import { SELLER_STATUSES } from '../../../shared/enums/SELLER_STATUSES';
 import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
-import { commonsDb } from '../../../commons/db';
+import { commonsDb } from '../../../commons/db/common';
 import { isCommonMember } from '../../../commons/business';
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
 import { hasPermission } from '../../../users/business';

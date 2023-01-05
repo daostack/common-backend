@@ -1,6 +1,6 @@
 import { FUNDING_ALLOCATION_STATUS } from '../../../shared/enums/FUNDING_ALLOCATION_STATUS';
 import { proposalsDb } from '../../db/proposals';
-import { commonsDb } from '../../../commons/db';
+import { commonsDb } from '../../../commons/db/common';
 import { CommonError } from '../../../util/errors';
 import { FundsAllocation } from '../../../shared/interfaces/governance/proposals/FundsAllocation';
 import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';

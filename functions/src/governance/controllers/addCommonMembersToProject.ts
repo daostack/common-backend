@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
 import { responseExecutor } from '../../util';
 import { governanceDb } from '../db';
-import { commonsDb } from '../../commons/db';
+import { commonsDb } from '../../commons/db/common';
 import { array, object, string } from 'yup';
 import { findGovCircleWithIndex } from '../../util/helpers/findGovCircleWithIndex';
 import { CIRCLE_TYPES } from '../../shared/interfaces/governance/Circles';

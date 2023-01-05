@@ -1,4 +1,4 @@
-import { commonsDb } from "../../commons/db";
+import { commonsDb } from "../../commons/db/common";
 import { proposalsDb } from "../../proposals/db/proposals";
 import { Common } from "../../shared/interfaces/commons/Common";
 

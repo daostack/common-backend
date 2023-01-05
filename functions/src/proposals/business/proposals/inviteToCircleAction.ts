@@ -1,7 +1,7 @@
 import dayjs from "dayjs";
 import { Timestamp } from 'firebase-admin/firestore';
 import { object, string, date, InferType } from "yup";
-import { commonsDb } from "../../../commons/db";
+import { commonsDb } from "../../../commons/db/common";
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers";
 import { governanceDb } from "../../../governance/db";
 import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES";

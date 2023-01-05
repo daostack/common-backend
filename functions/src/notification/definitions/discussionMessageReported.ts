@@ -1,4 +1,4 @@
-import { commonsDb } from "../../commons/db";
+import { commonsDb } from "../../commons/db/common";
 import { CommonMembersSubcollection } from "../../commons/db/commonMembers/CommonMembersSubcollection";
 import { discussionMessageDb } from "../../discussion/db";
 import { getHighestCircle } from "../../governance/business/getHighestCircle";

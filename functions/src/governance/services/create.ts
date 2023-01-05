@@ -1,7 +1,7 @@
 import { Governance } from '../../shared/interfaces/governance/Governance';
 import { BaseEntity } from '../../shared/interfaces';
 import { governanceDb } from '../db';
-import { commonsDb } from '../../commons/db';
+import { commonsDb } from '../../commons/db/common';
 
 
 export const create = async (governance: Omit<Governance, keyof BaseEntity>) => {

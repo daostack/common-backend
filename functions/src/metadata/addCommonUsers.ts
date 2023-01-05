@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from "express"
 import { faker } from "@faker-js/faker"
 import { createUser } from "../users/services/create"
 import { addCommonMember } from "../commons/business"
-import { commonsDb } from "../commons/db"
+import { commonsDb } from "../commons/db/common"
 import { User } from "../shared/interfaces"
 import { governanceDb } from "../governance/db"
 

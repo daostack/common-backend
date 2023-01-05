@@ -3,7 +3,7 @@ import { Common } from '../shared/interfaces/commons/Common';
 import { Discussion } from '../shared/interfaces/discussions/Discussion';
 import { DiscussionMessage } from '../shared/interfaces/discussions/DiscussionMessage';
 import { proposalsDb } from '../proposals/db/proposals';
-import { commonsDb } from '../commons/db';
+import { commonsDb } from '../commons/db/common';
 import { subscriptionDb } from '../subscriptions/db';
 import { paymentDb } from '../payments/db/payments';
 import { discussionDb, discussionMessageDb } from '../discussion/db';
