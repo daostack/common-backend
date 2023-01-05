@@ -66,7 +66,7 @@ export const fundingRequestCreated = {
         await Promise.all(commonMembersInAtLeastOneCircle.map(async commonMember => {
             const user = await userDb.get(commonMember.userId, false)
 
-            if (!user || !userData.email) return;
+            if (!user || !user.email) return;
 
             try {
 
@@ -74,7 +74,7 @@ export const fundingRequestCreated = {
                     usedAddresses[user.email] = true
 
                     emailsToSend.push({
-                        dest: userData.email,
+                        dest: user.email,
                         templateId: EMAIL_TEMPLATE_IDS.NEW_PROPOSAL_EN,
                         dynamicTemplateData: {
                             userName: getUserFullName(user),
