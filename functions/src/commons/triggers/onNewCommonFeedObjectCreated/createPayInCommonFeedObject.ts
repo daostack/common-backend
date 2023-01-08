@@ -21,7 +21,7 @@ export const createPayInCommonFeedObject = async (paymentId: string) => {
             id,
             paymentType,
             price,
-            discussionId: ''
+            discussionId: null
         },
         circleVisibility: []
     }, commonId)

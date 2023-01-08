@@ -18,7 +18,7 @@ export const createDiscussionCommonFeedObject = async (discussionId: string) => 
         data: {
             type: FeedObjectTypes.Discussion,
             id,
-            discussionId: ''
+            discussionId: null
         },
         circleVisibility: circleVisibility || []
     }, commonId)

@@ -28,7 +28,7 @@ export const createProjectCreatedCommonFeedObject = async (projectId: string) =>
                 data: {
                     type: FeedObjectTypes.ProjectCreation,
                     id: id,
-                    discussionId: ''
+                    discussionId: null
                 },
                 circleVisibility: []
             }, directParent.commonId)

@@ -14,7 +14,7 @@ export interface CommonFeedObject extends BaseEntity {
     data: Record<string, unknown> & {
         type: FeedObjectTypes,
         id: string
-        discussionId: string
+        discussionId: string | null
     }
     circleVisibility: string[]
 }
