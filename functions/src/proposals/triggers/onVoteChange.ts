@@ -1,7 +1,7 @@
 import { Timestamp } from 'firebase-admin/firestore';
 import * as functions from 'firebase-functions';
 import { RUNTIME_OPTIONS, VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
-import { commonsDb } from '../../commons/db';
+import { commonsDb } from '../../commons/db/common';
 import { CommonMembersSubcollectionDb } from '../../commons/db/commonMembers';
 import { db } from '../../settings';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
@@ -15,6 +15,7 @@ import { proposalsDb } from '../db/proposals';
 import { votesSubcollectionDb } from '../db/votes';
 import { generateCirclesDataForCommonMember } from '../../commons/business/generateCirclesDataForCommonMember';
 import { governanceDb } from '../../governance/db';
+import { commonFeedDb } from '../../commons/db/commonFeed';
 
 /**
  * A vote that is not included in the proposal votes calculation was added.
@@ -62,7 +63,13 @@ export const onVoteChange = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNE
               )
             }
 
-            return await proposalsDb.transactional.update(transaction, proposal.id, { votes })
+            const proposalUpdate = await proposalsDb.transactional.update(transaction, proposal.id, { votes })
+
+            try {
+              await commonFeedDb.update({ updatedAt: proposalUpdate.updatedAt }, proposal.id, proposal.data.args.commonId, false)
+            } catch (e) {
+              logger.notice('could not update common feed object on vote update', { proposal })
+            }
           })
 
         } catch (err) {

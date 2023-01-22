@@ -10,7 +10,7 @@ import { PROPOSALS, PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSA
 import { RecursivePartialArrayed } from '../../shared/utils/RecursivePartial';
 import { BankAccountDetailsDb } from '../../payments/db/bankAccountDetails';
 import { CommonError } from '../../util/errors';
-import { commonsDb } from '../../commons/db';
+import { commonsDb } from '../../commons/db/common';
 import { userDb } from '../../users/db';
 
 export const getPayOutsDataSet = async () => {

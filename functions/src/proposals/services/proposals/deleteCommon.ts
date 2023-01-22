@@ -9,7 +9,7 @@ import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROP
 import { governanceDb } from '../../../governance/db';
 import { DeleteCommon } from '../../../shared/interfaces/governance/proposals/DeleteCommon';
 import { CommonError } from '../../../util/errors';
-import { commonsDb } from '../../../commons/db';
+import { commonsDb } from '../../../commons/db/common';
 import { genericWhere } from '../../../util/db/genericWhere';
 
 

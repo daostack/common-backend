@@ -1,7 +1,7 @@
 import { Timestamp } from 'firebase-admin/firestore';
 import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { commonsDb } from '../../../commons/db';
+import { commonsDb } from '../../../commons/db/common';
 import { proposalsDb } from '../../db/proposals';
 import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
 import { createEvent } from '../../../util/db/eventDbService';

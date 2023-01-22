@@ -1,5 +1,5 @@
 import { getCommonMembersByCircles } from "../../commons/business/getCommonMembersByCircles";
-import { commonsDb } from "../../commons/db";
+import { commonsDb } from "../../commons/db/common";
 import { CommonMembersSubcollectionDb } from "../../commons/db/commonMembers";
 import { discussionDb } from "../../discussion/db";
 import { getUserFullName } from "../../reports/utils/getUserFullName";

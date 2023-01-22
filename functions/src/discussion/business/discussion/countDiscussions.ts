@@ -1,4 +1,4 @@
-import { commonsDb } from "../../../commons/db";
+import { commonsDb } from "../../../commons/db/common";
 
 export const countDiscussions = async (commonId: string, increment: number) => {
     if (commonId) {
