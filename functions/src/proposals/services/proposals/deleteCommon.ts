@@ -11,6 +11,7 @@ import { DeleteCommon } from '../../../shared/interfaces/governance/proposals/De
 import { CommonError } from '../../../util/errors';
 import { commonsDb } from '../../../commons/db/common';
 import { genericWhere } from '../../../util/db/genericWhere';
+import { createCommonFeedObject } from '../../../commons/business/createCommonFeedObject';
 
 
 export const deleteCommon = async (payload: DeleteCommonArgs) => {
@@ -65,6 +66,8 @@ export const deleteCommon = async (payload: DeleteCommonArgs) => {
             objectId: deleteCommon.id,
             type: EVENT_TYPES.DELETE_COMMON_PROPOSAL_CREATED,
         });
+
+        await createCommonFeedObject(EVENT_TYPES.DELETE_COMMON_PROPOSAL_CREATED, deleteCommon.id)
 
         return deleteCommon;
     } else {

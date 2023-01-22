@@ -18,6 +18,7 @@ import { isCommonMember } from '../../../commons/business';
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
 import { hasPermission } from '../../../users/business';
 import { ACTIONS } from '../../../shared/enums/governance/ACTIONS';
+import { createCommonFeedObject } from '../../../commons/business/createCommonFeedObject';
 
 
 export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
@@ -129,6 +130,8 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
             objectId: fundingAllocation.id,
             type: EVENT_TYPES.FUNDING_REQUEST_CREATED,
         });
+
+        await createCommonFeedObject(EVENT_TYPES.FUNDING_REQUEST_CREATED, fundingAllocation.id)
 
         return fundingAllocation;
     } else {

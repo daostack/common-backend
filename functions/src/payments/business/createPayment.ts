@@ -18,6 +18,7 @@ import { PAYMENT_STATUSES } from "../../shared/enums/PAYMENT_STATUSES";
 import { createEvent } from "../../util/db/eventDbService";
 import { EVENT_TYPES } from "../../shared/enums/EVENT_TYPES";
 import { getUserFullName } from "../../reports/utils/getUserFullName";
+import { createCommonFeedObject } from "../../commons/business/createCommonFeedObject";
 
 
 interface CreatePayment {
@@ -127,6 +128,9 @@ export const createPayment = async (
             objectId: payment.id,
             userId: payment.userId
         });
+
+        await createCommonFeedObject(EVENT_TYPES.PAYMENT_CONFIRMED, payment.id)
+
     } else {
         await createEvent({
             type: EVENT_TYPES.PAYMENT_FAILED,
