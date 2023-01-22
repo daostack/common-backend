@@ -1,3 +1,4 @@
+import { createCommonFeedObject } from "../../../commons/business/createCommonFeedObject";
 import { commonsDb } from "../../../commons/db/common";
 import { createSubcommon } from "../../../commons/services/createSubcommon";
 import { governanceDb } from "../../../governance/db";
@@ -64,6 +65,8 @@ export const createProjectAction = async (args: CreateProjectActionArgs) => {
         objectId: circleProjectSubcommon.id,
         type: EVENT_TYPES.PROJECT_CREATED,
     });
+
+    await createCommonFeedObject(EVENT_TYPES.PROJECT_CREATED, circleProjectSubcommon.id)
 
     return { newProjectCircle, circleProjectSubcommon }
 }
