@@ -10,6 +10,7 @@ import { AssignCircle } from '../../../shared/interfaces/governance/proposals/As
 import { ArgumentError, CommonError } from '../../../util/errors';
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
 import { generateCirclesDataForCommonMember } from '../../../commons/business/generateCirclesDataForCommonMember';
+import { createCommonFeedObject } from '../../../commons/business/createCommonFeedObject';
 
 export const createAssignCircle = async (payload: AssignCircleArgs) => {
     const {
@@ -73,6 +74,8 @@ export const createAssignCircle = async (payload: AssignCircleArgs) => {
             objectId: AssignCircle.id,
             type: EVENT_TYPES.ASSIGN_CIRCLE_PROPOSAL_CREATED,
         });
+
+        await createCommonFeedObject(EVENT_TYPES.ASSIGN_CIRCLE_PROPOSAL_CREATED, AssignCircle.id)
 
         return AssignCircle;
     } else {

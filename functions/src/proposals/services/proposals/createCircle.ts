@@ -9,6 +9,7 @@ import { governanceDb } from '../../../governance/db';
 import { CreateCircle } from '../../../shared/interfaces/governance/proposals/CreateCircle';
 import { CommonError } from '../../../util/errors';
 import { validateCreateCircle } from '../../business/proposals/validateCreateCircle';
+import { createCommonFeedObject } from '../../../commons/business/createCommonFeedObject';
 
 
 export const createCircleAction = async (payload: CreateCircleArgs) => {
@@ -59,6 +60,8 @@ export const createCircleAction = async (payload: CreateCircleArgs) => {
             objectId: createCircleAction.id,
             type: EVENT_TYPES.CREATE_CIRCLE_PROPOSAL_CREATED,
         });
+
+        await createCommonFeedObject(EVENT_TYPES.CREATE_CIRCLE_PROPOSAL_CREATED, createCircleAction.id)
 
         return createCircleAction;
     } else {
