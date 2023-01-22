@@ -1,4 +1,4 @@
-import { commonsDb } from "../../commons/db";
+import { commonsDb } from "../../commons/db/common";
 import { CommonMembersSubcollectionDb } from "../../commons/db/commonMembers";
 import { proposalsDb } from "../../proposals/db/proposals";
 import { getUserFullName } from "../../reports/utils/getUserFullName";

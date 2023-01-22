@@ -1,7 +1,7 @@
 import { Timestamp } from 'firebase-admin/firestore';
 import { v4 } from 'uuid';
 import { createSubscriptionPayment } from '../handlers/createSubscriptionPayment';
-import { commonsDb } from '../../commons/db';
+import { commonsDb } from '../../commons/db/common';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
 import { createEvent } from '../../util/db/eventDbService';

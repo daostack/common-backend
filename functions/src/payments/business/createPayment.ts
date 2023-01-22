@@ -4,7 +4,7 @@ import { paymePayInProvider } from "../providers/payme/payIn";
 import { getSellerStoreKey, md5Verification } from '../providers/payme/utils';
 import { userDb } from "../../users/db";
 import { paymentDb } from "../db/payments";
-import { commonsDb } from "../../commons/db";
+import { commonsDb } from "../../commons/db/common";
 import { CardCollection } from "../db/cards/CardCollection";
 import { IChargeBuyerTokenResponse } from "../../shared/interfaces/payments/payme/IChargeBuyerTokenResponse";
 import { IChargeBuyerTokenRequest } from "../../shared/interfaces/payments/payme/IChargeBuyerTokenRequest";

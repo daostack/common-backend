@@ -1,5 +1,5 @@
 import { getCommonMembersByCircles } from "../../commons/business/getCommonMembersByCircles";
-import { commonsDb } from "../../commons/db";
+import { commonsDb } from "../../commons/db/common";
 import { proposalsDb } from "../../proposals/db/proposals";
 import { getUserFullName } from "../../reports/utils/getUserFullName";
 import { env } from "../../shared/configs/env";
@@ -51,7 +51,7 @@ export const assignCircleProposalCreated = {
         await Promise.all(commonMembersInAtLeastOneCircle.map(async commonMember => {
             const user = await userDb.get(commonMember.userId, false)
 
-            if (!user || !userData.email) return;
+            if (!user || !user.email) return;
 
             try {
 
@@ -59,7 +59,7 @@ export const assignCircleProposalCreated = {
                     usedAddresses[user.email] = true
 
                     emailsToSend.push({
-                        dest: userData.email,
+                        dest: user.email,
                         templateId: EMAIL_TEMPLATE_IDS.NEW_PROPOSAL_EN,
                         dynamicTemplateData: {
                             userName: getUserFullName(user),

@@ -1,8 +1,8 @@
 import * as functions from 'firebase-functions';
 import { VPC_CONNECTOR } from '../shared/configs/RUNTIME_OPTIONS';
 import { Timestamp } from 'firebase-admin/firestore';
-import { commonsDb } from '../commons/db'
-import { CommonsCollection } from "../commons/db/CommonsCollection"
+import { commonsDb } from '../commons/db/common'
+import { CommonsCollection } from "../commons/db/common/CommonsCollection"
 import { Common } from '../shared/interfaces/commons/Common';
 import { genericWhere } from '../util/db/genericWhere';
 import { COMMON_STATE } from '../shared/enums/COMMON_STATE';

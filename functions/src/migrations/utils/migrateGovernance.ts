@@ -1,4 +1,4 @@
-import { commonsDb } from "../../commons/db";
+import { commonsDb } from "../../commons/db/common";
 import { validatedAnCreateGovernance } from "../../governance/business/validatedAnCreateGovernance";
 import { governanceDb } from "../../governance/db";
 import { governanceService } from "../../governance/services";

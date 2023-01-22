@@ -1,7 +1,7 @@
 import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { LeaveCommonPayload } from '../../shared/types/LeaveCommonPayload';
-import { commonsDb } from '../db';
+import { commonsDb } from '../db/common';
 import { SubscriptionsCollection } from '../../subscriptions/db/SubscriptionsCollection';
 import { removeCommonMember } from '../business/removeCommonMember'
 import { cancelSubscription } from '../../subscriptions/business';

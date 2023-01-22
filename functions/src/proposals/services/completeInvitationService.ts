@@ -1,6 +1,6 @@
 import { Timestamp } from 'firebase-admin/firestore';
 import { addCommonMember } from '../../commons/business';
-import { commonsDb } from '../../commons/db';
+import { commonsDb } from '../../commons/db/common';
 import { db } from "../../settings";
 import { CircleInvitation } from "../../shared/interfaces/invitations/CircleInvitation";
 import { CommonInvitation } from '../../shared/interfaces/invitations/CommonInvitation';

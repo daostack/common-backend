@@ -1,4 +1,4 @@
-import { commonsDb } from '../db';
+import { commonsDb } from '../db/common';
 import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { CommonUpdatePayload } from '../../shared/types/CommonUpdatePayload';

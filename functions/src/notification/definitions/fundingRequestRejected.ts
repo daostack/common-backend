@@ -1,4 +1,4 @@
-import { commonsDb } from "../../commons/db";
+import { commonsDb } from "../../commons/db/common";
 import { proposalsDb } from "../../proposals/db/proposals";
 import { EVENT_TYPES } from "../../shared/enums/EVENT_TYPES";
 import { Common } from "../../shared/interfaces/commons/Common";
