@@ -9,6 +9,7 @@
     "node": "16"
   },
   "scripts": {
+    "dev": "NODE_ENV=local FIRESTORE_EMULATOR_HOST=localhost:8080 firebase emulators:start",
     "test": "NODE_ENV=test mocha --check-leaks -r ts-node/register -r tsconfig-paths/register \"src/__tests__/**/*.spec.ts\"",
     "build": "npm test && tsc -p tsconfig.prod.json",
     "deploy:dev": "npm run use:dev && ../env/env.sh -check && firebase deploy --only functions",
