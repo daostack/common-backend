@@ -35,7 +35,7 @@
     "dayjs": "^1.11.7",
     "express": "^4.17.1",
     "express-pino-logger": "^7.0.0",
-    "firebase": "^9.15.0",
+    "firebase": "^9.16.0",
     "firebase-admin": "^11.4.1",
     "firebase-functions": "^4.1.1",
     "google-libphonenumber": "^3.2.31",
