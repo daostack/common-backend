@@ -11,8 +11,8 @@
   "scripts": {
     "test": "NODE_ENV=test mocha --check-leaks -r ts-node/register -r tsconfig-paths/register \"src/__tests__/**/*.spec.ts\"",
     "test-e2e": "jest src/__e2e_tests__/commons.test.ts",
-    "build": "npm test && tsc -p tsconfig.prod.json",
-    "prepare:hooks": "cd .. ; husky install"
+    "dev": "npx tsc -w",
+    "build": "npm test && tsc -p tsconfig.prod.json"
   },
   "lint-staged": {
     "src/**/*": [

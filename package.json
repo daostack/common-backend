@@ -11,7 +11,8 @@
     "deploy:production": "npm run use:production && ../env/env.sh -check && firebase deploy --only functions",
     "use:dev": "firebase use dev && ./env/env.sh -dev",
     "use:staging": "firebase use staging && ./env/env.sh -stg",
-    "use:production": "firebase use production && ./env/env.sh -prod"
+    "use:production": "firebase use production && ./env/env.sh -prod",
+    "prepare:hooks": "husky install"
   },
   "author": "",
   "license": "ISC",
