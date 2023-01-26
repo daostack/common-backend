@@ -18,12 +18,12 @@ export class HttpConnector {
     this.logged = _logged;
   }
 
-  private async call(method: string, path: string, body?: any) {
+  private async call(method: string, path: string, body?: any, _logged?: LoggedUser) {
     const res = await fetch(`${LOCAL_SERVER}${path}`, {
       method,
       headers: {
         'Content-Type': 'application/json',
-        "authorization": JSON.stringify(this.logged)
+        "authorization": JSON.stringify(_logged || this.logged)
       },
       body: JSON.stringify(body)
     })
@@ -36,7 +36,7 @@ export class HttpConnector {
     return json;
   }
 
-  async post<R>(body: any, path: string,): Promise<R> {
-    return this.call('post', path, body) as R;
+  async post<R>(path: string, body: any, _logged?: LoggedUser): Promise<R> {
+    return this.call('post', path, body, _logged) as R;
   }
 }
