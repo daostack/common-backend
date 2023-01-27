@@ -5,8 +5,8 @@ import { expect } from "chai";
 import { userDb } from '../../../users/db';
 
 import { getUserEmails } from "../../../notification/utils/getUserEmails"
-import { createUserMock } from '../../__mocks__/createUserMock';
 import { User } from '../../../shared/interfaces';
+import { createUserMock } from '../../../__tests__/utils/createUserMock';
 
 describe('getCommonMembersEmails', () => {
 

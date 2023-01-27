@@ -1,47 +1,34 @@
 import { faker } from "@faker-js/faker";
-import * as admin from "firebase-admin";
-// import { cert } from "firebase-admin/app";
 
-// import { databaseURL } from "../settings";
-// import { ADMIN_KEYS } from "../shared/configs/ADMIN_KEYS";
 import { BaseEntity, User } from "../shared/interfaces";
 import { CURRENCIES } from "../shared/enums/CURRENCIES";
 import { CreateCommonPayload } from "../shared/types/CreateCommonPayload";
 import "../util/logger";
 
 import { HttpConnector, LoggedUser } from "./http.connector";
+import "../settings";
+import { resetDB } from "./utils/utils";
 
-jest.setTimeout(60 * 60 * 24);
+jest.setTimeout(60 * 60 * 24 * 1000);
+jest.mock("../settings");
 
 const alice: LoggedUser = {
   uid: "QRe32I1wG2H9P3jOqTSazBYijKMJ",
   email: "trustees-dev@daostack.io",
 };
 
+/** DO NOT DELETE */
+if (!process.env.FIRESTORE_EMULATOR_HOST) {
+  throw new Error(
+    "Test can only run on emulator. It will delete all current data"
+  );
+}
+
 describe("common", () => {
   const http = new HttpConnector(alice);
 
   beforeAll(async () => {
-    /** reset DB */
-    WATCHOUT WITH THIS SCRIPT IT MIGHT DELETE ALL DEV APP DATA
-    admin.initializeApp({
-      credential: cert(ADMIN_KEYS as unknown as string),
-      databaseURL,
-    });
-
-    const db = admin.firestore();
-
-    const collections = await db.listCollections();
-    await Promise.all(
-      collections.map(async (collection) => {
-        const docs = await collection.listDocuments();
-        return Promise.all(
-          docs.map(async (doc) => {
-            await doc.delete();
-          })
-        );
-      })
-    );
+    await resetDB();
 
     /** create user */
     const body: Omit<User, keyof BaseEntity> = {
