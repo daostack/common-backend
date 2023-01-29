@@ -1,7 +1,4 @@
 import { commonsDb } from "../../commons/db/common";
-import { CommonMembersSubcollection } from "../../commons/db/commonMembers/CommonMembersSubcollection";
-import { getHighestCircle } from "../../governance/business/getHighestCircle";
-import { governanceDb } from "../../governance/db";
 import { paymentDb } from "../../payments/db/payments";
 import { proposalsDb } from "../../proposals/db/proposals";
 import { formatPrice } from "../../reports/utils/formatPrice";
@@ -15,7 +12,7 @@ import { Common } from "../../shared/interfaces/commons/Common";
 import { MemberAdmittance } from "../../shared/interfaces/governance/proposals/MemberAdmittance";
 import { Payment } from "../../shared/interfaces/payments/Payment";
 import { userDb } from "../../users/db";
-import { getUserEmails } from "../utils/getUserEmails";
+import { getCommonLink } from "../../util/getCommonLink";
 
 export const userCompletedSupportersFlow = {
     data: async (proposalId: string) => {
@@ -26,15 +23,6 @@ export const userCompletedSupportersFlow = {
 
         const [supportersFlowData] = (await db.collection(COLLECTIONS.SupportersFlowTracker).where("memberAdmittaceProposalId", "==", proposal.id).get()).docs
 
-        const governance = await governanceDb.get({ commonId: common.id }, true)
-
-        const highestCircle = getHighestCircle(governance.circles)
-
-        const highestCircleCommonMembers = (await CommonMembersSubcollection(common.id)
-            .where('circleIds', 'array-contains', highestCircle.id).get())
-            .docs.map(doc => doc.data().userId)
-
-        const bccRecepients = await getUserEmails(highestCircleCommonMembers, { userIds: [proposer.uid] })
 
         return {
             proposer,
@@ -42,7 +30,6 @@ export const userCompletedSupportersFlow = {
             proposal,
             payment,
             supportersFlowData,
-            bccRecepients
         }
     },
     email: ({
@@ -50,7 +37,6 @@ export const userCompletedSupportersFlow = {
         common,
         payment,
         supportersFlowData,
-        bccRecepients
     }: {
         proposer: User,
         common: Common,
@@ -60,19 +46,19 @@ export const userCompletedSupportersFlow = {
             userWhatsapp: boolean,
             receiveEmails: boolean
         } | undefined,
-        bccRecepients: string[]
     }): IDynamicTemplateArgs[] => {
         const emailsToSend: IDynamicTemplateArgs[] = []
 
         if (proposer.email) emailsToSend.push({
             dest: proposer.email,
-            bcc: [...bccRecepients, env.mail.sender],
+            bcc: [env.mail.sender],
             templateId: EMAIL_TEMPLATE_IDS.USER_COMPLETED_SUPPORTERS_FLOW,
             dynamicTemplateData: {
-                "userName": getUserFullName(proposer),
-                "commonName": common.name,
-                "supportSum": payment ? formatPrice(payment.price) : 0,
-                "transactionId": payment ? payment.id : "-"
+                userName: getUserFullName(proposer),
+                commonName: common.name,
+                supportSum: payment ? formatPrice(payment.price) : 0,
+                transactionId: payment ? payment.id : "-",
+                commonLink: getCommonLink(common.id)
             }
         })
 
