@@ -1,6 +1,8 @@
-const fetch = require('node-fetch');
+import { alice } from "./utils/mocked.users";
 
-const LOCAL_SERVER = 'http://localhost:5003/common-dev-dea4e/us-central1'
+const fetch = require("node-fetch");
+
+const LOCAL_SERVER = "http://localhost:5003/common-dev-dea4e/us-central1";
 
 export interface LoggedUser {
   uid: string;
@@ -8,25 +10,30 @@ export interface LoggedUser {
 }
 
 export class HttpConnector {
- logged: LoggedUser;
+  logged: LoggedUser;
 
- constructor(_logged: LoggedUser) {
+  constructor(_logged: LoggedUser) {
     this.logged = _logged;
- }
+  }
 
   setLoggedUser(_logged: LoggedUser) {
     this.logged = _logged;
   }
 
-  private async call(method: string, path: string, body?: any, _logged?: LoggedUser) {
+  private async call(
+    method: string,
+    path: string,
+    body?: any,
+    _logged?: LoggedUser
+  ) {
     const res = await fetch(`${LOCAL_SERVER}${path}`, {
       method,
       headers: {
-        'Content-Type': 'application/json',
-        "authorization": JSON.stringify(_logged || this.logged)
+        "Content-Type": "application/json",
+        authorization: JSON.stringify(_logged || this.logged),
       },
-      body: JSON.stringify(body)
-    })
+      body: JSON.stringify(body),
+    });
 
     const json = await res.json();
     if (json.error) {
@@ -37,6 +44,8 @@ export class HttpConnector {
   }
 
   async post<R>(path: string, body: any, _logged?: LoggedUser): Promise<R> {
-    return this.call('post', path, body, _logged) as R;
+    return this.call("post", path, body, _logged) as R;
   }
 }
+
+export const http = new HttpConnector(alice);
