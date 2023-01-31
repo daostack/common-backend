@@ -10,6 +10,8 @@ import { governanceDb } from "../../../governance/db";
 import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex";
 import { generateCirclesDataForCommonMember } from "../../../commons/business/generateCirclesDataForCommonMember";
 
+export const successMessage = 'Discussion created successfully';
+
 export const createDiscussion = async (req: Request, res: Response, next: NextFunction) => (
     await responseExecutor(
         async () => {
@@ -42,6 +44,6 @@ export const createDiscussion = async (req: Request, res: Response, next: NextFu
         req,
         res,
         next,
-        successMessage: 'Discussion created successfully'
+        successMessage
     })
 )

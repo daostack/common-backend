@@ -1,13 +1,12 @@
-import { http, LoggedUser } from "../http.connector";
+import { HttpConnector } from "../http.connector";
 import { createCommon } from "./common";
 
 export interface InitResult {
-  userId: string;
   commonId: string;
 }
 
 /** setup a common */
-export const initCommon = async (user: LoggedUser): Promise<InitResult> => {
+export const initCommon = async (http: HttpConnector): Promise<InitResult> => {
   const common = await createCommon(http);
-  return { userId: user.uid, commonId: common.id };
+  return { commonId: common.id };
 };

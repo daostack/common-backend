@@ -35,16 +35,24 @@ export class HttpConnector {
       body: JSON.stringify(body),
     });
 
-    const json = await res.json();
-    if (json.error) {
-      console.error(json);
-      throw new Error(json.error);
+    try {
+      const json = await res.json();
+      if (json.error) {
+        console.error(json);
+        throw new Error(json.error);
+      }
+      return json;
+    } catch (e) {
+      console.error(res);
+      throw new Error("Error reading response json");
     }
-    return json;
   }
 
   async post<R>(path: string, body: any, _logged?: LoggedUser): Promise<R> {
     return this.call("post", path, body, _logged) as R;
+  }
+  async patch<R>(path: string, body: any, _logged?: LoggedUser): Promise<R> {
+    return this.call("patch", path, body, _logged) as R;
   }
 }
 
