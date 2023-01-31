@@ -5,7 +5,7 @@ import { string } from 'yup';
 import { getAllEligableVotersForProposal as getAllEligableVotersForProposalService } from '../../services/votes/getAllEligableVotersAndVotes'
 import { isCommonMember } from '../../../commons/business';
 
-export const getAllEligableVotersForProposal = async (req: Request, res: Response, next: NextFunction) => {
+export const getAllEligibleVotersForProposal = async (req: Request, res: Response, next: NextFunction) => {
     await responseExecutor(
         async () => {
             const proposalId = await string().uuid().defined().validate(req.query?.proposalId);
