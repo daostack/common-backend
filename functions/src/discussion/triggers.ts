@@ -11,6 +11,7 @@ import { DiscussionMessage } from '../shared/interfaces/discussions/DiscussionMe
 import { countDiscussionMessages } from './business/discussionMessage/countDiscussionMessages';
 import { updateLastMessage } from './business/discussion/updateLastMessage';
 import { commonFeedDb } from '../commons/db/commonFeed';
+import { incrementFeedObjectCountForUsers } from '../commons/business/incrementFeedObjectCountForUser';
 
 export const onDiscussionCreated = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
   .document(`/${COLLECTIONS.Discussion}/{id}`)
@@ -45,6 +46,7 @@ export const watchForNewMessages = functions.runWith({ ...RUNTIME_OPTIONS, ...VP
     const discussionMessage = snap.data() as DiscussionMessage;
     await updateLastMessage(discussionMessage.discussionId)
     await countDiscussionMessages(discussionMessage, +1);
+    await incrementFeedObjectCountForUsers(discussionMessage.id)
     await createEvent({
       userId: discussionMessage.ownerId,
       objectId: snap.id,

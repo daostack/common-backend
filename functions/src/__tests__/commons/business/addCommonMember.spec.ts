@@ -11,18 +11,18 @@ import { commonsDb } from '../../../commons/db/common';
 import { governanceDb } from '../../../governance/db/index'
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
 
-import { createCommonMock } from '../../__mocks__/createCommonMock';
-import { createUserMock } from '../../__mocks__/createUserMock';
-import { createCommonMemberMock } from '../../__mocks__/createCommonMemberMock';
-import { createGovernanceMock } from '../../__mocks__/createGovernanceMock';
+import { createCommonFactory } from '../../__factories__/createCommonFactory';
+import { createUserFactory } from '../../__factories__/createUserFactory';
+import { createCommonMemberFactory } from '../../__factories__/createCommonMemberFactory';
+import { createGovernanceFactory } from '../../__factories__/createGovernanceFactory';
 
 import { addCommonMember } from '../../../commons/business/addCommonMember'
 import * as isCommonMember from '../../../commons/business/isCommonMember';
 
 describe("addCommonMember", async () => {
-    const common = createCommonMock({})
-    const user = createUserMock()
-    const governance = await createGovernanceMock({ common })
+    const common = createCommonFactory({})
+    const user = createUserFactory()
+    const governance = await createGovernanceFactory({ common })
 
     const circles = Object.values(governance.circles).map(circle => circle.id)
 
@@ -33,7 +33,7 @@ describe("addCommonMember", async () => {
     sinon.stub(CommonMembersSubcollectionDb, "add")
         .callsFake(async ({ commonId, commonMember }) => {
             addSpy({ commonId, commonMember })
-            return createCommonMemberMock({ user, circleIds: [] })
+            return createCommonMemberFactory({ user, circleIds: [] })
         })
 
     sinon.stub(governanceDb, 'get')
