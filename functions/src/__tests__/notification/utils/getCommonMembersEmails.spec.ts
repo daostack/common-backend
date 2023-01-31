@@ -5,16 +5,16 @@ import { expect } from "chai";
 import { userDb } from '../../../users/db';
 
 import { getUserEmails } from "../../../notification/utils/getUserEmails"
-import { createUserMock } from '../../__mocks__/createUserMock';
+import { createUserFactory } from '../../__factories__/createUserFactory';
 import { User } from '../../../shared/interfaces';
 
 describe('getCommonMembersEmails', () => {
 
-    const userValidEmail = createUserMock() as { email: string } & User
-    const userValidEmail2 = { ...createUserMock(), email: 'dup@email.com' }
-    const userValidEmail2dupe = { ...createUserMock(), email: 'dup@email.com' }
-    const userWithoutEmail = { ...createUserMock(), email: undefined }
-    const userInvalidEmail = { ...createUserMock(), email: 'invalid' }
+    const userValidEmail = createUserFactory() as { email: string } & User
+    const userValidEmail2 = { ...createUserFactory(), email: 'dup@email.com' }
+    const userValidEmail2dupe = { ...createUserFactory(), email: 'dup@email.com' }
+    const userWithoutEmail = { ...createUserFactory(), email: undefined }
+    const userInvalidEmail = { ...createUserFactory(), email: 'invalid' }
 
     const users = {
         [userValidEmail.uid]: userValidEmail,
