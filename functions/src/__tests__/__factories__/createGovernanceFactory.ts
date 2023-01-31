@@ -10,7 +10,7 @@ interface Options {
     common?: Common
 }
 
-export const createGovernanceMock = async ({ common }: Options): Promise<Governance> =>
+export const createGovernanceFactory = async ({ common }: Options): Promise<Governance> =>
 ({
     ...await validatedAnCreateGovernance(common?.id || v4(), getGovernanceMVPTemplate(), []),
     id: common?.governanceId || v4(),
