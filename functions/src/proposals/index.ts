@@ -4,6 +4,7 @@ import { RUNTIME_OPTIONS, VPC_CONNECTOR } from '../shared/configs/RUNTIME_OPTION
 import { create as createVote, update as updateVote } from './controllers/votes';
 import { create as createProposal } from './controllers/proposals';
 import { retract as retractProposal } from './controllers/proposals/retract';
+import { getAllEligableVotersForProposal } from './controllers/votes/getAllEligableVotersForProposal';
 import { completeInvitation } from './controllers/completeInvitation';
 import { commonApp, commonRouter } from '../util';
 
@@ -23,6 +24,8 @@ proposalsRouter.post('/retract', retractProposal);
 proposalsRouter.post('/invitation/complete', completeInvitation)
 
 proposalsRouter.post('/action', action);
+
+proposalsRouter.get('/get-all-eligable-proposal-voters/:proposalId', getAllEligableVotersForProposal);
 
 
 export const proposalsApp = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).https.onRequest(commonApp(proposalsRouter));
