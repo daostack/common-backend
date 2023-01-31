@@ -5,6 +5,7 @@ import { immediateContribution } from './immediateContribution';
 import { leave } from './leave';
 import { createSubcommon } from './createSubcommon'
 import { setSupportersFlow } from './setSupportersFlow'
+import { markFeedObjectSeenForUser } from './markFeedObjectSeenForUser'
 
 export const commonsServices = {
     create,
@@ -13,5 +14,6 @@ export const commonsServices = {
     immediateContribution,
     leave,
     createSubcommon,
-    setSupportersFlow
+    setSupportersFlow,
+    markFeedObjectSeenForUser
 };
