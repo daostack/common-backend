@@ -3,6 +3,7 @@ import { CreateDiscussionPayload } from "../../shared/interfaces/CreateDiscussio
 import { UpdateDiscussionMessage } from "../../shared/schemas/updateDiscussionMessage";
 import { CreateDiscussionMessage } from "../../shared/schemas/createDiscussionMessage";
 import { DiscussionMessage } from "../../shared/interfaces/discussions/DiscussionMessage";
+import { UpdateDiscussion } from "../../shared/schemas/updateDiscussion";
 
 import { HttpConnector } from "../http.connector";
 
@@ -63,6 +64,25 @@ export const postDiscussionMessage = async (
   return res as Discussion;
 };
 
+export const editDiscussion = async (
+  discussionId: string,
+  title: string,
+  message: string,
+  http: HttpConnector
+) => {
+  const body: UpdateDiscussion = {
+    title,
+    message,
+    discussionId,
+  };
+
+  /* eslint-disable */
+  const res = await http.patch("/discussions/update", body);
+  /* eslint-enable */
+
+  return res as Discussion;
+};
+
 export const readFullDiscussion = async (discussionId: string) => {
   const discussion = await getDoc<Discussion>("discussion", discussionId);
   const messages = await getDiscussionMessages(discussionId);
@@ -72,8 +92,7 @@ export const readFullDiscussion = async (discussionId: string) => {
 
 export const editDiscussionMessage = async (
   discussionMessageId: string,
-  text: string,
-  ownerId: string,
+  text: string,   ownerId: string ,
   http: HttpConnector
 ) => {
   const body: UpdateDiscussionMessage = {

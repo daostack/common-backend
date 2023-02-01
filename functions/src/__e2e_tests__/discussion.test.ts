@@ -8,6 +8,7 @@ import { initCommon } from "./utils/init";
 import { HttpConnector } from "./http.connector";
 import {
   createDiscussion,
+  editDiscussion,
   editDiscussionMessage,
   postDiscussionMessage,
   readFullDiscussion,
@@ -38,7 +39,12 @@ describe.only("discussions", () => {
       message: "A test dicussion text",
     };
     const MESSAGE_TEXT = "A test message";
-    const MESSAGE_TEXT_2 = "A test message edited";
+    const MESSAGE_TEXT_2 = "A test message 2";
+
+    const DISCUSSION_2 = {
+      title: "A test discussion 2",
+      message: "A test dicussion text 2",
+    };
 
     beforeAll(async () => {
       const create = await createDiscussion(
@@ -77,7 +83,31 @@ describe.only("discussions", () => {
       expect(discussion.messages[0].text).toBe(MESSAGE_TEXT);
     });
 
-    describe("edit", () => {
+    describe("edit discussion", () => {
+      beforeAll(async () => {
+        await editDiscussion(
+          discussionId,
+          DISCUSSION_2.title,
+          DISCUSSION_2.message,
+          http
+        );
+
+        // expect(discussion.message).toBe(DISCUSSION_UPDATED_SUCCESS);
+      });
+
+      test("edited", async () => {
+        const discussion = await readFullDiscussion(discussionId);
+
+        expect(discussion.discussion.title).toBe(DISCUSSION_2.title);
+        expect(discussion.discussion.message).toBe(DISCUSSION_2.message);
+
+        expect(discussion.messages.length).toBe(1);
+        expect(discussion.messages[0].id).toBe(messageId);
+        expect(discussion.messages[0].text).toBe(MESSAGE_TEXT);
+      });
+    });
+
+    describe("edit message", () => {
       beforeAll(async () => {
         const msg = await editDiscussionMessage(
           messageId,
@@ -91,9 +121,6 @@ describe.only("discussions", () => {
 
       test("edited", async () => {
         const discussion = await readFullDiscussion(discussionId);
-
-        expect(discussion.discussion.title).toBe(DISCUSSION.title);
-        expect(discussion.discussion.message).toBe(DISCUSSION.message);
 
         expect(discussion.messages.length).toBe(1);
         expect(discussion.messages[0].id).toBe(messageId);

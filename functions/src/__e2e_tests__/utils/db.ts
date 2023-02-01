@@ -10,8 +10,6 @@ export const resetDB = async () => {
 
   const db = getFirestore();
 
-  console.log({ db });
-
   const collections = await db.listCollections();
   await Promise.all(
     collections.map(async (collection) => {
