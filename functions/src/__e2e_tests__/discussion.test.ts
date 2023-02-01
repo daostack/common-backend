@@ -1,3 +1,5 @@
+import { expect } from "chai";
+
 import "../util/logger";
 import { successMessage as MESSAGE_CREATED_SUCCESS } from "../discussion/controllers/discussionMessage/create";
 import { successMessage as MESSAGE_UPDATED_SUCCESS } from "../discussion/controllers/discussionMessage/update";
@@ -14,20 +16,17 @@ import {
   readFullDiscussion,
 } from "./utils/discussion";
 
-jest.setTimeout(60 * 60 * 24 * 1000);
-jest.mock("../settings");
-
-describe.only("discussions", () => {
+describe("discussions", () => {
   const http = new HttpConnector(alice);
   let commonId: string;
 
-  beforeAll(async () => {
+  before(async () => {
     const common = await initCommon(http);
     commonId = common.commonId;
   });
 
-  test("create", async () => {
-    expect(typeof commonId).toBe("string");
+  it("create", async () => {
+    expect(typeof commonId).to.be.eq("string");
   });
 
   describe("create", () => {
@@ -46,7 +45,7 @@ describe.only("discussions", () => {
       message: "A test dicussion text 2",
     };
 
-    beforeAll(async () => {
+    before(async () => {
       const create = await createDiscussion(
         commonId,
         DISCUSSION.title,
@@ -55,8 +54,8 @@ describe.only("discussions", () => {
       );
       discussionId = create.id;
 
-      expect(create.title).toBe(DISCUSSION.title);
-      expect(create.message).toBe(DISCUSSION.message);
+      expect(create.title).to.be.eq(DISCUSSION.title);
+      expect(create.message).to.be.eq(DISCUSSION.message);
       // expect(create.message).toBe(DISCUSSION_CREATED_SUCCESS);
 
       const msg = await postDiscussionMessage(
@@ -69,22 +68,22 @@ describe.only("discussions", () => {
 
       messageId = msg.id;
 
-      expect(msg.message).toBe(MESSAGE_CREATED_SUCCESS);
+      expect(msg.message).to.be.eq(MESSAGE_CREATED_SUCCESS);
     });
 
-    test("created correctly", async () => {
+    it("created correctly", async () => {
       const discussion = await readFullDiscussion(discussionId);
 
-      expect(discussion.discussion.title).toBe(DISCUSSION.title);
-      expect(discussion.discussion.message).toBe(DISCUSSION.message);
+      expect(discussion.discussion.title).to.be.eq(DISCUSSION.title);
+      expect(discussion.discussion.message).to.be.eq(DISCUSSION.message);
 
-      expect(discussion.messages.length).toBe(1);
-      expect(discussion.messages[0].id).toBe(messageId);
-      expect(discussion.messages[0].text).toBe(MESSAGE_TEXT);
+      expect(discussion.messages.length).to.be.eq(1);
+      expect(discussion.messages[0].id).to.be.eq(messageId);
+      expect(discussion.messages[0].text).to.be.eq(MESSAGE_TEXT);
     });
 
     describe("edit discussion", () => {
-      beforeAll(async () => {
+      before(async () => {
         await editDiscussion(
           discussionId,
           DISCUSSION_2.title,
@@ -95,20 +94,20 @@ describe.only("discussions", () => {
         // expect(discussion.message).toBe(DISCUSSION_UPDATED_SUCCESS);
       });
 
-      test("edited", async () => {
+      it("edited", async () => {
         const discussion = await readFullDiscussion(discussionId);
 
-        expect(discussion.discussion.title).toBe(DISCUSSION_2.title);
-        expect(discussion.discussion.message).toBe(DISCUSSION_2.message);
+        expect(discussion.discussion.title).to.be.eq(DISCUSSION_2.title);
+        expect(discussion.discussion.message).to.be.eq(DISCUSSION_2.message);
 
-        expect(discussion.messages.length).toBe(1);
-        expect(discussion.messages[0].id).toBe(messageId);
-        expect(discussion.messages[0].text).toBe(MESSAGE_TEXT);
+        expect(discussion.messages.length).to.be.eq(1);
+        expect(discussion.messages[0].id).to.be.eq(messageId);
+        expect(discussion.messages[0].text).to.be.eq(MESSAGE_TEXT);
       });
     });
 
     describe("edit message", () => {
-      beforeAll(async () => {
+      before(async () => {
         const msg = await editDiscussionMessage(
           messageId,
           MESSAGE_TEXT_2,
@@ -116,15 +115,15 @@ describe.only("discussions", () => {
           http
         );
 
-        expect(msg.message).toBe(MESSAGE_UPDATED_SUCCESS);
+        expect(msg.message).to.be.eq(MESSAGE_UPDATED_SUCCESS);
       });
 
-      test("edited", async () => {
+      it("edited", async () => {
         const discussion = await readFullDiscussion(discussionId);
 
-        expect(discussion.messages.length).toBe(1);
-        expect(discussion.messages[0].id).toBe(messageId);
-        expect(discussion.messages[0].text).toBe(MESSAGE_TEXT_2);
+        expect(discussion.messages.length).to.be.eq(1);
+        expect(discussion.messages[0].id).to.be.eq(messageId);
+        expect(discussion.messages[0].text).to.be.eq(MESSAGE_TEXT_2);
       });
     });
   });
