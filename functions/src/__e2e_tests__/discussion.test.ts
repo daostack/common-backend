@@ -76,6 +76,7 @@ describe("discussions", () => {
 
       expect(discussion.discussion.title).to.be.eq(DISCUSSION.title);
       expect(discussion.discussion.message).to.be.eq(DISCUSSION.message);
+      expect(discussion.discussion.editedAt).to.be.undefined;
 
       expect(discussion.messages.length).to.be.eq(1);
       expect(discussion.messages[0].id).to.be.eq(messageId);
@@ -99,6 +100,8 @@ describe("discussions", () => {
 
         expect(discussion.discussion.title).to.be.eq(DISCUSSION_2.title);
         expect(discussion.discussion.message).to.be.eq(DISCUSSION_2.message);
+        expect(discussion.discussion.editedAt).to.not.be.undefined;
+        expect(discussion.discussion.editedAt?.seconds).to.be.a('number');
 
         expect(discussion.messages.length).to.be.eq(1);
         expect(discussion.messages[0].id).to.be.eq(messageId);
