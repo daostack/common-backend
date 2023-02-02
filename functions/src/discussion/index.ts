@@ -5,6 +5,7 @@ import { commonApp, commonRouter } from '../util';
 
 import {
   createDiscussion,
+  updateDiscussion,
   createDiscussionMessage,
   updateDiscussionMessage,
   deleteDiscussionMessage,
@@ -12,6 +13,8 @@ import {
 } from './controllers';
 
 const discussions = commonRouter();
+
+discussions.patch('/update', updateDiscussion);
 
 discussions.post('/create', createDiscussion);
 
