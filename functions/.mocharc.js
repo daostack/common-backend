@@ -1,4 +1,4 @@
 module.exports = {
-  require: ["ts-node/register", "./src", "src/__e2e_tests__/setup.ts"],
-  exit: true,
-};
+  require: ["ts-node/register", "tsconfig-paths/register"],
+  'check-leaks': true,
+}

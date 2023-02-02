@@ -9,9 +9,8 @@
     "node": "16"
   },
   "scripts": {
-    "test-old": "NODE_ENV=test mocha --check-leaks -r ts-node/register -r tsconfig-paths/register \"src/__tests__/**/*.spec.ts\"",
-    "test-e2e": "NODE_ENV=local FIRESTORE_EMULATOR_HOST=localhost:8080 mocha src/__e2e_tests__/**/*.test.ts",
-    "test": "mocha --reporter spec",
+    "test-unit": "NODE_ENV=test mocha \"src/__tests__/**/*.spec.ts\"",
+    "test-e2e": "NODE_ENV=local FIRESTORE_EMULATOR_HOST=localhost:8080 mocha --config ./.mocharc.e2e.js src/__e2e_tests__/**/*.test.ts",
     "emulate": "NODE_ENV=local FIRESTORE_EMULATOR_HOST=localhost:8080 firebase emulators:start --only firestore",
     "dev": "npx tsc -w",
     "build": "npm test && tsc -p tsconfig.prod.json"
