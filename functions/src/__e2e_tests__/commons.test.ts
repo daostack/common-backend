@@ -1,14 +1,13 @@
 import "../util/logger";
 
 import { createCommon } from "./utils/common";
-import { http } from "./http.connector";
 
-jest.setTimeout(60 * 60 * 24 * 1000);
-jest.mock("../settings");
+/** initialize firebase admin in test mode */
+import "./index.test";
 
 describe("common", () => {
-  test("create", async () => {
-    const res = await createCommon(http);
+  it("create", async () => {
+    const res = await createCommon();
     console.log({ res });
   });
 });

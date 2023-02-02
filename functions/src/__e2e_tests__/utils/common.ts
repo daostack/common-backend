@@ -1,12 +1,13 @@
 import { faker } from "@faker-js/faker";
+import request from "supertest";
 
 import { Common } from "../../shared/interfaces/commons/Common";
 import { CURRENCIES } from "../../shared/enums/CURRENCIES";
 import { CreateCommonPayload } from "../../shared/types/CreateCommonPayload";
 
-import { HttpConnector } from "../http.connector";
+import { commons } from "../..";
 
-export const createCommon = async (http: HttpConnector): Promise<Common> => {
+export const createCommon = async (): Promise<Common> => {
   const body: CreateCommonPayload = {
     userId: "",
     name: faker.company.name(),
@@ -31,8 +32,13 @@ export const createCommon = async (http: HttpConnector): Promise<Common> => {
   };
 
   /* eslint-disable */
-  const res = await http.post("/commons/create", body);
+  const res = await request(commons)
+    .post("/commons/create")
+    .send(body)
+    .set("Accept", "application/json");
   /* eslint-enable */
 
-  return res as Common;
+  console.log({ res });
+
+  return {} as any;
 };

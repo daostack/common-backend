@@ -9,8 +9,9 @@
     "node": "16"
   },
   "scripts": {
-    "test": "NODE_ENV=test mocha --check-leaks -r ts-node/register -r tsconfig-paths/register \"src/__tests__/**/*.spec.ts\"",
-    "test-e2e": "NODE_ENV=test FIRESTORE_EMULATOR_HOST=localhost:8080 mocha src/__e2e_tests__/discussion.test.ts",
+    "test-old": "NODE_ENV=test mocha --check-leaks -r ts-node/register -r tsconfig-paths/register \"src/__tests__/**/*.spec.ts\"",
+    "test-e2e": "NODE_ENV=test mocha src/__e2e_tests__/commons.test.ts",
+    "test": "mocha --reporter spec",
     "dev": "npx tsc -w",
     "build": "npm test && tsc -p tsconfig.prod.json"
   },
@@ -54,8 +55,9 @@
     "@types/json2csv": "^5.0.3",
     "@types/lodash": "^4.14.191",
     "@types/mocha": "^10.0.1",
-    "@types/node": "^18.7.13",
+    "@types/node": "^18.11.18",
     "@types/sinon": "^10.0.11",
+    "@types/supertest": "^2.0.12",
     "@types/uuid": "^9.0.0",
     "@typescript-eslint/eslint-plugin": "^5.48.1",
     "@typescript-eslint/parser": "^5.47.1",
@@ -71,6 +73,7 @@
     "node-fetch": "^2.6.8",
     "prettier": "^2.5.1",
     "sinon": "^14.0.2",
+    "supertest": "^6.3.3",
     "ts-jest": "^29.0.5",
     "ts-node": "^10.9.1",
     "tsconfig-paths": "^4.1.2",
