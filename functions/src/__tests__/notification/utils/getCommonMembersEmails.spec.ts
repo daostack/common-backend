@@ -7,7 +7,6 @@ import { userDb } from '../../../users/db';
 import { getUserEmails } from "../../../notification/utils/getUserEmails"
 import { createUserFactory } from '../../__factories__/createUserFactory';
 import { User } from '../../../shared/interfaces';
-import { createUserMock } from '../../../__tests__/utils/createUserMock';
 
 describe('getCommonMembersEmails', () => {
 
