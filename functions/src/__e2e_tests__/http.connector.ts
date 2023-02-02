@@ -1,8 +1,6 @@
 import { alice } from "./utils/mocked.users";
-
-const fetch = require("node-fetch");
-
-const LOCAL_SERVER = "http://localhost:5003/common-dev-dea4e/us-central1";
+import request from "supertest";
+import { commons, users } from "..";
 
 export interface LoggedUser {
   uid: string;
@@ -23,29 +21,35 @@ export class HttpConnector {
   private async call(
     method: string,
     path: string,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     body?: any,
     _logged?: LoggedUser
   ) {
-    const res = await fetch(`${LOCAL_SERVER}${path}`, {
-      method,
-      headers: {
-        "Content-Type": "application/json",
-        authorization: JSON.stringify(_logged || this.logged),
-      },
-      body: JSON.stringify(body),
-    });
+    const parts = path.split("/");
+    const base = parts[1];
+    const subpath = parts.slice(2, parts.length).join("/");
 
-    try {
-      const json = await res.json();
-      if (json.error) {
-        console.error(json);
-        throw new Error(json.error);
+    const app = (() => {
+      if (base == "commons") {
+        return commons;
       }
-      return json;
-    } catch (e) {
-      console.error(res);
-      throw new Error("Error reading response json");
-    }
+
+      if (base == "users") {
+        return users;
+      }
+
+      throw new Error(`path ${path} not expected`);
+    })();
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const res = await (request(app) as any)
+      [method](`/${subpath}`)
+      .send(body)
+      .set("Content-Type", "application/json")
+      .set("Accept", "application/json")
+      .set("authorization", JSON.stringify(_logged || this.logged));
+
+    return res.body;
   }
 
   async post<R>(path: string, body: any, _logged?: LoggedUser): Promise<R> {

@@ -1,11 +1,7 @@
 import { Context } from "mocha";
 
 import { http } from "./http.connector";
-import { resetDB } from "./utils/db";
 import { createUser } from "./utils/user";
-
-/** setup firebase */
-import "../settings";
 
 export type InjectableContext = Readonly<{
   // properties injected using the Root Mocha Hooks
@@ -17,15 +13,8 @@ export type TestContext = Mocha.Context & Context;
 export const mochaHooks = (): Mocha.RootHookObject => {
   return {
     async beforeAll(this: Mocha.Context) {
-      // asynchronously initialize (testable) system components
+      const context: InjectableContext = {};
 
-      console.log("here");
-
-      const context: InjectableContext = {
-        // pass the system components here
-      };
-
-      await resetDB();
       await createUser(http);
 
       Object.assign(this, context);
