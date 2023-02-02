@@ -4,6 +4,7 @@ import { discussionMessageDb } from "../../db";
 import { ArgumentError, CommonError } from "../../../util/errors";
 import { deleteDiscussionMessageService } from "../../services";
 
+export const successMessage = "Discussion Message deleted successfully";
 
 export const deleteDiscussionMessage = async (req: Request, res: Response, next: NextFunction) => (
     await responseExecutor(
@@ -20,6 +21,6 @@ export const deleteDiscussionMessage = async (req: Request, res: Response, next:
         req,
         res,
         next,
-        successMessage: 'Discussion Message deleted successfully'
+        successMessage
     })
 )
