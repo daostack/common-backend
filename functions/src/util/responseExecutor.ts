@@ -36,7 +36,6 @@ export const responseExecutor: IResponseExecutor = async (action, { req, res, ne
 
     return next();
   } catch (e) {
-    console.error(e);
     logger.debug('An error occurred while executing the response executor\'s action', {
       error: e
     });
