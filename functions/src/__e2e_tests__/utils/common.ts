@@ -5,9 +5,13 @@ import { CURRENCIES } from "../../shared/enums/CURRENCIES";
 import { CreateCommonPayload } from "../../shared/types/CreateCommonPayload";
 
 import { HttpConnector } from "../http.connector";
+import { merge } from "lodash";
 
-export const createCommon = async (http: HttpConnector): Promise<Common> => {
-  const body: CreateCommonPayload = {
+export const createCommon = async (
+  http: HttpConnector,
+  _common?: Partial<CreateCommonPayload>
+): Promise<Common> => {
+  const def: CreateCommonPayload = {
     userId: "",
     name: faker.company.name(),
     image: faker.image.imageUrl(),
@@ -30,9 +34,7 @@ export const createCommon = async (http: HttpConnector): Promise<Common> => {
     },
   };
 
-  const res = await http.post("/commons/create", body);
+  const common = merge(def, _common);
 
-  console.log({ res });
-
-  return res as any;
+  return http.post("/commons/create", common);
 };

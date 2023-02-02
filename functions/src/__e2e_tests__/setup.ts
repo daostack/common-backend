@@ -1,7 +1,10 @@
 import { Context } from "mocha";
 
 import { http } from "./http.connector";
+import { resetDB } from "./utils/db";
 import { createUser } from "./utils/user";
+
+import { test } from "./index.test";
 
 export type InjectableContext = Readonly<{
   // properties injected using the Root Mocha Hooks
@@ -15,6 +18,7 @@ export const mochaHooks = (): Mocha.RootHookObject => {
     async beforeAll(this: Mocha.Context) {
       const context: InjectableContext = {};
 
+      await resetDB();
       await createUser(http);
 
       Object.assign(this, context);
@@ -24,8 +28,8 @@ export const mochaHooks = (): Mocha.RootHookObject => {
       // the contents of the Before Each hook
     },
 
-    afterAll(this: TestContext) {
-      // the contents of the After All hook
+    async afterAll(this: TestContext) {
+      await test.cleanup();
     },
 
     afterEach(this: TestContext) {

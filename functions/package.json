@@ -10,7 +10,7 @@
   },
   "scripts": {
     "test-old": "NODE_ENV=test mocha --check-leaks -r ts-node/register -r tsconfig-paths/register \"src/__tests__/**/*.spec.ts\"",
-    "test-e2e": "NODE_ENV=test mocha src/__e2e_tests__/commons.test.ts",
+    "test-e2e": "NODE_ENV=test FIRESTORE_EMULATOR_HOST=localhost:8080 mocha src/__e2e_tests__/commons.test.ts",
     "test": "mocha --reporter spec",
     "emulate": "NODE_ENV=local FIRESTORE_EMULATOR_HOST=localhost:8080 firebase emulators:start --only firestore",
     "dev": "npx tsc -w",

@@ -1,5 +1,3 @@
-const testCreator = require("firebase-functions-test");
-
-export const test = testCreator({
+export const test = require("firebase-functions-test")({
   projectId: "common-dev-dea4e",
 });
