@@ -13,10 +13,13 @@ import {
   search,
   deactivate,
   immediateContribution,
-  setSupportersFlow
+  setSupportersFlow,
+  markFeedObjectSeenForUser
 } from './controllers';
 
 const commonsRouter = commonRouter();
+
+commonsRouter.post('/mark-feed-object-seen-for-user', markFeedObjectSeenForUser);
 
 commonsRouter.post('/create', create);
 
