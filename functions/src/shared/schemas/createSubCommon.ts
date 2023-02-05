@@ -20,7 +20,7 @@ export const createSubCommon = createCommonDataValidationScheme.pick(
 
     circleId: string().uuid().required(),
 
-    unstructuredRules: array().of(unstructuredRule).min(1).max(32).required()
+    unstructuredRules: array().of(unstructuredRule).max(32).default([])
   })).noUnknown(true);
 
 export type CreateSubCommonPayload = InferType<typeof createSubCommon>;
