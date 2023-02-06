@@ -138,7 +138,7 @@ describe("discussions", () => {
       });
     });
 
-    describe("hide discussion", () => {
+    describe("hide discussion (no report)", () => {
       before(async () => {
         await hideItem(
           discussionId,
