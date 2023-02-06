@@ -10,13 +10,14 @@ import { ACTIONS } from '../../shared/enums/governance/ACTIONS';
 import { MODERATION_TYPES } from '../../shared/enums/MODERATION_TYPES';
 import { hasPermission } from '../../users/business';
 import { governanceDb } from '../../governance/db';
+import { getItemCommonId } from '../util/items';
 
 
-export const hideContent = async (hideContentPayload: HideContentPayload) => {
+export const hideContent = async (hideContentPayload: HideContentPayload, userId: string) => {
 
-  const validatedHideContentPayload = await hideContentDataValidationScheme.validate(hideContentPayload);
+  const  { itemId, type } = await hideContentDataValidationScheme.validate(hideContentPayload);
 
-  const { itemId, userId, type, commonId } = validatedHideContentPayload;
+  const commonId = await getItemCommonId(itemId, type);
 
   const commonMember = await CommonMembersSubcollectionDb.get({ commonId, userId }, true)
 

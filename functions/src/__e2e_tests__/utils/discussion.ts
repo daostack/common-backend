@@ -42,6 +42,7 @@ export const createDiscussion = async (
   return res as Discussion;
 };
 
+
 export const postDiscussionMessage = async (
   discussionId: string,
   text: string,
@@ -81,6 +82,11 @@ export const editDiscussion = async (
   /* eslint-enable */
 
   return res as Discussion;
+};
+
+export const getDiscussion = async (discussionId: string): Promise<Discussion> => {
+  const discussion = await getDoc<Discussion>("discussion", discussionId);
+  return discussion;
 };
 
 export const readFullDiscussion = async (discussionId: string) => {

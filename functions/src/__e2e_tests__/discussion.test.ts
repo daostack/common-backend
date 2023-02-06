@@ -4,6 +4,8 @@ import "../util/logger";
 import { successMessage as MESSAGE_CREATED_SUCCESS } from "../discussion/controllers/discussionMessage/create";
 import { successMessage as MESSAGE_UPDATED_SUCCESS } from "../discussion/controllers/discussionMessage/update";
 // import { successMessage as DISCUSSION_CREATED_SUCCESS } from "../discussion/controllers/discussion/create";
+import { MODERATION_TYPES } from "../shared/enums/MODERATION_TYPES";
+import { MODERATION_FLAGS } from "../shared/enums/MODERATION_FLAGS";
 
 import { alice } from "./utils/mocked.users";
 import { initCommon } from "./utils/init";
@@ -12,16 +14,20 @@ import {
   createDiscussion,
   editDiscussion,
   editDiscussionMessage,
+  getDiscussion,
   postDiscussionMessage,
   readFullDiscussion,
 } from "./utils/discussion";
+import { hideItem, showItem } from "./utils/moderate";
 
 describe("discussions", () => {
-  const http = new HttpConnector(alice);
+  const httpAlice = new HttpConnector(alice);
+  // const httpBob = new HttpConnector(bob);
+
   let commonId: string;
 
   before(async () => {
-    const common = await initCommon(http);
+    const common = await initCommon(httpAlice);
     commonId = common.commonId;
   });
 
@@ -50,7 +56,7 @@ describe("discussions", () => {
         commonId,
         DISCUSSION.title,
         DISCUSSION.message,
-        http
+        httpAlice
       );
       discussionId = create.id;
 
@@ -61,9 +67,9 @@ describe("discussions", () => {
       const msg = await postDiscussionMessage(
         discussionId,
         MESSAGE_TEXT,
-        http.logged.uid,
+        httpAlice.logged.uid,
         commonId,
-        http
+        httpAlice
       );
 
       messageId = msg.id;
@@ -77,10 +83,12 @@ describe("discussions", () => {
       expect(discussion.discussion.title).to.be.eq(DISCUSSION.title);
       expect(discussion.discussion.message).to.be.eq(DISCUSSION.message);
       expect(discussion.discussion.editedAt).to.be.undefined;
-
+      expect(discussion.discussion.moderation).to.be.undefined;
+      
       expect(discussion.messages.length).to.be.eq(1);
       expect(discussion.messages[0].id).to.be.eq(messageId);
       expect(discussion.messages[0].text).to.be.eq(MESSAGE_TEXT);
+
     });
 
     describe("edit discussion", () => {
@@ -89,7 +97,7 @@ describe("discussions", () => {
           discussionId,
           DISCUSSION_2.title,
           DISCUSSION_2.message,
-          http
+          httpAlice
         );
 
         // expect(discussion.message).toBe(DISCUSSION_UPDATED_SUCCESS);
@@ -114,8 +122,8 @@ describe("discussions", () => {
         const msg = await editDiscussionMessage(
           messageId,
           MESSAGE_TEXT_2,
-          http.logged.uid,
-          http
+          httpAlice.logged.uid,
+          httpAlice
         );
 
         expect(msg.message).to.be.eq(MESSAGE_UPDATED_SUCCESS);
@@ -129,5 +137,39 @@ describe("discussions", () => {
         expect(discussion.messages[0].text).to.be.eq(MESSAGE_TEXT_2);
       });
     });
+
+    describe("hide discussion", () => {
+      before(async () => {
+        await hideItem(
+          discussionId,
+          MODERATION_TYPES.discussion,
+          httpAlice
+        );
+      })
+
+      it('is hidden', async () => {
+        const discussion = await getDiscussion(discussionId);
+
+        expect(discussion.moderation).to.not.be.undefined;
+        expect(discussion.moderation?.flag).to.be.eq(MODERATION_FLAGS.hidden);
+      })
+
+      describe('unhide', () => {
+        before(async () => {
+          await showItem(
+            discussionId,
+            MODERATION_TYPES.discussion,
+            httpAlice
+          );
+        })
+
+        it('is shown', async () => {
+          const discussion = await getDiscussion(discussionId);
+
+          expect(discussion.moderation).to.not.be.undefined;
+          expect(discussion.moderation?.flag).to.be.eq(MODERATION_FLAGS.visible);
+        })
+      })
+    })
   });
 });
