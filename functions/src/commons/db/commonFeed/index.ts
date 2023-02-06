@@ -1,6 +1,6 @@
 
 import { add } from './add';
-import { get } from './get';
+import { getByObjectId, get } from './get';
 import { update } from './update';
 import { deleteCommonFeedObject } from './delete';
 
@@ -8,6 +8,7 @@ import { deleteCommonFeedObject } from './delete';
 export const commonFeedDb = {
     add,
     get,
+    getByObjectId,
     update,
     delete: deleteCommonFeedObject
 };

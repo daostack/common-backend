@@ -24,4 +24,27 @@ async function get(id: string, commonId: string, throws: boolean) {
     return commonFeedObject[0]?.data();
 }
 
-export { get }
+
+/**
+ * 
+ * @param getByObjectId the id of the doc type - the id of the feed object
+ */
+async function getByObjectId(id: string, commonId: string, throws: true): Promise<CommonFeedObject | never>;
+async function getByObjectId(id: string, commonId: string, throws: false): Promise<CommonFeedObject | undefined>;
+async function getByObjectId(id: string, commonId: string, throws: boolean) {
+    if (!id) return undefined;
+    if (!commonId) return undefined;
+
+    const commonFeedObject = (await CommonFeedSubcollection(commonId)
+        .doc(id)
+        .get());
+
+    if (throws === true) {
+        if (commonFeedObject) return commonFeedObject.data() as CommonFeedObject
+        else throw new NotFoundError(id, 'CommonFeedObject');
+    };
+
+    return commonFeedObject?.data();
+}
+
+export { get, getByObjectId }
