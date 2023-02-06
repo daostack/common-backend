@@ -6,6 +6,7 @@
   "scripts": {
     "emulate": "NODE_ENV=local FIRESTORE_EMULATOR_HOST=localhost:8080 firebase emulators:start --inspect-functions",
     "up": "sudo docker-compose up",
+    "log": "npx firebase-logging --project=common-dev-dea4e --freq=1500 --n=10 --func ",
     "deploy:dev": "npm run use:dev && ../env/env.sh -check && firebase deploy --only functions",
     "deploy:staging": "npm run use:staging && ../env/env.sh -check && firebase deploy --only functions",
     "deploy:production": "npm run use:production && ../env/env.sh -check && firebase deploy --only functions",
@@ -18,6 +19,7 @@
   "license": "ISC",
   "devDependencies": {
     "firebase": "^9.16.0",
+    "firebase-logging": "^1.0.16",
     "firebase-tools": "^11.21.0"
   }
 }
