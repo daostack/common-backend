@@ -7,6 +7,6 @@ export interface InitResult {
 
 /** setup a common */
 export const initCommon = async (http: HttpConnector): Promise<InitResult> => {
-  const common = await createCommon(http);
+  const common = await createCommon({}, http);
   return { commonId: common.id };
 };

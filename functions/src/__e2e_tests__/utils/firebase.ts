@@ -26,16 +26,12 @@ export function transformFirebaseDataList<T>(data: QuerySnapshot) {
 
 export const getCollection = (collection: string) => {
   const db = getFirestore();
-  return db.collection(collection);
+  const converter = firestoreDataConverter<TexImageSource>();
+  return db.collection(collection).withConverter(converter);
 };
 
 export const getDoc = async <T>(collection: string, id: string): Promise<T> => {
-  const converter = firestoreDataConverter<TexImageSource>();
-
-  const snapshot = await getCollection(collection)
-    .withConverter(converter)
-    .doc(id)
-    .get();
+  const snapshot = await getCollection(collection).doc(id).get();
 
   const doc = await transformFirebaseDataSingle<T>(snapshot);
   return doc;

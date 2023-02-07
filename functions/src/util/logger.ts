@@ -63,6 +63,7 @@ export const logger = pino({
         colorize: true,
         translateTime: "SYS:dd-mm-yyyy HH:MM:ss",
         ignore: "pid,hostname",
+        messageOnly: true
       },
     }
   })

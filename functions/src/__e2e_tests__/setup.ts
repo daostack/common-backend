@@ -5,10 +5,13 @@ import { resetDB } from "./utils/db";
 import { createUser } from "./utils/user";
 
 import { test } from "./index.test";
+import { logger } from "../util/logger";
 
 export type InjectableContext = Readonly<{
   // properties injected using the Root Mocha Hooks
 }>;
+
+logger.level = "info";
 
 // TestContext will be used by all the test
 export type TestContext = Mocha.Context & Context;

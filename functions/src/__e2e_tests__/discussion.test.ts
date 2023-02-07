@@ -1,6 +1,5 @@
 import { expect } from "chai";
 
-import "../util/logger";
 import { successMessage as MESSAGE_CREATED_SUCCESS } from "../discussion/controllers/discussionMessage/create";
 import { successMessage as MESSAGE_UPDATED_SUCCESS } from "../discussion/controllers/discussionMessage/update";
 // import { successMessage as DISCUSSION_CREATED_SUCCESS } from "../discussion/controllers/discussion/create";
@@ -84,11 +83,10 @@ describe("discussions", () => {
       expect(discussion.discussion.message).to.be.eq(DISCUSSION.message);
       expect(discussion.discussion.editedAt).to.be.undefined;
       expect(discussion.discussion.moderation).to.be.undefined;
-      
+
       expect(discussion.messages.length).to.be.eq(1);
       expect(discussion.messages[0].id).to.be.eq(messageId);
       expect(discussion.messages[0].text).to.be.eq(MESSAGE_TEXT);
-
     });
 
     describe("edit discussion", () => {
@@ -109,7 +107,7 @@ describe("discussions", () => {
         expect(discussion.discussion.title).to.be.eq(DISCUSSION_2.title);
         expect(discussion.discussion.message).to.be.eq(DISCUSSION_2.message);
         expect(discussion.discussion.editedAt).to.not.be.undefined;
-        expect(discussion.discussion.editedAt?.seconds).to.be.a('number');
+        expect(discussion.discussion.editedAt?.seconds).to.be.a("number");
 
         expect(discussion.messages.length).to.be.eq(1);
         expect(discussion.messages[0].id).to.be.eq(messageId);
@@ -140,36 +138,30 @@ describe("discussions", () => {
 
     describe("hide discussion (no report)", () => {
       before(async () => {
-        await hideItem(
-          discussionId,
-          MODERATION_TYPES.discussion,
-          httpAlice
-        );
-      })
+        await hideItem(discussionId, MODERATION_TYPES.discussion, httpAlice);
+      });
 
-      it('is hidden', async () => {
+      it("is hidden", async () => {
         const discussion = await getDiscussion(discussionId);
 
         expect(discussion.moderation).to.not.be.undefined;
         expect(discussion.moderation?.flag).to.be.eq(MODERATION_FLAGS.hidden);
-      })
+      });
 
-      describe('unhide', () => {
+      describe("unhide", () => {
         before(async () => {
-          await showItem(
-            discussionId,
-            MODERATION_TYPES.discussion,
-            httpAlice
-          );
-        })
+          await showItem(discussionId, MODERATION_TYPES.discussion, httpAlice);
+        });
 
-        it('is shown', async () => {
+        it("is shown", async () => {
           const discussion = await getDiscussion(discussionId);
 
           expect(discussion.moderation).to.not.be.undefined;
-          expect(discussion.moderation?.flag).to.be.eq(MODERATION_FLAGS.visible);
-        })
-      })
-    })
+          expect(discussion.moderation?.flag).to.be.eq(
+            MODERATION_FLAGS.visible
+          );
+        });
+      });
+    });
   });
 });

@@ -41,8 +41,9 @@ export class HttpConnector {
       .set("authorization", JSON.stringify(_logged || this.logged));
 
     if (res.error) {
-      console.error(res);
-      throw new Error(res.error);
+      logger.error(
+        new Error(`Error on request at ${subpath}: ${res.error.message}`)
+      );
     }
 
     return res.body;
