@@ -5,6 +5,7 @@ export enum ERROR_CODES {
     UncaughtError = 'UncaughtError',
     ValidationError = 'ValidationError',
     ArgumentError = 'ArgumentError',
+    ArgumentDuplicatedError = 'ArgumentDuplicatedError',
     ArgumentNullError = 'ArgumentNullError',
     AuthenticationError = 'AuthenticationError',
     AlreadyExists = 'AlreadyExists',
