@@ -31,9 +31,9 @@ export const markFeedObjectSeenForUser = async ({
         }, commonId)
     }
 
-    if (feedObjectUserUnique.lastSeen.id !== lastSeenId) {
+    if (feedObjectUserUnique?.lastSeen?.id !== lastSeenId) {
         if (type !== LastSeenEntity.DiscussionMessage) throw "Not implemented"
-        const currentLastSeenObject = await discussionMessageDb.getDiscussionMessage(feedObjectUserUnique.lastSeen.id, false)
+        const currentLastSeenObject = feedObjectUserUnique?.lastSeen?.id ? await discussionMessageDb.getDiscussionMessage(feedObjectUserUnique?.lastSeen?.id, false) : null
         const nextLastSeenObject = await discussionMessageDb.getDiscussionMessage(lastSeenId, true)
 
         if (currentLastSeenObject) {
