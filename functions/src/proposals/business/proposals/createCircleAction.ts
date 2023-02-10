@@ -24,6 +24,10 @@ export const createCircleAction = async (args: CreateCircleActionArgs, transacti
 
     const governance = await governanceDb.transactional.get({ commonId, transaction }, true)
 
+    const allCircleNames = Object.values(governance.circles).map(circle => circle.name.toLowerCase())
+
+    if (allCircleNames.find(existingCircleName => existingCircleName === args.circleDefinition.name.toLowerCase())) throw { msg: "Name must be unique", args }
+
     validateCreateCircle(governance, args)
 
     const modifiedCircles = Object.assign({}, governance.circles);
