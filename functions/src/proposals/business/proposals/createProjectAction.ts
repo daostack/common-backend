@@ -29,7 +29,7 @@ export const createProjectAction = async (args: CreateProjectActionArgs) => {
         }
     })
 
-    const newCircleArgsCopy = JSON.parse(JSON.stringify(newCircleArgs)) as CreateProjectActionArgs['newCircleArgs']
+    const newCircleArgsCopy = JSON.parse(JSON.stringify({ ...newCircleArgs, type: CIRCLE_TYPES.project })) as CreateProjectActionArgs['newCircleArgs']
 
     Object.values(governance.circles).forEach(circle => {
         if (circle.hierarchy === null) return
