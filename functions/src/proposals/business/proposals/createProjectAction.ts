@@ -4,6 +4,7 @@ import { createSubcommon } from "../../../commons/services/createSubcommon";
 import { governanceDb } from "../../../governance/db";
 import { db } from "../../../settings";
 import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES";
+import { CIRCLE_TYPES } from "../../../shared/interfaces/governance/Circles";
 import { CreateProjectActionArgs } from "../../../shared/schemas/governance/createProject";
 import { createEvent } from "../../../util/db/eventDbService";
 import { assignCircleToMemberAction } from "./assignCircleToMemberAction";
@@ -44,6 +45,8 @@ export const createProjectAction = async (args: CreateProjectActionArgs) => {
             }
         }
     })
+
+    newCircleArgsCopy.circleDefinition.type = CIRCLE_TYPES.project;
 
     const newProjectCircle = await db.runTransaction(async transaction => {
         return await createCircleAction({ ...newCircleArgsCopy, commonId }, transaction);
