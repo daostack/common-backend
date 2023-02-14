@@ -26,8 +26,8 @@ describe("discussions", () => {
   let commonId: string;
 
   before(async () => {
-    const common = await initCommon(httpAlice);
-    commonId = common.commonId;
+    const { common } = await initCommon({}, httpAlice);
+    commonId = common.id;
   });
 
   it("create", async () => {

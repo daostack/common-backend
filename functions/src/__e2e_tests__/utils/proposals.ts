@@ -30,7 +30,7 @@ export const createNewProjectProposal = (
     subcommonDefinition: subcommon,
     newCircleArgs: {
       circleDefinition: {
-        name: "TS p 1",
+        name: "Circle 0",
         allowedActions: {},
         allowedProposals: {},
         assignProposalDefinition: {

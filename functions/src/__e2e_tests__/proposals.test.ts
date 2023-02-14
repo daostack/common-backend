@@ -20,21 +20,21 @@ describe.only("proposals", () => {
 
   before(async () => {
     const { common: _common, governance: _governance } = await initCommon(
-      {},
+      { name: COMMON_NAME },
       httpAlice
     );
 
     common = _common;
     commonGovernance = _governance;
 
-    const proposal = await createNewProjectProposal();
+    // const proposal = await createNewProjectProposal();
   });
 
-  it("", async () => {
+  it("created the common", async () => {
     expect(common.name).to.be.eq(COMMON_NAME);
   });
 
-  describe("create project", () => {
+  describe("create project as action", () => {
     const PROJECT_NAME = "Development";
     let project: Common;
 
@@ -48,7 +48,7 @@ describe.only("proposals", () => {
       );
     });
 
-    it("created it", () => {
+    it("created the project", () => {
       expect(project).to.not.be.undefined;
       expect(project.name).to.be.eq(PROJECT_NAME);
     });

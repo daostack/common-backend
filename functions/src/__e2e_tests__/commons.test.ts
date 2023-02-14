@@ -11,7 +11,7 @@ import { HttpConnector } from "./http.connector";
 import { alice } from "./utils/mocked.users";
 import { getGovernance } from "./utils/governance";
 
-describe.only("common", () => {
+describe("common", () => {
   const COMMON_NAME = "My Common";
   const httpAlice = new HttpConnector(alice);
 
