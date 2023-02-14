@@ -1,13 +1,9 @@
 import { faker } from "@faker-js/faker";
 
-import { Common } from "../../shared/interfaces/commons/Common";
-import { CURRENCIES } from "../../shared/enums/CURRENCIES";
-import { CreateCommonPayload } from "../../shared/types/CreateCommonPayload";
-import { UnstructuredRules } from "../../shared/schemas/governance/governanceTemplate/unstructuredRules";
+import { CreateCommonPayload, CreateProjectActionArgs, CURRENCIES, UnstructuredRules, Common } from "../../shared";
 
 import { HttpConnector } from "../http.connector";
 import { merge } from "lodash";
-import { CreateProjectActionArgs } from "../../shared/schemas/governance/createProject";
 
 export const createCommon = async (
   _common: Partial<CreateCommonPayload>,
