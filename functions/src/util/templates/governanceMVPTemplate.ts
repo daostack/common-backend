@@ -1,5 +1,5 @@
 import { GovernanceTemplate } from "../../shared/schemas/governance/governanceTemplate/governanceTemplate";
-import { Proposals } from "../../shared/schemas/governance/governanceTemplate/proposals";
+import { ProposalsCreate } from "../../shared/schemas/governance/governanceTemplate/proposals";
 
 export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
   return {
@@ -223,6 +223,6 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
         "local": {},
         "limitations": {}
       }
-    } as Partial<Proposals>
+    } as Partial<ProposalsCreate>
   } as GovernanceTemplate
 }

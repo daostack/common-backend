@@ -39,10 +39,7 @@ describe("common", () => {
       const circle = commonGovernance.circles[0];
       if (!circle) throw new Error("circle undefined");
 
-      project = await createProject(
-        { name: PROJECT_NAME, commonId: common.id, circleId: circle.id },
-        httpAlice
-      );
+      project = await createProject(common.id, {}, httpAlice);
     });
 
     it("created it", () => {

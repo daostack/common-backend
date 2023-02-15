@@ -1,6 +1,13 @@
 import { faker } from "@faker-js/faker";
 
-import { CreateCommonPayload, CreateProjectActionArgs, CURRENCIES, UnstructuredRules, Common } from "../../shared";
+import {
+  CreateCommonPayload,
+  CreateProjectActionArgs,
+  CURRENCIES,
+  UnstructuredRulesCreate,
+  Common,
+  CIRCLE_TYPES,
+} from "../../shared";
 
 import { HttpConnector } from "../http.connector";
 import { merge } from "lodash";
@@ -42,7 +49,7 @@ export const createProject = async (
   project: Partial<CreateProjectActionArgs>,
   http: HttpConnector
 ): Promise<Common> => {
-  const unstructuredRules: UnstructuredRules = (project.subcommonDefinition &&
+  const unstructuredRules: UnstructuredRulesCreate = (project.subcommonDefinition &&
     project.subcommonDefinition.unstructuredRules) || [
     {
       title: "Rule 1",
@@ -65,10 +72,19 @@ export const createProject = async (
     unstructuredRules,
   };
 
+  const circleDefinition: CreateProjectActionArgs["newCircleArgs"]["circleDefinition"] =
+    {
+      name: `A circle for for common ${commonId}`,
+      type: CIRCLE_TYPES.project,
+      allowedActions: {},
+      allowedProposals: {},
+      hierarchy: null,
+    };
+
   const newCircleArgs: CreateProjectActionArgs["newCircleArgs"] = {
-    circleDefinition: ,
+    circleDefinition,
     existingCircleChanges: [],
-    includeInProposals: []
+    includeInProposals: [],
   };
 
   const def: CreateProjectActionArgs = {

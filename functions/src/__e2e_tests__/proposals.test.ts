@@ -43,7 +43,8 @@ describe.only("proposals", () => {
       if (!circle) throw new Error("circle undefined");
 
       project = await createProject(
-        { name: PROJECT_NAME, commonId: common.id, circleId: circle.id },
+        common.id,
+        {},
         httpAlice
       );
     });
