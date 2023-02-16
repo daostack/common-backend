@@ -47,7 +47,7 @@ describe.only("proposals", () => {
     before(async () => {
       project = await createProject(
         common.id,
-        {},
+        { subcommonDefinition: {name: PROJECT_NAME}},
         leaders.id,
         httpAlice
       );

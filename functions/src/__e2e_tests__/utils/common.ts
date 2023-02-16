@@ -14,6 +14,14 @@ import { createProjectAction } from "../../proposals/business/proposals/createPr
 import { HttpConnector } from "../http.connector";
 import { merge } from "lodash";
 
+export type RecursivePartial<T> = {
+  [P in keyof T]?: T[P] extends (infer U)[]
+    ? RecursivePartial<U>[]
+    : T[P] extends object
+    ? RecursivePartial<T[P]>
+    : T[P];
+};
+
 export const createCommon = async (
   _common: Partial<CreateCommonPayload>,
   http: HttpConnector
@@ -46,22 +54,26 @@ export const createCommon = async (
   return http.post("/commons/create", common);
 };
 
-export type CreateProjectResult = Awaited<ReturnType<typeof createProjectAction>>;
+export type CreateProjectResult = Awaited<
+  ReturnType<typeof createProjectAction>
+>;
 
 export const createProject = async (
   commonId: string,
-  project: Partial<CreateProjectActionArgs>,
+  project: RecursivePartial<CreateProjectActionArgs>,
   canAssignCircleId: string,
   http: HttpConnector
 ): Promise<CreateProjectResult> => {
   const unstructuredRules: UnstructuredRulesCreate =
-    (project.subcommonDefinition &&
-      project.subcommonDefinition.unstructuredRules) || [
-      {
-        title: "Rule 1",
-        definition: "Follow Rule 1",
-      },
-    ];
+    project.subcommonDefinition && project.subcommonDefinition.unstructuredRules
+      ? (project.subcommonDefinition
+          .unstructuredRules as UnstructuredRulesCreate)
+      : [
+          {
+            title: "Rule 1",
+            definition: "Follow Rule 1",
+          },
+        ];
 
   const subcommonDefinition: CreateProjectActionArgs["subcommonDefinition"] = {
     name: faker.company.name(),
