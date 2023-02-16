@@ -1,5 +1,4 @@
 import { GovernanceTemplate } from "../../shared/schemas/governance/governanceTemplate/governanceTemplate";
-import { ProposalsCreate } from "../../shared/schemas/governance/governanceTemplate/proposals";
 
 export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
   return {
@@ -104,6 +103,7 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           "RECEIVE_REPORT_PROPOSAL_NOTIFICATION": true,
           "UPDATE_COMMON": true,
           "CREATE_SUBCOMMON": true,
+          "CREATE_PROJECT": true,
           "LEAVE_CIRCLE": true
         },
         "allowedProposals": {
@@ -223,6 +223,6 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
         "local": {},
         "limitations": {}
       }
-    } as Partial<ProposalsCreate>
-  } as GovernanceTemplate
+    }
+  }
 }

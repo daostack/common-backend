@@ -1,9 +1,9 @@
 import { expect } from "chai";
 
-import { Common } from "../shared/interfaces/commons/Common";
-import { Governance } from "../shared/interfaces/governance/Governance";
+import { Circle, Common, Governance } from "../shared";
 
-import { createProject } from "./utils/common";
+import { createProject, CreateProjectResult } from "./utils/common";
+import { GovernanceCirclesHelper } from "../util/helpers/GovernanceCirclesHelper";
 
 /** initialize firebase admin in test mode */
 import "./index.test";
@@ -16,7 +16,8 @@ describe.only("proposals", () => {
   const httpAlice = new HttpConnector(alice);
 
   let common: Common;
-  let commonGovernance: Governance;
+  let governance: Governance;
+  let leaders: Circle;
 
   before(async () => {
     const { common: _common, governance: _governance } = await initCommon(
@@ -25,33 +26,36 @@ describe.only("proposals", () => {
     );
 
     common = _common;
-    commonGovernance = _governance;
+    governance = _governance;
 
-    // const proposal = await createNewProjectProposal();
+    const circle = GovernanceCirclesHelper.findByName(governance.circles, 'Leaders')
+    if (!circle) {
+      throw new Error('Circle not found')
+    }
+    leaders = circle;
   });
 
   it("created the common", async () => {
+    expect(leaders).to.not.be.undefined;
     expect(common.name).to.be.eq(COMMON_NAME);
   });
 
   describe("create project as action", () => {
     const PROJECT_NAME = "Development";
-    let project: Common;
+    let project: CreateProjectResult;
 
     before(async () => {
-      const circle = commonGovernance.circles[0];
-      if (!circle) throw new Error("circle undefined");
-
       project = await createProject(
         common.id,
         {},
+        leaders.id,
         httpAlice
       );
     });
 
     it("created the project", () => {
       expect(project).to.not.be.undefined;
-      expect(project.name).to.be.eq(PROJECT_NAME);
+      expect(project.circleProjectSubcommon.name).to.be.eq(PROJECT_NAME);
     });
   });
 });

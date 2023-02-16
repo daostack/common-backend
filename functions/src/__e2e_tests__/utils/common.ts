@@ -9,6 +9,7 @@ import {
   CIRCLE_TYPES,
   ACTIONS,
 } from "../../shared";
+import { createProjectAction } from "../../proposals/business/proposals/createProjectAction";
 
 import { HttpConnector } from "../http.connector";
 import { merge } from "lodash";
@@ -45,18 +46,22 @@ export const createCommon = async (
   return http.post("/commons/create", common);
 };
 
+export type CreateProjectResult = Awaited<ReturnType<typeof createProjectAction>>;
+
 export const createProject = async (
   commonId: string,
   project: Partial<CreateProjectActionArgs>,
+  canAssignCircleId: string,
   http: HttpConnector
-): Promise<Common> => {
-  const unstructuredRules: UnstructuredRulesCreate = (project.subcommonDefinition &&
-    project.subcommonDefinition.unstructuredRules) || [
-    {
-      title: "Rule 1",
-      definition: "Follow Rule 1",
-    },
-  ];
+): Promise<CreateProjectResult> => {
+  const unstructuredRules: UnstructuredRulesCreate =
+    (project.subcommonDefinition &&
+      project.subcommonDefinition.unstructuredRules) || [
+      {
+        title: "Rule 1",
+        definition: "Follow Rule 1",
+      },
+    ];
 
   const subcommonDefinition: CreateProjectActionArgs["subcommonDefinition"] = {
     name: faker.company.name(),
@@ -75,11 +80,35 @@ export const createProject = async (
 
   const circleDefinition: CreateProjectActionArgs["newCircleArgs"]["circleDefinition"] =
     {
-      name: `A circle for for common ${commonId}`,
+      name: `A circle for common ${commonId}`,
       type: CIRCLE_TYPES.project,
       allowedActions: {},
       allowedProposals: {},
       hierarchy: null,
+      assignProposalDefinition: {
+        global: {
+          quorum: 0,
+          weights: [{ circles: [canAssignCircleId], value: 100 }],
+          minApprove: 0,
+          maxReject: 67,
+          votingDuration: 0,
+          discussionDuration: 0,
+        },
+        local: {},
+        limitations: {},
+      },
+      removeProposalDefinition: {
+        global: {
+          quorum: 25,
+          weights: [{ circles: [canAssignCircleId], value: 100 }],
+          minApprove: 50,
+          maxReject: 50,
+          votingDuration: 48,
+          discussionDuration: 48,
+        },
+        local: {},
+        limitations: {},
+      },
     };
 
   const newCircleArgs: CreateProjectActionArgs["newCircleArgs"] = {
@@ -97,5 +126,8 @@ export const createProject = async (
 
   const projectCreate = merge(def, project);
 
-  return http.post("/proposals/action", {args: projectCreate, type: ACTIONS.CREATE_PROJECT });
+  return http.post<CreateProjectResult>("/proposals/action", {
+    args: projectCreate,
+    type: ACTIONS.CREATE_PROJECT,
+  });
 };
