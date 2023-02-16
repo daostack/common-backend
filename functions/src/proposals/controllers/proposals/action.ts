@@ -19,54 +19,62 @@ import { removeCircleFromMemberAction } from '../../business/proposals/removeCir
 
 
 export const action = async (req: Request, res: Response, next: NextFunction) => {
-    await responseExecutor(
-        async () => {
-            const { args, type } = req.body;
+    try {
+        await responseExecutor(
+            async () => {
+                const { args, type } = req.body;
 
-            if (!Object.values(ACTIONS).includes(type)) throw new ArgumentError("Unknown action type", req.body)
+                if (!Object.values(ACTIONS).includes(type)) throw new ArgumentError("Unknown action type", req.body)
 
-            const commonMember = await CommonMembersSubcollectionDb.get({ userId: req.user.uid, commonId: args?.commonId }, true)
+                const commonMember = await CommonMembersSubcollectionDb.get({ userId: req.user.uid, commonId: args?.commonId }, true)
 
-            const governance = await governanceDb.get({ commonId: args.commonId }, true)
+                const governance = await governanceDb.get({ commonId: args.commonId }, true)
 
-            if (!hasPermission({ commonMember, circles: governance.circles, key: type })) throw new CommonError("User not allowed", { type, commonId: args.commonId })
+                if (!hasPermission({ commonMember, circles: governance.circles, key: type })) throw new CommonError("User not allowed", { type, commonId: args.commonId })
 
-            if (type === ACTIONS.CREATE_CIRCLE) {
-                const validatedPayload = await createCircleArgs.validate({ ...args, proposerId: req.user.uid })
-                return await db.runTransaction(async transaction => {
-                    return await createCircleAction(validatedPayload, transaction)
-                });
+                if (type === ACTIONS.CREATE_CIRCLE) {
+                    const validatedPayload = await createCircleArgs.validate({ ...args, proposerId: req.user.uid })
+                    return await db.runTransaction(async transaction => {
+                        return await createCircleAction(validatedPayload, transaction)
+                    });
+                }
+
+                if (type === ACTIONS.LEAVE_CIRCLE) {
+                    const validatedPayload = await removeCircleActionArgs.validate({ ...args, userId: req.user.uid })
+                    return await db.runTransaction(async transaction => {
+                        return await removeCircleFromMemberAction(validatedPayload, transaction)
+                    });
+                }
+
+                if (type === ACTIONS.CREATE_PROJECT) {
+                    const validatedPayload = await createProjectActionArgs.validate({ ...args, userId: req.user.uid })
+                    return await createProjectAction(validatedPayload)
+                }
+
+                if (type === ACTIONS.INVITE_TO_CIRCLE) {
+                    const validatedPayload = await circleInvitationActionArgs.validate({ ...args, inviterId: req.user.uid })
+                    return await inviteToCircleAction(validatedPayload)
+                }
+
+                if (type === ACTIONS.INVITE_TO_COMMON) {
+                    const validatedPayload = await commonInvitationActionArgs.validate({ ...args, inviterId: req.user.uid })
+                    return await inviteToCommonAction(validatedPayload)
+                }
+
+                throw new ArgumentError("Unimplemented type was used", req.body)
+            },
+            {
+                req,
+                res,
+                next,
+                successMessage: `${req.body.type.toString().replace(/_/g, ' ').toLowerCase()} action successfully executed`,
             }
-
-            if (type === ACTIONS.LEAVE_CIRCLE) {
-                const validatedPayload = await removeCircleActionArgs.validate({ ...args, userId: req.user.uid })
-                return await db.runTransaction(async transaction => {
-                    return await removeCircleFromMemberAction(validatedPayload, transaction)
-                });
-            }
-
-            if (type === ACTIONS.CREATE_PROJECT) {
-                const validatedPayload = await createProjectActionArgs.validate({ ...args, userId: req.user.uid })
-                return await createProjectAction(validatedPayload)
-            }
-
-            if (type === ACTIONS.INVITE_TO_CIRCLE) {
-                const validatedPayload = await circleInvitationActionArgs.validate({ ...args, inviterId: req.user.uid })
-                return await inviteToCircleAction(validatedPayload)
-            }
-
-            if (type === ACTIONS.INVITE_TO_COMMON) {
-                const validatedPayload = await commonInvitationActionArgs.validate({ ...args, inviterId: req.user.uid })
-                return await inviteToCommonAction(validatedPayload)
-            }
-
-            throw new ArgumentError("Unimplemented type was used", req.body)
-        },
-        {
-            req,
-            res,
-            next,
-            successMessage: `${req.body.type.toString().replace(/_/g, ' ').toLowerCase()} action successfully executed`,
-        }
-    );
+        );
+    } catch (e) {
+        logger.debug('An error occurred before calling the response executor of the action', {
+            error: e
+          });
+      
+        return next(e);
+    }
 };

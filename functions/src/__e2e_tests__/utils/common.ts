@@ -7,6 +7,7 @@ import {
   UnstructuredRulesCreate,
   Common,
   CIRCLE_TYPES,
+  ACTIONS,
 } from "../../shared";
 
 import { HttpConnector } from "../http.connector";
@@ -94,7 +95,7 @@ export const createProject = async (
     userId: http.logged.uid,
   };
 
-  const common = merge(def, project);
+  const projectCreate = merge(def, project);
 
-  return http.post("/proposals/action", common);
+  return http.post("/proposals/action", {args: projectCreate, type: ACTIONS.CREATE_PROJECT });
 };

@@ -26,6 +26,7 @@ export const createNewProjectProposal = (
   const subcommon = merge(defaultSubcommon, _subcommon);
 
   const args: CreateProjectActionArgs = {
+    userId: "",
     commonId,
     subcommonDefinition: subcommon,
     newCircleArgs: {
@@ -38,7 +39,7 @@ export const createNewProjectProposal = (
             quorum: 0,
             weights: [
               {
-                circles: [2],
+                circles: ['2'],
                 value: 100,
               },
             ],
@@ -55,7 +56,7 @@ export const createNewProjectProposal = (
             quorum: 25,
             weights: [
               {
-                circles: [2],
+                circles: ['2'],
                 value: 100,
               },
             ],
@@ -72,8 +73,10 @@ export const createNewProjectProposal = (
           exclusions: [],
         },
       },
-    },
+      existingCircleChanges: [],
+      includeInProposals: []
+    }
   };
 
-  return http.post("/proposals/create", { type, args });
+  return http.post("/proposals/action", { type, args });
 };

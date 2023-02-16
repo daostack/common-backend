@@ -11,7 +11,7 @@ export type InjectableContext = Readonly<{
   // properties injected using the Root Mocha Hooks
 }>;
 
-logger.level = "error";
+logger.level = "debug";
 
 // TestContext will be used by all the test
 export type TestContext = Mocha.Context & Context;
