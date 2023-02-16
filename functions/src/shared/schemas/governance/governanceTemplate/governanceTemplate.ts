@@ -1,6 +1,6 @@
-import { object, InferType } from 'yup';
+import { object, InferType, array, string } from 'yup';
 import { actions } from './actions';
-import { circles } from './circles';
+import { circle, circles } from './circles';
 import { proposals } from './proposals';
 
 
@@ -13,5 +13,12 @@ export const governanceTemplate = object({
     proposals: proposals.required(),
 }).noUnknown(true)
 
-
 export interface GovernanceTemplate extends InferType<typeof governanceTemplate> { }
+
+export const editGovernanceTemplate = object({
+    circles: array().of(circle.shape({ id: string().required() })).min(1).max(32).required(),
+    actions: actions.required(),
+    proposals: proposals.required(),
+}).noUnknown(true)
+
+export interface EditGovernanceTemplate extends InferType<typeof editGovernanceTemplate> { }

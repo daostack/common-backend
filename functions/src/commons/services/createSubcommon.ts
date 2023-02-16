@@ -4,7 +4,7 @@ import { commonsDb } from '../db/common';
 
 import { COMMON_REGISTERED } from '../../shared/enums/COMMON_REGISTERED';
 import { COMMON_STATE } from '../../shared/enums/COMMON_STATE';
-import { validatedAnCreateGovernance } from '../../governance/business/validatedAnCreateGovernance';
+import { validatedAnCreateGovernance } from '../../governance/business/governanceValidationAndFormat';
 
 import { addCommonMember } from '../business';
 import { CommonMembersSubcollection } from '../db/commonMembers/CommonMembersSubcollection';

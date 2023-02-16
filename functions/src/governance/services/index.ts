@@ -1,5 +1,5 @@
 import { create } from './create'
 import { updateRules } from './updateRules'
-import { updateActions } from './updateActions'
+import { update } from './update'
 
-export const governanceService = { create, updateRules, updateActions }
+export const governanceService = { create, updateRules, update }
