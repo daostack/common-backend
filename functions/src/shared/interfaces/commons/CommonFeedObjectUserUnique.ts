@@ -6,7 +6,7 @@ export enum LastSeenEntity {
 
 export interface CommonFeedObjectUserUnique extends BaseEntity {
     userId: string
-    lastSeen: {
+    lastSeen?: {
         type: LastSeenEntity,
         id: string
     }
