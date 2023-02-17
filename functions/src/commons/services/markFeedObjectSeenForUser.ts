@@ -47,13 +47,12 @@ export const markFeedObjectSeenForUser = async ({
                 }, feedObjectId, userId, commonId)
             }
         }
-    } else {
-        return await commonFeedObjectUserUniqueDb.update({
-            lastSeen: {
-                id: lastSeenId,
-                type
-            },
-            count: 0
-        }, feedObjectId, userId, commonId)
     }
+    return await commonFeedObjectUserUniqueDb.update({
+        lastSeen: {
+            id: lastSeenId,
+            type
+        },
+        count: 0
+    }, feedObjectId, userId, commonId)
 }
