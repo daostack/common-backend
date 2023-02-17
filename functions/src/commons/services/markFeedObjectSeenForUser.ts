@@ -8,16 +8,15 @@ import dayjs from "dayjs";
 
 export const markFeedObjectSeenForUser = async ({
     feedObjectId,
-    feedObjectUserUniqueId,
     commonId,
     lastSeenId,
     userId,
     type
 }: MarkFeedObjectSeenForUser) => {
 
-    await commonFeedDb.get(feedObjectId, commonId, true);
+    await commonFeedDb.getByObjectId(feedObjectId, commonId, true);
 
-    const feedObjectUserUnique = await commonFeedObjectUserUniqueDb.get(feedObjectUserUniqueId, userId, commonId, false);
+    const feedObjectUserUnique = await commonFeedObjectUserUniqueDb.get(feedObjectId, userId, commonId, false);
 
     if (!feedObjectUserUnique) {
         return await commonFeedObjectUserUniqueDb.add({
@@ -32,9 +31,9 @@ export const markFeedObjectSeenForUser = async ({
         }, commonId)
     }
 
-    if (feedObjectUserUnique.lastSeen.id !== lastSeenId) {
+    if (feedObjectUserUnique?.lastSeen?.id !== lastSeenId) {
         if (type !== LastSeenEntity.DiscussionMessage) throw "Not implemented"
-        const currentLastSeenObject = await discussionMessageDb.getDiscussionMessage(feedObjectUserUnique.lastSeen.id, false)
+        const currentLastSeenObject = feedObjectUserUnique?.lastSeen?.id ? await discussionMessageDb.getDiscussionMessage(feedObjectUserUnique?.lastSeen?.id, false) : null
         const nextLastSeenObject = await discussionMessageDb.getDiscussionMessage(lastSeenId, true)
 
         if (currentLastSeenObject) {
@@ -47,14 +46,14 @@ export const markFeedObjectSeenForUser = async ({
                     count: 0
                 }, feedObjectId, userId, commonId)
             }
-        } else {
-            return await commonFeedObjectUserUniqueDb.update({
-                lastSeen: {
-                    id: lastSeenId,
-                    type
-                },
-                count: 0
-            }, feedObjectId, userId, commonId)
         }
+    } else {
+        return await commonFeedObjectUserUniqueDb.update({
+            lastSeen: {
+                id: lastSeenId,
+                type
+            },
+            count: 0
+        }, feedObjectId, userId, commonId)
     }
 }

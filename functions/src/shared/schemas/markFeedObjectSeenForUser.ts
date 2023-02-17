@@ -4,8 +4,6 @@ import { LastSeenEntity } from '../interfaces/commons/CommonFeedObjectUserUnique
 export const markFeedObjectSeenForUser = object({
     feedObjectId: string().uuid().required(),
 
-    feedObjectUserUniqueId: string().uuid().required(),
-
     commonId: string().uuid().required(),
 
     lastSeenId: string().uuid().required(),

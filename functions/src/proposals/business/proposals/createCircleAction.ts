@@ -4,7 +4,7 @@ import { db } from "../../../settings"
 import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES"
 import { PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS"
 import { CreateCircle } from "../../../shared/interfaces/governance/proposals/CreateCircle"
-import { CircleIndex, AllowedProposals, CIRCLE_TYPES } from '../../../shared/interfaces/governance/Circles'
+import { CircleIndex, AllowedProposals, CIRCLE_TYPES, CirclesMap } from '../../../shared/interfaces/governance/Circles'
 import { createEventTransactional } from "../../../util/db/eventDbService"
 import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex"
 import { proposalsDb } from "../../db/proposals"
@@ -17,12 +17,19 @@ import { circleIndexGuard } from "../../../util/circleIndexGuard"
 import { AssignCircle } from "../../../shared/interfaces/governance/proposals/AssignCircle"
 import { CreateCircleActionArgs } from "../../../shared/schemas/governance/createCircle"
 import { Transaction } from 'firebase-admin/firestore';
+import { C, proposalValidationAndFormat } from "../../../governance/business/proposalValidationAndFormat"
+import { assignCircleProposalDefinition, removeCircleProposalDefinition } from "../../../shared/schemas/governance/governanceTemplate/proposals"
+import { isDefined } from "../../../util/isDefined"
 
 
 export const createCircleAction = async (args: CreateCircleActionArgs, transaction: Transaction) => {
     const { circleDefinition, existingCircleChanges, commonId, includeInProposals, type } = args
 
     const governance = await governanceDb.transactional.get({ commonId, transaction }, true)
+
+    const allCircleNames = Object.values(governance.circles).map(circle => circle.name.toLowerCase())
+
+    if (allCircleNames.find(existingCircleName => existingCircleName === args.circleDefinition.name.toLowerCase())) throw { msg: "Name must be unique", args }
 
     validateCreateCircle(governance, args)
 
@@ -177,8 +184,57 @@ export const createCircleAction = async (args: CreateCircleActionArgs, transacti
         }
     })
 
+    const circlesMap: CirclesMap['map'] = Object.entries(modifiedCircles).reduce((prev, [index, circle]) => ({ ...prev, [index]: circle.id }), {})
+    const reverseCirclesMap: Record<string, number> = Object.entries(modifiedCircles).reduce((prev, [index, circle]) => ({ ...prev, [circle.id]: index }), {})
+
+
+    const { assignProposalDefinition, removeProposalDefinition } = circleDefinition
+
+    const unformattedAssignProposalDefinition = await assignCircleProposalDefinition.validate({
+        global: {
+            ...assignProposalDefinition?.global, weights: assignProposalDefinition?.global.weights.map(({ value, circles }) => {
+                return {
+                    circles: circles.map(circleId => {
+                        if (reverseCirclesMap[circleId]) return reverseCirclesMap[circleId]
+                    }), value
+                }
+            }).filter(isDefined)
+        }, local: {}, limitations: {}
+    })
+
+    const unformattedRmoveProposalDefinition = await removeCircleProposalDefinition.validate({
+        global: {
+            ...removeProposalDefinition?.global, weights: removeProposalDefinition?.global?.weights.map(({ value, circles }) => {
+                return {
+                    circles: circles.map(circleId => {
+                        if (reverseCirclesMap[circleId]) return reverseCirclesMap[circleId]
+                    }), value
+                }
+            }).filter(isDefined)
+        }, local: {}, limitations: {}
+    })
+
+    const assignCircleNewCircleProposal = assignProposalDefinition ?
+        proposalValidationAndFormat(circlesMap as C, unformattedAssignProposalDefinition, PROPOSALS.ASSIGN_CIRCLE) : null
+    const removeCircleNewCircleProposal =
+        proposalValidationAndFormat(circlesMap as C, unformattedRmoveProposalDefinition, PROPOSALS.REMOVE_CIRCLE)
+
+    const newProposals = {
+        ...(assignProposalDefinition && {
+            [PROPOSALS.ASSIGN_CIRCLE]: {
+                [newCircle.id]: assignCircleNewCircleProposal
+            }
+        }),
+        ...(removeProposalDefinition && {
+            [PROPOSALS.REMOVE_CIRCLE]: {
+                [newCircle.id]: removeCircleNewCircleProposal
+            }
+        })
+    } as RecursivePartial<Proposals>
+
     await governanceDb.transactional.update(transaction, governance.id, {
-        circles: modifiedCircles
+        circles: modifiedCircles,
+        proposals: newProposals
     })
 
     return newCircle
