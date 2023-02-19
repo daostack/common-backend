@@ -6,16 +6,24 @@ import { get } from './get';
 import { GovernanceCollection } from './GovernanceCollection';
 import { RecursivePartial } from '../../shared/utils/RecursivePartial';
 
-
 type UpdatableGovernanceFields = RecursivePartial<Omit<Governance, 'commonId' | 'createdAt' | 'id'>>
 
+type UpdateGovernanceSettings = {
+    method: 'merge' | 'update';
+}
 
-export const updateGovernance = async (governanceId: string, governanceUpdate: UpdatableGovernanceFields) => {
+export const updateGovernance = async (governanceId: string, governanceUpdate: UpdatableGovernanceFields, settings?: UpdateGovernanceSettings) => {
     await get({ governanceId }, true);
 
     const governanceDoc = { ...governanceUpdate, updatedAt: Timestamp.now(), };
 
-    await GovernanceCollection.doc(governanceId).set(governanceDoc as Governance, { merge: true });
+    const updateMethod = settings?.method ?? 'merge';
+    if (updateMethod === 'update') {
+        // @ts-expect-error - there is an issue with the recursive partial type
+        await GovernanceCollection.doc(governanceId).update(governanceDoc);
+    } else if (updateMethod === 'merge') {
+        await GovernanceCollection.doc(governanceId).set(governanceDoc as Governance, { merge: true });
+    }
 
     return governanceDoc;
 };
