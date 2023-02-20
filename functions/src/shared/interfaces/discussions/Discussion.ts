@@ -1,4 +1,4 @@
-import { Timestamp } from 'firebase-admin/firestore';
+import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { Link } from '../../schemas/link';
 
 import { BaseEntity } from '../BaseEntity';
@@ -71,4 +71,6 @@ export interface Discussion extends BaseEntity {
    * If discussion is attached to a proposal, this field is null.
    */
   circleVisibility: string[] | null;
+
+  hiddenMessageCount?: FieldValue;
 }

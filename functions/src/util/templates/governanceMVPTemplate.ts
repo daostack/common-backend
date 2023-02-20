@@ -15,10 +15,10 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           REPORT_PROPOSAL: true,
           REPORT_MESSAGE: true,
           REPORT_DISCUSSION: true,
-          LEAVE_CIRCLE: true,
+          LEAVE_CIRCLE: true
         },
         allowedProposals: {
-          ASSIGN_CIRCLE: [1],
+          ASSIGN_CIRCLE: [1]
         },
         hierarchy: {
           tier: 0,
@@ -45,12 +45,12 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           RECEIVE_REPORT_MESSAGE_NOTIFICATION: true,
           RECEIVE_REPORT_DISCUSSION_NOTIFICATION: true,
           RECEIVE_REPORT_PROPOSAL_NOTIFICATION: true,
-          LEAVE_CIRCLE: true,
+          LEAVE_CIRCLE: true
         },
         allowedProposals: {
           ASSIGN_CIRCLE: [1, 2],
           REMOVE_CIRCLE: [1, 2],
-          FUNDS_ALLOCATION: true,
+          FUNDS_ALLOCATION: true
         },
         assignProposalDefinition: {
           global: {
@@ -59,10 +59,10 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
             minApprove: 50,
             maxReject: 20,
             votingDuration: 12,
-            discussionDuration: 0,
+            discussionDuration: 0
           },
           local: {},
-          limitations: {},
+          limitations: {}
         },
         removeProposalDefinition: {
           global: {
@@ -71,10 +71,10 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
             minApprove: 50,
             maxReject: 20,
             votingDuration: 48,
-            discussionDuration: 48,
+            discussionDuration: 48
           },
           local: {},
-          limitations: {},
+          limitations: {}
         },
         hierarchy: {
           tier: 10,
@@ -104,14 +104,14 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           UPDATE_COMMON: true,
           CREATE_SUBCOMMON: true,
           LEAVE_CIRCLE: true,
-          CREATE_PROJECT: true,
+          CREATE_PROJECT: true
         },
         allowedProposals: {
           ASSIGN_CIRCLE: [1, 2],
           REMOVE_CIRCLE: [1, 2],
           SURVEY: true,
           FUNDS_ALLOCATION: true,
-          DELETE_COMMON: true,
+          DELETE_COMMON: true
         },
         assignProposalDefinition: {
           global: {
@@ -120,10 +120,10 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
             minApprove: 50,
             maxReject: 20,
             votingDuration: 12,
-            discussionDuration: 0,
+            discussionDuration: 0
           },
           local: {},
-          limitations: {},
+          limitations: {}
         },
         removeProposalDefinition: {
           global: {
@@ -132,10 +132,10 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
             minApprove: 50,
             maxReject: 20,
             votingDuration: 48,
-            discussionDuration: 48,
+            discussionDuration: 48
           },
           local: {},
-          limitations: {},
+          limitations: {}
         },
         hierarchy: {
           tier: 20,
@@ -175,17 +175,17 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           minApprove: 0,
           maxReject: 20,
           votingDuration: 0,
-          discussionDuration: 0,
+          discussionDuration: 0
         },
         local: {
           defaultCircle: 0,
-          optimisticAdmittance: false,
+          optimisticAdmittance: false
         },
         limitations: {
           minFeeOneTime: null,
           minFeeMonthly: null,
-          paymentMustGoThrough: false,
-        },
+          paymentMustGoThrough: false
+        }
       },
       FUNDS_ALLOCATION: {
         global: {
@@ -194,10 +194,10 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           minApprove: 50,
           maxReject: 33,
           votingDuration: 36,
-          discussionDuration: 0,
+          discussionDuration: 0
         },
         local: {},
-        limitations: {},
+        limitations: {}
       },
       SURVEY: {
         global: {
@@ -206,10 +206,10 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           minApprove: 40,
           maxReject: 60,
           votingDuration: 48,
-          discussionDuration: 0,
+          discussionDuration: 0
         },
         local: {},
-        limitations: {},
+        limitations: {}
       },
       DELETE_COMMON: {
         global: {
@@ -218,11 +218,11 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           minApprove: 50,
           maxReject: 20,
           votingDuration: 48,
-          discussionDuration: 0,
+          discussionDuration: 0
         },
         local: {},
-        limitations: {},
-      },
-    },
-  };
-};
+        limitations: {}
+      }
+    } as Partial<Proposals>
+  } as GovernanceTemplate
+}

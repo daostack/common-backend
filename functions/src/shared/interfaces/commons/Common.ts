@@ -90,7 +90,9 @@ export interface Common extends BaseEntity {
     directParent: {
         commonId: string
         circleId: string
-    } | null
+    } | null;
+
+    governanceDocumentUrl?: string
 }
 
 export type CommonUpdate = Partial<Omit<Common, keyof BaseEntity | 'founderId'>>
