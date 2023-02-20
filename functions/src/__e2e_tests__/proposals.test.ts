@@ -11,7 +11,7 @@ import { HttpConnector } from "./http.connector";
 import { alice } from "./utils/mocked.users";
 import { initCommon } from "./utils/init";
 
-describe.only("proposals", () => {
+describe("proposals", () => {
   const COMMON_NAME = "My Common";
   const httpAlice = new HttpConnector(alice);
 
@@ -28,9 +28,12 @@ describe.only("proposals", () => {
     common = _common;
     governance = _governance;
 
-    const circle = GovernanceCirclesHelper.findByName(governance.circles, 'Leaders')
+    const circle = GovernanceCirclesHelper.findByName(
+      governance.circles,
+      "Leaders"
+    );
     if (!circle) {
-      throw new Error('Circle not found')
+      throw new Error("Circle not found");
     }
     leaders = circle;
   });
@@ -47,7 +50,7 @@ describe.only("proposals", () => {
     before(async () => {
       project = await createProject(
         common.id,
-        { subcommonDefinition: {name: PROJECT_NAME}},
+        { subcommonDefinition: { name: PROJECT_NAME } },
         leaders.id,
         httpAlice
       );
