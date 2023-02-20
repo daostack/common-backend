@@ -11,7 +11,7 @@ import { HttpConnector } from "./http.connector";
 import { alice } from "./utils/mocked.users";
 import { initCommon } from "./utils/init";
 
-describe("proposals", () => {
+describe("projects", () => {
   const COMMON_NAME = "My Common";
   const httpAlice = new HttpConnector(alice);
 
