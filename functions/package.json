@@ -9,16 +9,10 @@
     "node": "16"
   },
   "scripts": {
-    "dev": "NODE_ENV=local FIRESTORE_EMULATOR_HOST=localhost:8080 firebase emulators:start",
-    "test": "NODE_ENV=test mocha --check-leaks -r ts-node/register -r tsconfig-paths/register \"src/__tests__/**/*.spec.ts\"",
-    "build": "npm test && tsc -p tsconfig.prod.json",
-    "deploy:dev": "npm run use:dev && ../env/env.sh -check && firebase deploy --only functions",
-    "deploy:staging": "npm run use:staging && ../env/env.sh -check && firebase deploy --only functions",
-    "deploy:production": "npm run use:production && ../env/env.sh -check && firebase deploy --only functions",
-    "use:dev": "firebase use dev && ../env/env.sh -dev",
-    "use:staging": "firebase use staging && ../env/env.sh -stg",
-    "use:production": "firebase use production && ../env/env.sh -prod",
-    "prepare:hooks": "cd .. ; husky install"
+    "test-unit": "NODE_ENV=test mocha \"src/__tests__/**/*.spec.ts\"",
+    "test-e2e": "NODE_ENV=local FIRESTORE_EMULATOR_HOST=localhost:8080 mocha --config ./.mocharc.e2e.js src/__e2e_tests__/**/*.test.ts",
+    "dev": "npx tsc -w",
+    "build": "npm test && tsc -p tsconfig.prod.json"
   },
   "lint-staged": {
     "src/**/*": [
@@ -55,11 +49,13 @@
     "@types/express": "^4.17.15",
     "@types/express-pino-logger": "^4.0.3",
     "@types/google-libphonenumber": "^7.4.23",
+    "@types/ioredis": "^5.0.0",
     "@types/json2csv": "^5.0.3",
     "@types/lodash": "^4.14.191",
     "@types/mocha": "^10.0.1",
-    "@types/node": "^18.7.13",
+    "@types/node": "^18.11.18",
     "@types/sinon": "^10.0.11",
+    "@types/supertest": "^2.0.12",
     "@types/uuid": "^9.0.0",
     "@typescript-eslint/eslint-plugin": "^5.48.1",
     "@typescript-eslint/parser": "^5.47.1",
@@ -73,6 +69,7 @@
     "mocha": "^10.2.0",
     "prettier": "^2.5.1",
     "sinon": "^14.0.2",
+    "supertest": "^6.3.3",
     "ts-node": "^10.9.1",
     "tsconfig-paths": "^4.1.2",
     "typescript": "^4.9.4"
