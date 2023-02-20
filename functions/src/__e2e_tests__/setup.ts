@@ -5,39 +5,13 @@ import { resetDB } from "./utils/db";
 import { createUser } from "./utils/user";
 
 import { test } from "./index.test";
+import { LocalLogger, LogLevel } from "./test.logger";
 
 export type InjectableContext = Readonly<{
   // properties injected using the Root Mocha Hooks
 }>;
 
-/* eslint-disable */
-const localLogger = {
-  debug: (...args: any) => {
-    console.log('[NOTICE] '+args[0]);
-  },
-
-  info: (...args: any) => {
-    console.log('[INFO]   '+args[0]);
-  },
-
-  notice:  (...args: any) => {
-    console.log('[NOTICE] '+args[0]);
-  },
-
-  warn: (...args: any) => {
-    console.warn('[WARN]   '+args[0], args[1]);
-  },
-
-  error: (...args: any) => {
-    console.error('[ERROR]  '+args[0], args[1]);
-  },
-
-  critical: (...args: any) => {
-    console.error('[CRITICAL]'+args[0], args[1]);
-  },
-};
-
-(global as any).logger = localLogger;
+(global as any).logger = new LocalLogger(LogLevel.info, true);
 /* eslint-enable */
 
 // TestContext will be used by all the test
