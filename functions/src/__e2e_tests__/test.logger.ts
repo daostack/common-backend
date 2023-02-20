@@ -7,44 +7,90 @@ export enum LogLevel {
   critical = "critical",
 }
 
+const levelDetails = (_level: LogLevel): { tag: string; num: number } => {
+  if (_level === LogLevel.debug) {
+    return { tag: "DEBUG", num: 0 };
+  }
+  if (_level === LogLevel.info) {
+    return { tag: "INFO", num: 1 };
+  }
+  if (_level === LogLevel.notice) {
+    return { tag: "NOTICE", num: 2 };
+  }
+  if (_level === LogLevel.warn) {
+    return { tag: "WARN", num: 3 };
+  }
+  if (_level === LogLevel.error) {
+    return { tag: "ERROR", num: 4 };
+  }
+  if (_level === LogLevel.critical) {
+    return { tag: "CRITICAL", num: 5 };
+  }
+
+  throw new Error("Unexpected level");
+};
+
 /* eslint-disable */
 export class LocalLogger {
-  public level: LogLevel = LogLevel.info;
-  public context: boolean = true;
+  public msgLevel: LogLevel;
+  public ctxLevel: LogLevel;
 
-  constructor(_level?: LogLevel, _context?: boolean) {
-    this.level = _level || LogLevel.info;
-    this.context = _context || false;
+  constructor(_msgLevel?: LogLevel, _ctxLevel?: LogLevel) {
+    this.msgLevel = _msgLevel || LogLevel.info;
+    this.ctxLevel = _ctxLevel || LogLevel.warn;
   }
 
-  static pretty(tag: string, method: "log" | "warn" | "error", args: any) {
-    const msg = Array.isArray(args) ? args[0] : args;
-    const obj = Array.isArray(args) ? args[1] : undefined;
+  pretty(_level: LogLevel, method: "log" | "warn" | "error", args: any) {
+    const level = levelDetails(_level);
+    const msgConfig = levelDetails(this.msgLevel);
+    const ctxConfig = levelDetails(this.ctxLevel);
 
-    console[method](`[${tag}]: ${msg}`, obj);
+    if (level.num < msgConfig.num) {
+      return;
+    }
+
+    const msg = Array.isArray(args)
+      ? typeof args[0] === "string"
+        ? args[0]
+        : "no-message"
+      : args;
+
+    const obj = Array.isArray(args)
+      ? typeof args[0] !== "string"
+        ? args[0]
+        : args[1]
+      : undefined;
+
+    const showCtx = level.num >= ctxConfig.num;
+
+    if (showCtx) {
+      console[method](`[${level.tag}]: ${msg}`, obj);
+    } else {
+      console[method](`[${level.tag}]: ${msg}`);
+    }
   }
 
-  static debug(...args: any) {
-    this.pretty("DEBUG", "log", args);
+  debug(...args: any) {
+    this.pretty(LogLevel.debug, "log", args);
   }
 
-  static info(...args: any) {
-    this.pretty("INFO", "log", args);
+  info(...args: any) {
+    this.pretty(LogLevel.info, "log", args);
   }
 
-  static notice(...args: any) {
-    this.pretty("NOTICE", "log", args);
+  notice(...args: any) {
+    this.pretty(LogLevel.notice, "log", args);
   }
 
-  static warn(...args: any) {
-    this.pretty("WARN", "warn", args);
+  warn(...args: any) {
+    this.pretty(LogLevel.warn, "warn", args);
   }
 
-  static error(...args: any) {
-    this.pretty("ERROR", "error", args);
+  error(...args: any) {
+    this.pretty(LogLevel.error, "error", args);
   }
 
-  static critical(...args: any) {
-    this.pretty("CRITICAL", "error", args);
+  critical(...args: any) {
+    this.pretty(LogLevel.critical, "error", args);
   }
 }
