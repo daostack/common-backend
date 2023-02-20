@@ -25,7 +25,8 @@ export const updateDiscussion = async (req: Request, res: Response, next: NextFu
           discussionId: validated.discussionId,
         });
 
-      // circle visibility should remain the same
+      /** here, we limit updates to discussion properties. 
+      Discussion visibility should be updated elsewhere. */ 
       return await updateDiscussionService(validated);
     },
     {
