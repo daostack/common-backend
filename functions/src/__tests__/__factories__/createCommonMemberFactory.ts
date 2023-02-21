@@ -14,4 +14,5 @@ export const createCommonMemberFactory =
         userId: user?.uid || v4(),
         circleIds,
         joinedAt: Timestamp.now(),
+        rulesAccepted: true
     })
