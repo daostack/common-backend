@@ -337,16 +337,6 @@
       ]
     },
     {
-      "collectionGroup": "daos",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "name",
-          "order": "ASCENDING"
-        }
-      ]
-    },
-    {
       "collectionGroup": "proposals",
       "queryScope": "COLLECTION",
       "fields": [
