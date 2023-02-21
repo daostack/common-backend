@@ -10,6 +10,7 @@ export const addCommonMember = async (
   common: Common,
   userId: string,
   circleIds: string[],
+  rulesAccepted: boolean
 ) => {
   if (await isCommonMember(common.id, userId, false)) throw new ArgumentError("Already a common member", userId)
 
@@ -21,6 +22,7 @@ export const addCommonMember = async (
       commonMember: {
         circleIds,
         userId,
+        rulesAccepted
       }
     })
 

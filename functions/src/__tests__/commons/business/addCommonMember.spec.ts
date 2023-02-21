@@ -66,7 +66,7 @@ describe("addCommonMember", async () => {
         isCommonMemberStub.withArgs(common.id, user.uid).returns((async () => false)())
 
         try {
-            await addCommonMember(common, user.uid, circles)
+            await addCommonMember(common, user.uid, circles, true)
         } catch (e) {
             expect(e).to.be.an('error').with.property('errorCode', ERROR_CODES.ArgumentError)
         }
@@ -75,7 +75,7 @@ describe("addCommonMember", async () => {
     it('should call `CommonMembersSubcollectionDb.add` if not common member with correct payload', async () => {
         isCommonMemberStub.withArgs(common.id, user.uid).returns((async () => false)())
 
-        await addCommonMember(common, user.uid, circles)
+        await addCommonMember(common, user.uid, circles, true)
 
         expect(addSpy.getCall(0).calledWith(sinon.match({
             commonId: common.id,
@@ -89,7 +89,7 @@ describe("addCommonMember", async () => {
     it('should call `commonsDb.update` if not common member with correct payload', async () => {
         isCommonMemberStub.withArgs(common.id, user.uid).returns((async () => false)())
 
-        await addCommonMember(common, user.uid, circles)
+        await addCommonMember(common, user.uid, circles, true)
 
         expect(updateSpy.calledWith(1, common.id)).to.be.true
     })
@@ -97,7 +97,7 @@ describe("addCommonMember", async () => {
     it('should call `createEvent` with correct payload if not common member', async () => {
         isCommonMemberStub.withArgs(common.id, user.uid).returns((async () => false)())
 
-        await addCommonMember(common, user.uid, circles)
+        await addCommonMember(common, user.uid, circles, true)
 
         expect(eventSpy.calledWith(user.uid, common.id, EVENT_TYPES.COMMON_MEMBER_ADDED)).to.be.true
     })
