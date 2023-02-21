@@ -4,7 +4,7 @@ import { PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
 import { Proposal } from '../../shared/interfaces/proposals/Proposal';
 import { proposalsDb } from '../db/proposals';
 import { ProposalsCollection } from '../db/proposals/ProposalsCollection';
-import { genericWhere } from '../../util/db/genericWhere';
+import { genericWhere } from '../../util/dbutils/genericWhere';
 import { isExpired } from '../business';
 import { db } from '../../settings';
 import dayjs from 'dayjs';

@@ -1,22 +1,18 @@
-import { ACTIONS } from '../../../shared/enums/governance/ACTIONS';
 import { Request, Response, NextFunction } from 'express';
 
 import { responseExecutor } from '../../../util';
 import { ArgumentError, CommonError } from '../../../util/errors';
-
+import { ACTIONS, assignCircleActionArgs, createCircleArgs, createProjectActionArgs, removeCircleActionArgs } from '../../../shared';
+import { governanceDb } from '../../../governance/db';
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
 import { hasPermission } from '../../../users/business';
-import { createCircleAction } from '../../business';
-import { createCircleArgs } from '../../../shared/schemas/governance/createCircle';
+
+import { assignCircleToMemberAction, createCircleAction } from '../../business';
 import { db } from '../../../settings';
-import { createProjectActionArgs } from '../../../shared/schemas/governance/createProject';
 import { createProjectAction } from '../../business/proposals/createProjectAction';
 import { circleInvitationActionArgs, inviteToCircleAction } from '../../business/proposals/inviteToCircleAction';
 import { commonInvitationActionArgs, inviteToCommonAction } from '../../business/proposals/inviteToCommonAction';
-import { governanceDb } from '../../../governance/db';
-import { removeCircleActionArgs } from '../../../shared/schemas/governance/removeCircle';
 import { removeCircleFromMemberAction } from '../../business/proposals/removeCircleFromMemberAction';
-
 
 export const action = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -36,6 +32,13 @@ export const action = async (req: Request, res: Response, next: NextFunction) =>
                     const validatedPayload = await createCircleArgs.validate({ ...args, proposerId: req.user.uid })
                     return await db.runTransaction(async transaction => {
                         return await createCircleAction(validatedPayload, transaction)
+                    });
+                }
+
+                if (type === ACTIONS.ASSIGN_CIRCLE) {
+                    const validatedPayload = await assignCircleActionArgs.validate({ ...args, userId: req.user.uid })
+                    return await db.runTransaction(async transaction => {
+                        return await assignCircleToMemberAction(validatedPayload, transaction)
                     });
                 }
 

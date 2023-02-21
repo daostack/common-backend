@@ -1,17 +1,11 @@
 import * as functions from 'firebase-functions';
+import { Timestamp } from 'firebase-admin/firestore';
 
 import { notifyData } from '../notification/notification'
-import { createNotification } from '../util/db/notificationDbService';
+import { createNotification, genericWhere } from '../util';
 import { eventData } from './event';
-import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES'
 import { ProposalsCollection } from '../proposals/db/proposals/ProposalsCollection';
-import { genericWhere } from '../util/db/genericWhere';
-import { MemberAdmittance } from '../shared/interfaces/governance/proposals/MemberAdmittance';
-import { PROPOSALS } from '../shared/enums/governance/PROPOSALS';
-import { Proposal } from '../shared/interfaces/proposals/Proposal';
-import { IEvent } from '../shared/interfaces/events/IEvent';
-import { Timestamp } from 'firebase-admin/firestore';
-import { RUNTIME_OPTIONS, VPC_CONNECTOR } from '../shared/configs/RUNTIME_OPTIONS';
+import { IEvent, Proposal, PROPOSALS, RUNTIME_OPTIONS, VPC_CONNECTOR, MemberAdmittance, EVENT_TYPES } from '../shared';
 
 /**
  * COMMON_MEMBER_ADDED contains the common data and not the requestToJoin, so we

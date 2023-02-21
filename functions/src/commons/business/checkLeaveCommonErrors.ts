@@ -1,4 +1,4 @@
-import { genericWhere } from '../../util/db/genericWhere';
+import { genericWhere } from '../../util';
 import { CommonMembersSubcollectionDb } from '../db/commonMembers';
 import { governanceDb } from '../../governance/db';
 import { isMatch, merge } from 'lodash';

@@ -15,7 +15,7 @@ import { getPaymentFee } from "./payme/payIn/getPaymentFee";
 import { CONTRIBUTION_SOURCE_TYPE } from "../../shared/enums/CONTRIBUTION_SOURCE_TYPE";
 import { Price } from "../../shared/schemas/price";
 import { PAYMENT_STATUSES } from "../../shared/enums/PAYMENT_STATUSES";
-import { createEvent } from "../../util/db/eventDbService";
+import { createEvent } from "../../util/dbutils/eventDbService";
 import { EVENT_TYPES } from "../../shared/enums/EVENT_TYPES";
 import { getUserFullName } from "../../reports/utils/getUserFullName";
 import { createCommonFeedObject } from "../../commons/business/createCommonFeedObject";

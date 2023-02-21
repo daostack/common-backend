@@ -5,7 +5,7 @@ import { createSeller } from '../business/payme/payOut/createSeller';
 import { createSellerDraft } from '../business/payme/payOut/createSellerDraft';
 import { BankAccountDetailsDb } from '../db/bankAccountDetails';
 import { SellersCollection } from '../db/sellers/SellersCollection';
-import { genericWhere } from '../../util/db/genericWhere';
+import { genericWhere } from '../../util/dbutils/genericWhere';
 import { FUNDING_ALLOCATION_STATUS } from '../../shared/enums/FUNDING_ALLOCATION_STATUS';
 import { FundsAllocation } from '../../shared/interfaces/governance/proposals/FundsAllocation';
 import { Proposal } from '../../shared/interfaces/proposals/Proposal';

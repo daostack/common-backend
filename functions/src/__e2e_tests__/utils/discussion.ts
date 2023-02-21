@@ -7,12 +7,12 @@ import { UpdateDiscussion } from "../../shared/schemas/updateDiscussion";
 
 import { HttpConnector } from "../http.connector";
 
-import { getCollection, getDoc, transformFirebaseDataList } from "./firebase";
+import { Collection, getCollection, getDoc, transformFirebaseDataList } from "./firebase";
 
 export const getDiscussionMessages = async (
   discussionId: string
 ): Promise<DiscussionMessage[]> => {
-  const snapshot = await getCollection("discussionMessage")
+  const snapshot = await getCollection<DiscussionMessage>(Collection.DiscussionMessage)
     .where("discussionId", "==", discussionId)
     .get();
   const messages = transformFirebaseDataList<DiscussionMessage>(snapshot);
@@ -85,12 +85,12 @@ export const editDiscussion = async (
 };
 
 export const getDiscussion = async (discussionId: string): Promise<Discussion> => {
-  const discussion = await getDoc<Discussion>("discussion", discussionId);
+  const discussion = await getDoc<Discussion>(Collection.Discussion, discussionId);
   return discussion;
 };
 
 export const readFullDiscussion = async (discussionId: string) => {
-  const discussion = await getDoc<Discussion>("discussion", discussionId);
+  const discussion = await getDoc<Discussion>(Collection.Discussion, discussionId);
   const messages = await getDiscussionMessages(discussionId);
 
   return { discussion, messages };

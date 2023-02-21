@@ -17,7 +17,7 @@ describe("projects", () => {
 
   let common: Common;
   let governance: Governance;
-  let leaders: Circle;
+  let leadersCircle: Circle;
 
   before(async () => {
     const { common: _common, governance: _governance } = await initCommon(
@@ -28,18 +28,14 @@ describe("projects", () => {
     common = _common;
     governance = _governance;
 
-    const circle = GovernanceCirclesHelper.findByName(
+    leadersCircle = GovernanceCirclesHelper.findByNameThrows(
       governance.circles,
       "Leaders"
     );
-    if (!circle) {
-      throw new Error("Circle not found");
-    }
-    leaders = circle;
   });
 
   it("created the common", async () => {
-    expect(leaders).to.not.be.undefined;
+    expect(leadersCircle).to.not.be.undefined;
     expect(common.name).to.be.eq(COMMON_NAME);
   });
 
@@ -51,7 +47,7 @@ describe("projects", () => {
       project = await createProject(
         common.id,
         { subcommonDefinition: { name: PROJECT_NAME } },
-        leaders.id,
+        leadersCircle.id,
         httpAlice
       );
     });

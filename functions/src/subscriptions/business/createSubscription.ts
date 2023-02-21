@@ -4,7 +4,7 @@ import { createSubscriptionPayment } from '../handlers/createSubscriptionPayment
 import { commonsDb } from '../../commons/db/common';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
-import { createEvent } from '../../util/db/eventDbService';
+import { createEvent } from '../../util/dbutils/eventDbService';
 import { subscriptionDb } from '../db';
 import { CONTRIBUTION_SOURCE_TYPE } from '../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
 import { Price } from '../../shared/schemas/price';

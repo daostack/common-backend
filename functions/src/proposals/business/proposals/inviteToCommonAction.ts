@@ -10,7 +10,7 @@ import { ACTIONS } from "../../../shared/enums/governance/ACTIONS";
 import { CommonInvitation } from "../../../shared/interfaces/invitations/CommonInvitation";
 import { INVITATION_STATUS, INVITATION_TYPES } from "../../../shared/interfaces/invitations/Invitation";
 import { hasPermission } from "../../../users/business";
-import { createEvent } from "../../../util/db/eventDbService";
+import { createEvent } from "../../../util/dbutils/eventDbService";
 import { CommonError } from "../../../util/errors";
 import { invitationsDb } from "../../db/invitations";
 

@@ -1,13 +1,13 @@
 import { db } from "../../../settings"
 import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES"
 import { PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS"
-import { createEvent } from "../../../util/db/eventDbService"
+import { createEvent } from "../../../util/dbutils/eventDbService"
 import { proposalsDb } from "../../db/proposals"
 import { ProposalsCollection } from '../../db/proposals/ProposalsCollection';
 import { DeleteCommon } from "../../../shared/interfaces/governance/proposals/DeleteCommon"
 import { commonsDb } from "../../../commons/db/common"
 import { CommonError } from "../../../util/errors"
-import { genericWhere } from "../../../util/db/genericWhere"
+import { genericWhere } from "../../../util/dbutils/genericWhere"
 import { COMMON_REGISTERED } from "../../../shared/enums/COMMON_REGISTERED"
 import { COMMON_STATE } from "../../../shared/enums/COMMON_STATE"
 

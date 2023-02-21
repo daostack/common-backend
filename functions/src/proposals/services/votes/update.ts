@@ -5,7 +5,7 @@ import { governanceDb } from '../../../governance/db';
 import { db } from '../../../settings';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { UpdateVote } from '../../../shared/schemas/updateVote';
-import { createEvent } from '../../../util/db/eventDbService';
+import { createEvent } from '../../../util/dbutils/eventDbService';
 import { CommonError } from '../../../util/errors';
 import { proposalsDb } from '../../db/proposals';
 import { votesSubcollectionDb } from '../../db/votes';
