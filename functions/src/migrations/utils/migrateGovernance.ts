@@ -1,5 +1,5 @@
 import { commonsDb } from "../../commons/db/common";
-import { validatedAnCreateGovernance } from "../../governance/business/governanceValidationAndFormat";
+import { validatedAnCreateGovernance } from "../../governance/business/validatedAnCreateGovernance";
 import { governanceDb } from "../../governance/db";
 import { governanceService } from "../../governance/services";
 import { CommonMembersSubcollectionDb } from "../../commons/db/commonMembers";

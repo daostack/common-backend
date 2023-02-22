@@ -3,7 +3,7 @@ import { governanceService } from '../services';
 import { NextFunction, Request, Response } from 'express';
 import { string } from 'yup';
 import { governanceDb } from '../db';
-import {  validatedAnEditGovernance } from '../business/governanceValidationAndFormat';
+import {  validatedAnEditGovernance } from '../business/validatedAnCreateGovernance';
 import { userDb } from '../../users/db';
 import { USER_ROLES } from '../../shared/enums/USER_ROLES';
 import { CommonError } from '../../util/errors';

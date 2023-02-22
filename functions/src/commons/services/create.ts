@@ -5,7 +5,7 @@ import { commonsDb } from '../db/common';
 import { COMMON_REGISTERED } from '../../shared/enums/COMMON_REGISTERED';
 import { CreateCommonPayload } from '../../shared/types/CreateCommonPayload';
 import { COMMON_STATE } from '../../shared/enums/COMMON_STATE';
-import { validatedAnCreateGovernance } from '../../governance/business/governanceValidationAndFormat';
+import { validatedAnCreateGovernance } from '../../governance/business/validatedAnCreateGovernance';
 
 import { getGovernanceMVPTemplate } from '../../util/templates/governanceMVPTemplate'
 import { addCommonMember } from '../business';

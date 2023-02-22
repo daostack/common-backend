@@ -1,5 +1,5 @@
 import { v4 } from "uuid";
-import { validatedAnCreateGovernance } from "../../governance/business/governanceValidationAndFormat";
+import { validatedAnCreateGovernance } from "../../governance/business/validatedAnCreateGovernance";
 import { Common } from "../../shared/interfaces/commons/Common";
 import { Governance } from "../../shared/interfaces/governance/Governance";
 import { getGovernanceMVPTemplate } from "../../util/templates/governanceMVPTemplate";
