@@ -6,7 +6,7 @@ import { governanceDb } from '../db';
 import {  validatedAnEditGovernance } from '../business/validatedAnCreateGovernance';
 import { userDb } from '../../users/db';
 import { USER_ROLES } from '../../shared/enums/USER_ROLES';
-import { CommonError } from '../../util/errors';
+import { UnauthorizedError } from '../../util/errors';
 
 export const update = async (req: Request, res: Response, next: NextFunction) => {
     await responseExecutor(
@@ -14,7 +14,7 @@ export const update = async (req: Request, res: Response, next: NextFunction) =>
             const { user: { uid: userId } } = req;
             const { roles } = await userDb.get(userId, true);
             const isAdmin = (roles || []).some(role => role === USER_ROLES.ADMIN);
-            if (!isAdmin) throw new CommonError('User without `admin` role tried to update governance', req);
+            if (!isAdmin) throw new UnauthorizedError()
 
             const commonId = await string().uuid().required().validate(req.body?.id);
             const currentGovernance = await governanceDb.get({ commonId }, true)
