@@ -1,5 +1,5 @@
 import dayjs from "dayjs"
-import { Timestamp } from "firebase-admin/firestore"
+import { FieldValue, Timestamp } from "firebase-admin/firestore"
 import { discussionDb, discussionMessageDb } from "../../discussion/db"
 import { commonFeedDb } from "../db/commonFeed"
 import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique"
@@ -15,7 +15,12 @@ export const incrementFeedObjectCountForUsers = async (discussionMessageId: stri
     const commonMembers = await CommonMembersSubcollectionDb.getMany({ commonId: discussion.commonId });
 
     await Promise.all(commonMembers.map(async member => {
-        if (!member.userId || member.userId === discussionMessage.ownerId) return
+        if (member.userId === discussionMessage.ownerId) {
+            return await commonFeedObjectUserUniqueDb.update({
+                count: 0,
+                lastSeen: FieldValue.delete() as unknown as undefined
+            }, commonFeedObject.id, member.userId, discussion.commonId)
+        }
 
         const feedObjectUserUnique = await commonFeedObjectUserUniqueDb.get(commonFeedObject.id, member.userId, discussion.commonId, false);
 

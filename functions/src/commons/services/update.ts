@@ -18,7 +18,7 @@ export const update = async (payload: CommonUpdatePayload): Promise<CommonUpdate
         const existingCommonWithName = await CommonsCollection
             .orderBy("name")
             .where("name", ">=", updatedName.toUpperCase())
-            .where("name", "<=", updatedName.toUpperCase() + "\uf8ff").get()
+            .where("name", "<=", updatedName.toLowerCase() + "\uf8ff").get()
 
         if (existingCommonWithName.docs.length) {
             throw new CommonError(`common name ${updatedName} already exists`, { statusCode: 409 })
