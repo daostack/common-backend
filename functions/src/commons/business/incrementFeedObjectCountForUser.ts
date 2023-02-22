@@ -15,13 +15,7 @@ export const incrementFeedObjectCountForUsers = async (discussionMessageId: stri
     const commonMembers = await CommonMembersSubcollectionDb.getMany({ commonId: discussion.commonId });
 
     await Promise.all(commonMembers.map(async member => {
-        if (!member.userId || member.userId === discussionMessage.ownerId) {
-            return await commonFeedObjectUserUniqueDb.update({
-                count: 0,
-                lastSeen: undefined,
-                updatedAt: discussionMessage.createdAt
-            }, commonFeedObject.id, member.userId, discussion.commonId)
-        }
+        if (!member.userId || member.userId === discussionMessage.ownerId) return
 
         const feedObjectUserUnique = await commonFeedObjectUserUniqueDb.get(commonFeedObject.id, member.userId, discussion.commonId, false);
 
@@ -41,11 +35,11 @@ export const incrementFeedObjectCountForUsers = async (discussionMessageId: stri
             if (currentLastSeenObject) {
                 if (dayjs(nextLastSeenObject.createdAt.toDate()).isAfter(currentLastSeenObject.createdAt.toDate())) {
                     return await commonFeedObjectUserUniqueDb.update({
-                        updatedAt: discussionMessage.createdAt,
                         count: feedObjectUserUnique.count + 1
                     }, commonFeedObject.id, member.userId, discussion.commonId)
                 }
             }
         }
+
     }))
-}
+} 
