@@ -16,6 +16,8 @@ import { commonInvitationActionArgs, inviteToCommonAction } from '../../business
 import { governanceDb } from '../../../governance/db';
 import { removeCircleActionArgs } from '../../../shared/schemas/governance/removeCircle';
 import { removeCircleFromMemberAction } from '../../business/proposals/removeCircleFromMemberAction';
+import { pinOrUnpinFeedItem } from '../../../shared/schemas/pinOrUnpinFeedItem';
+import { pinOrUnpinFeedItemAction } from '../../../commons/business/pinOrUnpinFeedItemAction';
 
 
 export const action = async (req: Request, res: Response, next: NextFunction) => {
@@ -58,6 +60,11 @@ export const action = async (req: Request, res: Response, next: NextFunction) =>
             if (type === ACTIONS.INVITE_TO_COMMON) {
                 const validatedPayload = await commonInvitationActionArgs.validate({ ...args, inviterId: req.user.uid })
                 return await inviteToCommonAction(validatedPayload)
+            }
+
+            if (type === ACTIONS.PIN_OR_UNPIN_FEED_ITEMS) {
+                const validatedPayload = await pinOrUnpinFeedItem.validate({ ...args, userId: req.user.uid })
+                return await pinOrUnpinFeedItemAction(validatedPayload)
             }
 
             throw new ArgumentError("Unimplemented type was used", req.body)

@@ -1,5 +1,5 @@
 import dayjs from "dayjs"
-import { Timestamp } from "firebase-admin/firestore"
+import { FieldValue, Timestamp } from "firebase-admin/firestore"
 import { discussionDb, discussionMessageDb } from "../../discussion/db"
 import { commonFeedDb } from "../db/commonFeed"
 import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique"
@@ -15,11 +15,10 @@ export const incrementFeedObjectCountForUsers = async (discussionMessageId: stri
     const commonMembers = await CommonMembersSubcollectionDb.getMany({ commonId: discussion.commonId });
 
     await Promise.all(commonMembers.map(async member => {
-        if (!member.userId || member.userId === discussionMessage.ownerId) {
+        if (member.userId === discussionMessage.ownerId) {
             return await commonFeedObjectUserUniqueDb.update({
                 count: 0,
-                lastSeen: undefined,
-                updatedAt: discussionMessage.createdAt
+                lastSeen: FieldValue.delete() as unknown as undefined
             }, commonFeedObject.id, member.userId, discussion.commonId)
         }
 
@@ -41,11 +40,11 @@ export const incrementFeedObjectCountForUsers = async (discussionMessageId: stri
             if (currentLastSeenObject) {
                 if (dayjs(nextLastSeenObject.createdAt.toDate()).isAfter(currentLastSeenObject.createdAt.toDate())) {
                     return await commonFeedObjectUserUniqueDb.update({
-                        updatedAt: discussionMessage.createdAt,
                         count: feedObjectUserUnique.count + 1
                     }, commonFeedObject.id, member.userId, discussion.commonId)
                 }
             }
         }
+
     }))
-}
+} 

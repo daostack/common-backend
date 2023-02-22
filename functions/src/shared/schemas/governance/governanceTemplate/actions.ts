@@ -26,6 +26,7 @@ export const actions = object({
     [ACTIONS.CREATE_SUBCOMMON]: boolean().isTrue(),
     [ACTIONS.INVITE_TO_CIRCLE]: boolean().isTrue(),
     [ACTIONS.LEAVE_CIRCLE]: boolean().isTrue(),
+    [ACTIONS.PIN_OR_UNPIN_FEED_ITEMS]: boolean().isTrue(),
 }).noUnknown(true);
 
 export type Actions = InferType<typeof actions>
