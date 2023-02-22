@@ -13,6 +13,8 @@ import { createProjectAction } from '../../business/proposals/createProjectActio
 import { circleInvitationActionArgs, inviteToCircleAction } from '../../business/proposals/inviteToCircleAction';
 import { commonInvitationActionArgs, inviteToCommonAction } from '../../business/proposals/inviteToCommonAction';
 import { removeCircleFromMemberAction } from '../../business/proposals/removeCircleFromMemberAction';
+import { addCommonMember, isCommonMember } from '../../../commons/business';
+import { commonsDb } from '../../../commons/db/common';
 
 export const action = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -36,9 +38,15 @@ export const action = async (req: Request, res: Response, next: NextFunction) =>
                 }
 
                 if (type === ACTIONS.ASSIGN_CIRCLE) {
-                    const validatedPayload = await assignCircleActionArgs.validate({ ...args, userId: req.user.uid })
+                    const validatedPayload = await assignCircleActionArgs.validate(args)
                     return await db.runTransaction(async transaction => {
-                        return await assignCircleToMemberAction(validatedPayload, transaction)
+                        const isMember = await !isCommonMember(validatedPayload.commonId, validatedPayload.userId);
+                        if (isMember) {
+                            await assignCircleToMemberAction(validatedPayload, transaction)
+                        } else {
+                            const common = await commonsDb.get(validatedPayload.commonId, true)
+                            await addCommonMember(common, validatedPayload.userId, [validatedPayload.circleId])
+                        }
                     });
                 }
 
