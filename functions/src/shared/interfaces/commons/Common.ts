@@ -3,6 +3,7 @@ import { COMMON_STATE } from '../../enums/COMMON_STATE';
 import { COMMON_REGISTERED } from '../../enums/COMMON_REGISTERED';
 import { Link } from '../../schemas/link';
 import { Price } from '../../schemas/price';
+import { PinnedFeedItem } from '../../schemas/pinOrUnpinFeedItem';
 
 
 /**
@@ -93,6 +94,8 @@ export interface Common extends BaseEntity {
     } | null;
 
     governanceDocumentUrl?: string
+
+    pinnedFeedItems?: PinnedFeedItem[]
 }
 
 export type CommonUpdate = Partial<Omit<Common, keyof BaseEntity | 'founderId'>>
