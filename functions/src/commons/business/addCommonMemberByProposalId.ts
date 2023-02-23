@@ -126,7 +126,7 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
       });
     }
     
-    await addCommonMember(common, proposal.data.args.proposerId, [proposal.local.defaultCircle], !fromSupportersFlow);
+    await addCommonMember(common, proposal.data.args.proposerId, [proposal.local.defaultCircle], !fromSupportersFlow.length);
 
     await createEvent({
       type: EVENT_TYPES.REQUEST_TO_JOIN_COMPLETED,
