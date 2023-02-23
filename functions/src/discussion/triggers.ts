@@ -27,10 +27,9 @@ export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS, ...VP
     const commonFeedObject = await commonFeedDb.get(currDiscussion.id, currDiscussion.commonId, false)
 
     if (commonFeedObject) {
-      await commonFeedDb.update({ 
-        circleVisibility: currDiscussion.circleVisibility, 
-        updatedAt: currDiscussion.updatedAt }, 
-        currDiscussion.commonId, currDiscussion.id)
+      await commonFeedDb.update(
+        { circleVisibility: currDiscussion.circleVisibility, updatedAt: currDiscussion.updatedAt }, 
+        currDiscussion.id, currDiscussion.commonId)
     }
   });
 
@@ -48,7 +47,6 @@ export const watchForNewMessages = functions.runWith({ ...RUNTIME_OPTIONS, ...VP
     const discussionMessage = snap.data() as DiscussionMessage;
     await updateLastMessage(discussionMessage.discussionId)
     await countDiscussionMessages(discussionMessage, +1);
-
     await incrementFeedObjectCountForUsers(discussionMessage.id)
     await createEvent({
       userId: discussionMessage.ownerId,
