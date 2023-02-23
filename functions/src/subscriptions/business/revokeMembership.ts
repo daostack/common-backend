@@ -1,5 +1,5 @@
 import { removeCommonMember } from '../../commons/business';
-import { commonsDb } from '../../commons/db';
+import { commonsDb } from '../../commons/db/common';
 import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
 
 export const revokeMembership = async (subscription: Subscription): Promise<void> => {

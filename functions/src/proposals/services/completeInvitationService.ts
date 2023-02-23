@@ -1,6 +1,6 @@
 import { Timestamp } from 'firebase-admin/firestore';
 import { addCommonMember } from '../../commons/business';
-import { commonsDb } from '../../commons/db';
+import { commonsDb } from '../../commons/db/common';
 import { db } from "../../settings";
 import { CircleInvitation } from "../../shared/interfaces/invitations/CircleInvitation";
 import { CommonInvitation } from '../../shared/interfaces/invitations/CommonInvitation';
@@ -46,7 +46,7 @@ export const completeInvitationService = async (invitation: InvitationTypes, acc
 
                 const common = await commonsDb.get(commonInvitation.commonId, true)
 
-                await addCommonMember(common, invitation.inviteeId, commonInvitation.circleIds)
+                await addCommonMember(common, invitation.inviteeId, commonInvitation.circleIds, true)
 
                 await invitationsDb.update(invitation.id, {
                     status: INVITATION_STATUS.ACCEPTED,

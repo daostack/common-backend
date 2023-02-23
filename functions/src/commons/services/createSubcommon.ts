@@ -1,12 +1,11 @@
 import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { commonsDb } from '../db';
+import { commonsDb } from '../db/common';
 
 import { COMMON_REGISTERED } from '../../shared/enums/COMMON_REGISTERED';
 import { COMMON_STATE } from '../../shared/enums/COMMON_STATE';
 import { validatedAnCreateGovernance } from '../../governance/business/validatedAnCreateGovernance';
 
-import { getSubCommonTemplate } from '../../util/templates/subCommonTemplate'
 import { addCommonMember } from '../business';
 import { CommonMembersSubcollection } from '../db/commonMembers/CommonMembersSubcollection';
 import { CreateSubCommonPayload } from '../../shared/schemas/createSubCommon';
@@ -14,6 +13,7 @@ import { governanceService } from '../../governance/services';
 import { findGovCircleWithIndex } from '../../util/helpers/findGovCircleWithIndex';
 import { governanceDb } from '../../governance/db';
 import { CURRENCIES } from '../../shared/enums/CURRENCIES';
+import { getProjectTemplate } from '../../util/templates/projectTemplate';
 
 
 export const createSubcommon = async (payload: CreateSubCommonPayload) => {
@@ -64,7 +64,7 @@ export const createSubcommon = async (payload: CreateSubCommonPayload) => {
 
     });
 
-    const structuredGovernance = await validatedAnCreateGovernance(common.id, getSubCommonTemplate(), unstructuredRules)
+    const structuredGovernance = await validatedAnCreateGovernance(common.id, getProjectTemplate(), unstructuredRules)
 
     const governance = await governanceService.create(structuredGovernance)
 
@@ -79,7 +79,7 @@ export const createSubcommon = async (payload: CreateSubCommonPayload) => {
     const commonMembersToAdd = [...new Set([...parentCommonCircleMembers.map(member => member.userId), common.founderId])]
 
     await Promise.all(commonMembersToAdd.map(async uid => {
-        await addCommonMember(common, uid, circleIds)
+        await addCommonMember(common, uid, circleIds, true)
     }))
 
     await commonsDb.update({ memberCount: parentCommonCircleMembers.length }, common.id)

@@ -2,7 +2,7 @@ import { Common } from '../../shared/interfaces/commons/Common';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../util/db/eventDbService';
 import { CommonMembersSubcollectionDb } from '../db/commonMembers';
-import { commonsDb } from '../db';
+import { commonsDb } from '../db/common';
 import { isCommonMember } from './isCommonMember';
 
 

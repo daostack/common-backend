@@ -2,8 +2,8 @@ import { db } from "../../../settings"
 import { createEventTransactional } from "../../../util/db/eventDbService"
 import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES"
 import { resetVoteForUserOnProposals } from "./resetVoteForUserOnProposals"
-import { commonsDb } from "../../../commons/db"
-import { CommonsCollection } from "../../../commons/db/CommonsCollection"
+import { commonsDb } from "../../../commons/db/common"
+import { CommonsCollection } from "../../../commons/db/common/CommonsCollection"
 import { governanceDb } from "../../../governance/db"
 import { PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS"
 import { AssignCircle } from "../../../shared/interfaces/governance/proposals/AssignCircle"
@@ -68,7 +68,7 @@ export const assignCircleToMemberAction = async (args: AssignCircleActionArgs, t
 
     if (subCommon.length) {
         const subCommonGovernance = await governanceDb.get({ commonId: subCommon[0].id }, false)
-        if (subCommonGovernance && subCommonGovernance.circles[0]) await addCommonMember(subCommon[0], userId, [subCommonGovernance.circles[0].id])
+        if (subCommonGovernance && subCommonGovernance.circles[0]) await addCommonMember(subCommon[0], userId, [subCommonGovernance.circles[0].id], true)
     }
 }
 

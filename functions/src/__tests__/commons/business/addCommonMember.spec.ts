@@ -7,22 +7,22 @@ import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
 
 import * as eventDb from '../../../util/db/eventDbService'
-import { commonsDb } from '../../../commons/db';
+import { commonsDb } from '../../../commons/db/common';
 import { governanceDb } from '../../../governance/db/index'
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
 
-import { createCommonMock } from '../../__mocks__/createCommonMock';
-import { createUserMock } from '../../__mocks__/createUserMock';
-import { createCommonMemberMock } from '../../__mocks__/createCommonMemberMock';
-import { createGovernanceMock } from '../../__mocks__/createGovernanceMock';
+import { createCommonFactory } from '../../__factories__/createCommonFactory';
+import { createUserFactory } from '../../__factories__/createUserFactory';
+import { createCommonMemberFactory } from '../../__factories__/createCommonMemberFactory';
+import { createGovernanceFactory } from '../../__factories__/createGovernanceFactory';
 
 import { addCommonMember } from '../../../commons/business/addCommonMember'
 import * as isCommonMember from '../../../commons/business/isCommonMember';
 
 describe("addCommonMember", async () => {
-    const common = createCommonMock({})
-    const user = createUserMock()
-    const governance = await createGovernanceMock({ common })
+    const common = createCommonFactory({})
+    const user = createUserFactory()
+    const governance = await createGovernanceFactory({ common })
 
     const circles = Object.values(governance.circles).map(circle => circle.id)
 
@@ -33,7 +33,7 @@ describe("addCommonMember", async () => {
     sinon.stub(CommonMembersSubcollectionDb, "add")
         .callsFake(async ({ commonId, commonMember }) => {
             addSpy({ commonId, commonMember })
-            return createCommonMemberMock({ user, circleIds: [] })
+            return createCommonMemberFactory({ user, circleIds: [] })
         })
 
     sinon.stub(governanceDb, 'get')
@@ -66,7 +66,7 @@ describe("addCommonMember", async () => {
         isCommonMemberStub.withArgs(common.id, user.uid).returns((async () => false)())
 
         try {
-            await addCommonMember(common, user.uid, circles)
+            await addCommonMember(common, user.uid, circles, true)
         } catch (e) {
             expect(e).to.be.an('error').with.property('errorCode', ERROR_CODES.ArgumentError)
         }
@@ -75,7 +75,7 @@ describe("addCommonMember", async () => {
     it('should call `CommonMembersSubcollectionDb.add` if not common member with correct payload', async () => {
         isCommonMemberStub.withArgs(common.id, user.uid).returns((async () => false)())
 
-        await addCommonMember(common, user.uid, circles)
+        await addCommonMember(common, user.uid, circles, true)
 
         expect(addSpy.getCall(0).calledWith(sinon.match({
             commonId: common.id,
@@ -89,7 +89,7 @@ describe("addCommonMember", async () => {
     it('should call `commonsDb.update` if not common member with correct payload', async () => {
         isCommonMemberStub.withArgs(common.id, user.uid).returns((async () => false)())
 
-        await addCommonMember(common, user.uid, circles)
+        await addCommonMember(common, user.uid, circles, true)
 
         expect(updateSpy.calledWith(1, common.id)).to.be.true
     })
@@ -97,7 +97,7 @@ describe("addCommonMember", async () => {
     it('should call `createEvent` with correct payload if not common member', async () => {
         isCommonMemberStub.withArgs(common.id, user.uid).returns((async () => false)())
 
-        await addCommonMember(common, user.uid, circles)
+        await addCommonMember(common, user.uid, circles, true)
 
         expect(eventSpy.calledWith(user.uid, common.id, EVENT_TYPES.COMMON_MEMBER_ADDED)).to.be.true
     })

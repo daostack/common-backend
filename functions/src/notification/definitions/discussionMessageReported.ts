@@ -1,8 +1,5 @@
-import { commonsDb } from "../../commons/db";
-import { CommonMembersSubcollection } from "../../commons/db/commonMembers/CommonMembersSubcollection";
+import { commonsDb } from "../../commons/db/common";
 import { discussionMessageDb } from "../../discussion/db";
-import { getHighestCircle } from "../../governance/business/getHighestCircle";
-import { governanceDb } from "../../governance/db";
 import { proposalsDb } from "../../proposals/db/proposals";
 import { getUserFullName } from "../../reports/utils/getUserFullName";
 import { env } from "../../shared/configs/env";
@@ -13,7 +10,6 @@ import { userDb } from "../../users/db";
 import { CommonError } from "../../util/errors";
 import { getCommonLink } from "../../util/getCommonLink";
 import { notifyModerators } from "../business/notifyModerators";
-import { getUserEmails } from "../utils/getUserEmails";
 
 
 export const discussionMessageReported = {
@@ -30,34 +26,22 @@ export const discussionMessageReported = {
             throw new CommonError("EVENT_TYPES.DISCUSSION_MESSAGE_REPORTED - discussionMessage?.moderation?.reporter is not defined",
                 { discussionMessage, commonId })
 
-        const governance = await governanceDb.get({ commonId }, true)
-
-        const highestCircle = getHighestCircle(governance.circles)
-
-        const highestCircleCommonMembers = (await CommonMembersSubcollection(commonId)
-            .where('circleIds', 'array-contains', highestCircle.id).get())
-            .docs.map(doc => doc.data().userId)
-
-        const bccRecepients = await getUserEmails(highestCircleCommonMembers, {})
-
         return {
             reporter: (await userDb.get(discussionMessage?.moderation?.reporter, true)),
             commonData: (await commonsDb.get(commonId, true)),
             path,
-            bccRecepients
         };
     },
     notification: async (
         { reporter, commonData, path }:
             { reporter: User, commonData: Common, path: string }
     ): Promise<Record<string, string>> => notifyModerators(reporter, commonData, path, 'comment'),
-    email: ({ commonData, reporter, bccRecepients }: {
+    email: ({ commonData, reporter }: {
         commonData: Common;
         reporter: User;
         bccRecepients: string[]
     }): IDynamicTemplateArgs[] => [{
         dest: env.mail.adminMail,
-        bcc: [...bccRecepients],
         templateId: EMAIL_TEMPLATE_IDS.CONTENT_REPORTED_ADMIN_EN,
         dynamicTemplateData: {
             commonName: commonData.name,

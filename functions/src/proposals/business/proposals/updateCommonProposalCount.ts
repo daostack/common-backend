@@ -1,4 +1,4 @@
-import { commonsDb } from '../../../commons/db'
+import { commonsDb } from '../../../commons/db/common'
 import { num } from '../../../util/helpers/num'
 
 export const countProposals = async (commonId: string, v: number) => {

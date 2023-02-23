@@ -4,7 +4,7 @@ import { User } from "../../shared/interfaces";
 import { Timestamp } from 'firebase-admin/firestore';
 
 
-export const createUserMock = (): User => ({
+export const createUserFactory = (): User => ({
     uid: v4(),
 
     email: faker.internet.email(),

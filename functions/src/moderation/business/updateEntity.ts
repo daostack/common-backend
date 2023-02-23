@@ -9,6 +9,13 @@ import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { MODERATION_TYPES } from '../../shared/enums/MODERATION_TYPES';
 import { MODERATION_FLAGS } from '../../shared/enums/MODERATION_FLAGS';
 import { RecursivePartial } from '../../shared/utils/RecursivePartial';
+import { FieldValue } from 'firebase-admin/firestore';
+
+const updateDiscussionMessage = async (discussionMessage: DiscussionMessage) => {
+  const setVisibile = discussionMessage.moderation?.flag === MODERATION_FLAGS.visible
+  await discussionMessageDb.updateDiscussionMessage(discussionMessage.id, discussionMessage);
+  await discussionDb.updateDiscussion(discussionMessage.discussionId, { hiddenMessageCount: setVisibile ? FieldValue.increment(-1) : FieldValue.increment(1) })
+} 
 
 /**
  * Mapping each entity to the corresponsing database update function
@@ -26,7 +33,7 @@ export const updateEntity = async (itemId: string, item: RecursivePartial<ItemTy
       break;
     case MODERATION_TYPES.discussionMessage:
       eventType = EVENT_TYPES.DISCUSSION_MESSAGE_REPORTED;
-      await discussionMessageDb.updateDiscussionMessage(itemId, item as DiscussionMessage);
+      await updateDiscussionMessage(item as DiscussionMessage)
       break;
     case MODERATION_TYPES.proposals:
       eventType = EVENT_TYPES.PROPOSAL_REPORTED;

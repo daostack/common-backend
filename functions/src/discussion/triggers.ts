@@ -10,19 +10,26 @@ import { countDiscussions } from './business/discussion/countDiscussions';
 import { DiscussionMessage } from '../shared/interfaces/discussions/DiscussionMessage';
 import { countDiscussionMessages } from './business/discussionMessage/countDiscussionMessages';
 import { updateLastMessage } from './business/discussion/updateLastMessage';
+import { commonFeedDb } from '../commons/db/commonFeed';
+import { incrementFeedObjectCountForUsers } from '../commons/business/incrementFeedObjectCountForUser';
 
 export const onDiscussionCreated = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
   .document(`/${COLLECTIONS.Discussion}/{id}`)
   .onCreate(async (discussionSnap) => {
     const discussion = discussionSnap.data() as Discussion;
     await countDiscussions(discussion.commonId, +1)
+  });
 
-    if (!discussion?.proposalId) {
-      createEvent({
-        userId: discussion.ownerId,
-        objectId: discussionSnap.id,
-        type: EVENT_TYPES.DISCUSSION_CREATED
-      });
+export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
+  .document(`/${COLLECTIONS.Discussion}/{id}`)
+  .onUpdate(async (update) => {
+    const currDiscussion = update.after.data();
+    const commonFeedObject = await commonFeedDb.get(currDiscussion.id, currDiscussion.commonId, false)
+
+    if (commonFeedObject) {
+      await commonFeedDb.update(
+        { circleVisibility: currDiscussion.circleVisibility, updatedAt: currDiscussion.updatedAt }, 
+        currDiscussion.id, currDiscussion.commonId)
     }
   });
 
@@ -40,6 +47,7 @@ export const watchForNewMessages = functions.runWith({ ...RUNTIME_OPTIONS, ...VP
     const discussionMessage = snap.data() as DiscussionMessage;
     await updateLastMessage(discussionMessage.discussionId)
     await countDiscussionMessages(discussionMessage, +1);
+    await incrementFeedObjectCountForUsers(discussionMessage.id)
     await createEvent({
       userId: discussionMessage.ownerId,
       objectId: snap.id,

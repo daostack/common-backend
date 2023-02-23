@@ -8,10 +8,11 @@ interface Options {
     circleIds: string[]
 }
 
-export const createCommonMemberMock =
+export const createCommonMemberFactory =
     ({ user, circleIds }: Options): CommonMember => ({
         id: v4(),
         userId: user?.uid || v4(),
         circleIds,
         joinedAt: Timestamp.now(),
+        rulesAccepted: true
     })

@@ -1,5 +1,5 @@
-import { commonsDb } from '../../db';
-import { CommonsCollection } from '../../db/CommonsCollection';
+import { commonsDb } from '../../db/common';
+import { CommonsCollection } from '../../db/common/CommonsCollection';
 import { ArgumentError, CommonError } from '../../../util/errors';
 import { Common } from '../../../shared/interfaces/commons/Common';
 import { db } from '../../../settings';

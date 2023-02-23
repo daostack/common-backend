@@ -4,7 +4,7 @@ import { paymePayInService } from '../../../services/payme/payIn'
 import { getClientKey, getSellerStoreKey, md5Verification } from '../../../providers/payme/utils';
 import { redis } from "../../../../util/redis";
 import { PAYME_STATUS } from '../../../../shared/enums/payme/STATUSES';
-import { commonsDb } from '../../../../commons/db';
+import { commonsDb } from '../../../../commons/db/common';
 import { CONTRIBUTION } from "../../../../shared/enums/CONTRIBUTION";
 import { CONTRIBUTION_SOURCE_TYPE } from '../../../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
 import { paymePayInProvider } from '../../../providers/payme/payIn';

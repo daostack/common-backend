@@ -1,5 +1,5 @@
 import { CommonError } from '../../util/errors';
-import { commonsDb } from '../db';
+import { commonsDb } from '../db/common';
 import { CommonMembersSubcollectionDb } from '../db/commonMembers';
 
 

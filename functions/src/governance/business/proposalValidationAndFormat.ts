@@ -32,7 +32,7 @@ type UnformattedProposal =
     CreateCircleProposal |
     DeleteCommonProposal
 
-type C = Record<number, string>
+export type C = Record<number, string>
 
 function proposalValidationAndFormat(circlesIds: C, unformattedProposal: UnformattedProposal, type: PROPOSALS.REMOVE_CIRCLE): GovDefinitionRemoveCircle
 function proposalValidationAndFormat(circlesIds: C, unformattedProposal: UnformattedProposal, type: PROPOSALS.ASSIGN_CIRCLE): GovDefinitionAssignCircle

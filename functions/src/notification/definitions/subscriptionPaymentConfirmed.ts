@@ -1,5 +1,5 @@
 import moment from "moment";
-import { commonsDb } from "../../commons/db";
+import { commonsDb } from "../../commons/db/common";
 import { cardDb } from "../../payments/db/cards";
 import { paymentDb } from "../../payments/db/payments";
 import { formatPrice } from "../../reports/utils/formatPrice";

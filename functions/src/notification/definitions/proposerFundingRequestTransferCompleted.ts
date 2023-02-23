@@ -1,5 +1,4 @@
-import { commonsDb } from "../../commons/db";
-import { CommonMembersSubcollectionDb } from "../../commons/db/commonMembers";
+import { commonsDb } from "../../commons/db/common";
 import { CommonMembersSubcollection } from "../../commons/db/commonMembers/CommonMembersSubcollection";
 import { getHighestCircle } from "../../governance/business/getHighestCircle";
 import { governanceDb } from "../../governance/db";
@@ -29,24 +28,19 @@ export const proposerFundingRequestTransferCompleted = {
             .docs.map(doc => doc.data().userId)
         const bccRecepientsHighestCircle = await getUserEmails(highestCircleCommonMembers, { userIds: [proposalFundsRecipient.uid] })
 
-        const allCommonMembers = (await CommonMembersSubcollectionDb.getMany({ commonId: commonData.id })).map(commonMember => commonMember.userId)
-        const bccRecepientsAllCommonMembers = await getUserEmails(allCommonMembers, { emails: [...bccRecepientsHighestCircle], userIds: [proposalFundsRecipient.uid] })
-
         return {
             proposalOwnerData,
             proposalFundsRecipient,
             commonOwnerData,
             proposalData,
             bccRecepientsHighestCircle,
-            bccRecepientsAllCommonMembers
         };
     },
     email: ({
         commonOwnerData,
         proposalData,
         proposalFundsRecipient,
-        bccRecepientsHighestCircle,
-        bccRecepientsAllCommonMembers
+        bccRecepientsHighestCircle
     }: {
         proposalOwnerData: User;
         commonOwnerData: User;
@@ -61,7 +55,7 @@ export const proposerFundingRequestTransferCompleted = {
         emailsToSend.push({
             dest: proposalFundsRecipient.email || env.mail.sender,
             from: env.mail.payoutEmail,
-            bcc: [...bccRecepientsAllCommonMembers, env.mail.sender],
+            bcc: [env.mail.sender],
             templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_TRANSFER_COMPLETED_USER_EN,
             dynamicTemplateData: {
                 userName: getUserFullName(proposalFundsRecipient),

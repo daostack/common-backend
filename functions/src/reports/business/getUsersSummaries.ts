@@ -14,7 +14,7 @@ import { ProposalsCollection } from '../../proposals/db/proposals/ProposalsColle
 import { PaymentsCollection } from '../../payments/db/payments/PaymentsCollection';
 import { db } from '../../settings';
 import { SUBCOLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { commonsDb } from '../../commons/db';
+import { commonsDb } from '../../commons/db/common';
 import { isEmpty } from 'lodash'
 
 const getMemberProposalsData = async (commonId: string, userId: string) => {

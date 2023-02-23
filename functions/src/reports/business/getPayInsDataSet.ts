@@ -5,7 +5,7 @@ import { PaymentsCollection } from '../../payments/db/payments/PaymentsCollectio
 import { proposalsDb } from '../../proposals/db/proposals';
 import { userDb } from '../../users/db';
 import { subscriptionDb } from '../../subscriptions/db';
-import { commonsDb } from '../../commons/db';
+import { commonsDb } from '../../commons/db/common';
 import { CommonError } from '../../util/errors';
 
 export const getPayInsDataSet = async () => {

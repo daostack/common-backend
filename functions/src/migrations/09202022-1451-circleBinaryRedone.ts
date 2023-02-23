@@ -1,6 +1,6 @@
 // https://github.com/daostack/common-backend/pull/1451
 // @ts-nocheck
-import { commonsDb } from "../commons/db"
+import { commonsDb } from "../commons/db/common"
 import { CommonMembersSubcollection } from "../commons/db/commonMembers/CommonMembersSubcollection"
 import { GovernanceCollection } from "../governance/db/GovernanceCollection"
 import { ProposalsCollection } from "../proposals/db/proposals/ProposalsCollection"

@@ -11,7 +11,7 @@ interface Options {
     commonId?: string
 }
 
-export const createCommonMock = (
+export const createCommonFactory = (
     { governanceId = '', commonId = '' }: Options
 ): Common => {
     const balance = Number(faker.finance.amount(5000, 100000, 0))

@@ -10,6 +10,7 @@ import { RemoveCircle } from '../../../shared/interfaces/governance/proposals/Re
 import { ArgumentError, CommonError } from '../../../util/errors';
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
 import { generateCirclesDataForCommonMember } from '../../../commons/business/generateCirclesDataForCommonMember';
+import { createCommonFeedObject } from '../../../commons/business/createCommonFeedObject';
 
 
 export const createRemoveCircle = async (payload: RemoveCircleArgs) => {
@@ -73,6 +74,8 @@ export const createRemoveCircle = async (payload: RemoveCircleArgs) => {
             objectId: RemoveCircle.id,
             type: EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_CREATED,
         });
+
+        await createCommonFeedObject(EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_CREATED, RemoveCircle.id)
 
         return RemoveCircle;
     } else {

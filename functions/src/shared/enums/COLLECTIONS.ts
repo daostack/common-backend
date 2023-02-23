@@ -20,10 +20,12 @@ export enum COLLECTIONS {
     Notification = 'notification',
     Supporters = 'supporters',
     SupportersFlowTracker = 'supportersFlowTracker',
-    Invitations = 'invitations'
+    Invitations = 'invitations',
 }
 
 export enum SUBCOLLECTIONS {
     Members = 'members',
-    Votes = 'votes'
+    Votes = 'votes',
+    CommonFeed = 'commonFeed',
+    CommonFeedObjectUserUnique = 'commonFeedObjectUserUnique'
 }

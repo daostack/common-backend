@@ -8,6 +8,7 @@ import { PROPOSALS } from '../../../shared/enums/governance/PROPOSALS';
 import { governanceDb } from '../../../governance/db';
 import { Survey } from '../../../shared/interfaces/governance/proposals/Survey';
 import { CommonError } from '../../../util/errors';
+import { createCommonFeedObject } from '../../../commons/business/createCommonFeedObject';
 
 
 export const createSurvey = async (payload: SurveyArgs) => {
@@ -50,6 +51,8 @@ export const createSurvey = async (payload: SurveyArgs) => {
             objectId: survey.id,
             type: EVENT_TYPES.SURVEY_CREATED,
         });
+
+        await createCommonFeedObject(EVENT_TYPES.SURVEY_CREATED, survey.id)
 
         return survey;
     } else {

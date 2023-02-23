@@ -4,7 +4,7 @@ import { paymePayInProvider } from "../providers/payme/payIn";
 import { getSellerStoreKey, md5Verification } from '../providers/payme/utils';
 import { userDb } from "../../users/db";
 import { paymentDb } from "../db/payments";
-import { commonsDb } from "../../commons/db";
+import { commonsDb } from "../../commons/db/common";
 import { CardCollection } from "../db/cards/CardCollection";
 import { IChargeBuyerTokenResponse } from "../../shared/interfaces/payments/payme/IChargeBuyerTokenResponse";
 import { IChargeBuyerTokenRequest } from "../../shared/interfaces/payments/payme/IChargeBuyerTokenRequest";
@@ -18,6 +18,7 @@ import { PAYMENT_STATUSES } from "../../shared/enums/PAYMENT_STATUSES";
 import { createEvent } from "../../util/db/eventDbService";
 import { EVENT_TYPES } from "../../shared/enums/EVENT_TYPES";
 import { getUserFullName } from "../../reports/utils/getUserFullName";
+import { createCommonFeedObject } from "../../commons/business/createCommonFeedObject";
 
 
 interface CreatePayment {
@@ -127,6 +128,9 @@ export const createPayment = async (
             objectId: payment.id,
             userId: payment.userId
         });
+
+        await createCommonFeedObject(EVENT_TYPES.PAYMENT_CONFIRMED, payment.id)
+
     } else {
         await createEvent({
             type: EVENT_TYPES.PAYMENT_FAILED,

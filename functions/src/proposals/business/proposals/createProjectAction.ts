@@ -1,8 +1,12 @@
-import { commonsDb } from "../../../commons/db";
+import { createCommonFeedObject } from "../../../commons/business/createCommonFeedObject";
+import { commonsDb } from "../../../commons/db/common";
 import { createSubcommon } from "../../../commons/services/createSubcommon";
 import { governanceDb } from "../../../governance/db";
 import { db } from "../../../settings";
+import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES";
+import { CIRCLE_TYPES } from "../../../shared/interfaces/governance/Circles";
 import { CreateProjectActionArgs } from "../../../shared/schemas/governance/createProject";
+import { createEvent } from "../../../util/db/eventDbService";
 import { assignCircleToMemberAction } from "./assignCircleToMemberAction";
 import { createCircleAction } from "./createCircleAction";
 
@@ -25,7 +29,7 @@ export const createProjectAction = async (args: CreateProjectActionArgs) => {
         }
     })
 
-    const newCircleArgsCopy = JSON.parse(JSON.stringify(newCircleArgs)) as CreateProjectActionArgs['newCircleArgs']
+    const newCircleArgsCopy = JSON.parse(JSON.stringify({ ...newCircleArgs, type: CIRCLE_TYPES.project })) as CreateProjectActionArgs['newCircleArgs']
 
     Object.values(governance.circles).forEach(circle => {
         if (circle.hierarchy === null) return
@@ -42,6 +46,8 @@ export const createProjectAction = async (args: CreateProjectActionArgs) => {
         }
     })
 
+    newCircleArgsCopy.circleDefinition.type = CIRCLE_TYPES.project;
+
     const newProjectCircle = await db.runTransaction(async transaction => {
         return await createCircleAction({ ...newCircleArgsCopy, commonId }, transaction);
     })
@@ -56,6 +62,14 @@ export const createProjectAction = async (args: CreateProjectActionArgs) => {
         userId,
         circleId: newProjectCircle.id
     })
+
+    await createEvent({
+        userId,
+        objectId: circleProjectSubcommon.id,
+        type: EVENT_TYPES.PROJECT_CREATED,
+    });
+
+    await createCommonFeedObject(EVENT_TYPES.PROJECT_CREATED, circleProjectSubcommon.id)
 
     return { newProjectCircle, circleProjectSubcommon }
 }

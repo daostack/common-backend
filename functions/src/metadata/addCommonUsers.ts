@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from "express"
 import { faker } from "@faker-js/faker"
 import { createUser } from "../users/services/create"
 import { addCommonMember } from "../commons/business"
-import { commonsDb } from "../commons/db"
+import { commonsDb } from "../commons/db/common"
 import { User } from "../shared/interfaces"
 import { governanceDb } from "../governance/db"
 
@@ -32,7 +32,7 @@ export const addCommonUsers = async (req: Request, res: Response, _next: NextFun
     }
 
     await Promise.all(members.map(async member => {
-        await addCommonMember(common, member.uid, circleIds)
+        await addCommonMember(common, member.uid, circleIds, true)
     }))
 
     res.status(200).send('added common users')

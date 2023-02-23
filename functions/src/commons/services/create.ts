@@ -1,6 +1,6 @@
 import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { commonsDb } from '../db';
+import { commonsDb } from '../db/common';
 
 import { COMMON_REGISTERED } from '../../shared/enums/COMMON_REGISTERED';
 import { CreateCommonPayload } from '../../shared/types/CreateCommonPayload';
@@ -83,7 +83,7 @@ export const create = async (payload: CreateCommonPayload) => {
 
         const circleIds = Object.values(governance.circles).map(circle => circle.id)
 
-        await addCommonMember(common, userId, circleIds)
+        await addCommonMember(common, userId, circleIds, true)
 
         await createEvent({
             userId,

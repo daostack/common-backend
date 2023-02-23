@@ -1,6 +1,6 @@
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { Common } from '../../shared/interfaces/commons/Common';
-import { commonsDb } from '../db';
+import { commonsDb } from '../db/common';
 import { createEvent } from '../../util/db/eventDbService';
 import { ArgumentError, CommonError } from '../../util/errors';
 import { isCommonMember } from './';
@@ -10,6 +10,7 @@ export const addCommonMember = async (
   common: Common,
   userId: string,
   circleIds: string[],
+  rulesAccepted: boolean
 ) => {
   if (await isCommonMember(common.id, userId, false)) throw new ArgumentError("Already a common member", userId)
 
@@ -21,6 +22,7 @@ export const addCommonMember = async (
       commonMember: {
         circleIds,
         userId,
+        rulesAccepted
       }
     })
 
