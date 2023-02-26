@@ -19,7 +19,7 @@ export const update = async (payload: CommonUpdatePayload): Promise<CommonUpdate
         const updatedName = payload.changes.name
         const existingCommonWithName = await CommonsCollection
             .orderBy("name")
-            .where("directParent.commonId", "==", "common.directParent?.commonId")
+            .where("directParent.commonId", "==", common.directParent?.commonId)
             .where("name", ">=", updatedName.toUpperCase())
             .where("name", "<=", updatedName.toLowerCase() + "\uf8ff").get()
 
