@@ -13,10 +13,13 @@ import { CommonError } from '../../util/errors';
  */
 export const update = async (payload: CommonUpdatePayload): Promise<CommonUpdate> => {
 
-    if (payload.changes?.name) {
+    const common = await commonsDb.get(payload.commonId, true)
+
+    if (payload.changes?.name && common.directParent?.commonId) {
         const updatedName = payload.changes.name
         const existingCommonWithName = await CommonsCollection
             .orderBy("name")
+            .where("directParent.commonId", "==", "common.directParent?.commonId")
             .where("name", ">=", updatedName.toUpperCase())
             .where("name", "<=", updatedName.toLowerCase() + "\uf8ff").get()
 
