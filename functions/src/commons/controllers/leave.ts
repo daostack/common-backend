@@ -2,6 +2,9 @@ import { responseExecutor } from '../../util';
 import { leaveCommonDataValidationScheme } from '../../shared/schemas/leaveCommon';
 import { commonsServices } from '../services';
 import { NextFunction, Request, Response } from 'express';
+import { commonsDb } from '../db/common';
+import { db } from '../../settings';
+import { removeCircleFromMemberAction } from '../../proposals/business';
 
 export const leave = async (req: Request, res: Response, next: NextFunction) => {
     await responseExecutor(
@@ -9,7 +12,23 @@ export const leave = async (req: Request, res: Response, next: NextFunction) => 
 
             const validated = await leaveCommonDataValidationScheme.validate({ ...req.body, userId: req.user.uid });
 
-            return await commonsServices.leave(validated);
+            const { userId, commonId } = validated;
+
+            const common = await commonsDb.get(commonId, true)
+
+            if (common?.directParent && common?.directParent.circleId) {
+                const parentCommonId = common.directParent.commonId
+                const circleId = common.directParent.circleId
+                return db.runTransaction(async transaction => {
+                    return await removeCircleFromMemberAction({
+                        circleId,
+                        commonId: parentCommonId,
+                        userId
+                    }, transaction)
+                })
+            }
+
+            return commonsServices.leave(validated);
         },
         {
             req,

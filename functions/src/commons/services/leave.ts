@@ -88,5 +88,4 @@ export const leave = async (payload: LeaveCommonPayload) => {
     });
 
     return true
-
 };
