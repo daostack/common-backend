@@ -4,15 +4,10 @@ import { getHighestCircle } from "../../governance/business/getHighestCircle";
 import { governanceDb } from "../../governance/db";
 import { proposalsDb } from "../../proposals/db/proposals";
 import { getUserFullName } from "../../reports/utils/getUserFullName";
-import { env } from "../../shared/configs/env";
-import { NOTIFICATIONS_CONFIG } from "../../shared/configs/NOTIFICATIONS_CONFIG";
-import { EMAIL_TEMPLATE_IDS } from "../../shared/enums/EMAIL_TEMPLATES";
-import { EVENT_TYPES } from "../../shared/enums/EVENT_TYPES";
-import { FUNDING_ALLOCATION_STATUS } from "../../shared/enums/FUNDING_ALLOCATION_STATUS";
-import { User, IDynamicTemplateArgs } from "../../shared/interfaces";
+import { EMAIL_TEMPLATE_IDS, EVENT_TYPES, FUNDING_ALLOCATION_STATUS, NOTIFICATIONS_CONFIG, IDynamicTemplateArgs, User, env } from "../../shared";
 import { FundsAllocation } from "../../shared/interfaces/governance/proposals/FundsAllocation";
 import { userDb } from "../../users/db";
-import { createEvent } from "../../util/db/eventDbService";
+import { createEvent } from "../../util";
 import { getUserEmails } from "../utils/getUserEmails";
 
 

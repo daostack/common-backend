@@ -1,7 +1,6 @@
-import { GovernanceTemplate } from "../../shared/schemas/governance/governanceTemplate/governanceTemplate";
-import { Proposals } from "../../shared/schemas/governance/governanceTemplate/proposals";
+import { GovernanceTemplate } from "../../shared"
 
-export const getProjectTemplate = () => {
+export const getProjectTemplate = (): GovernanceTemplate => {
   return {
     circles: [
       {
@@ -194,6 +193,6 @@ export const getProjectTemplate = () => {
         local: {},
         limitations: {}
       }
-    } as Partial<Proposals>
-  } as GovernanceTemplate
+    }
+  }
 }

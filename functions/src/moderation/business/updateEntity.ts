@@ -4,7 +4,7 @@ import { Discussion } from '../../shared/interfaces/discussions/Discussion';
 import { DiscussionMessage } from '../../shared/interfaces/discussions/DiscussionMessage';
 import { discussionDb, discussionMessageDb } from '../../discussion/db';
 import { proposalsDb } from '../../proposals/db/proposals';
-import { createEvent } from '../../util/db/eventDbService';
+import { createEvent } from '../../util/dbutils/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { MODERATION_TYPES } from '../../shared/enums/MODERATION_TYPES';
 import { MODERATION_FLAGS } from '../../shared/enums/MODERATION_FLAGS';

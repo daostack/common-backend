@@ -5,7 +5,7 @@ import { CommonError } from '../../util/errors';
 import { MemberAdmittance } from '../../shared/interfaces/governance/proposals/MemberAdmittance';
 import { PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
 import { addCommonMember } from './addCommonMember';
-import { createEvent } from '../../util/db/eventDbService';
+import { createEvent } from '../../util';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { cardDb } from '../../payments/db/cards';
 import { createPayment } from '../../payments/business/createPayment';

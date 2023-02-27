@@ -9,7 +9,7 @@ import { SELLER_STATUSES } from '../../../shared/enums/SELLER_STATUSES';
 import { uploadSellerFiles } from '../../../payments/business/payme/payOut/uploadSellerFiles';
 import { FUNDING_ALLOCATION_STATUS } from '../../../shared/enums/FUNDING_ALLOCATION_STATUS';
 import { FundsAllocation } from '../../../shared/interfaces/governance/proposals/FundsAllocation';
-import { genericWhere } from '../../../util/db/genericWhere';
+import { genericWhere } from '../../../util/dbutils/genericWhere';
 import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
 import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
 

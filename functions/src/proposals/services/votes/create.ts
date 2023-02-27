@@ -1,6 +1,6 @@
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { VOTE_OUTCOME } from '../../../shared/enums/VOTE_OUTCOME';
-import { createEvent } from '../../../util/db/eventDbService';
+import { createEvent } from '../../../util/dbutils/eventDbService';
 import { votesSubcollectionDb } from "../../db/votes"
 
 interface CreateVote {

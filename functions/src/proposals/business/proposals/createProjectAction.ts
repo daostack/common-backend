@@ -6,7 +6,7 @@ import { db } from "../../../settings";
 import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES";
 import { CIRCLE_TYPES } from "../../../shared/interfaces/governance/Circles";
 import { CreateProjectActionArgs } from "../../../shared/schemas/governance/createProject";
-import { createEvent } from "../../../util/db/eventDbService";
+import { createEvent } from "../../../util/dbutils/eventDbService";
 import { assignCircleToMemberAction } from "./assignCircleToMemberAction";
 import { createCircleAction } from "./createCircleAction";
 

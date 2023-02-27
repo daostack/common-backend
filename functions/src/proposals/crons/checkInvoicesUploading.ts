@@ -3,7 +3,7 @@ import { VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
 import { ProposalsCollection } from '../db/proposals/ProposalsCollection';
 import { FUNDING_ALLOCATION_STATUS } from '../../shared/enums/FUNDING_ALLOCATION_STATUS';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { createEvent } from '../../util/db/eventDbService';
+import { createEvent } from '../../util/dbutils/eventDbService';
 import { FundsAllocation } from '../../shared/interfaces/governance/proposals/FundsAllocation';
 import { PROPOSALS, PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
 

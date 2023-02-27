@@ -4,13 +4,13 @@ import { proposalsDb } from '../../db/proposals';
 import { ProposalsCollection } from '../../db/proposals/ProposalsCollection';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { DeleteCommonArgs } from '../../../shared/schemas/governance/deleteCommon';
-import { createEvent } from '../../../util/db/eventDbService';
+import { createEvent } from '../../../util/dbutils/eventDbService';
 import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 import { governanceDb } from '../../../governance/db';
 import { DeleteCommon } from '../../../shared/interfaces/governance/proposals/DeleteCommon';
 import { CommonError } from '../../../util/errors';
 import { commonsDb } from '../../../commons/db/common';
-import { genericWhere } from '../../../util/db/genericWhere';
+import { genericWhere } from '../../../util/dbutils/genericWhere';
 import { createCommonFeedObject } from '../../../commons/business/createCommonFeedObject';
 
 
