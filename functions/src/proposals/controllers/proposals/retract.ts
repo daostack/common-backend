@@ -1,7 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { object, string } from 'yup';
 import { isCommonMember } from '../../../commons/business';
-import { db } from '../../../settings';
 import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 
 import { responseExecutor } from '../../../util';
@@ -22,8 +21,7 @@ export const retract = async (req: Request, res: Response, next: NextFunction) =
 
             await isCommonMember(commonId, userId, true)
 
-            return db.runTransaction(async transaction => {
-                const proposal = await proposalsDb.transactional.get(transaction, proposalId, true)
+                const proposal = await proposalsDb.get(proposalId, true)
 
                 if (proposal.state !== PROPOSAL_STATE.DISCUSSION &&
                     proposal.state !== PROPOSAL_STATE.VOTING)
@@ -31,8 +29,7 @@ export const retract = async (req: Request, res: Response, next: NextFunction) =
 
                 if (proposal.data.args.proposerId !== userId) throw new CommonError("Unauthorized", { proposalId, userId, commonId })
 
-                return await retractService(proposalId, transaction)
-            })
+                return await retractService(proposal)
 
         },
         {

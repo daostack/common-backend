@@ -31,6 +31,8 @@ export interface CalculatedVotes {
     approved: number,
 
     totalMembersWithVotingRight: number
+
+    notVoted: number
 }
 
 export interface GlobalDefinition {
