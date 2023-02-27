@@ -6,7 +6,7 @@ export const deleteFeedObjectUserUnique = async (feedObjectId: string, userId: s
     if (!feedObjectId) return undefined;
     if (!commonId) return undefined;
 
-    logger.notice(`Deleting common feed object with ID: ${feedObjectId}`);
+    logger.notice(`Deleting common feed object user unique with feedObjectId: ${feedObjectId}`);
 
     const uniqueFeedObjects = (await CommonFeedObjectUserUniqueSubcollection(commonId)
         .where('feedObjectId', '==', feedObjectId)

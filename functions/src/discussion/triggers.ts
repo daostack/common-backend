@@ -27,9 +27,10 @@ export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS, ...VP
     const commonFeedObject = await commonFeedDb.get(currDiscussion.id, currDiscussion.commonId, false)
 
     if (commonFeedObject) {
-      await commonFeedDb.update({ circleVisibility: currDiscussion.circleVisibility }, currDiscussion.commonId, currDiscussion.id)
+      await commonFeedDb.update(
+        { circleVisibility: currDiscussion.circleVisibility, updatedAt: currDiscussion.updatedAt }, 
+        currDiscussion.id, currDiscussion.commonId)
     }
-
   });
 
 export const onDiscussionDeleted = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore

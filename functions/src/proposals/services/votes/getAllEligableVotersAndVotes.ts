@@ -53,6 +53,6 @@ export const getAllEligableVotersForProposal = async (proposal: Proposal) => {
             }
         }))
 
-        return data.filter(isDefined)
+        return {data: data.filter(isDefined)}
     })
 }

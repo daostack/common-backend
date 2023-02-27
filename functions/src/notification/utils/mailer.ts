@@ -5,11 +5,20 @@ import { getSecret } from '../../settings';
 import { IDynamicTemplateArgs } from '../../shared/interfaces/ISendTemplatedEmailData';
 import { getEnumKeyByEnumValue } from '../../util/getEnumKeyByEnumValue';
 import { EMAIL_TEMPLATE_IDS } from '../../shared/enums/EMAIL_TEMPLATES';
+import { ENVIRONMENTS } from '../../shared/enums/ENVIRONMENTS';
 
 
 const globalDefaultStubs = {
   supportChatLink: `${env.endpoints.appDomain}/help`
 };
+
+const getEnvFlag = () => {
+  if (env.environment === ENVIRONMENTS.DEV) return 'dev'
+  if (env.environment === ENVIRONMENTS.STAGING) return 'staging'
+  if (env.environment === ENVIRONMENTS.TEST) return 'test'
+  if (env.environment === ENVIRONMENTS.LOCAL) return 'local'
+  return ''
+}
 
 const SENDGRID_APIKEY = 'SENDGRID_APIKEY';
 
@@ -55,7 +64,7 @@ export const sendMailDynamicTemplate = async (
       from,
       bcc: bcc.filter(emailAddress => emailAddress !== dest),
       templateId,
-      dynamicTemplateData: { ...dynamicTemplateData, ...globalDefaultStubs, userEmail: dynamicTemplateArgs.from },
+      dynamicTemplateData: { ...dynamicTemplateData, ...globalDefaultStubs, userEmail: dynamicTemplateArgs.from, env: getEnvFlag() },
       trackingSettings: {
         subscriptionTracking: {
           enable: false

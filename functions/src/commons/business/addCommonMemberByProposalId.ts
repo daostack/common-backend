@@ -110,23 +110,23 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
         newMemberId: proposal.data.args.proposerId,
       }
     );
-
-    await addCommonMember(common, proposal.data.args.proposerId, [proposal.local.defaultCircle]);
-
+    
     await proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.COMPLETED })
-
+    
     const fromSupportersFlow = (await db.collection(COLLECTIONS.SupportersFlowTracker).where("memberAdmittaceProposalId", "==", proposal.id).get()).docs
-
+    
     if (fromSupportersFlow.length && fromSupportersFlow[0]) {
-
+      
       await fromSupportersFlow[0].ref.set({ completed: true }, { merge: true })
-
+      
       await createEvent({
         type: EVENT_TYPES.USER_COMPLETED_SUPPORTERS_FLOW,
         objectId: proposal.id,
         userId: proposal.data.args.proposerId
       });
     }
+    
+    await addCommonMember(common, proposal.data.args.proposerId, [proposal.local.defaultCircle], !fromSupportersFlow.length);
 
     await createEvent({
       type: EVENT_TYPES.REQUEST_TO_JOIN_COMPLETED,

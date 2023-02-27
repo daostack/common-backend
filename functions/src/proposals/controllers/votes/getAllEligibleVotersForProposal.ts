@@ -8,7 +8,7 @@ import { isCommonMember } from '../../../commons/business';
 export const getAllEligibleVotersForProposal = async (req: Request, res: Response, next: NextFunction) => {
     await responseExecutor(
         async () => {
-            const proposalId = await string().uuid().defined().validate(req.query?.proposalId);
+            const proposalId = await string().uuid().defined().validate(req.params?.proposalId);
 
             const proposal = await proposalsDb.get(proposalId, true);
 

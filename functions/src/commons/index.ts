@@ -14,7 +14,8 @@ import {
   deactivate,
   immediateContribution,
   setSupportersFlow,
-  markFeedObjectSeenForUser
+  markFeedObjectSeenForUser,
+  acceptRules
 } from './controllers';
 
 const commonsRouter = commonRouter();
@@ -36,6 +37,8 @@ commonsRouter.post('/immediate-contribution', immediateContribution);
 commonsRouter.post('/leave', leave);
 
 commonsRouter.post('/set-supporters-flow', setSupportersFlow);
+
+commonsRouter.post('/accept-rules', acceptRules);
 
 export const commonsApp = functions
   .runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR })
