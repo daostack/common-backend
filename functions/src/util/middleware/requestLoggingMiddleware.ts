@@ -1,7 +1,7 @@
 import { RequestHandler } from 'express';
 
 export const requestLoggingMiddleware: RequestHandler = (req, res, next) => {
-  logger.info(`Request recieved on ${req.originalUrl}`, {
+  logger.info(`Request received on ${req.originalUrl}`, {
     requestId: req.requestId,
     path: req.originalUrl,
 
