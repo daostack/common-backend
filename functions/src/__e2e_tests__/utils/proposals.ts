@@ -1,7 +1,16 @@
+import { faker } from "@faker-js/faker";
 import { merge } from "lodash";
 
-import { CreateProjectActionArgs } from "../../shared/schemas/governance/createProject";
-import { ACTIONS } from "../../shared/enums/governance/ACTIONS";
+import {
+  PROPOSALS,
+  ACTIONS,
+  CreateProjectActionArgs,
+  MemberAdmittanceArgs,
+  MemberAdmittance,
+  CreateVoteArgs,
+  Vote,
+} from "../../shared";
+
 import { HttpConnector } from "../http.connector";
 
 export const createNewProjectProposal = (
@@ -39,7 +48,7 @@ export const createNewProjectProposal = (
             quorum: 0,
             weights: [
               {
-                circles: ['2'],
+                circles: ["2"],
                 value: 100,
               },
             ],
@@ -56,7 +65,7 @@ export const createNewProjectProposal = (
             quorum: 25,
             weights: [
               {
-                circles: ['2'],
+                circles: ["2"],
                 value: 100,
               },
             ],
@@ -74,9 +83,45 @@ export const createNewProjectProposal = (
         },
       },
       existingCircleChanges: [],
-      includeInProposals: []
-    }
+      includeInProposals: [],
+    },
   };
 
   return http.post("/proposals/action", { type, args });
+};
+
+export const createNewMemberProposal = (
+  commonId: string,
+  args: Partial<MemberAdmittanceArgs>,
+  http: HttpConnector
+): Promise<MemberAdmittance> => {
+  const type = PROPOSALS.MEMBER_ADMITTANCE;
+
+  const defaultMember: MemberAdmittanceArgs = {
+    commonId,
+    description: faker.company.bs(),
+    title: faker.company.name(),
+    links: [],
+    proposerId: "",
+    images: [],
+    files: [],
+    feeOneTime: null,
+    feeMonthly: null,
+    fromSupportersFlow: false,
+    receiveEmails: false,
+    userWhatsapp: false,
+  };
+
+  const mergedArgs = merge(defaultMember, args);
+
+  return http.post("/proposals/create", { type, args: mergedArgs });
+};
+
+export type CreateVoteArgsMod = Omit<CreateVoteArgs, "voterId">;
+
+export const voteOnProposal = (
+  args: CreateVoteArgsMod,
+  http: HttpConnector
+): Promise<Vote> => {
+  return http.post("/proposals/vote", args);
 };

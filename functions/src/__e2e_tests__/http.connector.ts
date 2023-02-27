@@ -1,4 +1,3 @@
-import { alice } from "./utils/mocked.users";
 import request from "supertest";
 import * as apps from "..";
 
@@ -56,5 +55,3 @@ export class HttpConnector {
     return this.call("patch", path, body, _logged) as R;
   }
 }
-
-export const http = new HttpConnector(alice);

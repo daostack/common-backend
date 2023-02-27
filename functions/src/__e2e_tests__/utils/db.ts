@@ -9,16 +9,11 @@ export const resetDB = async () => {
   }
 
   const db = getFirestore();
-
+ 
   const collections = await db.listCollections();
   await Promise.all(
     collections.map(async (collection) => {
-      const docs = await collection.listDocuments();
-      return Promise.all(
-        docs.map(async (doc) => {
-          await doc.delete();
-        })
-      );
+      return db.recursiveDelete(collection)
     })
   );
 };

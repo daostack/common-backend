@@ -34,13 +34,31 @@ const levelDetails = (_level: LogLevel): { tag: string; num: number } => {
 export class LocalLogger {
   public msgLevel: LogLevel;
   public ctxLevel: LogLevel;
+  public filters: string[];
+  public muted: boolean;
 
-  constructor(_msgLevel?: LogLevel, _ctxLevel?: LogLevel) {
+  constructor(
+    _msgLevel?: LogLevel,
+    _ctxLevel?: LogLevel,
+    _filters: string[] = []
+  ) {
     this.msgLevel = _msgLevel || LogLevel.info;
     this.ctxLevel = _ctxLevel || LogLevel.warn;
+    this.filters = _filters;
+    this.muted = false;
+  }
+
+  mute() {
+    this.muted = true;
+  }
+
+  unmute() {
+    this.muted = false;
   }
 
   pretty(_level: LogLevel, method: "log" | "warn" | "error", args: any) {
+    if (this.muted) return;
+
     const level = levelDetails(_level);
     const msgConfig = levelDetails(this.msgLevel);
     const ctxConfig = levelDetails(this.ctxLevel);
@@ -49,7 +67,7 @@ export class LocalLogger {
       return;
     }
 
-    const msg = Array.isArray(args)
+    const msg: string = Array.isArray(args)
       ? typeof args[0] === "string"
         ? args[0]
         : "no-message"
@@ -62,6 +80,13 @@ export class LocalLogger {
       : undefined;
 
     const showCtx = level.num >= ctxConfig.num;
+
+    /** filters */
+    for (const filter of this.filters) {
+      if (msg.startsWith(filter)) {
+        return;
+      }
+    }
 
     if (showCtx) {
       console[method](`[${level.tag}]: ${msg}`, obj);

@@ -3,7 +3,6 @@ import { faker } from "@faker-js/faker";
 import {
   CreateCommonPayload,
   CreateProjectActionArgs,
-  CURRENCIES,
   UnstructuredRulesCreate,
   Common,
   CIRCLE_TYPES,
@@ -43,8 +42,8 @@ export const createCommon = async (
     useTemplate: true,
     unstructuredRules: [],
     memberAdmittanceOptions: {
-      minFeeMonthly: { amount: 1000, currency: CURRENCIES.USD },
-      minFeeOneTime: { amount: 1000, currency: CURRENCIES.USD },
+      minFeeMonthly: null,
+      minFeeOneTime: null,
       paymentMustGoThrough: true,
     },
   };
