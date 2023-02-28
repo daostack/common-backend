@@ -48,7 +48,7 @@ export const action = async (req: Request, res: Response, next: NextFunction) =>
                             await assignCircleToMemberAction(validatedPayload, transaction)
                         } else {
                             const common = await commonsDb.get(validatedPayload.commonId, true)
-                            await addCommonMember(common, validatedPayload.userId, [validatedPayload.circleId])
+                            await addCommonMember(common, validatedPayload.userId, [validatedPayload.circleId], true)
                         }
                     });
                 }
