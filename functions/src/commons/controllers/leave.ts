@@ -19,7 +19,7 @@ export const leave = async (req: Request, res: Response, next: NextFunction) => 
             if (common?.directParent && common?.directParent.circleId) {
                 const parentCommonId = common.directParent.commonId
                 const circleId = common.directParent.circleId
-                return db.runTransaction(async transaction => {
+                return await db.runTransaction(async transaction => {
                     return await removeCircleFromMemberAction({
                         circleId,
                         commonId: parentCommonId,
@@ -28,7 +28,7 @@ export const leave = async (req: Request, res: Response, next: NextFunction) => 
                 })
             }
 
-            return commonsServices.leave(validated);
+            return await commonsServices.leave(validated);
         },
         {
             req,

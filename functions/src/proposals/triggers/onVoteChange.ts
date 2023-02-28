@@ -44,6 +44,8 @@ export const onVoteChange = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNE
 
             const circlesData = generateCirclesDataForCommonMember(governance.circles, commonMember.circleIds)
 
+            if (!vote.outcome) return
+
             const votes = processVote({
               commonMemberCircles: circlesData.circles.bin,
               proposalWeights: proposal.global.weights,

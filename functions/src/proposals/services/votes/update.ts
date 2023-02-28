@@ -41,9 +41,13 @@ export const updateVote = async ({ proposalId, outcome, voterId }: UpdateVote) =
 
     if (!weight) throw new CommonError("weight not found", proposal);
 
+    if (!vote.outcome) return
+
     const { circles: circlesMap } = weight;
 
     const prevCircleOutcomeCount = proposal.votes.circles?.[circlesMap.bin]?.[vote.outcome];
+
+    if (!vote.outcome) return
 
     await proposalsDb.transactional.update(transaction, proposal.id, {
       votes: {
