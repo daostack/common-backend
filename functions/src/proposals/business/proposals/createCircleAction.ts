@@ -4,7 +4,7 @@ import { db } from "../../../settings"
 import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES"
 import { PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS"
 import { CreateCircle } from "../../../shared/interfaces/governance/proposals/CreateCircle"
-import { CircleIndex, AllowedProposals, CIRCLE_TYPES, CirclesMap } from '../../../shared/interfaces/governance/Circles'
+import { AllowedProposals, CIRCLE_TYPES, CirclesMap } from '../../../shared/interfaces/governance/Circles'
 import { createEventTransactional } from "../../../util/db/eventDbService"
 import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex"
 import { proposalsDb } from "../../db/proposals"
@@ -56,19 +56,18 @@ export const createCircleAction = async (args: CreateCircleActionArgs, transacti
         if (proposalKey === PROPOSALS.ASSIGN_CIRCLE || proposalKey === PROPOSALS.REMOVE_CIRCLE) {
             const circleIds = value as string[];
 
-            const circlePermissions: Partial<Record<CircleIndex, true>> = {}
+            const circlePermissions: Partial<Record<string, true>> = {}
 
             circleIds.forEach(id => {
-                const { circleIndex } = findGovCircleWithIndex(governance.circles, id)
-                circlePermissions[circleIndex] = true
+                circlePermissions[id] = true
             })
 
             if (proposalKey === PROPOSALS.ASSIGN_CIRCLE
                 && circleDefinition.allowedProposals?.selfAssign)
-                circlePermissions[newCircleIndex] = true
+                circlePermissions[newCircle.id] = true
             if (proposalKey === PROPOSALS.REMOVE_CIRCLE &&
                 circleDefinition.allowedProposals?.selfRemove)
-                circlePermissions[newCircleIndex] = true
+                circlePermissions[newCircle.id] = true
 
             generatedAssignRemoveProposals[proposalKey] = circlePermissions
 
@@ -197,11 +196,11 @@ export const createCircleAction = async (args: CreateCircleActionArgs, transacti
         const unformattedAssignProposalDefinition = await assignCircleProposalDefinition.validate({
             global: {
                 ...assignProposalDefinition?.global, weights: assignProposalDefinition?.global.weights.map(({ value, circles }) => {
-                return {
-                    circles: circles.map(circleId => {
-                        if (reverseCirclesMap[circleId]) return reverseCirclesMap[circleId]
-                    }), value
-                }
+                    return {
+                        circles: circles.map(circleId => {
+                            if (reverseCirclesMap[circleId]) return reverseCirclesMap[circleId]
+                        }), value
+                    }
                 }).filter(isDefined)
             }, local: {}, limitations: {}
         })
@@ -212,11 +211,11 @@ export const createCircleAction = async (args: CreateCircleActionArgs, transacti
         const unformattedRmoveProposalDefinition = await removeCircleProposalDefinition.validate({
             global: {
                 ...removeProposalDefinition?.global, weights: removeProposalDefinition?.global?.weights.map(({ value, circles }) => {
-                return {
-                    circles: circles.map(circleId => {
-                        if (reverseCirclesMap[circleId]) return reverseCirclesMap[circleId]
-                    }), value
-                }
+                    return {
+                        circles: circles.map(circleId => {
+                            if (reverseCirclesMap[circleId]) return reverseCirclesMap[circleId]
+                        }), value
+                    }
                 }).filter(isDefined)
             }, local: {}, limitations: {}
         })
