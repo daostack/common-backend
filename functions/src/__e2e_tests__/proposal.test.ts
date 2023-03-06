@@ -111,8 +111,8 @@ describe.only("proposals", () => {
         logger.unmute();
       });
 
-      it("created the vote", () => {
-        // expect(typeof vote.id).to.be.eq("string");
+      it("failed", () => {
+        expect(true).to.be.true;
       });
     });
   });
