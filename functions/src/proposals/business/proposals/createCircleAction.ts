@@ -9,7 +9,7 @@ import { createEventTransactional } from "../../../util/db/eventDbService"
 import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex"
 import { proposalsDb } from "../../db/proposals"
 import { validateCreateCircle } from "./validateCreateCircle"
-import { Proposals } from "../../../shared/interfaces/governance/proposals"
+import { GovDefinitionAssignCircle, GovDefinitionRemoveCircle, Proposals } from "../../../shared/interfaces/governance/proposals"
 import { RecursivePartial } from "../../../shared/utils/RecursivePartial"
 import { CommonError } from "../../../util/errors"
 import { setCircleByBinaryIndex, SET_CIRCLES_BINARY_ACTION } from "../../../util/helpers/setCircleByBinaryIndex"
@@ -190,42 +190,46 @@ export const createCircleAction = async (args: CreateCircleActionArgs, transacti
 
     const { assignProposalDefinition, removeProposalDefinition } = circleDefinition
 
-    const unformattedAssignProposalDefinition = await assignCircleProposalDefinition.validate({
-        global: {
-            ...assignProposalDefinition?.global, weights: assignProposalDefinition?.global.weights.map(({ value, circles }) => {
+    let assignCircleNewCircleProposal: GovDefinitionAssignCircle | undefined
+    let removeCircleNewCircleProposal: GovDefinitionRemoveCircle | undefined
+
+    if (assignProposalDefinition) {
+        const unformattedAssignProposalDefinition = await assignCircleProposalDefinition.validate({
+            global: {
+                ...assignProposalDefinition?.global, weights: assignProposalDefinition?.global.weights.map(({ value, circles }) => {
                 return {
                     circles: circles.map(circleId => {
                         if (reverseCirclesMap[circleId]) return reverseCirclesMap[circleId]
                     }), value
                 }
-            }).filter(isDefined)
-        }, local: {}, limitations: {}
-    })
+                }).filter(isDefined)
+            }, local: {}, limitations: {}
+        })
+        assignCircleNewCircleProposal = proposalValidationAndFormat(circlesMap as C, unformattedAssignProposalDefinition, PROPOSALS.ASSIGN_CIRCLE)
+    }
 
-    const unformattedRmoveProposalDefinition = await removeCircleProposalDefinition.validate({
-        global: {
-            ...removeProposalDefinition?.global, weights: removeProposalDefinition?.global?.weights.map(({ value, circles }) => {
+    if (removeProposalDefinition) {
+        const unformattedRmoveProposalDefinition = await removeCircleProposalDefinition.validate({
+            global: {
+                ...removeProposalDefinition?.global, weights: removeProposalDefinition?.global?.weights.map(({ value, circles }) => {
                 return {
                     circles: circles.map(circleId => {
                         if (reverseCirclesMap[circleId]) return reverseCirclesMap[circleId]
                     }), value
                 }
-            }).filter(isDefined)
-        }, local: {}, limitations: {}
-    })
-
-    const assignCircleNewCircleProposal = assignProposalDefinition ?
-        proposalValidationAndFormat(circlesMap as C, unformattedAssignProposalDefinition, PROPOSALS.ASSIGN_CIRCLE) : null
-    const removeCircleNewCircleProposal =
-        proposalValidationAndFormat(circlesMap as C, unformattedRmoveProposalDefinition, PROPOSALS.REMOVE_CIRCLE)
+                }).filter(isDefined)
+            }, local: {}, limitations: {}
+        })
+        removeCircleNewCircleProposal = proposalValidationAndFormat(circlesMap as C, unformattedRmoveProposalDefinition, PROPOSALS.REMOVE_CIRCLE)
+    }
 
     const newProposals = {
-        ...(assignProposalDefinition && {
+        ...(assignCircleNewCircleProposal && {
             [PROPOSALS.ASSIGN_CIRCLE]: {
                 [newCircle.id]: assignCircleNewCircleProposal
             }
         }),
-        ...(removeProposalDefinition && {
+        ...(removeCircleNewCircleProposal && {
             [PROPOSALS.REMOVE_CIRCLE]: {
                 [newCircle.id]: removeCircleNewCircleProposal
             }
