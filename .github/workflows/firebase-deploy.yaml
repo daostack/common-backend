@@ -15,4 +15,4 @@ jobs:
 
       - name: Set up environment variables
         run: |
-          echo ${{ github.head_ref }}
+          echo ${{ GITHUB_REF_NAME }}
