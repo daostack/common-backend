@@ -12,6 +12,5 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-    - name: echo
-      run:
-        echo "$env_lower"
+      - name: Extract GITHUB_HEAD_REF
+        run: echo ${{ env.GITHUB_HEAD_REF }}
