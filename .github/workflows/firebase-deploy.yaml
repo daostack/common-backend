@@ -1,4 +1,4 @@
-name: Echo Branch Name
+name: TEST
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
       - '*'
 
 jobs:
-  echo_branch_name:
+  deploy:
     runs-on: ubuntu-latest
     steps:
     - name: Extract branch name
@@ -14,5 +14,6 @@ jobs:
       run: echo "##[set-output name=branch;]$(echo ${GITHUB_REF#refs/heads/})"
       id: extract_branch
 
-    - name: echo test
-      run: echo "${{ steps.extract_branch.outputs.branch }}"
+    - name: Set up environment variables
+      run:
+        echo "FIREBASE_TOKEN_${{ steps.extract_branch.outputs.branch^^ }}"
