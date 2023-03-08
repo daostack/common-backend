@@ -13,6 +13,12 @@ jobs:
     steps:
       - uses: actions/checkout@v2
 
+      - name: Inject slug/short variables
+        uses: rlespinasse/github-slug-action@v4.x
+        id: slug
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Install Firebase CLI
         uses: w9jds/firebase-action@master
         with:
@@ -30,16 +36,16 @@ jobs:
 
       - name: Set up environment variables
         run: |
-          echo "FIREBASE_TOKEN_${{ github.ref_slug^^ }}=${{ secrets.FIREBASE_TOKEN_${{ github.ref_slug^^ }} }}" >> .env
-          echo "FIREBASE_PROJECT_ID_${{ github.ref_slug^^ }}=${{ secrets.FIREBASE_PROJECT_ID_${{ github.ref_slug^^ }} }}" >> .env
-          echo "FIREBASE_APP_ID_${{ github.ref_slug^^ }}=${{ secrets.FIREBASE_APP_ID_${{ github.ref_slug^^ }} }}" >> .env
+          echo "FIREBASE_TOKEN_${{ steps.slug.outputs.slug }}=${{ secrets.FIREBASE_TOKEN_${{ steps.slug.outputs.slug }}_cs }}" >> .env
+          echo "FIREBASE_PROJECT_ID_${{ steps.slug.outputs.slug }}=${{ secrets.FIREBASE_PROJECT_ID_${{ steps.slug.outputs.slug }}_cs }}" >> .env
+          echo "FIREBASE_APP_ID_${{ steps.slug.outputs.slug }}=${{ secrets.FIREBASE_APP_ID_${{ steps.slug.outputs.slug }}_cs }}" >> .env
 
       - name: Copy environment files from secrets
         env:
-          ENVIRONMENT: ${{ github.ref_slug }}
-          ENV_SECRETS: ${{ secrets[env.ENVIRONMENT.upper() + '_ENV_SECRETS'] }}
-          ENV_CONFIG: ${{ secrets[env.ENVIRONMENT.upper() + '_ENV_CONFIG'] }}
-          ADMINSDK_KEYS: ${{ secrets[env.ENVIRONMENT.upper() + '_ADMINSDK_KEYS'] }}
+          ENVIRONMENT: ${{ steps.slug.outputs.slug }}
+          ENV_SECRETS: ${{ secrets["${{ steps.slug.outputs.slug }}_ENV_SECRETS_cs"] }}
+          ENV_CONFIG: ${{ secrets["${{ steps.slug.outputs.slug }}_ENV_CONFIG_cs"] }}
+          ADMINSDK_KEYS: ${{ secrets["${{ steps.slug.outputs.slug }}_ADMINSDK_KEYS_cs"] }}
         run: |
           mkdir -p functions/src/shared/configs/env &&
           echo "$ENV_SECRETS" > /tmp/env_secrets.json &&
@@ -54,11 +60,11 @@ jobs:
       - name: Prepare environment
         run: |
           cd functions
-          npm run use:${{ github.ref_slug }}
+          npm run use:${{ steps.slug.outputs.slug }}
 
       - name: Authenticate with Firebase
-        run: firebase login:ci --no-localhost --token "${{ secrets.FIREBASE_TOKEN_${{ github.ref_slug^^ }} }}"
-        
+        run: firebase login:ci --no-localhost --token "${{ secrets.FIREBASE_TOKEN_${{ steps.slug.outputs.slug }}_cs }}"
+
       - name: Deploy to Firebase
         run: |
           cd functions
