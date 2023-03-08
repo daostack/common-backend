@@ -1,18 +1,13 @@
-name: Firebase Deploy
+name: Echo Branch Name
 
 on:
   push:
     branches:
-      - dev
-      - staging
-      - production
+      - '*'
 
 jobs:
-  deploy:
+  echo_branch_name:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-
-      - name: Set up environment variables
-        run: |
-          echo ${{ GITHUB_REF_NAME }}
+    - name: Echo branch name
+      run: echo "Branch name is ${{ github.ref }}"
