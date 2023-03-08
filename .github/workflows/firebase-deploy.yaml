@@ -1,8 +1,5 @@
 name: Firebase Deploy
 
-env:
-  ENVIRONMENT: ${{ env.GITHUB_REF_NAME }}
-
 on:
   push:
     branches:
