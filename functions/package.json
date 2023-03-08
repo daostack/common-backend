@@ -6,7 +6,7 @@
   "description": "Cloud Functions for Common",
   "author": "The Common Team",
   "engines": {
-    "node": "16"
+    "node": "18"
   },
   "scripts": {
     "dev": "NODE_ENV=local FIRESTORE_EMULATOR_HOST=localhost:8080 firebase emulators:start",
