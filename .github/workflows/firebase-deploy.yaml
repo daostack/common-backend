@@ -11,7 +11,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v3
 
       - name: Install Firebase CLI
         uses: w9jds/firebase-action@master
@@ -30,9 +30,9 @@ jobs:
 
       - name: Set up environment variables
         run: |
-          echo "FIREBASE_TOKEN_${{ github.ref_slug^^ }}=${{ secrets.FIREBASE_TOKEN_${{ github.ref_slug^^ }} }}" >> .env
-          echo "FIREBASE_PROJECT_ID_${{ github.ref_slug^^ }}=${{ secrets.FIREBASE_PROJECT_ID_${{ github.ref_slug^^ }} }}" >> .env
-          echo "FIREBASE_APP_ID_${{ github.ref_slug^^ }}=${{ secrets.FIREBASE_APP_ID_${{ github.ref_slug^^ }} }}" >> .env
+          echo "FIREBASE_TOKEN_${{ github.ref_slug^^ }}=${{ secrets['FIREBASE_TOKEN_' + github.ref_slug^^] }}" >> .env
+          echo "FIREBASE_PROJECT_ID_${{ github.ref_slug^^ }}=${{ secrets['FIREBASE_PROJECT_ID_' + github.ref_slug^^] }}" >> .env
+          echo "FIREBASE_APP_ID_${{ github.ref_slug^^ }}=${{ secrets['FIREBASE_APP_ID_' + github.ref_slug^^] }}" >> .env
 
       - name: Copy environment files from secrets
         env:
