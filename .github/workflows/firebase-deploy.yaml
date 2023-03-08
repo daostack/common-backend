@@ -33,36 +33,4 @@ jobs:
 
       - name: Set up environment variables
         run: |
-          echo "FIREBASE_TOKEN_${{ env.ENVIRONMENT }}=${{ secrets['FIREBASE_TOKEN_' + env.ENVIRONMENT] }}" >> .env
-          echo "FIREBASE_PROJECT_ID_${{ env.ENVIRONMENT }}=${{ secrets['FIREBASE_PROJECT_ID_' + env.ENVIRONMENT] }}" >> .env
-          echo "FIREBASE_APP_ID_${{ env.ENVIRONMENT }}=${{ secrets['FIREBASE_APP_ID_' + env.ENVIRONMENT] }}" >> .env
-
-      - name: Copy environment files from secrets
-        env:
-          ENVIRONMENT: ${{ env.ENVIRONMENT }}
-          ENV_SECRETS: ${{ secrets[env.ENVIRONMENT.upper() + '_ENV_SECRETS'] }}
-          ENV_CONFIG: ${{ secrets[env.ENVIRONMENT.upper() + '_ENV_CONFIG'] }}
-          ADMINSDK_KEYS: ${{ secrets[env.ENVIRONMENT.upper() + '_ADMINSDK_KEYS'] }}
-        run: |
-          mkdir -p functions/src/shared/configs/env &&
-          echo "$ENV_SECRETS" > /tmp/env_secrets.json &&
-          echo "$ENV_CONFIG" > /tmp/env_config.json &&
-          echo "$ADMINSDK_KEYS" > /tmp/adminsdk-keys.json &&
-          cp /tmp/env_secrets.json functions/src/shared/configs/env/env_secrets.json &&
-          cp /tmp/env_config.json functions/src/shared/configs/env/env_config.json &&
-          cp /tmp/adminsdk-keys.json functions/src/shared/configs/env/adminsdk-keys.json &&
-          rm -f /tmp/env_secrets.json /tmp/env_config.json /tmp/adminsdk-keys.json &&
-          echo "Successfully copied environment files for $ENVIRONMENT"
-
-      - name: Prepare environment
-        run: |
-          cd functions
-          npm run use:${{ env.ENVIRONMENT }}
-
-      - name: Authenticate with Firebase
-        run: firebase login:ci --no-localhost --token "${{ secrets['FIREBASE_TOKEN_' + env.ENVIRONMENT] }}"
-        
-      - name: Deploy to Firebase
-        run: |
-          cd functions
-          firebase deploy --only functions,firestore:rules,firestore:indexes,hosting
+          echo ${{ env.ENVIRONMENT }}
