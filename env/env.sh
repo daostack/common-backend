@@ -8,6 +8,7 @@ if [[ "$GITHUB_ACTIONS" = true ]]; then
   ADMIN_KEYS_FILE="$HOME/secrets/$CURRENT_BRANCH/adminsdk-keys.json"
 else
   # Local environment
+  CURRENT_BRANCH=$(git symbolic-ref --short HEAD)
   REPO_ROOT=$(git rev-parse --show-toplevel)
 
   # Set the input environment variable based on the command-line argument
