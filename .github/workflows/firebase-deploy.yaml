@@ -9,20 +9,11 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Extract branch name
-        run: echo ${GITHUB_REF#refs/heads/}
-        id: extract_branch_name
-      - name: Set branch name output
-        run: echo "Branch name is ${{ steps.extract_branch_name.outputs.branch_name }}"
-        env:
-          BRANCH_NAME: ${{ steps.extract_branch_name.outputs.branch_name }}
-        shell: bash
-        # Use Bash string manipulation to extract the branch name from the GITHUB_REF environment variable
-        # Example: refs/heads/feature-branch -> feature-branch
-        # Assumes that the branch name does not contain any forward slashes
-        # See https://www.gnu.org/software/bash/manual/html_node/Shell-Parameter-Expansion.html for more details
-        # on Bash string manipulation
-        # The following command will output the branch name to the workflow log and store it in the BRANCH_NAME environment variable
-        # that can be used in subsequent steps
-      - name: Use branch name
-        run: echo "Using branch ${{ env.BRANCH_NAME }}"
+    - name: Extract branch name
+      shell: bash
+      run: echo "##[set-output name=branch;]$(echo ${GITHUB_REF#refs/heads/})" | awk '{print toupper($0)}' 
+      id: extract_branch
+
+    - name: Set up environment variables
+      run:
+        echo "FIREBASE_TOKEN_${{ steps.extract_branch.outputs.branch }}"
