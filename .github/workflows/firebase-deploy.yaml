@@ -33,4 +33,4 @@ jobs:
 
       - name: Set up environment variables
         run: |
-          echo ${{ env.ENVIRONMENT }}
+          echo ${{ github.head_ref }}
