@@ -30,16 +30,16 @@ jobs:
 
       - name: Set up environment variables
         run: |
-          echo "FIREBASE_TOKEN_${{ github.ref_slug^^ }}=${{ secrets.FIREBASE_TOKEN_${{ github.ref_slug^^ }} }}" >> .env
-          echo "FIREBASE_PROJECT_ID_${{ github.ref_slug^^ }}=${{ secrets.FIREBASE_PROJECT_ID_${{ github.ref_slug^^ }} }}" >> .env
-          echo "FIREBASE_APP_ID_${{ github.ref_slug^^ }}=${{ secrets.FIREBASE_APP_ID_${{ github.ref_slug^^ }} }}" >> .env
+          echo "FIREBASE_TOKEN_${{ github.ref_slug^^ }}=${{ secrets.FIREBASE_TOKEN_${{ env.ENVIRONMENT.upper() }} }}" >> .env
+          echo "FIREBASE_PROJECT_ID_${{ github.ref_slug^^ }}=${{ secrets.FIREBASE_PROJECT_ID_${{ env.ENVIRONMENT.upper() }} }}" >> .env
+          echo "FIREBASE_APP_ID_${{ github.ref_slug^^ }}=${{ secrets.FIREBASE_APP_ID_${{ env.ENVIRONMENT.upper() }} }}" >> .env
 
       - name: Copy environment files from secrets
         env:
           ENVIRONMENT: ${{ github.ref_slug }}
-          ENV_SECRETS: ${{ secrets["${{ github.ref_slug.upper() }}_ENV_SECRETS"] }}
-          ENV_CONFIG: ${{ secrets["${{ github.ref_slug.upper() }}_ENV_CONFIG"] }}
-          ADMINSDK_KEYS: ${{ secrets["${{ github.ref_slug.upper() }}_ADMINSDK_KEYS"] }}
+          ENV_SECRETS: ${{ secrets[env.ENVIRONMENT.upper() + '_ENV_SECRETS'] }}
+          ENV_CONFIG: ${{ secrets[env.ENVIRONMENT.upper() + '_ENV_CONFIG'] }}
+          ADMINSDK_KEYS: ${{ secrets[env.ENVIRONMENT.upper() + '_ADMINSDK_KEYS'] }}
         run: |
           mkdir -p functions/src/shared/configs/env &&
           echo "$ENV_SECRETS" > /tmp/env_secrets.json &&
@@ -57,8 +57,8 @@ jobs:
           npm run use:${{ github.ref_slug }}
 
       - name: Authenticate with Firebase
-        run: firebase login:ci --no-localhost --token "${{ secrets["FIREBASE_TOKEN_${{ github.ref_slug^^ }}"] }}"
-
+        run: firebase login:ci --no-localhost --token "${{ secrets['FIREBASE_TOKEN_' + env.ENVIRONMENT.upper()] }}"
+        
       - name: Deploy to Firebase
         run: |
           cd functions
