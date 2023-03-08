@@ -49,16 +49,17 @@ jobs:
           cp /tmp/env_config.json functions/src/shared/configs/env/env_config.json &&
           cp /tmp/adminsdk-keys.json functions/src/shared/configs/env/adminsdk-keys.json &&
           rm -f /tmp/env_secrets.json /tmp/env_config.json /tmp/adminsdk-keys.json &&
-          echo "Environment files copied successfully for ${ENVIRONMENT} environment."
+          echo "Successfully copied environment files for $ENVIRONMENT"
 
       - name: Prepare environment
         run: |
           cd functions
           npm run use:${{ github.ref_slug }}
 
+      - name: Authenticate with Firebase
+        run: firebase login:ci --no-localhost --token "${{ secrets.FIREBASE_TOKEN_${{ github.ref_slug^^ }} }}"
+        
       - name: Deploy to Firebase
-        env:
-          FIREBASE_TOKEN: ${{ secrets["FIREBASE_TOKEN_${{ github.ref_slug^^ }}"] }}
         run: |
           cd functions
-          npm run deploy:${{ github.ref_slug }} -deploy
+          firebase deploy --only functions,firestore:rules,firestore:indexes,hosting
