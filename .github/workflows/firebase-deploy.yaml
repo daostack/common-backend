@@ -37,14 +37,11 @@ jobs:
       - name: Copy environment files from secrets
         env:
           ENVIRONMENT: ${{ github.ref_slug }}
-          ENV_SECRETS: ${{ secrets[env.ENVIRONMENT.upper() + '_ENV_SECRETS'] }}
-          ENV_CONFIG: ${{ secrets[env.ENVIRONMENT.upper() + '_ENV_CONFIG'] }}
-          ADMINSDK_KEYS: ${{ secrets[env.ENVIRONMENT.upper() + '_ADMINSDK_KEYS'] }}
         run: |
           mkdir -p functions/src/shared/configs/env &&
-          echo "$ENV_SECRETS" > /tmp/env_secrets.json &&
-          echo "$ENV_CONFIG" > /tmp/env_config.json &&
-          echo "$ADMINSDK_KEYS" > /tmp/adminsdk-keys.json &&
+          echo "${{ secrets[ENVIRONMENT.upper() + '_ENV_SECRETS'] }}" > /tmp/env_secrets.json &&
+          echo "${{ secrets[ENVIRONMENT.upper() + '_ENV_CONFIG'] }}" > /tmp/env_config.json &&
+          echo "${{ secrets[ENVIRONMENT.upper() + '_ADMINSDK_KEYS'] }}" > /tmp/adminsdk-keys.json &&
           cp /tmp/env_secrets.json functions/src/shared/configs/env/env_secrets.json &&
           cp /tmp/env_config.json functions/src/shared/configs/env/env_config.json &&
           cp /tmp/adminsdk-keys.json functions/src/shared/configs/env/adminsdk-keys.json &&
@@ -57,7 +54,7 @@ jobs:
           npm run use:${{ github.ref_slug }}
 
       - name: Authenticate with Firebase
-        run: firebase login:ci --no-localhost --token "${{ secrets.FIREBASE_TOKEN_${{ github.ref_slug^^ }} }}"
+        run: firebase login:ci --no-localhost --token "${{ secrets['FIREBASE_TOKEN_' + github.ref_slug^^] }}"
         
       - name: Deploy to Firebase
         run: |
