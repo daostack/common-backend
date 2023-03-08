@@ -9,11 +9,6 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-    - name: Extract branch name
-      shell: bash
-      run: echo "##[set-output name=branch;]$(echo ${GITHUB_REF#refs/heads/})" | awk '{print toupper($0)}' 
-      id: extract_branch
-
-    - name: Set up environment variables
+    - name: echo
       run:
-        echo "FIREBASE_TOKEN_${{ steps.extract_branch.outputs.branch }}"
+        echo "$GITHUB_HEAD_REF"
