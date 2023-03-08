@@ -1,10 +1,13 @@
-import moment from 'moment';
 import { v4 } from 'uuid';
 import { createSubscriptionPayment } from '../handlers/createSubscriptionPayment';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { createEvent } from '../../util/db/eventDbService';
 import { subscriptionDb } from '../db';
 import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
+import dayjs from 'dayjs';
+import isSameOrBefore from 'dayjs/plugin/isSameOrBefore'
+
+dayjs.extend(isSameOrBefore)
 
 /**
  * Charges one subscription (only if the due date is
@@ -26,7 +29,7 @@ export const chargeSubscriptionById = async (subscriptionId: string): Promise<vo
  */
 export const chargeSubscription = async (subscription: Subscription): Promise<void> => {
   // Check if the due date is in the past (only the date and not the time)
-  if (!moment(subscription.dueDate.toDate()).isSameOrBefore(new Date(), 'day')) {
+  if (!dayjs(subscription.dueDate.toDate()).isSameOrBefore(new Date(), 'day')) {
     logger.error(`Trying to charge subscription ${subscription.id}, but the due date is in the future!`, { subscription });
 
     return;
