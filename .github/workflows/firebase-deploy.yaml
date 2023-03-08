@@ -11,8 +11,65 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+    - uses: actions/checkout@v3
 
-      - name: Set up environment variables
-        run: |
-          echo ${{ GITHUB_REF_NAME }}
+    - name: Extract upper cased branch name
+      shell: bash
+      run: echo "##[set-output name=env;]$(echo ${GITHUB_REF#refs/heads/})" | awk '{print toupper($0)}' 
+      id: upper
+
+    - name: Extract lower cased branch name
+      shell: bash
+      run: echo "##[set-output name=env;]$(echo ${GITHUB_REF#refs/heads/})"
+      id: lower
+
+    - name: Install Firebase CLI
+      uses: w9jds/firebase-action@master
+      with:
+        args: npm install -g firebase-tools
+
+    - name: Use Node.js 18.x
+      uses: actions/setup-node@v2
+      with:
+        node-version: "18.x"
+
+    - name: Install Dependencies
+      run: |
+        cd functions
+        npm install
+
+    - name: Set up environment variables
+      run: |
+        echo "FIREBASE_TOKEN_${{ steps.upper.outputs.env }}=${{ secrets['FIREBASE_TOKEN_${{ steps.upper.outputs.env }}'] }}" >> .env
+        echo "FIREBASE_PROJECT_ID_${{ steps.upper.outputs.env }}=${{ secrets['FIREBASE_PROJECT_ID_${{ steps.upper.outputs.env }}'] }}" >> .env
+        echo "FIREBASE_APP_ID_${{ steps.upper.outputs.env }}=${{ secrets['FIREBASE_APP_ID_${{ steps.upper.outputs.env }}'] }}" >> .env
+
+    - name: Copy environment files from secrets
+      env:
+        ENVIRONMENT: ${{ env.ENVIRONMENT }}
+        ENV_SECRETS: ${{ secrets['${{ steps.upper.outputs.env }}_ENV_SECRETS'] }}
+        ENV_CONFIG: ${{ secrets['${{ steps.upper.outputs.env }}_ENV_CONFIG'] }}
+        ADMINSDK_KEYS: ${{ secrets['${{ steps.upper.outputs.env }}_ADMINSDK_KEYS'] }}
+      run: |
+        mkdir -p functions/src/shared/configs/env &&
+        echo "$ENV_SECRETS" > /tmp/env_secrets.json &&
+        echo "$ENV_CONFIG" > /tmp/env_config.json &&
+        echo "$ADMINSDK_KEYS" > /tmp/adminsdk-keys.json &&
+        cp /tmp/env_secrets.json functions/src/shared/configs/env/env_secrets.json &&
+        cp /tmp/env_config.json functions/src/shared/configs/env/env_config.json &&
+        cp /tmp/adminsdk-keys.json functions/src/shared/configs/env/adminsdk-keys.json &&
+        rm -f /tmp/env_secrets.json /tmp/env_config.json /tmp/adminsdk-keys.json &&
+        echo "Successfully copied environment files for ${{ steps.lower.outputs.env }}"
+
+    - name: Prepare environment
+      run: |
+        cd functions
+        npm run use:${{ steps.lower.outputs.env }}
+
+    - name: Authenticate with Firebase
+      run: firebase login:ci --no-localhost --token "${{ secrets['FIREBASE_TOKEN_${{ steps.upper.outputs.env }}'] }}"
+      
+    - name: Deploy to Firebase
+      run: |
+        cd functions
+        firebase deploy --only functions,firestore:rules,firestore:indexes,hosting
