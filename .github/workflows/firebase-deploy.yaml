@@ -1,0 +1,69 @@
+name: Firebase Deploy
+
+on:
+  push:
+    branches:
+      - dev
+      - staging
+      - production
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+
+      - name: Install Firebase CLI
+        uses: w9jds/firebase-action@master
+        with:
+          args: npm install -g firebase-tools
+
+      - name: Use Node.js 18.x
+        uses: actions/setup-node@v2
+        with:
+          node-version: "18.x"
+
+      - name: Install Dependencies
+        run: |
+          cd functions
+          npm install
+
+      - name: Set up environment variables
+        run: |
+          echo "FIREBASE_TOKEN_${{ github.ref_slug^^ }}=${{ secrets.FIREBASE_TOKEN_${{ github.ref_slug^^ }} }}" >> .env
+          echo "FIREBASE_PROJECT_ID_${{ github.ref_slug^^ }}=${{ secrets.FIREBASE_PROJECT_ID_${{ github.ref_slug^^ }} }}" >> .env
+          echo "FIREBASE_APP_ID_${{ github.ref_slug^^ }}=${{ secrets.FIREBASE_APP_ID_${{ github.ref_slug^^ }} }}" >> .env
+
+      - name: Authenticate Firebase CLI
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: |
+          npx firebase login:ci --no-localhost --token "$FIREBASE_TOKEN"
+
+      - name: Copy environment files from secrets
+        env:
+          ENVIRONMENT: ${{ github.ref_slug }}
+          ENV_SECRETS: ${{ secrets["${{ github.ref_slug.upper() }}_ENV_SECRETS"] }}
+          ENV_CONFIG: ${{ secrets["${{ github.ref_slug.upper() }}_ENV_CONFIG"] }}
+          ADMINSDK_KEYS: ${{ secrets["${{ github.ref_slug.upper() }}_ADMINSDK_KEYS"] }}
+        run: |
+          mkdir -p functions/src/shared/configs/env &&
+          echo "$ENV_SECRETS" > /tmp/env_secrets.json &&
+          echo "$ENV_CONFIG" > /tmp/env_config.json &&
+          echo "$ADMINSDK_KEYS" > /tmp/adminsdk-keys.json &&
+          cp /tmp/env_secrets.json functions/src/shared/configs/env/env_secrets.json &&
+          cp /tmp/env_config.json functions/src/shared/configs/env/env_config.json &&
+          cp /tmp/adminsdk-keys.json functions/src/shared/configs/env/adminsdk-keys.json &&
+          rm -f /tmp/env_secrets.json /tmp/env_config.json /tmp/adminsdk-keys.json
+
+      - name: Prepare environment
+        run: |
+          cd functions
+          npm run use:${{ github.ref_slug }}
+
+      - name: Deploy to Firebase
+        env:
+          FIREBASE_TOKEN: ${{ secrets["FIREBASE_TOKEN_${{ github.ref_slug^^ }}"] }}
+        run: |
+          cd functions
+          npm run deploy:${{ github.ref_slug }} -deploy
