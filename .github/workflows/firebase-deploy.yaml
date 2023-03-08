@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Extract branch name
-        run: echo "${{ env.GITHUB_REF }}"
+        run: echo ${GITHUB_REF#refs/heads/}
         id: extract_branch_name
       - name: Set branch name output
         run: echo "Branch name is ${{ steps.extract_branch_name.outputs.branch_name }}"
@@ -24,6 +24,5 @@ jobs:
         # on Bash string manipulation
         # The following command will output the branch name to the workflow log and store it in the BRANCH_NAME environment variable
         # that can be used in subsequent steps
-        # Please adjust the command as per your branch name convention.
       - name: Use branch name
         run: echo "Using branch ${{ env.BRANCH_NAME }}"
