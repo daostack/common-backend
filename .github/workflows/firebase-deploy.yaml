@@ -23,6 +23,12 @@ jobs:
       run: echo "##[set-output name=env;]$(echo ${GITHUB_REF#refs/heads/})"
       id: lower
 
+    - name: Set up environment variables
+      run: |
+        echo "FIREBASE_TOKEN=${{ secrets['FIREBASE_TOKEN_${{ steps.upper.outputs.env }}'] }}" >> .env
+        echo "FIREBASE_PROJECT_ID=${{ secrets['FIREBASE_PROJECT_ID_${{ steps.upper.outputs.env }}'] }}" >> .env
+        echo "FIREBASE_APP_ID=${{ secrets['FIREBASE_APP_ID_${{ steps.upper.outputs.env }}'] }}" >> .env
+
     - name: Install Firebase CLI
       uses: w9jds/firebase-action@master
       with:
@@ -37,12 +43,6 @@ jobs:
       run: |
         cd functions
         npm install
-
-    - name: Set up environment variables
-      run: |
-        echo "FIREBASE_TOKEN_${{ steps.upper.outputs.env }}=${{ secrets['FIREBASE_TOKEN_${{ steps.upper.outputs.env }}'] }}" >> .env
-        echo "FIREBASE_PROJECT_ID_${{ steps.upper.outputs.env }}=${{ secrets['FIREBASE_PROJECT_ID_${{ steps.upper.outputs.env }}'] }}" >> .env
-        echo "FIREBASE_APP_ID_${{ steps.upper.outputs.env }}=${{ secrets['FIREBASE_APP_ID_${{ steps.upper.outputs.env }}'] }}" >> .env
 
     - name: Copy environment files from secrets
       env:
