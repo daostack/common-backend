@@ -10,4 +10,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - name: Echo branch name
-      run: echo "Branch name is ${{ github.ref }}"
+      run: echo "${{ github.head_ref }}"
