@@ -1,4 +1,4 @@
-import moment from "moment";
+import dayjs from "dayjs";
 import { commonsDb } from "../../commons/db/common";
 import { cardDb } from "../../payments/db/cards";
 import { paymentDb } from "../../payments/db/payments";
@@ -49,7 +49,7 @@ export const subscriptionPaymentConfirmed = {
                 firstName: user.firstName,
                 commonName: common.name,
                 commonLink: getCommonLink(subscription.commonId),
-                chargeDate: moment(new Date()).format('MMMM D, YYYY'),
+                chargeDate: dayjs(new Date()).format('MMMM D, YYYY'),
                 lastDigits: card.metadata.digits,
                 chargeAmount: formatPrice(subscription.price),
                 fromEmail: env.mail.payoutEmail,
