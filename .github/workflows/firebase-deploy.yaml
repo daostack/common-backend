@@ -11,4 +11,4 @@ jobs:
     steps:
     - name: echo
       run:
-        echo "$GITHUB_HEAD_REF"
+        echo $GITHUB_HEAD_REF
