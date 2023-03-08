@@ -9,11 +9,17 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-    - name: Extract branch name
+    - name: Extract upper cased branch name
       shell: bash
-      run: echo "##[set-output name=branch;]$(echo ${GITHUB_REF#refs/heads/})" | awk '{print toupper($0)}' 
-      id: extract_branch
+      run: echo "##[set-output name=env;]$(echo ${GITHUB_REF#refs/heads/})" | awk '{print toupper($0)}' 
+      id: upper
 
-    - name: Set up environment variables
-      run:
-        echo "FIREBASE_TOKEN_${{ steps.extract_branch.outputs.branch }}"
+    - name: Extract lower cased branch name
+      shell: bash
+      run: echo "##[set-output name=env;]$(echo ${GITHUB_REF#refs/heads/})"
+      id: lower
+
+    - name: echo 
+      shell: bash
+      run: echo "${{ steps.lower.outputs.env }} AND ${{ steps.upper.outputs.env }}"
+
