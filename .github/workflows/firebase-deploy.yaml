@@ -30,9 +30,9 @@ jobs:
 
       - name: Set up environment variables
         run: |
-          echo "FIREBASE_TOKEN_${{ github.ref_slug }}=${{ secrets["FIREBASE_TOKEN_${{ github.ref_slug }}".upcase] }}" >> .env
-          echo "FIREBASE_PROJECT_ID_${{ github.ref_slug }}=${{ secrets["FIREBASE_PROJECT_ID_${{ github.ref_slug }}".upcase] }}" >> .env
-          echo "FIREBASE_APP_ID_${{ github.ref_slug }}=${{ secrets["FIREBASE_APP_ID_${{ github.ref_slug }}".upcase] }}" >> .env
+          echo "FIREBASE_TOKEN_${{ github.ref_slug^^ }}=${{ secrets["FIREBASE_TOKEN_${{ github.ref_slug^^ }}"] }}" >> .env
+          echo "FIREBASE_PROJECT_ID_${{ github.ref_slug^^ }}=${{ secrets["FIREBASE_PROJECT_ID_${{ github.ref_slug^^ }}"] }}" >> .env
+          echo "FIREBASE_APP_ID_${{ github.ref_slug^^ }}=${{ secrets["FIREBASE_APP_ID_${{ github.ref_slug^^ }}"] }}" >> .env
 
       - name: Copy environment files from secrets
         env:
@@ -48,7 +48,8 @@ jobs:
           cp /tmp/env_secrets.json functions/src/shared/configs/env/env_secrets.json &&
           cp /tmp/env_config.json functions/src/shared/configs/env/env_config.json &&
           cp /tmp/adminsdk-keys.json functions/src/shared/configs/env/adminsdk-keys.json &&
-          rm -f /tmp/env_secrets.json /tmp/env_config.json /tmp/adminsdk-keys.json
+          rm -f /tmp/env_secrets.json /tmp/env_config.json /tmp/adminsdk-keys.json &&
+          echo "Environment files copied successfully for ${ENVIRONMENT} environment."
 
       - name: Prepare environment
         run: |
@@ -57,7 +58,7 @@ jobs:
 
       - name: Deploy to Firebase
         env:
-          FIREBASE_TOKEN: ${{ secrets["FIREBASE_TOKEN_${{ github.ref_slug }}".upcase] }}
+          FIREBASE_TOKEN: ${{ secrets["FIREBASE_TOKEN_${{ github.ref_slug^^ }}"] }}
         run: |
           cd functions
           npm run deploy:${{ github.ref_slug }} -deploy
