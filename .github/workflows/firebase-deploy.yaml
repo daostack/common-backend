@@ -9,5 +9,5 @@ jobs:
   echo_branch_name:
     runs-on: ubuntu-latest
     steps:
-    - name: Echo branch name
-      run: echo "${{ github.head_ref }}"
+      - name: Echo branch name
+        run: echo "${{ github.ref_basename }}"
