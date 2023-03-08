@@ -30,15 +30,9 @@ jobs:
 
       - name: Set up environment variables
         run: |
-          echo "FIREBASE_TOKEN_${{ github.ref_slug^^ }}=${{ secrets.FIREBASE_TOKEN_${{ github.ref_slug^^ }} }}" >> .env
-          echo "FIREBASE_PROJECT_ID_${{ github.ref_slug^^ }}=${{ secrets.FIREBASE_PROJECT_ID_${{ github.ref_slug^^ }} }}" >> .env
-          echo "FIREBASE_APP_ID_${{ github.ref_slug^^ }}=${{ secrets.FIREBASE_APP_ID_${{ github.ref_slug^^ }} }}" >> .env
-
-      - name: Authenticate Firebase CLI
-        env:
-          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
-        run: |
-          npx firebase login:ci --no-localhost --token "$FIREBASE_TOKEN"
+          echo "FIREBASE_TOKEN_${{ github.ref_slug }}=${{ secrets["FIREBASE_TOKEN_${{ github.ref_slug }}".upcase] }}" >> .env
+          echo "FIREBASE_PROJECT_ID_${{ github.ref_slug }}=${{ secrets["FIREBASE_PROJECT_ID_${{ github.ref_slug }}".upcase] }}" >> .env
+          echo "FIREBASE_APP_ID_${{ github.ref_slug }}=${{ secrets["FIREBASE_APP_ID_${{ github.ref_slug }}".upcase] }}" >> .env
 
       - name: Copy environment files from secrets
         env:
@@ -63,7 +57,7 @@ jobs:
 
       - name: Deploy to Firebase
         env:
-          FIREBASE_TOKEN: ${{ secrets["FIREBASE_TOKEN_${{ github.ref_slug^^ }}"] }}
+          FIREBASE_TOKEN: ${{ secrets["FIREBASE_TOKEN_${{ github.ref_slug }}".upcase] }}
         run: |
           cd functions
           npm run deploy:${{ github.ref_slug }} -deploy
