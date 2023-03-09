@@ -6,6 +6,7 @@ export enum EVENT_TYPES {
     COMMON_MEMBER_ADDED = 'commonMemberAdded',
     COMMON_MEMBER_REMOVED = 'commonMemberRemoved',
     COMMON_UPDATED = 'commonUpdated',
+    COMMON_GOVERNANCE_UPDATED = 'commonGovernanceUpdated',
     COMMON_DEACTIVATED = 'commonDeactivated',
     USER_LEFT_COMMON = 'userLeftCommon',
 

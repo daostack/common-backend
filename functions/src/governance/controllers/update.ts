@@ -22,7 +22,7 @@ export const update = async (req: Request, res: Response, next: NextFunction) =>
             const templateRules = (currentGovernance.unstructuredRules || []);
             const { actions, circles, proposals } = await validatedAnEditGovernance(commonId, req.body?.governance, templateRules);
 
-            return governanceService.update({ actions, circles, proposals }, currentGovernance.id);
+            return governanceService.update({ actions, circles, proposals }, currentGovernance.id, userId);
         },
         {
             req,
