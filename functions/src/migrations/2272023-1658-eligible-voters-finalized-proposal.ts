@@ -26,8 +26,9 @@ const migration = async () => {
             let batch = db.batch()
 
             const proposalData = proposal.data() as Proposal
-            const goveranceData = (await db.collection(COLLECTIONS.Governance).where("commonId", "==", proposalData.data.args.commonId).get()).docs[0].data() as Governance;
+            const goveranceData = (await db.collection(COLLECTIONS.Governance).where("commonId", "==", proposalData.data.args.commonId).get())?.docs[0]?.data() as Governance;
 
+            if (!goveranceData) return
             if (!proposalData.data?.args) return
 
             const votes = (await db.collection(COLLECTIONS.Proposals).doc(proposal.id).collection(SUBCOLLECTIONS.Votes).get()).docs.map(doc => doc.data()) as Vote[]
@@ -62,7 +63,7 @@ const migration = async () => {
                 }
             }))
 
-            batch.set(proposal.ref, { votes: { notVoted: notVotedMembers.size || 0, totalMembersWithVotingRight: proposalData.votes.totalMembersWithVotingRight + notVotedMembers.size } }, { merge: true })
+            batch.set(proposal.ref, { votes: { notVoted: notVotedMembers.size || 0, totalMembersWithVotingRight: proposalData.votes.total + notVotedMembers.size } }, { merge: true })
 
         }))
 
