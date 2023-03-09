@@ -18,11 +18,12 @@ export const getValidUserEmail = async (userId: string, filterEmails: string[] =
 
 }
 
+type GetUserEmailsFilters = { emails?: string[], userIds?: string[] };
 export const getUserEmails = async (
     userIds: string[],
-    filters: { emails?: string[], userIds?: string[] }) => {
+    filters: GetUserEmailsFilters) => {
 
-    const guardedFilters = { emails: [], userIds: [], ...filters }
+    const guardedFilters: GetUserEmailsFilters = { emails: [], userIds: [], ...filters }
 
     const filteredUserIds = [...new Set(userIds.filter(userId => !guardedFilters.userIds?.includes(userId)))]
 

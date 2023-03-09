@@ -75,7 +75,7 @@ const checkIfLastInCriticalCircle = async (
             [ACTIONS.RECEIVE_REPORT_MESSAGE_NOTIFICATION]: true,
             [ACTIONS.RECEIVE_REPORT_PROPOSAL_NOTIFICATION]: true,
             [ACTIONS.DELETE_DISCUSSION]: true,
-            [ACTIONS.DELETE_MESSAGE]: true,
+            [ACTIONS.DELETE_MESSAGE]: true
         }
 
         const requiredProposals: AllowedProposals = {
@@ -86,7 +86,8 @@ const checkIfLastInCriticalCircle = async (
                     return { ...prev, [next.id]: true }
                 }, {})
             },
-            [PROPOSALS.CREATE_CIRCLE]: true
+            [PROPOSALS.CREATE_CIRCLE]: true,
+            [PROPOSALS.DELETE_COMMON]: true
         }
 
         if (!isMatch(allowedActions, requiredActions) || !isMatch(allowedProposals, requiredProposals))
@@ -131,12 +132,9 @@ export const checkLeaveCommonErrors = async (commonId: string, userId: string) =
     const commonMembers = await CommonMembersSubcollectionDb.getMany({ commonId }, true)
     const commonMember = (await CommonMembersSubcollectionDb.get({ commonId, userId }, true))
 
-    if (await checkIfLastMember(commonMembers, userId))
-        errors.push(LEAVE_COMMON_ERRORS.LAST_MEMBER)
-    if (await checkIfLastInCriticalCircle(governance, commonMembers, commonMember))
-        errors.push(LEAVE_COMMON_ERRORS.LAST_IN_CRITICAL_CIRCLE)
-    if (await checkForOpenProposals(commonId, userId))
-        errors.push(LEAVE_COMMON_ERRORS.USER_HAS_OPEN_PROPOSALS)
+    if (await checkIfLastMember(commonMembers, userId)) errors.push(LEAVE_COMMON_ERRORS.LAST_MEMBER)
+    if (await checkIfLastInCriticalCircle(governance, commonMembers, commonMember)) errors.push(LEAVE_COMMON_ERRORS.LAST_IN_CRITICAL_CIRCLE)
+    if (await checkForOpenProposals(commonId, userId)) errors.push(LEAVE_COMMON_ERRORS.USER_HAS_OPEN_PROPOSALS)
 
     return errors;
 }

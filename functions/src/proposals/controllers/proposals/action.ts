@@ -18,6 +18,7 @@ import { removeCircleActionArgs } from '../../../shared/schemas/governance/remov
 import { removeCircleFromMemberAction } from '../../business/proposals/removeCircleFromMemberAction';
 import { pinOrUnpinFeedItem } from '../../../shared/schemas/pinOrUnpinFeedItem';
 import { pinOrUnpinFeedItemAction } from '../../../commons/business/pinOrUnpinFeedItemAction';
+import { USER_ROLES } from '../../../shared/enums/USER_ROLES';
 
 
 export const action = async (req: Request, res: Response, next: NextFunction) => {
@@ -27,11 +28,16 @@ export const action = async (req: Request, res: Response, next: NextFunction) =>
 
             if (!Object.values(ACTIONS).includes(type)) throw new ArgumentError("Unknown action type", req.body)
 
-            const commonMember = await CommonMembersSubcollectionDb.get({ userId: req.user.uid, commonId: args?.commonId }, true)
-
-            const governance = await governanceDb.get({ commonId: args.commonId }, true)
-
-            if (!hasPermission({ commonMember, circles: governance.circles, key: type })) throw new CommonError("User not allowed", { type, commonId: args.commonId })
+            let isAllowed = false;
+            if (req.user?.roles?.includes(USER_ROLES.ADMIN)) {
+                isAllowed = true;
+            } else {
+                const commonMember = await CommonMembersSubcollectionDb.get({ userId: req.user.uid, commonId: args?.commonId }, true)
+                const governance = await governanceDb.get({ commonId: args.commonId }, true)
+                isAllowed = Boolean(hasPermission({ commonMember, circles: governance.circles, key: type }))
+            }
+          
+            if (!isAllowed) throw new CommonError("User not allowed", { type, commonId: args.commonId })
 
             if (type === ACTIONS.CREATE_CIRCLE) {
                 const validatedPayload = await createCircleArgs.validate({ ...args, proposerId: req.user.uid })

@@ -25,7 +25,7 @@ export const leave = async (payload: LeaveCommonPayload) => {
 
     const common = await commonsDb.get(commonId, true)
 
-    const leaveCommonErrors = new Set(...await checkLeaveCommonErrors(commonId, userId));
+    const leaveCommonErrors = new Set(await checkLeaveCommonErrors(commonId, userId));
 
     if (leaveCommonErrors.has(LEAVE_COMMON_ERRORS.LAST_IN_CRITICAL_CIRCLE)) {
         throw new CommonError(LEAVE_COMMON_ERRORS.LAST_IN_CRITICAL_CIRCLE)
@@ -88,5 +88,4 @@ export const leave = async (payload: LeaveCommonPayload) => {
     });
 
     return true
-
 };

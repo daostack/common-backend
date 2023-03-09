@@ -1,115 +1,73 @@
 #!/bin/bash
-cd ..
 
-CURRENTDIR=$(pwd)
-#DIRNAME=$(dirname "$0")
-DIRNAME=env
-OUTPUTDIR="$CURRENTDIR/functions/src/shared/configs/env"
-
-echo "Writing config files to $OUTPUTDIR"
-
-devENV="$CURRENTDIR/env/dev/env_secrets.dev.json"
-devCONFIG="$CURRENTDIR/env/dev/env_config.dev.json"
-devAdminKeys="$CURRENTDIR/env/dev/adminsdk-keys.dev.json"
-
-productionENV="$CURRENTDIR/$DIRNAME/production/env_secrets.json"
-productionCONFIG="$CURRENTDIR/env/production/env_config.json"
-productionAdminKeys="$CURRENTDIR/env/production/adminsdk-keys.json"
-
-
-stagingENV="$CURRENTDIR/$DIRNAME/staging/env_secrets.json"
-stagingCONFIG="$CURRENTDIR/env/staging/env_config.json"
-stagingAdminKeys="$CURRENTDIR/env/staging/adminsdk-keys.json"
-
-
-currentENV="$OUTPUTDIR/env_secrets.json"
-currentCONFIG="$OUTPUTDIR/env_config.json"
-currentAdminKeys="$OUTPUTDIR/adminsdk-keys.json"
-
-
-if ! command -v md5sum &> /dev/null
-then
-    echo "$(tput setaf 1)md5sum $(tput sgr0) could not be found"
-    echo "You can use $(tput setaf 2)brew install md5sha1sum $(tput sgr0)"
-
-    exit
-fi
-
-if [[ $1 == "-stg" ]]; then
-  echo "🚀 Switching $(tput setaf 2) staging $(tput sgr0) environment ..."
-
-  cp -f "$stagingENV" "$currentENV"
-  cp -f "$stagingCONFIG" "$currentCONFIG"
-  cp -f "$stagingAdminKeys" "$currentAdminKeys"
-
-  echo "✨ Configuration changed to staging"
-
-  exit
-fi
-
-if [[ $1 = "-prod" ]]; then
-  echo "🚀 Switching $(tput setaf 2) production $(tput sgr0) environment ..."
-
-  cp -f "$productionENV" "$currentENV"
-  cp -f "$productionCONFIG" "$currentCONFIG"
-  cp -f "$productionAdminKeys" "$currentAdminKeys"
-
-  echo "✨ Configuration changed to production"
-
-  exit
-fi
-
-if [[ $1 = "-dev" ]]; then
-  echo "🚀 Switching $(tput setaf 2) dev $(tput sgr0) environment ..."
-
-  cp -f "$devENV" "$currentENV"
-  cp -f "$devCONFIG" "$currentCONFIG"
-  cp -f "$devAdminKeys" "$currentAdminKeys"
-
-  echo "✨ Configuration changed"
-
-  exit
-fi
-
-
-devMD5=$(md5sum "$devENV" | awk '{ print $1 }')
-currentMD5=$(md5sum "$currentENV" | awk '{ print $1 }')
-stagingMD5=$(md5sum "$stagingENV" | awk '{ print $1 }')
-productionMD5=$(md5sum "$productionENV" | awk '{ print $1 }')
-
-currentBranch=$(git branch --no-color | sed -e '/^[^*]/d' -e 's/* \(.*\)/\1/')
-
-if [ "$currentMD5" = "$stagingMD5" ]; then
-  echo "Current environment is $(tput setaf 2)Staging $(tput sgr0)"
-
-  if [[ $1 = "-check" ]]; then
-    if [[ "$currentBranch" = "staging" ]]; then
-      echo "$(tput setaf 2)Environment check ok$(tput sgr0)"
-      exit
-    fi
-
-    echo "$(tput setaf 1)Environment mismatched$(tput sgr0)"
-
-    exit 1
-  fi
-
-elif [ "$currentMD5" = "$productionMD5" ]; then
-  echo "Current environment is $(tput setaf 2)Production $(tput sgr0)"
-  if [[ $1 = "-check" ]]; then
-    if [[ "$currentBranch" = "environment/production" ]]; then
-      echo "$(tput setaf 2)Environment check pass$(tput sgr0)"
-      exit
-    fi
-
-    echo "$(tput setaf 1)Environment mismatched$(tput sgr0)"
-
-    exit 1
-  fi
-
-elif [ "$currentMD5" = "$devMD5" ]; then
-  echo "Current environment is $(tput setaf 2)Development $(tput sgr0)"
-
+if [[ "$GITHUB_ACTIONS" = true ]]; then
+  # GitHub Actions environment
+  CURRENT_BRANCH=${GITHUB_REF##*/}
+  ENV_FILE="$HOME/secrets/$CURRENT_BRANCH/env_secrets.json"
+  CONFIG_FILE="$HOME/secrets/$CURRENT_BRANCH/env_config.json"
+  ADMIN_KEYS_FILE="$HOME/secrets/$CURRENT_BRANCH/adminsdk-keys.json"
 else
-  echo "Environment not match"
+  # Local environment
+  CURRENT_BRANCH=$(git symbolic-ref --short HEAD)
+  REPO_ROOT=$(git rev-parse --show-toplevel)
+
+  # Set the input environment variable based on the command-line argument
+  case $1 in
+    -dev)
+      ENVIRONMENT="dev"
+      ;;
+    -stg)
+      ENVIRONMENT="staging"
+      ;;
+    -prod)
+      ENVIRONMENT="production"
+      ;;
+    *)
+      echo "Invalid environment. Please specify -dev, -stg, or -prod."
+      exit 1
+  esac
+
+  # Set the paths to the environment files based on the input environment
+  ENV_FILE="$REPO_ROOT/env/$ENVIRONMENT/env_secrets.json"
+  CONFIG_FILE="$REPO_ROOT/env/$ENVIRONMENT/env_config.json"
+  ADMIN_KEYS_FILE="$REPO_ROOT/env/$ENVIRONMENT/adminsdk-keys.json"
+
+  # Check if the environment files exist
+  if [ ! -f "$ENV_FILE" ] || [ ! -f "$CONFIG_FILE" ] || [ ! -f "$ADMIN_KEYS_FILE" ]; then
+    echo "One or more environment files not found."
+    exit 1
+  fi
 fi
-exit
+
+# Set the output directory for the environment files
+OUTPUTDIR="$REPO_ROOT/functions/src/shared/configs/env"
+
+# Create the output directory if it doesn't exist
+mkdir -p "$OUTPUTDIR"
+
+# Copy the environment files to the output directory
+cp -f "$ENV_FILE" "$OUTPUTDIR/env_secrets.json"
+cp -f "$CONFIG_FILE" "$OUTPUTDIR/env_config.json"
+cp -f "$ADMIN_KEYS_FILE" "$OUTPUTDIR/adminsdk-keys.json"
+
+echo "Environment files copied to $ENVIRONMENT environment."
+
+# Check if the -deploy command-line argument is present
+if [[ $2 == "-deploy" ]]; then
+
+  # Deploy to the appropriate environment based on the branch name
+  case $CURRENT_BRANCH in
+    dev)
+      firebase use dev && firebase deploy --only functions,firestore:indexes,firestore:rules,hosting
+      ;;
+    staging)
+      firebase use staging && firebase deploy --only functions,firestore:indexes,firestore:rules,hosting
+      ;;
+    production)
+      firebase use production && firebase deploy --only functions,firestore:indexes,firestore:rules,hosting
+      ;;
+    *)
+      echo "Not deploying to Firebase. Branch name does not match an environment."
+      ;;
+  esac
+fi
