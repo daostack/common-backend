@@ -20,6 +20,7 @@ export const finalizeExpiredVotingProposalsCb = async () => {
   await Promise.all(proposals.map(async proposal => {
     try {
       if (await isExpired(proposal, PROPOSAL_STATE.VOTING)) {
+        const governance = await governanceDb.get({ commonId: proposal.data.args.commonId }, true)
 
         const votes = await votesSubcollectionDb.getMany({ proposalId: proposal.id }, false)
 
@@ -46,7 +47,6 @@ export const finalizeExpiredVotingProposalsCb = async () => {
           const commonMember = await CommonMembersSubcollectionDb.get({ userId: vote.voterId, commonId: proposal.data.args.commonId }, true);
           votedMembers.add(vote.voterId)
 
-          const governance = await governanceDb.get({ commonId: proposal.data.args.commonId }, true)
 
           const circlesData = generateCirclesDataForCommonMember(governance.circles, commonMember.circleIds)
 
@@ -63,17 +63,21 @@ export const finalizeExpiredVotingProposalsCb = async () => {
         const allMembers = await CommonMembersSubcollectionDb.getMany({ commonId: proposal.data.args.commonId }, true)
 
         await Promise.all(allMembers.map(async member => {
-          if (votedMembers.has(member.userId)) return
-          else {
-            notVotedMembers.add(member.userId);
-            await votesSubcollectionDb.add({
-              vote: {
-                outcome: null,
-                voterId: member.userId,
-                commonId: proposal.data.args.commonId,
-                proposalId: proposal.id
-              }
-            })
+          const circlesData = generateCirclesDataForCommonMember(governance.circles, member.circleIds)
+
+          if (proposal.global.weights.find(({ circles }) => circlesData.circles.bin & circles.bin)) {
+            if (votedMembers.has(member.userId)) return
+            else {
+              notVotedMembers.add(member.userId);
+              await votesSubcollectionDb.add({
+                vote: {
+                  outcome: null,
+                  voterId: member.userId,
+                  commonId: proposal.data.args.commonId,
+                  proposalId: proposal.id
+                }
+              })
+            }
           }
         }))
 
