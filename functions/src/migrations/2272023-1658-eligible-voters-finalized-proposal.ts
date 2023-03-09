@@ -62,7 +62,7 @@ const migration = async () => {
                 }
             }))
 
-            batch.set(proposal.ref, { votes: { notVoted: notVotedMembers.size, totalMembersWithVotingRight: proposalData.votes.totalMembersWithVotingRight + notVotedMembers.size } }, { merge: true })
+            batch.set(proposal.ref, { votes: { notVoted: notVotedMembers.size || 0, totalMembersWithVotingRight: proposalData.votes.totalMembersWithVotingRight + notVotedMembers.size } }, { merge: true })
 
         }))
 
