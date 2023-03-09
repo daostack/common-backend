@@ -50,7 +50,24 @@ cp -f "$ENV_FILE" "$OUTPUTDIR/env_secrets.json"
 cp -f "$CONFIG_FILE" "$OUTPUTDIR/env_config.json"
 cp -f "$ADMIN_KEYS_FILE" "$OUTPUTDIR/adminsdk-keys.json"
 
-echo "Environment files copied to $ENVIRONMENT environment."
+echo "$ENVIRONMENT environment files copied to environment."
+
+case $CURRENT_BRANCH in
+  dev)
+    firebase use dev
+    ;;
+  staging)
+    firebase use staging
+    ;;
+  production)
+    firebase use production
+    ;;
+  *)
+    echo "Feature branch, using dev by project."
+    firebase use dev
+    ;;
+esac
+
 
 # Check if the -deploy command-line argument is present
 if [[ $2 == "-deploy" ]]; then
@@ -58,13 +75,13 @@ if [[ $2 == "-deploy" ]]; then
   # Deploy to the appropriate environment based on the branch name
   case $CURRENT_BRANCH in
     dev)
-      firebase use dev && firebase deploy --only functions,firestore:indexes,firestore:rules,hosting
+      firebase deploy --only functions,firestore:indexes,firestore:rules,hosting
       ;;
     staging)
-      firebase use staging && firebase deploy --only functions,firestore:indexes,firestore:rules,hosting
+      firebase deploy --only functions,firestore:indexes,firestore:rules,hosting
       ;;
     production)
-      firebase use production && firebase deploy --only functions,firestore:indexes,firestore:rules,hosting
+      firebase deploy --only functions,firestore:indexes,firestore:rules,hosting
       ;;
     *)
       echo "Not deploying to Firebase. Branch name does not match an environment."
