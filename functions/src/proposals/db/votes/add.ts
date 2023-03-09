@@ -11,7 +11,7 @@ interface AddVote {
 }
 
 export const addVote = async ({ vote }: AddVote) => {
-    if (!vote || !vote.proposalId || !vote.commonId || !vote.outcome) throw new ArgumentError('Vote', { vote })
+    if (!vote || !vote.proposalId || !vote.commonId) throw new ArgumentError('Vote', { vote })
 
     const voteDoc: Vote = {
         id: v4(),

@@ -21,7 +21,8 @@ export const onRecalculateTotalVotingPower = functions.runWith({ ...RUNTIME_OPTI
             event.type === EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_COMPLETED ||
             event.type === EVENT_TYPES.REQUEST_TO_JOIN_COMPLETED ||
             event.type === EVENT_TYPES.COMMON_MEMBER_ADDED ||
-            event.type === EVENT_TYPES.COMMON_MEMBER_REMOVED) {
+            event.type === EVENT_TYPES.COMMON_MEMBER_REMOVED ||
+            event.type === EVENT_TYPES.COMMON_GOVERNANCE_UPDATED) {
 
             if (!event?.objectId) return;
 

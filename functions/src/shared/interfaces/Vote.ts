@@ -14,5 +14,5 @@ export interface Vote extends BaseEntity {
     /**
      * The outcome of this voter of this proposal
      */
-    outcome: VOTE_OUTCOME;
+    outcome: VOTE_OUTCOME | null;
 }

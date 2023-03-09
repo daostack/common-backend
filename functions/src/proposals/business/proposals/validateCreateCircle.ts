@@ -84,18 +84,19 @@ export const validateCreateCircle = (governance: Governance, createCirclePayload
     Object.entries(circleDefinition.allowedProposals).forEach(([proposalKey, value]) => {
         const castedProposalKey = proposalKey as PROPOSALS
 
-        if (!governance.proposals[castedProposalKey])
-            throw new CommonError("Cannot allow proposal if doesnt exist on governance",
-                { proposalKey, createCirclePayload })
-
         if (proposalKey === PROPOSALS.ASSIGN_CIRCLE || proposalKey === PROPOSALS.REMOVE_CIRCLE) {
             if (Array.isArray(value)) {
                 value.forEach(circleId => {
                     findGovCircleWithIndex(governance.circles, circleId)
                     const proposal = governance.proposals[proposalKey];
-                    if (!proposal || !proposal[circleId]) throw new CommonError("proposal not defined on governance", { proposalKey, createCirclePayload })
+                    const hasProposalDefinition = proposalKey === PROPOSALS.ASSIGN_CIRCLE
+                        ? !!circleDefinition.assignProposalDefinition
+                        : !!circleDefinition.removeProposalDefinition;
+                    if (!hasProposalDefinition && (!proposal || !proposal[circleId])) throw new CommonError("proposal not defined on governance", { proposalKey, createCirclePayload })
                 })
             }
+        } else if (!governance.proposals[castedProposalKey]) {
+            throw new CommonError("Cannot allow proposal if doesnt exist on governance", { proposalKey, createCirclePayload })
         }
     })
 
