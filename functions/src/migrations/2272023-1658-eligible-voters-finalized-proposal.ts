@@ -56,13 +56,13 @@ const migration = async () => {
                                 commonId: proposalData.data.args.commonId,
                                 proposalId: proposal.id,
                                 createdAt: Timestamp.now(),
-                                updatedAt: Timestamp.now()
+                                updatedAt: Timestamp.now(),
                         })
                     }
                 }
             }))
 
-            batch.set(proposal.ref, { votes: { notVoted: notVotedMembers.size } }, { merge: true })
+            batch.set(proposal.ref, { votes: { notVoted: notVotedMembers.size, totalMembersWithVotingRight: proposalData.votes.totalMembersWithVotingRight + notVotedMembers.size } }, { merge: true })
 
         }))
 
