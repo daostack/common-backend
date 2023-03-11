@@ -19,6 +19,7 @@ export const getValidUserEmail = async (userId: string, filterEmails: string[] =
 }
 
 type GetUserEmailsFilters = { emails?: string[], userIds?: string[] };
+
 export const getUserEmails = async (
     userIds: string[],
     filters: GetUserEmailsFilters) => {
