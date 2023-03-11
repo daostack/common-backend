@@ -107,6 +107,5 @@ export const messageCreated = {
         }
 
         return emailsToSend
-
     }
 }
