@@ -14,7 +14,6 @@ import { commonMemberAdded } from './definitions/commonMemberAdded';
 import { requestToJoinRejected } from './definitions/requestToJoinRejected';
 import { messageCreated } from './definitions/messageCreated';
 import { discussionCreated } from './definitions/discussionCreated';
-import { paymentFailed } from './definitions/paymentFailed';
 import { subscriptionCanceledByPaymentFailure } from './definitions/subscriptionCanceledByPaymentFailure';
 import { subscriptionCanceledByUser } from './definitions/subscriptionCanceledByUser';
 import { subscriptionPaymentConfirmed } from './definitions/subscriptionPaymentConfirmed';
@@ -51,7 +50,6 @@ export const notifyData: Record<string, IEventObject> = {
   [EVENT_TYPES.REQUEST_TO_JOIN_REJECTED]: requestToJoinRejected,
   [EVENT_TYPES.MESSAGE_CREATED]: messageCreated,
   [EVENT_TYPES.DISCUSSION_CREATED]: discussionCreated,
-  [EVENT_TYPES.PAYMENT_FAILED]: paymentFailed,
   [EVENT_TYPES.SUBSCRIPTION_CANCELED_BY_PAYMENT_FAILURE]: subscriptionCanceledByPaymentFailure,
   [EVENT_TYPES.SUBSCRIPTION_CANCELED_BY_USER]: subscriptionCanceledByUser,
   [EVENT_TYPES.SUBSCRIPTION_PAYMENT_CONFIRMED]: subscriptionPaymentConfirmed,
@@ -73,5 +71,4 @@ export const notifyData: Record<string, IEventObject> = {
   [EVENT_TYPES.CREATE_CIRCLE_PROPOSAL_CREATED]: createCircleProposalCreated,
   [EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_CREATED]: removeCircleProposalCreated,
   [EVENT_TYPES.SURVEY_CREATED]: surveyCreated,
-
 };
