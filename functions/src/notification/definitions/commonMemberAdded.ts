@@ -71,17 +71,16 @@ export const commonMemberAdded = {
 
         const usedAddresses = new Set<string>();
 
-        if (didPaymentFail) {
-            await Promise.all(highestCircleCommonMembers.map(async commonMember => {
-                const user = await userDb.get(commonMember.userId, false)
+        await Promise.all(highestCircleCommonMembers.map(async commonMember => {
+            const user = await userDb.get(commonMember.userId, false)
 
-                if (!user || !user.email) return;
+            if (!user || !user.email) return;
 
-                try {
+            try {
+                if (user.email && await isValidEmail(user.email) && !usedAddresses.has(user.email)) {
+                    usedAddresses.add(user.email)
 
-                    if (user.email && await isValidEmail(user.email) && !usedAddresses.has(user.email)) {
-                        usedAddresses.add(user.email)
-
+                    if (didPaymentFail) {
                         emailsToSend.push({
                             dest: user.email,
                             templateId: EMAIL_TEMPLATE_IDS.JOINED_COMMON_BUT_PAYMENT_FAILED_LEADERS_EN,
@@ -89,17 +88,28 @@ export const commonMemberAdded = {
                                 userName: getUserFullName(user),
                                 commonName: parentCommonName ? parentCommonName : commonData.name,
                                 projectName: parentCommonName ? commonData.name : '',
+                                commonLink: getCommonLink(commonData.id),
+                                otherUserName: getUserFullName(proposer),
+                            }
+                        })
+                    } else {
+                        emailsToSend.push({
+                            dest: user.email,
+                            templateId: EMAIL_TEMPLATE_IDS.COMMON_MEMBER_ADDED_LEADERS_EN,
+                            dynamicTemplateData: {
+                                userName: getUserFullName(user),
+                                commonName: parentCommonName ? parentCommonName : commonData.name,
+                                projectName: parentCommonName ? commonData.name : '',
+                                commonLink: getCommonLink(commonData.id),
                                 otherUserName: getUserFullName(proposer),
                             }
                         })
                     }
-                } catch (e) {
-                    logger.error('Could not send email', e)
                 }
-
-            }))
-        }
-
+            } catch (e) {
+                logger.error('Could not send email', e)
+            }
+        }))
 
         if (proposer?.email) {
             if (didPaymentFail) {
