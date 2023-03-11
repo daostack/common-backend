@@ -5,12 +5,12 @@ import { getUserFullName } from "../../reports/utils/getUserFullName";
 import { env } from "../../shared/configs/env";
 import { EMAIL_TEMPLATE_IDS } from "../../shared/enums/EMAIL_TEMPLATES";
 import { IDynamicTemplateArgs, User } from "../../shared/interfaces";
-import { Common } from "../../shared/interfaces/commons/Common";
 import { CommonMember } from "../../shared/interfaces/commons/CommonMember";
 import { AssignCircle } from "../../shared/interfaces/governance/proposals/AssignCircle";
 import { userDb } from "../../users/db";
 import { getProposalLink } from "../../util/getProposalLink";
 import { isValidEmail } from "../utils/getUserEmails";
+import { Common } from "../../shared/interfaces/commons/Common";
 
 export const assignCircleProposalCreated = {
     data: async (objectId: string) => {
@@ -23,29 +23,52 @@ export const assignCircleProposalCreated = {
 
         const commonMembersInAtLeastOneCircle = await getCommonMembersByCircles([...votersCirclesIds], proposalData.data.args.commonId)
 
+        const commonData = await commonsDb.get(proposalData.data.args.commonId, true)
+
+        const parentCommonName = commonData?.directParent?.commonId ? (await commonsDb.get(commonData?.directParent?.commonId, true)).name : '';
+
         return {
             proposalData,
-            commonData: (await commonsDb.get(proposalData.data.args.commonId, true)),
-            userData: (await userDb.get(proposalData.data.args.proposerId, true)),
+            commonData,
+            parentCommonName,
+            proposer: (await userDb.get(proposalData.data.args.proposerId, true)),
             commonMembersInAtLeastOneCircle
         };
     },
 
-    email: async ({ commonData, userData, proposalData, commonMembersInAtLeastOneCircle }: {
+    email: async ({ commonData, parentCommonName, proposer, proposalData, commonMembersInAtLeastOneCircle }: {
         proposalData: AssignCircle;
         commonData: Common;
-        userData: User;
+        parentCommonName: string;
+        proposer: User;
         commonMembersInAtLeastOneCircle: CommonMember[]
     }): Promise<IDynamicTemplateArgs[]> => {
 
         const emailsToSend: IDynamicTemplateArgs[] = []
 
-        const usedAddresses: Record<string, boolean> = {}
+        const usedAddresses = new Set<string>()
 
         const { global: { votingDuration, discussionDuration, quorum } } = proposalData;
 
         if (votingDuration === 0 && discussionDuration === 0 && quorum === 0) {
             return emailsToSend
+        }
+
+        if (proposer.email && !usedAddresses.has(proposer.email)) {
+            usedAddresses.add(proposer.email);
+
+            emailsToSend.push({
+                dest: proposer.email || env.mail.sender,
+                bcc: [env.mail.sender],
+                templateId: EMAIL_TEMPLATE_IDS.NEW_PROPOSAL_PROPOSER_EN,
+                dynamicTemplateData: {
+                    userName: getUserFullName(proposer),
+                    commonName: parentCommonName ? parentCommonName : commonData.name,
+                    projectName: parentCommonName ? commonData.name : '',
+                    proposalLink: getProposalLink(proposalData.id),
+                    proposalName: proposalData.data.args.title,
+                }
+            })
         }
 
         await Promise.all(commonMembersInAtLeastOneCircle.map(async commonMember => {
@@ -55,8 +78,8 @@ export const assignCircleProposalCreated = {
 
             try {
 
-                if (user.email && await isValidEmail(user.email) && !usedAddresses[user.email]) {
-                    usedAddresses[user.email] = true
+                if (user.email && await isValidEmail(user.email) && !usedAddresses.has(user.email)) {
+                    usedAddresses.add(user.email)
 
                     emailsToSend.push({
                         dest: user.email,
@@ -75,21 +98,6 @@ export const assignCircleProposalCreated = {
 
         }))
 
-        if (userData.email && !usedAddresses[userData.email]) {
-            emailsToSend.push({
-                dest: userData.email || env.mail.sender,
-                bcc: [env.mail.sender],
-                templateId: EMAIL_TEMPLATE_IDS.NEW_PROPOSAL_EN,
-                dynamicTemplateData: {
-                    userName: getUserFullName(userData),
-                    commonName: commonData.name,
-                    proposalLink: getProposalLink(proposalData.id),
-                    proposalName: proposalData.data.args.title,
-                }
-            })
-        }
-
         return emailsToSend
     }
-
 }

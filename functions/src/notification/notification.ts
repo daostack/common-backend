@@ -73,5 +73,4 @@ export const notifyData: Record<string, IEventObject> = {
   [EVENT_TYPES.CREATE_CIRCLE_PROPOSAL_CREATED]: createCircleProposalCreated,
   [EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_CREATED]: removeCircleProposalCreated,
   [EVENT_TYPES.SURVEY_CREATED]: surveyCreated,
-
 };
