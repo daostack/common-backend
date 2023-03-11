@@ -79,7 +79,8 @@ export const messageCreated = {
                 templateId: EMAIL_TEMPLATE_IDS.REPLY_ON_MY_MESSAGE,
                 dynamicTemplateData: {
                     userName: getUserFullName(reciever),
-                    commonName: commonData.name,
+                    commonName: parentCommonName ? parentCommonName : commonData.name,
+                    projectName: parentCommonName ? commonData.name : '',
                     discussionName: discussion.title,
                     replyUser: getUserFullName(sender),
                     messageLink: getDiscussionMessageLink(discussionMessage.id),

@@ -24,7 +24,7 @@ export const userCompletedSupportersFlow = {
         const proposal = await proposalsDb.get(proposalId, true) as MemberAdmittance
         const proposer = await userDb.get(proposal.data.args.proposerId, true);
         const common = await commonsDb.get(proposal.data.args.commonId, true);
-        const payment = proposal.data?.paymentId ? await paymentDb.get(proposal.data.paymentId, false) : undefined
+        const payment: Payment | undefined = proposal.data?.paymentId ? await paymentDb.get(proposal.data.paymentId, false) : undefined
 
         const [supportersFlowData] = (await db.collection(COLLECTIONS.SupportersFlowTracker).where("memberAdmittaceProposalId", "==", proposal.id).get()).docs
 
@@ -121,7 +121,8 @@ export const userCompletedSupportersFlow = {
             templateId: EMAIL_TEMPLATE_IDS.USER_COMPLETED_SUPPORTERS_FLOW_ADMIN,
             dynamicTemplateData: {
                 userName: getUserFullName(proposer),
-                commonName: common.name,
+                commonName: parentCommonName ? parentCommonName : common.name,
+                projectName: parentCommonName ? common.name : '',
                 supportSum: payment ? formatPrice(payment.price) : 0,
                 transactionId: payment ? payment.id : '',
                 userEmail: proposer.email,

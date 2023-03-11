@@ -83,6 +83,7 @@ export const assignCircleProposalCreated = {
 
                     emailsToSend.push({
                         dest: user.email,
+                        bcc: [env.mail.sender],
                         templateId: EMAIL_TEMPLATE_IDS.NEW_PROPOSAL_EN,
                         dynamicTemplateData: {
                             userName: getUserFullName(user),
