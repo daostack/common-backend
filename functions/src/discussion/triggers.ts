@@ -25,15 +25,15 @@ export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS, ...VP
   .document(`/${COLLECTIONS.Discussion}/{id}`)
   .onUpdate(async (update) => {
     const currDiscussion = update.after.data() as Discussion;
-    const commonFeedObject = await commonFeedDb.get(currDiscussion.id, currDiscussion.commonId, false)
 
     if (currDiscussion?.proposalId) {
       await proposalsDb.update(currDiscussion.proposalId, { updatedAt: currDiscussion.updatedAt })
-    }
-
-    if (commonFeedObject) {
       await commonFeedDb.update(
-        { circleVisibility: currDiscussion?.circleVisibility || [], updatedAt: currDiscussion.updatedAt }, 
+        { updatedAt: currDiscussion.updatedAt },
+        currDiscussion.proposalId, currDiscussion.commonId)
+    } else {
+      await commonFeedDb.update(
+        { circleVisibility: currDiscussion?.circleVisibility || [], updatedAt: currDiscussion.updatedAt },
         currDiscussion.id, currDiscussion.commonId)
     }
   });
