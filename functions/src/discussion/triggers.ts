@@ -12,6 +12,7 @@ import { countDiscussionMessages } from './business/discussionMessage/countDiscu
 import { updateLastMessage } from './business/discussion/updateLastMessage';
 import { commonFeedDb } from '../commons/db/commonFeed';
 import { incrementFeedObjectCountForUsers } from '../commons/business/incrementFeedObjectCountForUser';
+import { proposalsDb } from '../proposals/db/proposals';
 
 export const onDiscussionCreated = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
   .document(`/${COLLECTIONS.Discussion}/{id}`)
@@ -23,12 +24,16 @@ export const onDiscussionCreated = functions.runWith({ ...RUNTIME_OPTIONS, ...VP
 export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
   .document(`/${COLLECTIONS.Discussion}/{id}`)
   .onUpdate(async (update) => {
-    const currDiscussion = update.after.data();
-    const commonFeedObject = await commonFeedDb.get(currDiscussion.id, currDiscussion.commonId, false)
+    const currDiscussion = update.after.data() as Discussion;
 
-    if (commonFeedObject) {
+    if (currDiscussion?.proposalId) {
+      await proposalsDb.update(currDiscussion.proposalId, { updatedAt: currDiscussion.updatedAt })
       await commonFeedDb.update(
-        { circleVisibility: currDiscussion.circleVisibility, updatedAt: currDiscussion.updatedAt }, 
+        { updatedAt: currDiscussion.updatedAt },
+        currDiscussion.proposalId, currDiscussion.commonId)
+    } else {
+      await commonFeedDb.update(
+        { circleVisibility: currDiscussion?.circleVisibility || [], updatedAt: currDiscussion.updatedAt },
         currDiscussion.id, currDiscussion.commonId)
     }
   });

@@ -18,6 +18,9 @@ export const messageCreated = {
         const commonId = discussionMessage.commonId
             || (await proposalsDb.get(discussionMessage.discussionId, true))?.data.args.commonId;
 
+        const common = await commonsDb.get(commonId, true)
+        const parentCommonName = common?.directParent?.commonId ? (await commonsDb.get(common?.directParent?.commonId, true)).name : '';
+
         const path = discussionMessage.commonId
             ? `Discussions/${commonId}/${discussionMessage.discussionId}`
             : `ProposalScreen/${commonId}/${discussionMessage.discussionId}/1`; // 1 is tabIndex of chats in ProposalScreen
@@ -34,11 +37,13 @@ export const messageCreated = {
 
         return {
             sender: (await userDb.get(discussionMessage.ownerId, true)),
+            discussionOwner: (await userDb.get(discussion.ownerId, true)),
             reciever,
             discussionMessage,
             commonData: (await commonsDb.get(commonId, true)),
             path,
-            discussion
+            discussion,
+            parentCommonName
         };
     },
     notification: async ({ sender, commonData, path }: {
@@ -53,29 +58,55 @@ export const messageCreated = {
             path
         }
     ),
-    email: ({ sender, commonData, reciever, discussionMessage, discussion }: {
+    email: async ({ sender, discussionOwner, parentCommonName, commonData, reciever, discussionMessage, discussion }: {
         sender: User;
+        discussionOwner: User;
         commonData: Common;
         reciever: User | undefined,
-        discussionMessage: DiscussionMessage
-        discussion: Discussion
-    }): IDynamicTemplateArgs[] => {
+        discussionMessage: DiscussionMessage,
+        discussion: Discussion,
+        parentCommonName: string
+    }): Promise<IDynamicTemplateArgs[]> => {
         const emailsToSend: IDynamicTemplateArgs[] = []
 
-        if (reciever?.email && reciever.uid !== sender.uid) emailsToSend.push({
-            dest: reciever?.email,
-            templateId: EMAIL_TEMPLATE_IDS.REPLY_ON_MY_MESSAGE,
-            dynamicTemplateData: {
-                userName: getUserFullName(reciever),
-                commonName: commonData.name,
-                discussionName: discussion.title,
-                replyUser: getUserFullName(sender),
-                messageLink: getDiscussionMessageLink(discussionMessage.id),
-                messageContent: discussionMessage.text
-            }
-        })
+        const usedAddresses = new Set<string>();
+
+        if (reciever?.email && reciever.uid !== sender.uid) {
+            usedAddresses.add(reciever.email)
+
+            emailsToSend.push({
+                dest: reciever.email,
+                templateId: EMAIL_TEMPLATE_IDS.REPLY_ON_MY_MESSAGE,
+                dynamicTemplateData: {
+                    userName: getUserFullName(reciever),
+                    commonName: parentCommonName ? parentCommonName : commonData.name,
+                    projectName: parentCommonName ? commonData.name : '',
+                    discussionName: discussion.title,
+                    replyUser: getUserFullName(sender),
+                    messageLink: getDiscussionMessageLink(discussionMessage.id),
+                    messageContent: discussionMessage.text
+                }
+            })
+        }
+
+        if (discussionOwner?.email && !usedAddresses.has(discussionOwner?.email)) {
+            usedAddresses.add(discussionOwner.email)
+
+            emailsToSend.push({
+                dest: discussionOwner.email,
+                templateId: EMAIL_TEMPLATE_IDS.ACTIVITY_REPORT_NEW_MESSAGE_IN_YOUR_DISCUSSION_EN,
+                dynamicTemplateData: {
+                    userName: getUserFullName(discussionOwner),
+                    commonName: parentCommonName ? parentCommonName : commonData.name,
+                    projectName: parentCommonName ? commonData.name : '',
+                    discussionName: discussion.title,
+                    otherUserName: getUserFullName(sender),
+                    messageLink: getDiscussionMessageLink(discussionMessage.id),
+                    messageContent: discussionMessage.text
+                }
+            })
+        }
 
         return emailsToSend
-
     }
 }

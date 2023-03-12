@@ -186,13 +186,6 @@ export const eventData: Partial<Record<EVENT_TYPES, IEventData>> = {
       return [proposal.data.args.proposerId];
     }
   },
-  [EVENT_TYPES.PAYMENT_FAILED]: {
-    eventObject: async (proposalId: string) => (await proposalsDb.get(proposalId, true)),
-
-    notifyUserFilter: async (proposal: Proposal) => {
-      return [proposal.data.args.proposerId];
-    }
-  },
   [EVENT_TYPES.PAYMENT_CONFIRMED]: {
     eventObject: async (paymentId: string) => (await paymentDb.get(paymentId, true)),
 
