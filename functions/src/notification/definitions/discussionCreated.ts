@@ -19,14 +19,20 @@ export const discussionCreated = {
         const commonId = discussion.commonId;
         const path = `Discussions/${commonId}/${discussionId}`;
 
-        const commonMembersByVisibility = discussion.circleVisibility?.length ?
+        const commonMembersByVisibility: CommonMember[] = discussion.circleVisibility?.length ?
             await getCommonMembersByCircles(discussion.circleVisibility, commonId) :
             await CommonMembersSubcollectionDb.getMany({ commonId })
+
+        const commonData = await commonsDb.get(commonId, true)
+
+        const parentCommonName = commonData?.directParent?.commonId ? (await commonsDb.get(commonData?.directParent?.commonId, true)).name : '';
+
 
         return {
             discussion,
             creator: (await userDb.get(discussion.ownerId, true)),
-            commonData: (await commonsDb.get(commonId, true)),
+            commonData,
+            parentCommonName,
             path,
             commonMembersByVisibility
         };
@@ -48,16 +54,35 @@ export const discussionCreated = {
         discussion,
         creator,
         commonData,
+        parentCommonName,
         commonMembersByVisibility
     }: {
         discussion: Discussion,
         creator: User,
         commonData: Common,
+        parentCommonName: string,
         commonMembersByVisibility: CommonMember[]
     }): Promise<IDynamicTemplateArgs[]> => {
         const emailsToSend: IDynamicTemplateArgs[] = []
 
-        const usedAddresses: Record<string, boolean> = {}
+        const usedAddresses = new Set<string>()
+
+        if (creator.email && !usedAddresses.has(creator.email)) {
+            usedAddresses.add(creator.email)
+
+            emailsToSend.push({
+                dest: creator.email,
+                bcc: [env.mail.sender],
+                templateId: EMAIL_TEMPLATE_IDS.NEW_DISCUSSION_CREATOR_EN,
+                dynamicTemplateData: {
+                    userName: getUserFullName(creator),
+                    commonName: parentCommonName ? parentCommonName : commonData.name,
+                    projectName: parentCommonName ? commonData.name : '',
+                    discussionName: discussion.title,
+                    discussionLink: getDiscussionLink(discussion.id)
+                }
+            })
+        }
 
         await Promise.all(commonMembersByVisibility.map(async commonMember => {
             const user = await userDb.get(commonMember.userId, false)
@@ -65,8 +90,8 @@ export const discussionCreated = {
             if (!user || !user.email) return
 
             try {
-                if (await isValidEmail(user.email) && !usedAddresses[user.email]) {
-                    usedAddresses[user.email] = true
+                if (await isValidEmail(user.email) && !usedAddresses.has(user.email)) {
+                    usedAddresses.add(user.email)
 
                     emailsToSend.push({
                         dest: user.email,
@@ -85,21 +110,6 @@ export const discussionCreated = {
                 logger.error('Could not send email', e)
             }
         }))
-
-        if (creator.email && !usedAddresses[creator.email]) {
-            emailsToSend.push({
-                dest: creator.email,
-                bcc: [env.mail.sender],
-                templateId: EMAIL_TEMPLATE_IDS.NEW_DISCUSSION_CREATED,
-                dynamicTemplateData: {
-                    userName: getUserFullName(creator),
-                    commonName: commonData.name,
-                    discussionName: discussion.title,
-                    discussionLink: getDiscussionLink(discussion.id)
-                }
-            })
-        }
-
 
         return emailsToSend
     }
