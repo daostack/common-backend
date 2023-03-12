@@ -58,6 +58,11 @@ export const getAllEligableVotersForProposal = async (proposal: Proposal) => {
         })
     } else {
         const allVotes = await votesSubcollectionDb.getMany({ proposalId: proposal.id });
-        return { data: allVotes.map(vote => ({ userId: vote.voterId, vote })).filter(isDefined) }
+        return {
+            data: allVotes.map(vote => {
+                if (vote.outcome) return ({ userId: vote.voterId, vote })
+                else return ({ userId: vote.voterId })
+            }).filter(isDefined)
+        }
     }
 }
