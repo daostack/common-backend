@@ -25,7 +25,7 @@ commonsRouter.post('/mark-feed-object-seen-for-user', markFeedObjectSeenForUser)
 
 commonsRouter.post('/create', create);
 
-commonsRouter.get('/:commodId/feed-items', getFeedItems);
+commonsRouter.get('/:commonId/feed-items', getFeedItems);
 
 commonsRouter.post('/subcommon/create', createSubcommon);
 
