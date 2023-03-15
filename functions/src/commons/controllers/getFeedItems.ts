@@ -1,7 +1,8 @@
 import { Request, Response, NextFunction } from 'express';
 import { Timestamp } from 'firebase-admin/firestore';
-import { date, number, object, string } from 'yup';
+import { number, object, string } from 'yup';
 import { responseExecutor } from '../../util';
+import { ArgumentError } from '../../util/errors';
 import { commonsServices } from '../services';
 
 export const getFeedItems = async (req: Request, res: Response, next: NextFunction) => {
@@ -9,7 +10,7 @@ export const getFeedItems = async (req: Request, res: Response, next: NextFuncti
         async () => {
             const { commonId, startAfter, limit } = await object({
                 commonId: string().uuid().required(),
-                startAfter: date().optional(),
+                startAfter: string().optional(),
                 limit: number().optional()
             }).validate({
                 userId: req.user.uid,
@@ -18,7 +19,18 @@ export const getFeedItems = async (req: Request, res: Response, next: NextFuncti
                 limit: req.query?.limit
             });
 
-            return await commonsServices.getFeedItems({ commonId, startAfter: startAfter ? Timestamp.fromDate(startAfter) : undefined, limit });
+            let startAfterTimestamp;
+
+            if (startAfter) {
+                try {
+                    const date = new Date(startAfter);
+                    startAfterTimestamp = Timestamp.fromDate(date)
+                } catch (err) {
+                    throw new ArgumentError("startAfter")
+                }
+            }
+
+            return await commonsServices.getFeedItems({ commonId, startAfter: startAfterTimestamp || undefined, limit });
         },
         {
             req,
