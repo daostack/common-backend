@@ -71,6 +71,8 @@ export const messageCreated = {
 
         const usedAddresses = new Set<string>();
 
+        if (discussionOwner.uid === discussionMessage.ownerId && discussionOwner.email) usedAddresses.add(discussionOwner.email)
+
         if (reciever?.email && reciever.uid !== sender.uid) {
             usedAddresses.add(reciever.email)
 

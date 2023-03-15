@@ -75,6 +75,8 @@ export const createCircleProposalAccepted = {
                             projectName: parentCommonName ? common.name : '',
                             proposalLink: getProposalLink(proposal.id),
                             proposalName: proposal.data.args.title,
+                            proposerName: getUserFullName(proposer),
+                            proposalTitle: proposal.data.args.title
                         }
                     })
                 }
