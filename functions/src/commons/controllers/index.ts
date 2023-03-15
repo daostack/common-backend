@@ -8,3 +8,4 @@ export { leave } from './leave';
 export { setSupportersFlow } from './setSupportersFlow';
 export { markFeedObjectSeenForUser } from './markFeedObjectSeenForUser';
 export { acceptRules } from './acceptRules';
+export { getFeedItems } from './getFeedItems';
