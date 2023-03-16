@@ -6,6 +6,7 @@ import {
   VPC_CONNECTOR,
 } from "../../shared/configs/RUNTIME_OPTIONS";
 import { COLLECTIONS } from "../../shared/enums/COLLECTIONS";
+import { DISCUSSION_PREDEFINED_TYPES } from "../../shared/enums/DISCUSSION";
 import { CreateDiscussionPayload } from "../../shared/interfaces/CreateDiscussionPayload";
 import { commonsDb } from "../db/common";
 import { commonFeedDb } from "../db/commonFeed";
@@ -18,12 +19,13 @@ export const onCommonCreated = functions
     await createAndPinDiscussion(common, {
       title: "General",
       message: "",
+      predefinedType: DISCUSSION_PREDEFINED_TYPES.GENERAL,
     });
   });
 
 async function createAndPinDiscussion(
   common: DocumentData,
-  payload: Pick<CreateDiscussionPayload, "title" | "message">
+  payload: Pick<CreateDiscussionPayload, "title" | "message" | "predefinedType">
 ) {
   const discussionPayload = {
     ownerId: common.founderId,
