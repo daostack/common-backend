@@ -61,7 +61,7 @@
     "@types/sinon": "^10.0.13",
     "@types/uuid": "^9.0.0",
     "@typescript-eslint/eslint-plugin": "^5.53.0",
-    "@typescript-eslint/parser": "^5.54.1",
+    "@typescript-eslint/parser": "^5.55.0",
     "chai": "^4.3.7",
     "concurrently": "^7.6.0",
     "eslint": "^8.34.0",
