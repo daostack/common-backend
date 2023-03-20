@@ -1,3 +1,4 @@
+import { discussionDb } from "../../../discussion/db"
 import { governanceDb } from "../../../governance/db"
 import { proposalsDb } from "../../../proposals/db/proposals"
 import { FeedObjectTypes } from "../../../shared/interfaces/commons/CommonFeedObject"
@@ -23,6 +24,7 @@ export const createAssignCircleCommonFeedObject = async (proposalId: string) => 
         discussionId
     } = await proposalsDb.get(proposalId, true) as AssignCircle
     const governance = await governanceDb.get({ commonId }, true)
+    const discussion = await discussionDb.getDiscussion(discussionId, true);
     const circle = findGovCircleWithIndex(governance.circles, circleId)
 
     try {
@@ -53,7 +55,7 @@ export const createAssignCircleCommonFeedObject = async (proposalId: string) => 
                     id,
                     discussionId
                 },
-                circleVisibility: []
+                circleVisibility: discussion.circleVisibility || [],
             }, commonId)
 
         } else {
@@ -65,7 +67,7 @@ export const createAssignCircleCommonFeedObject = async (proposalId: string) => 
                     id,
                     discussionId
                 },
-                circleVisibility: []
+                circleVisibility: discussion.circleVisibility || [],
             }, commonId)
         }
     } catch (e) {

@@ -22,7 +22,9 @@ export const deleteCommon = async (payload: DeleteCommonArgs) => {
         description,
         images,
         files,
-        links } = payload;
+        links,
+        circleVisibility,
+     } = payload;
 
 
     const governance = await governanceDb.get({ commonId }, true)
@@ -52,7 +54,8 @@ export const deleteCommon = async (payload: DeleteCommonArgs) => {
                     description,
                     images,
                     files,
-                    links
+                    links,
+                    circleVisibility,
                 },
             },
             local,
