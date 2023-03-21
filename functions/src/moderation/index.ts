@@ -55,7 +55,7 @@ router.post('/show', async (req: Request, res: Response, next: NextFunction) => 
   });
 });
 
-export const moderationApp = functions.region(...regions)
+export const moderationApp = functions
   .runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR })
   .https.onRequest(commonApp(router, {
     unauthenticatedRoutes: [

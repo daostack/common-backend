@@ -7,7 +7,7 @@ import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { IEvent } from '../../shared/interfaces/events/IEvent';
 
-export const onFundingRequestInvoicesUploaded = functions.region(...regions).runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
+export const onFundingRequestInvoicesUploaded = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
     .document(`/${COLLECTIONS.Events}/{id}`)
     .onCreate(async (eventSnap, _context) => {
         const event = eventSnap.data() as IEvent;

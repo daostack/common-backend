@@ -12,7 +12,7 @@ usersRouter.post('/create', createUser);
 usersRouter.put('/update', updateUser);
 usersRouter.put('/delete', markAsDeleted);
 
-export const usersApp = functions.region(...regions)
+export const usersApp = functions
   .runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR })
   .https.onRequest(commonApp(usersRouter, {
     unauthenticatedRoutes: [

@@ -28,7 +28,7 @@ proposalsRouter.post('/action', action);
 proposalsRouter.get('/get-all-eligible-proposal-voters/:proposalId', getAllEligibleVotersForProposal);
 
 
-export const proposalsApp = functions.region(...regions).runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).https.onRequest(commonApp(proposalsRouter));
+export const proposalsApp = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).https.onRequest(commonApp(proposalsRouter));
 
 export const proposalsTriggers = triggers;
 export const proposalsCrons = crons;

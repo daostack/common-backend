@@ -12,7 +12,7 @@ import { CreateDiscussionPayload } from "../../shared/interfaces/CreateDiscussio
 import { commonsDb } from "../db/common";
 import { commonFeedDb } from "../db/commonFeed";
 
-export const onCommonCreated = functions.region(...regions)
+export const onCommonCreated = functions
   .runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR })
   .firestore.document(`/${COLLECTIONS.Commons}/{id}`)
   .onCreate(async (snap, _context) => {

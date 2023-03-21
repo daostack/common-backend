@@ -16,4 +16,4 @@ governanceRouter.post('/update', update);
 
 governanceRouter.post('/addCommonMembersToProject', addCommonMembersToProject);
 
-export const governanceApp = functions.region(...regions).runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).https.onRequest(commonApp(governanceRouter));
+export const governanceApp = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).https.onRequest(commonApp(governanceRouter));
