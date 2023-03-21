@@ -4,7 +4,6 @@ import { createDiscussionService } from "../../discussion/services";
 import {
   RUNTIME_OPTIONS,
   VPC_CONNECTOR,
-  regions
 } from "../../shared/configs/RUNTIME_OPTIONS";
 import { COLLECTIONS } from "../../shared/enums/COLLECTIONS";
 import { DISCUSSION_PREDEFINED_TYPES } from "../../shared/enums/DISCUSSION";

@@ -1,5 +1,5 @@
 import * as functions from 'firebase-functions';
-import { VPC_CONNECTOR, regions } from '../../shared/configs/RUNTIME_OPTIONS';
+import { VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
 import { getSellers } from '../../payments/providers/payme/payOut/getSellers';
 import { sellerDb } from '../../payments/db/sellers/index'
 import { ISeller } from '../../shared/interfaces/payments/payme/ISeller'

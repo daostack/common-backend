@@ -1,5 +1,5 @@
 import * as functions from 'firebase-functions';
-import { VPC_CONNECTOR, regions } from '../shared/configs/RUNTIME_OPTIONS';
+import { VPC_CONNECTOR } from '../shared/configs/RUNTIME_OPTIONS';
 import { Timestamp } from 'firebase-admin/firestore';
 import { commonsDb } from '../commons/db/common'
 import { CommonsCollection } from "../commons/db/common/CommonsCollection"
