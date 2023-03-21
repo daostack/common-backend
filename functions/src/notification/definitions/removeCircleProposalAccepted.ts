@@ -55,6 +55,28 @@ export const removeCircleProposalAccepted = {
 
         const usedAddresses = new Set<string>();
 
+        const { global: { votingDuration, discussionDuration, quorum } } = proposal;
+
+        if (votingDuration === 0 && discussionDuration === 0 && quorum === 0) {
+            return emailsToSend
+        }
+
+
+        if (proposer?.email) {
+            usedAddresses.add(proposer.email)
+            emailsToSend.push({
+                dest: proposer.email || env.mail.sender,
+                bcc: [env.mail.sender],
+                templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_USER,
+                dynamicTemplateData: {
+                    proposerName: getUserFullName(proposer),
+                    proposalTitle: proposal.data.args.title,
+                    commonName: common.name,
+                    proposalLink: getProposalLink(proposal.id)
+                }
+            })
+        }
+
         await Promise.all(highestCircleCommonMembers.map(async commonMember => {
             const user = await userDb.get(commonMember.userId, false)
 
@@ -84,18 +106,6 @@ export const removeCircleProposalAccepted = {
             }
 
         }))
-
-        emailsToSend.push({
-            dest: proposer.email || env.mail.sender,
-            bcc: [env.mail.sender],
-            templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_USER,
-            dynamicTemplateData: {
-                proposerName: getUserFullName(proposer),
-                proposalTitle: proposal.data.args.title,
-                commonName: common.name,
-                proposalLink: getProposalLink(proposal.id)
-            }
-        })
 
         return emailsToSend
     }
