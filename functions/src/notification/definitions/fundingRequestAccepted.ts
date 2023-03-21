@@ -62,7 +62,7 @@ export const fundingRequestAccepted = {
 
         const from = proposalData.data.args.amount.amount === 0 ? env.mail.sender : env.mail.payoutEmail;
 
-        if (proposalData.data.args.amount) {
+        if (proposalData.data.args?.amount?.amount > 0) {
             emailsToSend.push({
                 dest: proposalFundsRecipient.email || env.mail.payoutEmail,
                 from,
