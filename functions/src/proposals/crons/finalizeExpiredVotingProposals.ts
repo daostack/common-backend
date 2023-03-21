@@ -96,6 +96,6 @@ export const finalizeExpiredVotingProposalsCb = async () => {
   }))
 }
 
-export const finalizeExpiredVotingProposals = functions.region(...regions).runWith(VPC_CONNECTOR).pubsub
+export const finalizeExpiredVotingProposals = functions.runWith(VPC_CONNECTOR).pubsub
   .schedule('*/1 * * * *') // every 1 min
   .onRun(finalizeExpiredVotingProposalsCb);

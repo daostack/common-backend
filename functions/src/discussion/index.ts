@@ -23,6 +23,6 @@ discussions.patch('/message', updateDiscussionMessage);
 
 discussions.delete('/message', deleteDiscussionMessage);
 
-export const discussionApp = functions.region(...regions)
+export const discussionApp = functions
   .runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR })
   .https.onRequest(commonApp(discussions));

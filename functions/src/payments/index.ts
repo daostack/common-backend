@@ -11,7 +11,7 @@ payments.use('/payme', paymeRouter)
 payments.use('/payout-docs', payOutDocsRouter);
 payments.use('/bank-account-details', bankAccountDetailsRouter);
 
-export const paymentsApp = functions.region(...regions)
+export const paymentsApp = functions
   .runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR })
   .https.onRequest(commonApp(payments, {
     unauthenticatedRoutes: [

@@ -43,7 +43,7 @@ commonsRouter.post('/set-supporters-flow', setSupportersFlow);
 
 commonsRouter.post('/accept-rules', acceptRules);
 
-export const commonsApp = functions.region(...regions)
+export const commonsApp = functions
   .runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR })
   .https.onRequest(commonApp(commonsRouter));
 

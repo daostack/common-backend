@@ -13,7 +13,7 @@ import { genericWhere } from '../../../util/db/genericWhere';
 import { FundsAllocation } from '../../../shared/interfaces/governance/proposals/FundsAllocation';
 import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
 
-export const onPaymeSellerValidationApproved = functions.region(...regions).runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
+export const onPaymeSellerValidationApproved = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
     .document(`/${COLLECTIONS.Events}/{id}`)
     .onCreate(async (eventSnap, _context) => {
         const event = eventSnap.data() as IEvent;

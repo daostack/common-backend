@@ -31,6 +31,6 @@ export const moveDiscussionProposalsToVotingCb = async () => {
   }))
 }
 
-export const moveDiscussionProposalsToVoting = functions.region(...regions).runWith(VPC_CONNECTOR).pubsub
+export const moveDiscussionProposalsToVoting = functions.runWith(VPC_CONNECTOR).pubsub
   .schedule('*/5 * * * *') // every 5 min
   .onRun(moveDiscussionProposalsToVotingCb);
