@@ -23,9 +23,10 @@ const migration = async () => {
           await db
             .collection(COLLECTIONS.Discussion)
             .where("predefinedType", "==", DISCUSSION_PREDEFINED_TYPES.GENERAL)
+            .where("commonId", "==", common.id)
             .get()
         )?.docs[0]?.data();
-        if (!generalDiscussion) return;
+        if (generalDiscussion) return;
 
         const discussionDoc = {
           id: v4(),
@@ -74,7 +75,7 @@ const migration = async () => {
           ...(common?.pinnedFeedItems || []),
         ];
         batch.update(
-          db.collection(COLLECTIONS.Discussion).doc(discussionDoc.id),
+          db.collection(COLLECTIONS.Commons).doc(common.id),
           { pinnedFeedItems }
         );
 
