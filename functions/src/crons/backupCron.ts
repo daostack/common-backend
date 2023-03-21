@@ -1,5 +1,5 @@
 import * as functions from 'firebase-functions';
-import { VPC_CONNECTOR, regions } from '../shared/configs/RUNTIME_OPTIONS';
+import { VPC_CONNECTOR } from '../shared/configs/RUNTIME_OPTIONS';
 import { env } from '../shared/configs/env';
 import { ENVIRONMENTS } from '../shared/enums/ENVIRONMENTS';
 import { backupUtil } from '../util/backup';
