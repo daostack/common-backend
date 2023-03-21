@@ -4,6 +4,7 @@ import { createDiscussionService } from "../../discussion/services";
 import {
   RUNTIME_OPTIONS,
   VPC_CONNECTOR,
+  regions
 } from "../../shared/configs/RUNTIME_OPTIONS";
 import { COLLECTIONS } from "../../shared/enums/COLLECTIONS";
 import { DISCUSSION_PREDEFINED_TYPES } from "../../shared/enums/DISCUSSION";
@@ -11,7 +12,7 @@ import { CreateDiscussionPayload } from "../../shared/interfaces/CreateDiscussio
 import { commonsDb } from "../db/common";
 import { commonFeedDb } from "../db/commonFeed";
 
-export const onCommonCreated = functions
+export const onCommonCreated = functions.region(...regions)
   .runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR })
   .firestore.document(`/${COLLECTIONS.Commons}/{id}`)
   .onCreate(async (snap, _context) => {

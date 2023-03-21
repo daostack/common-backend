@@ -1,5 +1,5 @@
 import * as functions from 'firebase-functions';
-import { RUNTIME_OPTIONS, VPC_CONNECTOR } from '../shared/configs/RUNTIME_OPTIONS';
+import { RUNTIME_OPTIONS, regions, VPC_CONNECTOR } from '../shared/configs/RUNTIME_OPTIONS';
 import { commonApp } from '../util';
 
 import triggers from './triggers';
@@ -43,7 +43,7 @@ commonsRouter.post('/set-supporters-flow', setSupportersFlow);
 
 commonsRouter.post('/accept-rules', acceptRules);
 
-export const commonsApp = functions
+export const commonsApp = functions.region(...regions)
   .runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR })
   .https.onRequest(commonApp(commonsRouter));
 

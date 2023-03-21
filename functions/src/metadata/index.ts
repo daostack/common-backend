@@ -2,7 +2,7 @@ import * as functions from 'firebase-functions';
 
 import { env } from '../shared/configs/env';
 import { commonApp, commonRouter } from '../util';
-import { RUNTIME_OPTIONS, VPC_CONNECTOR } from '../shared/configs/RUNTIME_OPTIONS';
+import { RUNTIME_OPTIONS, regions, VPC_CONNECTOR } from '../shared/configs/RUNTIME_OPTIONS';
 import { ENVIRONMENTS } from '../shared/enums/ENVIRONMENTS';
 import { helper } from './helper'
 import { addCommonUsers } from './addCommonUsers'
@@ -28,7 +28,7 @@ if (env.environment === ENVIRONMENTS.DEV || ENVIRONMENTS.LOCAL || ENVIRONMENTS.S
   metadataRouter.post('/add-common-users', addCommonUsers)
 }
 
-export const metadataApp = functions
+export const metadataApp = functions.region(...regions)
   .runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR })
   .https.onRequest(commonApp(metadataRouter, {
     unauthenticatedRoutes: [

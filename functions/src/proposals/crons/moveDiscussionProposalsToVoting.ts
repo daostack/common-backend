@@ -1,5 +1,5 @@
 import * as functions from 'firebase-functions';
-import { VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
+import { regions, VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
 import { PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
 import { Proposal } from '../../shared/interfaces/proposals/Proposal';
 import { proposalsDb } from '../db/proposals';
@@ -31,6 +31,6 @@ export const moveDiscussionProposalsToVotingCb = async () => {
   }))
 }
 
-export const moveDiscussionProposalsToVoting = functions.runWith(VPC_CONNECTOR).pubsub
+export const moveDiscussionProposalsToVoting = functions.region(...regions).runWith(VPC_CONNECTOR).pubsub
   .schedule('*/5 * * * *') // every 5 min
   .onRun(moveDiscussionProposalsToVotingCb);
