@@ -1,3 +1,4 @@
+import { DISCUSSION_PREDEFINED_TYPES } from "../enums/DISCUSSION";
 import { Link } from "../schemas/link";
 
 export interface CreateDiscussionPayload {
@@ -13,6 +14,7 @@ export interface CreateDiscussionPayload {
 
     images: Link[],
 
-    circleVisibility: string[]
+    circleVisibility: string[],
 
+    predefinedType?: DISCUSSION_PREDEFINED_TYPES,
 }

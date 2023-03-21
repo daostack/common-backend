@@ -9,7 +9,7 @@ export const createUser = async (payload: Omit<User, keyof BaseEntity>) => {
 
     if (existingUser) throw new CommonError("Duplicate user already exists", { errorCode: ERROR_CODES.AlreadyExists })
     else {
-        await userDb.add(payload);
+        return await userDb.add(payload);
     }
 }
 

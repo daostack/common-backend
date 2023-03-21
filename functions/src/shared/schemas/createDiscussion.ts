@@ -1,4 +1,5 @@
 import { string, array, object } from 'yup';
+import { DISCUSSION_PREDEFINED_TYPES } from '../enums/DISCUSSION';
 
 import { link } from './link';
 
@@ -19,6 +20,8 @@ export const createDiscussionDataValidationScheme = object({
 
   circleVisibility: array(string().uuid().required()).default([]).test('unique', 'circle Ids must be unique', (array) => {
     return array.length === new Set(array).size
-  })
+  }),
+
+  predefinedType: string().oneOf(Object.values(DISCUSSION_PREDEFINED_TYPES)).optional(),
 
 });
