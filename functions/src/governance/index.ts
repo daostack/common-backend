@@ -1,7 +1,7 @@
 import * as functions from 'firebase-functions';
 
 import { commonApp, commonRouter } from '../util';
-import { RUNTIME_OPTIONS, regions, VPC_CONNECTOR } from '../shared/configs/RUNTIME_OPTIONS';
+import { RUNTIME_OPTIONS,  VPC_CONNECTOR } from '../shared/configs/RUNTIME_OPTIONS';
 
 import { create, updateRules, update, addCommonMembersToProject } from './controllers';
 
