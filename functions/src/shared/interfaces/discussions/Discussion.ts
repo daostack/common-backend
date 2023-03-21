@@ -1,4 +1,5 @@
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
+import { DISCUSSION_PREDEFINED_TYPES } from '../../enums/DISCUSSION';
 import { Link } from '../../schemas/link';
 
 import { BaseEntity } from '../BaseEntity';
@@ -68,4 +69,6 @@ export interface Discussion extends BaseEntity {
   circleVisibility: string[] | null;
 
   hiddenMessageCount?: FieldValue;
+
+  predefinedType?: DISCUSSION_PREDEFINED_TYPES;
 }

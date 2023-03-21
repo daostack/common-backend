@@ -15,7 +15,8 @@ import {
   immediateContribution,
   setSupportersFlow,
   markFeedObjectSeenForUser,
-  acceptRules
+  acceptRules,
+  getFeedItems
 } from './controllers';
 
 const commonsRouter = commonRouter();
@@ -23,6 +24,8 @@ const commonsRouter = commonRouter();
 commonsRouter.post('/mark-feed-object-seen-for-user', markFeedObjectSeenForUser);
 
 commonsRouter.post('/create', create);
+
+commonsRouter.get('/:commonId/feed-items', getFeedItems);
 
 commonsRouter.post('/subcommon/create', createSubcommon);
 
