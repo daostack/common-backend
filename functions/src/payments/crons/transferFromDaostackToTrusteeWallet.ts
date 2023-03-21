@@ -1,5 +1,5 @@
 import * as functions from 'firebase-functions';
-import { VPC_CONNECTOR, regions } from '../../shared/configs/RUNTIME_OPTIONS';
+import { VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
 import { getSellers } from '../providers/payme/payOut/getSellers';
 import { transferFunds } from '../providers/payme/payOut/transferFunds';
 import { getSellerStoreKey, getTrusteeStoreKey } from '../providers/payme/utils';
