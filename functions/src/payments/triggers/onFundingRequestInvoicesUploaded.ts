@@ -1,5 +1,5 @@
 import * as functions from 'firebase-functions';
-import { RUNTIME_OPTIONS, regions, VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
+import { RUNTIME_OPTIONS,  VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
 import { proposalsDb } from '../../proposals/db/proposals';
 import { FUNDING_ALLOCATION_STATUS } from '../../shared/enums/FUNDING_ALLOCATION_STATUS';
 

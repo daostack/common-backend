@@ -1,6 +1,6 @@
 import * as functions from 'firebase-functions';
 import { Timestamp } from 'firebase-admin/firestore';
-import { regions, VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
+import {  VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
 import { redlock } from '../../util/redis';
 import { RedlockAbortSignal } from 'redlock';
 
