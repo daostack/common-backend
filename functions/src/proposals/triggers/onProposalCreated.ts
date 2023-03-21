@@ -1,5 +1,5 @@
 import * as functions from 'firebase-functions';
-import { RUNTIME_OPTIONS, VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
+import { RUNTIME_OPTIONS, regions, VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { Proposal } from '../../shared/interfaces/proposals/Proposal';
 import { createSellerDraft } from '../../payments/business/payme/payOut/createSellerDraft';
@@ -9,7 +9,7 @@ import { MemberAdmittance } from '../../shared/interfaces/governance/proposals/M
 import { finalizeVotingProposal } from '../business';
 import { FundsAllocation } from '../../shared/interfaces/governance/proposals/FundsAllocation';
 
-export const onProposalCreated = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
+export const onProposalCreated = functions.region(...regions).runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
   .document(`/${COLLECTIONS.Proposals}/{id}`)
   .onCreate(async (proposalSnap) => {
     const proposal = proposalSnap.data() as Proposal;

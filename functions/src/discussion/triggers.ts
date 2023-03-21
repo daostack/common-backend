@@ -1,5 +1,5 @@
 import * as functions from 'firebase-functions';
-import { RUNTIME_OPTIONS, VPC_CONNECTOR } from '../shared/configs/RUNTIME_OPTIONS';
+import { RUNTIME_OPTIONS, regions, VPC_CONNECTOR } from '../shared/configs/RUNTIME_OPTIONS';
 import { Discussion } from '../shared/interfaces/discussions/Discussion';
 
 import { COLLECTIONS } from '../shared/enums/COLLECTIONS';
@@ -14,14 +14,14 @@ import { commonFeedDb } from '../commons/db/commonFeed';
 import { incrementFeedObjectCountForUsers } from '../commons/business/incrementFeedObjectCountForUser';
 import { proposalsDb } from '../proposals/db/proposals';
 
-export const onDiscussionCreated = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
+export const onDiscussionCreated = functions.region(...regions).runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
   .document(`/${COLLECTIONS.Discussion}/{id}`)
   .onCreate(async (discussionSnap) => {
     const discussion = discussionSnap.data() as Discussion;
     await countDiscussions(discussion.commonId, +1)
   });
 
-export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
+export const onDiscussionUpdated = functions.region(...regions).runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
   .document(`/${COLLECTIONS.Discussion}/{id}`)
   .onUpdate(async (update) => {
     const currDiscussion = update.after.data() as Discussion;
@@ -38,7 +38,7 @@ export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS, ...VP
     }
   });
 
-export const onDiscussionDeleted = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
+export const onDiscussionDeleted = functions.region(...regions).runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
   .document(`/${COLLECTIONS.Discussion}/{id}`)
   .onDelete(async (snap) => {
     const discussion = snap.data() as Discussion;
@@ -46,7 +46,7 @@ export const onDiscussionDeleted = functions.runWith({ ...RUNTIME_OPTIONS, ...VP
   });
 
 
-export const watchForNewMessages = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
+export const watchForNewMessages = functions.region(...regions).runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
   .document(`/${COLLECTIONS.DiscussionMessage}/{id}`)
   .onCreate(async (snap) => {
     const discussionMessage = snap.data() as DiscussionMessage;
@@ -60,7 +60,7 @@ export const watchForNewMessages = functions.runWith({ ...RUNTIME_OPTIONS, ...VP
     });
   });
 
-export const watchForDeletedMessages = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
+export const watchForDeletedMessages = functions.region(...regions).runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
   .document(`/${COLLECTIONS.DiscussionMessage}/{id}`)
   .onDelete(async (snap) => {
     const discussionMessage = snap.data() as DiscussionMessage;
