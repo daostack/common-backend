@@ -47,7 +47,8 @@ export const commonMemberAdded = {
             proposer,
             didPaymentFail,
             parentCommonName,
-            highestCircleCommonMembers
+            highestCircleCommonMembers,
+            proposalData
         };
     },
     notification: async ({ commonData }: {
@@ -60,16 +61,24 @@ export const commonMemberAdded = {
             path: `CommonProfile/${commonData.id}`
         }
     },
-    email: async ({ commonData, didPaymentFail, proposer, highestCircleCommonMembers, parentCommonName }: {
+    email: async ({ commonData, proposalData, didPaymentFail, proposer, highestCircleCommonMembers, parentCommonName }: {
         commonData: Common;
         proposer: User;
         didPaymentFail: boolean;
         highestCircleCommonMembers: CommonMember[];
         parentCommonName: string;
+        proposalData: MemberAdmittance;
     }): Promise<IDynamicTemplateArgs[]> => {
         const emailsToSend: IDynamicTemplateArgs[] = []
 
         const usedAddresses = new Set<string>();
+
+        const { global: { votingDuration, discussionDuration, quorum } } = proposalData;
+
+        if (votingDuration === 0 && discussionDuration === 0 && quorum === 0) {
+            return emailsToSend
+        }
+
 
         await Promise.all(highestCircleCommonMembers.map(async commonMember => {
             const user = await userDb.get(commonMember.userId, false)
