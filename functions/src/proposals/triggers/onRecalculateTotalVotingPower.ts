@@ -12,7 +12,7 @@ import { calculateTotalMembersWithVotingRights } from '../business/proposals/cal
 import { proposalsDb } from '../db/proposals';
 import { ProposalsCollection } from '../db/proposals/ProposalsCollection';
 
-export const onRecalculateTotalVotingPower = functions.region(...regions).runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
+export const onRecalculateTotalVotingPower = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
     .document(`/${COLLECTIONS.Events}/{id}`)
     .onCreate(async (eventSnap, _context) => {
         const event = eventSnap.data() as IEvent;

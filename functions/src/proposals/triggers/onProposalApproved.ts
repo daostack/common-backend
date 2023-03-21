@@ -12,7 +12,7 @@ import {
   deleteCommon
 } from '../business';
 
-export const onProposalApproved = functions.region(...regions).runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
+export const onProposalApproved = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
   .document(`/${COLLECTIONS.Events}/{id}`)
   .onCreate(async (eventSnap, _context) => {
     const { type, objectId: proposalId } = eventSnap.data() as IEvent;

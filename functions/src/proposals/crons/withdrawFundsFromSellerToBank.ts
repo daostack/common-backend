@@ -174,6 +174,6 @@ export const withdrawFundsFromSellerToBankCb = async () => {
     }
 }
 
-export const withdrawFundsFromSellerToBank = functions.region(...regions).runWith(VPC_CONNECTOR).pubsub
+export const withdrawFundsFromSellerToBank = functions.runWith(VPC_CONNECTOR).pubsub
     .schedule('*/15 * * * *') // every 15 minutes
     .onRun(withdrawFundsFromSellerToBankCb)

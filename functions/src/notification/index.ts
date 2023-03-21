@@ -18,11 +18,11 @@ const options = {
     '/send-email'
   ]
 }
-export const notificationsApp = functions.region(...regions)
+export const notificationsApp = functions
   .runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR })
   .https.onRequest(commonApp(notifications, options));
 
-export const commonNotificationListener = functions.region(...regions)
+export const commonNotificationListener = functions
   .runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR })
   .firestore
   .document('/notification/{id}')

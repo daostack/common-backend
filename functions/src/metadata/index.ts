@@ -28,7 +28,7 @@ if (env.environment === ENVIRONMENTS.DEV || ENVIRONMENTS.LOCAL || ENVIRONMENTS.S
   metadataRouter.post('/add-common-users', addCommonUsers)
 }
 
-export const metadataApp = functions.region(...regions)
+export const metadataApp = functions
   .runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR })
   .https.onRequest(commonApp(metadataRouter, {
     unauthenticatedRoutes: [

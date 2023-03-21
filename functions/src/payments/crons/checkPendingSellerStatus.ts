@@ -72,7 +72,7 @@ export const checkPendingSellerStatus = async () => {
     }
 }
 
-export const checkPendingSellerStatusCron = functions.region(...regions).runWith(VPC_CONNECTOR).pubsub
+export const checkPendingSellerStatusCron = functions.runWith(VPC_CONNECTOR).pubsub
     .schedule('15 1 * * *') // every day at 01:15
     .onRun(checkPendingSellerStatus);
 

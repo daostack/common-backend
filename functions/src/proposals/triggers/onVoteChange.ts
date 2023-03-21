@@ -21,7 +21,7 @@ import { commonFeedDb } from '../../commons/db/commonFeed';
  * A vote that is not included in the proposal votes calculation was added.
  * When a vote changes, it is deleted and re-created.
  */
-export const onVoteChange = functions.region(...regions).runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
+export const onVoteChange = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
   .document(`/${COLLECTIONS.Events}/{id}`)
   .onCreate(async (eventSnap, _context) => {
     const event = eventSnap.data() as IEvent;

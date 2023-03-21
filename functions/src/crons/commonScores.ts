@@ -9,7 +9,7 @@ import { COMMON_STATE } from '../shared/enums/COMMON_STATE';
 import { CommonMembersSubcollection } from "../commons/db/commonMembers/CommonMembersSubcollection"
 import { num } from '../util/helpers/num';
 
-export const commonScores = functions.region(...regions).runWith(VPC_CONNECTOR).pubsub
+export const commonScores = functions.runWith(VPC_CONNECTOR).pubsub
   .schedule('29 */4 * * *') // every 4 hours at the 29th minute
   .onRun(async () => {
 

@@ -9,7 +9,7 @@ import { MemberAdmittance } from '../../shared/interfaces/governance/proposals/M
 import { finalizeVotingProposal } from '../business';
 import { FundsAllocation } from '../../shared/interfaces/governance/proposals/FundsAllocation';
 
-export const onProposalCreated = functions.region(...regions).runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
+export const onProposalCreated = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
   .document(`/${COLLECTIONS.Proposals}/{id}`)
   .onCreate(async (proposalSnap) => {
     const proposal = proposalSnap.data() as Proposal;

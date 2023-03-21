@@ -13,7 +13,7 @@ import { createSellerDraft } from '../business/payme/payOut/createSellerDraft';
 import { FUNDING_ALLOCATION_STATUS } from '../../shared/enums/FUNDING_ALLOCATION_STATUS';
 import { CommonError } from '../../util/errors';
 
-export const onFundingRequestTrusteeApproved = functions.region(...regions).runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
+export const onFundingRequestTrusteeApproved = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
     .document(`/${COLLECTIONS.Events}/{id}`)
     .onCreate(async (eventSnap, _context) => {
         const event = eventSnap.data() as IEvent;

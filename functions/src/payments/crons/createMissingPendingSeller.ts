@@ -14,7 +14,7 @@ import { ALLOCATE_FUNDS_TO } from '../../shared/schemas/governance/fundsAllocati
 import { CommonError } from '../../util/errors';
 
 
-export const createMissingPendingSeller = functions.region(...regions).runWith(VPC_CONNECTOR).pubsub
+export const createMissingPendingSeller = functions.runWith(VPC_CONNECTOR).pubsub
     .schedule('*/15 * * * *') // every 15 minutes
     .onRun(async () => {
         const pendingSellerProposals = await genericWhere<Proposal>(ProposalsCollection,

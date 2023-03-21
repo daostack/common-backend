@@ -11,6 +11,6 @@ router.post('/cancel', cancel)
 router.post('/update', update)
 
 
-export const subscriptionsApp = functions.region(...regions)
+export const subscriptionsApp = functions
   .runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR })
   .https.onRequest(commonApp(router));

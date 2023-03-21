@@ -7,7 +7,7 @@ import { ITransferFundsRequest } from '../../shared/interfaces/payments/payme/IT
 import { CURRENCIES } from '../../shared/enums/CURRENCIES';
 
 
-export const transferFromDaostackToTrusteeWallet = functions.region(...regions).runWith(VPC_CONNECTOR).pubsub
+export const transferFromDaostackToTrusteeWallet = functions.runWith(VPC_CONNECTOR).pubsub
     .schedule('0 0 * * *') // every day at 00:00
     .onRun(async () => {
 
