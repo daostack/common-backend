@@ -1,7 +1,7 @@
 import * as functions from 'firebase-functions';
 
 import { commonApp, commonRouter } from '../util';
-import { RUNTIME_OPTIONS, VPC_CONNECTOR } from '../shared/configs/RUNTIME_OPTIONS';
+import { RUNTIME_OPTIONS, regions, VPC_CONNECTOR } from '../shared/configs/RUNTIME_OPTIONS';
 import { paymeRouter, payOutDocsRouter, bankAccountDetailsRouter } from './routers';
 const payments = commonRouter();
 
@@ -11,7 +11,7 @@ payments.use('/payme', paymeRouter)
 payments.use('/payout-docs', payOutDocsRouter);
 payments.use('/bank-account-details', bankAccountDetailsRouter);
 
-export const paymentsApp = functions
+export const paymentsApp = functions.region(...regions)
   .runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR })
   .https.onRequest(commonApp(payments, {
     unauthenticatedRoutes: [

@@ -1,5 +1,5 @@
 import * as functions from 'firebase-functions';
-import { VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
+import { regions, VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
 import { PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
 import { Proposal } from '../../shared/interfaces/proposals/Proposal';
 import { proposalsDb } from '../db/proposals';
@@ -96,6 +96,6 @@ export const finalizeExpiredVotingProposalsCb = async () => {
   }))
 }
 
-export const finalizeExpiredVotingProposals = functions.runWith(VPC_CONNECTOR).pubsub
+export const finalizeExpiredVotingProposals = functions.region(...regions).runWith(VPC_CONNECTOR).pubsub
   .schedule('*/1 * * * *') // every 1 min
   .onRun(finalizeExpiredVotingProposalsCb);

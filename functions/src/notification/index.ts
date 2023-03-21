@@ -1,7 +1,7 @@
 import * as functions from 'firebase-functions';
 
 import { commonApp, commonRouter } from '../util';
-import { RUNTIME_OPTIONS, VPC_CONNECTOR } from '../shared/configs/RUNTIME_OPTIONS';
+import { RUNTIME_OPTIONS, regions, VPC_CONNECTOR } from '../shared/configs/RUNTIME_OPTIONS';
 import { INotificationModel } from '../shared/interfaces/INotificationModel';
 import { processNotification } from './business';
 import { sendEmail } from './controllers';
@@ -18,11 +18,11 @@ const options = {
     '/send-email'
   ]
 }
-export const notificationsApp = functions
+export const notificationsApp = functions.region(...regions)
   .runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR })
   .https.onRequest(commonApp(notifications, options));
 
-export const commonNotificationListener = functions
+export const commonNotificationListener = functions.region(...regions)
   .runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR })
   .firestore
   .document('/notification/{id}')

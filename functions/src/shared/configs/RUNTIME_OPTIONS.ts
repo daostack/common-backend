@@ -11,3 +11,5 @@ export const RUNTIME_OPTIONS: RuntimeOptions = {
     timeoutSeconds: 540,
     ...(env.environment === ENVIRONMENTS.PRODUCTION && { minInstances: 1 })
 };
+
+export const regions = ['europe-west1', ...(env.environment === ENVIRONMENTS.PRODUCTION ? ['us-central1'] : [])];
