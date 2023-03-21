@@ -11,7 +11,7 @@ import { PROPOSALS } from '../shared/enums/governance/PROPOSALS';
 import { Proposal } from '../shared/interfaces/proposals/Proposal';
 import { IEvent } from '../shared/interfaces/events/IEvent';
 import { Timestamp } from 'firebase-admin/firestore';
-import { RUNTIME_OPTIONS, regions, VPC_CONNECTOR } from '../shared/configs/RUNTIME_OPTIONS';
+import { RUNTIME_OPTIONS,  VPC_CONNECTOR } from '../shared/configs/RUNTIME_OPTIONS';
 
 /**
  * COMMON_MEMBER_ADDED contains the common data and not the requestToJoin, so we

@@ -1,5 +1,5 @@
 import * as functions from 'firebase-functions';
-import { RUNTIME_OPTIONS, regions, VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
+import { RUNTIME_OPTIONS,  VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { Proposal } from '../../shared/interfaces/proposals/Proposal';
 import { createSellerDraft } from '../../payments/business/payme/payOut/createSellerDraft';
