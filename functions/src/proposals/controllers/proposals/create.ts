@@ -23,12 +23,16 @@ import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers'
 import { hasPermission } from '../../../users/business';
 import { deleteCommonArgs } from '../../../shared/schemas/governance/deleteCommon';
 import { governanceDb } from '../../../governance/db';
+import { array, string } from 'yup';
 
+const circleVisibilitySchema = array().of(string().required()).default([])
 
 export const create = async (req: Request, res: Response, next: NextFunction) => {
     await responseExecutor(
         async () => {
             const { args, type } = req.body;
+
+            const circleVisibility = await circleVisibilitySchema.validate(args?.circleVisibility);
 
             if (!Object.values(PROPOSALS).includes(type)) throw new ArgumentError("Unknown type", req.body)
 
