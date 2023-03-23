@@ -1,3 +1,4 @@
+import { discussionDb } from "../../../discussion/db"
 import { proposalsDb } from "../../../proposals/db/proposals"
 import { FeedObjectTypes } from "../../../shared/interfaces/commons/CommonFeedObject"
 import { commonFeedDb } from "../../db/commonFeed"
@@ -5,7 +6,7 @@ import { commonFeedDb } from "../../db/commonFeed"
 
 export const createSurveyCommonFeedObject = async (proposalId: string) => {
     const { data: { args: { proposerId, commonId } }, id, createdAt, discussionId } = await proposalsDb.get(proposalId, true)
-
+    const discussion = await discussionDb.getDiscussion(discussionId, true);
     await commonFeedDb.add({
         userId: proposerId,
         createdAt,
@@ -14,6 +15,6 @@ export const createSurveyCommonFeedObject = async (proposalId: string) => {
             id,
             discussionId
         },
-        circleVisibility: []
+        circleVisibility: discussion.circleVisibility || [],
     }, commonId)
 }

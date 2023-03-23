@@ -31,7 +31,8 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
         links,
         to,
         subcommonId,
-        otherMemberId
+        otherMemberId,
+        circleVisibility,
     } = payload;
 
     const governance = await governanceDb.get({ commonId }, true)
@@ -93,6 +94,7 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
                     files,
                     links,
                     to,
+                    circleVisibility,
                     ...(subcommonId && to === ALLOCATE_FUNDS_TO.subcommon && { subcommonId }),
                     ...(otherMemberId && to === ALLOCATE_FUNDS_TO.otherMember && { otherMemberId })
                 },

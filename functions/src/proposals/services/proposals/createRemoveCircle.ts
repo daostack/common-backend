@@ -23,7 +23,8 @@ export const createRemoveCircle = async (payload: RemoveCircleArgs) => {
         images,
         files,
         links,
-        circleId
+        circleId,
+        circleVisibility,
     } = payload;
 
     const governance = await governanceDb.get({ commonId }, true)
@@ -60,7 +61,8 @@ export const createRemoveCircle = async (payload: RemoveCircleArgs) => {
                     images,
                     files,
                     links,
-                    circleId
+                    circleId,
+                    circleVisibility,
                 },
             },
             type: PROPOSALS.REMOVE_CIRCLE,

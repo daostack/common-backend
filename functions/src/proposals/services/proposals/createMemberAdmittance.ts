@@ -31,7 +31,8 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
         feeOneTime,
         fromSupportersFlow,
         userWhatsapp,
-        receiveEmails
+        receiveEmails,
+        circleVisibility,
     } = payload;
 
     const governance = await governanceDb.get({ commonId }, true)
@@ -112,7 +113,8 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
                     files,
                     links,
                     feeMonthly,
-                    feeOneTime
+                    feeOneTime,
+                    circleVisibility,
                 },
             },
             local: {
