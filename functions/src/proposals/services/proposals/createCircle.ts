@@ -23,7 +23,8 @@ export const createCircleAction = async (payload: CreateCircleArgs) => {
         links,
         circleDefinition,
         existingCircleChanges,
-        includeInProposals
+        includeInProposals,
+        circleVisibility,
     } = payload;
 
     const governance = await governanceDb.get({ commonId }, true)
@@ -46,7 +47,8 @@ export const createCircleAction = async (payload: CreateCircleArgs) => {
                     links,
                     circleDefinition,
                     existingCircleChanges,
-                    includeInProposals
+                    includeInProposals,
+                    circleVisibility,
                 },
             },
             local,

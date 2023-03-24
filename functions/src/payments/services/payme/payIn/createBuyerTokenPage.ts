@@ -1,7 +1,6 @@
-import { redis } from "../../../../util/redis";
 import { paymePayInProvider } from "../../../providers/payme/payIn"
 import { ICreatePaymentPage } from "../../../../shared/interfaces/payments/payme/ICreatePaymentPage"
-import { ICreatePaymentPageRedisRecord } from '../../../../shared/interfaces/payments/payme/ICreatePaymentPageRedisRecord';
+import { PaymentsLinksCollection } from "../../../db/payments/paymentLinks/PaymentLinksCollection";
 interface CreatePaymentPage {
     userId: string
     cardId: string
@@ -10,11 +9,16 @@ interface CreatePaymentPage {
 export const createBuyerTokenPage = async (body: ICreatePaymentPage, { userId, cardId }: CreatePaymentPage) => {
     const { sale_url } = await paymePayInProvider.createPaymentPage(body)
 
-    const redisRecord: ICreatePaymentPageRedisRecord = { userId }
+    await PaymentsLinksCollection.doc(cardId).set({
+        userId,
+        paymentId: cardId,
+        url: {
+            value: sale_url,
+            title: `Buyer token page`
+        }
+    }, { merge: false })
 
-    await redis.setex('card-' + cardId, 3600, JSON.stringify(redisRecord));
-
-    logger.notice(`REDIS: [createBuyerToken] new pending transaction, timeout in 30 minutes`, { userId, cardId });
+    logger.notice(`[createBuyerToken] new pending transaction, timeout in 30 minutes`, { userId, cardId });
 
     return sale_url;
 }

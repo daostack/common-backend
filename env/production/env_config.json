@@ -18,11 +18,6 @@
   "payme": {
     "apiUrl": "https://live.payme.io/api"
   },
-  "redis": {
-    "REDISHOST": "10.77.55.4",
-    "REDISPORT": 6379
-  },
-  "vpcConnector": "prod-vpcconnector",
   "endpoints": {
     "base": "https://us-central1-common-daostack.cloudfunctions.net",
     "notifications": "/notifications/ping",

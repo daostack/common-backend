@@ -19,11 +19,6 @@
   "payme": {
     "apiUrl": "https://sandbox.payme.io/api"
   },
-  "redis": {
-    "REDISHOST": "10.77.55.4",
-    "REDISPORT": 6379
-  },
-  "vpcConnector": "staging-vpcconnector",
   "secretManagerProject": "common-staging-50741",
   "endpoints": {
     "base": "https://us-central1-common-staging-50741.cloudfunctions.net",

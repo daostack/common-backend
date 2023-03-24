@@ -1,14 +1,13 @@
 import { UnauthorizedError, NotFoundError, CommonError } from "../../../../util/errors";
 import { paymePayInService } from '../../../services/payme/payIn'
 import { getClientKey, md5Verification } from '../../../providers/payme/utils';
-import { redis } from "../../../../util/redis";
 import { PAYME_STATUS } from '../../../../shared/enums/payme/STATUSES';
 import { userDb } from '../../../../users/db';
-import { ICreatePaymentPageRedisRecord } from 'src/shared/interfaces/payments/payme/ICreatePaymentPageRedisRecord';
 import { Request, Response } from 'express';
 import { CURRENCIES } from '../../../../shared/enums/CURRENCIES';
 import { ParsedUrlQuery } from 'querystring';
 import { paymePayInProvider } from '../../../providers/payme/payIn';
+import { PaymentsLinksCollection } from "../../../db/payments/paymentLinks/PaymentLinksCollection";
 
 
 export interface PaymeDetails extends ParsedUrlQuery {
@@ -43,19 +42,18 @@ export const updateBuyerTokenStatus = async (req: Request, res: Response) => {
 
         logger.notice(`Recieved update from PayMe`, { cardId }, { ...query });
 
-        const dataString = await redis.getdel('card-' + cardId)
+        const paymentLink = (await PaymentsLinksCollection.doc(cardId).get()).data()
 
-        if (!dataString) {
-            logger.error(`REDIS: could not find pending transasction, discarding update`, { cardId })
+        if (!paymentLink) {
+            logger.error(`could not find pending transasction, discarding update`, { cardId })
             throw new NotFoundError(cardId, 'pending transasction')
         }
 
-        const data: ICreatePaymentPageRedisRecord = JSON.parse(dataString)
-        const userId = data.userId
+        const { userId } = paymentLink
 
         const { firstName, lastName } = await userDb.get(userId, true)
 
-        logger.notice(`REDIS: found pending transaction! resolving...`, { cardId }, { userId })
+        logger.notice(`found pending transaction! resolving...`, { cardId }, { userId })
 
         if (payme_status === PAYME_STATUS.ERROR) {
             throw new CommonError('Could not save card!')

@@ -21,6 +21,7 @@ export enum COLLECTIONS {
     Supporters = 'supporters',
     SupportersFlowTracker = 'supportersFlowTracker',
     Invitations = 'invitations',
+    PaymentLinks = 'paymentLinks',
 }
 
 export enum SUBCOLLECTIONS {
