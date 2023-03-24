@@ -17,6 +17,7 @@ export const updateDiscussionMessageDataValidationScheme = object({
 
   tags: array(tagValidationSchema).default([]).optional(),
 
+  mentions: array().of(string().defined()).optional(),
 });
 
 export type UpdateDiscussionMessage = InferType<typeof updateDiscussionMessageDataValidationScheme> 

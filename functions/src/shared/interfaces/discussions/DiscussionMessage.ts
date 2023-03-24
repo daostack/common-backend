@@ -57,6 +57,7 @@ export interface DiscussionMessage extends BaseEntity {
    */
   tags?: DiscussionMessageTag[];
 
-  editedAt?: Timestamp
+  editedAt?: Timestamp;
 
+  mentions: string[];
 }

@@ -1,4 +1,5 @@
 import { Timestamp } from 'firebase-admin/firestore'
+import { isNil } from 'lodash'
 import { UpdateDiscussionMessage } from "../../../shared/schemas/updateDiscussionMessage"
 import { discussionMessageDb } from "../../db"
 
@@ -8,7 +9,8 @@ export const updateDiscussionMessageService = async (payload: UpdateDiscussionMe
         text: payload.text,
         images: payload.images,
         tags: payload.tags,
-        ...(typeof payload?.parentId !== 'undefined' && { parentId: payload.parentId }),
+        ...(!isNil(payload?.parentId) && { parentId: payload.parentId }),
+        ...(!isNil(payload?.mentions) && { mentions: payload.mentions }),
         editedAt: Timestamp.now()
     })
 

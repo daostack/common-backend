@@ -17,6 +17,8 @@ export const createDiscussionMessageDataValidationScheme = object({
 
   parentId: string().uuid().optional(),
 
+  mentions: array().of(string().defined()).default([]),
+
   tags: array(tagValidationSchema).optional(),
 
 });
