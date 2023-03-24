@@ -25,11 +25,6 @@ export interface Env {
     apiUrl: string;
   };
 
-  redis: {
-    REDISHOST: string,
-    REDISPORT: number
-  }
-
   vpcConnector: string
 
   endpoints: {

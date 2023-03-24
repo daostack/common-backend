@@ -1,5 +1,4 @@
 import * as functions from 'firebase-functions';
-import { VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
 import { getSellers } from '../../payments/providers/payme/payOut/getSellers';
 import { sellerDb } from '../../payments/db/sellers/index'
 import { ISeller } from '../../shared/interfaces/payments/payme/ISeller'
@@ -72,7 +71,7 @@ export const checkPendingSellerStatus = async () => {
     }
 }
 
-export const checkPendingSellerStatusCron = functions.runWith(VPC_CONNECTOR).pubsub
+export const checkPendingSellerStatusCron = functions.pubsub
     .schedule('15 1 * * *') // every day at 01:15
     .onRun(checkPendingSellerStatus);
 

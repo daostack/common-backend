@@ -2,14 +2,13 @@ import { Request, Response } from 'express';
 import { UnauthorizedError, NotFoundError, CommonError } from "../../../../util/errors";
 import { paymePayInService } from '../../../services/payme/payIn'
 import { getClientKey, getSellerStoreKey, md5Verification } from '../../../providers/payme/utils';
-import { redis } from "../../../../util/redis";
 import { PAYME_STATUS } from '../../../../shared/enums/payme/STATUSES';
 import { commonsDb } from '../../../../commons/db/common';
 import { CONTRIBUTION } from "../../../../shared/enums/CONTRIBUTION";
 import { CONTRIBUTION_SOURCE_TYPE } from '../../../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
 import { paymePayInProvider } from '../../../providers/payme/payIn';
 import { PaymeDetails } from './updateBuyerTokenStatus';
-import { ICreatePaymentPageRedisRecord } from '../../../../shared/interfaces/payments/payme/ICreatePaymentPageRedisRecord';
+import { PaymentsLinksCollection } from '../../../db/payments/paymentLinks/PaymentLinksCollection';
 
 // recieves updates from payme when creating an immediate charge payment page
 export const updatePaymentStatus = async (req: Request, res: Response) => {
@@ -31,11 +30,11 @@ export const updatePaymentStatus = async (req: Request, res: Response) => {
 
         logger.notice(`Recieved payment update from PayMe`, { paymentId }, { ...query });
 
-        const paymentRedis = await redis.getdel('payment-' + paymentId)
+        const paymentLink = (await PaymentsLinksCollection.doc(paymentId).get()).data()
 
-        if (!paymentRedis) throw new CommonError("Recieved update for payment that does not exist in REDIS...", { query, req })
+        if (!paymentLink) throw new CommonError("Recieved update for payment that does not exist...", { query, req })
 
-        const { commonId, userId, price } = JSON.parse(paymentRedis) as ICreatePaymentPageRedisRecord
+        const { commonId, userId, price } = paymentLink
 
         const { saveCard, contributionType, contributionSourceType } = query as {
             saveCard: string,
@@ -44,7 +43,7 @@ export const updatePaymentStatus = async (req: Request, res: Response) => {
         }
 
         if (!commonId) {
-            logger.error(`REDIS: could not find pending transasction, discarding update`, { paymentId, commonId })
+            logger.error(`could not find pending transasction, discarding update`, { paymentId, commonId })
             throw new NotFoundError(paymentId, 'pending transasction')
         }
 
@@ -53,7 +52,7 @@ export const updatePaymentStatus = async (req: Request, res: Response) => {
             throw new UnauthorizedError()
         }
 
-        logger.notice(`REDIS: found pending transaction! resolving...`, { commonId, paymentId, query })
+        logger.notice(`found pending transaction! resolving...`, { commonId, paymentId, query })
 
         if (payme_status === PAYME_STATUS.ERROR) {
             throw new CommonError('Could not save card!')

@@ -11,9 +11,6 @@ export const databaseURL = env.firebase.databaseURL;
 export const paymeApi = env.payme.apiUrl;
 export const baseUrl = env.endpoints.base;
 
-export const REDISHOST = env.redis.REDISHOST;
-export const REDISPORT = env.redis.REDISPORT;
-
 // process.env.FIRESTORE_EMULATOR_HOST = 'localhost:8080'
 
 initializeApp({

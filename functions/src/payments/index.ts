@@ -1,7 +1,7 @@
 import * as functions from 'firebase-functions';
 
 import { commonApp, commonRouter } from '../util';
-import { RUNTIME_OPTIONS,  VPC_CONNECTOR } from '../shared/configs/RUNTIME_OPTIONS';
+import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
 import { paymeRouter, payOutDocsRouter, bankAccountDetailsRouter } from './routers';
 const payments = commonRouter();
 
@@ -12,7 +12,7 @@ payments.use('/payout-docs', payOutDocsRouter);
 payments.use('/bank-account-details', bankAccountDetailsRouter);
 
 export const paymentsApp = functions
-  .runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR })
+  .runWith({ ...RUNTIME_OPTIONS })
   .https.onRequest(commonApp(payments, {
     unauthenticatedRoutes: [
       '/payme/payin/update-buyer-token-status',

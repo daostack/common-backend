@@ -7,8 +7,7 @@
 3) Install dependencies: `cd functions; npm ci; npm run prepare:hooks`
 4) Run `tsc`
 5) Sync env files: `npm run use:dev` (see them below)
-6) install docker and run a Redis container: `docker run --name common-redis -p 6379:6379 -d redis` or `docker start common-redis` if this container is already installed.
-7) open 2 terminals:
+6) open 2 terminals:
  a) npx tsc -w
  b) NODE_ENV=local FIRESTORE_EMULATOR_HOST=localhost:8080 firebase emulators:start
 

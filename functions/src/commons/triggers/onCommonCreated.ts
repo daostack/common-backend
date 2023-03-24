@@ -1,10 +1,7 @@
 import { DocumentData, Timestamp } from "firebase-admin/firestore";
 import * as functions from "firebase-functions";
 import { createDiscussionService } from "../../discussion/services";
-import {
-  RUNTIME_OPTIONS,
-  VPC_CONNECTOR,
-} from "../../shared/configs/RUNTIME_OPTIONS";
+import { RUNTIME_OPTIONS } from "../../shared/configs/RUNTIME_OPTIONS";
 import { COLLECTIONS } from "../../shared/enums/COLLECTIONS";
 import { DISCUSSION_PREDEFINED_TYPES } from "../../shared/enums/DISCUSSION";
 import { CreateDiscussionPayload } from "../../shared/interfaces/CreateDiscussionPayload";
@@ -12,7 +9,7 @@ import { commonsDb } from "../db/common";
 import { commonFeedDb } from "../db/commonFeed";
 
 export const onCommonCreated = functions
-  .runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR })
+  .runWith({ ...RUNTIME_OPTIONS })
   .firestore.document(`/${COLLECTIONS.Commons}/{id}`)
   .onCreate(async (snap, _context) => {
     const common = snap.data();

@@ -2,15 +2,14 @@ import { paymePayInProvider } from "../../../providers/payme/payIn";
 import { getSellerStoreKey } from '../../../providers/payme/utils';
 import { baseUrl } from '../../../../settings';
 import { ICreatePaymentPage } from '../../../../shared/interfaces/payments/payme/ICreatePaymentPage';
-import { ICreatePaymentPageRedisRecord } from '../../../../shared/interfaces/payments/payme/ICreatePaymentPageRedisRecord';
 import { CONTRIBUTION } from "../../../../shared/enums/CONTRIBUTION";
-import { redis } from "../../../../util/redis";
 import { SALE_TYPES } from "../../../../shared/enums/payme/SALE_TYPES";
 import { Price } from "../../../../shared/schemas/price";
 import { CONTRIBUTION_SOURCE_TYPE } from "../../../../shared/enums/CONTRIBUTION_SOURCE_TYPE";
 import { commonsDb } from "../../../../commons/db/common";
 import { userDb } from "../../../../users/db";
 import { getUserFullName } from "../../../../reports/utils/getUserFullName";
+import { PaymentsLinksCollection } from "../../../db/payments/paymentLinks/PaymentLinksCollection";
 
 
 /**
@@ -54,9 +53,16 @@ export const createPaymentPage = async ({
 
     logger.notice(`Payment page created, will expire in 3600 seconds`, { paymentId });
 
-    const redisRecord: ICreatePaymentPageRedisRecord = { userId, commonId, price }
-
-    await redis.setex('payment-' + paymentId, 3600, JSON.stringify(redisRecord));
+    await PaymentsLinksCollection.doc(paymentId).set({
+        userId,
+        commonId,
+        price,
+        paymentId,
+        url: {
+            value: sale_url,
+            title: `Contribution to ${commonName} from ${userFullName}`
+        }
+    }, { merge: false })
 
     return { link: sale_url, paymentId }
 }

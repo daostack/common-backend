@@ -25,7 +25,7 @@ export const addProposal = async (proposal: OmittedConstantProposalKeys) => {
         commonId: proposal.data.args.commonId,
         files: proposal.data.args.files,
         images: proposal.data.args.images,
-        circleVisibility: null,
+        circleVisibility: proposal.data.args.circleVisibility,
         proposalId: id
     })
 
