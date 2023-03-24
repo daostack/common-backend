@@ -22,6 +22,7 @@ export const createDiscussionMessageService = async (payload: CreateDiscussionMe
         ownerAvatar: user.photoURL,
         ownerName: `${user.firstName} ${user.lastName}`,
         mentions: payload.mentions,
+        files: payload.files,
     })
 
     return discussionMessage;

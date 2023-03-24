@@ -19,6 +19,8 @@ export const createDiscussionMessageDataValidationScheme = object({
 
   mentions: array().of(string().defined()).default([]),
 
+  files: array().of(link).default([]),
+
   tags: array(tagValidationSchema).optional(),
 
 });

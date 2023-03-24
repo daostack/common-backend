@@ -10,10 +10,11 @@ export const updateDiscussionMessageService = async (payload: UpdateDiscussionMe
 
     return await discussionMessageDb.updateDiscussionMessage(payload.discussionMessageId, {
         text: payload.text,
-        images: payload.images,
         tags: payload.tags,
         ...(!isNil(payload?.parentId) && { parentId: payload.parentId }),
         ...(!isNil(payload?.mentions) && { mentions: payload.mentions }),
+        ...(!isNil(payload?.images) && { images: payload.images }),
+        ...(!isNil(payload?.files) && { files: payload.files }),
         editedAt: Timestamp.now()
     })
 
