@@ -25,8 +25,6 @@ export interface Env {
     apiUrl: string;
   };
 
-  vpcConnector: string
-
   endpoints: {
     base: string;
     notifications: string;
