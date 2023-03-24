@@ -1,7 +1,7 @@
 import * as functions from 'firebase-functions';
 
 import { commonApp, commonRouter } from '../util';
-import { RUNTIME_OPTIONS,  VPC_CONNECTOR } from '../shared/configs/RUNTIME_OPTIONS';
+import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
 import { cancel, update } from './controllers'
 
 const router = commonRouter();
@@ -12,5 +12,5 @@ router.post('/update', update)
 
 
 export const subscriptionsApp = functions
-  .runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR })
+  .runWith({ ...RUNTIME_OPTIONS })
   .https.onRequest(commonApp(router));
