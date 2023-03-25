@@ -15,6 +15,7 @@ import { incrementFeedObjectCountForUsers } from '../commons/business/incrementF
 import { proposalsDb } from '../proposals/db/proposals';
 import { CommonFeedObject } from '../shared/interfaces/commons/CommonFeedObject';
 import { discussionMessageCollection } from './db/discussionMessage';
+import { FeedItemFollowsDb } from '../users/db/feedItemFollows';
 
 export const onDiscussionCreated = functions.runWith({ ...RUNTIME_OPTIONS }).firestore
   .document(`/${COLLECTIONS.Discussion}/{id}`)
@@ -29,11 +30,13 @@ export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS }).fir
     const currDiscussion = update.after.data() as Discussion;
     const prevDiscussion = update.before.data() as Discussion;
 
-    let messageContent: CommonFeedObject['data']['lastMessage'] = undefined;
+    const feedItem = await commonFeedDb.get(currDiscussion.id, currDiscussion.commonId, false);
 
+    let messageContent: CommonFeedObject['data']['lastMessage'] = undefined;
+    let lastMessage: DiscussionMessage | undefined = undefined;
     try {
       if (prevDiscussion.lastMessage?.toMillis() < currDiscussion.lastMessage?.toMillis()) {
-        const lastMessage = (await discussionMessageCollection.orderBy('createdAt', 'desc').limit(1).get()).docs[0].data();
+        lastMessage = (await discussionMessageCollection.orderBy('createdAt', 'desc').limit(1).get()).docs[0].data();
         messageContent = {
           userName: lastMessage.ownerName,
           content: lastMessage.text
@@ -48,6 +51,16 @@ export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS }).fir
       await commonFeedDb.update(
         { updatedAt: currDiscussion.updatedAt, ...(messageContent && { data: { lastMessage: messageContent } }) },
         currDiscussion.proposalId, currDiscussion.commonId)
+
+      if (lastMessage && feedItem) {
+        await FeedItemFollowsDb.add({
+          type: feedItem.data.type,
+          feedItemId: feedItem.id,
+          emailSubscribed: true,
+          pushSubscribed: true,
+          commonId: currDiscussion.commonId
+        }, lastMessage.ownerId)
+      }
     } else {
       await commonFeedDb.update(
         {
@@ -56,6 +69,16 @@ export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS }).fir
           ...(messageContent && { data: { lastMessage: messageContent } })
         },
         currDiscussion.id, currDiscussion.commonId)
+
+      if (lastMessage && feedItem) {
+        await FeedItemFollowsDb.add({
+          type: feedItem.data.type,
+          feedItemId: feedItem.id,
+          emailSubscribed: true,
+          pushSubscribed: true,
+          commonId: currDiscussion.commonId
+        }, lastMessage.ownerId)
+      }
     }
   });
 

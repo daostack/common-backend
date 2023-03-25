@@ -1,6 +1,8 @@
 import { governanceDb } from "../../../governance/db"
+import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES"
 import { FeedObjectTypes } from "../../../shared/interfaces/commons/CommonFeedObject"
 import { CIRCLE_TYPES } from "../../../shared/interfaces/governance/Circles"
+import { createEvent } from "../../../util/db/eventDbService"
 import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex"
 import { commonsDb } from "../../db/common"
 import { commonFeedDb } from "../../db/commonFeed"
@@ -22,7 +24,7 @@ export const createProjectCreatedCommonFeedObject = async (projectId: string) =>
 
         if (circle.circle.type === CIRCLE_TYPES.project) {
 
-            await commonFeedDb.add({
+            const feedItem = await commonFeedDb.add({
                 userId: founderId,
                 createdAt: createdAt,
                 data: {
@@ -32,6 +34,14 @@ export const createProjectCreatedCommonFeedObject = async (projectId: string) =>
                 },
                 circleVisibility: []
             }, directParent.commonId)
+
+            await createEvent({
+                type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
+                userId: founderId,
+                objectIds: [id, feedItem?.id || '']
+            })
         }
     }
+
+
 }

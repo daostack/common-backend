@@ -5,13 +5,14 @@ import { FeedItemFollowsSubcollection } from './FeedItemFollowsSubcollection';
 import { FeedItemFollow } from '../../../shared/interfaces/user/FeedItemFollow';
 
 
-export const add = async (feedItemFollowData: Omit<FeedItemFollow, keyof Omit<BaseEntity, 'createdAt'>>, userId: string) => {
+export const add = async (feedItemFollowData: Omit<FeedItemFollow, keyof BaseEntity | 'userId'>, userId: string) => {
     if (!userId) return undefined
 
     const id = v4();
 
     const feedItemFollow: FeedItemFollow = {
         ...feedItemFollowData,
+        userId,
         createdAt: Timestamp.now(),
         updatedAt: Timestamp.now(),
         id

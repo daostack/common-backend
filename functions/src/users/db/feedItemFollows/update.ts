@@ -19,7 +19,7 @@ export const update = async (
     if (setUpdatedAt) updatingFeedItemFollowEntity.updatedAt = Timestamp.now(),
 
         await Promise.all((await FeedItemFollowsSubcollection(userId)
-            .where('id', '==', feedItemFollowUpdateId)
+            .where('feedItemId', '==', feedItemFollowUpdateId)
             .get()).docs.map(async object => object.ref.set(updatingFeedItemFollowEntity, { merge: true })))
 
 

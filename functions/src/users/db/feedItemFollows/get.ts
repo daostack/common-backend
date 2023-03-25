@@ -9,7 +9,7 @@ async function get(id: string, userId: string, throws: boolean) {
     if (!userId) return undefined;
 
     const feedItemFollow = (await FeedItemFollowsSubcollection(userId)
-        .where('id', '==', id)
+        .where('feedItemId', '==', id)
         .get()).docs || [];
 
     if (throws === true) {

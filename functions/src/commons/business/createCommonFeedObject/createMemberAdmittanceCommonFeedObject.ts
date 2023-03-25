@@ -1,8 +1,10 @@
 import { discussionDb } from "../../../discussion/db"
 import { governanceDb } from "../../../governance/db"
 import { proposalsDb } from "../../../proposals/db/proposals"
+import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES"
 import { FeedObjectTypes } from "../../../shared/interfaces/commons/CommonFeedObject"
 import { CIRCLE_TYPES } from "../../../shared/interfaces/governance/Circles"
+import { createEvent } from "../../../util/db/eventDbService"
 import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex"
 import { commonsDb } from "../../db/common"
 import { commonFeedDb } from "../../db/commonFeed"
@@ -12,7 +14,7 @@ export const createMemberAdmittanceCommonFeedObject = async (proposalId: string)
     const { data: { args: { proposerId, commonId } }, id, createdAt, discussionId } = await proposalsDb.get(proposalId, true)
     const discussion = await discussionDb.getDiscussion(discussionId, true);
 
-    await commonFeedDb.add({
+    const feedItem = await commonFeedDb.add({
         userId: proposerId,
         createdAt,
         data: {
@@ -22,6 +24,12 @@ export const createMemberAdmittanceCommonFeedObject = async (proposalId: string)
         },
         circleVisibility: discussion.circleVisibility || [],
     }, commonId)
+
+    await createEvent({
+        type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
+        userId: proposerId,
+        objectIds: [commonId, feedItem?.id || '']
+    })
 
     const common = await commonsDb.get(commonId, true)
 
