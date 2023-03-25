@@ -13,6 +13,8 @@ import { updateLastMessage } from './business/discussion/updateLastMessage';
 import { commonFeedDb } from '../commons/db/commonFeed';
 import { incrementFeedObjectCountForUsers } from '../commons/business/incrementFeedObjectCountForUser';
 import { proposalsDb } from '../proposals/db/proposals';
+import { CommonFeedObject } from '../shared/interfaces/commons/CommonFeedObject';
+import { discussionMessageCollection } from './db/discussionMessage';
 
 export const onDiscussionCreated = functions.runWith({ ...RUNTIME_OPTIONS }).firestore
   .document(`/${COLLECTIONS.Discussion}/{id}`)
@@ -25,15 +27,34 @@ export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS }).fir
   .document(`/${COLLECTIONS.Discussion}/{id}`)
   .onUpdate(async (update) => {
     const currDiscussion = update.after.data() as Discussion;
+    const prevDiscussion = update.before.data() as Discussion;
+
+    let messageContent: CommonFeedObject['data']['lastMessage'] = undefined;
+
+    try {
+      if (prevDiscussion.lastMessage?.toMillis() < currDiscussion.lastMessage?.toMillis()) {
+        const lastMessage = (await discussionMessageCollection.orderBy('createdAt', 'desc').limit(1).get()).docs[0].data();
+        messageContent = {
+          userName: lastMessage.ownerName,
+          content: lastMessage.text
+        }
+      }
+    } catch (err) {
+      logger.error('onDiscussionUpdated: couldnt get last message', err)
+    }
 
     if (currDiscussion?.proposalId) {
       await proposalsDb.update(currDiscussion.proposalId, { updatedAt: currDiscussion.updatedAt })
       await commonFeedDb.update(
-        { updatedAt: currDiscussion.updatedAt },
+        { updatedAt: currDiscussion.updatedAt, ...(messageContent && { data: { lastMessage: messageContent } }) },
         currDiscussion.proposalId, currDiscussion.commonId)
     } else {
       await commonFeedDb.update(
-        { circleVisibility: currDiscussion?.circleVisibility || [], updatedAt: currDiscussion.updatedAt },
+        {
+          circleVisibility: currDiscussion?.circleVisibility || [],
+          updatedAt: currDiscussion.updatedAt,
+          ...(messageContent && { data: { lastMessage: messageContent } })
+        },
         currDiscussion.id, currDiscussion.commonId)
     }
   });

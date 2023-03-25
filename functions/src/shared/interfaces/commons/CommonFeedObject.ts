@@ -1,3 +1,4 @@
+import { RecursivePartial } from "../../utils/RecursivePartial";
 import { BaseEntity } from "../BaseEntity";
 
 export enum FeedObjectTypes {
@@ -15,8 +16,9 @@ export interface CommonFeedObject extends BaseEntity {
         type: FeedObjectTypes,
         id: string
         discussionId: string | null
+        lastMessage?: { userName: string, content: string }
     }
     circleVisibility: string[]
 }
 
-export type CommonFeedObjectUpdate = Partial<Pick<CommonFeedObject, 'circleVisibility' | 'updatedAt'>>
+export type CommonFeedObjectUpdate = RecursivePartial<CommonFeedObject>
