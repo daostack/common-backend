@@ -1,0 +1,24 @@
+import { v4 } from 'uuid';
+import { Timestamp } from 'firebase-admin/firestore';
+import { BaseEntity } from '../../../shared/interfaces';
+import { FeedItemFollowsSubcollection } from './FeedItemFollowsSubcollection';
+import { FeedItemFollow } from '../../../shared/interfaces/user/FeedItemFollow';
+
+
+export const add = async (feedItemFollowData: Omit<FeedItemFollow, keyof Omit<BaseEntity, 'createdAt'>>, userId: string) => {
+    if (!userId) return undefined
+
+    const id = v4();
+
+    const feedItemFollow: FeedItemFollow = {
+        ...feedItemFollowData,
+        createdAt: Timestamp.now(),
+        updatedAt: Timestamp.now(),
+        id
+    };
+
+    await FeedItemFollowsSubcollection(userId).doc(id).set(feedItemFollow);
+
+    return feedItemFollow;
+};
+

@@ -29,4 +29,5 @@ export enum SUBCOLLECTIONS {
     Votes = 'votes',
     CommonFeed = 'commonFeed',
     CommonFeedObjectUserUnique = 'commonFeedObjectUserUnique'
+    FeedItemFollows = 'feedItemFollows'
 }
