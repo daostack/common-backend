@@ -1,7 +1,7 @@
 import { Timestamp } from 'firebase-admin/firestore';
 import dayjs from 'dayjs';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { createEvent } from '../../../util/db/eventDbService';
+import { createEvent } from '../../../util/dbutils/eventDbService';
 import { proposalsDb } from '../../db/proposals';
 import { PROPOSALS } from '../../../shared/enums/governance/PROPOSALS';
 import { governanceDb } from '../../../governance/db';
@@ -11,8 +11,9 @@ import { ArgumentError, CommonError } from '../../../util/errors';
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
 import { generateCirclesDataForCommonMember } from '../../../commons/business/generateCirclesDataForCommonMember';
 import { createCommonFeedObject } from '../../../commons/business/createCommonFeedObject';
+import { TransactionManager } from '../../../util/dbutils/TransactionManager';
 
-export const createAssignCircle = async (payload: AssignCircleArgs) => {
+export const createAssignCircle = async (payload: AssignCircleArgs, manager: TransactionManager) => {
     const {
         commonId,
         proposerId,
@@ -27,11 +28,11 @@ export const createAssignCircle = async (payload: AssignCircleArgs) => {
     } = payload;
 
 
-    const governance = await governanceDb.get({ commonId }, true)
+    const governance = await governanceDb.get({ commonId }, true, manager)
 
-    const commonMember = await CommonMembersSubcollectionDb.get({ userId: proposerId, commonId }, true)
+    const commonMember = await CommonMembersSubcollectionDb.get({ userId: proposerId, commonId }, true, manager)
 
-    const proposedCommonMember = await CommonMembersSubcollectionDb.get({ userId, commonId }, true)
+    const proposedCommonMember = await CommonMembersSubcollectionDb.get({ userId, commonId }, true, manager)
 
     const circlesDataProposer = generateCirclesDataForCommonMember(governance.circles, commonMember.circleIds)
 
@@ -69,15 +70,15 @@ export const createAssignCircle = async (payload: AssignCircleArgs) => {
             global,
             local,
             limitations
-        }) as AssignCircle;
+        }, manager) as AssignCircle;
 
         await createEvent({
             userId: proposerId,
             objectId: AssignCircle.id,
             type: EVENT_TYPES.ASSIGN_CIRCLE_PROPOSAL_CREATED,
-        });
+        }, manager);
 
-        await createCommonFeedObject(EVENT_TYPES.ASSIGN_CIRCLE_PROPOSAL_CREATED, AssignCircle.id)
+        await createCommonFeedObject(EVENT_TYPES.ASSIGN_CIRCLE_PROPOSAL_CREATED, AssignCircle.id, manager)
 
         return AssignCircle;
     } else {

@@ -1,11 +1,12 @@
+import { TransactionManager } from "../../../util/dbutils/TransactionManager"
 import { paymentDb } from "../../../payments/db/payments"
 import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES"
 import { FeedObjectTypes } from "../../../shared/interfaces/commons/CommonFeedObject"
-import { createEvent } from "../../../util/db/eventDbService"
 import { commonFeedDb } from "../../db/commonFeed"
+import { createEvent } from "../../../util"
 
 
-export const createPayInCommonFeedObject = async (paymentId: string) => {
+export const createPayInCommonFeedObject = async (paymentId: string, manager?: TransactionManager) => {
     const {
         userId,
         id,
@@ -13,7 +14,7 @@ export const createPayInCommonFeedObject = async (paymentId: string) => {
         createdAt,
         type: paymentType,
         price,
-    } = await paymentDb.get(paymentId, true)
+    } = await paymentDb.get(paymentId, true, manager)
 
     const feedItem = await commonFeedDb.add({
         userId,
@@ -26,11 +27,11 @@ export const createPayInCommonFeedObject = async (paymentId: string) => {
             discussionId: null
         },
         circleVisibility: []
-    }, commonId)
+    }, commonId, manager)
 
     await createEvent({
         type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
         userId: userId,
         objectIds: [commonId, feedItem?.id || '']
-    })
+    }, manager)
 }

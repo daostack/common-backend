@@ -1,11 +1,10 @@
 import { v4 } from "uuid"
 import { governanceDb } from "../../../governance/db"
-import { db } from "../../../settings"
 import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES"
 import { PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS"
 import { CreateCircle } from "../../../shared/interfaces/governance/proposals/CreateCircle"
+import { createEvent } from "../../../util/dbutils/eventDbService"
 import { AllowedProposals, CIRCLE_TYPES, CirclesMap } from '../../../shared/interfaces/governance/Circles'
-import { createEventTransactional } from "../../../util/db/eventDbService"
 import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex"
 import { proposalsDb } from "../../db/proposals"
 import { validateCreateCircle } from "./validateCreateCircle"
@@ -16,16 +15,16 @@ import { setCircleByBinaryIndex, SET_CIRCLES_BINARY_ACTION } from "../../../util
 import { circleIndexGuard } from "../../../util/circleIndexGuard"
 import { AssignCircle } from "../../../shared/interfaces/governance/proposals/AssignCircle"
 import { CreateCircleActionArgs } from "../../../shared/schemas/governance/createCircle"
-import { Transaction } from 'firebase-admin/firestore';
 import { C, proposalValidationAndFormat } from "../../../governance/business/proposalValidationAndFormat"
 import { assignCircleProposalDefinition, removeCircleProposalDefinition } from "../../../shared/schemas/governance/governanceTemplate/proposals"
 import { isDefined } from "../../../util/isDefined"
+import { TransactionManager } from "../../../util/dbutils/TransactionManager"
 
 
-export const createCircleAction = async (args: CreateCircleActionArgs, transaction: Transaction) => {
+export const createCircleAction = async (args: CreateCircleActionArgs, manager?: TransactionManager) => {
     const { circleDefinition, existingCircleChanges, commonId, includeInProposals, type } = args
 
-    const governance = await governanceDb.transactional.get({ commonId, transaction }, true)
+    const governance = await governanceDb.get({ commonId }, true, manager)
 
     const allCircleNames = Object.values(governance.circles).map(circle => circle.name.toLowerCase())
 
@@ -233,38 +232,33 @@ export const createCircleAction = async (args: CreateCircleActionArgs, transacti
                 [newCircle.id]: removeCircleNewCircleProposal
             }
         })
-    } as RecursivePartial<Proposals>
+    }
 
-    await governanceDb.transactional.update(transaction, governance.id, {
+    await governanceDb.update(governance.id, {
         circles: modifiedCircles,
         proposals: newProposals
-    })
+    }, manager)
 
     return newCircle
 }
 
-export const executeCreateCircleProposal = async (proposalId: string) => {
+export const executeCreateCircleProposal = async (proposalId: string, manager: TransactionManager) => {
     logger.notice("trying to create a new circle", { proposalId })
 
     try {
+        const proposal = await proposalsDb.get(proposalId, true, manager) as CreateCircle
 
-        await db.runTransaction(async transaction => {
-            const proposal = await proposalsDb.transactional.get(transaction, proposalId, true) as CreateCircle
+        const { data: { args } } = proposal
 
-            const { data: { args } } = proposal
+        await createCircleAction(args, manager)
 
-            await createCircleAction(args, transaction)
+        await proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.COMPLETED }, manager)
 
-            await proposalsDb.transactional.update(transaction, proposal.id, { state: PROPOSAL_STATE.COMPLETED })
-
-            await createEventTransactional({
-                type: EVENT_TYPES.CREATE_CIRCLE_PROPOSAL_COMPLETED,
-                objectId: args.commonId,
-                userId: proposal.data.args.proposerId
-            }, transaction);
-        })
-
-
+        await createEvent({
+            type: EVENT_TYPES.CREATE_CIRCLE_PROPOSAL_COMPLETED,
+            objectId: args.commonId,
+            userId: proposal.data.args.proposerId
+        }, manager);
     } catch (e) {
         logger.notice("Failed to create a new circle", { proposalId, error: e })
         await proposalsDb.update(proposalId, { state: PROPOSAL_STATE.FAILED })

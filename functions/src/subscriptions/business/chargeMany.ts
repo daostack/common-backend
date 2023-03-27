@@ -3,6 +3,7 @@ import { Timestamp } from 'firebase-admin/firestore';
 import { chargeSubscription } from './charge';
 import { SUBSCRIPTION_STATUS } from '../../shared/enums/SUBSCRIPTION_STATUS';
 import { SubscriptionsCollection } from '../db/SubscriptionsCollection';
+import { runWithTransactionManager } from '../../util/dbutils/TransactionManager';
 
 /**
  *  Charges all subscriptions that are due today. Only
@@ -42,7 +43,7 @@ export const chargeSubscriptions = async (): Promise<void> => {
           });
 
         try {
-          await chargeSubscription(subscriptionEntity);
+          await runWithTransactionManager(chargeSubscription, subscriptionEntity);
         } catch (e) {
           logger.warn('Error occurred while trying to charge subscription', {
             error: e

@@ -2,6 +2,7 @@ import { responseExecutor } from '../../util';
 import { commonsServices } from '../services';
 import { NextFunction, Request, Response } from 'express';
 import { CommonError } from '../../util/errors';
+import { runWithTransactionManager } from '../../util/dbutils/TransactionManager';
 
 export const setSupportersFlow = async (req: Request, res: Response, next: NextFunction) => {
     await responseExecutor(
@@ -15,7 +16,9 @@ export const setSupportersFlow = async (req: Request, res: Response, next: NextF
                 userId: req.user.uid,
             };
 
-            return await commonsServices.setSupportersFlow(payload);
+            return runWithTransactionManager((payload, manager) => {
+                return commonsServices.setSupportersFlow(payload, manager);
+            }, payload) 
         },
         {
             req,

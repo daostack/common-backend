@@ -1,7 +1,7 @@
+import { TransactionManager } from "../../../util/dbutils/TransactionManager";
 import { generateCirclesDataForCommonMember } from "../../../commons/business/generateCirclesDataForCommonMember";
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers";
 import { governanceDb } from "../../../governance/db";
-import { db } from "../../../settings";
 import { PROPOSALS } from "../../../shared/enums/governance/PROPOSALS";
 import { CommonMember } from "../../../shared/interfaces/commons/CommonMember";
 import { AssignCircle } from "../../../shared/interfaces/governance/proposals/AssignCircle";
@@ -14,15 +14,14 @@ import { OmittedConstantProposalKeys } from "../../db/proposals/add";
 export const calculateTotalMembersWithVotingRights = async (
     proposal: OmittedConstantProposalKeys,
     commonId: string,
-    commonMembers?: CommonMember[]
+    commonMembers?: CommonMember[],
+    manager?: TransactionManager,
 ) => {
-    return await db.runTransaction(async transaction => {
-        const governance = await governanceDb.transactional.get({ commonId, transaction }, true);
+        const governance = await governanceDb.get({ commonId }, true, manager);
 
         const { proposals } = governance
 
-
-        const commonMembersRef = commonMembers || await CommonMembersSubcollectionDb.transactional.getMany({ commonId, transaction });
+        const commonMembersRef = commonMembers || await CommonMembersSubcollectionDb.getMany({ commonId }, true, manager);
 
         let proposalWeights: Weight[];
 
@@ -54,5 +53,5 @@ export const calculateTotalMembersWithVotingRights = async (
             if (proposalWeights.find(({ circles }) => circlesData.circles.bin & circles.bin)) return accumulated + 1
             return accumulated
         }, 0)
-    })
+    
 }

@@ -4,12 +4,13 @@ import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { subscriptionDb } from '../db';
 
 import { addMonth } from '../../util';
-import { createEvent } from '../../util/db/eventDbService';
+import { createEvent } from '../../util/dbutils/eventDbService';
 import { ArgumentError, CommonError } from '../../util/errors';
 import { Payment } from '../../shared/interfaces/payments/Payment';
 import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
 import { addBalance } from '../../commons/business/balance/addBalance';
+import { TransactionManager } from '../../util/dbutils/TransactionManager';
 
 import dayjs from 'dayjs';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
@@ -25,7 +26,7 @@ dayjs.extend(isSameOrBefore)
  * @throws { CommonError } - If there is no subscription passed (or is null/undefined)
  * @throws { CommonError } - If the due date for the subscription is in the future
  */
-export const handleSuccessfulSubscriptionPayment = async (subscription: Subscription, payment: Payment): Promise<void> => {
+export const handleSuccessfulSubscriptionPayment = async (subscription: Subscription, payment: Payment, manager: TransactionManager): Promise<void> => {
   if (!subscription) {
     throw new CommonError(`
       Cannot handle successful payment without providing subscription object!
@@ -50,7 +51,7 @@ export const handleSuccessfulSubscriptionPayment = async (subscription: Subscrip
     type: EVENT_TYPES.SUBSCRIPTION_PAYMENT_CONFIRMED,
     objectId: payment.id,
     userId: payment.userId
-  });
+  }, manager);
 
   // Update the date only if it is in the past (it should always be!)
   if (dayjs(subscription.dueDate.toDate()).isSameOrBefore(new Date(), 'day')) {
@@ -70,7 +71,7 @@ export const handleSuccessfulSubscriptionPayment = async (subscription: Subscrip
   subscription.paymentFailures = [];
 
   // Update the commons balance
-  await addBalance({ commonId: subscription.commonId, amount: subscription.price });
+  await addBalance({ commonId: subscription.commonId, amount: subscription.price }, manager);
 
   await subscriptionDb.update(subscription)
 };

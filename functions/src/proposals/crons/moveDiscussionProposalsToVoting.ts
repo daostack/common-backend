@@ -1,15 +1,17 @@
 import * as functions from 'firebase-functions';
+import { Timestamp } from 'firebase-admin/firestore';
+import dayjs from 'dayjs';
+
 import { PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
 import { Proposal } from '../../shared/interfaces/proposals/Proposal';
 import { proposalsDb } from '../db/proposals';
 import { ProposalsCollection } from '../db/proposals/ProposalsCollection';
-import { genericWhere } from '../../util/db/genericWhere';
+import { genericWhere } from '../../util/dbutils/genericWhere';
 import { isExpired } from '../business';
-import { db } from '../../settings';
-import dayjs from 'dayjs';
-import { Timestamp } from 'firebase-admin/firestore';
+import { runWithTransactionManager, TransactionManager } from '../../util/dbutils/TransactionManager';
 
-export const moveDiscussionProposalsToVotingCb = async () => {
+export const moveDiscussionProposalsToVotingCb = async (_dum: any, manager: TransactionManager) => {
+  
   const proposals = await genericWhere<Proposal>(ProposalsCollection, { state: PROPOSAL_STATE.DISCUSSION })
 
   await Promise.all(proposals.map(async proposal => {
@@ -17,19 +19,18 @@ export const moveDiscussionProposalsToVotingCb = async () => {
 
       logger.info(`Moving proposal in discussion to voting`, { proposal });
 
-      await db.runTransaction(async transaction => {
-        await proposalsDb.transactional.update(transaction, proposal.id, {
-          state: PROPOSAL_STATE.VOTING,
-          data: {
-            votingExpiresOn: Timestamp.fromDate(dayjs().add(proposal.global.votingDuration, 'h').toDate()),
-          }
-        })
-      })
-
+      await proposalsDb.update(proposal.id, {
+        state: PROPOSAL_STATE.VOTING,
+        data: {
+          votingExpiresOn: Timestamp.fromDate(dayjs().add(proposal.global.votingDuration, 'h').toDate()),
+        }
+      }, manager)
     }
   }))
 }
 
 export const moveDiscussionProposalsToVoting = functions.pubsub
   .schedule('*/5 * * * *') // every 5 min
-  .onRun(moveDiscussionProposalsToVotingCb);
+  .onRun(() => {
+    runWithTransactionManager(moveDiscussionProposalsToVotingCb, undefined)
+  });

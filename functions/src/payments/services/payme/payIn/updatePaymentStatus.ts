@@ -12,6 +12,7 @@ import { addBalance } from "../../../../commons/business/balance/addBalance";
 import { PaymePayment } from "../../../providers/payme/payIn/getPayment";
 import { paymePayInProvider } from "../../../providers/payme/payIn";
 import { getClientKey } from "../../../providers/payme/utils";
+import { TransactionManager } from "../../../../util/dbutils/TransactionManager";
 
 interface UpdatePaymentStatus {
     payment: PaymePayment,
@@ -27,7 +28,7 @@ interface UpdatePaymentStatus {
         contributionSourceType: CONTRIBUTION_SOURCE_TYPE
     }
 }
-export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
+export const updatePaymentStatus = async (payload: UpdatePaymentStatus, manager: TransactionManager) => {
 
     const { payment: {
         sale_status,
@@ -68,9 +69,9 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
                         digits: buyer_card_mask.substring(12),
                         expiration: buyer_card_expiry
                     }
-                }, v4());
+                }, v4(), manager);
 
-                await throneCard(card)
+                await throneCard(card, manager)
 
             } catch (e) {
                 throw new CommonError('could not save card!', { payload })
@@ -99,9 +100,9 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
             userId,
             paymentMethod: 'card',
             contributionSourceType
-        }, paymentId);
+        }, paymentId, manager);
 
-        await addBalance({ commonId, amount: payment.price });
+        await addBalance({ commonId, amount: payment.price }, manager);
 
         return payment;
     }
@@ -125,9 +126,9 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
                     digits: buyer_card_mask.substring(12),
                     expiration: buyer_card_expiry
                 }
-            }, v4());
+            }, v4(), manager);
 
-            await throneCard(card)
+            await throneCard(card, manager)
 
         } catch (e) {
             throw new CommonError('could not save card!', { payload })
@@ -143,6 +144,6 @@ export const updatePaymentStatus = async (payload: UpdatePaymentStatus) => {
             cardId: card.id,
             paymentId,
             contributionSourceType
-        })
+        }, manager)
     }
 }

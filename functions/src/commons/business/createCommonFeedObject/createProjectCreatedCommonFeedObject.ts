@@ -1,24 +1,25 @@
+import { TransactionManager } from "../../../util/dbutils/TransactionManager"
 import { governanceDb } from "../../../governance/db"
 import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES"
 import { FeedObjectTypes } from "../../../shared/interfaces/commons/CommonFeedObject"
 import { CIRCLE_TYPES } from "../../../shared/interfaces/governance/Circles"
-import { createEvent } from "../../../util/db/eventDbService"
 import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex"
 import { commonsDb } from "../../db/common"
 import { commonFeedDb } from "../../db/commonFeed"
+import { createEvent } from "../../../util"
 
 
-export const createProjectCreatedCommonFeedObject = async (projectId: string) => {
+export const createProjectCreatedCommonFeedObject = async (projectId: string, manager?: TransactionManager) => {
     const {
         directParent,
         founderId,
         createdAt,
         id
-    } = await commonsDb.get(projectId, true)
+    } = await commonsDb.get(projectId, true, manager)
 
     if (directParent?.commonId && directParent?.circleId) {
 
-        const governance = await governanceDb.get({ commonId: directParent.commonId }, true)
+        const governance = await governanceDb.get({ commonId: directParent.commonId }, true, manager)
 
         const circle = findGovCircleWithIndex(governance.circles, directParent.circleId)
 
@@ -33,13 +34,13 @@ export const createProjectCreatedCommonFeedObject = async (projectId: string) =>
                     discussionId: null
                 },
                 circleVisibility: []
-            }, directParent.commonId)
+            }, directParent.commonId, manager)
 
             await createEvent({
                 type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
                 userId: founderId,
                 objectIds: [id, feedItem?.id || '']
-            })
+            }, manager)
         }
     }
 

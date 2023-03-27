@@ -9,6 +9,9 @@ import { Survey } from "./Survey";
 import { CreateCircle } from "./CreateCircle";
 import { DeleteCommon } from "./DeleteCommon";
 
+export * from "./MemberAdmittance";
+export { CalculatedVotes } from "./BaseProposal";
+
 export type ProposalInProgressKeys =
     'data' |
     'state' |

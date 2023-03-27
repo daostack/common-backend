@@ -1,5 +1,6 @@
 import { CommonMembersSubcollection } from "./CommonMembersSubcollection";
 import { ArgumentError, CommonError } from "../../../util/errors";
+import { TransactionManager } from "../../../util/dbutils/TransactionManager";
 
 
 interface DeleteCommonMemberQuery {
@@ -7,13 +8,15 @@ interface DeleteCommonMemberQuery {
     userId: string
 }
 
-export const deleteCommonMember = async ({ userId, commonId }: DeleteCommonMemberQuery) => {
+export const deleteCommonMember = async ({ userId, commonId }: DeleteCommonMemberQuery, manager?: TransactionManager) => {
 
     if (!userId || !commonId) throw new ArgumentError("Delete common member", { userId, commonId })
 
-    const [commonMember] = (await CommonMembersSubcollection(commonId).where("userId", '==', userId).get()).docs
+    const [commonMember] = manager ? 
+    (await manager.query(CommonMembersSubcollection(commonId).where("userId", '==', userId))).docs : 
+    (await CommonMembersSubcollection(commonId).where("userId", '==', userId).get()).docs
 
     if (!commonMember) throw new CommonError("Cant delete non existant common member", { userId, commonId });
 
-    return commonMember.ref.delete()
+    return manager ? manager.delete(CommonMembersSubcollection(commonId).doc(commonMember.id)) : commonMember.ref.delete()
 }

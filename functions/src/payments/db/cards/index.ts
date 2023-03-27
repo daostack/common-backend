@@ -4,6 +4,7 @@ import { getCard } from './get';
 import { getCards } from './getMany';
 import { deleteCard } from './delete';
 import { updateCardInDatabase } from './update';
+import { getOfUser } from './getOfUser';
 
 
 export const cardDb = {
@@ -21,5 +22,7 @@ export const cardDb = {
   update: updateCardInDatabase,
 
   delete: deleteCard,
+
+  getOfUser
 
 };

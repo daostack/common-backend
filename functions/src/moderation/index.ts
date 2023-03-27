@@ -29,9 +29,8 @@ router.post('/hide', async (req: Request, res: Response, next: NextFunction) => 
   await responseExecutor(
     async () => {
       return await hideContent({
-        ...req.body,
-        userId: req.user.uid
-      });
+        ...req.body
+      }, req.user.uid);
     }, {
     req,
     res,
@@ -44,9 +43,8 @@ router.post('/show', async (req: Request, res: Response, next: NextFunction) => 
   await responseExecutor(
     async () => {
       return await showContent({
-        ...req.body,
-        userId: req.user.uid
-      });
+        ...req.body
+      }, req.user.uid);
     }, {
     req,
     res,

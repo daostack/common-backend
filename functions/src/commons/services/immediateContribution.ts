@@ -14,10 +14,11 @@ import {
     CommonError,
 } from '../../util/errors';
 import { CONTRIBUTION_SOURCE_TYPE } from '../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
+import { TransactionManager } from '../../util/dbutils/TransactionManager';
 
-export const immediateContribution = async (payload: ImmediateContributionPayload) => {
+export const immediateContribution = async (payload: ImmediateContributionPayload, manager: TransactionManager) => {
 
-    await isCommonMember(payload.commonId, payload.userId, true)
+    await isCommonMember(payload.commonId, payload.userId, true, manager)
 
     const {
         price,
@@ -27,7 +28,7 @@ export const immediateContribution = async (payload: ImmediateContributionPayloa
         contributionType,
     } = payload;
 
-    const [card] = await cardDb.getMany({ ownerId: payload.userId })
+    const [card] = await cardDb.getMany({ ownerId: payload.userId }, manager)
 
     if (!card) {
         if (
@@ -44,7 +45,8 @@ export const immediateContribution = async (payload: ImmediateContributionPayloa
                 commonId,
                 userId,
                 contributionSourceType: CONTRIBUTION_SOURCE_TYPE.COMMON_IMMEDIATE
-            }
+            },
+            manager
         );
     }
 
@@ -58,7 +60,7 @@ export const immediateContribution = async (payload: ImmediateContributionPayloa
             cardId: card.id,
             paymentId: v4(),
             contributionSourceType: CONTRIBUTION_SOURCE_TYPE.COMMON_IMMEDIATE
-        }) as Payment;
+        }, manager) as Payment;
 
         // common is updated in the create subscription function
     } else if (contributionType === CONTRIBUTION.ONE_TIME) {
@@ -67,9 +69,9 @@ export const immediateContribution = async (payload: ImmediateContributionPayloa
             price,
             userId,
             contributionSourceType: CONTRIBUTION_SOURCE_TYPE.COMMON_IMMEDIATE
-        });
+        }, manager);
 
-        await addBalance({ commonId, amount: payment.price });
+        await addBalance({ commonId, amount: payment.price }, manager);
     } else {
         throw new CommonError(`immediateContribution - contributionType not specified`, { contributionType, userId, commonId })
     }

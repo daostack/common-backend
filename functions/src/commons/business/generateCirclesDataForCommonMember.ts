@@ -1,7 +1,4 @@
-import { ACTIONS } from "../../shared/enums/governance/ACTIONS";
-import { PROPOSALS } from "../../shared/enums/governance/PROPOSALS";
-import { AllowedActions, AllowedProposals, CircleIndex, CirclesMap } from "../../shared/interfaces/governance/Circles";
-import { Governance } from "../../shared/interfaces/governance/Governance";
+import { Governance, CirclesMap, AllowedActions, AllowedProposals, CircleIndex, PROPOSALS, ACTIONS } from "../../shared";
 import { circleIndexGuard } from "../../util/circleIndexGuard";
 import { CommonError } from "../../util/errors";
 import { generateCirclesBinaryNumber } from "../../util/helpers/circlesBinary";

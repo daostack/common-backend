@@ -1,26 +1,23 @@
-import { removeReserveAddBalance } from "../../commons/business/balance/removeReserveAddBalance";
+import { runWithTransactionManager } from "../../util/dbutils/TransactionManager";
+import { 
+    removeReserveAddBalance } from "../../commons/business/balance/removeReserveAddBalance";
 import { CommonMembersSubcollection } from "../../commons/db/commonMembers/CommonMembersSubcollection";
 import { getHighestCircle } from "../../governance/business/getHighestCircle";
 import { governanceDb } from "../../governance/db";
 import { proposalsDb } from "../../proposals/db/proposals";
 import { getUserFullName } from "../../reports/utils/getUserFullName";
-import { env } from "../../shared/configs/env";
-import { NOTIFICATIONS_CONFIG } from "../../shared/configs/NOTIFICATIONS_CONFIG";
-import { EMAIL_TEMPLATE_IDS } from "../../shared/enums/EMAIL_TEMPLATES";
-import { EVENT_TYPES } from "../../shared/enums/EVENT_TYPES";
-import { FUNDING_ALLOCATION_STATUS } from "../../shared/enums/FUNDING_ALLOCATION_STATUS";
-import { User, IDynamicTemplateArgs } from "../../shared/interfaces";
+import { EMAIL_TEMPLATE_IDS, EVENT_TYPES, FUNDING_ALLOCATION_STATUS, NOTIFICATIONS_CONFIG, IDynamicTemplateArgs, User, env } from "../../shared";
 import { FundsAllocation } from "../../shared/interfaces/governance/proposals/FundsAllocation";
 import { userDb } from "../../users/db";
-import { createEvent } from "../../util/db/eventDbService";
+import { createEvent } from "../../util";
 import { getUserEmails } from "../utils/getUserEmails";
 
 
 export const fundingRequestInvoicesNotUploaded = {
     data: async (objectId: string) => {
-
-        const { data: { tracker: { invoicesNotUploadedNotificationsCounter }, args: { proposerId, commonId } } } =
-            await proposalsDb.get(objectId, true) as FundsAllocation;
+        return runWithTransactionManager(async (objectId, manager) => {
+            const { data: { tracker: { invoicesNotUploadedNotificationsCounter }, args: { proposerId, commonId } } } =
+            await proposalsDb.get(objectId, true, manager) as FundsAllocation;
 
         const proposal = await proposalsDb.update(
             objectId,
@@ -30,7 +27,7 @@ export const fundingRequestInvoicesNotUploaded = {
                         invoicesNotUploadedNotificationsCounter: invoicesNotUploadedNotificationsCounter + 1
                     }
                 },
-            }) as FundsAllocation;
+            }, manager) as FundsAllocation;
 
         logger.notice({ proposalId: objectId, description: 'Weekly cron: still no invoice uploaded', data: { proposal } })
 
@@ -44,15 +41,16 @@ export const fundingRequestInvoicesNotUploaded = {
                             status: FUNDING_ALLOCATION_STATUS.EXPIRED_INVOICES_NOT_UPLOADED
                         }
                     }
-                }) as FundsAllocation;
+                }, 
+                manager) as FundsAllocation;
 
-            await removeReserveAddBalance({ commonId: proposal.data.args.commonId, amount: proposal.data.args.amount });
+            await removeReserveAddBalance({ commonId: proposal.data.args.commonId, amount: proposal.data.args.amount }, manager);
 
             await createEvent({
                 objectId,
                 userId: proposerId,
                 type: EVENT_TYPES.FUNDING_REQUEST_REJECTED,
-            });
+            }, manager);
 
             return null;
         }
@@ -76,6 +74,7 @@ export const fundingRequestInvoicesNotUploaded = {
             proposalFundsRecipient,
             bccRecepients
         };
+        }, objectId);
     },
     notification: async ({ proposalData }: {
         proposalData: FundsAllocation;

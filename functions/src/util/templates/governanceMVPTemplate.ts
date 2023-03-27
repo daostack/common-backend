@@ -1,5 +1,4 @@
-import { GovernanceTemplate } from "../../shared/schemas/governance/governanceTemplate/governanceTemplate";
-import { Proposals } from "../../shared/schemas/governance/governanceTemplate/proposals";
+import { GovernanceTemplate } from "../../shared";
 
 export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
   return {
@@ -23,8 +22,8 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
         },
         hierarchy: {
           tier: 0,
-          exclusions: []
-        }
+          exclusions: [],
+        },
       },
       {
         name: "Team",
@@ -79,8 +78,8 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
         },
         hierarchy: {
           tier: 10,
-          exclusions: []
-        }
+          exclusions: [],
+        },
       },
       {
         name: "Leaders",
@@ -140,9 +139,9 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
         },
         hierarchy: {
           tier: 20,
-          exclusions: []
-        }
-      }
+          exclusions: [],
+        },
+      },
     ],
     actions: {
       CONTRIBUTE: true,
@@ -224,6 +223,6 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
         local: {},
         limitations: {}
       }
-    } as Partial<Proposals>
-  } as GovernanceTemplate
+    }
+  }
 }

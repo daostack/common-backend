@@ -1,4 +1,4 @@
-import { createEvent } from '../../util/db/eventDbService';
+import { createEvent } from '../../util';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { commonsDb } from '../db/common';
 
@@ -12,9 +12,10 @@ import { addCommonMember } from '../business';
 import { governanceService } from '../../governance/services';
 import { CommonError } from '../../util/errors';
 import { CURRENCIES } from '../../shared/enums/CURRENCIES';
+import { TransactionManager } from '../../util/dbutils/TransactionManager';
 
 
-export const create = async (payload: CreateCommonPayload) => {
+export const create = async (payload: CreateCommonPayload, manager?: TransactionManager) => {
     const {
         name,
         image,
@@ -61,7 +62,7 @@ export const create = async (payload: CreateCommonPayload) => {
 
             directParent: null
 
-        });
+        }, manager);
 
         const govTemplate = getGovernanceMVPTemplate()
 
@@ -79,17 +80,17 @@ export const create = async (payload: CreateCommonPayload) => {
         logger.notice(govTemplate)
         const structuredGovernance = await validatedAnCreateGovernance(common.id, govTemplate, unstructuredRules)
 
-        const governance = await governanceService.create(structuredGovernance)
+        const governance = await governanceService.create(structuredGovernance, manager)
 
         const circleIds = Object.values(governance.circles).map(circle => circle.id)
 
-        await addCommonMember(common, userId, circleIds, true)
+        await addCommonMember(common, userId, circleIds, true, manager)
 
         await createEvent({
             userId,
             objectId: common.id,
             type: EVENT_TYPES.COMMON_CREATED,
-        });
+        }, manager);
 
         return { ...common, governanceId: governance.id }
     }

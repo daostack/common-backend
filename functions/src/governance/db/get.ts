@@ -1,7 +1,8 @@
 import { ArgumentError, CommonError } from "../../util/errors";
 import { GovernanceCollection } from './GovernanceCollection';
 import { Governance } from "../../shared/interfaces/governance/Governance";
-import { Transaction } from 'firebase-admin/firestore';
+import { TransactionManager } from "../../util/dbutils/TransactionManager";
+import { commonsDb } from "../../commons/db/common";
 
 
 interface Query {
@@ -10,9 +11,9 @@ interface Query {
 }
 
 
-async function get(payload: Query, throws: true): Promise<Governance | never>;
-async function get(payload: Query, throws: false): Promise<Governance | undefined>;
-async function get(payload: Query, throws: boolean) {
+async function get(payload: Query, throws: true, manager?: TransactionManager): Promise<Governance | never>;
+async function get(payload: Query, throws: false, manager?: TransactionManager): Promise<Governance | undefined>;
+async function get(payload: Query, throws: boolean, manager?: TransactionManager) {
 
     const { governanceId, commonId } = payload;
 
@@ -20,36 +21,20 @@ async function get(payload: Query, throws: boolean) {
 
     let governance;
 
-    if (governanceId) governance = (await GovernanceCollection.doc(governanceId).get())?.data()
-    else governance = (await GovernanceCollection.where('commonId', '==', commonId).get()).docs[0]?.data()
-
-
-    if (throws === true) {
-        if (governance) return governance as Governance
-        else throw new CommonError('Governance not found', payload);
-    };
-
-    return governance;
-}
-
-
-interface TransactionalQuery extends Query {
-    transaction: Transaction
-}
-
-async function getGovernanceTransactional(payload: TransactionalQuery, throws: true): Promise<Governance | never>;
-async function getGovernanceTransactional(payload: TransactionalQuery, throws: false): Promise<Governance | undefined>;
-async function getGovernanceTransactional(payload: TransactionalQuery, throws: boolean) {
-
-    const { governanceId, commonId, transaction } = payload;
-
-    if (!governanceId && !commonId || !transaction) throw new ArgumentError("No arguemnts (get governance transactional)");
-
-    let governance;
-
-    if (governanceId) governance = (await transaction.get(GovernanceCollection.doc(governanceId)))?.data()
-    else governance = (await transaction.get(GovernanceCollection.where('commonId', '==', commonId))).docs[0]?.data()
-
+    if (governanceId) governance = manager ? 
+        (await manager.get(GovernanceCollection.doc(governanceId)))?.data() : 
+        (await GovernanceCollection.doc(governanceId).get())?.data()
+    else governance = await (async () => {
+        if (manager) {
+            /** queries don't work with the manager, so we better manually read the common and the governanceId */ 
+            if (!commonId) throw new Error('CommonId must be defined if governanceId is not');
+            const { governanceId } = await commonsDb.get(commonId, true, manager);
+            if (governanceId === null) throw new Error('GovernanceId is null');            
+            return (await manager.get(GovernanceCollection.doc(governanceId)))?.data()
+        } 
+            
+        return (await GovernanceCollection.where('commonId', '==', commonId).get()).docs[0]?.data()
+    })();
 
     if (throws === true) {
         if (governance) return governance as Governance
@@ -59,4 +44,4 @@ async function getGovernanceTransactional(payload: TransactionalQuery, throws: b
     return governance;
 }
 
-export { get, getGovernanceTransactional }
+export { get }

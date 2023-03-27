@@ -7,8 +7,8 @@ import { Request, Response } from 'express';
 import { CURRENCIES } from '../../../../shared/enums/CURRENCIES';
 import { ParsedUrlQuery } from 'querystring';
 import { paymePayInProvider } from '../../../providers/payme/payIn';
-import { PaymentsLinksCollection } from "../../../db/payments/paymentLinks/PaymentLinksCollection";
-
+import { runWithTransactionManager } from "../../../../util/dbutils/TransactionManager";
+import { PaymentsLinksCollection } from "../../../../payments/db/payments/paymentLinks/PaymentLinksCollection";
 
 export interface PaymeDetails extends ParsedUrlQuery {
     payme_status: PAYME_STATUS
@@ -27,6 +27,8 @@ export interface PaymeDetails extends ParsedUrlQuery {
 export const updateBuyerTokenStatus = async (req: Request, res: Response) => {
     try {
         const { query } = req;
+
+        return runWithTransactionManager(async (query, manager) => {
 
         const {
             payme_transaction_id,
@@ -51,7 +53,7 @@ export const updateBuyerTokenStatus = async (req: Request, res: Response) => {
 
         const { userId } = paymentLink
 
-        const { firstName, lastName } = await userDb.get(userId, true)
+        const { firstName, lastName } = await userDb.get(userId, true, manager)
 
         logger.notice(`found pending transaction! resolving...`, { cardId }, { userId })
 
@@ -64,9 +66,10 @@ export const updateBuyerTokenStatus = async (req: Request, res: Response) => {
             payme_sale_id
         })
 
-        await paymePayInService.updateBuyerTokenStatus(`${firstName} ${lastName}`, buyerToken, { userId, cardId });
+        await paymePayInService.updateBuyerTokenStatus(`${firstName} ${lastName}`, buyerToken, { userId, cardId }, manager);
 
         return res.status(301).redirect('https://storage.googleapis.com/common-daostack.appspot.com/public_img/payment_loader.html')
+        }, query)
     } catch (e) {
         logger.error('An error occured updatePaymentStatus', { e, req })
         return res.status(500).send('An error occured')

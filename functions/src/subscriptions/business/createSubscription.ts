@@ -4,12 +4,13 @@ import { createSubscriptionPayment } from '../handlers/createSubscriptionPayment
 import { commonsDb } from '../../commons/db/common';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
-import { createEvent } from '../../util/db/eventDbService';
+import { createEvent } from '../../util/dbutils/eventDbService';
 import { subscriptionDb } from '../db';
 import { CONTRIBUTION_SOURCE_TYPE } from '../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
 import { Price } from '../../shared/schemas/price';
 import dayjs from 'dayjs';
 import { SUBSCRIPTION_STATUS } from '../../shared/enums/SUBSCRIPTION_STATUS';
+import { TransactionManager } from '../../util/dbutils/TransactionManager';
 
 
 interface CreateSubscription {
@@ -32,9 +33,9 @@ export const createSubscription = async ({
   proposalId,
   startAt,
   contributionSourceType
-}: CreateSubscription) => {
+}: CreateSubscription, manager: TransactionManager) => {
 
-  const common = await commonsDb.get(commonId, true);
+  const common = await commonsDb.get(commonId, true, manager);
 
   const subscription: Subscription = await subscriptionDb.add({
     charges: 0,
@@ -55,13 +56,13 @@ export const createSubscription = async ({
     paymentFailures: [],
 
     commonId: common.id
-  });
+  }, manager);
 
   await createEvent({
     userId: subscription.userId,
     objectId: subscription.id,
     type: EVENT_TYPES.SUBSCRIPTION_CREATED,
-  });
+  }, manager);
 
   if (startAt && dayjs(startAt).isAfter(dayjs())) return subscription;
 
@@ -70,7 +71,7 @@ export const createSubscription = async ({
     paymentId,
     sessionId: v4(),
     contributionSourceType
-  });
+  }, manager);
 
   return payment;
 };

@@ -4,6 +4,7 @@ import { proposalsDb } from '../../db/proposals';
 import { string } from 'yup';
 import { getAllEligableVotersForProposal as getAllEligableVotersForProposalService } from '../../services/votes/getAllEligableVotersAndVotes'
 import { isCommonMember } from '../../../commons/business';
+import { runWithTransactionManager } from '../../../util/dbutils/TransactionManager';
 
 export const getAllEligibleVotersForProposal = async (req: Request, res: Response, next: NextFunction) => {
     await responseExecutor(
@@ -14,7 +15,7 @@ export const getAllEligibleVotersForProposal = async (req: Request, res: Respons
 
             await isCommonMember(proposal.data.args.commonId, req.user.uid, true)
 
-            return await getAllEligableVotersForProposalService(proposal)
+            return runWithTransactionManager(getAllEligableVotersForProposalService, proposal)
         },
         {
             req,

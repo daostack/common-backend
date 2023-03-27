@@ -1,7 +1,10 @@
+import { Request, Response, NextFunction } from 'express';
+
 import { responseExecutor } from '../../../util';
 import { updateVoteValidationScheme } from '../../../shared/schemas/updateVote';
+import { runWithTransactionManager } from '../../../util/dbutils/TransactionManager';
+
 import { updateVote } from '../../services/votes/update';
-import { Request, Response, NextFunction } from 'express';
 import { validateVote } from '../../business/votes/validateVote';
 
 export const update = async (req: Request, res: Response, next: NextFunction) => {
@@ -14,10 +17,9 @@ export const update = async (req: Request, res: Response, next: NextFunction) =>
             };
 
             const validatedPayload = await updateVoteValidationScheme.validate(payload)
-
             await validateVote(validatedPayload.proposalId, payload.voterId);
 
-            return await updateVote(validatedPayload);
+            return await runWithTransactionManager(updateVote, validatedPayload, req.user.uid);
         },
         {
             req,

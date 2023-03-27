@@ -4,17 +4,18 @@ import { proposalsDb } from '../../db/proposals';
 import { ProposalsCollection } from '../../db/proposals/ProposalsCollection';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { DeleteCommonArgs } from '../../../shared/schemas/governance/deleteCommon';
-import { createEvent } from '../../../util/db/eventDbService';
+import { createEvent } from '../../../util/dbutils/eventDbService';
 import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 import { governanceDb } from '../../../governance/db';
 import { DeleteCommon } from '../../../shared/interfaces/governance/proposals/DeleteCommon';
 import { CommonError } from '../../../util/errors';
 import { commonsDb } from '../../../commons/db/common';
-import { genericWhere } from '../../../util/db/genericWhere';
+import { genericWhere } from '../../../util/dbutils/genericWhere';
 import { createCommonFeedObject } from '../../../commons/business/createCommonFeedObject';
+import { TransactionManager } from '../../../util/dbutils/TransactionManager';
 
 
-export const deleteCommon = async (payload: DeleteCommonArgs) => {
+export const deleteCommon = async (payload: DeleteCommonArgs, manager: TransactionManager) => {
     const {
         commonId,
         proposerId,
@@ -27,9 +28,9 @@ export const deleteCommon = async (payload: DeleteCommonArgs) => {
      } = payload;
 
 
-    const governance = await governanceDb.get({ commonId }, true)
+    const governance = await governanceDb.get({ commonId }, true, manager)
 
-    const common = await commonsDb.get(commonId, true)
+    const common = await commonsDb.get(commonId, true, manager)
 
     if (common.balance.amount > 1) throw new CommonError("Cannot delete common with positive balance", { payload, balance: common.balance })
 
@@ -37,6 +38,9 @@ export const deleteCommon = async (payload: DeleteCommonArgs) => {
         {
             data: { args: { commonId } },
             state: [PROPOSAL_STATE.DISCUSSION, PROPOSAL_STATE.VOTING]
+        },
+        {
+            transaction: manager.transaction
         })
 
     if (activeProposals.length) throw new CommonError("Cannot delete common with active proposals", { payload })
@@ -62,15 +66,15 @@ export const deleteCommon = async (payload: DeleteCommonArgs) => {
             limitations,
             global,
             type: PROPOSALS.DELETE_COMMON
-        }) as DeleteCommon;
+        }, manager) as DeleteCommon;
 
         await createEvent({
             userId: proposerId,
             objectId: deleteCommon.id,
             type: EVENT_TYPES.DELETE_COMMON_PROPOSAL_CREATED,
-        });
+        }, manager);
 
-        await createCommonFeedObject(EVENT_TYPES.DELETE_COMMON_PROPOSAL_CREATED, deleteCommon.id)
+        await createCommonFeedObject(EVENT_TYPES.DELETE_COMMON_PROPOSAL_CREATED, deleteCommon.id, manager)
 
         return deleteCommon;
     } else {

@@ -1,33 +1,24 @@
 import { commonsDb } from '../../db/common';
-import { CommonsCollection } from '../../db/common/CommonsCollection';
 import { ArgumentError } from '../../../util/errors';
-import { Common } from '../../../shared/interfaces/commons/Common';
-import { db } from '../../../settings';
 import { Price } from '../../../shared/schemas/price';
-import { CURRENCIES } from '../../../shared/enums/CURRENCIES';
+import { TransactionManager } from '../../../util/dbutils/TransactionManager';
+import { CURRENCIES } from '../../../shared';
+
 interface AddBalance {
     commonId: string
     amount: Price
 }
 
-
 // When money is contributed to the common
-export const addBalance = async (payload: AddBalance) => {
+export const addBalance = async (payload: AddBalance, manager: TransactionManager) => {
     const { commonId, amount } = payload;
 
     if (!commonId) throw new ArgumentError('commonId', { payload });
     if (!amount || amount.amount <= 0) throw new ArgumentError('amount', { payload });
+    if (amount.currency !== CURRENCIES.ILS) throw new Error('Currency must be ILS for now');
 
-    await db.runTransaction(async transaction => {
-        const { balance, raised } = await commonsDb.transactional.get({ transaction, commonId }, true);
+    await commonsDb.addBalance(commonId, amount.amount, manager)
 
-        const update: Pick<Common, 'balance' | 'raised'> = {
-            raised: { amount: raised.amount + amount.amount, currency: CURRENCIES.ILS },
-            balance: { amount: balance.amount + amount.amount, currency: CURRENCIES.ILS }
-        };
-
-        transaction.set(CommonsCollection.doc(commonId), update, { merge: true })
-
-        logger.notice('addBalance', { payload, update })
-    })
+    logger.notice('addBalance', { payload })
+    
 }

@@ -1,23 +1,23 @@
+import { TransactionManager } from "src/util/dbutils/TransactionManager";
 import { createCommonFeedObject } from "../../../commons/business/createCommonFeedObject";
 import { commonsDb } from "../../../commons/db/common";
 import { createSubcommon } from "../../../commons/services/createSubcommon";
 import { governanceDb } from "../../../governance/db";
-import { db } from "../../../settings";
 import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES";
 import { CIRCLE_TYPES } from "../../../shared/interfaces/governance/Circles";
 import { CreateProjectActionArgs } from "../../../shared/schemas/governance/createProject";
-import { createEvent } from "../../../util/db/eventDbService";
+import { createEvent } from "../../../util/dbutils/eventDbService";
 import { assignCircleToMemberAction } from "./assignCircleToMemberAction";
 import { createCircleAction } from "./createCircleAction";
 
 
 
-export const createProjectAction = async (args: CreateProjectActionArgs) => {
+export const createProjectAction = async (args: CreateProjectActionArgs, manager: TransactionManager) => {
     const { newCircleArgs, subcommonDefinition, commonId, userId } = args;
 
-    await commonsDb.get(commonId, true)
+    await commonsDb.get(commonId, true, manager)
 
-    const governance = await governanceDb.get({ commonId }, true);
+    const governance = await governanceDb.get({ commonId }, true, manager);
 
     let lowestHierarchyTier: number;
 
@@ -48,28 +48,23 @@ export const createProjectAction = async (args: CreateProjectActionArgs) => {
 
     newCircleArgsCopy.circleDefinition.type = CIRCLE_TYPES.project;
 
-    const newProjectCircle = await db.runTransaction(async transaction => {
-        return await createCircleAction({ ...newCircleArgsCopy, commonId }, transaction);
-    })
-
-    await db.runTransaction(async transaction => {
-        await assignCircleToMemberAction({ commonId, userId, circleId: newProjectCircle.id }, transaction)
-    })
-
+    const newProjectCircle = await createCircleAction({ ...newCircleArgsCopy, commonId }, manager);
+    await assignCircleToMemberAction({ commonId, userId, circleId: newProjectCircle.id }, manager)
+    
     const circleProjectSubcommon = await createSubcommon({
         ...subcommonDefinition,
         commonId,
         userId,
         circleId: newProjectCircle.id
-    })
+    }, manager)
 
     await createEvent({
         userId,
         objectId: circleProjectSubcommon.id,
         type: EVENT_TYPES.PROJECT_CREATED,
-    });
+    }, manager);
 
-    await createCommonFeedObject(EVENT_TYPES.PROJECT_CREATED, circleProjectSubcommon.id)
+    await createCommonFeedObject(EVENT_TYPES.PROJECT_CREATED, circleProjectSubcommon.id, manager)
 
     return { newProjectCircle, circleProjectSubcommon }
 }

@@ -40,4 +40,6 @@ export const calculateVotesWeight = (
 
         return { ...votes, weightedAbstained, weightedApproved, weightedRejected }
     }
+
+    throw new Error('Cannot calcualte weights if circles is undefined');
 }

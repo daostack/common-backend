@@ -1,24 +1,23 @@
 import { PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS"
 import { Proposal } from "../../../shared/interfaces/proposals/Proposal"
-import { genericWhere } from "../../../util/db/genericWhere"
+import { genericWhere } from "../../../util/dbutils/genericWhere"
 import { proposalsDb } from "../../db/proposals"
 import { ProposalsCollection } from '../../db/proposals/ProposalsCollection';
 import { votesSubcollectionDb } from "../../db/votes"
 import { CommonMember } from "../../../shared/interfaces/commons/CommonMember"
-import { Transaction } from 'firebase-admin/firestore'
 import { Vote } from "../../../shared/interfaces"
 import { CirclesMap } from "../../../shared/interfaces/governance/Circles";
 import { governanceDb } from "../../../governance/db";
 import { generateCirclesDataForCommonMember } from "../../../commons/business/generateCirclesDataForCommonMember";
+import { TransactionManager } from "../../../util/dbutils/TransactionManager";
 
 interface ResetVotes {
     commonId: string,
     proposalId: string
-    commonMember: CommonMember,
-    transaction: Transaction
+    commonMember: CommonMember
 }
 
-export const resetVoteForUserOnProposals = async ({ proposalId, commonId, commonMember, transaction }: ResetVotes) => {
+export const resetVoteForUserOnProposals = async ({ proposalId, commonId, commonMember }: ResetVotes, manager: TransactionManager) => {
 
     const countDownProposals = await genericWhere<Proposal>(ProposalsCollection, {
         data: {
@@ -28,16 +27,16 @@ export const resetVoteForUserOnProposals = async ({ proposalId, commonId, common
         },
         state: PROPOSAL_STATE.VOTING
     },
-        { transaction }
+        { transaction: manager.transaction }
     )
 
     const proposalsVotedOn = await Promise.all(countDownProposals.map(async countdownProposal => {
 
         if (countdownProposal.id === proposalId) return;
 
-        const vote = await votesSubcollectionDb.transactional.get({ transaction, proposalId: countdownProposal.id, userId: commonMember.userId }, false)
+        const vote = await votesSubcollectionDb.get({ proposalId: countdownProposal.id, userId: commonMember.userId }, false, manager)
 
-        const governance = await governanceDb.transactional.get({ transaction, commonId: countdownProposal.data.args.commonId }, true)
+        const governance = await governanceDb.get({ commonId: countdownProposal.data.args.commonId }, true, manager)
 
         const circlesData = generateCirclesDataForCommonMember(governance.circles, commonMember.circleIds)
 
@@ -65,7 +64,7 @@ export const resetVoteForUserOnProposals = async ({ proposalId, commonId, common
 
         const prevCircleOutcomeCount = countdownProposal.votes.circles?.[circles.bin]?.[vote.outcome];
 
-        await proposalsDb.transactional.update(transaction, countdownProposal.id, {
+        await proposalsDb.update(countdownProposal.id, {
             votes: {
                 circles: {
                     [circles.bin]: {
@@ -75,7 +74,7 @@ export const resetVoteForUserOnProposals = async ({ proposalId, commonId, common
                 total: countdownProposal.votes.total - 1 > 0 ? countdownProposal.votes.total - 1 : 0,
                 [vote.outcome]: countdownProposal.votes[vote.outcome] - 1 > 0 ? countdownProposal.votes[vote.outcome] - 1 : 0
             }
-        })
+        }, manager)
     }))
 
     return proposalsVotedOn.filter(d => d !== undefined) as {

@@ -1,6 +1,6 @@
 import { AddPayoutDocs } from '../../../shared/types/AddPayoutDocs';
 import { proposalsDb } from '../../../proposals/db/proposals';
-import { createEvent } from '../../../util/db/eventDbService';
+import { createEvent } from '../../../util/dbutils/eventDbService';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { ArgumentError } from '../../../util/errors';
 import { FundsAllocation } from '../../../shared/interfaces/governance/proposals/FundsAllocation';

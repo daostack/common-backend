@@ -2,6 +2,7 @@ import { responseExecutor, } from '../../util';
 import { immediateContributionValidationSchema } from '../../shared/schemas/immediateContribution';
 import { commonsServices } from '../services';
 import { NextFunction, Request, Response } from 'express';
+import { runWithTransactionManager } from '../../util/dbutils/TransactionManager';
 
 export const immediateContribution = async (req: Request, res: Response, next: NextFunction) => {
     await responseExecutor(
@@ -11,7 +12,7 @@ export const immediateContribution = async (req: Request, res: Response, next: N
                 userId: req.user.uid,
             });
 
-            return await commonsServices.immediateContribution(validated);
+            return runWithTransactionManager(commonsServices.immediateContribution, validated);
         },
         {
             req,

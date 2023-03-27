@@ -5,7 +5,7 @@ import { CommonError } from '../../util/errors';
 import { MemberAdmittance } from '../../shared/interfaces/governance/proposals/MemberAdmittance';
 import { PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
 import { addCommonMember } from './addCommonMember';
-import { createEvent } from '../../util/db/eventDbService';
+import { createEvent } from '../../util';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { cardDb } from '../../payments/db/cards';
 import { createPayment } from '../../payments/business/createPayment';
@@ -21,9 +21,10 @@ import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { findGovCircleWithIndex } from '../../util/helpers/findGovCircleWithIndex';
 import { Payment } from '../../shared/interfaces/payments/Payment';
 import { Subscription } from '../../shared/interfaces';
+import { TransactionManager } from '../../util/dbutils/TransactionManager';
 
-export const addCommonMemberByProposalId = async (proposalId: string) => {
-  const proposal = await proposalsDb.get(proposalId, true) as MemberAdmittance;
+export const addCommonMemberByProposalId = async (proposalId: string, manager: TransactionManager) => {
+  const proposal = await proposalsDb.get(proposalId, true, manager) as MemberAdmittance;
 
   try {
 
@@ -42,9 +43,9 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
 
     const { feeMonthly, feeOneTime, proposerId, commonId } = args
 
-    const common = await commonsDb.get(commonId, true);
+    const common = await commonsDb.get(commonId, true, manager);
 
-    const governance = await governanceDb.get({ commonId }, true)
+    const governance = await governanceDb.get({ commonId }, true, manager)
 
     findGovCircleWithIndex(governance.circles, proposal.local.defaultCircle)
 
@@ -58,7 +59,7 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
         throw new CommonError('(addCommonMemberByProposalId) minFeeOneTime', proposal)
     }
 
-    const card = (await cardDb.getMany({ ownerId: proposerId }))[0]
+    const card = (await cardDb.getMany({ ownerId: proposerId }, manager))[0]
 
     let payment: Payment | null = null;
     let subscriptionPayment: Payment | Subscription | null = null;
@@ -73,10 +74,10 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
             proposalId,
             userId: proposerId,
             contributionSourceType: CONTRIBUTION_SOURCE_TYPE.MEMBER_ADMITTANCE
-          })
+          }, manager)
           if (payment.status === PAYMENT_STATUSES.CONFIRMED) {
             logger.notice('Adding balance for one time payment', { payment, proposal })
-            await addBalance({ commonId, amount: payment.price });
+            await addBalance({ commonId, amount: payment.price }, manager);
           }
           else throw new CommonError("payment failed", { proposal, payment })
         }
@@ -91,7 +92,7 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
             startAt,
             proposalId,
             contributionSourceType: CONTRIBUTION_SOURCE_TYPE.MEMBER_ADMITTANCE
-          })
+          }, manager)
           if (!startAt && subscriptionPayment.status === PAYMENT_STATUSES.CONFIRMED) {
             logger.notice('Added balance for subscriptionPayment', { subscriptionPayment, proposal })
           }
@@ -117,8 +118,9 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
     const guardedSubscriptionPayment = !minFeeOneTime ? subscriptionPayment as Payment : undefined;
     const paymentId = payment?.id || guardedSubscriptionPayment?.id;
 
-    await proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.COMPLETED, data: { paymentId } })
+    await proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.COMPLETED, data: { paymentId } }, manager)
 
+    // TODO: This wont work under a transaction
     const fromSupportersFlow = (await db.collection(COLLECTIONS.SupportersFlowTracker).where("memberAdmittaceProposalId", "==", proposal.id).get()).docs
 
     if (fromSupportersFlow.length && fromSupportersFlow[0]) {
@@ -129,16 +131,16 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
         type: EVENT_TYPES.USER_COMPLETED_SUPPORTERS_FLOW,
         objectId: proposal.id,
         userId: proposal.data.args.proposerId
-      });
+      }, manager);
     }
 
-    await addCommonMember(common, proposal.data.args.proposerId, [proposal.local.defaultCircle], !fromSupportersFlow.length);
+    await addCommonMember(common, proposal.data.args.proposerId, [proposal.local.defaultCircle], !fromSupportersFlow.length, manager);
 
     await createEvent({
       type: EVENT_TYPES.REQUEST_TO_JOIN_COMPLETED,
       objectId: proposal.id,
       userId: proposal.data.args.proposerId
-    });
+    }, manager);
   } catch (e) {
     logger.error('addCommonMemberByProposalId failed', { error: e, proposal })
     await proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.FAILED })
@@ -147,6 +149,6 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
       type: EVENT_TYPES.REQUEST_TO_JOIN_REJECTED,
       objectId: proposal.id,
       userId: proposal.data.args.proposerId
-    });
+    }, manager);
   }
 };

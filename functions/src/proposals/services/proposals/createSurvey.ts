@@ -3,15 +3,16 @@ import dayjs from 'dayjs';
 import { proposalsDb } from '../../db/proposals';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { SurveyArgs } from '../../../shared/schemas/governance/survey';
-import { createEvent } from '../../../util/db/eventDbService';
+import { createEvent } from '../../../util/dbutils/eventDbService';
 import { PROPOSALS } from '../../../shared/enums/governance/PROPOSALS';
 import { governanceDb } from '../../../governance/db';
 import { Survey } from '../../../shared/interfaces/governance/proposals/Survey';
 import { CommonError } from '../../../util/errors';
 import { createCommonFeedObject } from '../../../commons/business/createCommonFeedObject';
+import { TransactionManager } from '../../../util/dbutils/TransactionManager';
 
 
-export const createSurvey = async (payload: SurveyArgs) => {
+export const createSurvey = async (payload: SurveyArgs, manager: TransactionManager) => {
     const {
         commonId,
         proposerId,
@@ -24,7 +25,7 @@ export const createSurvey = async (payload: SurveyArgs) => {
      } = payload;
 
 
-    const governance = await governanceDb.get({ commonId }, true)
+    const governance = await governanceDb.get({ commonId }, true, manager)
 
     if (governance?.proposals?.SURVEY) {
         const { proposals: { SURVEY: { global, local, limitations } } } = governance;
@@ -47,15 +48,15 @@ export const createSurvey = async (payload: SurveyArgs) => {
             limitations,
             global,
             type: PROPOSALS.SURVEY
-        }) as Survey;
+        }, manager) as Survey;
 
         await createEvent({
             userId: proposerId,
             objectId: survey.id,
             type: EVENT_TYPES.SURVEY_CREATED,
-        });
+        }, manager);
 
-        await createCommonFeedObject(EVENT_TYPES.SURVEY_CREATED, survey.id)
+        await createCommonFeedObject(EVENT_TYPES.SURVEY_CREATED, survey.id, manager)
 
         return survey;
     } else {

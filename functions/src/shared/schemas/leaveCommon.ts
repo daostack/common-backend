@@ -1,10 +1,11 @@
-import * as yup from 'yup';
+import { InferType, object, string } from 'yup';
 
-export const leaveCommonDataValidationScheme = yup.object({
-    commonId: yup
-      .string()
+export const leaveCommonDataValidationScheme = object({
+    commonId: string()
       .required(),
-    userId: yup
-      .string()
+    userId: string()
       .required(),
  });
+
+ export type LeaveCommon = InferType<typeof leaveCommonDataValidationScheme>
+

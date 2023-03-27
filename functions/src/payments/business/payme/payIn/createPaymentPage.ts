@@ -9,6 +9,7 @@ import { CONTRIBUTION_SOURCE_TYPE } from "../../../../shared/enums/CONTRIBUTION_
 import { commonsDb } from "../../../../commons/db/common";
 import { userDb } from "../../../../users/db";
 import { getUserFullName } from "../../../../reports/utils/getUserFullName";
+import { TransactionManager } from "../../../../util/dbutils/TransactionManager";
 import { PaymentsLinksCollection } from "../../../db/payments/paymentLinks/PaymentLinksCollection";
 
 
@@ -31,10 +32,10 @@ export const createPaymentPage = async ({
     commonId: string
     userId: string
     contributionSourceType: CONTRIBUTION_SOURCE_TYPE
-}) => {
+}, manager?: TransactionManager) => {
 
-    const commonName = (await commonsDb.get(commonId, true)).name
-    const userFullName = getUserFullName((await userDb.get(userId, true)))
+    const commonName = (await commonsDb.get(commonId, true, manager)).name
+    const userFullName = getUserFullName((await userDb.get(userId, true, manager)))
 
     const body: ICreatePaymentPage = {
         transaction_id: paymentId,

@@ -8,17 +8,18 @@ import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { MemberAdmittanceArgs } from '../../../shared/schemas/governance/memberAdmittance';
 import { ArgumentError, CommonError } from '../../../util/errors';
 import { isCommonMember } from '../../../commons/business';
-import { createEvent } from '../../../util/db/eventDbService';
+import { createEvent } from '../../../util/dbutils/eventDbService';
 import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 import { governanceDb } from '../../../governance/db';
-import { genericWhere } from '../../../util/db/genericWhere';
+import { genericWhere } from '../../../util/dbutils/genericWhere';
 import { cardDb } from '../../../payments/db/cards';
 import { db } from '../../../settings';
 import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
 import { createCommonFeedObject } from '../../../commons/business/createCommonFeedObject';
+import { TransactionManager } from '../../../util/dbutils/TransactionManager';
 
 
-export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
+export const createMemberAdmittance = async (payload: MemberAdmittanceArgs, manager: TransactionManager) => {
     const {
         commonId,
         proposerId,
@@ -35,7 +36,7 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
         circleVisibility,
     } = payload;
 
-    const governance = await governanceDb.get({ commonId }, true)
+    const governance = await governanceDb.get({ commonId }, true, manager)
 
 
     if (governance?.proposals?.MEMBER_ADMITTANCE) {
@@ -51,7 +52,7 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
             }
         } = governance
 
-        if (await isCommonMember(commonId, proposerId, false))
+        if (await isCommonMember(commonId, proposerId, false, manager))
             throw new CommonError(
                 'User tried to create join request in common, that is a member of',
                 {
@@ -70,6 +71,9 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
                 }
             },
             state: PROPOSAL_STATE.VOTING
+        }, 
+        {
+            transaction: manager.transaction
         })
 
         if (activeUserJoinRequest.length)
@@ -97,7 +101,7 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
         }
 
         if (requiresCard && limitations.paymentMustGoThrough) {
-            if (!(await cardDb.getMany({ ownerId: proposerId })).length) throw new CommonError("User doesnt have card", payload)
+            if (!(await cardDb.getMany({ ownerId: proposerId }, manager)).length) throw new CommonError("User doesnt have card", payload)
         }
 
         const memberAdmittance = await proposalsDb.add({
@@ -124,15 +128,15 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
             global,
             limitations,
             type: PROPOSALS.MEMBER_ADMITTANCE
-        }) as MemberAdmittance;
+        }, manager) as MemberAdmittance;
 
         await createEvent({
             userId: proposerId,
             objectId: memberAdmittance.id,
             type: EVENT_TYPES.REQUEST_TO_JOIN_CREATED,
-        });
+        }, manager);
 
-        await createCommonFeedObject(EVENT_TYPES.REQUEST_TO_JOIN_CREATED, memberAdmittance.id)
+        await createCommonFeedObject(EVENT_TYPES.REQUEST_TO_JOIN_CREATED, memberAdmittance.id, manager)
 
         if (fromSupportersFlow) {
             await db.collection(COLLECTIONS.SupportersFlowTracker).doc().set({

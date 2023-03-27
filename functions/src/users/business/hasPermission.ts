@@ -16,7 +16,6 @@ interface Query {
  */
 export const hasPermission = ({ commonMember, circles, key }: Query, throws = false) => {
 
-
   if (!commonMember) return false
 
   const data = generateCirclesDataForCommonMember(circles, commonMember.circleIds)

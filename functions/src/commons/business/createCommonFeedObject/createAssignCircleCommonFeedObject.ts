@@ -1,3 +1,4 @@
+import { TransactionManager } from "../../../util/dbutils/TransactionManager"
 import { discussionDb } from "../../../discussion/db"
 import { governanceDb } from "../../../governance/db"
 import { proposalsDb } from "../../../proposals/db/proposals"
@@ -5,13 +6,13 @@ import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES"
 import { FeedObjectTypes } from "../../../shared/interfaces/commons/CommonFeedObject"
 import { CIRCLE_TYPES } from "../../../shared/interfaces/governance/Circles"
 import { AssignCircle } from "../../../shared/interfaces/governance/proposals/AssignCircle"
-import { createEvent } from "../../../util/db/eventDbService"
 import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex"
 import { commonsDb } from "../../db/common"
 import { commonFeedDb } from "../../db/commonFeed"
+import { createEvent } from "../../../util"
 
 
-export const createAssignCircleCommonFeedObject = async (proposalId: string) => {
+export const createAssignCircleCommonFeedObject = async (proposalId: string, manager?: TransactionManager) => {
     const {
         data:
         {
@@ -24,9 +25,9 @@ export const createAssignCircleCommonFeedObject = async (proposalId: string) => 
         id,
         createdAt,
         discussionId
-    } = await proposalsDb.get(proposalId, true) as AssignCircle
-    const governance = await governanceDb.get({ commonId }, true)
-    const discussion = await discussionDb.getDiscussion(discussionId, true);
+    } = await proposalsDb.get(proposalId, true, manager) as AssignCircle
+    const governance = await governanceDb.get({ commonId }, true, manager)
+    const discussion = await discussionDb.getDiscussion(discussionId, true, manager);
     const circle = findGovCircleWithIndex(governance.circles, circleId)
 
     try {
@@ -36,7 +37,8 @@ export const createAssignCircleCommonFeedObject = async (proposalId: string) => 
                 commonsDb.getSubcommonByCircleId(
                     commonId,
                     circleId,
-                    true)
+                    true,
+                    manager)
 
             const joinCommonFeedItem = await commonFeedDb.add({
                 userId: proposerId,
@@ -47,13 +49,13 @@ export const createAssignCircleCommonFeedObject = async (proposalId: string) => 
                     discussionId
                 },
                 circleVisibility: []
-            }, projectCommon.id)
+            }, projectCommon.id, manager)
 
             await createEvent({
                 type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
                 userId: proposerId,
                 objectIds: [commonId, joinCommonFeedItem?.id || '']
-            })
+            }, manager)
 
             await commonFeedDb.add({
                 userId: proposerId,
@@ -64,7 +66,7 @@ export const createAssignCircleCommonFeedObject = async (proposalId: string) => 
                     discussionId
                 },
                 circleVisibility: discussion.circleVisibility || [],
-            }, commonId)
+            }, commonId, manager)
 
         } else {
             const joinCommonFeedItem = await commonFeedDb.add({
@@ -76,13 +78,13 @@ export const createAssignCircleCommonFeedObject = async (proposalId: string) => 
                     discussionId
                 },
                 circleVisibility: discussion.circleVisibility || [],
-            }, commonId)
+            }, commonId, manager)
 
             await createEvent({
                 type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
                 userId: proposerId,
                 objectIds: [commonId, joinCommonFeedItem?.id || '']
-            })
+            }, manager)
         }
     } catch (e) {
         logger.error("A project circle without common was found", { proposalId, e })

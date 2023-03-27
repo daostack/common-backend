@@ -1,3 +1,4 @@
+import { TransactionManager } from '../../../util/dbutils/TransactionManager';
 import { CardCollection } from './CardCollection';
 
 /**
@@ -5,11 +6,16 @@ import { CardCollection } from './CardCollection';
  * @param  id - the id of the card to be deleted
  * @return boolean true if success
  */
-export const deleteCard = async (id: string): Promise<boolean> => {
+export const deleteCard = async (id: string, manager: TransactionManager): Promise<boolean> => {
 
-  await CardCollection
+  if (manager) {
+    manager.delete(CardCollection.doc(id));
+  } else {
+    await CardCollection
     .doc(id)
     .delete();
+
+  }
 
   return true;
 };

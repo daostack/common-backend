@@ -6,8 +6,8 @@ import { FUNDING_ALLOCATION_STATUS } from '../../shared/enums/FUNDING_ALLOCATION
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { FundsAllocation } from '../../shared/interfaces/governance/proposals/FundsAllocation';
 import { withdrawBalance } from '../../payments/business/payme/payOut/withdrawBalance';
-import { createEvent } from '../../util/db/eventDbService';
-import { genericWhere } from '../../util/db/genericWhere';
+import { createEvent } from '../../util/dbutils/eventDbService';
+import { genericWhere } from '../../util/dbutils/genericWhere';
 import { Proposal } from '../../shared/interfaces/proposals/Proposal';
 import { ProposalsCollection } from '../db/proposals/ProposalsCollection';
 import { sellerDb } from '../../payments/db/sellers';
@@ -22,13 +22,16 @@ import { addBalance } from '../../commons/business/balance/addBalance';
 import { ALLOCATE_FUNDS_TO } from '../../shared/schemas/governance/fundsAllocation';
 import { CURRENCIES } from '../../shared/enums/CURRENCIES';
 import { ENVIRONMENTS } from '../../shared/enums/ENVIRONMENTS';
+import { runWithTransactionManager, TransactionManager } from '../../util/dbutils/TransactionManager';
 
-export const withdrawFundsFromSellerToBankCb = async () => {
+export const withdrawFundsFromSellerToBankCb = async (_dum: undefined, manager: TransactionManager) => {
 
     const pendingBankWithdrawalProposals = await genericWhere<Proposal>(ProposalsCollection,
         {
             type: PROPOSALS.FUNDS_ALLOCATION,
             data: { tracker: { status: FUNDING_ALLOCATION_STATUS.PENDING_BANK_WITHDRAWAL } }
+        }, {
+            transaction: manager.transaction
         }) as FundsAllocation[]
 
     for await (const proposal of pendingBankWithdrawalProposals) {
@@ -54,7 +57,7 @@ export const withdrawFundsFromSellerToBankCb = async () => {
         else if (to === ALLOCATE_FUNDS_TO.proposer && proposal.data.args.proposerId) userId = proposal.data.args.proposerId
         else throw new CommonError("userId is not defined for withdrawal pending proposal", proposal)
 
-        const seller = await sellerDb.get({ userId }, true)
+        const seller = await sellerDb.get({ userId }, true, manager)
 
 
         const {
@@ -64,7 +67,7 @@ export const withdrawFundsFromSellerToBankCb = async () => {
         if (seller_approved) {
 
             if (seller.status !== SELLER_STATUSES.APPROVED) {
-                await sellerDb.update({ status: SELLER_STATUSES.APPROVED }, userId)
+                await sellerDb.update({ status: SELLER_STATUSES.APPROVED }, userId, manager)
             }
 
             if (wallet_total) {
@@ -95,10 +98,10 @@ export const withdrawFundsFromSellerToBankCb = async () => {
 
                 if (withdrawnBalanceResponse === true) {
 
-                    await removeReserve({ commonId, amount: fundingAmount })
+                    await removeReserve({ commonId, amount: fundingAmount }, manager)
 
                     if (fundingAmount.amount - totalInvoicesAmount.amount > 0) {
-                        await addBalance({ commonId, amount: { amount: fundingAmount.amount - totalInvoicesAmount.amount, currency: CURRENCIES.ILS } })
+                        await addBalance({ commonId, amount: { amount: fundingAmount.amount - totalInvoicesAmount.amount, currency: CURRENCIES.ILS } }, manager)
                     }
 
                     logger.info(
@@ -115,14 +118,14 @@ export const withdrawFundsFromSellerToBankCb = async () => {
                                     withdrawnAt: Timestamp.now()
                                 }
                             }
-                        }
+                        }, manager
                     ) as FundsAllocation;
 
 
                     await createEvent({
                         objectId: proposalId,
                         type: EVENT_TYPES.FUNDING_REQUEST_TRANSFER_COMPLETED,
-                    });
+                    }, manager);
 
                 } else {
                     logger.error({
@@ -139,7 +142,8 @@ export const withdrawFundsFromSellerToBankCb = async () => {
                                         status: FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL
                                     }
                                 }
-                            }
+                            },
+                            manager
                         ) as FundsAllocation;
                     }
 
@@ -170,4 +174,7 @@ export const withdrawFundsFromSellerToBankCb = async () => {
 
 export const withdrawFundsFromSellerToBank = functions.pubsub
     .schedule('*/15 * * * *') // every 15 minutes
-    .onRun(withdrawFundsFromSellerToBankCb)
+    .onRun(() => {
+        runWithTransactionManager(withdrawFundsFromSellerToBankCb, undefined)
+    })
+

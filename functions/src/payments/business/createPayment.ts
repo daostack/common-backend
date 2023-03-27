@@ -5,7 +5,6 @@ import { getSellerStoreKey, md5Verification } from '../providers/payme/utils';
 import { userDb } from "../../users/db";
 import { paymentDb } from "../db/payments";
 import { commonsDb } from "../../commons/db/common";
-import { CardCollection } from "../db/cards/CardCollection";
 import { IChargeBuyerTokenResponse } from "../../shared/interfaces/payments/payme/IChargeBuyerTokenResponse";
 import { IChargeBuyerTokenRequest } from "../../shared/interfaces/payments/payme/IChargeBuyerTokenRequest";
 import { chargeBuyerTokenRequestValidationSchema } from '../../shared/schemas/chargeBuyerTokenRequest';
@@ -15,10 +14,12 @@ import { getPaymentFee } from "./payme/payIn/getPaymentFee";
 import { CONTRIBUTION_SOURCE_TYPE } from "../../shared/enums/CONTRIBUTION_SOURCE_TYPE";
 import { Price } from "../../shared/schemas/price";
 import { PAYMENT_STATUSES } from "../../shared/enums/PAYMENT_STATUSES";
-import { createEvent } from "../../util/db/eventDbService";
+import { createEvent } from "../../util/dbutils/eventDbService";
 import { EVENT_TYPES } from "../../shared/enums/EVENT_TYPES";
 import { getUserFullName } from "../../reports/utils/getUserFullName";
 import { createCommonFeedObject } from "../../commons/business/createCommonFeedObject";
+import { cardDb } from "../db/cards";
+import { TransactionManager } from "src/util/dbutils/TransactionManager";
 
 
 interface CreatePayment {
@@ -40,10 +41,11 @@ export const createPayment = async (
         proposalId,
         paymentId,
         contributionSourceType
-    }: CreatePayment
+    }: CreatePayment,
+    manager?: TransactionManager
 ): Promise<Payment> => {
 
-    const [card] = (await CardCollection.where('ownerId', '==', userId).get()).docs;
+    const card = await cardDb.getOfUser(userId, manager);
 
     if (!card.exists) throw new NotFoundError('card');
 
@@ -51,11 +53,11 @@ export const createPayment = async (
 
     if (provider !== 'PAYME') throw new CommonError('Can only charge PayMe cards.');
 
-    const user = await userDb.get(userId, true);
+    const user = await userDb.get(userId, true, manager);
 
     if (!user) throw new NotFoundError("Card owner", userId)
 
-    const { name: commonName } = await commonsDb.get(commonId, true);
+    const { name: commonName } = await commonsDb.get(commonId, true, manager);
     const userFullName = getUserFullName(user)
 
     const data: IChargeBuyerTokenRequest = {
@@ -120,23 +122,23 @@ export const createPayment = async (
         ),
         ...(subscriptionId && { subscriptionId }),
         contributionSourceType
-    }, paymentId);
+    }, paymentId, manager);
 
     if (payment.status === PAYMENT_STATUSES.CONFIRMED) {
         await createEvent({
             type: EVENT_TYPES.PAYMENT_CONFIRMED,
             objectId: payment.id,
             userId: payment.userId
-        });
+        }, manager);
 
-        await createCommonFeedObject(EVENT_TYPES.PAYMENT_CONFIRMED, payment.id)
+        await createCommonFeedObject(EVENT_TYPES.PAYMENT_CONFIRMED, payment.id, manager)
 
     } else {
         await createEvent({
             type: EVENT_TYPES.PAYMENT_FAILED,
             objectId: payment.id,
             userId: payment.userId
-        });
+        }, manager);
     }
 
     return payment;

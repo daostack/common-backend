@@ -3,16 +3,17 @@ import dayjs from 'dayjs';
 import { proposalsDb } from '../../db/proposals';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { CreateCircleArgs } from '../../../shared/schemas/governance/createCircle';
-import { createEvent } from '../../../util/db/eventDbService';
+import { createEvent } from '../../../util/dbutils/eventDbService';
 import { PROPOSALS } from '../../../shared/enums/governance/PROPOSALS';
 import { governanceDb } from '../../../governance/db';
 import { CreateCircle } from '../../../shared/interfaces/governance/proposals/CreateCircle';
 import { CommonError } from '../../../util/errors';
 import { validateCreateCircle } from '../../business/proposals/validateCreateCircle';
 import { createCommonFeedObject } from '../../../commons/business/createCommonFeedObject';
+import { TransactionManager } from '../../../util/dbutils/TransactionManager';
 
 
-export const createCircleAction = async (payload: CreateCircleArgs) => {
+export const createCircleAction = async (payload: CreateCircleArgs, manager: TransactionManager) => {
     const {
         commonId,
         proposerId,
@@ -27,7 +28,7 @@ export const createCircleAction = async (payload: CreateCircleArgs) => {
         circleVisibility,
     } = payload;
 
-    const governance = await governanceDb.get({ commonId }, true)
+    const governance = await governanceDb.get({ commonId }, true, manager)
 
     validateCreateCircle(governance, payload)
 
@@ -61,9 +62,9 @@ export const createCircleAction = async (payload: CreateCircleArgs) => {
             userId: proposerId,
             objectId: createCircleAction.id,
             type: EVENT_TYPES.CREATE_CIRCLE_PROPOSAL_CREATED,
-        });
+        }, manager);
 
-        await createCommonFeedObject(EVENT_TYPES.CREATE_CIRCLE_PROPOSAL_CREATED, createCircleAction.id)
+        await createCommonFeedObject(EVENT_TYPES.CREATE_CIRCLE_PROPOSAL_CREATED, createCircleAction.id, manager)
 
         return createCircleAction;
     } else {

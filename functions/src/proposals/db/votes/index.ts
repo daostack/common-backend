@@ -1,8 +1,8 @@
 import { addVote } from './add';
 import { deleteVote } from './delete';
-import { getVote, getVoteTransactional } from './get';
-import { updateVote, updateVoteTransactional } from './update';
-import { getManyVotes, getManyVotesTransactional } from './getMany';
+import { getVote } from './get';
+import { updateVote } from './update';
+import { getManyVotes } from './getMany';
 
 
 export const votesSubcollectionDb = {
@@ -11,10 +11,4 @@ export const votesSubcollectionDb = {
     getMany: getManyVotes,
     update: updateVote,
     delete: deleteVote,
-
-    transactional: {
-        get: getVoteTransactional,
-        getMany: getManyVotesTransactional,
-        update: updateVoteTransactional
-    }
 }

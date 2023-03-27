@@ -1,4 +1,4 @@
-export { chargeSubscription, chargeSubscriptionById } from './charge';
+export { chargeSubscription } from './charge';
 export { chargeSubscriptions } from './chargeMany';
 export { cancelSubscription } from './cancel';
 export { updateSubscriptionBusiness } from './update';

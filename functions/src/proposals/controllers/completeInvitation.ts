@@ -1,5 +1,6 @@
 import dayjs from 'dayjs';
 import { Request, Response, NextFunction } from 'express';
+import { runWithTransactionManager } from '../../util/dbutils/TransactionManager';
 import { boolean, object, string } from 'yup';
 import { isCommonMember } from '../../commons/business';
 import { INVITATION_STATUS, INVITATION_TYPES } from '../../shared/interfaces/invitations/Invitation';
@@ -39,7 +40,7 @@ export const completeInvitation = async (req: Request, res: Response, next: Next
                 throw new CommonError("Invitation expired", { invitationId: invitation.id })
             }
 
-            await completeInvitationService(invitation, accept)
+            await runWithTransactionManager(completeInvitationService, { invitation, accept })
         },
         {
             req,

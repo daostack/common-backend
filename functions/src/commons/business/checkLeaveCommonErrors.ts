@@ -1,4 +1,4 @@
-import { genericWhere } from '../../util/db/genericWhere';
+import { genericWhere } from '../../util';
 import { CommonMembersSubcollectionDb } from '../db/commonMembers';
 import { governanceDb } from '../../governance/db';
 import { isMatch, merge } from 'lodash';
@@ -9,6 +9,7 @@ import { ProposalsCollection } from '../../proposals/db/proposals/ProposalsColle
 import { CommonMember } from '../../shared/interfaces/commons/CommonMember';
 import { Governance } from '../../shared/interfaces/governance/Governance';
 import { generateCirclesDataForCommonMember } from './generateCirclesDataForCommonMember';
+import { TransactionManager } from '../../util/dbutils/TransactionManager';
 
 
 export enum LEAVE_COMMON_ERRORS {
@@ -126,11 +127,11 @@ const checkForOpenProposals = async (commonId: string, userId: string) => {
     if (activeProposals.length) return true
 }
 
-export const checkLeaveCommonErrors = async (commonId: string, userId: string) => {
+export const checkLeaveCommonErrors = async (commonId: string, userId: string, manager?: TransactionManager) => {
     const errors: LEAVE_COMMON_ERRORS[] = []
     const governance = await governanceDb.get({ commonId }, true)
-    const commonMembers = await CommonMembersSubcollectionDb.getMany({ commonId }, true)
-    const commonMember = (await CommonMembersSubcollectionDb.get({ commonId, userId }, true))
+    const commonMembers = await CommonMembersSubcollectionDb.getMany({ commonId }, true, manager)
+    const commonMember = (await CommonMembersSubcollectionDb.get({ commonId, userId }, true, manager))
 
     if (await checkIfLastMember(commonMembers, userId)) errors.push(LEAVE_COMMON_ERRORS.LAST_MEMBER)
     if (await checkIfLastInCriticalCircle(governance, commonMembers, commonMember)) errors.push(LEAVE_COMMON_ERRORS.LAST_IN_CRITICAL_CIRCLE)

@@ -1,7 +1,7 @@
 import { Timestamp } from 'firebase-admin/firestore';
 import dayjs from 'dayjs';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { createEvent } from '../../../util/db/eventDbService';
+import { createEvent } from '../../../util/dbutils/eventDbService';
 import { ArgumentError, CommonError } from '../../../util/errors';
 import { proposalsDb } from '../../db/proposals';
 import { FundsAllocation } from '../../../shared/interfaces/governance/proposals/FundsAllocation';
@@ -17,9 +17,12 @@ import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers'
 import { hasPermission } from '../../../users/business';
 import { ACTIONS } from '../../../shared/enums/governance/ACTIONS';
 import { createCommonFeedObject } from '../../../commons/business/createCommonFeedObject';
+import { TransactionManager } from '../../../util/dbutils/TransactionManager';
+import { BankAccountDetailsDb } from '../../../payments/db/bankAccountDetails';
+import { ERROR_CODES } from '../../../shared';
 
 
-export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
+export const createFundsAllocation = async (payload: FundsAllocationArgs, manager: TransactionManager) => {
     const {
         commonId,
         proposerId,
@@ -35,13 +38,17 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
         circleVisibility,
     } = payload;
 
-    const governance = await governanceDb.get({ commonId }, true)
+    const governance = await governanceDb.get({ commonId }, true, manager)
 
     if (governance?.proposals?.FUNDS_ALLOCATION) {
 
         const { proposals: { FUNDS_ALLOCATION: { global, limitations, local } } } = governance;
 
         if (amount.amount > 0 && to === ALLOCATE_FUNDS_TO.proposer) {
+            const bankAccountDetails = await BankAccountDetailsDb.get(proposerId, manager)
+            if (!bankAccountDetails) throw new CommonError("can't create funding proposal without bank account details",
+                { payload, errorCode: ERROR_CODES.PayMeErrorSellerRejected })
+
             const seller = await sellerDb.get({ userId: proposerId }, false)
             if (seller?.status == SELLER_STATUSES.REJECTED) {
                 throw new CommonError("cant create funding proposal since the seller is rejected", { payload, })

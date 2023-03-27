@@ -1,4 +1,5 @@
 import { Timestamp } from 'firebase-admin/firestore';
+import { TransactionManager } from '../../../util/dbutils/TransactionManager';
 import { CommonFeedObjectUpdate } from '../../../shared/interfaces/commons/CommonFeedObject';
 import { CommonFeedSubcollection } from './CommonFeedSubcollection';
 
@@ -10,7 +11,8 @@ export const update = async (
     commonFeedObjectUpdate: CommonFeedObjectUpdate,
     commonFeedObjectUpdateId: string,
     commonId: string,
-    setUpdatedAt = true) => {
+    setUpdatedAt = true, 
+    manager?: TransactionManager) => {
 
     if (!commonId) return undefined
 
@@ -18,11 +20,19 @@ export const update = async (
         ...commonFeedObjectUpdate,
     };
 
-    if (setUpdatedAt) updatingCommonEntity.updatedAt = Timestamp.now(),
+    if (setUpdatedAt) updatingCommonEntity.updatedAt = Timestamp.now();
 
+    if (manager) {
+        // TODO: Why is the update done on an array? shouldn't there be only one element with that commonFeedObjectUpdateId?
+        (await manager.query(CommonFeedSubcollection(commonId)
+            .where('data.id', '==', commonFeedObjectUpdateId))).docs.map(object => manager.set(object.ref, updatingCommonEntity, { merge: true }))
+    } else {
+        /** set all the  */
         await Promise.all((await CommonFeedSubcollection(commonId)
             .where('data.id', '==', commonFeedObjectUpdateId)
             .get()).docs.map(async object => object.ref.set(updatingCommonEntity, { merge: true })))
+    }
+    
 
 
     return updatingCommonEntity;

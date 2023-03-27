@@ -32,6 +32,11 @@ export interface Discussion extends BaseEntity {
   lastMessage: Timestamp;
 
   /**
+   * When was the discussion edited
+   */
+  editedAt?: Timestamp
+
+  /**
    * File URLs the discussion owner added in discussion creation
    */
   files: Link[];

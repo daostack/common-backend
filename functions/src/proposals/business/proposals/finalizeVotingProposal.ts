@@ -4,7 +4,7 @@ import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { commonsDb } from '../../../commons/db/common';
 import { proposalsDb } from '../../db/proposals';
 import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
-import { createEvent } from '../../../util/db/eventDbService';
+import { createEvent } from '../../../util/dbutils/eventDbService';
 import { ArgumentError } from '../../../util/errors';
 import { FundsAllocation } from '../../../shared/interfaces/governance/proposals/FundsAllocation';
 import { MemberAdmittance } from '../../../shared/interfaces/governance/proposals/MemberAdmittance';

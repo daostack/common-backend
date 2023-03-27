@@ -9,14 +9,15 @@ import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 import { MODERATION_FLAGS } from '../../../shared/enums/MODERATION_FLAGS'
 import { calculateTotalMembersWithVotingRights } from '../../business/proposals/calculateTotalMembersWithVotingRights';
 import { discussionDb } from '../../../discussion/db';
+import { TransactionManager } from '../../../util/dbutils/TransactionManager';
 
 
 export type OmittedConstantProposalKeys = Omit<Proposal, keyof BaseEntity | 'votes' | 'state' | 'approvalDate' | 'moderation' | 'messageCount' | 'discussionId'>
 
-export const addProposal = async (proposal: OmittedConstantProposalKeys) => {
+export const addProposal = async (proposal: OmittedConstantProposalKeys, manager?: TransactionManager) => {
     const id = v4();
 
-    const totalMembersWithVotingRight = await calculateTotalMembersWithVotingRights(proposal, proposal.data.args.commonId)
+    const totalMembersWithVotingRight = await calculateTotalMembersWithVotingRights(proposal, proposal.data.args.commonId, undefined, manager)
 
     const discussion = await discussionDb.addDiscussion({
         title: proposal.data.args.title,
@@ -27,7 +28,7 @@ export const addProposal = async (proposal: OmittedConstantProposalKeys) => {
         images: proposal.data.args.images,
         circleVisibility: proposal.data.args.circleVisibility,
         proposalId: id
-    })
+    }, manager);
 
     const proposalDoc = {
         id,
@@ -60,7 +61,11 @@ export const addProposal = async (proposal: OmittedConstantProposalKeys) => {
     } as Proposal;
 
 
-    await ProposalsCollection.doc(id).set(proposalDoc);
+    if (manager) {
+        manager.set(ProposalsCollection.doc(id), proposalDoc);
+    } else {
+        await ProposalsCollection.doc(id).set(proposalDoc);
+    }
 
     return proposalDoc;
 };

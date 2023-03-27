@@ -5,6 +5,7 @@ import { governanceDb } from '../db';
 import { commonsDb } from '../../commons/db/common';
 import { ArgumentError, CommonError } from '../../util/errors';
 import { governanceService } from '../services';
+import { runWithTransactionManager } from '../../util/dbutils/TransactionManager';
 
 
 
@@ -23,7 +24,7 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
 
             const structuredGovernance = await validatedAnCreateGovernance(commonId, template, unstructuredRules)
 
-            return await governanceService.create(structuredGovernance);
+            return runWithTransactionManager(governanceService.create, structuredGovernance) ;
         },
         {
             req,

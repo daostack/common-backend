@@ -1,3 +1,4 @@
+import { TransactionManager } from '../../../util/dbutils/TransactionManager';
 import { ISeller } from '../../../shared/interfaces/payments/payme/ISeller';
 import { ArgumentError, CommonError } from '../../../util/errors';
 
@@ -9,9 +10,9 @@ interface IGetSellerArgs {
   sellerId?: string
 }
 
-async function getSeller(payload: IGetSellerArgs, throws: true): Promise<ISeller | never>;
-async function getSeller(payload: IGetSellerArgs, throws: false): Promise<ISeller | undefined>;
-async function getSeller(payload: IGetSellerArgs, throws: boolean) {
+async function getSeller(payload: IGetSellerArgs, throws: true, manager?: TransactionManager): Promise<ISeller | never>;
+async function getSeller(payload: IGetSellerArgs, throws: false, manager?: TransactionManager): Promise<ISeller | undefined>;
+async function getSeller(payload: IGetSellerArgs, throws: boolean, manager?: TransactionManager) {
 
   const { userId, sellerId } = payload
 
@@ -21,8 +22,15 @@ async function getSeller(payload: IGetSellerArgs, throws: boolean) {
 
   let seller;
 
-  if (sellerId) seller = (await SellersCollection.doc(sellerId).get())?.data()
-  else seller = (await SellersCollection.where('userId', '==', userId).get()).docs[0]?.data()
+  if (sellerId) {
+    seller = manager ? 
+      (await manager.get(SellersCollection.doc(sellerId)))?.data() : 
+      (await SellersCollection.doc(sellerId).get())?.data()
+  } else {
+    seller = manager ?  
+      (await manager.query(SellersCollection.where('userId', '==', userId))).docs[0]?.data() : 
+      (await SellersCollection.where('userId', '==', userId).get()).docs[0]?.data()
+  }
 
 
   if (throws === true) {

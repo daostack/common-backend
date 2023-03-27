@@ -7,14 +7,15 @@ import { Proposals } from '../../shared/interfaces/governance/proposals/index';
 import { proposalValidationAndFormat } from './proposalValidationAndFormat';
 import { Governance } from '../../shared/interfaces/governance/Governance';
 import { BaseEntity } from '../../shared/interfaces';
-import { UnstructuredRules, unstructuredRules as unstructuredRulesSchema } from '../../shared/schemas/governance/governanceTemplate/unstructuredRules';
+import { UnstructuredRulesCreate, unstructuredRules as unstructuredRulesSchema } from '../../shared/schemas/governance/governanceTemplate/unstructuredRules';
 import { UnstructuredRule } from '../../shared/interfaces/governance/UnstructuredRules';
 import { array, InferType, string, object } from 'yup';
 
 /**
  * The assumption is the common id is final
  */
-export const validatedAnCreateGovernance = async (commonId: string, payload: GovernanceTemplate, rules: UnstructuredRules) => {
+
+export const validatedAnCreateGovernance = async (commonId: string, payload: GovernanceTemplate, rules: UnstructuredRulesCreate) => {
 
     const validatedGovernanceDraft = await governanceTemplate.validate(payload, { abortEarly: false, stripUnknown: false })
     const unstructuredRules = await unstructuredRulesSchema.validate(rules, { abortEarly: false, stripUnknown: false })

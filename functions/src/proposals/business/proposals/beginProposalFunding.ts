@@ -8,10 +8,11 @@ import { addReserveRemoveBalance } from '../../../commons/business/balance/addRe
 import { ALLOCATE_FUNDS_TO } from '../../../shared/schemas/governance/fundsAllocation';
 import { addBalance } from '../../../commons/business/balance/addBalance';
 import { removeBalance } from '../../../commons/business/balance/removeBalance';
+import { TransactionManager } from '../../../util/dbutils/TransactionManager';
 
-export const beginProposalFunding = async (proposalId: string) => {
-  const proposal = await proposalsDb.get(proposalId, true) as FundsAllocation;
-  const common = await commonsDb.get(proposal.data.args.commonId, true);
+export const beginProposalFunding = async (proposalId: string, manager: TransactionManager) => {
+  const proposal = await proposalsDb.get(proposalId, true, manager) as FundsAllocation;
+  const common = await commonsDb.get(proposal.data.args.commonId, true, manager);
 
   logger.notice({ proposalId, description: 'Begin proposal funding', data: { proposal } })
 
@@ -34,8 +35,8 @@ export const beginProposalFunding = async (proposalId: string) => {
 
   if (proposal.data.args.to === ALLOCATE_FUNDS_TO.subcommon &&
     proposal.data.args.subcommonId) {
-    await removeBalance({ commonId: proposal.data.args.commonId, amount: proposal.data.args.amount })
-    await addBalance({ commonId: proposal.data.args.subcommonId, amount: proposal.data.args.amount })
+    await removeBalance({ commonId: proposal.data.args.commonId, amount: proposal.data.args.amount }, manager)
+    await addBalance({ commonId: proposal.data.args.subcommonId, amount: proposal.data.args.amount }, manager)
 
     return await proposalsDb.update(
       proposal.id,
@@ -46,11 +47,12 @@ export const beginProposalFunding = async (proposalId: string) => {
           }
         },
         state: PROPOSAL_STATE.COMPLETED
-      }
+      },
+      manager
     );
   }
 
-  await addReserveRemoveBalance({ commonId: proposal.data.args.commonId, amount: proposal.data.args.amount });
+  await addReserveRemoveBalance({ commonId: proposal.data.args.commonId, amount: proposal.data.args.amount }, manager);
 
   const updatedProposal = await proposalsDb.update(
     proposal.id,
@@ -60,7 +62,8 @@ export const beginProposalFunding = async (proposalId: string) => {
           status: FUNDING_ALLOCATION_STATUS.PENDING_INVOICE_UPLOAD
         }
       },
-    }
+    },
+    manager
   );
 
   logger.notice({ description: 'Common balance updated successfully', data: { proposal: updatedProposal }, proposalId })
