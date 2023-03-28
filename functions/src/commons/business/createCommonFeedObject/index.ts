@@ -6,7 +6,6 @@ import { createCreateCircleCommonFeedObject } from './createCreateCircleCommonFe
 import { createDeleteCommonCommonFeedObject } from './createDeleteCommonCommonFeedObject';
 import { createDiscussionCommonFeedObject } from './createDiscussionCommonFeedObject';
 import { createFundsAllocationCommonFeedObject } from './createFundsAllocationCommonFeedObject';
-import { createMemberAdmittanceCommonFeedObject } from './createMemberAdmittanceCommonFeedObject';
 import { createPayInCommonFeedObject } from './createPayInCommonFeedObject';
 import { createProjectCreatedCommonFeedObject } from './createProjectCreatedCommonFeedObject';
 import { createRemoveCircleCommonFeedObject } from './createRemoveCircleCommonFeedObject';
@@ -25,8 +24,6 @@ export const createCommonFeedObject = async (type: EVENT_TYPES, objectId: string
     if (type === EVENT_TYPES.DELETE_COMMON_PROPOSAL_CREATED) return await createDeleteCommonCommonFeedObject(objectId)
 
     if (type === EVENT_TYPES.SURVEY_CREATED) return await createSurveyCommonFeedObject(objectId)
-
-    if (type === EVENT_TYPES.REQUEST_TO_JOIN_CREATED) return await createMemberAdmittanceCommonFeedObject(objectId)
 
     if (type === EVENT_TYPES.FUNDING_REQUEST_CREATED) return await createFundsAllocationCommonFeedObject(objectId)
 
