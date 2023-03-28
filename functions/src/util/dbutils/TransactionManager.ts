@@ -5,12 +5,12 @@ import {
   Precondition,
   Query,
   QuerySnapshot,
-  ReadOptions,
   SetOptions,
   Timestamp,
   Transaction,
   UpdateData,
   WithFieldValue,
+  WriteBatch,
 } from "firebase-admin/firestore";
 import { merge } from "lodash";
 import { db } from "..";
@@ -51,12 +51,42 @@ export interface Mutation<T = any, D = any> {
   precondition?: Precondition;
 }
 
+/** 
+ * An interface that is common to the Transaction and WriteBatch types
+ * in firestore
+ */
+export interface Mutator {
+  get<T>(documentRef: DocumentReference<T>): Promise<DocumentSnapshot<T>>;
+  create<T>(
+    documentRef: DocumentReference<T>,
+    data: WithFieldValue<T>
+  ): void;
+  set<T>(
+    documentRef: DocumentReference<T>,
+    data: PartialWithFieldValue<T>,
+    options: SetOptions
+  ): void;
+  set<T>(
+    documentRef: DocumentReference<T>,
+    data: WithFieldValue<T>
+  ): void;
+  update<T>(
+    documentRef: DocumentReference<T>,
+    data: UpdateData<T>,
+    precondition?: Precondition
+  ): void;
+  delete(
+    documentRef: DocumentReference<any>,
+    precondition?: Precondition
+  ): void;
+}
+
 /** batches db writes to occur after all reads were done */
 export class TransactionManager {
   /** an array of all the  */
   private mutations: Map<string, Mutation[]> = new Map();
 
-  constructor(readonly transaction: Transaction) {}
+  constructor(readonly transaction?: Transaction, readonly batch?: WriteBatch) {}
 
   now() {
     return new Timestamp(Math.round(Date.now() / 1000), 0);
@@ -102,7 +132,10 @@ export class TransactionManager {
     documentRef: DocumentReference<T>
   ): Promise<DocumentSnapshot<T>> {
     const cached = this.getCumMutationOf(documentRef.id);
-    const onFirestore = await this.transaction.get(documentRef);
+    const onFirestore = this.transaction ? 
+      await this.transaction.get(documentRef) : 
+      await documentRef.get(); ;
+      
     const mergedData = merge(onFirestore.data(), cached);
 
     return {
@@ -124,13 +157,9 @@ export class TransactionManager {
    * method 'query', different from 'get' must be used to query
    */
   query<T>(query: Query<T>): Promise<QuerySnapshot<T>> {
-    return this.transaction.get(query);
-  }
-
-  getAll(
-    documentRefsOrReadOptions: DocumentReference<any> | ReadOptions
-  ): Promise<Array<DocumentSnapshot<any>>> {
-    return this.transaction.getAll(documentRefsOrReadOptions);
+    return this.transaction ? 
+      this.transaction.get(query) : 
+      query.get();
   }
 
   create(documentRef: DocumentReference<any>, data: WithFieldValue<any>): void {
@@ -178,7 +207,18 @@ export class TransactionManager {
     });
   }
 
-  applyWrites() {
+  get mutator(): Mutator {
+    if (this.transaction) {
+      return this.transaction;
+    }
+    if (this.batch) {
+      return this.batch as unknown as Mutator;
+    }
+
+    throw new Error('Either transaction or bath need to be defined');
+  }
+
+  async applyWrites(): Promise<void> {
     /** apply all writes of different element concurrently */
 
     this.mutations.forEach((mutations) => {
@@ -186,33 +226,37 @@ export class TransactionManager {
       for (const mut of mutations) {
         switch (mut.type) {
           case MutationType.create:
-            this.transaction.create(mut.documentRef, mut.data);
+            this.mutator.create(mut.documentRef, mut.data);
             break;
 
           case MutationType.set:
             mut.options
-              ? this.transaction.set(mut.documentRef, mut.data, mut.options)
-              : this.transaction.set(mut.documentRef, mut.data);
+              ? this.mutator.set(mut.documentRef, mut.data, mut.options)
+              : this.mutator.set(mut.documentRef, mut.data);
             break;
 
           case MutationType.update:
             mut.precondition
-              ? this.transaction.update(
+              ? this.mutator.update(
                   mut.documentRef,
                   mut.data,
                   mut.precondition
                 )
-              : this.transaction.update(mut.documentRef, mut.data);
+              : this.mutator.update(mut.documentRef, mut.data);
             break;
 
           case MutationType.delete:
             mut.precondition
-              ? this.transaction.delete(mut.documentRef, mut.precondition)
-              : this.transaction.delete(mut.documentRef);
+              ? this.mutator.delete(mut.documentRef, mut.precondition)
+              : this.mutator.delete(mut.documentRef);
             break;
         }
       }
     });
+
+    if (this.batch) {
+      await this.batch.commit();
+    }
   }
 }
 
@@ -241,7 +285,7 @@ export interface ManagerConfig {
 }
 
 /** a wrapper of TransactionManager to instantiate and applyWrites automatically */
-export const runWithTransactionManager = <P, R>(
+export const runWithTransactionManager = async <P, R>(
   func: HandleWithTransactionManager<P, R>,
   payload: P,
   authUserId?: string,
@@ -253,13 +297,23 @@ export const runWithTransactionManager = <P, R>(
         const manager = new TransactionManager(transaction);
 
         const result = await func(payload, manager, authUserId);
-        manager.applyWrites();
+        
+        await manager.applyWrites();
 
         return result;
       });
 
-    case ManagerModes.BATCH:
-      throw Error("TO BE DONE");
+    case ManagerModes.BATCH:{
+      const batch = db.batch();
+      const manager = new TransactionManager(undefined, batch);
+      
+      const result = await func(payload, manager, authUserId);
+
+      await manager.applyWrites();
+
+      return result;
+    }
+
   }
 
   throw new Error(`Unexpected mode`);

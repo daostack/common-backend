@@ -47,7 +47,7 @@ export const action = async (req: Request, res: Response, next: NextFunction) =>
 
                     if (type === ACTIONS.ASSIGN_CIRCLE) {
                         const validatedPayload = await assignCircleActionArgs.validate(args);
-                        const isMember = await !isCommonMember(validatedPayload.commonId, validatedPayload.userId);
+                        const isMember = await isCommonMember(validatedPayload.commonId, validatedPayload.userId);
                         if (isMember) {
                             await assignCircleToMemberAction(validatedPayload, manager)
                         } else {
