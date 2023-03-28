@@ -11,6 +11,7 @@ import { commonApp, commonRouter } from '../util';
 import * as triggers from './triggers';
 import * as crons from './crons';
 import { action } from './controllers/proposals/action';
+import { editProposalArgs } from './controllers/proposals/edit';
 
 const proposalsRouter = commonRouter();
 
@@ -19,6 +20,7 @@ proposalsRouter.post('/vote', createVote);
 proposalsRouter.patch('/vote', updateVote);
 
 proposalsRouter.post('/create', createProposal);
+proposalsRouter.post('/edit-args', editProposalArgs);
 proposalsRouter.post('/retract', retractProposal);
 
 proposalsRouter.post('/invitation/complete', completeInvitation)
