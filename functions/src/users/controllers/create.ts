@@ -31,7 +31,7 @@ export const createUser = async (req: Request, res: Response, next: NextFunction
 
                   const validatedUser = await createUserValidationSchema.validate(req.body);
 
-                  return await usersService.create({ ...validatedUser, email, uid: userId });
+                  return await usersService.create({ ...validatedUser, inboxCounter: 0, email, uid: userId });
             }, {
             req,
             res,

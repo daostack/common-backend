@@ -1,6 +1,8 @@
 import * as functions from 'firebase-functions';
 import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
 
+import triggers from './triggers';
+
 import { commonApp, commonRouter } from '../util';
 
 import {
@@ -26,3 +28,5 @@ discussions.delete('/message', deleteDiscussionMessage);
 export const discussionApp = functions
   .runWith({ ...RUNTIME_OPTIONS })
   .https.onRequest(commonApp(discussions));
+
+export const discussionTriggers = triggers;

@@ -8,6 +8,7 @@ import { countProposals } from '../business/proposals/updateCommonProposalCount'
 import { MemberAdmittance } from '../../shared/interfaces/governance/proposals/MemberAdmittance';
 import { finalizeVotingProposal } from '../business';
 import { FundsAllocation } from '../../shared/interfaces/governance/proposals/FundsAllocation';
+import { setFollowForEligableVoters } from '../business/proposals/setFollowForEligableVoters';
 
 export const onProposalCreated = functions.runWith({ ...RUNTIME_OPTIONS }).firestore
   .document(`/${COLLECTIONS.Proposals}/{id}`)
@@ -25,6 +26,8 @@ export const onProposalCreated = functions.runWith({ ...RUNTIME_OPTIONS }).fires
 
       if (votingDuration === 0 && discussionDuration === 0 && quorum === 0) {
         await finalizeVotingProposal(proposal, PROPOSAL_STATE.PASSED)
+      } else {
+        await setFollowForEligableVoters(proposal)
       }
     }
   });
