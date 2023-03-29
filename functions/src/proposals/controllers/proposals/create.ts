@@ -25,7 +25,7 @@ import { hasPermission } from '../../../users/business';
 import { deleteCommonArgs } from '../../../shared/schemas/governance/deleteCommon';
 import { governanceDb } from '../../../governance/db';
 import { getProposalTypeWeights } from '../../business/proposals/getProposalTypeWeights';
-import { validateProposalCircleVisibility } from '../../business/proposals/validateCircleVisibility';
+import { fixProposalCircleVisibility } from '../../business/proposals/fixCircleVisibility';
 
 const circleVisibilitySchema = array().of(string().required()).default([])
 
@@ -39,15 +39,17 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
 
             const governance = await governanceDb.get({ commonId: args.commonId }, true)
 
-            const circleVisibility = await circleVisibilitySchema.validate(args.circleVisibility);
+            let circleVisibility = await circleVisibilitySchema.validate(args.circleVisibility);
             const proposalWeights = await getProposalTypeWeights(type, {
                 commonId: args.commonId,
                 circleId: args.circleId,
             })
-            validateProposalCircleVisibility({ circleVisibility, weights: proposalWeights, governance });
+            if (circleVisibility.length > 0) {
+                circleVisibility = fixProposalCircleVisibility({ circleVisibility, weights: proposalWeights, governance });
+            }
 
             if (type === PROPOSALS.MEMBER_ADMITTANCE) {
-                const validatedPayload = await memberAdmittanceArgs.validate({ ...args, proposerId: req.user.uid })
+                const validatedPayload = await memberAdmittanceArgs.validate({ ...args, circleVisibility, proposerId: req.user.uid })
                 return createMemberAdmittance(validatedPayload);
             }
 
@@ -56,32 +58,32 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
             if (!hasPermission({ commonMember, circles: governance.circles, key: type })) throw new CommonError("User not allowed", { type, commonId: args.commonId })
 
             if (type === PROPOSALS.FUNDS_ALLOCATION) {
-                const validatedPayload = await fundsAllocationArgs.validate({ ...args, proposerId: req.user.uid })
+                const validatedPayload = await fundsAllocationArgs.validate({ ...args, circleVisibility, proposerId: req.user.uid })
                 return createFundsAllocation(validatedPayload);
             }
 
             if (type === PROPOSALS.DELETE_COMMON) {
-                const validatedPayload = await deleteCommonArgs.validate({ ...args, proposerId: req.user.uid })
+                const validatedPayload = await deleteCommonArgs.validate({ ...args, circleVisibility, proposerId: req.user.uid })
                 return deleteCommon(validatedPayload);
             }
 
             if (type === PROPOSALS.CREATE_CIRCLE) {
-                const validatedPayload = await createCircleArgs.validate({ ...args, proposerId: req.user.uid })
+                const validatedPayload = await createCircleArgs.validate({ ...args, circleVisibility, proposerId: req.user.uid })
                 return createCircleAction(validatedPayload);
             }
 
             if (type === PROPOSALS.SURVEY) {
-                const validatedPayload = await surveyArgs.validate({ ...args, proposerId: req.user.uid })
+                const validatedPayload = await surveyArgs.validate({ ...args, circleVisibility, proposerId: req.user.uid })
                 return createSurvey(validatedPayload);
             }
 
             if (type === PROPOSALS.ASSIGN_CIRCLE) {
-                const validatedPayload = await assignCircleArgs.validate({ ...args, proposerId: req.user.uid })
+                const validatedPayload = await assignCircleArgs.validate({ ...args, circleVisibility, proposerId: req.user.uid })
                 return createAssignCircle(validatedPayload);
             }
 
             if (type === PROPOSALS.REMOVE_CIRCLE) {
-                const validatedPayload = await removeCircleArgs.validate({ ...args, proposerId: req.user.uid })
+                const validatedPayload = await removeCircleArgs.validate({ ...args, circleVisibility, proposerId: req.user.uid })
                 return createRemoveCircle(validatedPayload);
             }
 

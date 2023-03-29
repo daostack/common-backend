@@ -1,8 +1,7 @@
-import { ArgumentError } from '../../../util/errors';
 import { Governance } from '../../../shared/interfaces/governance/Governance';
 import { Weight } from '../../../shared/interfaces/governance/proposals/BaseProposal';
 
-export function validateProposalCircleVisibility(params: { circleVisibility: string[]; weights: Weight[]; governance: Governance }) {
+export function fixProposalCircleVisibility(params: { circleVisibility: string[]; weights: Weight[]; governance: Governance }): string[] {
     const { governance } = params
     const circleVisibilitySet = new Set(params.circleVisibility)
 
@@ -27,10 +26,9 @@ export function validateProposalCircleVisibility(params: { circleVisibility: str
         })
     })
 
-    if (!Array.from(circleVisibilitySet).every((circleId) => votingCirclesSet.has(circleId))) {
-        throw new ArgumentError("circleVisibility is not a subset of voting circles", {
-            circleVisibility: params.circleVisibility,
-            weights: params.weights,
-        })
-    }
+    Array.from(votingCirclesSet).forEach((circleId) => {
+        circleVisibilitySet.add(circleId)
+    });
+  
+    return Array.from(circleVisibilitySet)
 }
