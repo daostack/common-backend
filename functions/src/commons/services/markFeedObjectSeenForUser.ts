@@ -5,6 +5,9 @@ import { Timestamp } from 'firebase-admin/firestore'
 import { discussionMessageDb } from "../../discussion/db";
 import { LastSeenEntity } from "../../shared/interfaces/commons/CommonFeedObjectUserUnique";
 import dayjs from "dayjs";
+import { isNil } from "lodash";
+import { userDb } from "../../users/db";
+import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
 
 export const markFeedObjectSeenForUser = async ({
     feedObjectId,
@@ -38,7 +41,7 @@ export const markFeedObjectSeenForUser = async ({
 
         if (currentLastSeenObject) {
             if (dayjs(nextLastSeenObject.createdAt.toDate()).isAfter(currentLastSeenObject.createdAt.toDate())) {
-                return await commonFeedObjectUserUniqueDb.update({
+                await commonFeedObjectUserUniqueDb.update({
                     lastSeen: {
                         id: lastSeenId,
                         type
@@ -47,12 +50,31 @@ export const markFeedObjectSeenForUser = async ({
                 }, feedObjectId, userId, commonId)
             }
         }
+    } else {
+
+        await commonFeedObjectUserUniqueDb.update({
+            lastSeen: {
+                id: lastSeenId,
+                type
+            },
+            count: 0
+        }, feedObjectId, userId, commonId)
     }
-    return await commonFeedObjectUserUniqueDb.update({
-        lastSeen: {
-            id: lastSeenId,
-            type
-        },
-        count: 0
-    }, feedObjectId, userId, commonId)
+
+
+    const feedItemFollow = await feedItemFollowsDb.get(feedObjectUserUnique.feedObjectId, userId, false)
+
+    if (feedItemFollow) {
+        await feedItemFollowsDb.update({
+            count: 0,
+            lastSeen: Timestamp.now()
+        }, feedObjectUserUnique.feedObjectId, userId)
+
+        const { inboxCounter } = await userDb.get(userId, true)
+
+        const newInboxCount = !isNil(inboxCounter) && inboxCounter - feedItemFollow.count > 0 ? inboxCounter - feedItemFollow.count : 0
+
+        await userDb.update(userId, { inboxCounter: newInboxCount })
+    }
+
 }
