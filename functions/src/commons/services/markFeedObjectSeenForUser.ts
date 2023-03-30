@@ -30,7 +30,8 @@ export const markFeedObjectSeenForUser = async ({
             },
             feedObjectId,
             userId,
-            count: 0
+            count: 0,
+            seenOnce: true
         }, commonId)
     }
 
@@ -46,7 +47,8 @@ export const markFeedObjectSeenForUser = async ({
                         id: lastSeenId,
                         type
                     },
-                    count: 0
+                    count: 0,
+                    seenOnce: true
                 }, feedObjectId, userId, commonId)
             }
         }
@@ -57,7 +59,8 @@ export const markFeedObjectSeenForUser = async ({
                 id: lastSeenId,
                 type
             },
-            count: 0
+            count: 0,
+            seenOnce: true
         }, feedObjectId, userId, commonId)
     }
 
