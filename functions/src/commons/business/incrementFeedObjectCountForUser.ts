@@ -68,7 +68,8 @@ export const incrementFeedObjectCountForUsers = async (discussionMessageId: stri
                     if (feedItemFollow) {
                         await feedItemFollowsDb.update({
                             count: feedItemFollow.count + 1,
-                            lastSeen: Timestamp.now()
+                            lastSeen: Timestamp.now(),
+                            lastActivity: Timestamp.now()
                         }, commonFeedObject.id, member.userId)
 
                         const { inboxCounter } = await userDb.get(member.userId, true)

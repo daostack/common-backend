@@ -11,4 +11,5 @@ export interface FeedItemFollow extends BaseEntity {
     commonId: string;
     lastSeen: Timestamp;
     count: number;
+    lastActivity: Timestamp;
 }
