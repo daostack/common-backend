@@ -1,13 +1,5 @@
-import { onDiscussionDeleted } from './onDiscussionDeleted';
-import { onDiscussionCreated } from './onDiscussionCreated';
-import { onDiscussionUpdated } from './onDiscussionUpdated';
-import { watchForNewMessages } from './watchForNewMessages';
-import { watchForDeletedMessages } from './watchForDeletedMessages';
-
-export default {
-    onDiscussionDeleted,
-    onDiscussionCreated,
-    onDiscussionUpdated,
-    watchForNewMessages,
-    watchForDeletedMessages,
-}
+export { onDiscussionDeleted } from './onDiscussionDeleted';
+export { onDiscussionCreated } from './onDiscussionCreated';
+export { onDiscussionUpdated } from './onDiscussionUpdated';
+export { watchForNewMessages } from './watchForNewMessages';
+export { watchForDeletedMessages } from './watchForDeletedMessages';
