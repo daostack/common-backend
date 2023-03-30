@@ -34,7 +34,7 @@ export const incrementFeedObjectCountForUsers = async (discussionMessageId: stri
 
                 const { inboxCounter } = await userDb.get(member.userId, true)
 
-                const newInboxCount = !isNil(inboxCounter) && inboxCounter - feedItemFollow.count > 0 ? inboxCounter - feedItemFollow.count : 0
+                const newInboxCount = !isNil(inboxCounter) && inboxCounter > 0 ? inboxCounter - 1 : 0
 
                 await userDb.update(member.userId, { inboxCounter: newInboxCount })
             }

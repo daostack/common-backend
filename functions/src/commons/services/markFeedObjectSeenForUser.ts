@@ -72,7 +72,7 @@ export const markFeedObjectSeenForUser = async ({
 
         const { inboxCounter } = await userDb.get(userId, true)
 
-        const newInboxCount = !isNil(inboxCounter) && inboxCounter - feedItemFollow.count > 0 ? inboxCounter - feedItemFollow.count : 0
+        const newInboxCount = !isNil(inboxCounter) && inboxCounter > 0 ? inboxCounter - 1 : 0
 
         await userDb.update(userId, { inboxCounter: newInboxCount })
     }
