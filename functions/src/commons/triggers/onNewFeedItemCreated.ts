@@ -4,7 +4,7 @@ import { RUNTIME_OPTIONS } from '../../shared/configs/RUNTIME_OPTIONS';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { IEvent } from '../../shared/interfaces/events/IEvent';
-import { FeedItemFollowsDb } from '../../users/db/feedItemFollows';
+import { feedItemFollowsDb } from '../../users/db/feedItemFollows';
 import { commonFeedDb } from '../db/commonFeed';
 
 export const onNewFeedItemCreated = functions.runWith({ ...RUNTIME_OPTIONS }).firestore
@@ -19,7 +19,7 @@ export const onNewFeedItemCreated = functions.runWith({ ...RUNTIME_OPTIONS }).fi
 
             const feedItem = await commonFeedDb.getByObjectId(feedItemId, commonId, true);
 
-            await FeedItemFollowsDb.add({
+            await feedItemFollowsDb.add({
                 type: feedItem.data.type,
                 feedItemId: feedItem.id,
                 emailSubscribed: true,

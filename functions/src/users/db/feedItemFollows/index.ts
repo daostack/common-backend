@@ -5,7 +5,7 @@ import { update } from './update';
 import { deleteFeedItemFollow } from './delete';
 
 
-export const FeedItemFollowsDb = {
+export const feedItemFollowsDb = {
     add,
     get,
     update,

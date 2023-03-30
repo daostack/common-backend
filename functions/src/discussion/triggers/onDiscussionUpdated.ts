@@ -1,0 +1,70 @@
+import * as functions from 'firebase-functions';
+import { RUNTIME_OPTIONS } from '../../shared/configs/RUNTIME_OPTIONS';
+import { Discussion } from '../../shared/interfaces/discussions/Discussion';
+
+import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
+import { DiscussionMessage } from '../../shared/interfaces/discussions/DiscussionMessage';
+import { commonFeedDb } from '../../commons/db/commonFeed';
+import { proposalsDb } from '../../proposals/db/proposals';
+import { CommonFeedObject } from '../../shared/interfaces/commons/CommonFeedObject';
+import { discussionMessageCollection } from '../db/discussionMessage';
+import { feedItemFollowsDb } from '../../users/db/feedItemFollows';
+
+
+export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS }).firestore
+    .document(`/${COLLECTIONS.Discussion}/{id}`)
+    .onUpdate(async (update) => {
+        const currDiscussion = update.after.data() as Discussion;
+        const prevDiscussion = update.before.data() as Discussion;
+
+        const feedItem = await commonFeedDb.get(currDiscussion?.proposalId || currDiscussion.id, currDiscussion.commonId, false);
+
+        let messageContent: CommonFeedObject['data']['lastMessage'] = undefined;
+        let lastMessage: DiscussionMessage | undefined = undefined;
+        try {
+            if (prevDiscussion.lastMessage?.toMillis() < currDiscussion.lastMessage?.toMillis()) {
+                lastMessage = (await discussionMessageCollection.orderBy('createdAt', 'desc').limit(1).get()).docs[0].data();
+                messageContent = {
+                    userName: lastMessage.ownerName,
+                    content: lastMessage.text
+                }
+            }
+        } catch (err) {
+            logger.error('onDiscussionUpdated: couldnt get last message', err)
+        }
+
+        if (currDiscussion?.proposalId) {
+            await proposalsDb.update(currDiscussion.proposalId, { updatedAt: currDiscussion.updatedAt })
+            await commonFeedDb.update(
+                { updatedAt: currDiscussion.updatedAt, ...(messageContent && { data: { lastMessage: messageContent } }) },
+                currDiscussion.proposalId, currDiscussion.commonId)
+
+            if (lastMessage && feedItem) {
+                await feedItemFollowsDb.add({
+                    type: feedItem.data.type,
+                    feedItemId: feedItem.id,
+                    emailSubscribed: true,
+                    pushSubscribed: true,
+                    commonId: currDiscussion.commonId
+                }, lastMessage.ownerId)
+            }
+        } else {
+            await commonFeedDb.update(
+                {
+                    circleVisibility: currDiscussion?.circleVisibility || [],
+                    updatedAt: currDiscussion.updatedAt,
+                    ...(messageContent && { data: { lastMessage: messageContent } })
+                },
+                currDiscussion.id, currDiscussion.commonId)
+
+            if (lastMessage && feedItem) {
+                await feedItemFollowsDb.add({
+                    type: feedItem.data.type,
+                    feedItemId: feedItem.id,
+                    emailSubscribed: true,
+                    pushSubscribed: true,
+                    commonId: currDiscussion.commonId
+                }, lastMessage.ownerId)
+            }
+        }
+    });
