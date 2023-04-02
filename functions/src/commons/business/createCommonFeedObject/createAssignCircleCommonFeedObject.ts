@@ -1,9 +1,11 @@
 import { discussionDb } from "../../../discussion/db"
 import { governanceDb } from "../../../governance/db"
 import { proposalsDb } from "../../../proposals/db/proposals"
+import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES"
 import { FeedObjectTypes } from "../../../shared/interfaces/commons/CommonFeedObject"
 import { CIRCLE_TYPES } from "../../../shared/interfaces/governance/Circles"
 import { AssignCircle } from "../../../shared/interfaces/governance/proposals/AssignCircle"
+import { createEvent } from "../../../util/db/eventDbService"
 import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex"
 import { commonsDb } from "../../db/common"
 import { commonFeedDb } from "../../db/commonFeed"
@@ -36,7 +38,7 @@ export const createAssignCircleCommonFeedObject = async (proposalId: string) => 
                     circleId,
                     true)
 
-            await commonFeedDb.add({
+            const joinCommonFeedItem = await commonFeedDb.add({
                 userId: proposerId,
                 createdAt,
                 data: {
@@ -46,6 +48,12 @@ export const createAssignCircleCommonFeedObject = async (proposalId: string) => 
                 },
                 circleVisibility: []
             }, projectCommon.id)
+
+            await createEvent({
+                type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
+                userId: proposerId,
+                objectIds: [commonId, joinCommonFeedItem?.id || '']
+            })
 
             await commonFeedDb.add({
                 userId: proposerId,
@@ -59,7 +67,7 @@ export const createAssignCircleCommonFeedObject = async (proposalId: string) => 
             }, commonId)
 
         } else {
-            await commonFeedDb.add({
+            const joinCommonFeedItem = await commonFeedDb.add({
                 userId: proposerId,
                 createdAt,
                 data: {
@@ -69,6 +77,12 @@ export const createAssignCircleCommonFeedObject = async (proposalId: string) => 
                 },
                 circleVisibility: discussion.circleVisibility || [],
             }, commonId)
+
+            await createEvent({
+                type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
+                userId: proposerId,
+                objectIds: [commonId, joinCommonFeedItem?.id || '']
+            })
         }
     } catch (e) {
         logger.error("A project circle without common was found", { proposalId, e })

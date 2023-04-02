@@ -1,6 +1,8 @@
 import { discussionDb } from "../../../discussion/db"
 import { proposalsDb } from "../../../proposals/db/proposals"
+import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES"
 import { FeedObjectTypes } from "../../../shared/interfaces/commons/CommonFeedObject"
+import { createEvent } from "../../../util/db/eventDbService"
 import { commonFeedDb } from "../../db/commonFeed"
 
 
@@ -8,7 +10,7 @@ export const createRemoveCircleCommonFeedObject = async (proposalId: string) => 
     const { data: { args: { proposerId, commonId } }, id, createdAt, discussionId } = await proposalsDb.get(proposalId, true)
     const discussion = await discussionDb.getDiscussion(discussionId, true);
 
-    await commonFeedDb.add({
+    const feedItem = await commonFeedDb.add({
         userId: proposerId,
         createdAt,
         data: {
@@ -18,4 +20,10 @@ export const createRemoveCircleCommonFeedObject = async (proposalId: string) => 
         },
         circleVisibility: discussion.circleVisibility || [],
     }, commonId)
+
+    await createEvent({
+        type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
+        userId: proposerId,
+        objectIds: [commonId, feedItem?.id || '']
+    })
 }

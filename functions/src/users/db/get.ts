@@ -1,4 +1,4 @@
-import { User } from '../../shared/interfaces/User';
+import { User } from '../../shared/interfaces/user/User';
 import { ArgumentError, NotFoundError } from '../../util/errors';
 import { UserCollection } from './UserCollection';
 

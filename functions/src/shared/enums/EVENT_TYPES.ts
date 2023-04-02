@@ -108,4 +108,6 @@ export enum EVENT_TYPES {
     COMMON_INVITATION_ACCEPTED = 'commonInvitationAccepted',
     COMMON_INVITATION_DECLINED = 'commonInvitationDeclined',
     COMMON_INVITATION_EXPIRED = 'commonInvitationExpired',
+
+    NEW_FEED_ITEM_CREATED = 'newFeedItemCreated',
 }

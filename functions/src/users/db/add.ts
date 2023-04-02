@@ -1,6 +1,6 @@
 import { Timestamp } from 'firebase-admin/firestore';
 
-import { User } from '../../shared/interfaces/User';
+import { User } from '../../shared/interfaces/user/User';
 import { UserCollection } from './UserCollection';
 import { CommonError } from '../../util/errors';
 import { BaseEntity } from '../../shared/interfaces';

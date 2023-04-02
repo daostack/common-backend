@@ -1,4 +1,4 @@
-import { User } from '../../shared/interfaces/User';
+import { User } from '../../shared/interfaces/user/User';
 import { BaseEntity } from '../../shared/interfaces';
 import { userDb } from '../db';
 import { CommonError } from '../../util/errors';
