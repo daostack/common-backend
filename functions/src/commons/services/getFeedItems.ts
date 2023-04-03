@@ -32,6 +32,7 @@ export const getFeedItems = async ({ commonId, startAfter, limit = 10, userId = 
     const feedItems = (await query.limit(limit).get()).docs.map(item => item.data())
 
     const filteredFeedItems = feedItems.filter(item => {
+        if (common?.pinnedFeedItems && common.pinnedFeedItems.some(pinnedItem => pinnedItem.feedObjectId === item.id)) return false
         if (!isNil(commonMember?.circleIds)) {
             if (item.circleVisibility.length === 0) {
                 return true;
