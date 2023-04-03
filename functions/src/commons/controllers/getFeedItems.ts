@@ -8,10 +8,11 @@ import { commonsServices } from '../services';
 export const getFeedItems = async (req: Request, res: Response, next: NextFunction) => {
     await responseExecutor(
         async () => {
-            const { commonId, startAfter, limit } = await object({
+            const { commonId, startAfter, limit, userId } = await object({
                 commonId: string().uuid().required(),
                 startAfter: string().optional(),
-                limit: number().optional()
+                limit: number().optional(),
+                userId: string()
             }).validate({
                 userId: req.user.uid,
                 commonId: req.params?.commonId,
@@ -30,7 +31,7 @@ export const getFeedItems = async (req: Request, res: Response, next: NextFuncti
                 }
             }
 
-            return await commonsServices.getFeedItems({ commonId, startAfter: startAfterTimestamp || undefined, limit });
+            return await commonsServices.getFeedItems({ commonId, startAfter: startAfterTimestamp || undefined, limit, userId });
         },
         {
             req,
