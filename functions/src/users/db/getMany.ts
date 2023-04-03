@@ -2,7 +2,7 @@ import { Query } from 'firebase-admin/firestore';
 
 import { CommonError } from '../../util/errors';
 import { UserCollection } from './UserCollection';
-import { User } from '../../shared/interfaces/User';
+import { User } from '../../shared/interfaces/user/User';
 import { IGetUsersOptions } from '../../shared/interfaces/IGetUsersOptions';
 
 /**

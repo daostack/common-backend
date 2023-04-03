@@ -14,7 +14,7 @@ const migration = async () => {
     const batches: FirebaseFirestore.WriteBatch[] = [];
 
     const commons = (await db.collection(COLLECTIONS.Commons).get())
-      .docs as any as Common[];
+      .docs.map((doc) => doc.data()) as Common[];
 
     await Promise.all(
       commons.map(async (common) => {

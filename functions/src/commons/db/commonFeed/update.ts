@@ -14,7 +14,7 @@ export const update = async (
 
     if (!commonId) return undefined
 
-    const updatingCommonEntity: { updatedAt?: Timestamp } & CommonFeedObjectUpdate = {
+    const updatingCommonEntity = {
         ...commonFeedObjectUpdate,
     };
 

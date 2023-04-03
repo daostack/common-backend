@@ -1,6 +1,6 @@
 import { db } from '../../util';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { User } from '../../shared/interfaces/User';
+import { User } from '../../shared/interfaces/user/User';
 
 
 export const UserCollection = db.collection(COLLECTIONS.Users)

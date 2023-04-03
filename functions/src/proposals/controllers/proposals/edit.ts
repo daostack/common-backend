@@ -1,0 +1,36 @@
+import { Request, Response, NextFunction } from 'express';
+import * as editProposalArgsService from '../../services/proposals/editArgs';
+import { object, string } from 'yup';
+import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
+import { responseExecutor } from '../../../util';
+import { CommonError } from '../../../util/errors';
+import { proposalsDb } from '../../db/proposals';
+
+
+export const editProposalArgs = async (req: Request, res: Response, next: NextFunction) => {
+    await responseExecutor(
+        async () => {
+            const { proposalId, args } = await object({
+                proposalId: string().uuid().required(),
+                args: editProposalArgsService.editArgsPayload.required()
+            }).validate(req.body)
+            const userId = req.user.uid
+            
+            const proposal = await proposalsDb.get(proposalId, true)
+
+            if (proposal.data.args.proposerId !== userId) throw new CommonError("Unauthorized", { proposalId, userId })
+
+            if (proposal.state !== PROPOSAL_STATE.DISCUSSION &&
+                proposal.state !== PROPOSAL_STATE.VOTING)
+                throw new CommonError("Cant edit proposal thats not in voting or discussion", { proposalId, userId })
+
+            return editProposalArgsService.editProposalArgs(proposal, args);
+        },
+        {
+            req,
+            res,
+            next,
+            successMessage: `Proposal edited`,
+        }
+    );
+};
