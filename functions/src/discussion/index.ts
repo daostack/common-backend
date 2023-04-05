@@ -9,12 +9,15 @@ import {
   createDiscussionMessage,
   updateDiscussionMessage,
   deleteDiscussionMessage,
-  updateVisibility
+  updateVisibility,
+  deleteDiscussionController
 } from './controllers';
 
 const discussions = commonRouter();
 
 discussions.post('/create', createDiscussion);
+
+discussions.delete('/delete/:discussionId', deleteDiscussionController);
 
 discussions.patch('/visibility', updateVisibility);
 
