@@ -9,16 +9,18 @@ type UpdateDiscussionPayload = Partial<
 
 export const updateDiscussion = async (discussionId: string, update: UpdateDiscussionPayload) => {
 
-  const discussionDoc = {
+  const discussionUpdated = {
     ...update,
     updatedAt: Timestamp.now(),
   };
 
-  const discussion = discussionCollection.doc(discussionId)
+  const discussionRef = discussionCollection.doc(discussionId)
+  const discussionSnapshot = await discussionRef.get()
+  const discussion = discussionSnapshot.data();
 
-  if (!(await discussion.get()).exists) throw new NotFoundError(discussionId, 'discussion')
+  if (!discussionSnapshot.exists || discussion?.deletedAt) throw new NotFoundError(discussionId, 'discussion')
 
-  await discussion.set(discussionDoc, { merge: true });
+  await discussionRef.set(discussionUpdated, { merge: true });
 
-  return discussionDoc;
+  return discussionUpdated;
 };

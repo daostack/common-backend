@@ -6,7 +6,7 @@ import { ArgumentError, CommonError } from '../../../util/errors';
 
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
 import { hasPermission } from '../../../users/business';
-import { createCircleAction } from '../../business';
+import { assignCircleToMemberAction, createCircleAction } from '../../business';
 import { createCircleArgs } from '../../../shared/schemas/governance/createCircle';
 import { db } from '../../../settings';
 import { createProjectActionArgs } from '../../../shared/schemas/governance/createProject';
@@ -19,6 +19,7 @@ import { removeCircleFromMemberAction } from '../../business/proposals/removeCir
 import { pinOrUnpinFeedItem } from '../../../shared/schemas/pinOrUnpinFeedItem';
 import { pinOrUnpinFeedItemAction } from '../../../commons/business/pinOrUnpinFeedItemAction';
 import { USER_ROLES } from '../../../shared/enums/USER_ROLES';
+import { assignCircleActionArgs } from '../../../shared/schemas/governance/assignCircle';
 
 
 export const action = async (req: Request, res: Response, next: NextFunction) => {
@@ -71,6 +72,13 @@ export const action = async (req: Request, res: Response, next: NextFunction) =>
             if (type === ACTIONS.PIN_OR_UNPIN_FEED_ITEMS) {
                 const validatedPayload = await pinOrUnpinFeedItem.validate({ ...args, userId: req.user.uid })
                 return await pinOrUnpinFeedItemAction(validatedPayload)
+            }
+
+            if (type === ACTIONS.ASSIGN_CIRCLE) {
+                const validatedPayload = await assignCircleActionArgs.validate({ ...args, userId: req.user.uid })
+                return await db.runTransaction(async transaction => {
+                    return await assignCircleToMemberAction(validatedPayload, transaction)
+                });
             }
 
             throw new ArgumentError("Unimplemented type was used", req.body)
