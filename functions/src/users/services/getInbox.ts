@@ -2,6 +2,7 @@ import { Timestamp } from "firebase-admin/firestore"
 import { commonsDb } from "../../commons/db/common"
 import { userDb } from "../db"
 import { FeedItemFollowsSubcollection } from "../db/feedItemFollows/FeedItemFollowsSubcollection"
+import { commonFeedDb } from "../../commons/db/commonFeed"
 
 export const getInbox = async (userId: string, { startAfter, limit = 10 }: { startAfter: Timestamp | undefined, limit: number | undefined }) => {
     const user = await userDb.get(userId, true)
@@ -24,8 +25,11 @@ export const getInbox = async (userId: string, { startAfter, limit = 10 }: { sta
             parentCommonName = (await commonsDb.get(common.directParent.commonId, false))?.name
         }
 
+        const feedItem = await commonFeedDb.getByObjectId(feedItemFollow.feedItemId, feedItemFollow.commonId, true)
+
         return {
             ...feedItemFollow,
+            feedItem,
             commonName: common?.name,
             parentCommonName,
             commonAvatar: common.image
