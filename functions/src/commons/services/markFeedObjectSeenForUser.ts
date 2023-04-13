@@ -40,17 +40,15 @@ export const markFeedObjectSeenForUser = async ({
         const currentLastSeenObject = feedObjectUserUnique?.lastSeen?.id ? await discussionMessageDb.getDiscussionMessage(feedObjectUserUnique?.lastSeen?.id, false) : null
         const nextLastSeenObject = await discussionMessageDb.getDiscussionMessage(lastSeenId, true)
 
-        if (currentLastSeenObject) {
-            if (dayjs(nextLastSeenObject.createdAt.toDate()).isAfter(currentLastSeenObject.createdAt.toDate())) {
-                await commonFeedObjectUserUniqueDb.update({
-                    lastSeen: {
-                        id: lastSeenId,
-                        type
-                    },
-                    count: 0,
-                    seenOnce: true
-                }, feedObjectId, userId, commonId)
-            }
+        if (!currentLastSeenObject || dayjs(nextLastSeenObject.createdAt.toDate()).isAfter(currentLastSeenObject.createdAt.toDate())) {
+            await commonFeedObjectUserUniqueDb.update({
+                lastSeen: {
+                    id: lastSeenId,
+                    type
+                },
+                count: 0,
+                seenOnce: true
+            }, feedObjectId, userId, commonId)
         }
     } else {
 
