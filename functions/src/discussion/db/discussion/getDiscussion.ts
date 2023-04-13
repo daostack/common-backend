@@ -12,7 +12,6 @@ async function getDiscussion(discussionId: string, throws: boolean) {
   // The discussion must not have deletedAt
   const discussion = await discussionCollection
       .where('id', '==', discussionId)
-      .where('deletedAt', '==', null)
       .get()
       .then((querySnapshot) => {
           if (querySnapshot.empty) return null

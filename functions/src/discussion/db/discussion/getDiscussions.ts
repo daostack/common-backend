@@ -10,7 +10,7 @@ export const getDiscussions = async (options: IGetDiscussionsOptions): Promise<D
     let discussionsQuery: Query = discussionCollection
 
     if (options.commonId) {
-        discussionsQuery = discussionsQuery.where('commonId', '==', options.commonId).where('deletedAt', '==', null)
+        discussionsQuery = discussionsQuery.where('commonId', '==', options.commonId)
     }
 
     return (await discussionsQuery.get()).docs.map((x) => x.data()) as Discussion[]
