@@ -4,13 +4,11 @@ import { CommonFeedSubcollection } from "../db/commonFeed/CommonFeedSubcollectio
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { isNil } from "lodash";
 import { commonsDb } from "../db/common";
-import { isDefined } from "../../util/isDefined";
 
 export const getFeedItems = async ({ commonId, startAfter, limit = 10, userId = '' }: 
     { commonId: string, startAfter?: Timestamp, limit?: number, userId?: string }): Promise<{
     data: {
         feedItems: CommonFeedObject[],
-        pinnedFeedItems: CommonFeedObject[]
     };
     firstDocTimestamp: Timestamp | null;
     lastDocTimestamp: Timestamp | null;
@@ -46,8 +44,6 @@ export const getFeedItems = async ({ commonId, startAfter, limit = 10, userId = 
         }
     })
 
-    const pinnedFeedItems = common.pinnedFeedItems?.map(item => feedItems.find(feedItem => feedItem.id === item.feedObjectId)).filter(isDefined) || [];
-
     const firstDocTimestamp = feedItems[0]?.updatedAt || null;
     const lastDocTimestamp =
         feedItems[feedItems.length - 1]?.updatedAt || null;
@@ -56,7 +52,6 @@ export const getFeedItems = async ({ commonId, startAfter, limit = 10, userId = 
     return {
         data: {
             feedItems: filteredFeedItems,
-            pinnedFeedItems
         },
         firstDocTimestamp,
         lastDocTimestamp,
