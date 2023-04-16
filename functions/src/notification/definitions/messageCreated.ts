@@ -1,3 +1,4 @@
+import { isNil } from "lodash";
 import { commonsDb } from "../../commons/db/common";
 import { discussionMessageDb, discussionDb } from "../../discussion/db";
 import { proposalsDb } from "../../proposals/db/proposals";
@@ -9,14 +10,19 @@ import { Discussion } from "../../shared/interfaces/discussions/Discussion";
 import { DiscussionMessage } from "../../shared/interfaces/discussions/DiscussionMessage";
 import { userDb } from "../../users/db";
 import { getDiscussionMessageLink } from "../../util/getDiscussionMessageLink";
+import { CommonFeedObject } from "../../shared/interfaces/commons/CommonFeedObject";
+import { commonFeedDb } from "../../commons/db/commonFeed";
 
 
 export const messageCreated = {
     data: async (messageId: string) => {
         const discussionMessage = await discussionMessageDb.getDiscussionMessage(messageId, true);
         const discussion = await discussionDb.getDiscussion(discussionMessage.discussionId, true);
+        const proposal = await proposalsDb.get(discussionMessage.discussionId, false);
         const commonId = discussionMessage.commonId
-            || (await proposalsDb.get(discussionMessage.discussionId, true))?.data.args.commonId;
+            || proposal?.data.args.commonId;
+
+        if (isNil(commonId)) throw new Error('commonId not found')
 
         const common = await commonsDb.get(commonId, true)
         const parentCommonName = common?.directParent?.commonId ? (await commonsDb.get(common?.directParent?.commonId, true)).name : '';
@@ -26,6 +32,8 @@ export const messageCreated = {
             : `ProposalScreen/${commonId}/${discussionMessage.discussionId}/1`; // 1 is tabIndex of chats in ProposalScreen
 
         let reciever = undefined;
+
+        const feedItem = await commonFeedDb.get(proposal?.id || discussion.id, commonId, false);
 
         try {
             if (discussionMessage.parentId) {
@@ -43,7 +51,8 @@ export const messageCreated = {
             commonData: (await commonsDb.get(commonId, true)),
             path,
             discussion,
-            parentCommonName
+            parentCommonName,
+            feedItem
         };
     },
     notification: async ({ sender, commonData, path }: {
@@ -58,7 +67,7 @@ export const messageCreated = {
             path
         }
     ),
-    email: async ({ sender, discussionOwner, parentCommonName, commonData, reciever, discussionMessage, discussion }: {
+    email: async ({ sender, discussionOwner, parentCommonName, commonData, reciever, discussionMessage, discussion, feedItem }: {
         sender: User;
         discussionOwner: User;
         commonData: Common;
@@ -66,6 +75,7 @@ export const messageCreated = {
         discussionMessage: DiscussionMessage,
         discussion: Discussion,
         parentCommonName: string
+        feedItem: CommonFeedObject
     }): Promise<IDynamicTemplateArgs[]> => {
         const emailsToSend: IDynamicTemplateArgs[] = []
 
@@ -85,7 +95,7 @@ export const messageCreated = {
                     projectName: parentCommonName ? commonData.name : '',
                     discussionName: discussion.title,
                     replyUser: getUserFullName(sender),
-                    messageLink: getDiscussionMessageLink(discussionMessage.id),
+                    messageLink: `${getDiscussionMessageLink(discussionMessage.id)}?item=${feedItem.id}`,
                     messageContent: discussionMessage.text
                 }
             })
@@ -103,7 +113,7 @@ export const messageCreated = {
                     projectName: parentCommonName ? commonData.name : '',
                     discussionName: discussion.title,
                     otherUserName: getUserFullName(sender),
-                    messageLink: getDiscussionMessageLink(discussionMessage.id),
+                    messageLink: `${getDiscussionMessageLink(discussionMessage.id)}?item=${feedItem.id}`,
                     messageContent: discussionMessage.text
                 }
             })

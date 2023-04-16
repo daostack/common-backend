@@ -1,5 +1,6 @@
 import { getCommonMembersByCircles } from "../../commons/business/getCommonMembersByCircles";
 import { commonsDb } from "../../commons/db/common";
+import { commonFeedDb } from "../../commons/db/commonFeed";
 import { CommonMembersSubcollectionDb } from "../../commons/db/commonMembers";
 import { discussionDb } from "../../discussion/db";
 import { getUserFullName } from "../../reports/utils/getUserFullName";
@@ -7,6 +8,7 @@ import { env } from "../../shared/configs/env";
 import { EMAIL_TEMPLATE_IDS } from "../../shared/enums/EMAIL_TEMPLATES";
 import { User, IDynamicTemplateArgs } from "../../shared/interfaces";
 import { Common } from "../../shared/interfaces/commons/Common";
+import { CommonFeedObject } from "../../shared/interfaces/commons/CommonFeedObject";
 import { CommonMember } from "../../shared/interfaces/commons/CommonMember";
 import { Discussion } from "../../shared/interfaces/discussions/Discussion";
 import { userDb } from "../../users/db";
@@ -27,6 +29,7 @@ export const discussionCreated = {
 
         const parentCommonName = commonData?.directParent?.commonId ? (await commonsDb.get(commonData?.directParent?.commonId, true)).name : '';
 
+        const feedItem = await commonFeedDb.get(discussion.id, commonId, false);
 
         return {
             discussion,
@@ -34,7 +37,8 @@ export const discussionCreated = {
             commonData,
             parentCommonName,
             path,
-            commonMembersByVisibility
+            commonMembersByVisibility,
+            feedItem
         };
     },
     notification: async ({ discussion, creator, commonData, path }: {
@@ -55,13 +59,15 @@ export const discussionCreated = {
         creator,
         commonData,
         parentCommonName,
-        commonMembersByVisibility
+        commonMembersByVisibility,
+        feedItem
     }: {
         discussion: Discussion,
         creator: User,
         commonData: Common,
         parentCommonName: string,
         commonMembersByVisibility: CommonMember[]
+        feedItem: CommonFeedObject
     }): Promise<IDynamicTemplateArgs[]> => {
         const emailsToSend: IDynamicTemplateArgs[] = []
 
@@ -79,7 +85,7 @@ export const discussionCreated = {
                     commonName: parentCommonName ? parentCommonName : commonData.name,
                     projectName: parentCommonName ? commonData.name : '',
                     discussionName: discussion.title,
-                    discussionLink: getDiscussionLink(discussion.id)
+                    discussionLink: `${getDiscussionLink(discussion.id)}?item=${feedItem.id}`
                 }
             })
         }
@@ -101,7 +107,7 @@ export const discussionCreated = {
                             userName: getUserFullName(user),
                             commonName: commonData.name,
                             discussionName: discussion.title,
-                            discussionLink: getDiscussionLink(discussion.id)
+                            discussionLink: `${getDiscussionLink(discussion.id)}?item=${feedItem.id}`
                         }
                     })
                 }
