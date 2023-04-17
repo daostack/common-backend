@@ -5,7 +5,7 @@ import { NextFunction, Request, Response } from 'express'
 import { notEmpty } from '../../util/types'
 import { CommonMembersSubcollectionDb } from '../../commons/db/commonMembers'
 import { sortBy, uniqBy } from 'lodash'
-import { userDb } from '../db'
+import { userDb } from '../../users/db'
 
 export const getDmUsers = async (req: Request, res: Response, next: NextFunction) => {
     await responseExecutor(
