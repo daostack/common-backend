@@ -71,17 +71,17 @@ esac
 
 # Check if the -deploy command-line argument is present
 if [[ $2 == "-deploy" ]]; then
-
+  cd ..
   # Deploy to the appropriate environment based on the branch name
   case $CURRENT_BRANCH in
     dev)
-      firebase deploy --only functions,firestore:indexes,firestore:rules,hosting
+      firebase deploy
       ;;
     staging)
-      firebase deploy --only functions,firestore:indexes,firestore:rules,hosting
+      firebase deploy
       ;;
     production)
-      firebase deploy --only functions,firestore:indexes,firestore:rules,hosting
+      firebase deploy
       ;;
     *)
       echo "Not deploying to Firebase. Branch name does not match an environment."

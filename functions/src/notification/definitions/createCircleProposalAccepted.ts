@@ -1,4 +1,5 @@
 import { commonsDb } from "../../commons/db/common";
+import { commonFeedDb } from "../../commons/db/commonFeed";
 import { CommonMembersSubcollection } from "../../commons/db/commonMembers/CommonMembersSubcollection";
 import { getHighestCircle } from "../../governance/business/getHighestCircle";
 import { governanceDb } from "../../governance/db";
@@ -8,6 +9,7 @@ import { env } from "../../shared/configs/env";
 import { EMAIL_TEMPLATE_IDS } from "../../shared/enums/EMAIL_TEMPLATES";
 import { User, IDynamicTemplateArgs } from "../../shared/interfaces";
 import { Common } from "../../shared/interfaces/commons/Common";
+import { CommonFeedObject } from "../../shared/interfaces/commons/CommonFeedObject";
 import { CommonMember } from "../../shared/interfaces/commons/CommonMember";
 import { CreateCircle } from "../../shared/interfaces/governance/proposals/CreateCircle";
 import { userDb } from "../../users/db";
@@ -29,12 +31,15 @@ export const createCircleProposalAccepted = {
             .where('circleIds', 'array-contains', highestCircle.id).get())
             .docs.map(doc => doc.data())
 
+        const feedItem = await commonFeedDb.get(proposal.id, common.id, false);
+
         return {
             proposer,
             proposal,
             common,
             highestCircleCommonMembers,
-            parentCommonName
+            parentCommonName,
+            feedItem
         }
     },
 
@@ -43,13 +48,15 @@ export const createCircleProposalAccepted = {
         proposal,
         common,
         highestCircleCommonMembers,
-        parentCommonName
+        parentCommonName,
+        feedItem
     }: {
         proposer: User,
         proposal: CreateCircle,
         common: Common,
         highestCircleCommonMembers: CommonMember[],
-        parentCommonName: string
+        parentCommonName: string,
+        feedItem: CommonFeedObject
     }): Promise<IDynamicTemplateArgs[]> => {
 
         const emailsToSend: IDynamicTemplateArgs[] = []
@@ -73,7 +80,7 @@ export const createCircleProposalAccepted = {
                     proposerName: getUserFullName(proposer),
                     proposalTitle: proposal.data.args.title,
                     commonName: common.name,
-                    proposalLink: getProposalLink(proposal.id)
+                    proposalLink: `${getProposalLink(proposal.id)}?item=${feedItem.id}`
                 }
             })
         }
@@ -95,7 +102,7 @@ export const createCircleProposalAccepted = {
                             userName: getUserFullName(user),
                             commonName: parentCommonName ? parentCommonName : common.name,
                             projectName: parentCommonName ? common.name : '',
-                            proposalLink: getProposalLink(proposal.id),
+                            proposalLink: `${getProposalLink(proposal.id)}?item=${feedItem.id}`,
                             proposalName: proposal.data.args.title,
                             proposerName: getUserFullName(proposer),
                             proposalTitle: proposal.data.args.title

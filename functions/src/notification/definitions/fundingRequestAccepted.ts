@@ -1,4 +1,5 @@
 import { commonsDb } from "../../commons/db/common";
+import { commonFeedDb } from "../../commons/db/commonFeed";
 import { CommonMembersSubcollection } from "../../commons/db/commonMembers/CommonMembersSubcollection";
 import { getHighestCircle } from "../../governance/business/getHighestCircle";
 import { governanceDb } from "../../governance/db";
@@ -9,6 +10,7 @@ import { LocaleString, CURRENCIES } from "../../shared/enums/CURRENCIES";
 import { EMAIL_TEMPLATE_IDS } from "../../shared/enums/EMAIL_TEMPLATES";
 import { User, IDynamicTemplateArgs } from "../../shared/interfaces";
 import { Common } from "../../shared/interfaces/commons/Common";
+import { CommonFeedObject } from "../../shared/interfaces/commons/CommonFeedObject";
 import { FundsAllocation } from "../../shared/interfaces/governance/proposals/FundsAllocation";
 import { userDb } from "../../users/db";
 import { getCommonLink } from "../../util/getCommonLink";
@@ -32,12 +34,15 @@ export const fundingRequestAccepted = {
 
         const bccRecepients = await getUserEmails(highestCircleCommonMembers, {})
 
+        const feedItem = await commonFeedDb.get(proposalData.id, commonData.id, false);
+
         return {
             proposalData,
             commonData,
             proposalOwnerData,
             proposalFundsRecipient,
-            bccRecepients
+            bccRecepients,
+            feedItem
         };
     },
     notification: async ({ proposalData, commonData }: {
@@ -51,12 +56,13 @@ export const fundingRequestAccepted = {
             path: `Explore/${commonData.id}/${proposalData.id}`
         };
     },
-    email: ({ proposalOwnerData, proposalData, commonData, proposalFundsRecipient, bccRecepients }: {
+    email: ({ proposalOwnerData, proposalData, commonData, proposalFundsRecipient, bccRecepients, feedItem }: {
         proposalOwnerData: User;
         proposalFundsRecipient: User;
         proposalData: FundsAllocation;
         commonData: Common;
         bccRecepients: string[];
+        feedItem: CommonFeedObject;
     }): IDynamicTemplateArgs[] => {
         const emailsToSend: IDynamicTemplateArgs[] = []
 
@@ -105,7 +111,7 @@ export const fundingRequestAccepted = {
             dynamicTemplateData: {
                 testFlag: testFlag(),
                 commonName: commonData.name,
-                commonLink: getCommonLink(commonData.id),
+                commonLink: `${getCommonLink(commonData.id)}?item=${feedItem.id}`,
                 commonBalance: (commonData.balance.amount / 100).toLocaleString(LocaleString.il, { style: 'currency', currency: CURRENCIES.ILS }),
                 commonId: commonData.id,
                 proposalId: proposalData.id,
