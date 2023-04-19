@@ -5,7 +5,7 @@ import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES"
 import { PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS"
 import { CreateCircle } from "../../../shared/interfaces/governance/proposals/CreateCircle"
 import { CircleIndex, AllowedProposals, CIRCLE_TYPES, CirclesMap } from '../../../shared/interfaces/governance/Circles'
-import { createEventTransactional } from "../../../util/dbutils/eventDbService"
+import { createEventTransactional } from "../../../util/db/eventDbService"
 import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex"
 import { proposalsDb } from "../../db/proposals"
 import { validateCreateCircle } from "./validateCreateCircle"

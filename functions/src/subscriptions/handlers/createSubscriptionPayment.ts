@@ -3,7 +3,7 @@ import * as yup from 'yup';
 import { subscriptionDb } from '../db';
 import { Payment } from '../../shared/interfaces/payments/Payment';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { createEvent } from '../../util/dbutils/eventDbService';
+import { createEvent } from '../../util/db/eventDbService';
 import { handleFailedSubscriptionPayment } from './handleFailedPayment'
 import { handleSuccessfulSubscriptionPayment } from './handleSuccessfulPayment'
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';

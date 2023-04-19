@@ -28,7 +28,7 @@ export * from './commonApp';
 export * from './createErrorResponse';
 export * from './environment';
 export * from './errors';
-export * from './dbutils';
+export * from './db';
 export * from './externalRequestExecutor';
 export * from './getCommonLink';
 export * from './getDiscussionLink';

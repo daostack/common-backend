@@ -6,7 +6,7 @@ import { ISeller } from '../../shared/interfaces/payments/payme/ISeller'
 import { SELLER_STATUSES } from '../../shared/enums/SELLER_STATUSES';
 import { Timestamp } from 'firebase-admin/firestore';
 import { BankAccountDetailsDb } from '../../payments/db/bankAccountDetails'
-import { createEvent } from '../../util/dbutils/eventDbService';
+import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { num } from '../../util/helpers/num'
 

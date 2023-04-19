@@ -1,5 +1,5 @@
 import { commonsDb } from '../db/common';
-import { createEvent } from '../../util/dbutils/eventDbService';
+import { createEvent } from '../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { CommonUpdatePayload } from '../../shared/types/CommonUpdatePayload';
 import { CommonUpdate } from '../../shared/interfaces/commons/Common';

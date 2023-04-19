@@ -9,8 +9,8 @@ import { FUNDING_ALLOCATION_STATUS } from '../../shared/enums/FUNDING_ALLOCATION
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { FundsAllocation } from '../../shared/interfaces/governance/proposals/FundsAllocation';
 import { withdrawBalance } from '../../payments/business/payme/payOut/withdrawBalance';
-import { createEvent } from '../../util/dbutils/eventDbService';
-import { genericWhere } from '../../util/dbutils/genericWhere';
+import { createEvent } from '../../util/db/eventDbService';
+import { genericWhere } from '../../util/db/genericWhere';
 import { Proposal } from '../../shared/interfaces/proposals/Proposal';
 import { ProposalsCollection } from '../db/proposals/ProposalsCollection';
 import { sellerDb } from '../../payments/db/sellers';

@@ -3,7 +3,7 @@ import { sortByCommonNames } from '../utils/sortByCommonNames';
 
 import { userDb } from '../../users/db';
 import { discussionDb } from '../../discussion/db';
-import { genericWhere } from '../../util/dbutils/genericWhere';
+import { genericWhere } from '../../util/db/genericWhere';
 import { CommonsCollection } from '../../commons/db/common/CommonsCollection';
 import { COMMON_STATE } from '../../shared/enums/COMMON_STATE';
 import { CommonMembersSubcollection } from '../../commons/db/commonMembers/CommonMembersSubcollection';

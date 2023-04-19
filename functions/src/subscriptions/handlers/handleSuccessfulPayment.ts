@@ -5,7 +5,7 @@ import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { subscriptionDb } from '../db';
 
 import { addMonth } from '../../util';
-import { createEvent } from '../../util/dbutils/eventDbService';
+import { createEvent } from '../../util/db/eventDbService';
 import { ArgumentError, CommonError } from '../../util/errors';
 import { Payment } from '../../shared/interfaces/payments/Payment';
 import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';

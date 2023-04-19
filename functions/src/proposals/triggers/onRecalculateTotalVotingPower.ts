@@ -7,7 +7,7 @@ import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
 import { IEvent } from '../../shared/interfaces/events/IEvent';
 import { Proposal } from '../../shared/interfaces/proposals/Proposal';
-import { genericWhere } from '../../util/dbutils/genericWhere';
+import { genericWhere } from '../../util/db/genericWhere';
 import { calculateTotalMembersWithVotingRights } from '../business/proposals/calculateTotalMembersWithVotingRights';
 import { proposalsDb } from '../db/proposals';
 import { ProposalsCollection } from '../db/proposals/ProposalsCollection';

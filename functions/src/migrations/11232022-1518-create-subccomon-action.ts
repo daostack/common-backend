@@ -5,7 +5,7 @@ import { db } from "../settings";
 import { COLLECTIONS, SUBCOLLECTIONS } from "../shared/enums/COLLECTIONS";
 import { Governance } from "../shared/interfaces/governance/Governance";
 import { RecursivePartial } from "../shared/utils/RecursivePartial";
-import { genericWhere } from "../util/dbutils/genericWhere";
+import { genericWhere } from "../util/db/genericWhere";
 
 const migration = async () => {
 

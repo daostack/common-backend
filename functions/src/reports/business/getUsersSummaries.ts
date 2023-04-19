@@ -9,7 +9,7 @@ import { discussionMessageDb } from '../../discussion/db';
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
 import { GENDERS } from '../../shared/enums/GENDERS';
 import { CommonError } from '../../util/errors';
-import { genericWhere } from '../../util/dbutils/genericWhere';
+import { genericWhere } from '../../util/db/genericWhere';
 import { ProposalsCollection } from '../../proposals/db/proposals/ProposalsCollection';
 import { PaymentsCollection } from '../../payments/db/payments/PaymentsCollection';
 import { db } from '../../settings';

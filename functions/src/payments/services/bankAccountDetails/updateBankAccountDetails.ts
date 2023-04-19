@@ -10,7 +10,7 @@ import * as _ from 'lodash';
 import { ProposalsCollection } from '../../../proposals/db/proposals/ProposalsCollection';
 import { createSellerDraft } from '../../business/payme/payOut/createSellerDraft';
 import { FUNDING_ALLOCATION_STATUS } from '../../../shared/enums/FUNDING_ALLOCATION_STATUS';
-import { genericWhere } from '../../../util/dbutils/genericWhere';
+import { genericWhere } from '../../../util/db/genericWhere';
 import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
 import { FundsAllocation } from '../../../shared/interfaces/governance/proposals/FundsAllocation';
 import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';

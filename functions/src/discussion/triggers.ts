@@ -4,7 +4,7 @@ import { Discussion } from '../shared/interfaces/discussions/Discussion';
 
 import { COLLECTIONS } from '../shared/enums/COLLECTIONS';
 import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
-import { createEvent } from '../util/dbutils/eventDbService';
+import { createEvent } from '../util/db/eventDbService';
 
 import { countDiscussions } from './business/discussion/countDiscussions';
 import { DiscussionMessage } from '../shared/interfaces/discussions/DiscussionMessage';

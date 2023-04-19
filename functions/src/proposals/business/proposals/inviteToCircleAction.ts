@@ -6,7 +6,7 @@ import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers"
 import { governanceDb } from "../../../governance/db";
 import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES";
 import { INVITATION_STATUS, INVITATION_TYPES } from "../../../shared/interfaces/invitations/Invitation";
-import { createEvent } from "../../../util/dbutils/eventDbService";
+import { createEvent } from "../../../util/db/eventDbService";
 import { CommonError } from "../../../util/errors";
 import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex";
 import { invitationsDb } from "../../db/invitations";

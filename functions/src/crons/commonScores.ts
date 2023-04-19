@@ -4,7 +4,7 @@ import { Timestamp } from 'firebase-admin/firestore';
 import { commonsDb } from '../commons/db/common'
 import { CommonsCollection } from "../commons/db/common/CommonsCollection"
 import { Common } from '../shared/interfaces/commons/Common';
-import { genericWhere } from '../util/dbutils/genericWhere';
+import { genericWhere } from '../util/db/genericWhere';
 import { COMMON_STATE } from '../shared/enums/COMMON_STATE';
 import { CommonMembersSubcollection } from "../commons/db/commonMembers/CommonMembersSubcollection"
 import { num } from '../util/helpers/num';

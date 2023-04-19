@@ -2,7 +2,7 @@ import moment from 'moment';
 import { v4 } from 'uuid';
 import { createSubscriptionPayment } from '../handlers/createSubscriptionPayment';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { createEvent } from '../../util/dbutils/eventDbService';
+import { createEvent } from '../../util/db/eventDbService';
 import { subscriptionDb } from '../db';
 import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
 

@@ -1,7 +1,7 @@
 import { responseExecutor } from '../../../../util/responseExecutor';
 import { CommonError } from '../../../../util/errors';
 import { sellerDb } from '../../../../payments/db/sellers';
-import { createEvent } from '../../../../util/dbutils/eventDbService';
+import { createEvent } from '../../../../util/db/eventDbService';
 import { EVENT_TYPES } from '../../../../shared/enums/EVENT_TYPES';
 import { NextFunction, Request, Response } from 'express';
 import { SELLER_STATUSES } from '../../../../shared/enums/SELLER_STATUSES';

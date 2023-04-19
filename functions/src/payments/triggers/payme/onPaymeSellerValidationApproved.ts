@@ -9,7 +9,7 @@ import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { IEvent } from '../../../shared/interfaces/events/IEvent';
 import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 import { sellerDb } from '../../db/sellers';
-import { genericWhere } from '../../../util/dbutils/genericWhere';
+import { genericWhere } from '../../../util/db/genericWhere';
 import { FundsAllocation } from '../../../shared/interfaces/governance/proposals/FundsAllocation';
 import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
 

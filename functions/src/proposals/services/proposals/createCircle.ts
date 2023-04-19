@@ -3,7 +3,7 @@ import dayjs from 'dayjs';
 import { proposalsDb } from '../../db/proposals';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { CreateCircleArgs } from '../../../shared/schemas/governance/createCircle';
-import { createEvent } from '../../../util/dbutils/eventDbService';
+import { createEvent } from '../../../util/db/eventDbService';
 import { PROPOSALS } from '../../../shared/enums/governance/PROPOSALS';
 import { governanceDb } from '../../../governance/db';
 import { CreateCircle } from '../../../shared/interfaces/governance/proposals/CreateCircle';

@@ -1,5 +1,5 @@
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { createEvent } from '../../util/dbutils/eventDbService';
+import { createEvent } from '../../util/db/eventDbService';
 import { updateSubscription } from '../db/update';
 import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
 

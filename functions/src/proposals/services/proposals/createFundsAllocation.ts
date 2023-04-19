@@ -1,7 +1,7 @@
 import { Timestamp } from 'firebase-admin/firestore';
 import dayjs from 'dayjs';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { createEvent } from '../../../util/dbutils/eventDbService';
+import { createEvent } from '../../../util/db/eventDbService';
 import { ArgumentError, CommonError } from '../../../util/errors';
 import { proposalsDb } from '../../db/proposals';
 import { FundsAllocation } from '../../../shared/interfaces/governance/proposals/FundsAllocation';

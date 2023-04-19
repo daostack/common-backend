@@ -3,7 +3,7 @@ import { sortByCommonNames } from '../utils/sortByCommonNames';
 import { sellerDb } from '../../payments/db/sellers';
 
 import { FundsAllocation } from '../../shared/interfaces/governance/proposals/FundsAllocation';
-import { genericWhere } from '../../util/dbutils/genericWhere';
+import { genericWhere } from '../../util/db/genericWhere';
 import { ProposalsCollection } from '../../proposals/db/proposals/ProposalsCollection';
 import { ALLOCATE_FUNDS_TO } from '../../shared/schemas/governance/fundsAllocation';
 import { PROPOSALS, PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
