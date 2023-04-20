@@ -13,7 +13,8 @@ import { CommonFeedObject } from "../../shared/interfaces/commons/CommonFeedObje
 import { CommonMember } from "../../shared/interfaces/commons/CommonMember";
 import { DeleteCommon } from "../../shared/interfaces/governance/proposals/DeleteCommon";
 import { userDb } from "../../users/db";
-import { getProposalLink } from "../../util/getProposalLink";
+import { getCommonLink } from "../../util/getCommonLink";
+
 import { isValidEmail } from "../utils/getUserEmails";
 
 export const deleteCommonProposalAccepted = {
@@ -79,7 +80,7 @@ export const deleteCommonProposalAccepted = {
                     proposerName: getUserFullName(proposer),
                     proposalTitle: proposal.data.args.title,
                     commonName: common.name,
-                    proposalLink: `${getProposalLink(proposal.id)}?item=${feedItem.id}`
+                    proposalLink: `${getCommonLink(common.id)}?item=${feedItem.id}`
                 }
             })
         }
@@ -101,7 +102,7 @@ export const deleteCommonProposalAccepted = {
                             userName: getUserFullName(user),
                             commonName: parentCommonName ? parentCommonName : common.name,
                             projectName: parentCommonName ? common.name : '',
-                            proposalLink: `${getProposalLink(proposal.id)}?item=${feedItem.id}`,
+                            proposalLink: `${getCommonLink(common.id)}?item=${feedItem.id}`,
                             proposalName: proposal.data.args.title,
                             proposerName: getUserFullName(proposer),
                             proposalTitle: proposal.data.args.title
