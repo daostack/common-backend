@@ -12,6 +12,7 @@ import { CommonFeedObject } from "../../shared/interfaces/commons/CommonFeedObje
 import { CommonMember } from "../../shared/interfaces/commons/CommonMember";
 import { FundsAllocation } from "../../shared/interfaces/governance/proposals/FundsAllocation";
 import { userDb } from "../../users/db";
+import { getCommonLink } from "../../util/getCommonLink";
 
 import { isValidEmail } from "../utils/getUserEmails";
 
@@ -86,7 +87,7 @@ export const fundingRequestCreated = {
                     userName: getUserFullName(proposer),
                     commonName: parentCommonName ? parentCommonName : commonData.name,
                     projectName: parentCommonName ? commonData.name : '',
-                    proposalLink: `${getProposalLink(proposalData.id)}?item=${feedItem.id}`,
+                    proposalLink: `${getCommonLink(commonData.id)}?item=${feedItem.id}`,
                     proposalName: proposalData.data.args.title,
                 }
             })
@@ -108,7 +109,7 @@ export const fundingRequestCreated = {
                         dynamicTemplateData: {
                             userName: getUserFullName(user),
                             commonName: commonData.name,
-                            proposalLink: `${getProposalLink(proposalData.id)}?item=${feedItem.id}`,
+                            proposalLink: `${getCommonLink(commonData.id)}?item=${feedItem.id}`,
                             proposalName: proposalData.data.args.title,
                         }
                     })

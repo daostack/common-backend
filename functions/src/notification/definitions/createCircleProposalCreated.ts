@@ -11,6 +11,7 @@ import { CommonFeedObject } from "../../shared/interfaces/commons/CommonFeedObje
 import { CommonMember } from "../../shared/interfaces/commons/CommonMember";
 import { CreateCircle } from "../../shared/interfaces/governance/proposals/CreateCircle";
 import { userDb } from "../../users/db";
+import { getCommonLink } from "../../util/getCommonLink";
 
 import { isValidEmail } from "../utils/getUserEmails";
 
@@ -71,7 +72,7 @@ export const createCircleProposalCreated = {
                     userName: getUserFullName(proposer),
                     commonName: parentCommonName ? parentCommonName : commonData.name,
                     projectName: parentCommonName ? commonData.name : '',
-                    proposalLink: `${getProposalLink(proposalData.id)}?item=${feedItem.id}`,
+                    proposalLink: `${getCommonLink(commonData.id)}?item=${feedItem.id}`,
                     proposalName: proposalData.data.args.title,
                 }
             })
@@ -93,7 +94,7 @@ export const createCircleProposalCreated = {
                         dynamicTemplateData: {
                             userName: getUserFullName(user),
                             commonName: commonData.name,
-                            proposalLink: `${getProposalLink(proposalData.id)}?item=${feedItem.id}`,
+                            proposalLink: `${getCommonLink(commonData.id)}?item=${feedItem.id}`,
                             proposalName: proposalData.data.args.title,
                         }
                     })
