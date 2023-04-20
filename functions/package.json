@@ -54,7 +54,7 @@
     "@types/express-pino-logger": "^4.0.3",
     "@types/google-libphonenumber": "^7.4.23",
     "@types/json2csv": "^5.0.3",
-    "@types/lodash": "^4.14.192",
+    "@types/lodash": "^4.14.194",
     "@types/mocha": "^10.0.1",
     "@types/node": "^18.15.10",
     "@types/sinon": "^10.0.13",
