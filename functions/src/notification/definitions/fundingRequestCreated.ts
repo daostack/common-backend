@@ -12,7 +12,7 @@ import { CommonFeedObject } from "../../shared/interfaces/commons/CommonFeedObje
 import { CommonMember } from "../../shared/interfaces/commons/CommonMember";
 import { FundsAllocation } from "../../shared/interfaces/governance/proposals/FundsAllocation";
 import { userDb } from "../../users/db";
-import { getProposalLink } from "../../util/getProposalLink";
+
 import { isValidEmail } from "../utils/getUserEmails";
 
 export const fundingRequestCreated = {

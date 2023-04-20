@@ -8,7 +8,7 @@ import { IDynamicTemplateArgs, User } from "../../shared/interfaces";
 import { CommonMember } from "../../shared/interfaces/commons/CommonMember";
 import { AssignCircle } from "../../shared/interfaces/governance/proposals/AssignCircle";
 import { userDb } from "../../users/db";
-import { getProposalLink } from "../../util/getProposalLink";
+
 import { isValidEmail } from "../utils/getUserEmails";
 import { Common } from "../../shared/interfaces/commons/Common";
 import { commonFeedDb } from "../../commons/db/commonFeed";

@@ -11,7 +11,7 @@ import { CommonFeedObject } from "../../shared/interfaces/commons/CommonFeedObje
 import { CommonMember } from "../../shared/interfaces/commons/CommonMember";
 import { Survey } from "../../shared/interfaces/governance/proposals/Survey";
 import { userDb } from "../../users/db";
-import { getProposalLink } from "../../util/getProposalLink";
+
 import { isValidEmail } from "../utils/getUserEmails";
 
 export const surveyCreated = {
