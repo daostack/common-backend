@@ -1,15 +1,17 @@
 import { getCommonMembersByCircles } from "../../commons/business/getCommonMembersByCircles";
 import { commonsDb } from "../../commons/db/common";
+import { commonFeedDb } from "../../commons/db/commonFeed";
 import { proposalsDb } from "../../proposals/db/proposals";
 import { getUserFullName } from "../../reports/utils/getUserFullName";
 import { env } from "../../shared/configs/env";
 import { EMAIL_TEMPLATE_IDS } from "../../shared/enums/EMAIL_TEMPLATES";
 import { IDynamicTemplateArgs, User } from "../../shared/interfaces";
 import { Common } from "../../shared/interfaces/commons/Common";
+import { CommonFeedObject } from "../../shared/interfaces/commons/CommonFeedObject";
 import { CommonMember } from "../../shared/interfaces/commons/CommonMember";
 import { RemoveCircle } from "../../shared/interfaces/governance/proposals/RemoveCircle";
 import { userDb } from "../../users/db";
-import { getProposalLink } from "../../util/getProposalLink";
+
 import { isValidEmail } from "../utils/getUserEmails";
 
 export const removeCircleProposalCreated = {
@@ -27,28 +29,32 @@ export const removeCircleProposalCreated = {
 
         const parentCommonName = commonData?.directParent?.commonId ? (await commonsDb.get(commonData?.directParent?.commonId, true)).name : '';
 
+        const feedItem = await commonFeedDb.get(proposalData.id, commonData.id, false);
+
         return {
             proposalData,
             commonData,
             parentCommonName,
             proposer: (await userDb.get(proposalData.data.args.proposerId, true)),
-            commonMembersInAtLeastOneCircle
+            commonMembersInAtLeastOneCircle,
+            feedItem
         };
     },
 
-    email: async ({ commonData, parentCommonName, proposer, proposalData, commonMembersInAtLeastOneCircle }: {
+    email: async ({ commonData, parentCommonName, proposer, proposalData, commonMembersInAtLeastOneCircle, feedItem }: {
         proposalData: RemoveCircle;
         commonData: Common;
         parentCommonName: string;
         proposer: User;
         commonMembersInAtLeastOneCircle: CommonMember[]
+        feedItem: CommonFeedObject
     }): Promise<IDynamicTemplateArgs[]> => {
 
         const emailsToSend: IDynamicTemplateArgs[] = []
 
         const usedAddresses = new Set<string>()
 
-        const { global: { votingDuration, discussionDuration, quorum } } = proposalData;
+        const { global: { votingDuration, discussionDuration, quorum }, id } = proposalData;
 
         if (votingDuration === 0 && discussionDuration === 0 && quorum === 0) {
             return emailsToSend
@@ -65,7 +71,7 @@ export const removeCircleProposalCreated = {
                     userName: getUserFullName(proposer),
                     commonName: parentCommonName ? parentCommonName : commonData.name,
                     projectName: parentCommonName ? commonData.name : '',
-                    proposalLink: getProposalLink(proposalData.id),
+                    proposalLink: `${getProposalLink(id)}?item=${feedItem.id}`,
                     proposalName: proposalData.data.args.title,
                 }
             })
@@ -87,7 +93,7 @@ export const removeCircleProposalCreated = {
                         dynamicTemplateData: {
                             userName: getUserFullName(user),
                             commonName: commonData.name,
-                            proposalLink: getProposalLink(proposalData.id),
+                            proposalLink: `${getProposalLink(id)}?item=${feedItem.id}`,
                             proposalName: proposalData.data.args.title,
                         }
                     })

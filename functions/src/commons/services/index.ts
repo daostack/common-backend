@@ -8,6 +8,7 @@ import { setSupportersFlow } from './setSupportersFlow';
 import { markFeedObjectSeenForUser } from './markFeedObjectSeenForUser';
 import { acceptRules } from './acceptRules';
 import { getFeedItems } from './getFeedItems';
+import { getPinnedFeedItems } from './getPinnedFeedItems';
 
 export const commonsServices = {
     create,
@@ -19,5 +20,6 @@ export const commonsServices = {
     setSupportersFlow,
     markFeedObjectSeenForUser,
     acceptRules,
-    getFeedItems
+    getFeedItems,
+    getPinnedFeedItems
 };

@@ -71,4 +71,9 @@ export interface Discussion extends BaseEntity {
   hiddenMessageCount?: FieldValue;
 
   predefinedType?: DISCUSSION_PREDEFINED_TYPES;
+
+  /**
+   * If the discussion is deleted, this field will be set to the time of deletion
+   */
+  deletedAt?: Timestamp;
 }

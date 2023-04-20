@@ -37,7 +37,7 @@
     "express-pino-logger": "^7.0.0",
     "firebase": "^9.19.1",
     "firebase-admin": "^11.5.0",
-    "firebase-functions": "^4.2.1",
+    "firebase-functions": "^4.3.0",
     "google-libphonenumber": "^3.2.32",
     "json2csv": "^5.0.7",
     "jszip": "^3.10.1",
@@ -46,7 +46,7 @@
     "pino-pretty": "^10.0.0",
     "redlock": "^5.0.0-beta.2",
     "uuid": "^9.0.0",
-    "yup": "^1.0.2"
+    "yup": "^1.1.1"
   },
   "devDependencies": {
     "@types/chai": "^4.3.4",
@@ -54,16 +54,16 @@
     "@types/express-pino-logger": "^4.0.3",
     "@types/google-libphonenumber": "^7.4.23",
     "@types/json2csv": "^5.0.3",
-    "@types/lodash": "^4.14.191",
+    "@types/lodash": "^4.14.194",
     "@types/mocha": "^10.0.1",
-    "@types/node": "^18.15.10",
+    "@types/node": "^18.15.11",
     "@types/sinon": "^10.0.13",
     "@types/uuid": "^9.0.1",
-    "@typescript-eslint/eslint-plugin": "^5.56.0",
-    "@typescript-eslint/parser": "^5.57.0",
+    "@typescript-eslint/eslint-plugin": "^5.58.0",
+    "@typescript-eslint/parser": "^5.58.0",
     "chai": "^4.3.7",
     "concurrently": "^7.6.0",
-    "eslint": "^8.36.0",
+    "eslint": "^8.38.0",
     "eslint-config-prettier": "^8.8.0",
     "firebase-functions-test": "^3.0.0",
     "husky": "^8.0.3",
@@ -72,7 +72,7 @@
     "prettier": "^2.8.7",
     "sinon": "^15.0.3",
     "ts-node": "^10.9.1",
-    "tsconfig-paths": "^4.1.2",
-    "typescript": "^5.0.3"
+    "tsconfig-paths": "^4.2.0",
+    "typescript": "^5.0.4"
   }
 }
