@@ -11,6 +11,7 @@ import { CommonFeedObject } from "../../shared/interfaces/commons/CommonFeedObje
 import { CommonMember } from "../../shared/interfaces/commons/CommonMember";
 import { RemoveCircle } from "../../shared/interfaces/governance/proposals/RemoveCircle";
 import { userDb } from "../../users/db";
+import { getCommonLink } from "../../util/getCommonLink";
 
 import { isValidEmail } from "../utils/getUserEmails";
 
@@ -54,7 +55,7 @@ export const removeCircleProposalCreated = {
 
         const usedAddresses = new Set<string>()
 
-        const { global: { votingDuration, discussionDuration, quorum }, id } = proposalData;
+        const { global: { votingDuration, discussionDuration, quorum } } = proposalData;
 
         if (votingDuration === 0 && discussionDuration === 0 && quorum === 0) {
             return emailsToSend
@@ -71,7 +72,7 @@ export const removeCircleProposalCreated = {
                     userName: getUserFullName(proposer),
                     commonName: parentCommonName ? parentCommonName : commonData.name,
                     projectName: parentCommonName ? commonData.name : '',
-                    proposalLink: `${getProposalLink(id)}?item=${feedItem.id}`,
+                    proposalLink: `${getCommonLink(commonData.id)}?item=${feedItem.id}`,
                     proposalName: proposalData.data.args.title,
                 }
             })
@@ -93,7 +94,7 @@ export const removeCircleProposalCreated = {
                         dynamicTemplateData: {
                             userName: getUserFullName(user),
                             commonName: commonData.name,
-                            proposalLink: `${getProposalLink(id)}?item=${feedItem.id}`,
+                            proposalLink: `${getCommonLink(commonData.id)}?item=${feedItem.id}`,
                             proposalName: proposalData.data.args.title,
                         }
                     })
