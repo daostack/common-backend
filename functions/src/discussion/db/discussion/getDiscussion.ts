@@ -7,18 +7,22 @@ import { discussionCollection } from './discussionCollection';
 async function getDiscussion(discussionId: string, throws: true): Promise<Discussion | never>;
 async function getDiscussion(discussionId: string, throws: false): Promise<Discussion | undefined>;
 async function getDiscussion(discussionId: string, throws: boolean) {
-  if (!discussionId) throw new ArgumentError('discussionId', discussionId);
+  if (!discussionId) throw new ArgumentError('discussionId', discussionId)
 
+  // The discussion must not have deletedAt
   const discussion = await discussionCollection
-    .doc(discussionId)
-    .get();
+      .where('id', '==', discussionId)
+      .get()
+      .then((querySnapshot) => {
+          if (querySnapshot.empty) return null
+          else return querySnapshot.docs[0]
+      })
 
-  if (throws === true) {
-    if (discussion.exists) return discussion.data() as Discussion
-    else throw new NotFoundError(discussionId, 'discussion');
-  };
+  if (throws === true && discussion === null) {
+      throw new NotFoundError(discussionId, 'discussion')
+  }
 
-  return discussion?.data();
+  return discussion?.data()
 }
 
 export { getDiscussion };

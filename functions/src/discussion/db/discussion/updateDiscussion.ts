@@ -3,20 +3,23 @@ import { discussionCollection } from './discussionCollection';
 import { Discussion } from '../../../shared/interfaces/discussions/Discussion';
 import { NotFoundError } from '../../../util/errors';
 
-type UpdateDiscussionPayload = Partial<Pick<Discussion, 'lastMessage' | 'circleVisibility' | 'hiddenMessageCount'>>
+type UpdateDiscussionPayload = Partial<
+    Pick<Discussion, 'lastMessage' | 'circleVisibility' | 'hiddenMessageCount' | 'title' | 'message'>
+>
 
 export const updateDiscussion = async (discussionId: string, update: UpdateDiscussionPayload) => {
 
-  const discussionDoc = {
+  const discussionUpdated = {
     ...update,
     updatedAt: Timestamp.now(),
   };
 
-  const discussion = discussionCollection.doc(discussionId)
+  const discussionRef = discussionCollection.doc(discussionId)
+  const discussionSnapshot = await discussionRef.get()
 
-  if (!(await discussion.get()).exists) throw new NotFoundError(discussionId, 'discussion')
+  if (!discussionSnapshot.exists) throw new NotFoundError(discussionId, 'discussion')
 
-  await discussion.set(discussionDoc, { merge: true });
+  await discussionRef.set(discussionUpdated, { merge: true });
 
-  return discussionDoc;
+  return discussionUpdated;
 };

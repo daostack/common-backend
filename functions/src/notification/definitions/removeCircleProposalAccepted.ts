@@ -1,4 +1,5 @@
 import { commonsDb } from "../../commons/db/common";
+import { commonFeedDb } from "../../commons/db/commonFeed";
 import { CommonMembersSubcollection } from "../../commons/db/commonMembers/CommonMembersSubcollection";
 import { getHighestCircle } from "../../governance/business/getHighestCircle";
 import { governanceDb } from "../../governance/db";
@@ -8,10 +9,12 @@ import { env } from "../../shared/configs/env";
 import { EMAIL_TEMPLATE_IDS } from "../../shared/enums/EMAIL_TEMPLATES";
 import { User, IDynamicTemplateArgs } from "../../shared/interfaces";
 import { Common } from "../../shared/interfaces/commons/Common";
+import { CommonFeedObject } from "../../shared/interfaces/commons/CommonFeedObject";
 import { CommonMember } from "../../shared/interfaces/commons/CommonMember";
 import { RemoveCircle } from "../../shared/interfaces/governance/proposals/RemoveCircle";
 import { userDb } from "../../users/db";
-import { getProposalLink } from "../../util/getProposalLink";
+import { getCommonLink } from "../../util/getCommonLink";
+
 import { isValidEmail } from "../utils/getUserEmails";
 
 export const removeCircleProposalAccepted = {
@@ -28,12 +31,16 @@ export const removeCircleProposalAccepted = {
             .where('circleIds', 'array-contains', highestCircle.id).get())
             .docs.map(doc => doc.data())
 
+        const feedItem = await commonFeedDb.get(proposal.id, common.id, false);
+
+
         return {
             proposer,
             proposal,
             common,
             highestCircleCommonMembers,
-            parentCommonName
+            parentCommonName,
+            feedItem
         }
     },
 
@@ -42,13 +49,15 @@ export const removeCircleProposalAccepted = {
         proposal,
         common,
         highestCircleCommonMembers,
-        parentCommonName
+        parentCommonName,
+        feedItem
     }: {
         proposer: User,
         proposal: RemoveCircle,
         common: Common,
         highestCircleCommonMembers: CommonMember[],
         parentCommonName: string
+        feedItem: CommonFeedObject
     }): Promise<IDynamicTemplateArgs[]> => {
 
         const emailsToSend: IDynamicTemplateArgs[] = []
@@ -72,7 +81,7 @@ export const removeCircleProposalAccepted = {
                     proposerName: getUserFullName(proposer),
                     proposalTitle: proposal.data.args.title,
                     commonName: common.name,
-                    proposalLink: getProposalLink(proposal.id)
+                    proposalLink: `${getCommonLink(common.id)}?item=${feedItem.id}`
                 }
             })
         }
@@ -94,7 +103,7 @@ export const removeCircleProposalAccepted = {
                             userName: getUserFullName(user),
                             commonName: parentCommonName ? parentCommonName : common.name,
                             projectName: parentCommonName ? common.name : '',
-                            proposalLink: getProposalLink(proposal.id),
+                            proposalLink: `${getCommonLink(common.id)}?item=${feedItem.id}`,
                             proposalName: proposal.data.args.title,
                             proposerName: getUserFullName(proposer),
                             proposalTitle: proposal.data.args.title

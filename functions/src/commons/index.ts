@@ -16,7 +16,8 @@ import {
   setSupportersFlow,
   markFeedObjectSeenForUser,
   acceptRules,
-  getFeedItems
+  getFeedItems,
+  getPinnedFeedItems
 } from './controllers';
 
 const commonsRouter = commonRouter();
@@ -42,6 +43,8 @@ commonsRouter.post('/leave', leave);
 commonsRouter.post('/set-supporters-flow', setSupportersFlow);
 
 commonsRouter.post('/accept-rules', acceptRules);
+
+commonsRouter.get('/:commonId/pinned-feed-items', getPinnedFeedItems);
 
 export const commonsApp = functions
   .runWith({ ...RUNTIME_OPTIONS })

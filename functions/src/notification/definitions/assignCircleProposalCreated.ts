@@ -8,9 +8,12 @@ import { IDynamicTemplateArgs, User } from "../../shared/interfaces";
 import { CommonMember } from "../../shared/interfaces/commons/CommonMember";
 import { AssignCircle } from "../../shared/interfaces/governance/proposals/AssignCircle";
 import { userDb } from "../../users/db";
-import { getProposalLink } from "../../util/getProposalLink";
+
 import { isValidEmail } from "../utils/getUserEmails";
 import { Common } from "../../shared/interfaces/commons/Common";
+import { commonFeedDb } from "../../commons/db/commonFeed";
+import { CommonFeedObject } from "../../shared/interfaces/commons/CommonFeedObject";
+import { getCommonLink } from "../../util/getCommonLink";
 
 export const assignCircleProposalCreated = {
     data: async (objectId: string) => {
@@ -27,21 +30,25 @@ export const assignCircleProposalCreated = {
 
         const parentCommonName = commonData?.directParent?.commonId ? (await commonsDb.get(commonData?.directParent?.commonId, true)).name : '';
 
+        const feedItem = await commonFeedDb.get(proposalData.id, commonData.id, false);
+
         return {
             proposalData,
             commonData,
             parentCommonName,
             proposer: (await userDb.get(proposalData.data.args.proposerId, true)),
-            commonMembersInAtLeastOneCircle
+            commonMembersInAtLeastOneCircle,
+            feedItem
         };
     },
 
-    email: async ({ commonData, parentCommonName, proposer, proposalData, commonMembersInAtLeastOneCircle }: {
+    email: async ({ commonData, parentCommonName, proposer, proposalData, commonMembersInAtLeastOneCircle, feedItem }: {
         proposalData: AssignCircle;
         commonData: Common;
         parentCommonName: string;
         proposer: User;
-        commonMembersInAtLeastOneCircle: CommonMember[]
+        commonMembersInAtLeastOneCircle: CommonMember[];
+        feedItem: CommonFeedObject;
     }): Promise<IDynamicTemplateArgs[]> => {
 
         const emailsToSend: IDynamicTemplateArgs[] = []
@@ -65,7 +72,7 @@ export const assignCircleProposalCreated = {
                     userName: getUserFullName(proposer),
                     commonName: parentCommonName ? parentCommonName : commonData.name,
                     projectName: parentCommonName ? commonData.name : '',
-                    proposalLink: getProposalLink(proposalData.id),
+                    proposalLink: `${getCommonLink(commonData.id)}?item=${feedItem.id}`,
                     proposalName: proposalData.data.args.title,
                 }
             })
@@ -88,7 +95,7 @@ export const assignCircleProposalCreated = {
                         dynamicTemplateData: {
                             userName: getUserFullName(user),
                             commonName: commonData.name,
-                            proposalLink: getProposalLink(proposalData.id),
+                            proposalLink: `${getCommonLink(commonData.id)}?item=${feedItem.id}`,
                             proposalName: proposalData.data.args.title,
                         }
                     })

@@ -9,3 +9,4 @@ export { setSupportersFlow } from './setSupportersFlow';
 export { markFeedObjectSeenForUser } from './markFeedObjectSeenForUser';
 export { acceptRules } from './acceptRules';
 export { getFeedItems } from './getFeedItems';
+export { getPinnedFeedItems } from './getPinnedFeedItems';
