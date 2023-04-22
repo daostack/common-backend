@@ -46,7 +46,10 @@ export const sendMailDynamicTemplate = async (
     return
   }
 
-  const from = env.mail.sender
+  const from = {
+    email: env.mail.sender,
+    name: 'Common'
+  }
 
   const templateName = getEnumKeyByEnumValue(EMAIL_TEMPLATE_IDS, templateId)
 
