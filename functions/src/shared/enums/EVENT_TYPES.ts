@@ -110,4 +110,6 @@ export enum EVENT_TYPES {
     COMMON_INVITATION_EXPIRED = 'commonInvitationExpired',
 
     NEW_FEED_ITEM_CREATED = 'newFeedItemCreated',
+
+    CHAT_MESSAGE_CREATED = 'chatMessageCreated',
 }
