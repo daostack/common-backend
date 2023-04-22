@@ -17,7 +17,6 @@ export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS }).fir
         const currDiscussion = update.after.data() as Discussion;
         const prevDiscussion = update.before.data() as Discussion;
 
-        const feedItem = await commonFeedDb.get(currDiscussion?.proposalId || currDiscussion.id, currDiscussion.commonId, false);
 
         let messageContent: CommonFeedObject['data']['lastMessage'] = undefined;
         let lastMessage: DiscussionMessage | undefined = undefined;
@@ -33,38 +32,42 @@ export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS }).fir
             logger.error('onDiscussionUpdated: couldnt get last message', err)
         }
 
-        if (currDiscussion?.proposalId) {
-            await proposalsDb.update(currDiscussion.proposalId, { updatedAt: currDiscussion.updatedAt })
-            await commonFeedDb.update(
-                { updatedAt: currDiscussion.updatedAt, ...(messageContent && { data: { lastMessage: messageContent } }) },
-                currDiscussion.proposalId, currDiscussion.commonId)
+        const feedItem = await commonFeedDb.get(currDiscussion?.proposalId ?? currDiscussion.id, currDiscussion.commonId, false);
 
-            if (lastMessage && feedItem) {
-                await feedItemFollowsDb.add({
-                    type: feedItem.data.type,
-                    feedItemId: feedItem.id,
-                    emailSubscribed: true,
-                    pushSubscribed: true,
-                    commonId: currDiscussion.commonId
-                }, lastMessage.ownerId)
-            }
-        } else {
-            await commonFeedDb.update(
-                {
-                    circleVisibility: currDiscussion?.circleVisibility || [],
-                    updatedAt: currDiscussion.updatedAt,
-                    ...(messageContent && { data: { lastMessage: messageContent } })
-                },
-                currDiscussion.id, currDiscussion.commonId)
+        if (feedItem) {
+            if (currDiscussion?.proposalId) {
+                await proposalsDb.update(currDiscussion.proposalId, { updatedAt: currDiscussion.updatedAt })
+                await commonFeedDb.update(
+                    { updatedAt: currDiscussion.updatedAt, ...(messageContent && { data: { lastMessage: messageContent } }) },
+                    currDiscussion.proposalId, currDiscussion.commonId)
 
-            if (lastMessage && feedItem) {
-                await feedItemFollowsDb.add({
-                    type: feedItem.data.type,
-                    feedItemId: feedItem.id,
-                    emailSubscribed: true,
-                    pushSubscribed: true,
-                    commonId: currDiscussion.commonId
-                }, lastMessage.ownerId)
+                if (lastMessage && feedItem) {
+                    await feedItemFollowsDb.add({
+                        type: feedItem.data.type,
+                        feedItemId: feedItem.id,
+                        emailSubscribed: true,
+                        pushSubscribed: true,
+                        commonId: currDiscussion.commonId
+                    }, lastMessage.ownerId)
+                }
+            } else {
+                await commonFeedDb.update(
+                    {
+                        circleVisibility: currDiscussion?.circleVisibility || [],
+                        updatedAt: currDiscussion.updatedAt,
+                        ...(messageContent && { data: { lastMessage: messageContent } })
+                    },
+                    currDiscussion.id, currDiscussion.commonId)
+
+                if (lastMessage && feedItem) {
+                    await feedItemFollowsDb.add({
+                        type: feedItem.data.type,
+                        feedItemId: feedItem.id,
+                        emailSubscribed: true,
+                        pushSubscribed: true,
+                        commonId: currDiscussion.commonId
+                    }, lastMessage.ownerId)
+                }
             }
         }
     });
