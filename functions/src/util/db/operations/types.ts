@@ -24,6 +24,3 @@ export type DbOperationConfig =
   | TransactionOperationConfig
   | BatchOperationConfig;
 
-export type RWOperationConfig =
-  | NonAtomicOperationConfig
-  | TransactionOperationConfig;
