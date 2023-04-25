@@ -2,12 +2,11 @@ import { InferType, array, object, string } from 'yup';
 import { responseExecutor } from '../../util';
 import { chatService } from '../services'
 import { NextFunction, Request, Response } from 'express';
-import { userDb } from '../../users/db';
 
 export const createChatChannelValidationSchema = object({
     userId: string().required(),
-    name: string().required(),
-    description: string().required(),
+    name: string().default(''),
+    description: string().default(''),
     participants: array().of(string().defined()).default([]),
 })
 
@@ -26,10 +25,6 @@ export const createChatChannel = async (req: Request, res: Response, next: NextF
                 description,
                 participants: new Set([...participants, userId]),
             });
-
-            await Promise.all(validated.participants.map(async (participant) => {
-                await userDb.get(participant, true)
-            }))
 
             return await chatService.createChatChannel(validated);
         },

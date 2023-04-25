@@ -1,7 +1,29 @@
+import { CommonMembersSubcollectionDb } from "../../commons/db/commonMembers";
+import { db } from "../../settings";
+import { SUBCOLLECTIONS } from "../../shared/enums/COLLECTIONS";
+import { userDb } from "../../users/db";
+import { CommonError } from "../../util/errors";
 import { CreateChatChannelValidated } from "../controllers/createChatChannel";
 import { chatChannelDb } from "../db/chatChannel";
 
 export const createChatChannel = async ({ userId, participants, description, name }: CreateChatChannelValidated) => {
+
+    const commonsUserMemberAt =
+        (await db.collectionGroup(SUBCOLLECTIONS.Members)
+            .where('userId', '==', userId)
+            .get()).docs.map(ref => ref.ref.path.split('/')[1])
+
+    await Promise.all(participants.map(async (participant) => {
+        await userDb.get(participant, true)
+    }))
+
+    await Promise.all(participants.map(async (participant) => {
+        if (!commonsUserMemberAt.find(async commonId => {
+            return await CommonMembersSubcollectionDb.get({ commonId, userId: participant }, false)
+        })) {
+            throw new CommonError('User is not a member of one of your commons', { userId: participant })
+        }
+    }))
 
     return await chatChannelDb.add({
         name,
