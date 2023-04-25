@@ -23,6 +23,7 @@ export enum COLLECTIONS {
     SupportersFlowTracker = 'supportersFlowTracker',
     Invitations = 'invitations',
     PaymentLinks = 'paymentLinks',
+    ChatChannel = 'chatChannel',
 }
 
 export enum SUBCOLLECTIONS {
@@ -30,5 +31,7 @@ export enum SUBCOLLECTIONS {
     Votes = 'votes',
     CommonFeed = 'commonFeed',
     CommonFeedObjectUserUnique = 'commonFeedObjectUserUnique',
-    FeedItemFollows = 'feedItemFollows'
+    FeedItemFollows = 'feedItemFollows',
+    ChatMessages = 'chatMessages',
+    ChatMessagesUserUnique = 'chatMessagesUserUnique',
 }
