@@ -12,7 +12,7 @@ import { CommonFeedObject } from "../../shared/interfaces/commons/CommonFeedObje
 import { CommonMember } from "../../shared/interfaces/commons/CommonMember";
 import { Discussion } from "../../shared/interfaces/discussions/Discussion";
 import { userDb } from "../../users/db";
-import { getDiscussionLink } from "../../util/getDiscussionLink";
+import { getCommonLink } from "../../util/getCommonLink";
 import { isValidEmail } from "../utils/getUserEmails";
 
 export const discussionCreated = {
@@ -85,7 +85,7 @@ export const discussionCreated = {
                     commonName: parentCommonName ? parentCommonName : commonData.name,
                     projectName: parentCommonName ? commonData.name : '',
                     discussionName: discussion.title,
-                    discussionLink: `${getDiscussionLink(discussion.id)}?item=${feedItem.id}`
+                    discussionLink: `${getCommonLink(commonData.id)}?item=${feedItem.id}`
                 }
             })
         }
@@ -107,7 +107,7 @@ export const discussionCreated = {
                             userName: getUserFullName(user),
                             commonName: commonData.name,
                             discussionName: discussion.title,
-                            discussionLink: `${getDiscussionLink(discussion.id)}?item=${feedItem.id}`
+                            discussionLink: `${getCommonLink(commonData.id)}?item=${feedItem.id}`
                         }
                     })
                 }

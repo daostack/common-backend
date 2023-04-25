@@ -9,9 +9,9 @@ import { Common } from "../../shared/interfaces/commons/Common";
 import { Discussion } from "../../shared/interfaces/discussions/Discussion";
 import { DiscussionMessage } from "../../shared/interfaces/discussions/DiscussionMessage";
 import { userDb } from "../../users/db";
-import { getDiscussionMessageLink } from "../../util/getDiscussionMessageLink";
 import { CommonFeedObject } from "../../shared/interfaces/commons/CommonFeedObject";
 import { commonFeedDb } from "../../commons/db/commonFeed";
+import { getCommonLink } from "../../util/getCommonLink";
 
 
 export const messageCreated = {
@@ -95,7 +95,7 @@ export const messageCreated = {
                     projectName: parentCommonName ? commonData.name : '',
                     discussionName: discussion.title,
                     replyUser: getUserFullName(sender),
-                    messageLink: `${getDiscussionMessageLink(discussionMessage.id)}?item=${feedItem.id}`,
+                    messageLink: `${getCommonLink(commonData.id)}?item=${feedItem.id}&message=${discussionMessage.id}`,
                     messageContent: discussionMessage.text
                 }
             })
@@ -113,7 +113,7 @@ export const messageCreated = {
                     projectName: parentCommonName ? commonData.name : '',
                     discussionName: discussion.title,
                     otherUserName: getUserFullName(sender),
-                    messageLink: `${getDiscussionMessageLink(discussionMessage.id)}?item=${feedItem.id}`,
+                    messageLink: `${getCommonLink(commonData.id)}?item=${feedItem.id}&message=${discussionMessage.id}`,
                     messageContent: discussionMessage.text
                 }
             })
