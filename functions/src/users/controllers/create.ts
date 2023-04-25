@@ -2,10 +2,11 @@ import { responseExecutor } from '../../util/responseExecutor';
 import { createUserValidationSchema } from '../../shared/schemas/createUser';
 import { usersService } from '../services';
 import { getAuth } from 'firebase-admin/auth';
-import { CommonError, UnauthorizedError } from '../../util/errors';
-import { userDb } from '../db';
+import { UnauthorizedError } from '../../util/errors';
 import { NextFunction, Request, Response } from 'express';
 import { ENVIRONMENTS } from '../../shared/enums/ENVIRONMENTS';
+import { db } from '../../settings';
+import { DbOperationType } from '../../util/db/operations';
 
 export const createUser = async (req: Request, res: Response, next: NextFunction) => {
       await responseExecutor(
@@ -27,11 +28,14 @@ export const createUser = async (req: Request, res: Response, next: NextFunction
 
                   if (!userId) throw new UnauthorizedError(req, { userId })
 
-                  if (await userDb.get(userId, false)) throw new CommonError("user already exists", { userId })
-
                   const validatedUser = await createUserValidationSchema.validate(req.body);
 
-                  return await usersService.create({ ...validatedUser, inboxCounter: 0, email, uid: userId });
+                  return await db.runTransaction(async (transaction) => {
+                        return usersService.create(
+                              { ...validatedUser, inboxCounter: 0, email, uid: userId },
+                              { type: DbOperationType.Transaction, transaction }
+                        );
+                  });
             }, {
             req,
             res,
