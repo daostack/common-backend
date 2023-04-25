@@ -5,3 +5,4 @@ export { updateChatChannel } from './updateChatChannel';
 export { getChatChannel } from './getChatChannel';
 export { getChatChannelMessages } from './getChatChannelMessages';
 export { markChatMessageSeen } from './markChatMessageSeen';
+export { getDmUsers } from './getDmUsers';

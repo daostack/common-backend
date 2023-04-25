@@ -12,10 +12,13 @@ import {
     updateChatChannel,
     getChatChannel,
     getChatChannelMessages,
-    markChatMessageSeen
+    markChatMessageSeen,
+    getDmUsers
 } from './controllers';
 
 const chatRouter = commonRouter();
+
+chatRouter.get('/users', getDmUsers);
 
 chatRouter.post('/channel', createChatChannel);
 
