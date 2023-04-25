@@ -1,6 +1,6 @@
 | Endpoint                                                | Method | Description                                  | Should Use Transaction | Is Using Transaction |
 | ------------------------------------------------------- | ------ | -------------------------------------------- | ---------------------- | -------------------- |
-| /users/create                                           | POST   | Creates a user                               | Yes                    | N/A                  |
+| /users/create                                           | POST   | Creates a user                               | Yes                    | Yes                  |
 | /users/follow-feed-item                                 | POST   | Follows a feed item                          | Yes                    | N/A                  |
 | /users/update                                           | PUT    | Updates a user                               | Yes                    | N/A                  |
 | /users/delete                                           | PUT    | Marks a user as deleted                      | Yes                    | N/A                  |
