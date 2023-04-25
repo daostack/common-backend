@@ -40,16 +40,6 @@ export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS }).fir
                 await commonFeedDb.update(
                     { updatedAt: currDiscussion.updatedAt, ...(messageContent && { data: { lastMessage: messageContent } }) },
                     currDiscussion.proposalId, currDiscussion.commonId)
-
-                if (lastMessage && feedItem) {
-                    await feedItemFollowsDb.add({
-                        type: feedItem.data.type,
-                        feedItemId: feedItem.id,
-                        emailSubscribed: true,
-                        pushSubscribed: true,
-                        commonId: currDiscussion.commonId
-                    }, lastMessage.ownerId)
-                }
             } else {
                 await commonFeedDb.update(
                     {
@@ -58,16 +48,19 @@ export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS }).fir
                         ...(messageContent && { data: { lastMessage: messageContent } })
                     },
                     currDiscussion.id, currDiscussion.commonId)
+            }
 
-                if (lastMessage && feedItem) {
-                    await feedItemFollowsDb.add({
-                        type: feedItem.data.type,
-                        feedItemId: feedItem.id,
-                        emailSubscribed: true,
-                        pushSubscribed: true,
-                        commonId: currDiscussion.commonId
-                    }, lastMessage.ownerId)
-                }
+            if (lastMessage && feedItem) {
+                await feedItemFollowsDb.add(
+                    {
+                    type: feedItem.data.type,
+                    feedItemId: feedItem.id,
+                    emailSubscribed: true,
+                    pushSubscribed: true,
+                    commonId: currDiscussion.commonId,
+                    },
+                    lastMessage.ownerId
+                );
             }
         }
     });
