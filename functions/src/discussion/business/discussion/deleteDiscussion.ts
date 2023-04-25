@@ -1,3 +1,4 @@
+import { commonFeedDb } from "../../../commons/db/commonFeed";
 import { proposalsDb } from "../../../proposals/db/proposals";
 import { ACTIONS } from "../../../shared/enums/governance/ACTIONS";
 import { PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS";
@@ -15,10 +16,14 @@ export const deleteDiscussion = async (discussion: Discussion, governance: Gover
         });
     }
 
-    hasPermission({ commonMember, circles: governance.circles, key: ACTIONS.HIDE_OR_UNHIDE_DISCUSSION }, true);
+    if (discussion.ownerId !== commonMember.userId) {
+        hasPermission({ commonMember, circles: governance.circles, key: ACTIONS.HIDE_OR_UNHIDE_DISCUSSION }, true);
+    }
 
     if (discussion.proposalId) {
-        hasPermission({ commonMember, circles: governance.circles, key: ACTIONS.HIDE_OR_UNHIDE_PROPOSAL }, true);
+        if (discussion.ownerId !== commonMember.userId) {
+            hasPermission({ commonMember, circles: governance.circles, key: ACTIONS.HIDE_OR_UNHIDE_PROPOSAL }, true);
+        }
 
         const proposal = await proposalsDb.get(discussion.proposalId, true);
         if (proposal.state !== PROPOSAL_STATE.DISCUSSION && proposal.state !== PROPOSAL_STATE.VOTING) {
@@ -28,5 +33,8 @@ export const deleteDiscussion = async (discussion: Discussion, governance: Gover
         }
     }
 
-    await discussionDb.deleteDiscussion(discussion.id);
+    await Promise.all([
+        commonFeedDb.delete(discussion.proposalId || discussion.id, discussion.commonId),
+        discussionDb.deleteDiscussion(discussion.id),
+    ]);
 };
