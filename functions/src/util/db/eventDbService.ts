@@ -5,10 +5,11 @@ import { db } from '../index';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { IEvent } from '../../shared/interfaces/events/IEvent';
 import { BaseEntity } from '../../shared/interfaces';
+import { setOperation } from './operations/set';
 
 export const eventCollection = db.collection(COLLECTIONS.Events);
 
-export const createEvent = async (doc: Omit<IEvent, keyof BaseEntity>) => {
+export const createEvent = async (doc: Omit<IEvent, keyof BaseEntity>, config?: DbOperationConfig) => {
   const eventDoc: IEvent = {
     ...doc,
     id: v4(),
@@ -17,9 +18,7 @@ export const createEvent = async (doc: Omit<IEvent, keyof BaseEntity>) => {
     updatedAt: Timestamp.fromDate(new Date())
   };
 
-  await eventCollection
-    .doc(eventDoc.id)
-    .set(eventDoc);
+  await setOperation(config, eventCollection.doc(eventDoc.id), eventDoc);
 
   return eventDoc;
 };

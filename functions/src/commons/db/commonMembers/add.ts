@@ -2,13 +2,14 @@ import { Timestamp } from 'firebase-admin/firestore';
 import { v4 } from "uuid";
 import { CommonMembersSubcollection } from "./CommonMembersSubcollection";
 import { CommonMember } from '../../../shared/interfaces/commons/CommonMember';
+import { DbOperationConfig, setOperation } from '../../../util/db/operations';
 
 interface AddCommonMember {
     commonId: string,
     commonMember: Omit<CommonMember, 'joinedAt' | 'id'>
 }
 
-export const add = async ({ commonId, commonMember }: AddCommonMember) => {
+export const add = async ({ commonId, commonMember }: AddCommonMember, config?: DbOperationConfig) => {
 
     const id = v4()
 
@@ -18,7 +19,7 @@ export const add = async ({ commonId, commonMember }: AddCommonMember) => {
         ...commonMember
     }
 
-    await CommonMembersSubcollection(commonId).doc(id).set(memberDoc);
+    await setOperation(config, CommonMembersSubcollection(commonId).doc(id),memberDoc);
 
     return memberDoc;
 }

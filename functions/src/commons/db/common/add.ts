@@ -5,9 +5,11 @@ import { Common } from '../../../shared/interfaces/commons/Common';
 
 import { CommonsCollection } from './CommonsCollection';
 import { BaseEntity } from '../../../shared/interfaces';
+import { DbOperationConfig, setOperation } from '../../../util/db/operations';
+import { CommonError } from '../../../util/errors';
 
 
-export const add = async (common: Omit<Common, keyof BaseEntity>) => {
+export const add = async (common: Omit<Common, keyof BaseEntity>, config?: DbOperationConfig) => {
   const id = v4();
 
   const commonDoc = {
@@ -17,7 +19,11 @@ export const add = async (common: Omit<Common, keyof BaseEntity>) => {
     id
   };
 
-  await CommonsCollection.doc(id).set(commonDoc);
+  try {
+    await setOperation(config, CommonsCollection.doc(id), commonDoc);
+  } catch (err) {
+    throw new CommonError('Could not create a user', err);
+  }
 
   return commonDoc;
 };

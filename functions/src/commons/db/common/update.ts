@@ -1,4 +1,5 @@
 import { Timestamp, Transaction } from 'firebase-admin/firestore';
+import { DbOperationConfig, updateOperation } from '../../../util/db/operations';
 import { CommonUpdate } from '../../../shared/interfaces/commons/Common';
 import { CommonsCollection } from "./CommonsCollection"
 
@@ -9,7 +10,7 @@ import { CommonsCollection } from "./CommonsCollection"
  *
  * @param common - The updated common
  */
-export const update = async (common: CommonUpdate, commonId: string, setUpdatedAt = true): Promise<CommonUpdate> => {
+export const update = async (common: CommonUpdate, commonId: string, setUpdatedAt = true, config?: DbOperationConfig): Promise<CommonUpdate> => {
     delete common.balance;
     delete common.reservedBalance;
     delete common.raised;
@@ -20,9 +21,7 @@ export const update = async (common: CommonUpdate, commonId: string, setUpdatedA
 
     if (setUpdatedAt) updatingCommonEntity.updatedAt = Timestamp.now(),
 
-        await CommonsCollection
-            .doc(commonId)
-            .update(updatingCommonEntity);
+    await updateOperation(config, CommonsCollection.doc(commonId), updatingCommonEntity)
 
     return updatingCommonEntity;
 };

@@ -8,13 +8,14 @@ import { COMMON_STATE } from '../../shared/enums/COMMON_STATE';
 import { validatedAnCreateGovernance } from '../../governance/business/validatedAnCreateGovernance';
 
 import { getGovernanceMVPTemplate } from '../../util/templates/governanceMVPTemplate'
-import { addCommonMember } from '../business';
+import { unsafeAddCommonMember } from '../business';
 import { governanceService } from '../../governance/services';
 import { CommonError } from '../../util/errors';
 import { CURRENCIES } from '../../shared/enums/CURRENCIES';
+import { DbOperationConfig } from '../../util/db/operations';
 
 
-export const create = async (payload: CreateCommonPayload) => {
+export const create = async (payload: CreateCommonPayload, config?: DbOperationConfig) => {
     const {
         name,
         image,
@@ -61,7 +62,7 @@ export const create = async (payload: CreateCommonPayload) => {
 
             directParent: null
 
-        });
+        }, config);
 
         const govTemplate = getGovernanceMVPTemplate()
 
@@ -79,17 +80,17 @@ export const create = async (payload: CreateCommonPayload) => {
         logger.notice(govTemplate)
         const structuredGovernance = await validatedAnCreateGovernance(common.id, govTemplate, unstructuredRules)
 
-        const governance = await governanceService.create(structuredGovernance)
+        const governance = await governanceService.create(structuredGovernance, config)
 
         const circleIds = Object.values(governance.circles).map(circle => circle.id)
 
-        await addCommonMember(common, userId, circleIds, true)
-
+        await unsafeAddCommonMember(common, userId, circleIds, true, config)
+        
         await createEvent({
             userId,
             objectId: common.id,
             type: EVENT_TYPES.COMMON_CREATED,
-        });
+        }, config);
 
         return { ...common, governanceId: governance.id }
     }
