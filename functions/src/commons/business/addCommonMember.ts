@@ -24,7 +24,7 @@ export const unsafeAddCommonMember = async(
       }
     }, config)
 
-  await commonsDb.update({ memberCount: common.memberCount + 1 }, common.id, config)
+  await commonsDb.update({ memberCount: common.memberCount + 1 }, common.id,  true, config)
 
   await createEvent({
     userId,

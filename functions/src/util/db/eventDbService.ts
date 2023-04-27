@@ -6,6 +6,7 @@ import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { IEvent } from '../../shared/interfaces/events/IEvent';
 import { BaseEntity } from '../../shared/interfaces';
 import { setOperation } from './operations/set';
+import { DbOperationConfig } from './operations';
 
 export const eventCollection = db.collection(COLLECTIONS.Events);
 
