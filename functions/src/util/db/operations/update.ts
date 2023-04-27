@@ -42,7 +42,11 @@ export async function updateOperation<T extends DocumentData>(
   if (!config || config.type ===DbOperationType.NonAtomic) {
     return ref.update(data, precondition);
   } else if (config.type === DbOperationType.Transaction) {
-    return config.transaction.update(ref, data, precondition)
+    if (precondition) { 
+      return config.transaction.update(ref, data, precondition) 
+    } else {
+      return config.transaction.update(ref, data)
+    }
   } else if (config.type === DbOperationType.Batch) {
     return config.batch.update(ref, data, precondition);
   } else {

@@ -15,7 +15,7 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
             const validatedPayload = await createCommonDataValidationScheme.validate(payload);
 
             return db.runTransaction(async (transaction) => {
-                commonsServices.create(validatedPayload, { type: DbOperationType.Transaction, transaction })
+                return commonsServices.create(validatedPayload, { type: DbOperationType.Transaction, transaction })
             })
         },
         {
