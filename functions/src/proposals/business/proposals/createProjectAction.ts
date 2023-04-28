@@ -48,7 +48,7 @@ export const createProjectAction = async (args: CreateProjectActionArgs, config:
 
     newCircleArgsCopy.circleDefinition.type = CIRCLE_TYPES.project;
 
-    if (config.type !== DbOperationType.NonAtomic) throw new Error('Method can only be called as part of a transaction');
+    if (config.type !== DbOperationType.Transaction) throw new Error('Method can only be called as part of a transaction');
     const _config = config as unknown as TransactionOperationConfig;
     if (!_config.transaction) throw new Error('Method can only be called as part of a transaction');
 

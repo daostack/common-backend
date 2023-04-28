@@ -58,7 +58,7 @@ export const action = async (req: Request, res: Response, next: NextFunction) =>
             if (type === ACTIONS.CREATE_PROJECT) {
                 const validatedPayload = await createProjectActionArgs.validate({ ...args, userId: req.user.uid })
                 return db.runTransaction(async transaction => {
-                    createProjectAction(validatedPayload, { type: DbOperationType.Transaction, transaction})
+                    return createProjectAction(validatedPayload, { type: DbOperationType.Transaction, transaction})
                 })
             }
 
