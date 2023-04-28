@@ -1,15 +1,15 @@
+import { merge } from "lodash";
 import { faker } from "@faker-js/faker";
 
 import { createProjectAction } from "../../proposals/business/proposals/createProjectAction";
 
 import { HttpConnector } from "../http.connector";
-import { merge } from "lodash";
 import { ACTIONS } from "../../shared/enums/governance/ACTIONS";
 import { Common } from "../../shared/interfaces/commons/Common";
 import { CIRCLE_TYPES } from "../../shared/interfaces/governance/Circles";
 import { CreateProjectActionArgs } from "../../shared/schemas/governance/createProject";
-import { CreateCommonPayload } from "../../shared/types/CreateCommonPayload";
 import { UnstructuredRulesCreate } from "../../shared/schemas/governance/governanceTemplate/unstructuredRules";
+import { CreateCommonPayload } from "../../shared/types/CreateCommonPayload";
 
 export type RecursivePartial<T> = {
   [P in keyof T]?: T[P] extends (infer U)[]
@@ -19,34 +19,34 @@ export type RecursivePartial<T> = {
     : T[P];
 };
 
+export const DEFAULT_COMMON: CreateCommonPayload = {
+  userId: "",
+  name: faker.company.name(),
+  image: faker.image.imageUrl(),
+  byline: faker.company.bs(),
+  description: faker.company.bs(),
+  links: [],
+  video: {
+    value: faker.internet.url(),
+    title: faker.company.bs(),
+  },
+  gallery: [],
+  tags: [],
+  searchable: false,
+  useTemplate: true,
+  unstructuredRules: [],
+  memberAdmittanceOptions: {
+    minFeeMonthly: null,
+    minFeeOneTime: null,
+    paymentMustGoThrough: true,
+  },
+};
+
 export const createCommon = async (
   _common: Partial<CreateCommonPayload>,
   http: HttpConnector
 ): Promise<Common> => {
-  const def: CreateCommonPayload = {
-    userId: "",
-    name: faker.company.name(),
-    image: faker.image.imageUrl(),
-    byline: faker.company.bs(),
-    description: faker.company.bs(),
-    links: [],
-    video: {
-      value: faker.internet.url(),
-      title: faker.company.bs(),
-    },
-    gallery: [],
-    tags: [],
-    searchable: false,
-    useTemplate: true,
-    unstructuredRules: [],
-    memberAdmittanceOptions: {
-      minFeeMonthly: null,
-      minFeeOneTime: null,
-      paymentMustGoThrough: true,
-    },
-  };
-
-  const common = merge(def, _common);
+  const common = merge(DEFAULT_COMMON, _common);
 
   return http.post("/commons/create", common);
 };
@@ -54,6 +54,10 @@ export const createCommon = async (
 export type CreateProjectResult = Awaited<
   ReturnType<typeof createProjectAction>
 >;
+
+export const leaveCommon = async (commonId: string, http: HttpConnector) => {
+  return http.post("/commons/leave", { commonId, userId: "" });
+};
 
 export const createProject = async (
   commonId: string,
