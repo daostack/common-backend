@@ -40,7 +40,11 @@ export async function updateOperation<T extends DocumentData>(
   precondition?: Precondition
 ) {
   if (!config || config.type ===DbOperationType.NonAtomic) {
-    return ref.update(data, precondition);
+    if (precondition) { 
+      return ref.update(data, precondition);
+    } else {
+      return ref.update(data);
+    }
   } else if (config.type === DbOperationType.Transaction) {
     if (precondition) { 
       return config.transaction.update(ref, data, precondition) 
@@ -48,7 +52,11 @@ export async function updateOperation<T extends DocumentData>(
       return config.transaction.update(ref, data)
     }
   } else if (config.type === DbOperationType.Batch) {
-    return config.batch.update(ref, data, precondition);
+    if (precondition) { 
+      return config.batch.update(ref, data, precondition); 
+    } else {
+      return config.batch.update(ref, data); 
+    }
   } else {
     throw new Error("Operation type not supported");
   }
