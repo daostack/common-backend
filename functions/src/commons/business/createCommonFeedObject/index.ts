@@ -1,5 +1,6 @@
 
 
+import { DbOperationConfig } from '../../../util/db/operations';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { createAssignCircleCommonFeedObject } from './createAssignCircleCommonFeedObject';
 import { createCreateCircleCommonFeedObject } from './createCreateCircleCommonFeedObject';
@@ -11,11 +12,11 @@ import { createProjectCreatedCommonFeedObject } from './createProjectCreatedComm
 import { createRemoveCircleCommonFeedObject } from './createRemoveCircleCommonFeedObject';
 import { createSurveyCommonFeedObject } from './createSurveyCommonFeedObject';
 
-export const createCommonFeedObject = async (type: EVENT_TYPES, objectId: string) => {
+export const createCommonFeedObject = async (type: EVENT_TYPES, objectId: string, config?: DbOperationConfig) => {
 
     if (!objectId || !type) throw { error: "Missing args", functionName: "createCommonFeedObject", args: { type, objectId } };
 
-    if (type === EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_CREATED) return await createRemoveCircleCommonFeedObject(objectId)
+    if (type === EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_CREATED) return await createRemoveCircleCommonFeedObject(objectId, )
 
     if (type === EVENT_TYPES.ASSIGN_CIRCLE_PROPOSAL_CREATED) return await createAssignCircleCommonFeedObject(objectId)
 
@@ -27,7 +28,7 @@ export const createCommonFeedObject = async (type: EVENT_TYPES, objectId: string
 
     if (type === EVENT_TYPES.FUNDING_REQUEST_CREATED) return await createFundsAllocationCommonFeedObject(objectId)
 
-    if (type === EVENT_TYPES.PROJECT_CREATED) return await createProjectCreatedCommonFeedObject(objectId)
+    if (type === EVENT_TYPES.PROJECT_CREATED) return await createProjectCreatedCommonFeedObject(objectId, config)
 
     if (type === EVENT_TYPES.PAYMENT_CONFIRMED) return await createPayInCommonFeedObject(objectId)
 

@@ -20,6 +20,7 @@ import { pinOrUnpinFeedItem } from '../../../shared/schemas/pinOrUnpinFeedItem';
 import { pinOrUnpinFeedItemAction } from '../../../commons/business/pinOrUnpinFeedItemAction';
 import { USER_ROLES } from '../../../shared/enums/USER_ROLES';
 import { assignCircleActionArgs } from '../../../shared/schemas/governance/assignCircle';
+import { DbOperationType } from '../../../util/db/operations';
 
 
 export const action = async (req: Request, res: Response, next: NextFunction) => {
@@ -43,7 +44,7 @@ export const action = async (req: Request, res: Response, next: NextFunction) =>
             if (type === ACTIONS.CREATE_CIRCLE) {
                 const validatedPayload = await createCircleArgs.validate({ ...args, proposerId: req.user.uid })
                 return await db.runTransaction(async transaction => {
-                    return await createCircleAction(validatedPayload, transaction)
+                    return await createCircleAction(validatedPayload, { type: DbOperationType.Transaction, transaction })
                 });
             }
 
@@ -56,7 +57,9 @@ export const action = async (req: Request, res: Response, next: NextFunction) =>
 
             if (type === ACTIONS.CREATE_PROJECT) {
                 const validatedPayload = await createProjectActionArgs.validate({ ...args, userId: req.user.uid })
-                return await createProjectAction(validatedPayload)
+                return db.runTransaction(async transaction => {
+                    createProjectAction(validatedPayload, { type: DbOperationType.Transaction, transaction})
+                })
             }
 
             if (type === ACTIONS.INVITE_TO_CIRCLE) {
@@ -77,7 +80,7 @@ export const action = async (req: Request, res: Response, next: NextFunction) =>
             if (type === ACTIONS.ASSIGN_CIRCLE) {
                 const validatedPayload = await assignCircleActionArgs.validate({ ...args, userId: req.user.uid })
                 return await db.runTransaction(async transaction => {
-                    return await assignCircleToMemberAction(validatedPayload, transaction)
+                    return await assignCircleToMemberAction(validatedPayload, { type: DbOperationType.Transaction, transaction })
                 });
             }
 

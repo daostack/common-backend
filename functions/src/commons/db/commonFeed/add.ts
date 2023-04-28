@@ -3,9 +3,10 @@ import { Timestamp } from 'firebase-admin/firestore';
 import { BaseEntity } from '../../../shared/interfaces';
 import { CommonFeedSubcollection } from './CommonFeedSubcollection';
 import { CommonFeedObject } from '../../../shared/interfaces/commons/CommonFeedObject';
+import { DbOperationConfig, setOperation } from '../../../util/db/operations';
 
 
-export const add = async (commonFeedObject: Omit<CommonFeedObject, keyof Omit<BaseEntity, 'createdAt'>>, commonId: string) => {
+export const add = async (commonFeedObject: Omit<CommonFeedObject, keyof Omit<BaseEntity, 'createdAt'>>, commonId: string, config?: DbOperationConfig) => {
     if (!commonId) return undefined
 
     const id = v4();
@@ -17,7 +18,7 @@ export const add = async (commonFeedObject: Omit<CommonFeedObject, keyof Omit<Ba
         id
     };
 
-    await CommonFeedSubcollection(commonId).doc(id).set(commonFeedObjectDoc);
+    await setOperation(config, CommonFeedSubcollection(commonId).doc(id), commonFeedObjectDoc);
 
     return commonFeedObjectDoc;
 };

@@ -1,4 +1,5 @@
 import { Timestamp } from 'firebase-admin/firestore';
+import { DbOperationType } from '../../util/db/operations';
 import { addCommonMember } from '../../commons/business';
 import { commonsDb } from '../../commons/db/common';
 import { db } from "../../settings";
@@ -18,7 +19,7 @@ export const completeInvitationService = async (invitation: InvitationTypes, acc
                 const circleInvitation = invitation as CircleInvitation
 
                 await db.runTransaction(async transaction => {
-                    await assignCircleToMemberAction({ circleId: circleInvitation.circleId, commonId: circleInvitation.commonId, userId: circleInvitation.inviteeId }, transaction)
+                    await assignCircleToMemberAction({ circleId: circleInvitation.circleId, commonId: circleInvitation.commonId, userId: circleInvitation.inviteeId }, {type: DbOperationType.Transaction, transaction})
                 })
 
                 await invitationsDb.update(invitation.id, {

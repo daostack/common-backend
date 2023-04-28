@@ -2,16 +2,15 @@ import { CommonsCollection } from './CommonsCollection';
 import { ArgumentError, NotFoundError } from '../../../util/errors';
 import { Transaction } from 'firebase-admin/firestore';
 import { Common } from '../../../shared/interfaces/commons/Common';
+import { DbOperationConfig, getOperation } from '../../../util/db/operations';
 
 
-async function get(commonId: string, throws: true): Promise<Common | never>;
-async function get(commonId: string, throws: false): Promise<Common | undefined>;
-async function get(commonId: string, throws: boolean) {
+async function get(commonId: string, throws: true, config?: DbOperationConfig): Promise<Common | never>;
+async function get(commonId: string, throws: false, config?: DbOperationConfig): Promise<Common | undefined>;
+async function get(commonId: string, throws: boolean, config?: DbOperationConfig) {
     if (!commonId) throw new ArgumentError('commonId', commonId);
 
-    const common = await CommonsCollection
-        .doc(commonId)
-        .get();
+    const common = await getOperation(config, CommonsCollection.doc(commonId))
 
     if (throws === true) {
         if (common.exists) return common.data() as Common

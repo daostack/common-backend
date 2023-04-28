@@ -2,6 +2,7 @@ import { Transaction } from 'firebase-admin/firestore';
 import { CommonMembersSubcollection } from "./CommonMembersSubcollection";
 import { CommonMember } from "../../../shared/interfaces/commons/CommonMember";
 import { ArgumentError, CommonError } from "../../../util/errors";
+import { DbOperationConfig, queryOperation } from '../../../util/db/operations';
 
 
 interface GetCommonMemberQuery {
@@ -10,15 +11,15 @@ interface GetCommonMemberQuery {
 }
 
 
-async function get(payload: GetCommonMemberQuery, throws: true): Promise<CommonMember | never>;
-async function get(payload: GetCommonMemberQuery, throws: false): Promise<CommonMember | undefined>;
-async function get(payload: GetCommonMemberQuery, throws: boolean) {
+async function get(payload: GetCommonMemberQuery, throws: true, config?: DbOperationConfig): Promise<CommonMember | never>;
+async function get(payload: GetCommonMemberQuery, throws: false, config?: DbOperationConfig): Promise<CommonMember | undefined>;
+async function get(payload: GetCommonMemberQuery, throws: boolean, config?: DbOperationConfig) {
 
     const { commonId, userId } = payload;
 
     if (!userId || !commonId) throw new ArgumentError("Get common member", { userId, commonId })
 
-    const [commonMember] = (await CommonMembersSubcollection(commonId).where("userId", '==', userId).get()).docs
+    const [commonMember] = (await queryOperation(config, CommonMembersSubcollection(commonId).where("userId", '==', userId))).docs
 
     if (throws === true) {
         if (commonMember?.exists) return commonMember.data() as CommonMember

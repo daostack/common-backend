@@ -9,6 +9,7 @@ import { isCommonMember } from '../../commons/business';
 import { db } from '../../settings';
 import { CommonError } from '../../util/errors';
 import { assignCircleToMemberAction } from '../../proposals/business';
+import { DbOperationType } from '../../util/db/operations';
 
 
 
@@ -49,7 +50,7 @@ export const addCommonMembersToProject = async (req: Request, res: Response, nex
             await db.runTransaction(async transaction => {
                 await Promise.all(commonMembersToAddSet.map(async commonMemberId => {
                     if (!await isCommonMember(projectSubcommon.id, commonMemberId, false)) {
-                        await assignCircleToMemberAction({ commonId: common.id, userId: commonMemberId, circleId: projectCircleId }, transaction)
+                        await assignCircleToMemberAction({ commonId: common.id, userId: commonMemberId, circleId: projectCircleId }, {type: DbOperationType.Transaction, transaction})
                     }
                 }))
             })

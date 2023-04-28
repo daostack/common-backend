@@ -16,16 +16,16 @@ import { setCircleByBinaryIndex, SET_CIRCLES_BINARY_ACTION } from "../../../util
 import { circleIndexGuard } from "../../../util/circleIndexGuard"
 import { AssignCircle } from "../../../shared/interfaces/governance/proposals/AssignCircle"
 import { CreateCircleActionArgs } from "../../../shared/schemas/governance/createCircle"
-import { Transaction } from 'firebase-admin/firestore';
 import { C, proposalValidationAndFormat } from "../../../governance/business/proposalValidationAndFormat"
 import { assignCircleProposalDefinition, removeCircleProposalDefinition } from "../../../shared/schemas/governance/governanceTemplate/proposals"
 import { isDefined } from "../../../util/isDefined"
+import { DbOperationType, TransactionOperationConfig } from "../../../util/db/operations"
 
 
-export const createCircleAction = async (args: CreateCircleActionArgs, transaction: Transaction) => {
+export const createCircleAction = async (args: CreateCircleActionArgs, config: TransactionOperationConfig) => {
     const { circleDefinition, existingCircleChanges, commonId, includeInProposals, type } = args
 
-    const governance = await governanceDb.transactional.get({ commonId, transaction }, true)
+    const governance = await governanceDb.transactional.get({ commonId, transaction: config.transaction }, true)
 
     const allCircleNames = Object.values(governance.circles).map(circle => circle.name.toLowerCase())
 
@@ -235,7 +235,7 @@ export const createCircleAction = async (args: CreateCircleActionArgs, transacti
         })
     } as RecursivePartial<Proposals>
 
-    await governanceDb.transactional.update(transaction, governance.id, {
+    await governanceDb.transactional.update(config.transaction, governance.id, {
         circles: modifiedCircles,
         proposals: newProposals
     })
@@ -253,7 +253,7 @@ export const executeCreateCircleProposal = async (proposalId: string) => {
 
             const { data: { args } } = proposal
 
-            await createCircleAction(args, transaction)
+            await createCircleAction(args, { type: DbOperationType.Transaction, transaction })
 
             await proposalsDb.transactional.update(transaction, proposal.id, { state: PROPOSAL_STATE.COMPLETED })
 

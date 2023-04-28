@@ -14,9 +14,10 @@ import { findGovCircleWithIndex } from '../../util/helpers/findGovCircleWithInde
 import { governanceDb } from '../../governance/db';
 import { CURRENCIES } from '../../shared/enums/CURRENCIES';
 import { getProjectTemplate } from '../../util/templates/projectTemplate';
+import { DbOperationConfig, queryOperation } from '../../util/db/operations';
 
 
-export const createSubcommon = async (payload: CreateSubCommonPayload) => {
+export const createSubcommon = async (payload: CreateSubCommonPayload, config?: DbOperationConfig) => {
     const {
         userId,
         circleId,
@@ -62,33 +63,33 @@ export const createSubcommon = async (payload: CreateSubCommonPayload) => {
             circleId
         }
 
-    });
+    }, config);
 
     const structuredGovernance = await validatedAnCreateGovernance(common.id, getProjectTemplate(), unstructuredRules)
 
-    const governance = await governanceService.create(structuredGovernance)
+    const governance = await governanceService.create(structuredGovernance, config)
 
     const circleIds = Object.values(governance.circles).map(circle => circle.id)
 
-    const parentGovernance = await governanceDb.get({ commonId }, true)
+    const parentGovernance = await governanceDb.get({ commonId }, true, config)
 
     findGovCircleWithIndex(parentGovernance.circles, circleId)
 
-    const parentCommonCircleMembers = (await CommonMembersSubcollection(commonId).where('circleIds', 'array-contains', circleId).get()).docs.map(mod => mod.data())
+    const parentCommonCircleMembers = (await queryOperation(config, CommonMembersSubcollection(commonId).where('circleIds', 'array-contains', circleId))).docs.map(mod => mod.data())
 
     const commonMembersToAdd = [...new Set([...parentCommonCircleMembers.map(member => member.userId), common.founderId])]
 
     await Promise.all(commonMembersToAdd.map(async uid => {
-        await addCommonMember(common, uid, circleIds, true)
+        await addCommonMember(common, uid, circleIds, true, config)
     }))
 
-    await commonsDb.update({ memberCount: parentCommonCircleMembers.length }, common.id)
+    await commonsDb.update({ memberCount: parentCommonCircleMembers.length }, common.id, true, config)
 
     await createEvent({
         userId,
         objectId: common.id,
         type: EVENT_TYPES.COMMON_CREATED,
-    });
+    }, config);
 
     return { ...common, memberCount: parentCommonCircleMembers.length, governanceId: governance.id }
 

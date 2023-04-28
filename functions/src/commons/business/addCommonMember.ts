@@ -37,8 +37,9 @@ export const addCommonMember = async (
   common: Common,
   userId: string,
   circleIds: string[],
-  rulesAccepted: boolean
+  rulesAccepted: boolean,
+  config?: DbOperationConfig
 ) => {
-  if (await isCommonMember(common.id, userId, false)) throw new ArgumentError("Already a common member", userId)
-  unsafeAddCommonMember(common, userId, circleIds, rulesAccepted);
+  if (await isCommonMember(common.id, userId, false, config)) throw new ArgumentError("Already a common member", userId)
+  unsafeAddCommonMember(common, userId, circleIds, rulesAccepted, config);
 };
