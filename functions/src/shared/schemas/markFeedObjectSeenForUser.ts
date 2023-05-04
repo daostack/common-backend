@@ -6,11 +6,11 @@ export const markFeedObjectSeenForUser = object({
 
     commonId: string().uuid().required(),
 
-    lastSeenId: string().uuid().required(),
+    lastSeenId: string().uuid(),
 
     userId: string().required(),
 
-    type: string().oneOf(Object.values(LastSeenEntity)).defined().required(),
+    type: string().oneOf(Object.values(LastSeenEntity)),
 
 }).noUnknown(true)
 
