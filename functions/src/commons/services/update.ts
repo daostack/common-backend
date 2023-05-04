@@ -16,14 +16,14 @@ export const update = async (payload: CommonUpdatePayload): Promise<CommonUpdate
     const common = await commonsDb.get(payload.commonId, true)
 
     if (payload.changes?.name && common.directParent?.commonId) {
-        const updatedName = payload.changes.name
-        const existingCommonWithName = await CommonsCollection
-            .orderBy("name")
-            .where("directParent.commonId", "==", common.directParent?.commonId)
-            .where("name", ">=", updatedName.toUpperCase())
-            .where("name", "<=", updatedName.toLowerCase() + "\uf8ff").get()
+        const existingCommons = await CommonsCollection.orderBy('name')
+            .where('directParent.commonId', '==', common.directParent?.commonId)
+            .get()
+            .then((result) => result.docs.map((doc) => doc.data()))
 
-        if (existingCommonWithName.docs.length) {
+        const updatedName = payload.changes.name.toLowerCase();
+        const hasExistingCommonWithName = existingCommons.some(common => common.name.toLowerCase() === updatedName);
+        if (hasExistingCommonWithName) {
             throw new CommonError(`common name ${updatedName} already exists`, { statusCode: 409 })
         }
     }
