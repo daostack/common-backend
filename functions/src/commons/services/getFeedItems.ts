@@ -7,6 +7,8 @@ import { commonsDb } from "../db/common";
 import { CommonError } from "../../util/errors";
 import { db } from "../../settings";
 import { COLLECTIONS, SUBCOLLECTIONS } from "../../shared/enums/COLLECTIONS";
+import { PinnedFeedItem } from "../../shared/schemas/pinOrUnpinFeedItem";
+import { isDefined } from "../../util/isDefined";
 
 export const getFeedItems = async ({ commonId, startAfter, limit = 10, userId = '', includeSubCommonsFeedItems }:
     { commonId: string, startAfter?: Timestamp, limit?: number, userId?: string, includeSubCommonsFeedItems: boolean }): Promise<{
@@ -53,23 +55,31 @@ export const getFeedItems = async ({ commonId, startAfter, limit = 10, userId = 
         return { ...data, commonId };
     });
 
-    const filteredFeedItems = feedItems.filter(async item => {
-        const common = await commonsDb.get(item.commonId, true);
+    const pinnedFeedItemsCache: Record<string, PinnedFeedItem[]> = {}
+
+    const filteredFeedItems: CommonFeedObject[] = (await Promise.all(feedItems.map(async item => {
+        let commonFeedItems = pinnedFeedItemsCache[item.commonId];
+
+        if (isNil(commonFeedItems)) {
+            commonFeedItems = (await commonsDb.get(item.commonId, true))?.pinnedFeedItems ?? [];
+            pinnedFeedItemsCache[item.commonId] = commonFeedItems;
+        }
         const commonMember = await CommonMembersSubcollectionDb.get({ commonId: item.commonId, userId }, false);
 
-        if (common?.pinnedFeedItems && common.pinnedFeedItems.some(pinnedItem => pinnedItem.feedObjectId === item.id)) return false
+        if (commonFeedItems.some(pinnedItem => pinnedItem.feedObjectId === item.id)) return undefined
+
         if (!isNil(commonMember?.circleIds)) {
             if (item.circleVisibility.length === 0) {
-                return true;
-            } else {
-                return item.circleVisibility.some((circleId: string) => commonMember?.circleIds.includes(circleId));
+                return item;
+            } else if (item.circleVisibility.some((circleId: string) => commonMember?.circleIds.includes(circleId))) {
+                return item;
             }
         } else {
             if (item.circleVisibility.length === 0) {
-                return true;
+                return item;
             }
         }
-    })
+    }))).filter(isDefined)
 
     const firstDocTimestamp = feedItems[0]?.updatedAt || null;
     const lastDocTimestamp =
