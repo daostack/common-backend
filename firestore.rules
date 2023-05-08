@@ -60,5 +60,17 @@ service cloud.firestore {
     match /supporters/{supportersFlowId} {
     	allow read;
     }
+
+    match /chatChannel/{chatChannelId} {
+      allow read: if request.auth != null && request.auth.uid in get(/databases/$(database)/documents/chatChannel/$(chatChannelId)).data.participants;
+    }
+
+    match /chatChannel/{chatChannelId}/chatMessages/{chatMessageId} {
+      allow read: if request.auth != null && request.auth.uid in get(/databases/$(database)/documents/chatChannel/$(chatChannelId)).data.participants;
+    }
+
+    match /chatChannel/{chatChannelId}/chatMessages/{chatMessageId}/chatMessagesUserUnique/{chatMessagesUserUniqueId} {
+      allow read: if request.auth != null && request.auth.uid == get(/databases/$(database)/documents/chatChannel/$(chatChannelId)/chatMessages/$(chatMessageId)/chatMessagesUserUnique/$(chatMessagesUserUniqueId)).data.userId;
+    }
   }
 }

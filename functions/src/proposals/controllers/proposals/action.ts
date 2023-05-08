@@ -37,7 +37,7 @@ export const action = async (req: Request, res: Response, next: NextFunction) =>
                 const governance = await governanceDb.get({ commonId: args.commonId }, true)
                 isAllowed = Boolean(hasPermission({ commonMember, circles: governance.circles, key: type }))
             }
-          
+
             if (!isAllowed) throw new CommonError("User not allowed", { type, commonId: args.commonId })
 
             if (type === ACTIONS.CREATE_CIRCLE) {
@@ -75,7 +75,7 @@ export const action = async (req: Request, res: Response, next: NextFunction) =>
             }
 
             if (type === ACTIONS.ASSIGN_CIRCLE) {
-                const validatedPayload = await assignCircleActionArgs.validate({ ...args, userId: req.user.uid })
+                const validatedPayload = await assignCircleActionArgs.validate({ ...args })
                 return await db.runTransaction(async transaction => {
                     return await assignCircleToMemberAction(validatedPayload, transaction)
                 });
