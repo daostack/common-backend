@@ -97,6 +97,7 @@ export enum EVENT_TYPES {
 
     //deletion
     DISCUSSION_DELETED = 'discussionDeleted',
+    COMMON_FEED_ITEM_DELETED = 'commonFeedItemFeleted',
 
     USER_COMPLETED_SUPPORTERS_FLOW = 'userCompletedSupportersFlow',
 
