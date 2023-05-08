@@ -12,7 +12,7 @@ export const createDiscussionMessageService = async (payload: CreateDiscussionMe
     await Promise.all(payload.mentions.map(async uid => isCommonMember(payload.commonId, uid, true)))
 
     const discussionMessage = await discussionMessageDb.addDiscussionMessage({
-        text: payload.text,
+        text: payload.text ?? '',
         ownerId: payload.ownerId,
         commonId: payload.commonId,
         discussionId: payload.discussionId,
