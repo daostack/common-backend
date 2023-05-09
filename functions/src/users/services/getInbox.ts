@@ -3,7 +3,7 @@ import { commonsDb } from "../../commons/db/common"
 import { userDb } from "../db"
 import { FeedItemFollowsSubcollection } from "../db/feedItemFollows/FeedItemFollowsSubcollection"
 import { commonFeedDb } from "../../commons/db/commonFeed"
-import { notEmpty } from "../../util/types"
+import { isDefined } from "../../util/isDefined"
 
 export const getInbox = async (userId: string, { startAfter, limit = 10 }: { startAfter: Timestamp | undefined, limit: number | undefined }) => {
     const user = await userDb.get(userId, true)
@@ -41,7 +41,7 @@ export const getInbox = async (userId: string, { startAfter, limit = 10 }: { sta
                 commonAvatar: common.image,
             }
         })
-    ).then((results) => results.filter(notEmpty))
+    ).then((results) => results.filter(isDefined))
 
 
     const firstDocTimestamp = inboxWithMetadata[0]?.updatedAt || null;
