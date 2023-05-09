@@ -7,7 +7,7 @@ import { CommonFeedSubcollection } from './CommonFeedSubcollection';
  * 
  * @param id the id of the object type - the `data.id` not the id of the feed object
  */
-export const deleteCommonFeedObject = async (id: string, commonId: string) => {
+export const deleteCommonFeedObject = async (id: string, commonId: string, discussionId: string) => {
     if (!id) return undefined;
     if (!commonId) return undefined;
 
@@ -22,7 +22,7 @@ export const deleteCommonFeedObject = async (id: string, commonId: string) => {
         })
         await createEvent({
             type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED,
-            objectIds: [commonId, feedObject.id],
+            objectIds: [commonId, feedObject.id, discussionId],
         });
     }))
 };
