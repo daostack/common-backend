@@ -45,7 +45,7 @@ export const getFeedItems = async ({ commonId, startAfter, limit = 10, userId = 
     );
 
     if (startAfter) {
-        query = query.startAfter(startAfter);
+        query = query.startAfter('updatedAt', startAfter);
     }
 
 
