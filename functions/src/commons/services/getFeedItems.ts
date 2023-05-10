@@ -39,21 +39,16 @@ export const getFeedItems = async ({ commonId, startAfter, limit = 10, userId = 
             .where(FieldPath.documentId(), "in", [...directSubcommonsIds, commonId].map(id => `${COLLECTIONS.Commons}/${id}/${SUBCOLLECTIONS.CommonFeed}`))
         : CommonFeedSubcollection(commonId)
 
-    query.orderBy(
-        "updatedAt",
-        "desc",
-    );
-
     if (startAfter) {
-        query = query.startAfter(startAfter);
+        query = query.startAfter('updatedAt', startAfter);
     }
 
 
-    const feedItems = (await query.limit(limit).get()).docs.map(item => {
-        const commonId = item.ref.parent.parent?.id as string;
-        const data = item.data() as CommonFeedObject;
-        return { ...data, commonId };
-    });
+    const feedItems = (await query.orderBy('updatedAt', 'desc').limit(limit).get()).docs.map((item) => {
+        const commonId = item.ref.parent.parent?.id as string
+        const data = item.data() as CommonFeedObject
+        return { ...data, commonId }
+    })
 
     const pinnedFeedItemsCache: Record<string, PinnedFeedItem[]> = {}
 
