@@ -1,4 +1,4 @@
-import { isNil } from "lodash";
+import { isArray, isNil } from "lodash";
 import { commonsDb } from "../../commons/db/common";
 import { discussionMessageDb, discussionDb } from "../../discussion/db";
 import { proposalsDb } from "../../proposals/db/proposals";
@@ -12,6 +12,7 @@ import { userDb } from "../../users/db";
 import { CommonFeedObject } from "../../shared/interfaces/commons/CommonFeedObject";
 import { commonFeedDb } from "../../commons/db/commonFeed";
 import { getCommonLink } from "../../util/getCommonLink";
+import { richTextToPlainText } from "../../discussion/business/discussionMessage/utils/textExtractor";
 
 
 export const messageCreated = {
@@ -43,6 +44,18 @@ export const messageCreated = {
 
         } catch (e) { logger.error('reciever not found', { discussionMessage }) }
 
+        let discussionMessageText: string = discussionMessage.text ?? '';
+
+        try {
+            const parsedMessage = JSON.parse(discussionMessage.text);
+
+            if (isArray(parsedMessage)) {
+                discussionMessageText = richTextToPlainText(parsedMessage);
+            }
+        } catch (e) {
+            logger.notice('failed to parse discussionMessage.text, using default', { discussionMessage })
+        }
+
         return {
             sender: (await userDb.get(discussionMessage.ownerId, true)),
             discussionOwner: (await userDb.get(discussion.ownerId, true)),
@@ -52,7 +65,8 @@ export const messageCreated = {
             path,
             discussion,
             parentCommonName,
-            feedItem
+            feedItem,
+            discussionMessageText
         };
     },
     notification: async ({ sender, commonData, path }: {
@@ -67,7 +81,7 @@ export const messageCreated = {
             path
         }
     ),
-    email: async ({ sender, discussionOwner, parentCommonName, commonData, reciever, discussionMessage, discussion, feedItem }: {
+    email: async ({ sender, discussionOwner, parentCommonName, commonData, reciever, discussionMessage, discussion, feedItem, discussionMessageText }: {
         sender: User;
         discussionOwner: User;
         commonData: Common;
@@ -75,7 +89,8 @@ export const messageCreated = {
         discussionMessage: DiscussionMessage,
         discussion: Discussion,
         parentCommonName: string
-        feedItem: CommonFeedObject
+        feedItem: CommonFeedObject,
+        discussionMessageText: string
     }): Promise<IDynamicTemplateArgs[]> => {
         const emailsToSend: IDynamicTemplateArgs[] = []
 
@@ -96,7 +111,8 @@ export const messageCreated = {
                     discussionName: discussion.title,
                     replyUser: getUserFullName(sender),
                     messageLink: `${getCommonLink(commonData.id)}?item=${feedItem.id}&message=${discussionMessage.id}`,
-                    messageContent: discussionMessage.text
+                    messageContent: discussionMessageText
+
                 }
             })
         }
@@ -114,7 +130,8 @@ export const messageCreated = {
                     discussionName: discussion.title,
                     otherUserName: getUserFullName(sender),
                     messageLink: `${getCommonLink(commonData.id)}?item=${feedItem.id}&message=${discussionMessage.id}`,
-                    messageContent: discussionMessage.text
+                    messageContent: discussionMessageText
+
                 }
             })
         }
