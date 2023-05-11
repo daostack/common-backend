@@ -3,6 +3,7 @@ import { Timestamp } from 'firebase-admin/firestore';
 import { BaseEntity } from '../../../shared/interfaces';
 import { FeedItemFollowsSubcollection } from './FeedItemFollowsSubcollection';
 import { FeedItemFollow } from '../../../shared/interfaces/user/FeedItemFollow';
+import { commonFeedDb } from '../../../commons/db/commonFeed';
 
 export const add = async (feedItemFollowData: Omit<FeedItemFollow, keyof BaseEntity | 'userId' | 'count' | 'lastSeen' | 'lastActivity'>, userId: string) => {
     if (!userId) return undefined
@@ -10,6 +11,8 @@ export const add = async (feedItemFollowData: Omit<FeedItemFollow, keyof BaseEnt
     const feedItemFollowDocs = (await FeedItemFollowsSubcollection(userId)
         .where('feedItemId', '==', feedItemFollowData.feedItemId)
         .get()).docs || [];
+
+    const feedItem = await commonFeedDb.getByObjectId(feedItemFollowData.feedItemId, feedItemFollowData.commonId, true);
 
     if (feedItemFollowDocs.length > 0) {
         const feedItemFollow: FeedItemFollow = feedItemFollowDocs[0].data();
@@ -25,7 +28,7 @@ export const add = async (feedItemFollowData: Omit<FeedItemFollow, keyof BaseEnt
         id,
         count: 0,
         lastSeen: Timestamp.now(),
-        lastActivity: Timestamp.now(),
+        lastActivity: feedItem.updatedAt,
     };
 
     await FeedItemFollowsSubcollection(userId).doc(id).set(feedItemFollow);
