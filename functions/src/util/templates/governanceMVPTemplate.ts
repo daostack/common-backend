@@ -169,6 +169,7 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
       INVITE_TO_CIRCLE: true,
       CREATE_SUBCOMMON: true,
       LEAVE_CIRCLE: true,
+      PIN_OR_UNPIN_FEED_ITEMS: true,
     },
     proposals: {
       MEMBER_ADMITTANCE: {
