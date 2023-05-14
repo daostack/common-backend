@@ -4,8 +4,9 @@ import { Link } from '../../schemas/link';
 
 import { BaseEntity } from '../BaseEntity';
 import { Moderation } from '../Moderation';
+import { SoftDeleteEntity } from '../SoftDeleteEntity';
 
-export interface Discussion extends BaseEntity {
+export interface Discussion extends BaseEntity, SoftDeleteEntity {
   /**
    * Title of the discussion
    */
@@ -71,9 +72,4 @@ export interface Discussion extends BaseEntity {
   hiddenMessageCount?: FieldValue;
 
   predefinedType?: DISCUSSION_PREDEFINED_TYPES;
-
-  /**
-   * If the discussion is deleted, this field will be set to the time of deletion
-   */
-  deletedAt?: Timestamp;
 }
