@@ -18,7 +18,9 @@ export const createAssignCircleCommonFeedObject = async (proposalId: string) => 
             args: {
                 proposerId,
                 commonId,
-                circleId
+                circleId,
+                images,
+                files
             }
         },
         id,
@@ -44,7 +46,9 @@ export const createAssignCircleCommonFeedObject = async (proposalId: string) => 
                 data: {
                     type: FeedObjectTypes.JoinCommon,
                     id,
-                    discussionId
+                    discussionId,
+                    hasFiles: !!files?.length,
+                    hasImages: !!images?.length
                 },
                 circleVisibility: []
             }, projectCommon.id)
@@ -61,7 +65,9 @@ export const createAssignCircleCommonFeedObject = async (proposalId: string) => 
                 data: {
                     type: FeedObjectTypes.JoinProjectInCommon,
                     id,
-                    discussionId
+                    discussionId,
+                    hasFiles: !!files?.length,
+                    hasImages: !!images?.length
                 },
                 circleVisibility: discussion.circleVisibility || [],
             }, commonId)
@@ -73,7 +79,9 @@ export const createAssignCircleCommonFeedObject = async (proposalId: string) => 
                 data: {
                     type: FeedObjectTypes.Proposal,
                     id,
-                    discussionId
+                    discussionId,
+                    hasFiles: !!files?.length,
+                    hasImages: !!images?.length
                 },
                 circleVisibility: discussion.circleVisibility || [],
             }, commonId)
