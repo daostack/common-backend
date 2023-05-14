@@ -14,6 +14,7 @@ async function get(id: string, commonId: string, throws: boolean) {
 
     const commonFeedObject = (await CommonFeedSubcollection(commonId)
         .where('data.id', '==', id)
+        .where('isDeleted', '==', false)
         .get()).docs || [];
 
     if (throws === true) {
@@ -35,16 +36,36 @@ async function getByObjectId(id: string, commonId: string, throws: boolean) {
     if (!id) return undefined;
     if (!commonId) return undefined;
 
-    const commonFeedObject = (await CommonFeedSubcollection(commonId)
+    const commonFeedObjectSnap = (await CommonFeedSubcollection(commonId)
         .doc(id)
         .get());
 
-    if (throws === true) {
-        if (commonFeedObject) return commonFeedObject.data() as CommonFeedObject
-        else throw new NotFoundError(id, 'CommonFeedObject');
-    };
+    const commonFeedObject = commonFeedObjectSnap.data();
 
-    return commonFeedObject?.data();
+    if (!commonFeedObject || commonFeedObject.isDeleted) {
+        if (throws === true) throw new NotFoundError(id, 'CommonFeedObject');
+        return undefined;
+    }
+
+    return commonFeedObject;
 }
 
-export { get, getByObjectId }
+async function unsafe_getByObjectId(id: string, commonId: string, throws: true): Promise<CommonFeedObject | never>;
+async function unsafe_getByObjectId(id: string, commonId: string, throws: false): Promise<CommonFeedObject | undefined>;
+async function unsafe_getByObjectId(id: string, commonId: string, throws: boolean) {
+    if (!id) return undefined;
+    if (!commonId) return undefined;
+
+    const commonFeedObjectSnap = (await CommonFeedSubcollection(commonId)
+        .doc(id)
+        .get());
+
+    if (!commonFeedObjectSnap.exists) {
+        if (throws === true) throw new NotFoundError(id, 'CommonFeedObject');
+        return undefined;
+    }
+
+    return commonFeedObjectSnap.data();
+}
+
+export { get, getByObjectId, unsafe_getByObjectId }

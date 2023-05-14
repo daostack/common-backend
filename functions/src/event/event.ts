@@ -307,4 +307,11 @@ export const eventData: Partial<Record<EVENT_TYPES, IEventData>> = {
     notifyUserFilter: async (proposal: DeleteCommon) =>
       [proposal.data.args.proposerId],
   },
+  [EVENT_TYPES.DISCUSSION_DELETED]: {
+    eventObject: async (discussionId: string) =>
+      await discussionDb.unsafe_getDiscussion(discussionId, true) as Discussion,
+
+    notifyUserFilter: async (discussion: Discussion) =>
+      [discussion.ownerId],
+  },
 };

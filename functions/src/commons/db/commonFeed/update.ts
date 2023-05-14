@@ -22,6 +22,7 @@ export const update = async (
 
         await Promise.all((await CommonFeedSubcollection(commonId)
             .where('data.id', '==', commonFeedObjectUpdateId)
+            .where('isDeleted', '==', false)
             .get()).docs.map(async object => object.ref.set(updatingCommonEntity, { merge: true })))
 
 
