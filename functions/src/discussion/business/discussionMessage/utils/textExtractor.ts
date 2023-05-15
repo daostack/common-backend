@@ -17,7 +17,7 @@ const extractText = (children: RichTextChild[]): string => {
             if (child.children) {
                 result += extractText(child.children);
             }
-            result += '\n';
+            result += ' ';
         } else if (child.type === 'mention') {
             result += "@" + child.displayName + " ";
         } else if (child.text !== undefined) {
