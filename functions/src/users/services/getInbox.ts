@@ -44,9 +44,9 @@ export const getInbox = async (userId: string, { startAfter, limit = 10 }: { sta
     ).then((results) => results.filter(isDefined))
 
 
-    const firstDocTimestamp = inboxWithMetadata[0]?.updatedAt || null;
+    const firstDocTimestamp = inboxWithMetadata[0]?.lastActivity || null;
     const lastDocTimestamp =
-        inboxWithMetadata[inboxWithMetadata.length - 1]?.updatedAt || null;
+        inboxWithMetadata[inboxWithMetadata.length - 1]?.lastActivity || null;
 
 
 
