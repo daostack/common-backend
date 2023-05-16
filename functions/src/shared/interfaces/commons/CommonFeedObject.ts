@@ -14,9 +14,11 @@ export interface CommonFeedObject extends BaseEntity {
     userId: string
     data: Record<string, unknown> & {
         type: FeedObjectTypes,
-        id: string
-        discussionId: string | null
-        lastMessage?: { userName: string, content: string }
+        id: string,
+        discussionId: string | null,
+        lastMessage?: { userName: string, content: string },
+        hasFiles?: boolean,
+        hasImages?: boolean,
     }
     circleVisibility: string[]
 }
