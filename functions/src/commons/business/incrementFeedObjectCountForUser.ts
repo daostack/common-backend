@@ -19,11 +19,6 @@ export const incrementFeedObjectCountForUsers = async (discussionMessageId: stri
 
     await Promise.all(commonMembers.map(async member => {
         const feedItemFollow = await feedItemFollowsDb.get(commonFeedObject.id, member.userId, false)
-        if (feedItemFollow) {
-            await feedItemFollowsDb.update({
-                lastActivity: commonFeedObject.updatedAt
-            }, commonFeedObject.id, member.userId)
-        }
 
         if (member.userId === discussionMessage.ownerId) {
             await commonFeedObjectUserUniqueDb.update({
