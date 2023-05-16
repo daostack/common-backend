@@ -1,6 +1,5 @@
 import { RecursivePartial } from "../../utils/RecursivePartial";
 import { BaseEntity } from "../BaseEntity";
-import { SoftDeleteEntity } from "../SoftDeleteEntity";
 
 export enum FeedObjectTypes {
     Proposal = 'Proposal',
@@ -11,7 +10,7 @@ export enum FeedObjectTypes {
     JoinProjectInCommon = 'JoinProjectInCommon',
 }
 
-export interface CommonFeedObject extends BaseEntity, SoftDeleteEntity {
+export interface CommonFeedObject extends BaseEntity {
     userId: string
     data: Record<string, unknown> & {
         type: FeedObjectTypes,

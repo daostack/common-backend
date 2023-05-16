@@ -19,7 +19,6 @@ export const addDiscussion = async (discussion: SharedOmit<Discussion, OmittedDi
     id: v4(),
     createdAt: Timestamp.fromDate(new Date()),
     updatedAt: Timestamp.fromDate(new Date()),
-    isDeleted: false,
     lastMessage: Timestamp.fromDate(new Date()),
     messageCount: 0,
     followers: [],
