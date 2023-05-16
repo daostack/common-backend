@@ -34,7 +34,7 @@ export const deleteDiscussion = async (discussion: Discussion, governance: Gover
     }
 
     await Promise.all([
-        commonFeedDb.delete(discussion.proposalId || discussion.id, discussion.commonId),
+        commonFeedDb.delete(discussion.proposalId || discussion.id, discussion.commonId, discussion.id),
         discussionDb.deleteDiscussion(discussion.id),
     ]);
 };

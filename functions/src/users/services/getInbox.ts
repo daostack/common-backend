@@ -3,6 +3,7 @@ import { commonsDb } from "../../commons/db/common"
 import { userDb } from "../db"
 import { FeedItemFollowsSubcollection } from "../db/feedItemFollows/FeedItemFollowsSubcollection"
 import { commonFeedDb } from "../../commons/db/commonFeed"
+import { isDefined } from "../../util/isDefined"
 
 export const getInbox = async (userId: string, { startAfter, limit = 10 }: { startAfter: Timestamp | undefined, limit: number | undefined }) => {
     const user = await userDb.get(userId, true)
@@ -16,25 +17,31 @@ export const getInbox = async (userId: string, { startAfter, limit = 10 }: { sta
 
     const inbox = (await inboxQuery.limit(limit).get()).docs.map(item => item.data())
 
-    const inboxWithMetadata = await Promise.all(inbox.map(async feedItemFollow => {
-        const common = await commonsDb.get(feedItemFollow.commonId, true)
+    const inboxWithMetadata = await Promise.all(
+        inbox.map(async (feedItemFollow) => {
+            const common = await commonsDb.get(feedItemFollow.commonId, true)
 
-        let parentCommonName;
+            let parentCommonName
 
-        if (common?.directParent?.commonId) {
-            parentCommonName = (await commonsDb.get(common.directParent.commonId, false))?.name
-        }
+            if (common?.directParent?.commonId) {
+                parentCommonName = (await commonsDb.get(common.directParent.commonId, false))?.name
+            }
 
-        const feedItem = await commonFeedDb.getByObjectId(feedItemFollow.feedItemId, feedItemFollow.commonId, true)
+            const feedItem = await commonFeedDb.getByObjectId(feedItemFollow.feedItemId, feedItemFollow.commonId, false)
 
-        return {
-            ...feedItemFollow,
-            feedItem,
-            commonName: common?.name,
-            parentCommonName,
-            commonAvatar: common.image
-        }
-    }))
+            if (!feedItem) {
+                return undefined
+            }
+
+            return {
+                ...feedItemFollow,
+                feedItem,
+                commonName: common?.name,
+                parentCommonName,
+                commonAvatar: common.image,
+            }
+        })
+    ).then((results) => results.filter(isDefined))
 
 
     const firstDocTimestamp = inboxWithMetadata[0]?.lastActivity || null;
