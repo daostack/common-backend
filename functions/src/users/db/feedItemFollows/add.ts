@@ -12,12 +12,12 @@ export const add = async (feedItemFollowData: Omit<FeedItemFollow, keyof BaseEnt
         .where('feedItemId', '==', feedItemFollowData.feedItemId)
         .get()).docs || [];
 
-    const feedItem = await commonFeedDb.getByObjectId(feedItemFollowData.feedItemId, feedItemFollowData.commonId, true);
-
     if (feedItemFollowDocs.length > 0) {
         const feedItemFollow: FeedItemFollow = feedItemFollowDocs[0].data();
         return feedItemFollow;
     }
+
+    const feedItem = await commonFeedDb.getByObjectId(feedItemFollowData.feedItemId, feedItemFollowData.commonId, true);
 
     const id = v4();
     const feedItemFollow: FeedItemFollow = {
