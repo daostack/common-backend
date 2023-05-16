@@ -38,14 +38,30 @@ export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS }).fir
             if (currDiscussion?.proposalId) {
                 await proposalsDb.update(currDiscussion.proposalId, { updatedAt: currDiscussion.updatedAt })
                 await commonFeedDb.update(
-                    { updatedAt: currDiscussion.updatedAt, ...(messageContent && { data: { lastMessage: messageContent } }) },
+                    {
+                        updatedAt: currDiscussion.updatedAt,
+                        ...(messageContent && {
+                            data: {
+                                lastMessage: messageContent,
+                                hasImages: !!lastMessage?.images?.length,
+                                hasFiles: !!lastMessage?.files?.length,
+                            }
+                        })
+                    },
                     currDiscussion.proposalId, currDiscussion.commonId)
             } else {
                 await commonFeedDb.update(
                     {
                         circleVisibility: currDiscussion?.circleVisibility || [],
                         updatedAt: currDiscussion.updatedAt,
-                        ...(messageContent && { data: { lastMessage: messageContent } })
+                        ...(messageContent && {
+                            data: {
+                                lastMessage: messageContent,
+                                hasImages: !!lastMessage?.images?.length,
+                                hasFiles: !!lastMessage?.files?.length,
+
+                            }
+                        })
                     },
                     currDiscussion.id, currDiscussion.commonId)
             }
@@ -53,11 +69,11 @@ export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS }).fir
             if (lastMessage && feedItem) {
                 await feedItemFollowsDb.add(
                     {
-                    type: feedItem.data.type,
-                    feedItemId: feedItem.id,
-                    emailSubscribed: true,
-                    pushSubscribed: true,
-                    commonId: currDiscussion.commonId,
+                        type: feedItem.data.type,
+                        feedItemId: feedItem.id,
+                        emailSubscribed: true,
+                        pushSubscribed: true,
+                        commonId: currDiscussion.commonId,
                     },
                     lastMessage.ownerId
                 );

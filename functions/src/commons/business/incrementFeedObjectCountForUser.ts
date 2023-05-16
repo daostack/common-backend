@@ -18,13 +18,14 @@ export const incrementFeedObjectCountForUsers = async (discussionMessageId: stri
     const commonMembers = await CommonMembersSubcollectionDb.getMany({ commonId: discussion.commonId });
 
     await Promise.all(commonMembers.map(async member => {
+        const feedItemFollow = await feedItemFollowsDb.get(commonFeedObject.id, member.userId, false)
+
         if (member.userId === discussionMessage.ownerId) {
             await commonFeedObjectUserUniqueDb.update({
                 count: 0,
                 lastSeen: FieldValue.delete() as unknown as undefined
             }, commonFeedObject.id, member.userId, discussion.commonId)
 
-            const feedItemFollow = await feedItemFollowsDb.get(commonFeedObject.id, member.userId, false)
 
             if (feedItemFollow) {
                 await feedItemFollowsDb.update({
@@ -63,13 +64,9 @@ export const incrementFeedObjectCountForUsers = async (discussionMessageId: stri
                         count: feedObjectUserUnique.count + 1
                     }, commonFeedObject.id, member.userId, discussion.commonId)
 
-                    const feedItemFollow = await feedItemFollowsDb.get(commonFeedObject.id, member.userId, false)
-
                     if (feedItemFollow) {
                         await feedItemFollowsDb.update({
                             count: feedItemFollow.count + 1,
-                            lastSeen: Timestamp.now(),
-                            lastActivity: Timestamp.now()
                         }, commonFeedObject.id, member.userId)
 
                         const { inboxCounter } = await userDb.get(member.userId, true)

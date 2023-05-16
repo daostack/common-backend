@@ -10,7 +10,9 @@ export const createDiscussionCommonFeedObject = async (discussionId: string) => 
         createdAt,
         id,
         commonId,
-        circleVisibility
+        circleVisibility,
+        images,
+        files
     } = await discussionDb.getDiscussion(discussionId, true)
 
     const feedItem = await commonFeedDb.add({
@@ -19,7 +21,9 @@ export const createDiscussionCommonFeedObject = async (discussionId: string) => 
         data: {
             type: FeedObjectTypes.Discussion,
             id,
-            discussionId: null
+            discussionId: null,
+            hasFiles: !!files?.length,
+            hasImages: !!images?.length
         },
         circleVisibility: circleVisibility || []
     }, commonId)

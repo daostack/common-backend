@@ -2,10 +2,10 @@ import { isCommonMember } from '../../commons/business'
 import { commonsDb } from '../../commons/db/common'
 import { responseExecutor } from '../../util/responseExecutor'
 import { NextFunction, Request, Response } from 'express'
-import { notEmpty } from '../../util/types'
 import { CommonMembersSubcollectionDb } from '../../commons/db/commonMembers'
 import { sortBy, uniqBy } from 'lodash'
 import { userDb } from '../../users/db'
+import { isDefined } from '../../util/isDefined'
 
 export const getDmUsers = async (req: Request, res: Response, next: NextFunction) => {
     await responseExecutor(
@@ -19,7 +19,7 @@ export const getDmUsers = async (req: Request, res: Response, next: NextFunction
                         )
                     }
                 })
-            ).then((members) => members.filter(notEmpty).flat())
+            ).then((members) => members.filter(isDefined).flat())
             const users = await Promise.all(
                 uniqBy(membersInUserCommons, 'userId').map(async (member) => {
                     const user = await userDb.get(member.userId, true)
