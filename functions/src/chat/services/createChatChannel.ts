@@ -1,3 +1,4 @@
+import { inboxItemDb } from "src/users/db/inbox";
 import { CommonMembersSubcollectionDb } from "../../commons/db/commonMembers";
 import { db } from "../../settings";
 import { SUBCOLLECTIONS } from "../../shared/enums/COLLECTIONS";
@@ -25,11 +26,20 @@ export const createChatChannel = async ({ userId, participants, description, nam
         }
     }))
 
-    return await chatChannelDb.add({
+    const chatChannel = await chatChannelDb.add({
         name,
         description,
         participants,
         createdBy: userId,
         messageCount: 0,
     })
+
+    await inboxItemDb.add({
+        type: 'ChatChannel',
+        itemId: chatChannel.id,
+        userId,
+        updatedAt: chatChannel.createdAt,
+    })
+
+    return chatChannel
 }

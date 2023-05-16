@@ -7,6 +7,7 @@ import { isArray } from 'lodash';
 import { chatChannelDb } from '../db/chatChannel';
 import { FieldValue } from 'firebase-admin/firestore';
 import { chatMessageDb } from '../db/chatMessage';
+import { inboxItemDb } from 'src/users/db/inbox';
 
 export const onChatMessageCreated = functions.runWith({ ...RUNTIME_OPTIONS }).firestore
     .document(`/${COLLECTIONS.Events}/{id}`)
@@ -28,6 +29,16 @@ export const onChatMessageCreated = functions.runWith({ ...RUNTIME_OPTIONS }).fi
                     id: chatMessage.id
                 }
             }, chatChannelId, false)
+
+            const chatChannel = await chatChannelDb.get(chatChannelId, true);
+
+            await Promise.all(chatChannel.participants.map(async (participant) => {
+                await inboxItemDb.update({
+                    itemId: chatChannelId,
+                    userId: participant,
+                    updatedAt: chatMessage.createdAt
+                })
+            }))
 
         }
     });

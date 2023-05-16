@@ -1,3 +1,4 @@
+import { inboxItemDb } from "src/users/db/inbox";
 import { isCommonMember } from "../../../commons/business";
 import { commonFeedDb } from "../../../commons/db/commonFeed";
 import { FeedObjectTypes } from "../../../shared/interfaces/commons/CommonFeedObject";
@@ -16,13 +17,22 @@ export const setFollowForEligableVoters = async (proposal: Proposal) => {
         try {
             await isCommonMember(userId, commonId, true);
 
-            await feedItemFollowsDb.add({
+            const follow = await feedItemFollowsDb.add({
                 type: FeedObjectTypes.Proposal,
                 feedItemId: proposalFeedObject.id,
                 emailSubscribed: true,
                 pushSubscribed: true,
                 commonId,
             }, userId)
+
+            if (follow) { 
+                await inboxItemDb.add({
+                    type: 'FeedItemFollow',
+                    itemId: follow.id,
+                    userId,
+                    updatedAt: follow.updatedAt
+                })
+            }
         } catch (err) {
             logger.error("setFollowForEligableVoters", { err, proposal });
         }

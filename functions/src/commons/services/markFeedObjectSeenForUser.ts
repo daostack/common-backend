@@ -8,6 +8,7 @@ import dayjs from "dayjs";
 import { isNil } from "lodash";
 import { userDb } from "../../users/db";
 import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
+import { inboxItemDb } from "src/users/db/inbox";
 
 export const markFeedObjectSeenForUser = async ({
     feedObjectId,
@@ -67,10 +68,16 @@ export const markFeedObjectSeenForUser = async ({
     const feedItemFollow = await feedItemFollowsDb.get(feedObjectUserUnique.feedObjectId, userId, false)
 
     if (feedItemFollow) {
-        await feedItemFollowsDb.update({
+        const follow = await feedItemFollowsDb.update({
             count: 0,
             lastSeen: Timestamp.now()
         }, feedObjectUserUnique.feedObjectId, userId)
+        
+        if (follow?.id) {
+            await inboxItemDb.update({
+                itemId: follow.id, userId, updatedAt: follow.lastSeen as Timestamp
+            })
+        }
 
         const { inboxCounter } = await userDb.get(userId, true)
 
