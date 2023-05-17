@@ -1,5 +1,5 @@
-import { Request,Response , NextFunction } from 'express';
-import {markFeedObjectSeenForUser as markFeedObjectSeenForUserSchema} from '../../shared/schemas/markFeedObjectSeenForUser'
+import { Request, Response, NextFunction } from 'express';
+import { markFeedObjectSeenForUser as markFeedObjectSeenForUserSchema } from '../../shared/schemas/markFeedObjectSeenForUser'
 import { responseExecutor } from '../../util';
 import { commonsServices } from '../services';
 

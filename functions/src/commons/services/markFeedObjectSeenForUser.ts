@@ -24,18 +24,15 @@ export const markFeedObjectSeenForUser = async ({
     if (!feedObjectUserUnique) {
         return await commonFeedObjectUserUniqueDb.add({
             createdAt: Timestamp.now(),
-            lastSeen: {
-                id: lastSeenId,
-                type
-            },
             feedObjectId,
             userId,
             count: 0,
-            seenOnce: true
+            seenOnce: true,
+            ...(!isNil(lastSeenId) && !isNil(type) ? { lastSeen: { id: lastSeenId, type } } : {})
         }, commonId)
     }
 
-    if (feedObjectUserUnique?.lastSeen?.id !== lastSeenId) {
+    if (!isNil(lastSeenId) && feedObjectUserUnique?.lastSeen?.id !== lastSeenId) {
         if (type !== LastSeenEntity.DiscussionMessage) throw "Not implemented"
         const currentLastSeenObject = feedObjectUserUnique?.lastSeen?.id ? await discussionMessageDb.getDiscussionMessage(feedObjectUserUnique?.lastSeen?.id, false) : null
         const nextLastSeenObject = await discussionMessageDb.getDiscussionMessage(lastSeenId, true)
@@ -50,8 +47,12 @@ export const markFeedObjectSeenForUser = async ({
                 seenOnce: true
             }, feedObjectId, userId, commonId)
         }
-    } else {
-
+    } else if (isNil(feedObjectUserUnique?.lastSeen)) {
+        await commonFeedObjectUserUniqueDb.update({
+            count: 0,
+            seenOnce: true
+        }, feedObjectId, userId, commonId)
+    } else if (!isNil(lastSeenId) && !isNil(type)) {
         await commonFeedObjectUserUniqueDb.update({
             lastSeen: {
                 id: lastSeenId,
