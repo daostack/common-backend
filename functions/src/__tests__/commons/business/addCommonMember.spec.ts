@@ -6,7 +6,7 @@ import { IEvent } from '../../../shared/interfaces/events/IEvent';
 import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
 import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
 
-import * as eventDb from '../../../util'
+import * as eventDb from '../../../util/db/eventDbService'
 import { commonsDb } from '../../../commons/db/common';
 import { governanceDb } from '../../../governance/db/index'
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
