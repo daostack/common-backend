@@ -7,10 +7,9 @@ export const resetDB = async () => {
       "Test can only run on emulator. It will delete all current data"
     );
   }
-
   const db = getFirestore();
- 
   const collections = await db.listCollections();
+
   await Promise.all(
     collections.map(async (collection) => {
       return db.recursiveDelete(collection)

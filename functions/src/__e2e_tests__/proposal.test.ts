@@ -20,7 +20,7 @@ import { VOTE_OUTCOME } from "../shared/enums";
 
 const logger = (global as any).logger;
 
-describe.only("proposals", () => {
+describe("proposals", () => {
   const MEMBERS = [alice, bob, charlie, dan];
 
   let common: Common;

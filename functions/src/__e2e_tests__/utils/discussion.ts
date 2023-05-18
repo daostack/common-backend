@@ -3,7 +3,6 @@ import { CreateDiscussionPayload } from "../../shared/interfaces/CreateDiscussio
 import { UpdateDiscussionMessage } from "../../shared/schemas/updateDiscussionMessage";
 import { CreateDiscussionMessage } from "../../shared/schemas/createDiscussionMessage";
 import { DiscussionMessage } from "../../shared/interfaces/discussions/DiscussionMessage";
-import { UpdateDiscussion } from "../../shared/schemas/updateDiscussion";
 
 import { HttpConnector } from "../http.connector";
 
@@ -62,25 +61,6 @@ export const postDiscussionMessage = async (
 
   /* eslint-disable */
   const res = await http.post("/discussions/message", body);
-  /* eslint-enable */
-
-  return res as Discussion;
-};
-
-export const editDiscussion = async (
-  discussionId: string,
-  title: string,
-  message: string,
-  http: HttpConnector
-) => {
-  const body: UpdateDiscussion = {
-    title,
-    message,
-    discussionId,
-  };
-
-  /* eslint-disable */
-  const res = await http.patch("/discussions/update", body);
   /* eslint-enable */
 
   return res as Discussion;

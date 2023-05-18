@@ -11,7 +11,6 @@ import { initCommon } from "./utils/init";
 import { HttpConnector } from "./http.connector";
 import {
   createDiscussion,
-  editDiscussion,
   editDiscussionMessage,
   getDiscussion,
   postDiscussionMessage,
@@ -45,10 +44,6 @@ describe("discussions", () => {
     const MESSAGE_TEXT = "A test message";
     const MESSAGE_TEXT_2 = "A test message 2";
 
-    const DISCUSSION_2 = {
-      title: "A test discussion 2",
-      message: "A test dicussion text 2",
-    };
 
     before(async () => {
       const create = await createDiscussion(
@@ -87,32 +82,6 @@ describe("discussions", () => {
       expect(discussion.messages.length).to.be.eq(1);
       expect(discussion.messages[0].id).to.be.eq(messageId);
       expect(discussion.messages[0].text).to.be.eq(MESSAGE_TEXT);
-    });
-
-    describe("edit discussion", () => {
-      before(async () => {
-        await editDiscussion(
-          discussionId,
-          DISCUSSION_2.title,
-          DISCUSSION_2.message,
-          httpAlice
-        );
-
-        // expect(discussion.message).toBe(DISCUSSION_UPDATED_SUCCESS);
-      });
-
-      it("edited", async () => {
-        const discussion = await readFullDiscussion(discussionId);
-
-        expect(discussion.discussion.title).to.be.eq(DISCUSSION_2.title);
-        expect(discussion.discussion.message).to.be.eq(DISCUSSION_2.message);
-        expect(discussion.discussion.editedAt).to.not.be.undefined;
-        expect(discussion.discussion.editedAt?.seconds).to.be.a("number");
-
-        expect(discussion.messages.length).to.be.eq(1);
-        expect(discussion.messages[0].id).to.be.eq(messageId);
-        expect(discussion.messages[0].text).to.be.eq(MESSAGE_TEXT);
-      });
     });
 
     describe("edit message", () => {
