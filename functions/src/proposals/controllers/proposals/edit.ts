@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import * as editProposalArgsService from '../../services/proposals/editArgs';
 import { object, string } from 'yup';
-import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
+import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 import { responseExecutor } from '../../../util';
 import { CommonError } from '../../../util/errors';
 import { proposalsDb } from '../../db/proposals';
@@ -19,6 +19,8 @@ export const editProposalArgs = async (req: Request, res: Response, next: NextFu
             const proposal = await proposalsDb.get(proposalId, true)
 
             if (proposal.data.args.proposerId !== userId) throw new CommonError("Unauthorized", { proposalId, userId })
+
+            if (proposal.type !== PROPOSALS.MEMBER_ADMITTANCE) throw new CommonError("Proposal editing not supported for proposal type", { type: proposal.type })
 
             if (proposal.state !== PROPOSAL_STATE.DISCUSSION &&
                 proposal.state !== PROPOSAL_STATE.VOTING)
