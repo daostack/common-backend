@@ -20,7 +20,7 @@ proposalsRouter.post('/vote', createVote);
 proposalsRouter.patch('/vote', updateVote);
 
 proposalsRouter.post('/create', createProposal);
-proposalsRouter.post('/edit-args', editProposalArgs);
+proposalsRouter.patch('/edit-args', editProposalArgs);
 proposalsRouter.post('/retract', retractProposal);
 
 proposalsRouter.post('/invitation/complete', completeInvitation)
