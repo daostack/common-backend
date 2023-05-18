@@ -1,5 +1,5 @@
 import * as functions from 'firebase-functions';
-import { RUNTIME_OPTIONS, VPC_CONNECTOR } from '../../../shared/configs/RUNTIME_OPTIONS';
+import { RUNTIME_OPTIONS } from '../../../shared/configs/RUNTIME_OPTIONS';
 import { proposalsDb } from '../../../proposals/db/proposals';
 import { ProposalsCollection } from '../../../proposals/db/proposals/ProposalsCollection';
 import { FUNDING_ALLOCATION_STATUS } from '../../../shared/enums/FUNDING_ALLOCATION_STATUS';
@@ -13,7 +13,7 @@ import { genericWhere } from '../../../util/db/genericWhere';
 import { FundsAllocation } from '../../../shared/interfaces/governance/proposals/FundsAllocation';
 import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
 
-export const onPaymeSellerValidationApproved = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
+export const onPaymeSellerValidationApproved = functions.runWith({ ...RUNTIME_OPTIONS }).firestore
     .document(`/${COLLECTIONS.Events}/{id}`)
     .onCreate(async (eventSnap, _context) => {
         const event = eventSnap.data() as IEvent;

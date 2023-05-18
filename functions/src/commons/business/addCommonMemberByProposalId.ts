@@ -19,6 +19,8 @@ import { addBalance } from './balance/addBalance';
 import { db } from '../../settings';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { findGovCircleWithIndex } from '../../util/helpers/findGovCircleWithIndex';
+import { Payment } from '../../shared/interfaces/payments/Payment';
+import { Subscription } from '../../shared/interfaces';
 
 export const addCommonMemberByProposalId = async (proposalId: string) => {
   const proposal = await proposalsDb.get(proposalId, true) as MemberAdmittance;
@@ -58,7 +60,8 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
 
     const card = (await cardDb.getMany({ ownerId: proposerId }))[0]
 
-    let payment, subscriptionPayment;
+    let payment: Payment | null = null;
+    let subscriptionPayment: Payment | Subscription | null = null;
 
     if (minFeeMonthly || minFeeOneTime) {
       if (paymentMustGoThrough && !card) throw new CommonError("User doesnt have card", proposal)
@@ -110,22 +113,25 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
         newMemberId: proposal.data.args.proposerId,
       }
     );
-    
-    await proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.COMPLETED })
-    
+
+    const guardedSubscriptionPayment = !minFeeOneTime ? subscriptionPayment as Payment : undefined;
+    const paymentId = payment?.id || guardedSubscriptionPayment?.id;
+
+    await proposalsDb.update(proposal.id, { state: PROPOSAL_STATE.COMPLETED, data: { paymentId } })
+
     const fromSupportersFlow = (await db.collection(COLLECTIONS.SupportersFlowTracker).where("memberAdmittaceProposalId", "==", proposal.id).get()).docs
-    
+
     if (fromSupportersFlow.length && fromSupportersFlow[0]) {
-      
+
       await fromSupportersFlow[0].ref.set({ completed: true }, { merge: true })
-      
+
       await createEvent({
         type: EVENT_TYPES.USER_COMPLETED_SUPPORTERS_FLOW,
         objectId: proposal.id,
         userId: proposal.data.args.proposerId
       });
     }
-    
+
     await addCommonMember(common, proposal.data.args.proposerId, [proposal.local.defaultCircle], !fromSupportersFlow.length);
 
     await createEvent({

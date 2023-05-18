@@ -4,14 +4,11 @@ import { merge } from "lodash";
 import {
   PROPOSALS,
   ACTIONS,
-  CreateProjectActionArgs,
-  MemberAdmittanceArgs,
-  MemberAdmittance,
-  CreateVoteArgs,
-  Vote,
-} from "../../shared";
+} from "../../shared/enums";
 
 import { HttpConnector } from "../http.connector";
+import { CreateProjectActionArgs, CreateVoteArgs, MemberAdmittanceArgs } from "../../shared/schemas";
+import { MemberAdmittance, Vote } from "../../shared/interfaces";
 
 export const createNewProjectProposal = (
   commonId: string,
@@ -110,6 +107,7 @@ export const createNewMemberProposal = (
     fromSupportersFlow: false,
     receiveEmails: false,
     userWhatsapp: false,
+    circleVisibility: []
   };
 
   const mergedArgs = merge(defaultMember, args);

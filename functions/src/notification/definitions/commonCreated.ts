@@ -20,6 +20,8 @@ export const commonCreated = {
         userData: User;
     }): IDynamicTemplateArgs[] => {
 
+        if (commonData?.directParent?.commonId) return []
+
         const emailsToSend: IDynamicTemplateArgs[] = []
 
         if (userData.email) emailsToSend.push({

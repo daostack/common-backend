@@ -5,7 +5,9 @@ import { notifyData } from '../notification/notification'
 import { createNotification, genericWhere } from '../util';
 import { eventData } from './event';
 import { ProposalsCollection } from '../proposals/db/proposals/ProposalsCollection';
-import { IEvent, Proposal, PROPOSALS, RUNTIME_OPTIONS, VPC_CONNECTOR, MemberAdmittance, EVENT_TYPES } from '../shared';
+import { IEvent, MemberAdmittance, Proposal } from '../shared/interfaces';
+import { EVENT_TYPES, PROPOSALS } from '../shared/enums';
+import { RUNTIME_OPTIONS } from '../shared/configs';
 
 /**
  * COMMON_MEMBER_ADDED contains the common data and not the requestToJoin, so we
@@ -58,7 +60,7 @@ const processEvent = async (event: IEvent): Promise<void> => {
 };
 
 exports.commonEventListeners = functions
-  .runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR })
+  .runWith({ ...RUNTIME_OPTIONS })
   .firestore
   .document('/event/{id}')
   .onCreate(async (snap) => {

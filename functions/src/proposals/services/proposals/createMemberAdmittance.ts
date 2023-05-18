@@ -15,7 +15,6 @@ import { genericWhere } from '../../../util/db/genericWhere';
 import { cardDb } from '../../../payments/db/cards';
 import { db } from '../../../settings';
 import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
-import { createCommonFeedObject } from '../../../commons/business/createCommonFeedObject';
 
 
 export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
@@ -31,7 +30,8 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
         feeOneTime,
         fromSupportersFlow,
         userWhatsapp,
-        receiveEmails
+        receiveEmails,
+        circleVisibility,
     } = payload;
 
     const governance = await governanceDb.get({ commonId }, true)
@@ -112,7 +112,8 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
                     files,
                     links,
                     feeMonthly,
-                    feeOneTime
+                    feeOneTime,
+                    circleVisibility,
                 },
             },
             local: {
@@ -129,8 +130,6 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
             objectId: memberAdmittance.id,
             type: EVENT_TYPES.REQUEST_TO_JOIN_CREATED,
         });
-
-        await createCommonFeedObject(EVENT_TYPES.REQUEST_TO_JOIN_CREATED, memberAdmittance.id)
 
         if (fromSupportersFlow) {
             await db.collection(COLLECTIONS.SupportersFlowTracker).doc().set({

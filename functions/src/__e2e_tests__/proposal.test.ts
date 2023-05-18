@@ -5,8 +5,7 @@ import {
   Common,
   Governance,
   MemberAdmittance,
-  VOTE_OUTCOME,
-} from "../shared";
+} from "../shared/interfaces";
 import { GovernanceCirclesHelper } from "../util";
 
 /** initialize firebase admin in test mode */
@@ -17,6 +16,7 @@ import { initCommon } from "./utils/init";
 import { addMemberToCircle, getCommonMembers } from "./utils/members";
 import { alice, bob, charlie, dan } from "./utils/mocked.users";
 import { createNewMemberProposal, voteOnProposal } from "./utils/proposals";
+import { VOTE_OUTCOME } from "../shared/enums";
 
 const logger = (global as any).logger;
 

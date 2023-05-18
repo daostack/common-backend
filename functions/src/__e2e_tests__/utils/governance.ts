@@ -1,4 +1,4 @@
-import { Governance } from "../../shared";
+import { Governance } from "../../shared/interfaces";
 import { Collection, getCollection, transformFirebaseDataList } from "./firebase";
 
 export const getGovernance = async (

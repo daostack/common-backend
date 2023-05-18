@@ -6,6 +6,8 @@ import { Proposal } from "../shared/interfaces/proposals/Proposal";
 import { Vote } from "../shared/interfaces";
 import { CommonMember } from "../shared/interfaces/commons/CommonMember";
 import { v4 } from "uuid";
+import { generateCirclesDataForCommonMember } from "../commons/business/generateCirclesDataForCommonMember";
+import { Governance } from "../shared/interfaces/governance/Governance";
 
 /**
 * Adds a nullable vote for members who didn't case a vote to finalized proposals
@@ -24,7 +26,9 @@ const migration = async () => {
             let batch = db.batch()
 
             const proposalData = proposal.data() as Proposal
+            const goveranceData = (await db.collection(COLLECTIONS.Governance).where("commonId", "==", proposalData.data.args.commonId).get())?.docs[0]?.data() as Governance;
 
+            if (!goveranceData) return
             if (!proposalData.data?.args) return
 
             const votes = (await db.collection(COLLECTIONS.Proposals).doc(proposal.id).collection(SUBCOLLECTIONS.Votes).get()).docs.map(doc => doc.data()) as Vote[]
@@ -33,29 +37,33 @@ const migration = async () => {
 
             await Promise.all(commonMembers.map(async (member, index) => {
                 if (!votes.find(vote => vote.voterId === member.userId)) {
-                    notVotedMembers.add(member.userId);
-                    const id = v4()
-
-                    if (index % 500 === 0) {
-                        batches.push(batch);
-                        batch = db.batch()
-                    } else if (index === commonMembers.length - 1) {
-                        batches.push(batch)
+                    
+                    const circlesData = generateCirclesDataForCommonMember(goveranceData.circles, member.circleIds)
+                    if (proposalData.global.weights.find(({ circles }) => circlesData.circles.bin & circles.bin)) {
+                        notVotedMembers.add(member.userId);
+                        const id = v4()
+    
+                        if (index % 500 === 0) {
+                            batches.push(batch);
+                            batch = db.batch()
+                        } else if (index === commonMembers.length - 1) {
+                            batches.push(batch)
+                        }
+    
+                        batch.set(db.collection(COLLECTIONS.Proposals).doc(proposal.id).collection(SUBCOLLECTIONS.Votes).doc(id), {
+                                id,
+                                outcome: null,
+                                voterId: member.userId,
+                                commonId: proposalData.data.args.commonId,
+                                proposalId: proposal.id,
+                                createdAt: Timestamp.now(),
+                                updatedAt: Timestamp.now(),
+                        })
                     }
-
-                    batch.set(db.collection(COLLECTIONS.Proposals).doc(proposal.id).collection(SUBCOLLECTIONS.Votes).doc(id), {
-                            id,
-                            outcome: null,
-                            voterId: member.userId,
-                            commonId: proposalData.data.args.commonId,
-                            proposalId: proposal.id,
-                            createdAt: Timestamp.now(),
-                            updatedAt: Timestamp.now()
-                    })
                 }
             }))
 
-            batch.set(proposal.ref, { votes: { notVoted: notVotedMembers.size } }, { merge: true })
+            batch.set(proposal.ref, { votes: { notVoted: notVotedMembers.size || 0, totalMembersWithVotingRight: proposalData.votes.total + notVotedMembers.size } }, { merge: true })
 
         }))
 

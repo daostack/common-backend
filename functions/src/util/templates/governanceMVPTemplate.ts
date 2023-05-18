@@ -1,4 +1,4 @@
-import { GovernanceTemplate } from "../../shared";
+import { GovernanceTemplate } from "../../shared/schemas"
 
 export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
   return {
@@ -104,7 +104,9 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           UPDATE_COMMON: true,
           CREATE_SUBCOMMON: true,
           LEAVE_CIRCLE: true,
-          CREATE_PROJECT: true
+          CREATE_PROJECT: true,
+          PIN_OR_UNPIN_FEED_ITEMS: true,
+          INVITE_TO_CIRCLE: true
         },
         allowedProposals: {
           ASSIGN_CIRCLE: [1, 2],
@@ -166,6 +168,7 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
       INVITE_TO_CIRCLE: true,
       CREATE_SUBCOMMON: true,
       LEAVE_CIRCLE: true,
+      PIN_OR_UNPIN_FEED_ITEMS: true,
     },
     proposals: {
       MEMBER_ADMITTANCE: {

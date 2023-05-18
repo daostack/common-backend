@@ -1,10 +1,12 @@
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
+import { DISCUSSION_PREDEFINED_TYPES } from '../../enums/DISCUSSION';
 import { Link } from '../../schemas/link';
 
 import { BaseEntity } from '../BaseEntity';
 import { Moderation } from '../Moderation';
+import { SoftDeleteEntity } from '../SoftDeleteEntity';
 
-export interface Discussion extends BaseEntity {
+export interface Discussion extends BaseEntity, SoftDeleteEntity {
   /**
    * Title of the discussion
    */
@@ -73,4 +75,6 @@ export interface Discussion extends BaseEntity {
   circleVisibility: string[] | null;
 
   hiddenMessageCount?: FieldValue;
+
+  predefinedType?: DISCUSSION_PREDEFINED_TYPES;
 }

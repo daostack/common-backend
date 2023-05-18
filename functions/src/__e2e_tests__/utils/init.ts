@@ -1,4 +1,5 @@
-import { Common, CreateCommonPayload, Governance } from "../../shared";
+import { Common, Governance } from "../../shared/interfaces";
+import { CreateCommonPayload } from "../../shared/types";
 import { HttpConnector } from "../http.connector";
 import { createCommon } from "./common";
 import { getGovernance } from "./governance";

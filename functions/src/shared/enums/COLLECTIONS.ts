@@ -11,6 +11,7 @@ export enum COLLECTIONS {
     Cards = 'cards',
     Users = 'users',
     Discussion = 'discussion',
+    AuditLogs = 'auditLogs',
     Deleted = 'deleted',
     billingDetails = 'billingDetails',
     bankAccountDetails = 'bankAccountDetails',
@@ -21,11 +22,16 @@ export enum COLLECTIONS {
     Supporters = 'supporters',
     SupportersFlowTracker = 'supportersFlowTracker',
     Invitations = 'invitations',
+    PaymentLinks = 'paymentLinks',
+    ChatChannel = 'chatChannel',
 }
 
 export enum SUBCOLLECTIONS {
     Members = 'members',
     Votes = 'votes',
     CommonFeed = 'commonFeed',
-    CommonFeedObjectUserUnique = 'commonFeedObjectUserUnique'
+    CommonFeedObjectUserUnique = 'commonFeedObjectUserUnique',
+    FeedItemFollows = 'feedItemFollows',
+    ChatMessages = 'chatMessages',
+    ChatMessagesUserUnique = 'chatMessagesUserUnique',
 }

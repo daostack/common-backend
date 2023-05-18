@@ -1,4 +1,5 @@
 import { commonsDb } from "../../commons/db/common";
+import { commonFeedDb } from "../../commons/db/commonFeed";
 import { CommonMembersSubcollection } from "../../commons/db/commonMembers/CommonMembersSubcollection";
 import { proposalsDb } from "../../proposals/db/proposals";
 import { getUserFullName } from "../../reports/utils/getUserFullName";
@@ -6,6 +7,7 @@ import { env } from "../../shared/configs/env";
 import { EMAIL_TEMPLATE_IDS } from "../../shared/enums/EMAIL_TEMPLATES";
 import { User, IDynamicTemplateArgs } from "../../shared/interfaces";
 import { Common } from "../../shared/interfaces/commons/Common";
+import { CommonFeedObject } from "../../shared/interfaces/commons/CommonFeedObject";
 import { MemberAdmittance } from "../../shared/interfaces/governance/proposals/MemberAdmittance";
 import { userDb } from "../../users/db";
 import { getCommonLink } from "../../util/getCommonLink";
@@ -26,11 +28,14 @@ export const requestToJoinCreated = {
 
         const bccRecepients = await getUserEmails(commonMembersInAtLeastOneCircle, { userIds: [userData.uid] })
 
+        const feedItem = await commonFeedDb.get(proposalData.id, proposalData.data.args.commonId, false);
+
         return {
             commonData: await commonsDb.get(proposalData.data.args.commonId, true),
             userData,
             proposalData,
-            bccRecepients
+            bccRecepients,
+            feedItem
         };
     },
     notification: async ({ commonData, proposalData }: {
@@ -44,11 +49,12 @@ export const requestToJoinCreated = {
             path: `ProposalScreen/${commonData.id}/${proposalData.id}`
         }
     },
-    email: ({ commonData, userData, bccRecepients, proposalData }: {
+    email: ({ commonData, userData, bccRecepients, proposalData, feedItem }: {
         commonData: Common,
         userData: User,
         proposalData: MemberAdmittance
         bccRecepients: string[]
+        feedItem: CommonFeedObject
     }): IDynamicTemplateArgs[] => {
         const emailsToSend: IDynamicTemplateArgs[] = []
 
@@ -64,7 +70,7 @@ export const requestToJoinCreated = {
             templateId: EMAIL_TEMPLATE_IDS.REQUEST_TO_JOIN_SUBMITTED_USER_EN,
             dynamicTemplateData: {
                 userName: getUserFullName(userData),
-                link: getCommonLink(commonData.id),
+                link: `${getCommonLink(commonData.id)}?item=${feedItem.id}`,
                 commonName: commonData.name,
                 fromEmail: env.mail.sender,
             }

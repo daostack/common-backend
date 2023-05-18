@@ -1,4 +1,4 @@
-import moment from "moment";
+import dayjs from "dayjs";
 import { commonsDb } from "../../commons/db/common";
 import { CommonMembersSubcollection } from "../../commons/db/commonMembers/CommonMembersSubcollection";
 import { getHighestCircle } from "../../governance/business/getHighestCircle";
@@ -50,7 +50,7 @@ export const subscriptionCanceledByUser = {
             templateId: EMAIL_TEMPLATE_IDS.SUBSCRIPTION_CANCELED_USER_EN,
             dynamicTemplateData: {
                 firstName: user.firstName,
-                dueDate: moment(subscription.dueDate.toDate()).format('MMMM D, YYYY'),
+                dueDate: dayjs(subscription.dueDate.toDate()).format('MMMM D, YYYY'),
                 commonName: common.name,
                 commonLink: getCommonLink(common.id),
                 fromEmail: env.mail.payoutEmail,

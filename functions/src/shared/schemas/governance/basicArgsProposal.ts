@@ -15,7 +15,9 @@ export const basicArgsProposal = object({
 
     links: array().of(link).default([]),
 
-    files: array().of(link).default([])
+    files: array().of(link).default([]),
+
+    circleVisibility: array().of(string().required()).default([]),
 
 });
 

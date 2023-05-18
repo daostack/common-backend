@@ -6,6 +6,7 @@ export enum EVENT_TYPES {
     COMMON_MEMBER_ADDED = 'commonMemberAdded',
     COMMON_MEMBER_REMOVED = 'commonMemberRemoved',
     COMMON_UPDATED = 'commonUpdated',
+    COMMON_GOVERNANCE_UPDATED = 'commonGovernanceUpdated',
     COMMON_DEACTIVATED = 'commonDeactivated',
     USER_LEFT_COMMON = 'userLeftCommon',
 
@@ -94,6 +95,10 @@ export enum EVENT_TYPES {
     PROPOSAL_REPORTED = 'proposalReported',
     DISCUSSION_REPORTED = 'discussionReported',
 
+    //deletion
+    DISCUSSION_DELETED = 'discussionDeleted',
+    COMMON_FEED_ITEM_DELETED = 'commonFeedItemFeleted',
+
     USER_COMPLETED_SUPPORTERS_FLOW = 'userCompletedSupportersFlow',
 
     PROJECT_CREATED = 'projectCreated',
@@ -107,4 +112,8 @@ export enum EVENT_TYPES {
     COMMON_INVITATION_ACCEPTED = 'commonInvitationAccepted',
     COMMON_INVITATION_DECLINED = 'commonInvitationDeclined',
     COMMON_INVITATION_EXPIRED = 'commonInvitationExpired',
+
+    NEW_FEED_ITEM_CREATED = 'newFeedItemCreated',
+
+    CHAT_MESSAGE_CREATED = 'chatMessageCreated',
 }

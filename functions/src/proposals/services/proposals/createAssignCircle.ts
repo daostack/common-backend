@@ -22,7 +22,8 @@ export const createAssignCircle = async (payload: AssignCircleArgs) => {
         images,
         files,
         links,
-        circleId
+        circleId,
+        circleVisibility,
     } = payload;
 
 
@@ -60,7 +61,8 @@ export const createAssignCircle = async (payload: AssignCircleArgs) => {
                     images,
                     files,
                     links,
-                    circleId
+                    circleId,
+                    circleVisibility,
                 },
             },
             type: PROPOSALS.ASSIGN_CIRCLE,

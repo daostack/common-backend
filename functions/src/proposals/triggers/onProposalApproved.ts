@@ -1,5 +1,5 @@
 import * as functions from 'firebase-functions';
-import { RUNTIME_OPTIONS, VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
+import { RUNTIME_OPTIONS } from '../../shared/configs/RUNTIME_OPTIONS';
 import { addCommonMemberByProposalId } from '../../commons/business/addCommonMemberByProposalId';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
@@ -12,7 +12,7 @@ import {
   deleteCommon
 } from '../business';
 
-export const onProposalApproved = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
+export const onProposalApproved = functions.runWith({ ...RUNTIME_OPTIONS }).firestore
   .document(`/${COLLECTIONS.Events}/{id}`)
   .onCreate(async (eventSnap, _context) => {
     const { type, objectId: proposalId } = eventSnap.data() as IEvent;

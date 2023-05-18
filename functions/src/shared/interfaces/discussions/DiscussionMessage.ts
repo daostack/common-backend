@@ -52,11 +52,14 @@ export interface DiscussionMessage extends BaseEntity {
    */
   images?: Link[];
 
+  files?: Link[];
+
   /**
    * Collection of user names that are tagged in this message
    */
   tags?: DiscussionMessageTag[];
 
-  editedAt?: Timestamp
+  editedAt?: Timestamp;
 
+  mentions: string[];
 }

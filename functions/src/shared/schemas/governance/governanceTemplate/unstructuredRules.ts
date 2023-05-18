@@ -8,6 +8,6 @@ export const unstructuredRule = object({
 
 export const unstructuredRules = array().of(unstructuredRule).max(32).default([]);
 
-export type UnstructuredRuleCreate = InferType<typeof unstructuredRule>
+export type UnstructuredRule = InferType<typeof unstructuredRule>
 
-export type UnstructuredRulesCreate = InferType<typeof unstructuredRules>
+export type UnstructuredRules = InferType<typeof unstructuredRules>

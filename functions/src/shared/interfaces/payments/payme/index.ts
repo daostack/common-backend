@@ -1,7 +1,6 @@
 export * from "./IChargeBuyerTokenRequest";
 export * from "./IChargeBuyerTokenResponse";
 export * from "./ICreatePaymentPage";
-export * from "./ICreatePaymentPageRedisRecord";
 export * from "./IPaymeCallbackUpdate";
 export * from "./IPaymeError";
 export * from "./ISeller";

@@ -1,11 +1,14 @@
 import { object, string, array, InferType } from 'yup';
-import { link } from './link';
+import { Link, link } from './link';
 import { tagValidationSchema } from './tag';
 
 // The validation schema for creating a discussion
 export const createDiscussionMessageDataValidationScheme = object({
 
-  text: string().required(),
+  text: string().when('images', {
+    is: (images: Link[]) => images?.length === 0,
+    then: (string) => string.required()
+  }),
 
   ownerId: string().required(),
 
@@ -16,6 +19,10 @@ export const createDiscussionMessageDataValidationScheme = object({
   images: array(link).default([]),
 
   parentId: string().uuid().optional(),
+
+  mentions: array().of(string().defined()).default([]),
+
+  files: array().of(link).default([]),
 
   tags: array(tagValidationSchema).optional(),
 

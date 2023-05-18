@@ -1,22 +1,26 @@
 import * as functions from 'firebase-functions';
-import { RUNTIME_OPTIONS, VPC_CONNECTOR } from '../shared/configs/RUNTIME_OPTIONS';
+import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
+
 
 import { commonApp, commonRouter } from '../util';
 
 import {
   createDiscussion,
-  updateDiscussion,
   createDiscussionMessage,
   updateDiscussionMessage,
   deleteDiscussionMessage,
-  updateVisibility
+  updateVisibility,
+  deleteDiscussionController
 } from './controllers';
+import { editDiscussionController } from './controllers/discussion/edit';
 
 const discussions = commonRouter();
 
-discussions.patch('/update', updateDiscussion);
-
 discussions.post('/create', createDiscussion);
+
+discussions.patch('/edit', editDiscussionController);
+
+discussions.delete('/delete/:discussionId', deleteDiscussionController);
 
 discussions.patch('/visibility', updateVisibility);
 
@@ -27,5 +31,5 @@ discussions.patch('/message', updateDiscussionMessage);
 discussions.delete('/message', deleteDiscussionMessage);
 
 export const discussionApp = functions
-  .runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR })
+  .runWith({ ...RUNTIME_OPTIONS })
   .https.onRequest(commonApp(discussions));

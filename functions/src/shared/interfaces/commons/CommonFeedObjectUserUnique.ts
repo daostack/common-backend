@@ -13,6 +13,7 @@ export interface CommonFeedObjectUserUnique extends BaseEntity {
     count: number
     feedObjectId: string
     commonId: string
+    seenOnce?: boolean
 }
 
-export type CommonFeedObjectUserUniqueUpdate = Partial<Pick<CommonFeedObjectUserUnique, 'lastSeen' | 'updatedAt' | 'count'>>
+export type CommonFeedObjectUserUniqueUpdate = Partial<Pick<CommonFeedObjectUserUnique, 'lastSeen' | 'updatedAt' | 'count' | 'seenOnce'>>

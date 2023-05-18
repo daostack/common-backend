@@ -1,6 +1,6 @@
 import { Timestamp } from 'firebase-admin/firestore';
-import { Nullable } from '../shared';
 import { db as settingsDb } from '../settings';
+import { Nullable } from '../shared/types';
 
 export const db = settingsDb;
 
@@ -39,7 +39,6 @@ export * from './helpers';
 export * from './isDefined';
 export * from './logger';
 export * from './middleware';
-export * from './redis';
 export * from './responseExecutor';
 export * from './round2Decimal';
 export * from './templates';

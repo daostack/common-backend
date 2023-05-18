@@ -1,8 +1,5 @@
 import * as functions from 'firebase-functions';
 import { Timestamp } from 'firebase-admin/firestore';
-import { VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
-import { redlock } from '../../util/redis';
-import { RedlockAbortSignal } from 'redlock';
 
 import { proposalsDb } from '../db/proposals';
 import { FUNDING_ALLOCATION_STATUS } from '../../shared/enums/FUNDING_ALLOCATION_STATUS';
@@ -59,121 +56,118 @@ export const withdrawFundsFromSellerToBankCb = async () => {
 
         const seller = await sellerDb.get({ userId }, true)
 
-        await redlock.using([seller.id], 5000, async (signal: RedlockAbortSignal) => {
 
-            const {
-                seller_approved, seller_wallets: { ILS: { wallet_total } }
-            } = (await getSellers({ seller_payme_id: [seller.paymeSellerId] })).items[0]
+        const {
+            seller_approved, seller_wallets: { ILS: { wallet_total } }
+        } = (await getSellers({ seller_payme_id: [seller.paymeSellerId] })).items[0]
 
-            if (seller_approved) {
+        if (seller_approved) {
 
-                if (seller.status !== SELLER_STATUSES.APPROVED) {
-                    await sellerDb.update({ status: SELLER_STATUSES.APPROVED }, userId)
-                }
+            if (seller.status !== SELLER_STATUSES.APPROVED) {
+                await sellerDb.update({ status: SELLER_STATUSES.APPROVED }, userId)
+            }
 
-                if (wallet_total) {
-                    logger.notice('found money in seller wallet, transferring back to trustee', seller)
-                    try {
-                        await transferFunds({ fromSeller: seller.paymeSellerId, toSeller: await getTrusteeStoreKey(), totalInvoicesAmount: { amount: wallet_total, currency: CURRENCIES.ILS } })
-                    } catch (e) {
-                        throw new PaymentError('Couldnt transfer unused funds to trustees from seller, aborting', { seller, proposal })
-                    }
-                }
-
+            if (wallet_total) {
+                logger.notice('found money in seller wallet, transferring back to trustee', seller)
                 try {
-                    const transferFundsRequest = {
-                        fromSeller: await getTrusteeStoreKey(),
-                        toSeller: seller.paymeSellerId,
-                        totalInvoicesAmount,
-                    }
-
-                    await transferFunds(transferFundsRequest)
-
+                    await transferFunds({ fromSeller: seller.paymeSellerId, toSeller: await getTrusteeStoreKey(), totalInvoicesAmount: { amount: wallet_total, currency: CURRENCIES.ILS } })
                 } catch (e) {
-                    throw new PaymentError('Couldnt transfer unused funds to seller, aborting', { seller, proposal })
+                    throw new PaymentError('Couldnt transfer unused funds to trustees from seller, aborting', { seller, proposal })
+                }
+            }
+
+            try {
+                const transferFundsRequest = {
+                    fromSeller: await getTrusteeStoreKey(),
+                    toSeller: seller.paymeSellerId,
+                    totalInvoicesAmount,
                 }
 
-                try {
-                    const withdrawnBalanceResponse = process.env.NODE_ENV === ENVIRONMENTS.LOCAL ? true : await withdrawBalance(userId);
-                    if (process.env.NODE_ENV === ENVIRONMENTS.LOCAL) logger.info("Skipping withdrawal call since it's a LOCAL env")
+                await transferFunds(transferFundsRequest)
 
-                    if (withdrawnBalanceResponse === true) {
+            } catch (e) {
+                throw new PaymentError('Couldnt transfer unused funds to seller, aborting', { seller, proposal })
+            }
 
-                        await removeReserve({ commonId, amount: fundingAmount })
+            try {
+                const withdrawnBalanceResponse = process.env.NODE_ENV === ENVIRONMENTS.LOCAL ? true : await withdrawBalance(userId);
+                if (process.env.NODE_ENV === ENVIRONMENTS.LOCAL) logger.info("Skipping withdrawal call since it's a LOCAL env")
 
-                        if (fundingAmount.amount - totalInvoicesAmount.amount > 0) {
-                            await addBalance({ commonId, amount: { amount: fundingAmount.amount - totalInvoicesAmount.amount, currency: CURRENCIES.ILS } })
+                if (withdrawnBalanceResponse === true) {
+
+                    await removeReserve({ commonId, amount: fundingAmount })
+
+                    if (fundingAmount.amount - totalInvoicesAmount.amount > 0) {
+                        await addBalance({ commonId, amount: { amount: fundingAmount.amount - totalInvoicesAmount.amount, currency: CURRENCIES.ILS } })
+                    }
+
+                    logger.info(
+                        '[withdrawFundsFromSellerToBank cron] Marking proposal as completed...',
+                        proposal
+                    );
+
+                    await proposalsDb.update(proposalId,
+                        {
+                            state: PROPOSAL_STATE.COMPLETED,
+                            data: {
+                                tracker: {
+                                    status: FUNDING_ALLOCATION_STATUS.COMPLETED,
+                                    withdrawnAt: Timestamp.now()
+                                }
+                            }
                         }
+                    ) as FundsAllocation;
 
-                        logger.info(
-                            '[withdrawFundsFromSellerToBank cron] Marking proposal as completed...',
-                            proposal
-                        );
 
+                    await createEvent({
+                        objectId: proposalId,
+                        type: EVENT_TYPES.FUNDING_REQUEST_TRANSFER_COMPLETED,
+                    });
+
+                } else {
+                    logger.error({
+                        proposalId,
+                        description: `[withdrawFundsFromSellerToBank cron] Couldnt withdraw balance for the proposal: ${proposalId}`,
+                        data: { withdrawnBalanceResponse }
+                    });
+
+                    if (withdrawnBalanceResponse?.status_error_details === "Seller not validated") {
                         await proposalsDb.update(proposalId,
                             {
-                                state: PROPOSAL_STATE.COMPLETED,
                                 data: {
                                     tracker: {
-                                        status: FUNDING_ALLOCATION_STATUS.COMPLETED,
-                                        withdrawnAt: Timestamp.now()
+                                        status: FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL
                                     }
                                 }
                             }
                         ) as FundsAllocation;
-
-
-                        await createEvent({
-                            objectId: proposalId,
-                            type: EVENT_TYPES.FUNDING_REQUEST_TRANSFER_COMPLETED,
-                        });
-
-                    } else {
-                        logger.error({
-                            proposalId,
-                            description: `[withdrawFundsFromSellerToBank cron] Couldnt withdraw balance for the proposal: ${proposalId}`,
-                            data: { withdrawnBalanceResponse }
-                        });
-
-                        if (withdrawnBalanceResponse?.status_error_details === "Seller not validated") {
-                            await proposalsDb.update(proposalId,
-                                {
-                                    data: {
-                                        tracker: {
-                                            status: FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL
-                                        }
-                                    }
-                                }
-                            ) as FundsAllocation;
-                        }
-
-                        throw new PaymentError('withdraw funds from seller, aborting', { withdrawnBalanceResponse, seller, proposal })
-
                     }
 
-                } catch (e) {
-                    await transferFunds({ fromSeller: seller.paymeSellerId, toSeller: await getTrusteeStoreKey(), totalInvoicesAmount })
-                    throw new PaymentError('withdraw funds from seller, aborting', { seller, proposal, e })
+                    throw new PaymentError('withdraw funds from seller, aborting', { withdrawnBalanceResponse, seller, proposal })
+
                 }
 
-            } else {
-                logger.notice('seller not approved, reverting stage to pending seller approval', { proposal })
-                await proposalsDb.update(proposalId,
-                    {
-                        data: {
-                            tracker: {
-                                status: FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL
-                            }
-                        }
-                    }
-                ) as FundsAllocation;
+            } catch (e) {
+                await transferFunds({ fromSeller: seller.paymeSellerId, toSeller: await getTrusteeStoreKey(), totalInvoicesAmount })
+                throw new PaymentError('withdraw funds from seller, aborting', { seller, proposal, e })
             }
 
-            if (signal.aborted) throw signal.error
-        })
+        } else {
+            logger.notice('seller not approved, reverting stage to pending seller approval', { proposal })
+            await proposalsDb.update(proposalId,
+                {
+                    data: {
+                        tracker: {
+                            status: FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL
+                        }
+                    }
+                }
+            ) as FundsAllocation;
+        }
+
     }
 }
 
-export const withdrawFundsFromSellerToBank = functions.runWith(VPC_CONNECTOR).pubsub
+export const withdrawFundsFromSellerToBank = functions.pubsub
     .schedule('*/15 * * * *') // every 15 minutes
     .onRun(withdrawFundsFromSellerToBankCb)

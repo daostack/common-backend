@@ -1,5 +1,5 @@
-import { CreateUser } from "../../shared";
 import { User } from "../../shared/interfaces";
+import { CreateUser } from "../../shared/schemas";
 
 import { HttpConnector } from "../http.connector";
 

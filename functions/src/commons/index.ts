@@ -1,5 +1,5 @@
 import * as functions from 'firebase-functions';
-import { RUNTIME_OPTIONS, VPC_CONNECTOR } from '../shared/configs/RUNTIME_OPTIONS';
+import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
 import { commonApp } from '../util';
 
 import triggers from './triggers';
@@ -15,7 +15,9 @@ import {
   immediateContribution,
   setSupportersFlow,
   markFeedObjectSeenForUser,
-  acceptRules
+  acceptRules,
+  getFeedItems,
+  getPinnedFeedItems
 } from './controllers';
 
 const commonsRouter = commonRouter();
@@ -23,6 +25,8 @@ const commonsRouter = commonRouter();
 commonsRouter.post('/mark-feed-object-seen-for-user', markFeedObjectSeenForUser);
 
 commonsRouter.post('/create', create);
+
+commonsRouter.get('/:commonId/feed-items', getFeedItems);
 
 commonsRouter.post('/subcommon/create', createSubcommon);
 
@@ -40,8 +44,10 @@ commonsRouter.post('/set-supporters-flow', setSupportersFlow);
 
 commonsRouter.post('/accept-rules', acceptRules);
 
+commonsRouter.get('/:commonId/pinned-feed-items', getPinnedFeedItems);
+
 export const commonsApp = functions
-  .runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR })
+  .runWith({ ...RUNTIME_OPTIONS })
   .https.onRequest(commonApp(commonsRouter));
 
 export const commonsTriggers = triggers;

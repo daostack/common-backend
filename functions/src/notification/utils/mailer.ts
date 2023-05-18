@@ -13,10 +13,10 @@ const globalDefaultStubs = {
 };
 
 const getEnvFlag = () => {
-  if (env.environment === ENVIRONMENTS.DEV) return 'dev'
-  if (env.environment === ENVIRONMENTS.STAGING) return 'staging'
-  if (env.environment === ENVIRONMENTS.TEST) return 'test'
-  if (env.environment === ENVIRONMENTS.LOCAL) return 'local'
+  if (env.environment === ENVIRONMENTS.DEV) return '[Dev] '
+  if (env.environment === ENVIRONMENTS.STAGING) return '[Staging] '
+  if (env.environment === ENVIRONMENTS.TEST) return '[Test] '
+  if (env.environment === ENVIRONMENTS.LOCAL) return '[Local] '
   return ''
 }
 
@@ -46,7 +46,10 @@ export const sendMailDynamicTemplate = async (
     return
   }
 
-  const from = env.mail.sender
+  const from = {
+    email: env.mail.sender,
+    name: 'Common'
+  }
 
   const templateName = getEnumKeyByEnumValue(EMAIL_TEMPLATE_IDS, templateId)
 

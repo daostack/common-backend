@@ -1,5 +1,5 @@
 import * as functions from 'firebase-functions';
-import { RUNTIME_OPTIONS, VPC_CONNECTOR } from '../../shared/configs/RUNTIME_OPTIONS';
+import { RUNTIME_OPTIONS } from '../../shared/configs/RUNTIME_OPTIONS';
 import { CommonMembersSubcollectionDb } from '../../commons/db/commonMembers';
 import { db } from '../../settings';
 import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
@@ -12,7 +12,7 @@ import { calculateTotalMembersWithVotingRights } from '../business/proposals/cal
 import { proposalsDb } from '../db/proposals';
 import { ProposalsCollection } from '../db/proposals/ProposalsCollection';
 
-export const onRecalculateTotalVotingPower = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
+export const onRecalculateTotalVotingPower = functions.runWith({ ...RUNTIME_OPTIONS }).firestore
     .document(`/${COLLECTIONS.Events}/{id}`)
     .onCreate(async (eventSnap, _context) => {
         const event = eventSnap.data() as IEvent;
@@ -21,7 +21,8 @@ export const onRecalculateTotalVotingPower = functions.runWith({ ...RUNTIME_OPTI
             event.type === EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_COMPLETED ||
             event.type === EVENT_TYPES.REQUEST_TO_JOIN_COMPLETED ||
             event.type === EVENT_TYPES.COMMON_MEMBER_ADDED ||
-            event.type === EVENT_TYPES.COMMON_MEMBER_REMOVED) {
+            event.type === EVENT_TYPES.COMMON_MEMBER_REMOVED ||
+            event.type === EVENT_TYPES.COMMON_GOVERNANCE_UPDATED) {
 
             if (!event?.objectId) return;
 

@@ -1,7 +1,5 @@
 import { expect } from "chai";
 
-import { Circle, Common, Governance } from "../shared";
-
 import { createProject, CreateProjectResult } from "./utils/common";
 import { GovernanceCirclesHelper } from "../util/helpers/GovernanceCirclesHelper";
 
@@ -10,6 +8,7 @@ import "./index.test";
 import { HttpConnector } from "./http.connector";
 import { alice } from "./utils/mocked.users";
 import { initCommon } from "./utils/init";
+import { Circle, Common, Governance } from "../shared/interfaces";
 
 describe("projects", () => {
   const COMMON_NAME = "My Common";

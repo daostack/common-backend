@@ -56,6 +56,8 @@ export const postDiscussionMessage = async (
     commonId,
     discussionId,
     images: [],
+    files: [],
+    mentions: []
   };
 
   /* eslint-disable */

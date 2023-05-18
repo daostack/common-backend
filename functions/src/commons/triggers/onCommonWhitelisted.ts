@@ -1,8 +1,9 @@
 import * as functions from 'firebase-functions';
-import { COLLECTIONS, COMMON_REGISTERED, EVENT_TYPES, RUNTIME_OPTIONS, VPC_CONNECTOR } from '../../shared';
 import { createEvent } from '../../util';
+import { RUNTIME_OPTIONS } from '../../shared/configs';
+import { COLLECTIONS, COMMON_REGISTERED, EVENT_TYPES } from '../../shared/enums';
 
-export const onCommonWhitelisted = functions.runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR }).firestore
+export const onCommonWhitelisted = functions.runWith({ ...RUNTIME_OPTIONS }).firestore
   .document(`/${COLLECTIONS.Commons}/{id}`)
   .onUpdate(async (update) => {
     const prevCommon = update.before.data();

@@ -16,6 +16,7 @@ export const createDiscussionService = async (payload: CreateDiscussionPayload) 
         images: payload.images,
         files: payload.files,
         circleVisibility: payload.circleVisibility,
+        predefinedType: payload.predefinedType,
         proposalId: null
     }
 

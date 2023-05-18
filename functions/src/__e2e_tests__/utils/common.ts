@@ -1,17 +1,16 @@
 import { faker } from "@faker-js/faker";
 
 import {
-  CreateCommonPayload,
-  CreateProjectActionArgs,
-  UnstructuredRulesCreate,
   Common,
   CIRCLE_TYPES,
-  ACTIONS,
-} from "../../shared";
+} from "../../shared/interfaces";
 import { createProjectAction } from "../../proposals/business/proposals/createProjectAction";
 
 import { HttpConnector } from "../http.connector";
 import { merge } from "lodash";
+import { CreateCommonPayload } from "../../shared/types";
+import { CreateProjectActionArgs, UnstructuredRules } from "../../shared/schemas";
+import { ACTIONS } from "../../shared/enums";
 
 export type RecursivePartial<T> = {
   [P in keyof T]?: T[P] extends (infer U)[]
@@ -63,10 +62,10 @@ export const createProject = async (
   canAssignCircleId: string,
   http: HttpConnector
 ): Promise<CreateProjectResult> => {
-  const unstructuredRules: UnstructuredRulesCreate =
+  const unstructuredRules: UnstructuredRules =
     project.subcommonDefinition && project.subcommonDefinition.unstructuredRules
       ? (project.subcommonDefinition
-          .unstructuredRules as UnstructuredRulesCreate)
+          .unstructuredRules as UnstructuredRules)
       : [
           {
             title: "Rule 1",

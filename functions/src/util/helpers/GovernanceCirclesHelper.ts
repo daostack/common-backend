@@ -1,4 +1,4 @@
-import { Circle, CircleIndex, Circles } from "../../shared";
+import { Circle, CircleIndex, Circles } from "../../shared/interfaces";
 
 export class GovernanceCirclesHelper {
   static findByName(circles: Circles, name: string): Circle | undefined {

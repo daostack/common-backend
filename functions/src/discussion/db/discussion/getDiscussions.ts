@@ -7,12 +7,11 @@ interface IGetDiscussionsOptions {
 }
 
 export const getDiscussions = async (options: IGetDiscussionsOptions): Promise<Discussion[]> => {
-    let discussionsQuery: Query = discussionCollection;
+    let discussionsQuery: Query = discussionCollection
 
     if (options.commonId) {
-        discussionsQuery = discussionsQuery.where('commonId', '==', options.commonId);
+        discussionsQuery = discussionsQuery.where('commonId', '==', options.commonId).where('isDeleted', '==', false)
     }
 
-    return (await discussionsQuery.get())
-        .docs.map(x => x.data()) as Discussion[];
+    return (await discussionsQuery.get()).docs.map((x) => x.data()) as Discussion[]
 };

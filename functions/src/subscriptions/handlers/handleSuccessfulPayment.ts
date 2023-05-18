@@ -1,5 +1,4 @@
 import { Timestamp } from 'firebase-admin/firestore';
-import moment from 'moment';
 
 import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { subscriptionDb } from '../db';
@@ -11,6 +10,11 @@ import { Payment } from '../../shared/interfaces/payments/Payment';
 import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
 import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
 import { addBalance } from '../../commons/business/balance/addBalance';
+
+import dayjs from 'dayjs';
+import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
+
+dayjs.extend(isSameOrBefore)
 
 /**
  * Clears the state of the subscription and updates the due date on payment success
@@ -49,7 +53,7 @@ export const handleSuccessfulSubscriptionPayment = async (subscription: Subscrip
   });
 
   // Update the date only if it is in the past (it should always be!)
-  if (moment(subscription.dueDate.toDate()).isSameOrBefore(new Date(), 'day')) {
+  if (dayjs(subscription.dueDate.toDate()).isSameOrBefore(new Date(), 'day')) {
     subscription.dueDate = Timestamp.fromDate(addMonth(subscription.dueDate));
   } else {
     logger.error(

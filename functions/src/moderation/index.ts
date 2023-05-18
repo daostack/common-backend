@@ -1,7 +1,7 @@
 import * as functions from 'firebase-functions';
 
 import { commonApp, commonRouter } from '../util';
-import { RUNTIME_OPTIONS, VPC_CONNECTOR } from '../shared/configs/RUNTIME_OPTIONS';
+import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
 import { responseExecutor } from '../util/responseExecutor';
 import { reportContent } from './business/reportContent';
 import { showContent } from './business/showContent';
@@ -54,7 +54,7 @@ router.post('/show', async (req: Request, res: Response, next: NextFunction) => 
 });
 
 export const moderationApp = functions
-  .runWith({ ...RUNTIME_OPTIONS, ...VPC_CONNECTOR })
+  .runWith({ ...RUNTIME_OPTIONS })
   .https.onRequest(commonApp(router, {
     unauthenticatedRoutes: [
       "/report"

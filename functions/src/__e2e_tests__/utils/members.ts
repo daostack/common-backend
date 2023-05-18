@@ -1,4 +1,6 @@
-import { ACTIONS, AssignCircleActionArgs, CommonMember } from "../../shared";
+import { ACTIONS } from "../../shared/enums";
+import { CommonMember } from "../../shared/interfaces";
+import { AssignCircleActionArgs } from "../../shared/schemas";
 import { HttpConnector } from "../http.connector";
 import {
   Collection,
