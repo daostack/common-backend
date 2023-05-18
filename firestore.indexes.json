@@ -499,6 +499,20 @@
           "order": "DESCENDING"
         }
       ]
+    },
+    {
+      "collectionGroup": "daos",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "directParent.commonId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "name",
+          "order": "ASCENDING"
+        }
+      ]
     }
   ],
   "fieldOverrides": [
