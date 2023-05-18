@@ -29,7 +29,7 @@ export const setFollowForMentionedUsers = async (discussionMessage: DiscussionMe
                     type: 'FeedItemFollow',
                     itemId: follow.id,
                     userId,
-                    updatedAt: follow.updatedAt
+                    updatedAt: feedObject.updatedAt
                 })
             }
 

@@ -18,6 +18,7 @@ import { moderationApp } from './moderation';
 import { notificationsApp, commonNotificationListener } from './notification';
 import { governanceApp } from './governance';
 import { reportsApp } from './reports';
+import { chatApp } from './chat';
 
 // --- Express apps
 export const users = usersApp;
@@ -31,6 +32,7 @@ export const moderation = moderationApp;
 export const notifications = notificationsApp;
 export const governance = governanceApp;
 export const reports = reportsApp;
+export const chat = chatApp;
 
 // --- Triggers and Subscriptions
 exports.eventSub = event;

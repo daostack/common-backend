@@ -40,7 +40,7 @@ export const onCommonMemberAdded = functions.runWith({ ...RUNTIME_OPTIONS }).fir
                         type: 'FeedItemFollow',
                         itemId: follow.id,
                         userId,
-                        updatedAt: follow.updatedAt
+                        updatedAt: feedItem.updatedAt
                     })
                 }
             }

@@ -22,39 +22,41 @@ export const getInbox = async (userId: string, { startAfter, limit = 10 }: { sta
     const feedItemFollows = inbox.filter(item => item.type === 'FeedItemFollow')
     const chatChannels = inbox.filter(item => item.type === 'ChatChannel')
 
+    const chatChannelsWithMetadata = (await Promise.all(chatChannels.map(async (item) => await chatChannelDb.get(item.itemId, true)))).filter(isDefined)
+    const feedItemFollowsWithMetadata = (await Promise.all(feedItemFollows.map(async ({ itemId }) => {
+        const feedItemFollow = await feedItemFollowsDb.get(itemId, userId, true)
+        const common = await commonsDb.get(feedItemFollow.commonId, true)
+
+        let parentCommonName
+
+        if (common?.directParent?.commonId) {
+            parentCommonName = (await commonsDb.get(common.directParent.commonId, false))?.name
+        }
+
+        const feedItem = await commonFeedDb.getByObjectId(feedItemFollow.feedItemId, feedItemFollow.commonId, false)
+
+        if (!feedItem) {
+            return undefined
+        }
+
+        return {
+            ...feedItemFollow,
+            feedItem,
+            commonName: common?.name,
+            parentCommonName,
+            commonAvatar: common.image,
+        }
+    }))).filter(isDefined)
+
     const inboxWithMetadata = {
-        chatChannels: (await Promise.all(chatChannels.map(async (item) => await chatChannelDb.get(item.itemId, true)))).filter(isDefined),
-        feedItemFollows: await Promise.all(feedItemFollows.map(async ({ itemId }) => {
-            const feedItemFollow = await feedItemFollowsDb.get(itemId, userId, true)
-            const common = await commonsDb.get(feedItemFollow.commonId, true)
-
-            let parentCommonName
-
-            if (common?.directParent?.commonId) {
-                parentCommonName = (await commonsDb.get(common.directParent.commonId, false))?.name
-            }
-
-            const feedItem = await commonFeedDb.getByObjectId(feedItemFollow.feedItemId, feedItemFollow.commonId, false)
-
-            if (!feedItem) {
-                return undefined
-            }
-
-            return {
-                ...feedItemFollow,
-                feedItem,
-                commonName: common?.name,
-                parentCommonName,
-                commonAvatar: common.image,
-            }
-        })).then(items => items.filter(isDefined))
+        chatChannels: chatChannelsWithMetadata,
+        feedItemFollows: feedItemFollowsWithMetadata
     }
 
 
     const firstDocTimestamp = inbox[0]?.updatedAt || null;
     const lastDocTimestamp =
         inbox[inbox.length - 1]?.updatedAt || null;
-
 
 
     return {

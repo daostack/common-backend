@@ -83,7 +83,7 @@ export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS }).fir
                         type: 'FeedItemFollow',
                         itemId: follow.id,
                         userId: lastMessage.ownerId,
-                        updatedAt: follow.updatedAt
+                        updatedAt: feedItem.updatedAt
                     })
                 }
             }

@@ -34,12 +34,14 @@ export const createChatChannel = async ({ userId, participants, description, nam
         messageCount: 0,
     })
 
-    await inboxItemDb.add({
-        type: 'ChatChannel',
-        itemId: chatChannel.id,
-        userId,
-        updatedAt: chatChannel.createdAt,
-    })
+    await Promise.all([...new Set([...participants, userId])].map(async (participant) => {
+        await inboxItemDb.add({
+            type: 'ChatChannel',
+            itemId: chatChannel.id,
+            userId: participant,
+            updatedAt: chatChannel.createdAt,
+        })
+    }))
 
     return chatChannel
 }
