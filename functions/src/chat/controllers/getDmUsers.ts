@@ -26,13 +26,15 @@ export const getDmUsers = async (req: Request, res: Response, next: NextFunction
                     return user
                 })
             )
-            return sortBy(users, 'firstName').map((user) => ({
+            const data = sortBy(users, 'firstName').map((user) => ({
                 uid: user.uid,
                 firstName: user.firstName,
                 lastName: user.lastName,
                 displayName: user.displayName,
                 photoURL: user.photoURL,
             }))
+
+            return { data }
         },
         {
             req,
