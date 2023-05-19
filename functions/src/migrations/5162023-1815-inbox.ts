@@ -1,23 +1,24 @@
-// @ts-nocheck
 import { v4 } from "uuid";
-import { db } from "../settings";
 import { COLLECTIONS, SUBCOLLECTIONS } from "../shared/enums/COLLECTIONS";
-import { FeedItemFollow } from "../../shared/interfaces/user/FeedItemFollow";
-import { doc } from 'firebase-admin/firestore'
+import { db } from "../util";
+import { FeedItemFollow } from "../shared/interfaces/user/FeedItemFollow";
 
 const migration = async () => {
-    const feedItemFollows = (await db.collectionGroup(SUBCOLLECTIONS.FeedItemFollows).get()).docs
-    const batch = db.batch()
+    const batch = db.batch();
 
-    await Promise.all(feedItemFollows.map(async follow => {
-        const followData = follow.data() as FeedItemFollow
+    (await db.collectionGroup(SUBCOLLECTIONS.FeedItemFollows).get()).docs.map(doc => doc.data()).forEach((followData) => {
+        const follow = followData as FeedItemFollow;
 
-        batch.set(doc(db, COLLECTIONS.Users, followData.userId, SUBCOLLECTIONS.Inbox, v4()), {
+        const ref = db.collection(COLLECTIONS.Users).doc(follow.userId).collection(SUBCOLLECTIONS.Inbox).doc(v4());
+
+        batch.set(ref, {
             type: 'FeedItemFollow',
-            itemId: followData.id,
-            updatedAt: followData.updatedAt,
+            itemId: follow.id,
+            updatedAt: follow.updatedAt,
         })
-    }))
+
+    })
+
     await batch.commit()
 }
 
