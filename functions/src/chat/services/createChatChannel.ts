@@ -1,4 +1,4 @@
-import { inboxItemDb } from "src/users/db/inbox";
+import { inboxItemDb } from "../../users/db/inbox";
 import { CommonMembersSubcollectionDb } from "../../commons/db/commonMembers";
 import { db } from "../../settings";
 import { SUBCOLLECTIONS } from "../../shared/enums/COLLECTIONS";
