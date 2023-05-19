@@ -8,7 +8,7 @@ import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { IEvent } from '../../shared/interfaces/events/IEvent';
 import { feedItemFollowsDb } from '../../users/db/feedItemFollows';
 import { commonFeedDb } from '../db/commonFeed';
-import { inboxItemDb } from 'src/users/db/inbox';
+import { inboxItemDb } from '../../users/db/inbox';
 
 export const onCommonMemberAdded = functions.runWith({ ...RUNTIME_OPTIONS }).firestore
     .document(`/${COLLECTIONS.Events}/{id}`)

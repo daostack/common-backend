@@ -7,7 +7,7 @@ import { feedItemFollowsDb } from "../../users/db/feedItemFollows"
 import { commonFeedDb } from "../db/commonFeed"
 import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique"
 import { CommonMembersSubcollectionDb } from "../db/commonMembers"
-import { inboxItemDb } from "src/users/db/inbox"
+import { inboxItemDb } from "../../users/db/inbox"
 
 
 export const incrementFeedObjectCountForUsers = async (discussionMessageId: string) => {

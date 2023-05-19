@@ -8,7 +8,7 @@ import { feedItemFollowsDb } from '../../users/db/feedItemFollows';
 import { FeedItemFollowsSubcollection } from '../../users/db/feedItemFollows/FeedItemFollowsSubcollection';
 import { commonFeedObjectUserUniqueDb } from '../db/CommonFeedObjectUserUnique';
 import { CommonFeedObjectUserUniqueSubcollection } from '../db/CommonFeedObjectUserUnique/CommonFeedObjectUserUniqueSubcollection';
-import { inboxItemDb } from 'src/users/db/inbox';
+import { inboxItemDb } from '../../users/db/inbox';
 
 export const onCommonMemberRemoved = functions.runWith({ ...RUNTIME_OPTIONS }).firestore
     .document(`/${COLLECTIONS.Events}/{id}`)

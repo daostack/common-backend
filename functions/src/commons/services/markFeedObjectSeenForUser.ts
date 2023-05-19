@@ -8,7 +8,7 @@ import dayjs from "dayjs";
 import { isNil } from "lodash";
 import { userDb } from "../../users/db";
 import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
-import { inboxItemDb } from "src/users/db/inbox";
+import { inboxItemDb } from "../../users/db/inbox";
 
 export const markFeedObjectSeenForUser = async ({
     feedObjectId,

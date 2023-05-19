@@ -2,7 +2,7 @@
 import { v4 } from "uuid";
 import { db } from "../settings";
 import { COLLECTIONS, SUBCOLLECTIONS } from "../shared/enums/COLLECTIONS";
-import { FeedItemFollow } from "src/shared/interfaces/user/FeedItemFollow";
+import { FeedItemFollow } from "../../shared/interfaces/user/FeedItemFollow";
 import { doc } from 'firebase-admin/firestore'
 
 const migration = async () => {

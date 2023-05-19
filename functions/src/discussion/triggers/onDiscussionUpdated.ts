@@ -9,7 +9,7 @@ import { proposalsDb } from '../../proposals/db/proposals';
 import { CommonFeedObject } from '../../shared/interfaces/commons/CommonFeedObject';
 import { discussionMessageCollection } from '../db/discussionMessage';
 import { feedItemFollowsDb } from '../../users/db/feedItemFollows';
-import { inboxItemDb } from 'src/users/db/inbox';
+import { inboxItemDb } from '../../users/db/inbox';
 
 
 export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS }).firestore

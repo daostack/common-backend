@@ -7,7 +7,7 @@ import { isArray } from 'lodash';
 import { chatChannelDb } from '../db/chatChannel';
 import { FieldValue } from 'firebase-admin/firestore';
 import { chatMessageDb } from '../db/chatMessage';
-import { inboxItemDb } from 'src/users/db/inbox';
+import { inboxItemDb } from '../../users/db/inbox';
 
 export const onChatMessageCreated = functions.runWith({ ...RUNTIME_OPTIONS }).firestore
     .document(`/${COLLECTIONS.Events}/{id}`)

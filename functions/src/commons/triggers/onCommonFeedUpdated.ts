@@ -4,7 +4,7 @@ import { COLLECTIONS, SUBCOLLECTIONS } from '../../shared/enums/COLLECTIONS'
 import { CommonMembersSubcollectionDb } from '../db/commonMembers'
 import { feedItemFollowsDb } from '../../users/db/feedItemFollows'
 import { CommonFeedObject } from '../../shared/interfaces/commons/CommonFeedObject'
-import { inboxItemDb } from 'src/users/db/inbox'
+import { inboxItemDb } from '../../users/db/inbox'
 
 export const onCommonFeedUpdated = functions
     .runWith({ ...RUNTIME_OPTIONS })

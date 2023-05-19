@@ -4,7 +4,7 @@ import { userDb } from "../db"
 import { commonFeedDb } from "../../commons/db/commonFeed"
 import { isDefined } from "../../util/isDefined"
 import { InboxItemsSubcollection } from "../db/inbox/InboxCollection"
-import { chatChannelDb } from "src/chat/db/chatChannel"
+import { chatChannelDb } from "../../chat/db/chatChannel"
 import { feedItemFollowsDb } from "../db/feedItemFollows"
 
 export const getInbox = async (userId: string, { startAfter, limit = 10 }: { startAfter: Timestamp | undefined, limit: number | undefined }) => {

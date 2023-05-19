@@ -3,7 +3,7 @@ import { FeedObjectTypes } from "../../shared/interfaces/commons/CommonFeedObjec
 import { followFeedItemRequest } from "../controllers/followFeedItem";
 import { feedItemFollowsDb } from "../db/feedItemFollows";
 import { inboxItemDb } from "../db/inbox";
-import { CommonError } from "src/util/errors";
+import { CommonError } from "../../util/errors";
 
 export const followFeedItem = async (payload: InferType<typeof followFeedItemRequest> & { type: FeedObjectTypes }) => {
     const { userId, pushSubscribed, emailSubscribed, action, feedItemId, commonId, type } = payload;

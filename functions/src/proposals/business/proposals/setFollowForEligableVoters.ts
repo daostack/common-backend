@@ -1,4 +1,4 @@
-import { inboxItemDb } from "src/users/db/inbox";
+import { inboxItemDb } from "../../../users/db/inbox";
 import { isCommonMember } from "../../../commons/business";
 import { commonFeedDb } from "../../../commons/db/commonFeed";
 import { FeedObjectTypes } from "../../../shared/interfaces/commons/CommonFeedObject";
