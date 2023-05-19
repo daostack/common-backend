@@ -3,8 +3,8 @@ import { FeedItemFollow } from '../../../shared/interfaces/user/FeedItemFollow';
 import { db } from '../../../util';
 
 
-export const FeedItemFollowsSubcollection = (commonId: string) =>
-    db.collection(COLLECTIONS.Users).doc(commonId).collection(SUBCOLLECTIONS.FeedItemFollows)
+export const FeedItemFollowsSubcollection = (userId: string) =>
+    db.collection(COLLECTIONS.Users).doc(userId).collection(SUBCOLLECTIONS.FeedItemFollows)
         .withConverter<FeedItemFollow>({
             fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot<FeedItemFollow>): FeedItemFollow {
                 return snapshot.data()

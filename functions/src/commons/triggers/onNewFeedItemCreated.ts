@@ -6,6 +6,7 @@ import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { IEvent } from '../../shared/interfaces/events/IEvent';
 import { feedItemFollowsDb } from '../../users/db/feedItemFollows';
 import { commonFeedDb } from '../db/commonFeed';
+import { inboxItemDb } from '../../users/db/inbox';
 
 export const onNewFeedItemCreated = functions.runWith({ ...RUNTIME_OPTIONS }).firestore
     .document(`/${COLLECTIONS.Events}/{id}`)
@@ -19,12 +20,21 @@ export const onNewFeedItemCreated = functions.runWith({ ...RUNTIME_OPTIONS }).fi
 
             const feedItem = await commonFeedDb.getByObjectId(feedItemId, commonId, true);
 
-            await feedItemFollowsDb.add({
+            const follow = await feedItemFollowsDb.add({
                 type: feedItem.data.type,
                 feedItemId: feedItem.id,
                 emailSubscribed: true,
                 pushSubscribed: true,
                 commonId
             }, userId)
+
+            if (follow) {
+                await inboxItemDb.add({
+                    type: 'FeedItemFollow',
+                    itemId: follow.id,
+                    userId,
+                    updatedAt: feedItem.updatedAt
+                })
+            }
         }
     });

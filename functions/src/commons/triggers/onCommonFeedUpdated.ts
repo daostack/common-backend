@@ -4,6 +4,7 @@ import { COLLECTIONS, SUBCOLLECTIONS } from '../../shared/enums/COLLECTIONS'
 import { CommonMembersSubcollectionDb } from '../db/commonMembers'
 import { feedItemFollowsDb } from '../../users/db/feedItemFollows'
 import { CommonFeedObject } from '../../shared/interfaces/commons/CommonFeedObject'
+import { inboxItemDb } from 'src/users/db/inbox'
 
 export const onCommonFeedUpdated = functions
     .runWith({ ...RUNTIME_OPTIONS })
@@ -34,6 +35,12 @@ async function updateFollowsLastActivity(
                     feedItemId,
                     member.userId
                 )
+
+                if (feedItemFollow?.id) {
+                    await inboxItemDb.update({
+                        itemId: feedItemFollow.id, userId: member.userId, updatedAt: currFeedItem.updatedAt
+                    })
+                }
             }
         })
     )
