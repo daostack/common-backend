@@ -129,11 +129,11 @@ export type SurveyProposal = InferType<typeof surveyProposal>
 
 export type DeleteCommonProposal = InferType<typeof deleteCommonProposal>
 
-export type AllowedProposals = InferType<typeof allowedProposals>
+export type AllowedProposalsCreate = InferType<typeof allowedProposals>
 
-export type Proposals = InferType<typeof proposals>
+export type ProposalsCreate = InferType<typeof proposals>
 
-export type CircleIndex = InferType<typeof circleIndex>
+export type CircleIndexCreate = InferType<typeof circleIndex>
 
 export type CircleIndexes = InferType<typeof circleIndexes>
 

@@ -1,9 +1,8 @@
 import * as functions from 'firebase-functions';
 
-import { commonApp } from '../util';
+import { commonApp, commonRouter } from '../util';
 import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
 
-import { commonRouter } from '../util';
 import { createUser, updateUser, markAsDeleted, followFeedItem, getInbox } from './controllers';
 
 const usersRouter = commonRouter();

@@ -1,10 +1,9 @@
-import { responseExecutor } from '../../util';
+import { responseExecutor, genericWhere } from '../../util';
 import { createSubCommon } from '../../shared/schemas/createSubCommon';
 import { commonsServices } from '../services';
 import { NextFunction, Request, Response } from 'express';
 import { commonsDb } from '../db/common';
 import { CommonsCollection } from '../db/common/CommonsCollection';
-import { genericWhere } from '../../util/db/genericWhere';
 import { Common } from '../../shared/interfaces/commons/Common';
 import { CommonError } from '../../util/errors';
 import { governanceDb } from '../../governance/db';

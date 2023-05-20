@@ -1,4 +1,5 @@
 // https://github.com/daostack/common-backend/pull/1451
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-nocheck
 import { commonsDb } from "../commons/db/common"
 import { CommonMembersSubcollection } from "../commons/db/commonMembers/CommonMembersSubcollection"
@@ -157,7 +158,7 @@ const governanceMigration = async () => {
                                                         circles: {
                                                             bin: circlesBin,
                                                             map: Object.entries(governance.circles).reduce(
-                                                                (prev, [key, circle], index) => {
+                                                                (prev, [_key, circle], index) => {
                                                                     if (circlesBinArray[index]) return { ...prev, [index]: circle.id }
                                                                     else return prev
                                                                 }, {}

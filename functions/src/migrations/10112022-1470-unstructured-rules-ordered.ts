@@ -1,7 +1,8 @@
+/* eslint-disable @typescript-eslint/ban-ts-comment */
 // @ts-nocheck
 import { v4 } from "uuid";
 import { db } from "../settings";
-import { COLLECTIONS, SUBCOLLECTIONS } from "../shared/enums/COLLECTIONS";
+import { COLLECTIONS } from "../shared/enums/COLLECTIONS";
 import { Governance } from "../shared/interfaces/governance/Governance";
 import { UnstructuredRule } from "../shared/interfaces/governance/UnstructuredRules";
 

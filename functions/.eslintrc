@@ -6,14 +6,26 @@
   "extends": [
     "eslint:recommended",
     "plugin:@typescript-eslint/recommended",
+    "plugin:import/recommended",
+    "plugin:import/typescript",
     "prettier"
   ],
   "parser": "@typescript-eslint/parser",
   "parserOptions": {
     "sourceType": "module"
   },
+  "settings": {
+    "node": true,
+    "typescript": true,
+    "import/resolver": {
+      "typescript": {
+        "alwaysTryTypes": true
+      }
+    }
+  },
   "plugins": ["@typescript-eslint"],
   "rules": {
+    "@typescript-eslint/no-explicit-any": 0,
     "@typescript-eslint/no-var-requires": 0,
     "@typescript-eslint/no-empty-interface": 0,
     "no-unused-vars": "off",
@@ -24,6 +36,13 @@
         "varsIgnorePattern": "^_",
         "caughtErrorsIgnorePattern": "^_"
       }
-    ]
+    ],
+    "import/no-unresolved": [
+      "error",
+      {
+        "ignore": ["^(firebase-admin|firebase-functions)/.+"]
+      }
+    ],
+    "import/no-named-as-default-member": 0
   }
 }

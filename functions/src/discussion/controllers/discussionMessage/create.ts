@@ -4,6 +4,8 @@ import { createDiscussionMessageDataValidationScheme } from "../../../shared/sch
 import { createDiscussionMessageService } from "../../services";
 import { discussionDb } from "../../db";
 
+export const successMessage = 'Discussion Message created successfully';
+
 export const createDiscussionMessage = async (req: Request, res: Response, next: NextFunction) => (
     await responseExecutor(
         async () => {
@@ -20,6 +22,6 @@ export const createDiscussionMessage = async (req: Request, res: Response, next:
         req,
         res,
         next,
-        successMessage: 'Discussion Message created successfully'
+        successMessage
     })
 )

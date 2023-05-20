@@ -4,8 +4,7 @@ import { commonApp, commonRouter } from '../util';
 import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
 import { INotificationModel } from '../shared/interfaces/INotificationModel';
 import { processNotification } from './business';
-import { sendEmail } from './controllers';
-import { markSeen } from './controllers';
+import { sendEmail, markSeen } from './controllers';
 
 const notifications = commonRouter();
 

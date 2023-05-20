@@ -1,33 +1,32 @@
-import { ACTIONS } from '../../../shared/enums/governance/ACTIONS';
 import { Request, Response, NextFunction } from 'express';
 
 import { responseExecutor } from '../../../util';
 import { ArgumentError, CommonError } from '../../../util/errors';
-
+import { governanceDb } from '../../../governance/db';
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
 import { hasPermission } from '../../../users/business';
 import { assignCircleToMemberAction, createCircleAction } from '../../business';
-import { createCircleArgs } from '../../../shared/schemas/governance/createCircle';
 import { db } from '../../../settings';
-import { createProjectActionArgs } from '../../../shared/schemas/governance/createProject';
 import { createProjectAction } from '../../business/proposals/createProjectAction';
 import { circleInvitationActionArgs, inviteToCircleAction } from '../../business/proposals/inviteToCircleAction';
 import { commonInvitationActionArgs, inviteToCommonAction } from '../../business/proposals/inviteToCommonAction';
-import { governanceDb } from '../../../governance/db';
-import { removeCircleActionArgs } from '../../../shared/schemas/governance/removeCircle';
 import { removeCircleFromMemberAction } from '../../business/proposals/removeCircleFromMemberAction';
+import { addCommonMember, isCommonMember } from '../../../commons/business';
+import { commonsDb } from '../../../commons/db/common';
 import { pinOrUnpinFeedItem } from '../../../shared/schemas/pinOrUnpinFeedItem';
 import { pinOrUnpinFeedItemAction } from '../../../commons/business/pinOrUnpinFeedItemAction';
 import { USER_ROLES } from '../../../shared/enums/USER_ROLES';
-import { assignCircleActionArgs } from '../../../shared/schemas/governance/assignCircle';
+import { ACTIONS } from '../../../shared/enums';
+import { assignCircleActionArgs, createCircleArgs, createProjectActionArgs, removeCircleActionArgs } from '../../../shared/schemas';
 
 
 export const action = async (req: Request, res: Response, next: NextFunction) => {
-    await responseExecutor(
-        async () => {
-            const { args, type } = req.body;
+    try {
+        await responseExecutor(
+            async () => {
+                const { args, type } = req.body;
 
-            if (!Object.values(ACTIONS).includes(type)) throw new ArgumentError("Unknown action type", req.body)
+                if (!Object.values(ACTIONS).includes(type)) throw new ArgumentError("Unknown action type", req.body)
 
             let isAllowed = false;
             if (req.user?.roles?.includes(USER_ROLES.ADMIN)) {
@@ -47,27 +46,40 @@ export const action = async (req: Request, res: Response, next: NextFunction) =>
                 });
             }
 
-            if (type === ACTIONS.LEAVE_CIRCLE) {
-                const validatedPayload = await removeCircleActionArgs.validate({ ...args, userId: req.user.uid })
-                return await db.runTransaction(async transaction => {
-                    return await removeCircleFromMemberAction(validatedPayload, transaction)
-                });
-            }
+                if (type === ACTIONS.ASSIGN_CIRCLE) {
+                    const validatedPayload = await assignCircleActionArgs.validate(args)
+                    return await db.runTransaction(async transaction => {
+                        const isMember = await !isCommonMember(validatedPayload.commonId, validatedPayload.userId);
+                        if (isMember) {
+                            await assignCircleToMemberAction(validatedPayload, transaction)
+                        } else {
+                            const common = await commonsDb.get(validatedPayload.commonId, true)
+                            await addCommonMember(common, validatedPayload.userId, [validatedPayload.circleId], true)
+                        }
+                    });
+                }
 
-            if (type === ACTIONS.CREATE_PROJECT) {
-                const validatedPayload = await createProjectActionArgs.validate({ ...args, userId: req.user.uid })
-                return await createProjectAction(validatedPayload)
-            }
+                if (type === ACTIONS.LEAVE_CIRCLE) {
+                    const validatedPayload = await removeCircleActionArgs.validate({ ...args, userId: req.user.uid })
+                    return await db.runTransaction(async transaction => {
+                        return await removeCircleFromMemberAction(validatedPayload, transaction)
+                    });
+                }
 
-            if (type === ACTIONS.INVITE_TO_CIRCLE) {
-                const validatedPayload = await circleInvitationActionArgs.validate({ ...args, inviterId: req.user.uid })
-                return await inviteToCircleAction(validatedPayload)
-            }
+                if (type === ACTIONS.CREATE_PROJECT) {
+                    const validatedPayload = await createProjectActionArgs.validate({ ...args, userId: req.user.uid })
+                    return await createProjectAction(validatedPayload)
+                }
 
-            if (type === ACTIONS.INVITE_TO_COMMON) {
-                const validatedPayload = await commonInvitationActionArgs.validate({ ...args, inviterId: req.user.uid })
-                return await inviteToCommonAction(validatedPayload)
-            }
+                if (type === ACTIONS.INVITE_TO_CIRCLE) {
+                    const validatedPayload = await circleInvitationActionArgs.validate({ ...args, inviterId: req.user.uid })
+                    return await inviteToCircleAction(validatedPayload)
+                }
+
+                if (type === ACTIONS.INVITE_TO_COMMON) {
+                    const validatedPayload = await commonInvitationActionArgs.validate({ ...args, inviterId: req.user.uid })
+                    return await inviteToCommonAction(validatedPayload)
+                }
 
             if (type === ACTIONS.PIN_OR_UNPIN_FEED_ITEMS) {
                 const validatedPayload = await pinOrUnpinFeedItem.validate({ ...args, userId: req.user.uid })
@@ -88,6 +100,12 @@ export const action = async (req: Request, res: Response, next: NextFunction) =>
             res,
             next,
             successMessage: `${req.body.type.toString().replace(/_/g, ' ').toLowerCase()} action successfully executed`,
-        }
-    );
+        })
+    } catch (e) {
+        logger.debug('An error occurred before calling the response executor of the action', {
+            error: e
+          });
+      
+        return next(e);
+    } 
 };

@@ -11,7 +11,7 @@ import { Subscription } from '../../shared/interfaces/subscriptions/Subscription
 
 export const updateSubscriptionBusiness = async (subscription: Subscription): Promise<Subscription> => {
 
-  let updatedSubscription = await updateSubscription(subscription);
+  const updatedSubscription = await updateSubscription(subscription);
 
   await createEvent({
     userId: subscription.userId,

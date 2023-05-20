@@ -12,6 +12,8 @@ import { CommonMembersSubcollectionDb } from '../../commons/db/commonMembers';
 import { MODERATION_TYPES } from '../../shared/enums/MODERATION_TYPES';
 import { ACTIONS } from '../../shared/enums/governance/ACTIONS';
 import { governanceDb } from '../../governance/db';
+import { getItemCommonId } from '../util/items';
+
 import { discussionMessageDb, discussionDb } from '../../discussion/db';
 import { proposalsDb } from '../../proposals/db/proposals';
 
@@ -30,11 +32,13 @@ const checkIfAlreadyVisibile = async (itemId: string, itemType: MODERATION_TYPES
   }
 }
 
-export const showContent = async (showContentPayload: ShowContentPayload) => {
+export const showContent = async (showContentPayload: ShowContentPayload, userId: string) => {
 
   const validatedShowContentPayload = await showContentDataValidationScheme.validate(showContentPayload);
 
-  const { itemId, userId, type, commonId } = validatedShowContentPayload;
+  const { itemId, type } = validatedShowContentPayload;
+
+  const commonId = await getItemCommonId(itemId, type);
 
   const commonMember = await CommonMembersSubcollectionDb.get({ commonId, userId }, true)
 

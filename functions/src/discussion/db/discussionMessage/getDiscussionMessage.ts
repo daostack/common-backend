@@ -1,7 +1,6 @@
 import { discussionMessageCollection } from '.';
 import { DiscussionMessage } from '../../../shared/interfaces/discussions/DiscussionMessage';
-import { ArgumentError } from '../../../util/errors';
-import { NotFoundError } from '../../../util/errors';
+import { ArgumentError, NotFoundError } from '../../../util/errors';
 
 
 async function getDiscussionMessage(discussionMessageId: string, throws: true): Promise<DiscussionMessage | never>;

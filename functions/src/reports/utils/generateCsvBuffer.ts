@@ -1,4 +1,4 @@
-import json2csv from 'json2csv';
+import * as json2csv from 'json2csv';
 
 export const getMaxKeysAmountElemIndex = (dataSet: Array<Record<string, any>>) =>
     dataSet.reduce(

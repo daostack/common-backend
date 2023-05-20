@@ -1,10 +1,9 @@
 import * as functions from 'firebase-functions';
 import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
-import { commonApp } from '../util';
+import { commonApp, commonRouter } from '../util';
 
 import triggers from './triggers';
 
-import { commonRouter } from '../util';
 import {
     sendChatMessage,
     updateChatMessage,

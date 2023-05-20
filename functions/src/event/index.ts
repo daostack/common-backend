@@ -1,17 +1,13 @@
 import * as functions from 'firebase-functions';
+import { Timestamp } from 'firebase-admin/firestore';
 
 import { notifyData } from '../notification/notification'
-import { createNotification } from '../util/db/notificationDbService';
+import { createNotification, genericWhere } from '../util';
 import { eventData } from './event';
-import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES'
 import { ProposalsCollection } from '../proposals/db/proposals/ProposalsCollection';
-import { genericWhere } from '../util/db/genericWhere';
-import { MemberAdmittance } from '../shared/interfaces/governance/proposals/MemberAdmittance';
-import { PROPOSALS } from '../shared/enums/governance/PROPOSALS';
-import { Proposal } from '../shared/interfaces/proposals/Proposal';
-import { IEvent } from '../shared/interfaces/events/IEvent';
-import { Timestamp } from 'firebase-admin/firestore';
-import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
+import { IEvent, MemberAdmittance, Proposal } from '../shared/interfaces';
+import { EVENT_TYPES, PROPOSALS } from '../shared/enums';
+import { RUNTIME_OPTIONS } from '../shared/configs';
 
 /**
  * COMMON_MEMBER_ADDED contains the common data and not the requestToJoin, so we
@@ -63,7 +59,7 @@ const processEvent = async (event: IEvent): Promise<void> => {
   }
 };
 
-exports.commonEventListeners = functions
+export const commonEventListeners = functions
   .runWith({ ...RUNTIME_OPTIONS })
   .firestore
   .document('/event/{id}')

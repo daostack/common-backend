@@ -1,6 +1,6 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 //@ts-nocheck
-import pino from 'pino';
+import * as pino from 'pino';
 import { ENVIRONMENTS } from '../shared/enums/ENVIRONMENTS';
 
 /**
@@ -63,6 +63,7 @@ export const logger = pino({
         colorize: true,
         translateTime: "SYS:dd-mm-yyyy HH:MM:ss",
         ignore: "pid,hostname",
+        messageOnly: true
       },
     }
   })

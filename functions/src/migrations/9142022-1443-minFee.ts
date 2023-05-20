@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/ban-ts-comment */
 // @ts-nocheck
 // https://github.com/daostack/common-backend/issues/1443
 
@@ -98,8 +99,8 @@ const subscriptionsMigration = async () => {
     }
 }
 
-// (async () => {
-//     await governanceMigration();
-//     await paymentsMigration();
-//     await subscriptionsMigration();
-// })()
+(async () => {
+    await governanceMigration();
+    await paymentsMigration();
+    await subscriptionsMigration();
+})()
