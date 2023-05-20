@@ -3,6 +3,8 @@ import { Request, Response, NextFunction } from "express";
 import { createDiscussionMessageDataValidationScheme } from "../../../shared/schemas/createDiscussionMessage";
 import { createDiscussionMessageService } from "../../services";
 import { discussionDb } from "../../db";
+import { isNil } from "lodash";
+import { CommonError } from "src/util/errors";
 
 export const createDiscussionMessage = async (req: Request, res: Response, next: NextFunction) => (
     await responseExecutor(
@@ -12,6 +14,10 @@ export const createDiscussionMessage = async (req: Request, res: Response, next:
                 ...req.body,
                 ownerId: req.user.uid
             });
+
+            if (!validated.files.length && isNil(validated.text) && !validated.images.length) {
+                throw new CommonError("can't create empty message")
+            }
 
             await discussionDb.getDiscussion(validated.discussionId, true)
 
