@@ -4,7 +4,7 @@ import { createDiscussionMessageDataValidationScheme } from "../../../shared/sch
 import { createDiscussionMessageService } from "../../services";
 import { discussionDb } from "../../db";
 import { isNil } from "lodash";
-import { CommonError } from "src/util/errors";
+import { CommonError } from "../../../util/errors";
 
 export const createDiscussionMessage = async (req: Request, res: Response, next: NextFunction) => (
     await responseExecutor(
