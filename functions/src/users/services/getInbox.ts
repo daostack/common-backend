@@ -24,7 +24,7 @@ export const getInbox = async (userId: string, { startAfter, limit = 10 }: { sta
 
     const chatChannelsWithMetadata = (await Promise.all(chatChannels.map(async (item) => await chatChannelDb.get(item.itemId, true)))).filter(isDefined)
     const feedItemFollowsWithMetadata = (await Promise.all(feedItemFollows.map(async ({ itemId }) => {
-        const feedItemFollow = await feedItemFollowsDb.get(itemId, userId, true)
+        const feedItemFollow = await feedItemFollowsDb.getByObjectId(itemId, userId, true)
         const common = await commonsDb.get(feedItemFollow.commonId, true)
 
         let parentCommonName

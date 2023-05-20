@@ -20,4 +20,20 @@ async function get(id: string, userId: string, throws: boolean) {
     return feedItemFollow[0]?.data();
 }
 
-export { get }
+async function getByObjectId(id: string, userId: string, throws: true): Promise<FeedItemFollow | never>
+async function getByObjectId(id: string, userId: string, throws: false): Promise<FeedItemFollow | undefined>
+async function getByObjectId(id: string, userId: string, throws: boolean) {
+    if (!id) return undefined
+    if (!userId) return undefined
+
+    const feedItemFollowDoc = await FeedItemFollowsSubcollection(userId).doc(id).get()
+
+    if (throws === true) {
+        if (feedItemFollowDoc.exists) return feedItemFollowDoc.data() as FeedItemFollow
+        else throw new NotFoundError(id, 'FeedItemFollow')
+    }
+
+    return feedItemFollowDoc.exists ? feedItemFollowDoc.data() : undefined
+}
+
+export { get, getByObjectId }
