@@ -15,7 +15,9 @@ export const update = async (payload: CommonUpdatePayload): Promise<CommonUpdate
 
     const common = await commonsDb.get(payload.commonId, true)
 
-    if (payload.changes?.name && common.directParent?.commonId) {
+    const nameIsUnchanged = payload.changes?.name === common.name;
+
+    if (payload.changes?.name && common.directParent?.commonId && !nameIsUnchanged) {
         const existingCommons = await CommonsCollection.orderBy('name')
             .where('directParent.commonId', '==', common.directParent?.commonId)
             .get()
