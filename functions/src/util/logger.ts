@@ -1,6 +1,6 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 //@ts-nocheck
-import * as pino from 'pino';
+import { pino } from 'pino';
 import { ENVIRONMENTS } from '../shared/enums';
 
 /**

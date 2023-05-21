@@ -34,7 +34,7 @@ export const reports = reportsApp;
 export const chat = chatApp;
 
 // --- Triggers and Subscriptions
-exports.eventSub = event;
+exports.eventSub = commonEventListeners;
 exports.notificationSub = commonNotificationListener;
 exports.proposalCrons = proposalsCrons;
 exports.paymentsCrons = paymentsCrons;
@@ -43,6 +43,5 @@ exports.paymentTriggers = paymentTriggers;
 exports.commonsTriggers = commonsTriggers;
 exports.discussionTriggers = discussionTriggers;
 exports.dailySubscriptionsCron = dailySubscriptionCron;
-exports.commonEventListeners = commonEventListeners;
 
 exports.cronJobs = cron;
