@@ -1,6 +1,5 @@
 import { CommonError } from './CommonError';
-import { ERROR_CODES } from '../../shared/enums/ERROR_CODES';
-import { STATUS_CODES } from '../../shared/enums/STATUS_CODES';
+import { ERROR_CODES , STATUS_CODES } from '../../shared/enums';
 
 
 export class PaymentError extends CommonError {

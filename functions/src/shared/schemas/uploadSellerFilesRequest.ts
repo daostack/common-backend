@@ -1,6 +1,6 @@
 import * as yup from 'yup';
 import { sellerFileValidationSchema } from './sellerFile';
-import { LANGUAGES } from '../enums/payme/LANGUAGES';
+import { LANGUAGES } from '../enums';
 
 export const uploadSellerFilesRequestValidationSchema = yup.object({
     //private key provided by us for authentication (XXXXXXXX)

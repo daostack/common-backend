@@ -1,7 +1,7 @@
 import { expect } from "chai";
 
 import { createProject, CreateProjectResult } from "./utils/common";
-import { GovernanceCirclesHelper } from "../util/helpers/GovernanceCirclesHelper";
+import { GovernanceCirclesHelper } from "../util/helpers";
 
 /** initialize firebase admin in test mode */
 import "./index.test";

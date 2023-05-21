@@ -1,5 +1,5 @@
-import { COLLECTIONS, SUBCOLLECTIONS } from '../../../shared/enums/COLLECTIONS';
-import { CommonMember } from '../../../shared/interfaces/commons/CommonMember';
+import { COLLECTIONS, SUBCOLLECTIONS } from '../../../shared/enums';
+import { CommonMember } from '../../../shared/interfaces';
 import { db } from '../../../util';
 
 

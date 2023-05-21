@@ -1,13 +1,13 @@
 import * as functions from 'firebase-functions';
 import { isNil } from 'lodash';
-import { RUNTIME_OPTIONS } from '../../shared/configs/RUNTIME_OPTIONS';
-import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { IEvent } from '../../shared/interfaces/events/IEvent';
+import { RUNTIME_OPTIONS } from '../../shared/configs';
+import { COLLECTIONS , EVENT_TYPES } from '../../shared/enums';
+import { IEvent } from '../../shared/interfaces';
 import { feedItemFollowsDb } from '../../users/db/feedItemFollows';
 import { FeedItemFollowsSubcollection } from '../../users/db/feedItemFollows/FeedItemFollowsSubcollection';
 import { commonFeedObjectUserUniqueDb } from '../db/CommonFeedObjectUserUnique';
 import { CommonFeedObjectUserUniqueSubcollection } from '../db/CommonFeedObjectUserUnique/CommonFeedObjectUserUniqueSubcollection';
+import { inboxItemDb } from '../../users/db/inbox';
 
 export const onCommonMemberRemoved = functions.runWith({ ...RUNTIME_OPTIONS }).firestore
     .document(`/${COLLECTIONS.Events}/{id}`)
@@ -22,7 +22,11 @@ export const onCommonMemberRemoved = functions.runWith({ ...RUNTIME_OPTIONS }).f
             if (followingFeedItems.length) {
                 const promises = followingFeedItems.map(async (followingFeedItem) => {
                     try {
-                        return feedItemFollowsDb.delete(followingFeedItem.id, userId);
+                        const deletedFollowId = await feedItemFollowsDb.delete(followingFeedItem.id, userId);
+                    
+                        if (deletedFollowId) await inboxItemDb.delete(userId, deletedFollowId)
+
+                        return;
                     } catch (err) {
                         logger.error("An error occurred while deleting followingFeedItem", err);
                     }

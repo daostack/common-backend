@@ -6,24 +6,61 @@
   "extends": [
     "eslint:recommended",
     "plugin:@typescript-eslint/recommended",
+    "plugin:import/recommended",
+    "plugin:import/typescript",
     "prettier"
   ],
   "parser": "@typescript-eslint/parser",
   "parserOptions": {
     "sourceType": "module"
   },
+  "settings": {
+    "node": true,
+    "typescript": true,
+    "import/resolver": {
+      "typescript": {
+        "alwaysTryTypes": true
+      }
+    }
+  },
   "plugins": ["@typescript-eslint"],
   "rules": {
-    "@typescript-eslint/no-var-requires": 0,
-    "@typescript-eslint/no-empty-interface": 0,
-    "no-unused-vars": "off",
-    "@typescript-eslint/no-unused-vars": [
-      "error",
-      {
-        "argsIgnorePattern": "^_",
-        "varsIgnorePattern": "^_",
-        "caughtErrorsIgnorePattern": "^_"
-      }
-    ]
+      "@typescript-eslint/no-explicit-any": 0,
+      "@typescript-eslint/no-var-requires": 0,
+      "@typescript-eslint/no-empty-interface": 0,
+      "no-unused-vars": "off",
+      "@typescript-eslint/no-unused-vars": [
+          "error",
+          {
+              "argsIgnorePattern": "^_",
+              "varsIgnorePattern": "^_",
+              "caughtErrorsIgnorePattern": "^_"
+          }
+      ],
+      "import/no-unresolved": [
+          "error",
+          {
+              "ignore": ["^(firebase-admin|firebase-functions)/.+"]
+          }
+      ],
+      "import/no-named-as-default-member": 0,
+      "import/no-internal-modules": [
+        "error",
+        {
+          "allow": [
+            "**/__tests__/**/*",
+            "**/__e2e_tests__/**/*",
+            "firebase-admin/*",
+            "firebase-functions/**/*",
+            "firebase-functions/*",
+            "dayjs/**/*",
+            "**/shared/*",
+            "**/util/*",
+            "**/env/*",
+            "**/notification/notification",
+            "**/{chat,commons,crons,discussion,event,governance,metadata,moderation,notification,payments,proposals,reports,subscriptions,users}/**/*"
+          ]
+        }
+      ]
   }
 }

@@ -1,9 +1,11 @@
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-nocheck
+
 import { generateCirclesDataForCommonMember } from "../commons/business/generateCirclesDataForCommonMember";
 import { db } from "../settings";
-import { COLLECTIONS, SUBCOLLECTIONS } from "../shared/enums/COLLECTIONS";
-import { CommonMember } from "../shared/interfaces/commons/CommonMember";
-import { Circle } from "../shared/interfaces/governance/Circles";
+import { COLLECTIONS, SUBCOLLECTIONS } from "../shared/enums";
+import { CommonMember } from "../shared/interfaces";
+// import { Circle } from "../shared/interfaces";
 import { circleIndexGuard } from "../util/circleIndexGuard";
 
 

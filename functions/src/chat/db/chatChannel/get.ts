@@ -1,5 +1,5 @@
 import { ArgumentError, NotFoundError } from '../../../util/errors';
-import { ChatChannel } from '../../../shared/interfaces/chat/ChatChannel';
+import { ChatChannel } from '../../../shared/interfaces';
 import { ChatChannelCollection } from './ChatChannelCollection';
 
 

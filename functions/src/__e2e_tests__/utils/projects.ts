@@ -1,7 +1,7 @@
 import { merge } from "lodash";
 
-import { CreateProjectActionArgs } from "../../shared/schemas/governance/createProject";
-import { ACTIONS } from "../../shared/enums/governance/ACTIONS";
+import { CreateProjectActionArgs } from "../../shared/schemas";
+import { ACTIONS } from "../../shared/enums";
 import { HttpConnector } from "../http.connector";
 
 export const createNewProjectProposal = (

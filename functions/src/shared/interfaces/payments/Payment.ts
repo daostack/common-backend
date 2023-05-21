@@ -1,11 +1,10 @@
 import { BaseEntity } from '../BaseEntity';
 import { PaymentError } from './PaymentError';
 import { PaymentSource } from './PaymentSource';
-import { Nullable } from '../../types/Nullable';
+import { Nullable } from '../../types';
 import { PaymentFees } from './PaymentFees';
-import { PAYMENT_STATUSES } from '../../enums/PAYMENT_STATUSES';
-import { CONTRIBUTION_SOURCE_TYPE } from '../../enums/CONTRIBUTION_SOURCE_TYPE';
-import { Price } from '../../schemas/price';
+import { PAYMENT_STATUSES , CONTRIBUTION_SOURCE_TYPE } from '../../enums';
+import { Price } from '../../schemas';
 
 
 export interface Payment extends BaseEntity {

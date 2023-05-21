@@ -19,7 +19,8 @@
     "use:production": "cd ../env && ./env.sh -prod",
     "prepare:hooks": "cd .. ; husky install",
     "test-unit": "NODE_ENV=test mocha \"src/__tests__/**/*.spec.ts\"",
-    "test-e2e": "NODE_ENV=local FIRESTORE_EMULATOR_HOST=localhost:8080 mocha --config ./.mocharc.e2e.js src/__e2e_tests__/**/*.test.ts"
+    "test-e2e": "NODE_ENV=local FIRESTORE_EMULATOR_HOST=localhost:8080 mocha --config ./.mocharc.e2e.js src/__e2e_tests__/**/*.test.ts",
+    "lint": "eslint ."
   },
   "lint-staged": {
     "src/**/*": [
@@ -68,6 +69,8 @@
     "concurrently": "^8.0.1",
     "eslint": "^8.40.0",
     "eslint-config-prettier": "^8.8.0",
+    "eslint-import-resolver-typescript": "^3.5.5",
+    "eslint-plugin-import": "^2.27.5",
     "firebase-functions-test": "^3.1.0",
     "husky": "^8.0.3",
     "lint-staged": "^13.2.2",

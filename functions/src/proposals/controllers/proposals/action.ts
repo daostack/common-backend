@@ -13,11 +13,9 @@ import { commonInvitationActionArgs, inviteToCommonAction } from '../../business
 import { removeCircleFromMemberAction } from '../../business/proposals/removeCircleFromMemberAction';
 import { addCommonMember, isCommonMember } from '../../../commons/business';
 import { commonsDb } from '../../../commons/db/common';
-import { pinOrUnpinFeedItem } from '../../../shared/schemas/pinOrUnpinFeedItem';
+import { pinOrUnpinFeedItem , assignCircleActionArgs, createCircleArgs, createProjectActionArgs, removeCircleActionArgs } from '../../../shared/schemas';
 import { pinOrUnpinFeedItemAction } from '../../../commons/business/pinOrUnpinFeedItemAction';
-import { USER_ROLES } from '../../../shared/enums/USER_ROLES';
-import { ACTIONS } from '../../../shared/enums';
-import { assignCircleActionArgs, createCircleArgs, createProjectActionArgs, removeCircleActionArgs } from '../../../shared/schemas';
+import { USER_ROLES , ACTIONS } from '../../../shared/enums';
 
 
 export const action = async (req: Request, res: Response, next: NextFunction) => {

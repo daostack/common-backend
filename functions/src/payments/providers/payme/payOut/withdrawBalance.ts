@@ -1,8 +1,8 @@
 import { axios } from '../../../../util/axios';
 import { externalRequestExecutor } from '../../../../util';
-import { ERROR_CODES } from '../../../../shared/enums/ERROR_CODES';
+import { ERROR_CODES } from '../../../../shared/enums';
 import { paymeApi } from '../../../../settings';
-import { IWithdrawalRequest } from '../../../../shared/interfaces/payments/payme/IWithdrawalRequest';
+import { IWithdrawalRequest } from '../../../../shared/interfaces';
 
 
 export const withdrawBalance = async (body: IWithdrawalRequest) => {

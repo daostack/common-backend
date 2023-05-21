@@ -1,14 +1,13 @@
 import * as functions from 'firebase-functions';
-import { RUNTIME_OPTIONS } from '../../shared/configs/RUNTIME_OPTIONS';
-import { Discussion } from '../../shared/interfaces/discussions/Discussion';
+import { RUNTIME_OPTIONS } from '../../shared/configs';
+import { Discussion , DiscussionMessage , CommonFeedObject } from '../../shared/interfaces';
 
-import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { DiscussionMessage } from '../../shared/interfaces/discussions/DiscussionMessage';
+import { COLLECTIONS } from '../../shared/enums';
 import { commonFeedDb } from '../../commons/db/commonFeed';
 import { proposalsDb } from '../../proposals/db/proposals';
-import { CommonFeedObject } from '../../shared/interfaces/commons/CommonFeedObject';
 import { discussionMessageCollection } from '../db/discussionMessage';
 import { feedItemFollowsDb } from '../../users/db/feedItemFollows';
+import { inboxItemDb } from '../../users/db/inbox';
 
 
 export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS }).firestore
@@ -67,16 +66,24 @@ export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS }).fir
             }
 
             if (lastMessage && feedItem) {
-                await feedItemFollowsDb.add(
-                    {
-                        type: feedItem.data.type,
-                        feedItemId: feedItem.id,
-                        emailSubscribed: true,
-                        pushSubscribed: true,
-                        commonId: currDiscussion.commonId,
-                    },
+                const follow = await feedItemFollowsDb.add({
+                    type: feedItem.data.type,
+                    feedItemId: feedItem.id,
+                    emailSubscribed: true,
+                    pushSubscribed: true,
+                    commonId: currDiscussion.commonId,
+                },
                     lastMessage.ownerId
-                );
+                )
+
+                if (follow) {
+                    await inboxItemDb.add({
+                        type: 'FeedItemFollow',
+                        itemId: follow.id,
+                        userId: lastMessage.ownerId,
+                        updatedAt: feedItem.updatedAt
+                    })
+                }
             }
         }
     });

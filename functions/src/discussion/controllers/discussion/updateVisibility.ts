@@ -1,11 +1,11 @@
 import { Request, Response, NextFunction } from "express";
 import { responseExecutor } from "../../../util";
-import { updateDiscussionVisibilityValidationScheme } from '../../../shared/schemas/updateDiscussionVisibility';
+import { updateDiscussionVisibilityValidationScheme } from '../../../shared/schemas';
 import { updateVisibilityService } from '../../services'
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers";
 import { CommonError } from "../../../util/errors";
 import { governanceDb } from "../../../governance/db";
-import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex";
+import { findGovCircleWithIndex } from "../../../util/helpers";
 import { discussionDb } from "../../db";
 import { generateCirclesDataForCommonMember } from "../../../commons/business/generateCirclesDataForCommonMember";
 

@@ -1,9 +1,10 @@
 import * as functions from 'firebase-functions'
-import { RUNTIME_OPTIONS } from '../../shared/configs/RUNTIME_OPTIONS'
-import { COLLECTIONS, SUBCOLLECTIONS } from '../../shared/enums/COLLECTIONS'
+import { RUNTIME_OPTIONS } from '../../shared/configs'
+import { COLLECTIONS, SUBCOLLECTIONS } from '../../shared/enums'
 import { CommonMembersSubcollectionDb } from '../db/commonMembers'
 import { feedItemFollowsDb } from '../../users/db/feedItemFollows'
-import { CommonFeedObject } from '../../shared/interfaces/commons/CommonFeedObject'
+import { CommonFeedObject } from '../../shared/interfaces'
+import { inboxItemDb } from '../../users/db/inbox'
 
 export const onCommonFeedUpdated = functions
     .runWith({ ...RUNTIME_OPTIONS })
@@ -34,6 +35,12 @@ async function updateFollowsLastActivity(
                     feedItemId,
                     member.userId
                 )
+
+                if (feedItemFollow?.id) {
+                    await inboxItemDb.update({
+                        itemId: feedItemFollow.id, userId: member.userId, updatedAt: currFeedItem.updatedAt
+                    })
+                }
             }
         })
     )

@@ -1,7 +1,7 @@
 import express from 'express';
 
-import { ICommonError } from './errors/CommonError';
-import { STATUS_CODES } from '../shared/enums/STATUS_CODES';
+import { ICommonError } from './errors';
+import { STATUS_CODES } from '../shared/enums';
 
 export interface IErrorResponse {
   error: string;

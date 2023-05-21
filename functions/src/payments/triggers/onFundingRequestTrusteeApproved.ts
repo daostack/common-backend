@@ -1,16 +1,12 @@
 import * as functions from 'firebase-functions';
-import { RUNTIME_OPTIONS } from '../../shared/configs/RUNTIME_OPTIONS';
+import { RUNTIME_OPTIONS } from '../../shared/configs';
 import { proposalsDb } from '../../proposals/db/proposals';
-import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { IEvent } from '../../shared/interfaces/events/IEvent';
+import { COLLECTIONS , EVENT_TYPES , SELLER_STATUSES , FUNDING_ALLOCATION_STATUS } from '../../shared/enums';
+import { IEvent , FundsAllocation } from '../../shared/interfaces';
 import { createSeller } from '../business/payme/payOut/createSeller';
 
 import { sellerDb } from '../db/sellers';
-import { FundsAllocation } from '../../shared/interfaces/governance/proposals/FundsAllocation';
-import { SELLER_STATUSES } from '../../shared/enums/SELLER_STATUSES';
 import { createSellerDraft } from '../business/payme/payOut/createSellerDraft';
-import { FUNDING_ALLOCATION_STATUS } from '../../shared/enums/FUNDING_ALLOCATION_STATUS';
 import { CommonError } from '../../util/errors';
 
 export const onFundingRequestTrusteeApproved = functions.runWith({ ...RUNTIME_OPTIONS }).firestore

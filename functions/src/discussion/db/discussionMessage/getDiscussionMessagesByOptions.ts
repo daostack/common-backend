@@ -1,7 +1,7 @@
 import { Query } from 'firebase-admin/firestore';
 
 import { discussionMessageCollection } from './index';
-import { DiscussionMessage } from '../../../shared/interfaces/discussions/DiscussionMessage';
+import { DiscussionMessage } from '../../../shared/interfaces';
 
 
 interface IGetDiscussionMessagesOptions {

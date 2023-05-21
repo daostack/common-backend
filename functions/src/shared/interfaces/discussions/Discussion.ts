@@ -1,6 +1,6 @@
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
-import { DISCUSSION_PREDEFINED_TYPES } from '../../enums/DISCUSSION';
-import { Link } from '../../schemas/link';
+import { DISCUSSION_PREDEFINED_TYPES } from '../../enums';
+import { Link } from '../../schemas';
 
 import { BaseEntity } from '../BaseEntity';
 import { Moderation } from '../Moderation';

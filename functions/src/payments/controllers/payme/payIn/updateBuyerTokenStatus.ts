@@ -1,10 +1,9 @@
 import { UnauthorizedError, NotFoundError, CommonError } from "../../../../util/errors";
 import { paymePayInService } from '../../../services/payme/payIn'
 import { getClientKey, md5Verification } from '../../../providers/payme/utils';
-import { PAYME_STATUS } from '../../../../shared/enums/payme/STATUSES';
+import { PAYME_STATUS , CURRENCIES } from '../../../../shared/enums';
 import { userDb } from '../../../../users/db';
 import { Request, Response } from 'express';
-import { CURRENCIES } from '../../../../shared/enums/CURRENCIES';
 import { ParsedUrlQuery } from 'querystring';
 import { paymePayInProvider } from '../../../providers/payme/payIn';
 import { PaymentsLinksCollection } from "../../../db/payments/paymentLinks/PaymentLinksCollection";

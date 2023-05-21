@@ -1,7 +1,7 @@
 import { Timestamp } from 'firebase-admin/firestore';
 
 import { chargeSubscription } from './charge';
-import { SUBSCRIPTION_STATUS } from '../../shared/enums/SUBSCRIPTION_STATUS';
+import { SUBSCRIPTION_STATUS } from '../../shared/enums';
 import { SubscriptionsCollection } from '../db/SubscriptionsCollection';
 
 /**

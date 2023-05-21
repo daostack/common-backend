@@ -59,7 +59,7 @@ const processEvent = async (event: IEvent): Promise<void> => {
   }
 };
 
-exports.commonEventListeners = functions
+export const commonEventListeners = functions
   .runWith({ ...RUNTIME_OPTIONS })
   .firestore
   .document('/event/{id}')

@@ -1,9 +1,7 @@
 import { CommonError, NotImplementedError } from '../../../../util/errors';
-import { ISellerFile } from '../../../../shared/interfaces/payments/payme/ISellerFile';
-import { DocInfo } from '../../../../shared/interfaces/payments/DocInfo';
-import { LANGUAGES } from '../../../../shared/enums/payme/LANGUAGES';
-import { uploadSellerFilesRequestValidationSchema } from '../../../../shared/schemas/uploadSellerFilesRequest';
-import { sellerFileValidationSchema } from '../../../../shared/schemas/sellerFile';
+import { ISellerFile , DocInfo } from '../../../../shared/interfaces';
+import { LANGUAGES } from '../../../../shared/enums';
+import { uploadSellerFilesRequestValidationSchema , sellerFileValidationSchema } from '../../../../shared/schemas';
 import { getClientKey } from '../../../providers/payme/utils';
 import { paymePayOutProvider } from '../../../providers/payme/payOut';
 import { BankAccountDetailsDb } from '../../../../payments/db/bankAccountDetails';

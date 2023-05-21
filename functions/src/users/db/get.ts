@@ -1,5 +1,5 @@
-import { User } from '../../shared/interfaces/user/User';
-import { getOperation, DbOperationConfig } from '../../util/db/operations';
+import { User } from '../../shared/interfaces';
+import { getOperation, DbOperationConfig } from '../../util/db';
 import { ArgumentError, NotFoundError } from '../../util/errors';
 import { UserCollection } from './UserCollection';
 

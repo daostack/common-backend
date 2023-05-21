@@ -1,8 +1,8 @@
 
 import { Timestamp } from 'firebase-admin/firestore';
 import { db } from '../../../util';
-import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS'
-import { ISeller } from '../../../shared/interfaces/payments/payme/ISeller';
+import { COLLECTIONS } from '../../../shared/enums'
+import { ISeller } from '../../../shared/interfaces';
 import { sellerDb } from '../../db/sellers';
 
 export const updateSeller = async (seller: Partial<ISeller>, userId: string): Promise<Partial<ISeller>> => {

@@ -1,12 +1,12 @@
 import { responseExecutor } from '../../util/responseExecutor';
-import { createUserValidationSchema } from '../../shared/schemas/createUser';
+import { createUserValidationSchema } from '../../shared/schemas';
 import { usersService } from '../services';
 import { getAuth } from 'firebase-admin/auth';
 import { UnauthorizedError } from '../../util/errors';
 import { NextFunction, Request, Response } from 'express';
-import { ENVIRONMENTS } from '../../shared/enums/ENVIRONMENTS';
+import { ENVIRONMENTS } from '../../shared/enums';
 import { db } from '../../settings';
-import { DbOperationType } from '../../util/db/operations';
+import { DbOperationType } from '../../util/db';
 
 export const createUser = async (req: Request, res: Response, next: NextFunction) => {
       await responseExecutor(

@@ -1,6 +1,6 @@
 import { expect } from "chai";
 
-import { Common } from "../shared/interfaces/commons/Common";
+import { Common } from "../shared/interfaces";
 
 import { createCommon } from "./utils/common";
 

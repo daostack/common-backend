@@ -10,4 +10,6 @@ export const deleteFeedItemFollow = async (id: string, userId: string) => {
     const feedObjects = (await FeedItemFollowsSubcollection(userId).where('feedItemId', '==', id).get()).docs
 
     await Promise.all(feedObjects.map(async feedObject => feedObject.ref.delete()))
+
+    return id;
 };

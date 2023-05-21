@@ -1,4 +1,4 @@
-import { UpdateUserPayload } from '../../shared/types/UpdateUserPayload';
+import { UpdateUserPayload } from '../../shared/types';
 import { userDb } from '../db';
 
 export const updateUser = async (payload: UpdateUserPayload) =>

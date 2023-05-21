@@ -1,9 +1,8 @@
 import { axios } from '../../../../util/axios';
 import { paymeApi } from '../../../../settings';
-import { IChargeBuyerTokenRequest } from '../../../../shared/interfaces/payments/payme/IChargeBuyerTokenRequest';
-import {
+import { IChargeBuyerTokenRequest ,
     IChargeBuyerTokenResponse,
-} from "../../../../shared/interfaces/payments/payme/IChargeBuyerTokenResponse";
+} from '../../../../shared/interfaces';
 import { CommonError } from '../../../../util/errors';
 
 

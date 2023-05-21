@@ -1,5 +1,5 @@
 import { governanceDb } from '../../governance/db';
-import { ACTIONS } from '../../shared/enums/governance/ACTIONS';
+import { ACTIONS } from '../../shared/enums';
 import { ArgumentError } from '../../util/errors';
 import { CommonMembersSubcollection } from "../db/commonMembers/CommonMembersSubcollection";
 

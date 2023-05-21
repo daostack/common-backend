@@ -1,13 +1,11 @@
 import { Timestamp } from 'firebase-admin/firestore';
 
 import { updateEntity } from './updateEntity';
-import { MODERATION_FLAGS } from '../../shared/enums/MODERATION_FLAGS';
-import { HideContentPayload } from '../../shared/types/HideContentPayload';
-import { hideContentDataValidationScheme } from '../../shared/schemas/hideContent';
+import { MODERATION_FLAGS , ACTIONS , MODERATION_TYPES } from '../../shared/enums';
+import { HideContentPayload } from '../../shared/types';
+import { hideContentDataValidationScheme } from '../../shared/schemas';
 import { db } from '../../util';
 import { CommonMembersSubcollectionDb } from '../../commons/db/commonMembers';
-import { ACTIONS } from '../../shared/enums/governance/ACTIONS';
-import { MODERATION_TYPES } from '../../shared/enums/MODERATION_TYPES';
 import { hasPermission } from '../../users/business';
 import { governanceDb } from '../../governance/db';
 import { getItemCommonId } from '../util/items';

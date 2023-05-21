@@ -1,6 +1,6 @@
 import { Timestamp } from 'firebase-admin/firestore';
 
-import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
+import { Subscription } from '../../shared/interfaces';
 import { SubscriptionsCollection } from './SubscriptionsCollection';
 
 /**

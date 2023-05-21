@@ -1,4 +1,4 @@
-import { CommonFeedObjectUserUnique } from '../../../shared/interfaces/commons/CommonFeedObjectUserUnique';
+import { CommonFeedObjectUserUnique } from '../../../shared/interfaces';
 import { NotFoundError } from '../../../util/errors';
 import { CommonFeedObjectUserUniqueSubcollection } from './CommonFeedObjectUserUniqueSubcollection';
 

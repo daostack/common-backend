@@ -1,13 +1,12 @@
 import * as functions from 'firebase-functions';
 import { isNil } from 'lodash';
 import { discussionCollection } from '../../discussion/db/discussion/discussionCollection';
-import { RUNTIME_OPTIONS } from '../../shared/configs/RUNTIME_OPTIONS';
-import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { DISCUSSION_PREDEFINED_TYPES } from '../../shared/enums/DISCUSSION';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { IEvent } from '../../shared/interfaces/events/IEvent';
+import { RUNTIME_OPTIONS } from '../../shared/configs';
+import { COLLECTIONS , DISCUSSION_PREDEFINED_TYPES , EVENT_TYPES } from '../../shared/enums';
+import { IEvent } from '../../shared/interfaces';
 import { feedItemFollowsDb } from '../../users/db/feedItemFollows';
 import { commonFeedDb } from '../db/commonFeed';
+import { inboxItemDb } from '../../users/db/inbox';
 
 export const onCommonMemberAdded = functions.runWith({ ...RUNTIME_OPTIONS }).firestore
     .document(`/${COLLECTIONS.Events}/{id}`)
@@ -26,13 +25,22 @@ export const onCommonMemberAdded = functions.runWith({ ...RUNTIME_OPTIONS }).fir
                 const feedItemId = generalDiscussion.id;
                 const feedItem = await commonFeedDb.get(feedItemId, commonId, true);
 
-                await feedItemFollowsDb.add({
+                const follow = await feedItemFollowsDb.add({
                     type: feedItem.data.type,
                     feedItemId: feedItem.id,
                     emailSubscribed: true,
                     pushSubscribed: true,
                     commonId
                 }, userId)
+
+                if (follow) {
+                    await inboxItemDb.add({
+                        type: 'FeedItemFollow',
+                        itemId: follow.id,
+                        userId,
+                        updatedAt: feedItem.updatedAt
+                    })
+                }
             }
         }
     });

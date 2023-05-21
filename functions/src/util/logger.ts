@@ -1,7 +1,7 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 //@ts-nocheck
-import pino from 'pino';
-import { ENVIRONMENTS } from '../shared/enums/ENVIRONMENTS';
+import * as pino from 'pino';
+import { ENVIRONMENTS } from '../shared/enums';
 
 /**
   https://cloud.google.com/logging/docs/reference/v2/rest/v2/LogEntry#logseverity

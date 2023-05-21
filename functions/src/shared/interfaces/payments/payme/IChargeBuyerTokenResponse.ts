@@ -1,5 +1,4 @@
-import { CURRENCIES } from "../../../enums/CURRENCIES";
-import { SALE_STATUS, PAYME_STATUS } from "../../../enums/payme/STATUSES";
+import { CURRENCIES , SALE_STATUS, PAYME_STATUS } from "../../../enums";
 
 export interface IChargeBuyerTokenResponse {
     status_code: number,

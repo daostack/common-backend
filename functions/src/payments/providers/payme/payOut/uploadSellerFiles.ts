@@ -1,8 +1,8 @@
 import { axios } from '../../../../util/axios';
 import { externalRequestExecutor } from '../../../../util';
 import { paymeApi } from '../../../../settings';
-import { ERROR_CODES } from '../../../../shared/enums/ERROR_CODES';
-import { IUploadSellerFilesRequest } from '../../../../shared/interfaces/payments/payme/IUploadSellerFilesRequest';
+import { ERROR_CODES } from '../../../../shared/enums';
+import { IUploadSellerFilesRequest } from '../../../../shared/interfaces';
 
 export const uploadSellerFiles = async (body: IUploadSellerFilesRequest) => {
     const { data } = await externalRequestExecutor(

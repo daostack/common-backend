@@ -1,5 +1,5 @@
 import { BaseEntity } from '../BaseEntity';
-import { USER_ROLES } from '../../enums/USER_ROLES';
+import { USER_ROLES } from '../../enums';
 
 export interface User extends Omit<BaseEntity, 'id'> {
   uid: string;

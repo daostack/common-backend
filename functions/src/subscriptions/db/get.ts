@@ -1,5 +1,5 @@
 import { ArgumentError, NotFoundError } from '../../util/errors';
-import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
+import { Subscription } from '../../shared/interfaces';
 import { SubscriptionsCollection } from './SubscriptionsCollection';
 
 

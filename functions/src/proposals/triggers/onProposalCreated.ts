@@ -1,13 +1,10 @@
 import * as functions from 'firebase-functions';
-import { RUNTIME_OPTIONS } from '../../shared/configs/RUNTIME_OPTIONS';
-import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { Proposal } from '../../shared/interfaces/proposals/Proposal';
+import { RUNTIME_OPTIONS } from '../../shared/configs';
+import { COLLECTIONS , PROPOSALS, PROPOSAL_STATE } from '../../shared/enums';
+import { Proposal , MemberAdmittance, FundsAllocation } from '../../shared/interfaces';
 import { createSellerDraft } from '../../payments/business/payme/payOut/createSellerDraft';
-import { PROPOSALS, PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
 import { countProposals } from '../business/proposals/updateCommonProposalCount';
-import { MemberAdmittance } from '../../shared/interfaces/governance/proposals/MemberAdmittance';
 import { finalizeVotingProposal } from '../business';
-import { FundsAllocation } from '../../shared/interfaces/governance/proposals/FundsAllocation';
 import { setFollowForEligableVoters } from '../business/proposals/setFollowForEligableVoters';
 
 export const onProposalCreated = functions.runWith({ ...RUNTIME_OPTIONS }).firestore

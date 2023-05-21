@@ -1,5 +1,5 @@
-import { MODERATION_TYPES } from "src/shared/enums/MODERATION_TYPES";
-import { HideContentPayload } from "src/shared/types/HideContentPayload";
+import { MODERATION_TYPES } from "../../shared/enums";
+import { HideContentPayload } from "../../shared/types";
 import { HttpConnector } from "../http.connector";
 
 export const hideItem = async (

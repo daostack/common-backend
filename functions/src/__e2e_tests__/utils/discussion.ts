@@ -1,8 +1,5 @@
-import { Discussion } from "../../shared/interfaces/discussions/Discussion";
-import { CreateDiscussionPayload } from "../../shared/interfaces/CreateDiscussionPayload";
-import { UpdateDiscussionMessage } from "../../shared/schemas/updateDiscussionMessage";
-import { CreateDiscussionMessage } from "../../shared/schemas/createDiscussionMessage";
-import { DiscussionMessage } from "../../shared/interfaces/discussions/DiscussionMessage";
+import { Discussion , CreateDiscussionPayload , DiscussionMessage } from "../../shared/interfaces";
+import { UpdateDiscussionMessage , CreateDiscussionMessage } from "../../shared/schemas";
 
 import { HttpConnector } from "../http.connector";
 

@@ -1,6 +1,6 @@
 
 
-import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
+import { EVENT_TYPES } from '../../../shared/enums';
 import { createAssignCircleCommonFeedObject } from './createAssignCircleCommonFeedObject';
 import { createCreateCircleCommonFeedObject } from './createCreateCircleCommonFeedObject';
 import { createDeleteCommonCommonFeedObject } from './createDeleteCommonCommonFeedObject';

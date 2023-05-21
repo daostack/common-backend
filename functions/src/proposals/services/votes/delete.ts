@@ -1,7 +1,7 @@
-import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
+import { EVENT_TYPES } from '../../../shared/enums';
 import { proposalsDb } from '../../db/proposals';
 import { votesSubcollectionDb } from '../../db/votes';
-import { createEvent } from '../../../util/db/eventDbService';
+import { createEvent } from '../../../util/db';
 import { CommonError } from '../../../util/errors';
 import { validateVote } from '../../business/votes/validateVote';
 

@@ -1,7 +1,6 @@
 import { Timestamp } from 'firebase-admin/firestore';
 import { ChatChannelCollection } from './ChatChannelCollection';
-import { ChatChannel } from '../../../shared/interfaces/chat/ChatChannel';
-import { BaseEntity } from '../../../shared/interfaces';
+import { ChatChannel , BaseEntity } from '../../../shared/interfaces';
 
 export type ChatChannelUpdate = Partial<Pick<Omit<ChatChannel, keyof BaseEntity>, 'name' | 'description' | 'lastMessage' | 'participants' | 'messageCount'>>
 

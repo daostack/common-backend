@@ -1,8 +1,7 @@
 import { v4 } from 'uuid';
 import { Timestamp } from 'firebase-admin/firestore';
-import { BaseEntity } from '../../../shared/interfaces';
+import { BaseEntity , FeedItemFollow } from '../../../shared/interfaces';
 import { FeedItemFollowsSubcollection } from './FeedItemFollowsSubcollection';
-import { FeedItemFollow } from '../../../shared/interfaces/user/FeedItemFollow';
 import { commonFeedDb } from '../../../commons/db/commonFeed';
 
 export const add = async (feedItemFollowData: Omit<FeedItemFollow, keyof BaseEntity | 'userId' | 'count' | 'lastSeen' | 'lastActivity'>, userId: string) => {

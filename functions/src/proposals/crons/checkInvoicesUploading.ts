@@ -1,10 +1,8 @@
 import * as functions from 'firebase-functions';
 import { ProposalsCollection } from '../db/proposals/ProposalsCollection';
-import { FUNDING_ALLOCATION_STATUS } from '../../shared/enums/FUNDING_ALLOCATION_STATUS';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { createEvent } from '../../util/db/eventDbService';
-import { FundsAllocation } from '../../shared/interfaces/governance/proposals/FundsAllocation';
-import { PROPOSALS, PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
+import { FUNDING_ALLOCATION_STATUS , EVENT_TYPES , PROPOSALS, PROPOSAL_STATE } from '../../shared/enums';
+import { createEvent } from '../../util/db';
+import { FundsAllocation } from '../../shared/interfaces';
 
 export const checkInvoicesUploading = functions.pubsub
     .schedule('0 15 * * 0') //once a week on Sundays, 15:00 (4 runs/email total)

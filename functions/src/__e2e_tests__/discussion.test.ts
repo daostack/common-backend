@@ -3,8 +3,7 @@ import { expect } from "chai";
 import { successMessage as MESSAGE_CREATED_SUCCESS } from "../discussion/controllers/discussionMessage/create";
 import { successMessage as MESSAGE_UPDATED_SUCCESS } from "../discussion/controllers/discussionMessage/update";
 // import { successMessage as DISCUSSION_CREATED_SUCCESS } from "../discussion/controllers/discussion/create";
-import { MODERATION_TYPES } from "../shared/enums/MODERATION_TYPES";
-import { MODERATION_FLAGS } from "../shared/enums/MODERATION_FLAGS";
+import { MODERATION_TYPES, MODERATION_FLAGS } from "../shared/enums";
 
 import { alice } from "./utils/mocked.users";
 import { initCommon } from "./utils/init";

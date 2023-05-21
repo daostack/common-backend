@@ -1,5 +1,5 @@
 import { v4 } from 'uuid';
-import { ISellerCreationRequest } from '../../shared/interfaces/payments/payme/ISellerCreationRequest';
+import { ISellerCreationRequest } from '../../shared/interfaces';
 
 export const sellerRandomMock = (payme_client_key: string, seller_id: string): ISellerCreationRequest => {
     return {

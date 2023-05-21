@@ -1,13 +1,10 @@
-import { createEvent } from '../../util';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { LeaveCommonPayload } from '../../shared/types/LeaveCommonPayload';
+import { createEvent, genericWhere } from '../../util';
+import { EVENT_TYPES , SUBSCRIPTION_STATUS , PROPOSALS, PROPOSAL_STATE } from '../../shared/enums';
+import { LeaveCommonPayload } from '../../shared/types';
 import { commonsDb } from '../db/common';
 import { SubscriptionsCollection } from '../../subscriptions/db/SubscriptionsCollection';
 import { removeCommonMember } from '../business/removeCommonMember'
 import { cancelSubscription } from '../../subscriptions/business';
-import { genericWhere } from '../../util';
-import { SUBSCRIPTION_STATUS } from '../../shared/enums/SUBSCRIPTION_STATUS';
-import { PROPOSALS, PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
 import { proposalsDb } from '../../proposals/db/proposals';
 import { ProposalsCollection } from '../../proposals/db/proposals/ProposalsCollection';
 import { CommonError } from '../../util/errors';

@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import { responseExecutor } from "../../../util";
 import { CommonError } from "../../../util/errors";
 import { discussionDb } from "../../db";
-import { updateDiscussionDataValidationScheme } from "../../../shared/schemas/updateDiscussion";
+import { updateDiscussionDataValidationScheme } from "../../../shared/schemas";
 import { updateDiscussionService } from "../../../discussion/services/discussion/update";
 
 export const successMessage = "Discussion updated successfully";

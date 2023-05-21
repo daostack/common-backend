@@ -1,14 +1,12 @@
 import { Timestamp } from 'firebase-admin/firestore';
 
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
+import { EVENT_TYPES , PAYMENT_STATUSES } from '../../shared/enums';
 import { subscriptionDb } from '../db';
 
 import { addMonth } from '../../util';
-import { createEvent } from '../../util/db/eventDbService';
+import { createEvent } from '../../util/db';
 import { ArgumentError, CommonError } from '../../util/errors';
-import { Payment } from '../../shared/interfaces/payments/Payment';
-import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
-import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
+import { Payment , Subscription } from '../../shared/interfaces';
 import { addBalance } from '../../commons/business/balance/addBalance';
 
 import dayjs from 'dayjs';

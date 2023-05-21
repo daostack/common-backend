@@ -1,14 +1,9 @@
 import { v4 } from 'uuid';
 import { ArgumentError, CommonError } from '../../util/errors';
-import { EditGovernanceTemplate, GovernanceTemplate, editGovernanceTemplate, governanceTemplate } from '../../shared/schemas/governance/governanceTemplate/governanceTemplate'
-import { PROPOSALS } from '../../shared/enums/governance/PROPOSALS';
-import { Circles, AllowedProposals } from '../../shared/interfaces/governance/Circles';
-import { Proposals } from '../../shared/interfaces/governance/proposals/index';
+import { EditGovernanceTemplate, GovernanceTemplate, editGovernanceTemplate, governanceTemplate , UnstructuredRules, unstructuredRules as unstructuredRulesSchema } from '../../shared/schemas'
+import { PROPOSALS } from '../../shared/enums';
+import { Circles, AllowedProposals , Proposals , Governance , BaseEntity , UnstructuredRule } from '../../shared/interfaces';
 import { proposalValidationAndFormat } from './proposalValidationAndFormat';
-import { Governance } from '../../shared/interfaces/governance/Governance';
-import { BaseEntity } from '../../shared/interfaces';
-import { UnstructuredRules, unstructuredRules as unstructuredRulesSchema } from '../../shared/schemas/governance/governanceTemplate/unstructuredRules';
-import { UnstructuredRule } from '../../shared/interfaces/governance/UnstructuredRules';
 import { array, InferType, string, object } from 'yup';
 
 /**

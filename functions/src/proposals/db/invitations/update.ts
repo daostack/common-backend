@@ -1,9 +1,9 @@
 import { Timestamp } from 'firebase-admin/firestore';
 
-import { Invitation } from '../../../shared/interfaces/invitations/Invitation';
+import { Invitation } from '../../../shared/interfaces';
 import { getInvitation } from './get';
 import { InvitationsCollection } from './invitationsCollection';
-import { RecursivePartial } from '../../../shared/utils/RecursivePartial';
+import { RecursivePartial } from '../../../shared/utils';
 
 
 type UpdatableInvitationFields = RecursivePartial<Pick<Invitation, 'acceptedAt' | 'status' | 'declinedAt'>>

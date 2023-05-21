@@ -1,5 +1,5 @@
-import { IEvent } from '../../shared/interfaces/events/IEvent';
-import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
+import { IEvent } from '../../shared/interfaces';
+import { COLLECTIONS } from '../../shared/enums';
 import { db } from '../../util';
 
 

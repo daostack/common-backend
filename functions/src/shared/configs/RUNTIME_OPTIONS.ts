@@ -1,5 +1,5 @@
 import { RuntimeOptions } from "firebase-functions/v1";
-import { ENVIRONMENTS } from "../enums/ENVIRONMENTS";
+import { ENVIRONMENTS } from "../enums";
 import { env } from "./env";
 
 export const RUNTIME_OPTIONS: RuntimeOptions = {

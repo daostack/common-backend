@@ -4,8 +4,8 @@
 // import { transferFunds } from '../../payments/providers/payme/payOut/transferFunds';
 // import { getTrusteeStoreKey } from '../../payments/providers/payme/utils';
 // import { SellersCollection } from '../../payments/db/sellers';
-// import { ITransferFundsRequest } from '../../shared/interfaces/payments/payme/ITransferFundsRequest';
-// import { CURRENCIES } from '../../shared/enums/CURRENCIES';
+// import { ITransferFundsRequest } from '../../shared/interfaces';
+// import { CURRENCIES } from '../../shared/enums';
 
 // THIS LOGIC IS WRONG AND JUST REMOVES THE FUNDS FROM WALLETS
 // NEEDS TO BE REIMPLEMENTED

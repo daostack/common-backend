@@ -1,6 +1,6 @@
 import { commonsDb } from "../../commons/db/common";
 import { proposalsDb } from "../../proposals/db/proposals";
-import { Common } from "../../shared/interfaces/commons/Common";
+import { Common } from "../../shared/interfaces";
 
 
 export const requestToJoinRejected = {

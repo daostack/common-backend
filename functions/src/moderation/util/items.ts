@@ -1,6 +1,6 @@
 import { discussionDb, discussionMessageDb } from "../../discussion/db";
 import { proposalsDb } from "../../proposals/db/proposals";
-import { MODERATION_TYPES } from "../../shared/enums/MODERATION_TYPES";
+import { MODERATION_TYPES } from "../../shared/enums";
 
 export const getItemCommonId = async (itemId: string, type: MODERATION_TYPES) => {
   if (type === MODERATION_TYPES.discussion) {

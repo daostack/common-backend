@@ -1,6 +1,6 @@
 import express from 'express';
 
-import { STATUS_CODES } from '../shared/enums/STATUS_CODES';
+import { STATUS_CODES } from '../shared/enums';
 
 interface IResponseExecutorAction {
   (): any;

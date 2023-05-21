@@ -1,7 +1,6 @@
 import { Query } from 'firebase-admin/firestore';
 
-import { IEvent } from '../../shared/interfaces/events/IEvent';
-import { IGetEventsOptions } from '../../shared/interfaces/events/IGetEventsOptions';
+import { IEvent , IGetEventsOptions } from '../../shared/interfaces';
 import { EventsCollection } from './EventsCollection';
 import { CommonError } from '../../util/errors';
 

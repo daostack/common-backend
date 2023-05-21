@@ -1,5 +1,5 @@
 import { object, number, string, array } from 'yup';
-import { DATE_REGEX } from '../constants/DATE_REGEX';
+import { DATE_REGEX } from '../constants';
 import { DocInfoValidationSchema } from './DocInfo';
 import gPhoneNumber from 'google-libphonenumber';
 

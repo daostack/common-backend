@@ -1,6 +1,7 @@
+import { inboxItemDb } from "../../users/db/inbox";
 import { CommonMembersSubcollectionDb } from "../../commons/db/commonMembers";
 import { db } from "../../settings";
-import { SUBCOLLECTIONS } from "../../shared/enums/COLLECTIONS";
+import { SUBCOLLECTIONS } from "../../shared/enums";
 import { userDb } from "../../users/db";
 import { CommonError } from "../../util/errors";
 import { CreateChatChannelValidated } from "../controllers/createChatChannel";
@@ -25,11 +26,22 @@ export const createChatChannel = async ({ userId, participants, description, nam
         }
     }))
 
-    return await chatChannelDb.add({
+    const chatChannel = await chatChannelDb.add({
         name,
         description,
         participants,
         createdBy: userId,
         messageCount: 0,
     })
+
+    await Promise.all([...new Set([...participants, userId])].map(async (participant) => {
+        await inboxItemDb.add({
+            type: 'ChatChannel',
+            itemId: chatChannel.id,
+            userId: participant,
+            updatedAt: chatChannel.createdAt,
+        })
+    }))
+
+    return chatChannel
 }

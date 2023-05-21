@@ -1,5 +1,5 @@
 import { merge } from "lodash";
-import { CircleIndex, Circles } from "../../shared/interfaces/governance/Circles";
+import { CircleIndex, Circles } from "../../shared/interfaces";
 import { circleIndexGuard } from "../circleIndexGuard";
 import { CommonError } from "../errors";
 import { generateCirclesBinaryNumber, numberToBinary } from "./circlesBinary";

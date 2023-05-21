@@ -1,13 +1,14 @@
-import { MarkFeedObjectSeenForUser } from "../../shared/schemas/markFeedObjectSeenForUser";
+import { MarkFeedObjectSeenForUser } from "../../shared/schemas";
 import { commonFeedDb } from "../db/commonFeed";
 import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique";
 import { Timestamp } from 'firebase-admin/firestore'
 import { discussionMessageDb } from "../../discussion/db";
-import { LastSeenEntity } from "../../shared/interfaces/commons/CommonFeedObjectUserUnique";
+import { LastSeenEntity } from "../../shared/interfaces";
 import dayjs from "dayjs";
 import { isNil } from "lodash";
 import { userDb } from "../../users/db";
 import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
+import { inboxItemDb } from "../../users/db/inbox";
 
 export const markFeedObjectSeenForUser = async ({
     feedObjectId,
@@ -67,16 +68,23 @@ export const markFeedObjectSeenForUser = async ({
     const feedItemFollow = await feedItemFollowsDb.get(feedObjectUserUnique.feedObjectId, userId, false)
 
     if (feedItemFollow) {
-        await feedItemFollowsDb.update({
+        const follow = await feedItemFollowsDb.update({
             count: 0,
             lastSeen: Timestamp.now()
         }, feedObjectUserUnique.feedObjectId, userId)
+        
+        if (follow?.id) {
+            await inboxItemDb.update({
+                itemId: follow.id, userId, updatedAt: follow.lastSeen as Timestamp
+            })
 
-        const { inboxCounter } = await userDb.get(userId, true)
+            const { inboxCounter } = await userDb.get(userId, true)
 
-        const newInboxCount = !isNil(inboxCounter) && inboxCounter > 0 ? inboxCounter - 1 : 0
-
-        await userDb.update(userId, { inboxCounter: newInboxCount })
+            const newInboxCount = !isNil(inboxCounter) && inboxCounter > 0 ? inboxCounter - 1 : 0
+    
+            await userDb.update(userId, { inboxCounter: newInboxCount })
+    
+        }
     }
 
 }
