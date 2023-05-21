@@ -1,7 +1,7 @@
 import { Transaction } from 'firebase-admin/firestore';
 import { CommonMembersSubcollection } from "./CommonMembersSubcollection";
-import { CommonMember } from "../../../shared/interfaces/commons/CommonMember";
-import { RecursivePartial } from "../../../shared/utils/RecursivePartial";
+import { CommonMember } from "../../../shared/interfaces";
+import { RecursivePartial } from "../../../shared/utils";
 import { ArgumentError, CommonError } from "../../../util/errors";
 
 

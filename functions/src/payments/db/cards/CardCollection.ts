@@ -1,6 +1,6 @@
 import { db } from '../../../util';
-import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
-import { ICard } from '../../../shared/interfaces/payments/cards/ICard';
+import { COLLECTIONS } from '../../../shared/enums';
+import { ICard } from '../../../shared/interfaces';
 
 
 export const CardCollection = db.collection(COLLECTIONS.Cards)

@@ -2,8 +2,7 @@ import { Query } from 'firebase-admin/firestore';
 
 import { CommonError } from '../../util/errors';
 import { UserCollection } from './UserCollection';
-import { User } from '../../shared/interfaces/user/User';
-import { IGetUsersOptions } from '../../shared/interfaces/IGetUsersOptions';
+import { User , IGetUsersOptions } from '../../shared/interfaces';
 
 /**
  * Returns array of all votes casted to the user

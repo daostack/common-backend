@@ -1,4 +1,4 @@
-import { Common } from "../../shared/interfaces/commons/Common";
+import { Common } from "../../shared/interfaces";
 import { CommonError } from "../../util/errors";
 
 

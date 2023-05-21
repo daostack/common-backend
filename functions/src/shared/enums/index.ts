@@ -1,3 +1,4 @@
+export * from "./DISCUSSION";
 export * from "./API_KEYS";
 export * from "./CLIENT_EMAIL_TYPES";
 export * from "./COLLECTIONS";

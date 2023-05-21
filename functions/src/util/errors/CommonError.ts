@@ -1,7 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
 
-import { ERROR_CODES } from '../../shared/enums/ERROR_CODES';
-import { STATUS_CODES } from '../../shared/enums/STATUS_CODES';
+import { ERROR_CODES , STATUS_CODES } from '../../shared/enums';
 
 interface IErrorData {
   userMessage?: string;

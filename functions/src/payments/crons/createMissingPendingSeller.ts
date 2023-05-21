@@ -4,12 +4,10 @@ import { createSeller } from '../business/payme/payOut/createSeller';
 import { createSellerDraft } from '../business/payme/payOut/createSellerDraft';
 import { BankAccountDetailsDb } from '../db/bankAccountDetails';
 import { SellersCollection } from '../db/sellers/SellersCollection';
-import { genericWhere } from '../../util/db/genericWhere';
-import { FUNDING_ALLOCATION_STATUS } from '../../shared/enums/FUNDING_ALLOCATION_STATUS';
-import { FundsAllocation } from '../../shared/interfaces/governance/proposals/FundsAllocation';
-import { Proposal } from '../../shared/interfaces/proposals/Proposal';
-import { PROPOSALS, PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
-import { ALLOCATE_FUNDS_TO } from '../../shared/schemas/governance/fundsAllocation';
+import { genericWhere } from '../../util/db';
+import { FUNDING_ALLOCATION_STATUS , PROPOSALS, PROPOSAL_STATE } from '../../shared/enums';
+import { FundsAllocation , Proposal } from '../../shared/interfaces';
+import { ALLOCATE_FUNDS_TO } from '../../shared/schemas';
 import { CommonError } from '../../util/errors';
 
 

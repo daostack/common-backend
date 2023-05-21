@@ -3,13 +3,9 @@ import { commonsDb } from "../../commons/db/common";
 import { commonFeedDb } from "../../commons/db/commonFeed";
 import { proposalsDb } from "../../proposals/db/proposals";
 import { getUserFullName } from "../../reports/utils/getUserFullName";
-import { env } from "../../shared/configs/env";
-import { EMAIL_TEMPLATE_IDS } from "../../shared/enums/EMAIL_TEMPLATES";
-import { IDynamicTemplateArgs, User } from "../../shared/interfaces";
-import { Common } from "../../shared/interfaces/commons/Common";
-import { CommonFeedObject } from "../../shared/interfaces/commons/CommonFeedObject";
-import { CommonMember } from "../../shared/interfaces/commons/CommonMember";
-import { RemoveCircle } from "../../shared/interfaces/governance/proposals/RemoveCircle";
+import { env } from "../../shared/configs";
+import { EMAIL_TEMPLATE_IDS } from "../../shared/enums";
+import { IDynamicTemplateArgs, User , Common , CommonFeedObject , CommonMember , RemoveCircle } from "../../shared/interfaces";
 import { userDb } from "../../users/db";
 import { getCommonLink } from "../../util/getCommonLink";
 

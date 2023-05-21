@@ -6,3 +6,4 @@ export * from "./PaymentSource";
 export * from "./bankAccountDetails";
 export * from "./cards";
 export * from "./payme";
+export * from "./PaymentLink";

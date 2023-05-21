@@ -1,9 +1,8 @@
 import { Timestamp } from 'firebase-admin/firestore';
 
-import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
-import { MODERATION_FLAGS } from '../../../shared/enums/MODERATION_FLAGS';
+import { Proposal } from '../../../shared/interfaces';
+import { MODERATION_FLAGS , PROPOSAL_STATE } from '../../../shared/enums';
 import { ArgumentError, CommonError } from '../../../util/errors';
-import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
 
 
 export const isExpired = async (proposal: Proposal, state: PROPOSAL_STATE.DISCUSSION | PROPOSAL_STATE.VOTING) => {

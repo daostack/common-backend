@@ -1,7 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { governanceDb } from "../../governance/db";
-import { ACTIONS } from "../../shared/enums/governance/ACTIONS";
-import { PINNED_LIMIT, PinOrUnpinFeedItem, PIN_FEED_ITEM, UNPIN_FEED_ITEM } from "../../shared/schemas/pinOrUnpinFeedItem";
+import { ACTIONS } from "../../shared/enums";
+import { PINNED_LIMIT, PinOrUnpinFeedItem, PIN_FEED_ITEM, UNPIN_FEED_ITEM } from "../../shared/schemas";
 import { hasPermission } from "../../users/business";
 import { CommonError } from "../../util/errors";
 import { commonsDb } from "../db/common";

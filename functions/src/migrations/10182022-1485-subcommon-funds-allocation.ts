@@ -2,11 +2,9 @@
 // @ts-nocheck
 
 import { db } from "../settings";
-import { COLLECTIONS } from "../shared/enums/COLLECTIONS";
-import { FUNDING_ALLOCATION_STATUS } from "../shared/enums/FUNDING_ALLOCATION_STATUS";
-import { PROPOSAL_STATE } from "../shared/enums/governance/PROPOSALS";
-import { FundsAllocation } from "../shared/interfaces/governance/proposals/FundsAllocation";
-import { ALLOCATE_FUNDS_TO } from "../shared/schemas/governance/fundsAllocation";
+import { COLLECTIONS , FUNDING_ALLOCATION_STATUS , PROPOSAL_STATE } from "../shared/enums";
+import { FundsAllocation } from "../shared/interfaces";
+import { ALLOCATE_FUNDS_TO } from "../shared/schemas";
 
 const migration = async () => {
     const fundsAllocationProposals = (await db.collection(COLLECTIONS.Proposals)

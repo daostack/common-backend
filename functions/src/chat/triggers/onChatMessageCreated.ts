@@ -1,8 +1,7 @@
 import * as functions from 'firebase-functions';
-import { RUNTIME_OPTIONS } from '../../shared/configs/RUNTIME_OPTIONS';
-import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { IEvent } from '../../shared/interfaces/events/IEvent';
+import { RUNTIME_OPTIONS } from '../../shared/configs';
+import { COLLECTIONS , EVENT_TYPES } from '../../shared/enums';
+import { IEvent } from '../../shared/interfaces';
 import { isArray } from 'lodash';
 import { chatChannelDb } from '../db/chatChannel';
 import { FieldValue } from 'firebase-admin/firestore';

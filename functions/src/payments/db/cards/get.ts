@@ -1,6 +1,6 @@
 import { ArgumentError, NotFoundError } from '../../../util/errors';
 
-import { ICard } from '../../../shared/interfaces/payments/cards/ICard';
+import { ICard } from '../../../shared/interfaces';
 import { CardCollection } from './CardCollection';
 
 /**

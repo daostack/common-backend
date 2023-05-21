@@ -1,5 +1,5 @@
 import { Logger, LogFn } from 'pino'
-import { ENVIRONMENTS } from './shared/enums/ENVIRONMENTS';
+import { ENVIRONMENTS } from './shared/enums';
 import { User } from './shared/interfaces';
 
 declare global {

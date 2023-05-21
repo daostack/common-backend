@@ -1,5 +1,4 @@
-import { SALE_STATUS } from "../shared/enums/payme/STATUSES";
-import { PAYMENT_STATUSES } from "../shared/enums/PAYMENT_STATUSES";
+import { SALE_STATUS , PAYMENT_STATUSES } from "../shared/enums";
 
 interface DeterminePaymentStatus {
     providerPaymentStatus: SALE_STATUS,

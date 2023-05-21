@@ -1,8 +1,7 @@
 import { axios } from '../../../../util/axios';
 import { paymeApi } from '../../../../settings';
 import { CommonError } from '../../../../util/errors';
-import { SALE_STATUS } from '../../../../shared/enums/payme/STATUSES';
-import { CURRENCIES } from '../../../../shared/enums/CURRENCIES';
+import { SALE_STATUS , CURRENCIES } from '../../../../shared/enums';
 
 interface PaymentBody {
     seller_payme_id: string,

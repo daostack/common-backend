@@ -1,6 +1,6 @@
 import { db } from '../../../util';
-import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
-import { IBankAccountDetails } from '../../../shared/interfaces/payments/bankAccountDetails/IBankAccountDetails';
+import { COLLECTIONS } from '../../../shared/enums';
+import { IBankAccountDetails } from '../../../shared/interfaces';
 
 
 export const BankAccountDetailsCollection = db.collection(COLLECTIONS.bankAccountDetails)

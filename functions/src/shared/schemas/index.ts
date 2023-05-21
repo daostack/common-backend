@@ -32,3 +32,4 @@ export * from "./updateSubscription";
 export * from "./updateUser";
 export * from "./updateVote";
 export * from "./uploadSellerFilesRequest";
+export * from "./pinOrUnpinFeedItem";

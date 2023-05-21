@@ -1,9 +1,9 @@
-import { MarkFeedObjectSeenForUser } from "../../shared/schemas/markFeedObjectSeenForUser";
+import { MarkFeedObjectSeenForUser } from "../../shared/schemas";
 import { commonFeedDb } from "../db/commonFeed";
 import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique";
 import { Timestamp } from 'firebase-admin/firestore'
 import { discussionMessageDb } from "../../discussion/db";
-import { LastSeenEntity } from "../../shared/interfaces/commons/CommonFeedObjectUserUnique";
+import { LastSeenEntity } from "../../shared/interfaces";
 import dayjs from "dayjs";
 import { isNil } from "lodash";
 import { userDb } from "../../users/db";

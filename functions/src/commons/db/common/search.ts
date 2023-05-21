@@ -1,6 +1,5 @@
 import { CommonError } from '../../../util/errors';
-import { Common } from '../../../shared/interfaces/commons/Common';
-import { SearchCommonsOptions } from '../../../shared/interfaces/commons/SearchCommonsOptions';
+import { Common , SearchCommonsOptions } from '../../../shared/interfaces';
 import { CommonsCollection } from './CommonsCollection';
 
 /**

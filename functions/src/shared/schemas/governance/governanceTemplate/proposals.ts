@@ -1,5 +1,5 @@
 import { object, number, string, array, boolean, InferType } from 'yup';
-import { PROPOSALS } from '../../../enums/governance/PROPOSALS';
+import { PROPOSALS } from '../../../enums';
 import { price } from '../../price';
 
 export const circleIndex = number().integer().min(0).max(31).defined()

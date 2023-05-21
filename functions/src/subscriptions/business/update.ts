@@ -1,7 +1,7 @@
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { createEvent } from '../../util/db/eventDbService';
+import { EVENT_TYPES } from '../../shared/enums';
+import { createEvent } from '../../util/db';
 import { updateSubscription } from '../db/update';
-import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
+import { Subscription } from '../../shared/interfaces';
 
 /**
  * Update subscription

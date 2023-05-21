@@ -1,9 +1,8 @@
 import { governanceDb } from "../../../governance/db"
-import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES"
-import { FeedObjectTypes } from "../../../shared/interfaces/commons/CommonFeedObject"
-import { CIRCLE_TYPES } from "../../../shared/interfaces/governance/Circles"
-import { createEvent } from "../../../util/db/eventDbService"
-import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex"
+import { EVENT_TYPES } from "../../../shared/enums"
+import { FeedObjectTypes , CIRCLE_TYPES } from "../../../shared/interfaces"
+import { createEvent } from "../../../util/db"
+import { findGovCircleWithIndex } from "../../../util/helpers"
 import { commonsDb } from "../../db/common"
 import { commonFeedDb } from "../../db/commonFeed"
 

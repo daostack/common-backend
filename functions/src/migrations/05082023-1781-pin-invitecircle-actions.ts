@@ -1,7 +1,6 @@
 import { db } from '../settings'
-import { COLLECTIONS } from '../shared/enums/COLLECTIONS'
-import { ACTIONS } from '../shared/enums/governance/ACTIONS'
-import { Governance } from '../shared/interfaces/governance/Governance'
+import { COLLECTIONS , ACTIONS } from '../shared/enums'
+import { Governance } from '../shared/interfaces'
 
 const migration = async () => {
     const governances = (await db.collection(COLLECTIONS.Governance).get()).docs

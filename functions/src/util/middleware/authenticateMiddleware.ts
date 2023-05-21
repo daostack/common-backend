@@ -2,10 +2,8 @@ import { RequestHandler } from 'express';
 import { getAuth } from 'firebase-admin/auth';
 
 import { CommonError, UnauthorizedError } from '../errors';
-import { ERROR_CODES } from '../../shared/enums/ERROR_CODES';
-import { STATUS_CODES } from '../../shared/enums/STATUS_CODES';
+import { ERROR_CODES , STATUS_CODES , ENVIRONMENTS } from '../../shared/enums';
 import { userDb } from '../../users/db';
-import { ENVIRONMENTS } from '../../shared/enums/ENVIRONMENTS';
 
 export const authenticate: RequestHandler = async (req, _res, next) => {
   try {

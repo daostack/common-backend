@@ -1,9 +1,8 @@
 import * as functions from 'firebase-functions';
-import { RUNTIME_OPTIONS } from '../../shared/configs/RUNTIME_OPTIONS';
+import { RUNTIME_OPTIONS } from '../../shared/configs';
 import { addCommonMemberByProposalId } from '../../commons/business/addCommonMemberByProposalId';
-import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { IEvent } from '../../shared/interfaces/events/IEvent';
+import { COLLECTIONS , EVENT_TYPES } from '../../shared/enums';
+import { IEvent } from '../../shared/interfaces';
 import {
   beginProposalFunding,
   executeAssignCircleToMemberProposal,

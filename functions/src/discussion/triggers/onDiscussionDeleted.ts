@@ -1,9 +1,8 @@
 import * as functions from 'firebase-functions';
-import { RUNTIME_OPTIONS } from '../../shared/configs/RUNTIME_OPTIONS';
-import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
+import { RUNTIME_OPTIONS } from '../../shared/configs';
+import { COLLECTIONS , EVENT_TYPES } from '../../shared/enums';
 import { onDiscussionDeleted as handleDiscussionDeleted } from '../business/discussion/onDiscussionDeleted';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { IEvent } from '../../shared/interfaces/events/IEvent';
+import { IEvent } from '../../shared/interfaces';
 import { discussionDb } from '../db';
 
 export const onDiscussionDeleted = functions.runWith({ ...RUNTIME_OPTIONS }).firestore

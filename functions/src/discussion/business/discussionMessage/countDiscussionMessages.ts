@@ -1,6 +1,6 @@
 import { commonsDb } from "../../../commons/db/common"
-import { DiscussionMessage } from "../../../shared/interfaces/discussions/DiscussionMessage"
-import { num } from "../../../util/helpers/num"
+import { DiscussionMessage } from "../../../shared/interfaces"
+import { num } from "../../../util/helpers"
 import { discussionDb } from "../../db"
 
 export const countDiscussionMessages = async (discussionMessage: DiscussionMessage, v: number) => {

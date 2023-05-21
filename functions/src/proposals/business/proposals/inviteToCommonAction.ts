@@ -5,12 +5,10 @@ import { isCommonMember } from "../../../commons/business";
 import { commonsDb } from "../../../commons/db/common";
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers";
 import { governanceDb } from "../../../governance/db";
-import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES";
-import { ACTIONS } from "../../../shared/enums/governance/ACTIONS";
-import { CommonInvitation } from "../../../shared/interfaces/invitations/CommonInvitation";
-import { INVITATION_STATUS, INVITATION_TYPES } from "../../../shared/interfaces/invitations/Invitation";
+import { EVENT_TYPES , ACTIONS } from "../../../shared/enums";
+import { CommonInvitation , INVITATION_STATUS, INVITATION_TYPES } from "../../../shared/interfaces";
 import { hasPermission } from "../../../users/business";
-import { createEvent } from "../../../util/db/eventDbService";
+import { createEvent } from "../../../util/db";
 import { CommonError } from "../../../util/errors";
 import { invitationsDb } from "../../db/invitations";
 

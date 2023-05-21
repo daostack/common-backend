@@ -1,5 +1,5 @@
 import { db } from "..";
-import { COLLECTIONS } from "../../shared/enums/COLLECTIONS";
+import { COLLECTIONS } from "../../shared/enums";
 import { INotificationModel } from "../../shared/interfaces";
 
 

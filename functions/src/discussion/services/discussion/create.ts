@@ -1,9 +1,9 @@
 
 import { discussionDb } from '../../db';
-import { CreateDiscussionPayload } from '../../../shared/interfaces/CreateDiscussionPayload';
+import { CreateDiscussionPayload } from '../../../shared/interfaces';
 import { createCommonFeedObject } from '../../../commons/business/createCommonFeedObject';
-import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { createEvent } from '../../../util/db/eventDbService';
+import { EVENT_TYPES } from '../../../shared/enums';
+import { createEvent } from '../../../util/db';
 
 
 export const createDiscussionService = async (payload: CreateDiscussionPayload) => {

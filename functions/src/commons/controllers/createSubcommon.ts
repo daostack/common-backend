@@ -1,16 +1,16 @@
 import { responseExecutor, genericWhere } from '../../util';
-import { createSubCommon } from '../../shared/schemas/createSubCommon';
+import { createSubCommon } from '../../shared/schemas';
 import { commonsServices } from '../services';
 import { NextFunction, Request, Response } from 'express';
 import { commonsDb } from '../db/common';
 import { CommonsCollection } from '../db/common/CommonsCollection';
-import { Common } from '../../shared/interfaces/commons/Common';
+import { Common } from '../../shared/interfaces';
 import { CommonError } from '../../util/errors';
 import { governanceDb } from '../../governance/db';
 import { validateGov } from '../business/validateGov';
 import { CommonMembersSubcollectionDb } from '../db/commonMembers';
 import { hasPermission } from '../../users/business';
-import { ACTIONS } from '../../shared/enums/governance/ACTIONS';
+import { ACTIONS } from '../../shared/enums';
 
 export const createSubcommon = async (req: Request, res: Response, next: NextFunction) => {
     await responseExecutor(

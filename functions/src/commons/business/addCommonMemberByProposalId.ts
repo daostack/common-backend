@@ -2,25 +2,19 @@
 import { proposalsDb } from '../../proposals/db/proposals';
 import { commonsDb } from '../db/common';
 import { CommonError } from '../../util/errors';
-import { MemberAdmittance } from '../../shared/interfaces/governance/proposals/MemberAdmittance';
-import { PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
+import { MemberAdmittance , Payment , Subscription } from '../../shared/interfaces';
+import { PROPOSAL_STATE , EVENT_TYPES , CONTRIBUTION_SOURCE_TYPE , PAYMENT_STATUSES , COLLECTIONS } from '../../shared/enums';
 import { addCommonMember } from './addCommonMember';
 import { createEvent } from '../../util';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
 import { cardDb } from '../../payments/db/cards';
 import { createPayment } from '../../payments/business/createPayment';
 import { createSubscription } from '../../subscriptions/business/createSubscription';
 import dayjs from 'dayjs';
 import { v4 } from 'uuid';
-import { CONTRIBUTION_SOURCE_TYPE } from '../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
 import { governanceDb } from '../../governance/db';
-import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
 import { addBalance } from './balance/addBalance';
 import { db } from '../../settings';
-import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { findGovCircleWithIndex } from '../../util/helpers/findGovCircleWithIndex';
-import { Payment } from '../../shared/interfaces/payments/Payment';
-import { Subscription } from '../../shared/interfaces';
+import { findGovCircleWithIndex } from '../../util/helpers';
 
 export const addCommonMemberByProposalId = async (proposalId: string) => {
   const proposal = await proposalsDb.get(proposalId, true) as MemberAdmittance;

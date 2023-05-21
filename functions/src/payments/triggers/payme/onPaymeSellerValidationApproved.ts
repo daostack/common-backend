@@ -1,17 +1,12 @@
 import * as functions from 'firebase-functions';
-import { RUNTIME_OPTIONS } from '../../../shared/configs/RUNTIME_OPTIONS';
+import { RUNTIME_OPTIONS } from '../../../shared/configs';
 import { proposalsDb } from '../../../proposals/db/proposals';
 import { ProposalsCollection } from '../../../proposals/db/proposals/ProposalsCollection';
-import { FUNDING_ALLOCATION_STATUS } from '../../../shared/enums/FUNDING_ALLOCATION_STATUS';
+import { FUNDING_ALLOCATION_STATUS , COLLECTIONS , EVENT_TYPES , PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums';
 
-import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
-import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { IEvent } from '../../../shared/interfaces/events/IEvent';
-import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
+import { IEvent , FundsAllocation , Proposal } from '../../../shared/interfaces';
 import { sellerDb } from '../../db/sellers';
-import { genericWhere } from '../../../util/db/genericWhere';
-import { FundsAllocation } from '../../../shared/interfaces/governance/proposals/FundsAllocation';
-import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
+import { genericWhere } from '../../../util/db';
 
 export const onPaymeSellerValidationApproved = functions.runWith({ ...RUNTIME_OPTIONS }).firestore
     .document(`/${COLLECTIONS.Events}/{id}`)

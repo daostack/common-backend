@@ -1,6 +1,6 @@
 import { responseExecutor } from "../../../util";
 import { Request, Response, NextFunction } from "express";
-import { createDiscussionMessageDataValidationScheme } from "../../../shared/schemas/createDiscussionMessage";
+import { createDiscussionMessageDataValidationScheme } from "../../../shared/schemas";
 import { createDiscussionMessageService } from "../../services";
 import { discussionDb } from "../../db";
 

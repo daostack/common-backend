@@ -1,12 +1,11 @@
 import { Timestamp } from 'firebase-admin/firestore';
 import dayjs from 'dayjs';
-import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { createEvent } from '../../../util/db/eventDbService';
+import { EVENT_TYPES , PROPOSALS } from '../../../shared/enums';
+import { createEvent } from '../../../util/db';
 import { proposalsDb } from '../../db/proposals';
-import { PROPOSALS } from '../../../shared/enums/governance/PROPOSALS';
 import { governanceDb } from '../../../governance/db';
-import { AssignCircleArgs } from '../../../shared/schemas/governance/assignCircle';
-import { AssignCircle } from '../../../shared/interfaces/governance/proposals/AssignCircle';
+import { AssignCircleArgs } from '../../../shared/schemas';
+import { AssignCircle } from '../../../shared/interfaces';
 import { ArgumentError, CommonError } from '../../../util/errors';
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
 import { generateCirclesDataForCommonMember } from '../../../commons/business/generateCirclesDataForCommonMember';

@@ -1,10 +1,9 @@
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { createEvent } from '../../util/db/eventDbService';
+import { EVENT_TYPES , SUBSCRIPTION_STATUS } from '../../shared/enums';
+import { createEvent } from '../../util/db';
 import { updateSubscription } from '../db/update';
 import { revokeMembership } from './revokeMembership';
-import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
+import { Subscription } from '../../shared/interfaces';
 import { Timestamp } from 'firebase-admin/firestore';
-import { SUBSCRIPTION_STATUS } from '../../shared/enums/SUBSCRIPTION_STATUS';
 
 /**
  * Cancel recurring payment so the user is not charged again. Does not revoke memberships!

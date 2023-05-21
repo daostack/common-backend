@@ -1,5 +1,5 @@
-import { COLLECTIONS, SUBCOLLECTIONS } from '../../../shared/enums/COLLECTIONS';
-import { CommonFeedObject } from '../../../shared/interfaces/commons/CommonFeedObject';
+import { COLLECTIONS, SUBCOLLECTIONS } from '../../../shared/enums';
+import { CommonFeedObject } from '../../../shared/interfaces';
 import { db } from '../../../util';
 
 

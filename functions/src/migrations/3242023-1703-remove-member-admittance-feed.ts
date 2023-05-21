@@ -1,9 +1,6 @@
 import { db } from "../settings";
-import { COLLECTIONS, SUBCOLLECTIONS } from "../shared/enums/COLLECTIONS";
-import { FeedObjectTypes } from "../shared/interfaces/commons/CommonFeedObject";
-import { Proposal } from "../shared/interfaces/proposals/Proposal";
-import { Discussion } from "../shared/interfaces/discussions/Discussion";
-import { PROPOSALS } from "../shared/enums/governance/PROPOSALS";
+import { COLLECTIONS, SUBCOLLECTIONS , PROPOSALS } from "../shared/enums";
+import { FeedObjectTypes , Proposal , Discussion } from "../shared/interfaces";
 
 /**
  * Adds a nullable vote for members who didn't case a vote to finalized proposals

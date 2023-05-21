@@ -2,17 +2,13 @@ import { getCommonMembersByCircles } from "../../commons/business/getCommonMembe
 import { commonsDb } from "../../commons/db/common";
 import { proposalsDb } from "../../proposals/db/proposals";
 import { getUserFullName } from "../../reports/utils/getUserFullName";
-import { env } from "../../shared/configs/env";
-import { EMAIL_TEMPLATE_IDS } from "../../shared/enums/EMAIL_TEMPLATES";
-import { IDynamicTemplateArgs, User } from "../../shared/interfaces";
-import { CommonMember } from "../../shared/interfaces/commons/CommonMember";
-import { AssignCircle } from "../../shared/interfaces/governance/proposals/AssignCircle";
+import { env } from "../../shared/configs";
+import { EMAIL_TEMPLATE_IDS } from "../../shared/enums";
+import { IDynamicTemplateArgs, User , CommonMember , AssignCircle , Common , CommonFeedObject } from "../../shared/interfaces";
 import { userDb } from "../../users/db";
 
 import { isValidEmail } from "../utils/getUserEmails";
-import { Common } from "../../shared/interfaces/commons/Common";
 import { commonFeedDb } from "../../commons/db/commonFeed";
-import { CommonFeedObject } from "../../shared/interfaces/commons/CommonFeedObject";
 import { getCommonLink } from "../../util/getCommonLink";
 
 export const assignCircleProposalCreated = {

@@ -1,7 +1,6 @@
 import express from 'express';
 
-import { ERROR_CODES } from '../../shared/enums/ERROR_CODES';
-import { STATUS_CODES } from '../../shared/enums/STATUS_CODES';
+import { ERROR_CODES , STATUS_CODES } from '../../shared/enums';
 import { CommonError } from './CommonError';
 
 /**

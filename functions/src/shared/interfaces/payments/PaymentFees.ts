@@ -1,4 +1,4 @@
-import { CURRENCIES } from '../../enums/CURRENCIES';
+import { CURRENCIES } from '../../enums';
 
 export interface PaymentFees {
     /**

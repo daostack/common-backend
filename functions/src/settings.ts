@@ -1,8 +1,7 @@
 import { cert, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 
-import { env } from './shared/configs/env';
-import { ADMIN_KEYS } from './shared/configs/ADMIN_KEYS';
+import { env , ADMIN_KEYS } from './shared/configs';
 
 import { SecretManagerServiceClient } from '@google-cloud/secret-manager';
 import { CommonError } from './util/errors';

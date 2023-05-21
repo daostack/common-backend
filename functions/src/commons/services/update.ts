@@ -1,8 +1,8 @@
 import { commonsDb } from '../db/common';
-import { createEvent } from '../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { CommonUpdatePayload } from '../../shared/types/CommonUpdatePayload';
-import { CommonUpdate } from '../../shared/interfaces/commons/Common';
+import { createEvent } from '../../util/db';
+import { EVENT_TYPES } from '../../shared/enums';
+import { CommonUpdatePayload } from '../../shared/types';
+import { CommonUpdate } from '../../shared/interfaces';
 import { CommonsCollection } from '../db/common/CommonsCollection';
 import { CommonError } from '../../util/errors';
 

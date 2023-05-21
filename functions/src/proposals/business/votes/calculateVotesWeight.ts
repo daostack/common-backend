@@ -1,5 +1,5 @@
-import { CalculatedVotes, Weight } from "../../../shared/interfaces/governance/proposals/BaseProposal"
-import { RecursivePartial } from "../../../shared/utils/RecursivePartial"
+import { CalculatedVotes, Weight } from "../../../shared/interfaces"
+import { RecursivePartial } from "../../../shared/utils"
 import { round2Decimal } from "../../../util/round2Decimal"
 import { relativeOutcomePercentage } from "./relativeOutcomePercentage"
 

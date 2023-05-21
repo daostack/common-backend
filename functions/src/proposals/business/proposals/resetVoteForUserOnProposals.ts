@@ -1,13 +1,10 @@
-import { PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS"
-import { Proposal } from "../../../shared/interfaces/proposals/Proposal"
-import { genericWhere } from "../../../util/db/genericWhere"
+import { PROPOSAL_STATE } from "../../../shared/enums"
+import { Proposal , CommonMember , Vote , CirclesMap } from "../../../shared/interfaces"
+import { genericWhere } from "../../../util/db"
 import { proposalsDb } from "../../db/proposals"
 import { ProposalsCollection } from '../../db/proposals/ProposalsCollection';
 import { votesSubcollectionDb } from "../../db/votes"
-import { CommonMember } from "../../../shared/interfaces/commons/CommonMember"
 import { Transaction } from 'firebase-admin/firestore'
-import { Vote } from "../../../shared/interfaces"
-import { CirclesMap } from "../../../shared/interfaces/governance/Circles";
 import { governanceDb } from "../../../governance/db";
 import { generateCirclesDataForCommonMember } from "../../../commons/business/generateCirclesDataForCommonMember";
 

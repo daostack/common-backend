@@ -1,5 +1,5 @@
 
-import { ACTIONS } from "../../enums/governance/ACTIONS"
+import { ACTIONS } from "../../enums"
 import { BaseEntity } from '../BaseEntity';
 import { Proposals } from "./proposals";
 import { Circles } from "./Circles";

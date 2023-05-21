@@ -1,5 +1,5 @@
-import { DISCUSSION_PREDEFINED_TYPES } from "../enums/DISCUSSION";
-import { Link } from "../schemas/link";
+import { DISCUSSION_PREDEFINED_TYPES } from "../enums";
+import { Link } from "../schemas";
 
 export interface CreateDiscussionPayload {
     title: string,

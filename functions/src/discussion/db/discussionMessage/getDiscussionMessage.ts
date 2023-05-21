@@ -1,5 +1,5 @@
 import { discussionMessageCollection } from '.';
-import { DiscussionMessage } from '../../../shared/interfaces/discussions/DiscussionMessage';
+import { DiscussionMessage } from '../../../shared/interfaces';
 import { ArgumentError, NotFoundError } from '../../../util/errors';
 
 

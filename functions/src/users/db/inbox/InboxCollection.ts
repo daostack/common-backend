@@ -1,6 +1,6 @@
 import { db } from '../../../util';
-import { COLLECTIONS, SUBCOLLECTIONS } from '../../../shared/enums/COLLECTIONS';
-import { InboxItem } from '../../../shared/interfaces/InboxItem';
+import { COLLECTIONS, SUBCOLLECTIONS } from '../../../shared/enums';
+import { InboxItem } from '../../../shared/interfaces';
 
 /**
  * Collection acts as a join for other collections that need to be displayed in the inbox

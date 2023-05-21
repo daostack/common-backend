@@ -1,8 +1,7 @@
 import { Timestamp } from 'firebase-admin/firestore'
-import { PROPOSALS, PROPOSAL_STATE } from "../../../enums/governance/PROPOSALS"
+import { PROPOSALS, PROPOSAL_STATE , VOTE_OUTCOME } from "../../../enums"
 import { BaseEntity } from "../../BaseEntity"
 import { Moderation } from "../../Moderation"
-import { VOTE_OUTCOME } from "../../../enums/VOTE_OUTCOME"
 import { CirclesMap } from "../Circles"
 
 export interface VoteTracker {

@@ -1,4 +1,4 @@
-import { FeedItemFollow } from '../../../shared/interfaces/user/FeedItemFollow';
+import { FeedItemFollow } from '../../../shared/interfaces';
 import { NotFoundError } from '../../../util/errors';
 import { FeedItemFollowsSubcollection } from './FeedItemFollowsSubcollection';
 

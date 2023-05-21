@@ -1,10 +1,9 @@
 import { DocumentData, Timestamp } from "firebase-admin/firestore";
 import * as functions from "firebase-functions";
 import { createDiscussionService } from "../../discussion/services";
-import { RUNTIME_OPTIONS } from "../../shared/configs/RUNTIME_OPTIONS";
-import { COLLECTIONS } from "../../shared/enums/COLLECTIONS";
-import { DISCUSSION_PREDEFINED_TYPES } from "../../shared/enums/DISCUSSION";
-import { CreateDiscussionPayload } from "../../shared/interfaces/CreateDiscussionPayload";
+import { RUNTIME_OPTIONS } from "../../shared/configs";
+import { COLLECTIONS, DISCUSSION_PREDEFINED_TYPES } from "../../shared/enums";
+import { CreateDiscussionPayload } from "../../shared/interfaces";
 import { commonsDb } from "../db/common";
 import { commonFeedDb } from "../db/commonFeed";
 

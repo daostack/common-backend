@@ -1,5 +1,3 @@
-import { Discussion } from '../interfaces/discussions/Discussion';
-import { DiscussionMessage } from '../interfaces/discussions/DiscussionMessage';
-import { Proposal } from '../interfaces/proposals/Proposal';
+import { Discussion , DiscussionMessage , Proposal } from '../interfaces';
 
 export type ItemType = Discussion | DiscussionMessage | Proposal;

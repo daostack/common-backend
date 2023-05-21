@@ -1,5 +1,5 @@
 import { object, string, array, InferType, number } from 'yup';
-import { CIRCLE_TYPES } from '../../../interfaces/governance/Circles';
+import { CIRCLE_TYPES } from '../../../interfaces';
 import { actions } from './actions';
 import {
     allowedProposals,

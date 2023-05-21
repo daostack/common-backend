@@ -1,6 +1,6 @@
 import { Transaction } from 'firebase-admin/firestore';
 import { CommonMembersSubcollection } from "./CommonMembersSubcollection";
-import { CommonMember } from "../../../shared/interfaces/commons/CommonMember";
+import { CommonMember } from "../../../shared/interfaces";
 import { ArgumentError, CommonError } from "../../../util/errors";
 
 

@@ -2,9 +2,8 @@ import { v4 } from 'uuid';
 import { Timestamp, Transaction } from 'firebase-admin/firestore';
 
 import { db } from '../index';
-import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { IEvent } from '../../shared/interfaces/events/IEvent';
-import { BaseEntity } from '../../shared/interfaces';
+import { COLLECTIONS } from '../../shared/enums';
+import { IEvent , BaseEntity } from '../../shared/interfaces';
 
 export const eventCollection = db.collection(COLLECTIONS.Events);
 

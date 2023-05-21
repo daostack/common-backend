@@ -1,5 +1,5 @@
 import { Timestamp } from 'firebase-admin/firestore';
-import { Link } from '../../schemas/link';
+import { Link } from '../../schemas';
 import { BaseEntity } from '../BaseEntity';
 
 import { Moderation } from '../Moderation';

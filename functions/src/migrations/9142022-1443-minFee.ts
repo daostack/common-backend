@@ -7,7 +7,7 @@ import { GovernanceCollection } from "../governance/db/GovernanceCollection"
 import { PaymentsCollection } from "../payments/db/payments/PaymentsCollection"
 import { proposalsDb } from "../proposals/db/proposals"
 import { db } from "../settings"
-import { CURRENCIES } from "../shared/enums/CURRENCIES"
+import { CURRENCIES } from "../shared/enums"
 import { SubscriptionsCollection } from "../subscriptions/db/SubscriptionsCollection"
 
 /**

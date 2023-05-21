@@ -1,6 +1,6 @@
 
-import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { createEvent } from '../../../util/db/eventDbService';
+import { EVENT_TYPES } from '../../../shared/enums';
+import { createEvent } from '../../../util/db';
 import { CommonFeedSubcollection } from './CommonFeedSubcollection';
 
 /**

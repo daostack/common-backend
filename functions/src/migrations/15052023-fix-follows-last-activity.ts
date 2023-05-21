@@ -1,7 +1,6 @@
 import { db } from '../settings'
-import { COLLECTIONS, SUBCOLLECTIONS } from '../shared/enums/COLLECTIONS'
-import { CommonFeedObject } from '../shared/interfaces/commons/CommonFeedObject'
-import { FeedItemFollow } from '../shared/interfaces/user/FeedItemFollow'
+import { COLLECTIONS, SUBCOLLECTIONS } from '../shared/enums'
+import { CommonFeedObject , FeedItemFollow } from '../shared/interfaces'
 
 const migration = async () => {
     const fixFollowsLastActivity = async () => {

@@ -1,11 +1,10 @@
-import { FUNDING_ALLOCATION_STATUS } from '../../../shared/enums/FUNDING_ALLOCATION_STATUS';
+import { FUNDING_ALLOCATION_STATUS , PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums';
 import { proposalsDb } from '../../db/proposals';
 import { commonsDb } from '../../../commons/db/common';
 import { CommonError } from '../../../util/errors';
-import { FundsAllocation } from '../../../shared/interfaces/governance/proposals/FundsAllocation';
-import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
+import { FundsAllocation } from '../../../shared/interfaces';
 import { addReserveRemoveBalance } from '../../../commons/business/balance/addReserveRemoveBalance';
-import { ALLOCATE_FUNDS_TO } from '../../../shared/schemas/governance/fundsAllocation';
+import { ALLOCATE_FUNDS_TO } from '../../../shared/schemas';
 import { addBalance } from '../../../commons/business/balance/addBalance';
 import { removeBalance } from '../../../commons/business/balance/removeBalance';
 

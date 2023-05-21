@@ -1,8 +1,8 @@
 import { generateCirclesDataForCommonMember } from '../../../commons/business/generateCirclesDataForCommonMember'
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers'
 import { governanceDb } from '../../../governance/db'
-import { PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS"
-import { Proposal } from '../../../shared/interfaces/proposals/Proposal'
+import { PROPOSAL_STATE } from "../../../shared/enums"
+import { Proposal } from '../../../shared/interfaces'
 import { proposalsDb } from "../../db/proposals"
 import { votesSubcollectionDb } from '../../db/votes'
 

@@ -1,6 +1,6 @@
 import { Timestamp } from 'firebase-admin/firestore';
 import { CommonError } from '../../../util/errors';
-import { IBankAccountDetails } from '../../../shared/interfaces/payments/bankAccountDetails/IBankAccountDetails';
+import { IBankAccountDetails } from '../../../shared/interfaces';
 import { BankAccountDetailsCollection } from './BankAccountDetailsCollection';
 
 

@@ -2,13 +2,10 @@ import { generateCirclesDataForCommonMember } from "../../../commons/business/ge
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers";
 import { governanceDb } from "../../../governance/db";
 import { db } from "../../../settings";
-import { PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS";
-import { AssignCircle } from "../../../shared/interfaces/governance/proposals/AssignCircle";
-import { Weight } from "../../../shared/interfaces/governance/proposals/BaseProposal";
-import { RemoveCircle } from "../../../shared/interfaces/governance/proposals/RemoveCircle";
-import { Proposal } from "../../../shared/interfaces/proposals/Proposal";
+import { PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums";
+import { AssignCircle , Weight , RemoveCircle , Proposal } from "../../../shared/interfaces";
 import { CommonError } from "../../../util/errors";
-import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex";
+import { findGovCircleWithIndex } from "../../../util/helpers";
 import { isDefined } from "../../../util/isDefined";
 import { votesSubcollectionDb } from "../../db/votes";
 

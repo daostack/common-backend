@@ -1,6 +1,5 @@
-import { PROPOSALS } from '../../shared/enums/governance/PROPOSALS';
-import { CircleIndex } from '../../shared/interfaces/governance/Circles';
-import {
+import { PROPOSALS } from '../../shared/enums';
+import { CircleIndex ,
     GovDefinitionAssignCircle,
     GovDefinitionFundsAllocation,
     GovDefinitionMemberAdmittance,
@@ -8,8 +7,7 @@ import {
     GovDefinitionSurvey,
     GovDefinitionCreateCircle,
     GovDefinitionDeleteCommon
-} from '../../shared/interfaces/governance/proposals';
-import { Weight } from '../../shared/interfaces/governance/proposals/BaseProposal';
+, Weight } from '../../shared/interfaces';
 import {
     AssignCircleProposalDefinition,
     FundsAllocationProposal,
@@ -18,10 +16,10 @@ import {
     SurveyProposal,
     CreateCircleProposal,
     DeleteCommonProposal
-} from '../../shared/schemas/governance/governanceTemplate/proposals';
+} from '../../shared/schemas';
 import { circleIndexGuard } from '../../util/circleIndexGuard';
 import { ArgumentError } from '../../util/errors';
-import { generateCirclesBinaryNumber } from '../../util/helpers/circlesBinary';
+import { generateCirclesBinaryNumber } from '../../util/helpers';
 
 type UnformattedProposal =
     MemberAdmittanceProposal |

@@ -2,13 +2,13 @@ import { responseExecutor } from '../../util';
 import { governanceService } from '../services';
 import { NextFunction, Request, Response } from 'express';
 import { CommonMembersSubcollectionDb } from '../../commons/db/commonMembers';
-import { ACTIONS } from '../../shared/enums/governance/ACTIONS';
+import { ACTIONS } from '../../shared/enums';
 import { hasPermission } from '../../users/business';
 import { array, string, object } from 'yup';
-import { unstructuredRule } from '../../shared/schemas/governance/governanceTemplate/unstructuredRules'
+import { unstructuredRule } from '../../shared/schemas'
 import { governanceDb } from '../db';
 import { CommonError } from '../../util/errors';
-import { UnstructuredRule } from '../../shared/interfaces/governance/UnstructuredRules';
+import { UnstructuredRule } from '../../shared/interfaces';
 import { v4 } from 'uuid';
 
 export const updateRules = async (req: Request, res: Response, next: NextFunction) => {

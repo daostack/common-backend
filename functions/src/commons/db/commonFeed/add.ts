@@ -1,9 +1,7 @@
 import { v4 } from 'uuid';
 import { Timestamp } from 'firebase-admin/firestore';
-import { BaseEntity } from '../../../shared/interfaces';
+import { BaseEntity , CommonFeedObject , SoftDeleteEntity } from '../../../shared/interfaces';
 import { CommonFeedSubcollection } from './CommonFeedSubcollection';
-import { CommonFeedObject } from '../../../shared/interfaces/commons/CommonFeedObject';
-import { SoftDeleteEntity } from '../../../shared/interfaces/SoftDeleteEntity';
 
 
 export const add = async (

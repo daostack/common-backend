@@ -2,9 +2,8 @@
 // @ts-nocheck
 import { v4 } from "uuid";
 import { db } from "../settings";
-import { COLLECTIONS } from "../shared/enums/COLLECTIONS";
-import { Governance } from "../shared/interfaces/governance/Governance";
-import { UnstructuredRule } from "../shared/interfaces/governance/UnstructuredRules";
+import { COLLECTIONS } from "../shared/enums";
+import { Governance , UnstructuredRule } from "../shared/interfaces";
 
 
 const migration = async () => {

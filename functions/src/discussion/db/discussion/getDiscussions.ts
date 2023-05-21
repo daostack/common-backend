@@ -1,5 +1,5 @@
 import { Query } from 'firebase-admin/firestore';
-import { Discussion } from '../../../shared/interfaces/discussions/Discussion';
+import { Discussion } from '../../../shared/interfaces';
 import { discussionCollection } from './discussionCollection';
 
 interface IGetDiscussionsOptions {

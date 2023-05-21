@@ -2,12 +2,9 @@ import { genericWhere } from '../../util';
 import { CommonMembersSubcollectionDb } from '../db/commonMembers';
 import { governanceDb } from '../../governance/db';
 import { isMatch, merge } from 'lodash';
-import { AllowedActions, AllowedProposals, Circle } from '../../shared/interfaces/governance/Circles';
-import { ACTIONS } from '../../shared/enums/governance/ACTIONS';
-import { PROPOSALS, PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
+import { AllowedActions, AllowedProposals, Circle , CommonMember , Governance } from '../../shared/interfaces';
+import { ACTIONS , PROPOSALS, PROPOSAL_STATE } from '../../shared/enums';
 import { ProposalsCollection } from '../../proposals/db/proposals/ProposalsCollection';
-import { CommonMember } from '../../shared/interfaces/commons/CommonMember';
-import { Governance } from '../../shared/interfaces/governance/Governance';
 import { generateCirclesDataForCommonMember } from './generateCirclesDataForCommonMember';
 
 

@@ -1,4 +1,4 @@
-import { COMMON_STATE } from "../../enums/COMMON_STATE";
+import { COMMON_STATE } from "../../enums";
 
 export interface GetCommonsOptions {
     commonId?: string;

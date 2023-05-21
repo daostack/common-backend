@@ -1,8 +1,8 @@
 import { discussionDb } from "../../../discussion/db"
-import { FeedObjectTypes } from "../../../shared/interfaces/commons/CommonFeedObject"
+import { FeedObjectTypes } from "../../../shared/interfaces"
 import { commonFeedDb } from "../../db/commonFeed"
-import { createEvent } from "../../../util/db/eventDbService"
-import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES"
+import { createEvent } from "../../../util/db"
+import { EVENT_TYPES } from "../../../shared/enums"
 
 export const createDiscussionCommonFeedObject = async (discussionId: string) => {
     const {

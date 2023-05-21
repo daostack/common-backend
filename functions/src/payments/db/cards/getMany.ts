@@ -1,6 +1,5 @@
-import { ICard } from '../../../shared/interfaces/payments/cards/ICard';
+import { ICard , IGetCardsOptions } from '../../../shared/interfaces';
 import { CardCollection } from './CardCollection';
-import { IGetCardsOptions } from '../../../shared/interfaces/payments/cards/IGetCardsOptions';
 import { Query } from 'firebase-admin/firestore';
 
 /**

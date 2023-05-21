@@ -1,5 +1,5 @@
 import { object, string, mixed, InferType } from 'yup';
-import { VOTE_OUTCOME } from '../enums/VOTE_OUTCOME';
+import { VOTE_OUTCOME } from '../enums';
 
 export const createVoteValidationScheme = object({
   voterId: string()

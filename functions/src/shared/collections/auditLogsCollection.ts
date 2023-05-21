@@ -1,6 +1,6 @@
 import { db } from '../../util';
-import { COLLECTIONS } from '../enums/COLLECTIONS';
-import { AuditLog } from '../interfaces/AuditLog';
+import { COLLECTIONS } from '../enums';
+import { AuditLog } from '../interfaces';
 
 
 export const auditLogsCollection = db.collection(COLLECTIONS.AuditLogs)

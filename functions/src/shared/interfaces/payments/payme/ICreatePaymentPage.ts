@@ -1,5 +1,4 @@
-import { CURRENCIES } from '../../../enums/CURRENCIES';
-import { SALE_TYPES } from '../../../enums/payme/SALE_TYPES';
+import { CURRENCIES , SALE_TYPES } from '../../../enums';
 
 export interface ICreatePaymentPage {
     seller_payme_id: string

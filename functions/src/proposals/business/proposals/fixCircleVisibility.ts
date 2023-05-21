@@ -1,5 +1,4 @@
-import { Governance } from '../../../shared/interfaces/governance/Governance';
-import { Weight } from '../../../shared/interfaces/governance/proposals/BaseProposal';
+import { Governance , Weight } from '../../../shared/interfaces';
 
 export function fixProposalCircleVisibility(params: { circleVisibility: string[]; weights: Weight[]; governance: Governance }): string[] {
     const { governance } = params

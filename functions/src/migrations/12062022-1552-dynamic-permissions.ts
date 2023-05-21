@@ -1,5 +1,5 @@
 import { db } from "../settings";
-import { SUBCOLLECTIONS } from "../shared/enums/COLLECTIONS";
+import { SUBCOLLECTIONS } from "../shared/enums";
 import { FieldValue } from 'firebase-admin/firestore'
 
 /**

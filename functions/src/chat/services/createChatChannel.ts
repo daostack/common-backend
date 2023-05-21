@@ -1,7 +1,7 @@
 import { inboxItemDb } from "../../users/db/inbox";
 import { CommonMembersSubcollectionDb } from "../../commons/db/commonMembers";
 import { db } from "../../settings";
-import { SUBCOLLECTIONS } from "../../shared/enums/COLLECTIONS";
+import { SUBCOLLECTIONS } from "../../shared/enums";
 import { userDb } from "../../users/db";
 import { CommonError } from "../../util/errors";
 import { CreateChatChannelValidated } from "../controllers/createChatChannel";
