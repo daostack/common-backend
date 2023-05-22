@@ -9,7 +9,7 @@
 5) Sync env files: `npm run use:dev` (see them below)
 6) open 2 terminals:
  a) npx tsc -w
- b) NODE_ENV=local FIRESTORE_EMULATOR_HOST=localhost:8080 firebase emulators:start
+ b) NODE_ENV=local-dev FIRESTORE_EMULATOR_HOST=localhost:8080 firebase emulators:start
 
 # public Dev env
 If you want to have a safe dev space for tests, use the dedicated Firebase project for it (make sure you have the relevant env files from `Env set up` in Notion)

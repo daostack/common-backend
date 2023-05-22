@@ -32,9 +32,9 @@ export const getSecret = getSecretFn;
 
 db.settings({
   ignoreUndefinedProperties: true,
-  ...(process.env.FIRESTORE_EMULATOR_HOST === 'localhost:8080' &&
+  ...(process.env.FIRESTORE_EMULATOR_HOST === '127.0.0.1:8080' &&
   {
-    host: 'localhost',
+    host: '127.0.0.1',
     port: 8080
   })
 });

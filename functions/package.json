@@ -9,9 +9,8 @@
     "node": "18"
   },
   "scripts": {
-    "dev": "NODE_ENV=local FIRESTORE_EMULATOR_HOST=localhost:8080 firebase emulators:start",
-    "test": "NODE_ENV=test mocha --check-leaks -r ts-node/register -r tsconfig-paths/register \"src/__tests__/**/*.spec.ts\"",
-    "build": "npm test && tsc -p tsconfig.prod.json",
+    "dev": "NODE_ENV=local-dev FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 firebase emulators:start",
+    "build": "npm run test-unit && tsc -p tsconfig.prod.json",
     "deploy:dev": "cd ../env && ./env.sh -dev -deploy",
     "deploy:staging": "cd ../env && ./env.sh -stg -deploy",
     "deploy:production": "cd ../env && ./env.sh -prod -deploy",
@@ -19,6 +18,8 @@
     "use:staging": "cd ../env && ./env.sh -stg",
     "use:production": "cd ../env && ./env.sh -prod",
     "prepare:hooks": "cd .. ; husky install",
+    "test-unit": "NODE_ENV=test mocha \"src/__tests__/**/*.spec.ts\"",
+    "test-e2e": "NODE_ENV=local-dev FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 vitest run",
     "lint": "eslint ."
   },
   "lint-staged": {
@@ -54,6 +55,7 @@
     "@types/express": "^4.17.17",
     "@types/express-pino-logger": "^4.0.3",
     "@types/google-libphonenumber": "^7.4.23",
+    "@types/ioredis": "^5.0.0",
     "@types/json2csv": "^5.0.3",
     "@types/lodash": "^4.14.194",
     "@types/mocha": "^10.0.1",
@@ -66,8 +68,10 @@
     "concurrently": "^8.0.1",
     "eslint": "^8.40.0",
     "eslint-config-prettier": "^8.8.0",
+    "eslint-import-resolver-typescript": "^3.5.5",
     "eslint-plugin-import": "^2.27.5",
     "firebase-functions-test": "^3.1.0",
+    "fishery": "^2.2.2",
     "husky": "^8.0.3",
     "lint-staged": "^13.2.2",
     "mocha": "^10.2.0",
@@ -75,6 +79,7 @@
     "sinon": "^15.1.0",
     "ts-node": "^10.9.1",
     "tsconfig-paths": "^4.2.0",
-    "typescript": "^5.0.4"
+    "typescript": "^5.0.4",
+    "vitest": "^0.31.1"
   }
 }
