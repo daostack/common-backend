@@ -1,14 +1,12 @@
 import './util/logger';
 
 import * as cron from './crons';
-import * as event from './event';
-import { commonsTriggers } from './commons';
+import { commonsTriggers, commonsApp } from './commons';
 import * as discussionTriggers from './discussion/triggers';
 import * as paymentTriggers from './payments/triggers';
 
 import { paymentsApp, paymentsCrons } from './payments';
 import { usersApp } from './users';
-import { commonsApp } from './commons';
 import { proposalsCrons, proposalsTriggers, proposalsApp } from './proposals';
 import { subscriptionsApp } from './subscriptions';
 import { metadataApp } from './metadata';
@@ -19,6 +17,7 @@ import { notificationsApp, commonNotificationListener } from './notification';
 import { governanceApp } from './governance';
 import { reportsApp } from './reports';
 import { chatApp } from './chat';
+import { commonEventListeners } from './event';
 
 // --- Express apps
 export const users = usersApp;
@@ -35,7 +34,7 @@ export const reports = reportsApp;
 export const chat = chatApp;
 
 // --- Triggers and Subscriptions
-exports.eventSub = event;
+exports.eventSub = commonEventListeners;
 exports.notificationSub = commonNotificationListener;
 exports.proposalCrons = proposalsCrons;
 exports.paymentsCrons = paymentsCrons;

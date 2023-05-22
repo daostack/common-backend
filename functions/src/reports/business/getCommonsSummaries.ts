@@ -3,12 +3,11 @@ import { sortByCommonNames } from '../utils/sortByCommonNames';
 
 import { userDb } from '../../users/db';
 import { discussionDb } from '../../discussion/db';
-import { genericWhere } from '../../util/db/genericWhere';
+import { genericWhere } from '../../util/db';
 import { CommonsCollection } from '../../commons/db/common/CommonsCollection';
-import { COMMON_STATE } from '../../shared/enums/COMMON_STATE';
+import { COMMON_STATE , PROPOSAL_STATE } from '../../shared/enums';
 import { CommonMembersSubcollection } from '../../commons/db/commonMembers/CommonMembersSubcollection';
 import { ProposalsCollection } from '../../proposals/db/proposals/ProposalsCollection';
-import { PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
 import { CommonError } from '../../util/errors';
 
 const getCommonMembersList = async (userIds: Array<string>) =>

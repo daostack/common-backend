@@ -1,8 +1,7 @@
 import { inboxItemDb } from "../../../users/db/inbox";
 import { isCommonMember } from "../../../commons/business";
 import { commonFeedDb } from "../../../commons/db/commonFeed";
-import { FeedObjectTypes } from "../../../shared/interfaces/commons/CommonFeedObject";
-import { Proposal } from "../../../shared/interfaces/proposals/Proposal";
+import { FeedObjectTypes , Proposal } from "../../../shared/interfaces";
 import { feedItemFollowsDb } from "../../../users/db/feedItemFollows";
 import { getAllEligableVotersForProposal } from "../../services/votes/getAllEligableVotersAndVotes";
 

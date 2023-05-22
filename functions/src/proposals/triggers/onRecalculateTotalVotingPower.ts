@@ -1,13 +1,10 @@
 import * as functions from 'firebase-functions';
-import { RUNTIME_OPTIONS } from '../../shared/configs/RUNTIME_OPTIONS';
+import { RUNTIME_OPTIONS } from '../../shared/configs';
 import { CommonMembersSubcollectionDb } from '../../commons/db/commonMembers';
 import { db } from '../../settings';
-import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
-import { IEvent } from '../../shared/interfaces/events/IEvent';
-import { Proposal } from '../../shared/interfaces/proposals/Proposal';
-import { genericWhere } from '../../util/db/genericWhere';
+import { COLLECTIONS , EVENT_TYPES , PROPOSAL_STATE } from '../../shared/enums';
+import { IEvent , Proposal } from '../../shared/interfaces';
+import { genericWhere } from '../../util/db';
 import { calculateTotalMembersWithVotingRights } from '../business/proposals/calculateTotalMembersWithVotingRights';
 import { proposalsDb } from '../db/proposals';
 import { ProposalsCollection } from '../db/proposals/ProposalsCollection';

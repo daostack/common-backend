@@ -1,9 +1,9 @@
 import { db } from '../../settings';
 
-import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
+import { COLLECTIONS } from '../../shared/enums';
 import { responseExecutor } from '../../util/responseExecutor';
 import { markSeen as markSeenDb } from '../business/markSeen';
-import { INotificationModel } from '../../shared/interfaces/INotificationModel';
+import { INotificationModel } from '../../shared/interfaces';
 import { CommonError } from '../../util/errors';
 import { NextFunction, Request, Response } from 'express';
 

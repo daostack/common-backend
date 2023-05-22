@@ -1,9 +1,9 @@
-import { Common } from '../../shared/interfaces/commons/Common';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { createEvent } from '../../util/db/eventDbService';
+import { Common } from '../../shared/interfaces';
+import { createEvent } from '../../util';
 import { CommonMembersSubcollectionDb } from '../db/commonMembers';
 import { commonsDb } from '../db/common';
 import { isCommonMember } from './isCommonMember';
+import { EVENT_TYPES } from '../../shared/enums';
 
 
 export const removeCommonMember = async (common: Common, userId: string): Promise<void> => {

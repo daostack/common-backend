@@ -3,9 +3,8 @@ import { responseExecutor } from '../../util';
 import { chatService } from '../services'
 import { NextFunction, Request, Response } from 'express';
 import { Timestamp } from 'firebase-admin/firestore';
-import { ArgumentError } from '../../util/errors/ArgumentError';
+import { ArgumentError , UnauthorizedError } from '../../util/errors';
 import { chatChannelDb } from '../db/chatChannel';
-import { UnauthorizedError } from '../../util/errors/UnauthorizedError';
 
 export const getChatChannelMessages = async (req: Request, res: Response, next: NextFunction) => {
     await responseExecutor(

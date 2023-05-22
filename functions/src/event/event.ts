@@ -1,30 +1,15 @@
 import { QueryDocumentSnapshot } from 'firebase-admin/firestore';
-import { Common } from '../shared/interfaces/commons/Common';
-import { Discussion } from '../shared/interfaces/discussions/Discussion';
-import { DiscussionMessage } from '../shared/interfaces/discussions/DiscussionMessage';
+import { Common , Discussion , DiscussionMessage , Payment , Proposal , Subscription , IEventData , MemberAdmittance , FundsAllocation , User , AssignCircle , RemoveCircle , CreateCircle , Survey , DeleteCommon } from '../shared/interfaces';
 import { proposalsDb } from '../proposals/db/proposals';
 import { commonsDb } from '../commons/db/common';
 import { subscriptionDb } from '../subscriptions/db';
 import { paymentDb } from '../payments/db/payments';
 import { discussionDb, discussionMessageDb } from '../discussion/db';
-import { NOTIFICATIONS_CONFIG } from '../shared/configs/NOTIFICATIONS_CONFIG';
-import { Payment } from '../shared/interfaces/payments/Payment';
+import { NOTIFICATIONS_CONFIG } from '../shared/configs';
 import { getCommonNotificationModerators } from '../commons/business';
-import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
-import { Proposal } from '../shared/interfaces/proposals/Proposal';
-import { Subscription } from '../shared/interfaces/subscriptions/Subscription';
-import { IEventData } from '../shared/interfaces/events/IEventData';
-import { MemberAdmittance } from '../shared/interfaces/governance/proposals/MemberAdmittance';
-import { FundsAllocation } from '../shared/interfaces/governance/proposals/FundsAllocation';
+import { EVENT_TYPES , ACTIONS } from '../shared/enums';
 import { CommonMembersSubcollection } from "../commons/db/commonMembers/CommonMembersSubcollection"
-import { ACTIONS } from '../shared/enums/governance/ACTIONS';
-import { User } from '../shared/interfaces';
 import { userDb } from '../users/db';
-import { AssignCircle } from '../shared/interfaces/governance/proposals/AssignCircle';
-import { RemoveCircle } from '../shared/interfaces/governance/proposals/RemoveCircle';
-import { CreateCircle } from '../shared/interfaces/governance/proposals/CreateCircle';
-import { Survey } from '../shared/interfaces/governance/proposals/Survey';
-import { DeleteCommon } from '../shared/interfaces/governance/proposals/DeleteCommon';
 
 /**
  * [handleUserFilter      - handles adding users to the userFilter of the notification]

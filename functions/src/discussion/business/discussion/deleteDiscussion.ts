@@ -1,10 +1,7 @@
 import { commonFeedDb } from "../../../commons/db/commonFeed";
 import { proposalsDb } from "../../../proposals/db/proposals";
-import { ACTIONS } from "../../../shared/enums/governance/ACTIONS";
-import { PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS";
-import { CommonMember } from "../../../shared/interfaces/commons/CommonMember";
-import { Discussion } from "../../../shared/interfaces/discussions/Discussion";
-import { Governance } from "../../../shared/interfaces/governance/Governance";
+import { ACTIONS , PROPOSAL_STATE } from "../../../shared/enums";
+import { CommonMember , Discussion , Governance } from "../../../shared/interfaces";
 import { hasPermission } from "../../../users/business";
 import { CommonError } from "../../../util/errors";
 import { discussionDb } from "../../db";

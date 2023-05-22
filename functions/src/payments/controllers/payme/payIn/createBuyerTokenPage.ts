@@ -3,8 +3,8 @@ import { responseExecutor } from '../../../../util';
 import { ArgumentError } from '../../../../util/errors';
 import { getSellerStoreKey } from '../../../providers/payme/utils';
 import { paymePayInService } from '../../../services/payme/payIn';
-import { ICreatePaymentPage } from '../../../../shared/interfaces/payments/payme/ICreatePaymentPage';
-import { SALE_TYPES } from '../../../../shared/enums/payme/SALE_TYPES';
+import { ICreatePaymentPage } from '../../../../shared/interfaces';
+import { SALE_TYPES } from '../../../../shared/enums';
 import { NextFunction, Request, Response } from 'express';
 import { getUserFullName } from '../../../../reports/utils/getUserFullName';
 

@@ -1,9 +1,7 @@
 import { db } from "../settings";
-import { COLLECTIONS, SUBCOLLECTIONS } from "../shared/enums/COLLECTIONS";
+import { COLLECTIONS, SUBCOLLECTIONS } from "../shared/enums";
 import { FieldValue } from 'firebase-admin/firestore'
-import { Governance } from "../shared/interfaces/governance/Governance";
-import { Circle } from "../shared/interfaces/governance/Circles";
-import { User } from "../shared/interfaces";
+import { Governance , Circle , User } from "../shared/interfaces";
 
 /**
  * remove reputation, tokenBalance from CommonMember

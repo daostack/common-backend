@@ -1,5 +1,5 @@
 import { paymePayInProvider } from "../../../providers/payme/payIn"
-import { ICreatePaymentPage } from "../../../../shared/interfaces/payments/payme/ICreatePaymentPage"
+import { ICreatePaymentPage } from "../../../../shared/interfaces"
 import { PaymentsLinksCollection } from "../../../db/payments/paymentLinks/PaymentLinksCollection";
 interface CreatePaymentPage {
     userId: string

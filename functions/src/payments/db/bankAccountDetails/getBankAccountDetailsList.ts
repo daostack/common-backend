@@ -1,6 +1,6 @@
 import { Query } from 'firebase-admin/firestore';
 
-import { IBankAccountDetails } from '../../../shared/interfaces/payments/bankAccountDetails/IBankAccountDetails';
+import { IBankAccountDetails } from '../../../shared/interfaces';
 import { BankAccountDetailsCollection } from './BankAccountDetailsCollection';
 
 interface IBankAccountDetailsListOptions {

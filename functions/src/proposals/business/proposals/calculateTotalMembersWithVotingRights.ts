@@ -2,13 +2,10 @@ import { generateCirclesDataForCommonMember } from "../../../commons/business/ge
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers";
 import { governanceDb } from "../../../governance/db";
 import { db } from "../../../settings";
-import { PROPOSALS } from "../../../shared/enums/governance/PROPOSALS";
-import { CommonMember } from "../../../shared/interfaces/commons/CommonMember";
-import { AssignCircle } from "../../../shared/interfaces/governance/proposals/AssignCircle";
-import { Weight } from "../../../shared/interfaces/governance/proposals/BaseProposal";
-import { RemoveCircle } from "../../../shared/interfaces/governance/proposals/RemoveCircle";
+import { PROPOSALS } from "../../../shared/enums";
+import { CommonMember , AssignCircle , Weight , RemoveCircle } from "../../../shared/interfaces";
 import { CommonError } from "../../../util/errors";
-import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex";
+import { findGovCircleWithIndex } from "../../../util/helpers";
 import { OmittedConstantProposalKeys } from "../../db/proposals/add";
 
 export const calculateTotalMembersWithVotingRights = async (

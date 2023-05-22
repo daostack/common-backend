@@ -1,9 +1,10 @@
 import { responseExecutor } from "../../../util";
 import { Request, Response, NextFunction } from "express";
-import { updateDiscussionMessageDataValidationScheme } from '../../../shared/schemas/updateDiscussionMessage';
+import { updateDiscussionMessageDataValidationScheme } from '../../../shared/schemas';
 import { discussionMessageDb } from "../../db";
 import { updateDiscussionMessageService } from "../../services";
 
+export const successMessage = 'Discussion Message updated successfully';
 
 export const updateDiscussionMessage = async (req: Request, res: Response, next: NextFunction) => (
     await responseExecutor(
@@ -19,6 +20,6 @@ export const updateDiscussionMessage = async (req: Request, res: Response, next:
         req,
         res,
         next,
-        successMessage: 'Discussion Message updated successfully'
+        successMessage
     })
 )

@@ -1,8 +1,7 @@
 import express from 'express';
 import { createErrorResponse } from '../createErrorResponse';
 
-import { CommonError } from '../errors';
-import { ICommonError } from '../errors/CommonError';
+import { CommonError, ICommonError } from '../errors';
 
 export const errorHandling = async (err: Error, req: express.Request, res: express.Response, next: express.NextFunction): Promise<void> => {
 

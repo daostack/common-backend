@@ -1,5 +1,5 @@
-import { COLLECTIONS, SUBCOLLECTIONS } from '../../../shared/enums/COLLECTIONS';
-import { FeedItemFollow } from '../../../shared/interfaces/user/FeedItemFollow';
+import { COLLECTIONS, SUBCOLLECTIONS } from '../../../shared/enums';
+import { FeedItemFollow } from '../../../shared/interfaces';
 import { db } from '../../../util';
 
 

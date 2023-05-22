@@ -1,8 +1,8 @@
-import { createSellerRequestValidationSchema } from '../../../../shared/schemas/createSellerRequest';
+import { createSellerRequestValidationSchema } from '../../../../shared/schemas';
 import { getClientKey } from '../../../providers/payme/utils';
 import { paymePayOutProvider } from '../../../providers/payme/payOut';
-import { ISeller } from '../../../../shared/interfaces/payments/payme/ISeller';
-import { SELLER_STATUSES } from '../../../../shared/enums/SELLER_STATUSES';
+import { ISeller } from '../../../../shared/interfaces';
+import { SELLER_STATUSES } from '../../../../shared/enums';
 import { sellerDb } from '../../../db/sellers';
 import { userDb } from '../../../../users/db';
 import { CommonError, NotFoundError } from "../../../../util/errors";

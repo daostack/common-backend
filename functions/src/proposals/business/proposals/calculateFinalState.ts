@@ -1,5 +1,5 @@
-import { PROPOSAL_STATE } from "../../../shared/enums/governance/PROPOSALS";
-import { CalculatedVotes, GlobalDefinition } from "../../../shared/interfaces/governance/proposals/BaseProposal";
+import { PROPOSAL_STATE } from "../../../shared/enums";
+import { CalculatedVotes, GlobalDefinition } from "../../../shared/interfaces";
 
 
 interface CalculateFinalStateArgs {

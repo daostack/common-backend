@@ -1,7 +1,7 @@
 
 import { discussionMessageDb } from '../../db';
 import { userDb } from '../../../users/db';
-import { CreateDiscussionMessage } from '../../../shared/schemas/createDiscussionMessage';
+import { CreateDiscussionMessage } from '../../../shared/schemas';
 import { isCommonMember } from '../../../commons/business';
 
 

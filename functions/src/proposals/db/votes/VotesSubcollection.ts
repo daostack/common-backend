@@ -1,5 +1,5 @@
 
-import { COLLECTIONS, SUBCOLLECTIONS } from '../../../shared/enums/COLLECTIONS';
+import { COLLECTIONS, SUBCOLLECTIONS } from '../../../shared/enums';
 import { Vote } from '../../../shared/interfaces';
 import { db } from '../../../util';
 

@@ -1,7 +1,7 @@
 import { CommonsCollection } from './CommonsCollection';
 import { ArgumentError, NotFoundError } from '../../../util/errors';
 import { Transaction } from 'firebase-admin/firestore';
-import { Common } from '../../../shared/interfaces/commons/Common';
+import { Common } from '../../../shared/interfaces';
 
 
 async function get(commonId: string, throws: true): Promise<Common | never>;

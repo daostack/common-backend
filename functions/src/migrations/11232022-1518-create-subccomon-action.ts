@@ -1,11 +1,12 @@
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-nocheck
 
 import { CommonMembersSubcollection } from "../commons/db/commonMembers/CommonMembersSubcollection";
 import { db } from "../settings";
-import { COLLECTIONS, SUBCOLLECTIONS } from "../shared/enums/COLLECTIONS";
-import { Governance } from "../shared/interfaces/governance/Governance";
-import { RecursivePartial } from "../shared/utils/RecursivePartial";
-import { genericWhere } from "../util/db/genericWhere";
+import { COLLECTIONS, SUBCOLLECTIONS } from "../shared/enums";
+import { Governance } from "../shared/interfaces";
+import { RecursivePartial } from "../shared/utils";
+import { genericWhere } from "../util/db";
 
 const migration = async () => {
 

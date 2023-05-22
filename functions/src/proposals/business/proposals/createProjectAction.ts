@@ -3,10 +3,10 @@ import { commonsDb } from "../../../commons/db/common";
 import { createSubcommon } from "../../../commons/services/createSubcommon";
 import { governanceDb } from "../../../governance/db";
 import { db } from "../../../settings";
-import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES";
-import { CIRCLE_TYPES } from "../../../shared/interfaces/governance/Circles";
-import { CreateProjectActionArgs } from "../../../shared/schemas/governance/createProject";
-import { createEvent } from "../../../util/db/eventDbService";
+import { EVENT_TYPES } from "../../../shared/enums";
+import { CIRCLE_TYPES } from "../../../shared/interfaces";
+import { CreateProjectActionArgs } from "../../../shared/schemas";
+import { createEvent } from "../../../util/db";
 import { assignCircleToMemberAction } from "./assignCircleToMemberAction";
 import { createCircleAction } from "./createCircleAction";
 

@@ -1,11 +1,9 @@
 import { paymePayInProvider } from "../../../providers/payme/payIn";
 import { getSellerStoreKey } from '../../../providers/payme/utils';
 import { baseUrl } from '../../../../settings';
-import { ICreatePaymentPage } from '../../../../shared/interfaces/payments/payme/ICreatePaymentPage';
-import { CONTRIBUTION } from "../../../../shared/enums/CONTRIBUTION";
-import { SALE_TYPES } from "../../../../shared/enums/payme/SALE_TYPES";
-import { Price } from "../../../../shared/schemas/price";
-import { CONTRIBUTION_SOURCE_TYPE } from "../../../../shared/enums/CONTRIBUTION_SOURCE_TYPE";
+import { ICreatePaymentPage } from '../../../../shared/interfaces';
+import { CONTRIBUTION , SALE_TYPES , CONTRIBUTION_SOURCE_TYPE } from "../../../../shared/enums";
+import { Price } from "../../../../shared/schemas";
 import { commonsDb } from "../../../../commons/db/common";
 import { userDb } from "../../../../users/db";
 import { getUserFullName } from "../../../../reports/utils/getUserFullName";

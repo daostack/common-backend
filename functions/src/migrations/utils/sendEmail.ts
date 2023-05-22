@@ -1,6 +1,6 @@
 
 import { sendMailDynamicTemplate } from "../../notification/utils/mailer";
-import { EMAIL_TEMPLATE_IDS } from "../../shared/enums/EMAIL_TEMPLATES";
+import { EMAIL_TEMPLATE_IDS } from "../../shared/enums";
 
 sendMailDynamicTemplate({
     dest: 'ariel@daostack.io',

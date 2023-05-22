@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { ENVIRONMENTS } from '../shared/enums/ENVIRONMENTS';
+import { ENVIRONMENTS } from '../shared/enums';
 
 axios.interceptors.request.use(function (config) {
     if (process.env.NODE_ENV !== ENVIRONMENTS.LOCAL) logger.notice(config)

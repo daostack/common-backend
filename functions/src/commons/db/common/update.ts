@@ -1,5 +1,5 @@
 import { Timestamp, Transaction } from 'firebase-admin/firestore';
-import { CommonUpdate } from '../../../shared/interfaces/commons/Common';
+import { CommonUpdate } from '../../../shared/interfaces';
 import { CommonsCollection } from "./CommonsCollection"
 
 /**

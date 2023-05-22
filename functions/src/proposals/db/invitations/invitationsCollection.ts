@@ -1,7 +1,6 @@
 import { db } from '../../../util';
-import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
-import { CircleInvitation } from '../../../shared/interfaces/invitations/CircleInvitation';
-import { CommonInvitation } from '../../../shared/interfaces/invitations/CommonInvitation';
+import { COLLECTIONS } from '../../../shared/enums';
+import { CircleInvitation , CommonInvitation } from '../../../shared/interfaces';
 
 export type InvitationTypes = CircleInvitation | CommonInvitation
 

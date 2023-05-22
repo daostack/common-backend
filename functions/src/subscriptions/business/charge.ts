@@ -1,9 +1,9 @@
 import { v4 } from 'uuid';
 import { createSubscriptionPayment } from '../handlers/createSubscriptionPayment';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { createEvent } from '../../util/db/eventDbService';
+import { EVENT_TYPES } from '../../shared/enums';
+import { createEvent } from '../../util/db';
 import { subscriptionDb } from '../db';
-import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
+import { Subscription } from '../../shared/interfaces';
 import dayjs from 'dayjs';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore'
 

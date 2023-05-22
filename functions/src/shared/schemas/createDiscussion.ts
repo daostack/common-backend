@@ -1,5 +1,5 @@
 import { string, array, object } from 'yup';
-import { DISCUSSION_PREDEFINED_TYPES } from '../enums/DISCUSSION';
+import { DISCUSSION_PREDEFINED_TYPES } from '../enums';
 
 import { link } from './link';
 

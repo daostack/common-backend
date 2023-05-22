@@ -1,9 +1,8 @@
 import { v4 } from 'uuid';
 import { Timestamp } from 'firebase-admin/firestore';
-import { BaseEntity } from '../../../shared/interfaces';
+import { BaseEntity , ChatMessageUserStatus } from '../../../shared/interfaces';
 import { isNil } from 'lodash';
 import { ChatMessagesUserStatusSubcollection } from './ChatMessagesUserStatusSubcollection';
-import { ChatMessageUserStatus } from '../../../shared/interfaces/chat/ChatMessageUserStatus';
 
 
 export const add = async (chatMessage: Omit<ChatMessageUserStatus, keyof BaseEntity>) => {

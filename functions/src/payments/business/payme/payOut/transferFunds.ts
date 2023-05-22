@@ -1,9 +1,8 @@
 import { paymePayOutProvider } from '../../../providers/payme/payOut'
-import { CURRENCIES } from '../../../../shared/enums/CURRENCIES';
-import { ITransferFundsRequest } from '../../../../shared/interfaces/payments/payme/ITransferFundsRequest';
-import { IPaymeError } from '../../../../shared/interfaces/payments/payme/IPaymeError';
+import { CURRENCIES } from '../../../../shared/enums';
+import { ITransferFundsRequest , IPaymeError } from '../../../../shared/interfaces';
 import { CommonError, PaymentError } from '../../../../util/errors';
-import { Price } from '../../../../shared/schemas/price';
+import { Price } from '../../../../shared/schemas';
 
 
 interface ITransferFundsArgs {

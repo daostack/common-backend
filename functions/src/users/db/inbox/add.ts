@@ -1,5 +1,5 @@
 import { v4 } from 'uuid';
-import { InboxItem } from '../../../shared/interfaces/InboxItem';
+import { InboxItem } from '../../../shared/interfaces';
 import { InboxItemsSubcollection } from './InboxCollection';
 import { Timestamp } from 'firebase-admin/firestore';
 

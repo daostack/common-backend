@@ -1,6 +1,6 @@
 import { db } from "../settings";
-import { COLLECTIONS, SUBCOLLECTIONS } from "../shared/enums/COLLECTIONS";
-import { generateCirclesBinaryNumber } from "../util/helpers/circlesBinary";
+import { COLLECTIONS, SUBCOLLECTIONS } from "../shared/enums";
+import { generateCirclesBinaryNumber } from "../util/helpers";
 import { FieldValue } from 'firebase-admin/firestore'
 
 const migration = async () => {

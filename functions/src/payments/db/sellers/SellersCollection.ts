@@ -1,6 +1,6 @@
 import { db } from '../../../util';
-import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
-import { ISeller } from '../../../shared/interfaces/payments/payme/ISeller';
+import { COLLECTIONS } from '../../../shared/enums';
+import { ISeller } from '../../../shared/interfaces';
 
 
 export const SellersCollection = db.collection(COLLECTIONS.Sellers)

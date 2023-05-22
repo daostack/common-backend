@@ -1,7 +1,7 @@
 import { WriteResult, getFirestore } from 'firebase-admin/firestore';
 
-import { Nullable } from '../../shared/types/Nullable';
-import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
+import { Nullable } from '../../shared/types';
+import { COLLECTIONS } from '../../shared/enums';
 import { CommonError } from '../../util/errors';
 
 const db = getFirestore();

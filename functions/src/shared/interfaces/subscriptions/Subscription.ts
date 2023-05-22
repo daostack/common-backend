@@ -2,9 +2,8 @@ import { Timestamp } from 'firebase-admin/firestore';
 
 import { BaseEntity } from '../BaseEntity';
 import { SubscriptionPayment } from './SubscriptionPayment';
-import { SUBSCRIPTION_STATUS } from '../../enums/SUBSCRIPTION_STATUS';
-import { CONTRIBUTION_SOURCE_TYPE } from '../../enums/CONTRIBUTION_SOURCE_TYPE';
-import { Price } from '../../schemas/price';
+import { SUBSCRIPTION_STATUS , CONTRIBUTION_SOURCE_TYPE } from '../../enums';
+import { Price } from '../../schemas';
 
 
 export interface Subscription extends BaseEntity {

@@ -3,11 +3,11 @@ import * as functions from 'firebase-functions';
 import { Timestamp } from 'firebase-admin/firestore';
 import { commonsDb } from '../commons/db/common'
 import { CommonsCollection } from "../commons/db/common/CommonsCollection"
-import { Common } from '../shared/interfaces/commons/Common';
-import { genericWhere } from '../util/db/genericWhere';
-import { COMMON_STATE } from '../shared/enums/COMMON_STATE';
+import { Common } from '../shared/interfaces';
+import { genericWhere } from '../util/db';
+import { COMMON_STATE } from '../shared/enums';
 import { CommonMembersSubcollection } from "../commons/db/commonMembers/CommonMembersSubcollection"
-import { num } from '../util/helpers/num';
+import { num } from '../util/helpers';
 
 export const commonScores = functions.pubsub
   .schedule('29 */4 * * *') // every 4 hours at the 29th minute

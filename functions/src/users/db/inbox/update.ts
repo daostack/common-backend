@@ -1,4 +1,4 @@
-import { InboxItem } from '../../../shared/interfaces/InboxItem';
+import { InboxItem } from '../../../shared/interfaces';
 import { InboxItemsSubcollection } from './InboxCollection';
 
 

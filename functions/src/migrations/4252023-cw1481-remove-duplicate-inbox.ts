@@ -1,7 +1,6 @@
 import { db } from "../settings";
-import { COLLECTIONS, SUBCOLLECTIONS } from "../shared/enums/COLLECTIONS";
-import { User } from "../shared/interfaces";
-import { FeedItemFollow } from "../shared/interfaces/user/FeedItemFollow";
+import { COLLECTIONS, SUBCOLLECTIONS } from "../shared/enums";
+import { User , FeedItemFollow } from "../shared/interfaces";
 
 const migration = async () => {
   const clearInbox = async () => {

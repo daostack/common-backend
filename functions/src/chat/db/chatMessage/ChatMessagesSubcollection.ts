@@ -1,5 +1,5 @@
-import { COLLECTIONS, SUBCOLLECTIONS } from '../../../shared/enums/COLLECTIONS';
-import { ChatMessage } from '../../../shared/interfaces/chat/ChatMessage';
+import { COLLECTIONS, SUBCOLLECTIONS } from '../../../shared/enums';
+import { ChatMessage } from '../../../shared/interfaces';
 import { db } from '../../../util';
 
 

@@ -1,6 +1,6 @@
 import * as yup from 'yup';
-import { basicArgsProposal } from '../../../shared/schemas/governance/basicArgsProposal'
-import { Proposal } from '../../../shared/interfaces/proposals/Proposal'
+import { basicArgsProposal } from '../../../shared/schemas'
+import { Proposal } from '../../../shared/interfaces'
 import { proposalsDb } from "../../db/proposals"
 
 export const editArgsPayload = basicArgsProposal.pick(['description', 'images', 'links', 'files']);

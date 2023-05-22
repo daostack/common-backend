@@ -4,7 +4,7 @@ import { cancelSubscription } from '../business';
 import { subscriptionDb } from '../db';
 import { NextFunction, Request, Response } from 'express';
 import { string } from 'yup';
-import { SUBSCRIPTION_STATUS } from '../../shared/enums/SUBSCRIPTION_STATUS';
+import { SUBSCRIPTION_STATUS } from '../../shared/enums';
 
 
 export const cancel = async (req: Request, res: Response, next: NextFunction) => {

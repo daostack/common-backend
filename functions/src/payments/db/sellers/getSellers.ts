@@ -1,6 +1,6 @@
 import { Query } from 'firebase-admin/firestore';
 import { ArgumentError, CommonError } from '../../../util/errors';
-import { ISeller } from '../../../shared/interfaces/payments/payme/ISeller';
+import { ISeller } from '../../../shared/interfaces';
 import { SellersCollection } from './SellersCollection';
 
 interface getSellersOptions {

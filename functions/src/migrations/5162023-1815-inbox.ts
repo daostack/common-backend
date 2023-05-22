@@ -1,7 +1,7 @@
 import { v4 } from "uuid";
-import { COLLECTIONS, SUBCOLLECTIONS } from "../shared/enums/COLLECTIONS";
+import { COLLECTIONS, SUBCOLLECTIONS } from "../shared/enums";
 import { db } from "../util";
-import { FeedItemFollow } from "../shared/interfaces/user/FeedItemFollow";
+import { FeedItemFollow } from "../shared/interfaces";
 
 const migration = async () => {
     const batch = db.batch();

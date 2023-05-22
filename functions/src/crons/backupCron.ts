@@ -1,7 +1,7 @@
 import * as functions from 'firebase-functions';
 
-import { env } from '../shared/configs/env';
-import { ENVIRONMENTS } from '../shared/enums/ENVIRONMENTS';
+import { env } from '../shared/configs';
+import { ENVIRONMENTS } from '../shared/enums';
 import { backupUtil } from '../util/backup';
 
 export const backup = functions.pubsub

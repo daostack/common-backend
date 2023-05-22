@@ -1,8 +1,7 @@
 import { v4 } from 'uuid';
 import { Timestamp } from 'firebase-admin/firestore';
-import { BaseEntity } from '../../../shared/interfaces';
+import { BaseEntity , ChatChannel } from '../../../shared/interfaces';
 import { ChatChannelCollection } from './ChatChannelCollection';
-import { ChatChannel } from '../../../shared/interfaces/chat/ChatChannel';
 
 
 export const add = async (chatChannel: Omit<ChatChannel, keyof BaseEntity>) => {

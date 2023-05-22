@@ -1,11 +1,9 @@
 import * as functions from 'firebase-functions';
-import { RUNTIME_OPTIONS } from '../../shared/configs/RUNTIME_OPTIONS';
+import { RUNTIME_OPTIONS } from '../../shared/configs';
 import { proposalsDb } from '../../proposals/db/proposals';
-import { FUNDING_ALLOCATION_STATUS } from '../../shared/enums/FUNDING_ALLOCATION_STATUS';
+import { FUNDING_ALLOCATION_STATUS , COLLECTIONS , EVENT_TYPES } from '../../shared/enums';
 
-import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { IEvent } from '../../shared/interfaces/events/IEvent';
+import { IEvent } from '../../shared/interfaces';
 
 export const onFundingRequestInvoicesUploaded = functions.runWith({ ...RUNTIME_OPTIONS }).firestore
     .document(`/${COLLECTIONS.Events}/{id}`)

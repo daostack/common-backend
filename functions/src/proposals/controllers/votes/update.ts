@@ -1,5 +1,5 @@
 import { responseExecutor } from '../../../util';
-import { updateVoteValidationScheme } from '../../../shared/schemas/updateVote';
+import { updateVoteValidationScheme } from '../../../shared/schemas';
 import { updateVote } from '../../services/votes/update';
 import { Request, Response, NextFunction } from 'express';
 import { validateVote } from '../../business/votes/validateVote';

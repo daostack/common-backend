@@ -1,5 +1,5 @@
 import { governanceDb } from '../db';
-import { UnstructuredRule } from '../../shared/interfaces/governance/UnstructuredRules';
+import { UnstructuredRule } from '../../shared/interfaces';
 
 
 export const updateRules = async (unstructuredRules: UnstructuredRule[], governanceId: string) => {

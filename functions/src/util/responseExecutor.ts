@@ -1,6 +1,6 @@
 import express from 'express';
 
-import { STATUS_CODES } from '../shared/enums/STATUS_CODES';
+import { STATUS_CODES } from '../shared/enums';
 
 interface IResponseExecutorAction {
   (): any;
@@ -36,7 +36,7 @@ export const responseExecutor: IResponseExecutor = async (action, { req, res, ne
 
     return next();
   } catch (e) {
-    logger.debug('An error occurred while executing the response executor\'s action', {
+    logger.error('An error occurred while executing the response executor\'s action', {
       error: e
     });
 

@@ -1,9 +1,8 @@
 import { commonsDb } from '../db/common';
 import { CommonError } from '../../util/errors';
-import { createEvent } from '../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { DeactivateCommonPayload } from '../../shared/types/DeactivateCommonPayload';
-import { COMMON_STATE } from '../../shared/enums/COMMON_STATE';
+import { createEvent } from '../../util';
+import { EVENT_TYPES , COMMON_STATE } from '../../shared/enums';
+import { DeactivateCommonPayload } from '../../shared/types';
 
 
 export const deactivate = async (payload: DeactivateCommonPayload) => {

@@ -1,7 +1,6 @@
 import { Timestamp } from 'firebase-admin/firestore';
 import { GovernanceCollection } from './GovernanceCollection';
-import { BaseEntity } from '../../shared/interfaces';
-import { Governance } from '../../shared/interfaces/governance/Governance';
+import { BaseEntity , Governance } from '../../shared/interfaces';
 import { CommonError } from '../../util/errors';
 import { v4 } from 'uuid';
 
