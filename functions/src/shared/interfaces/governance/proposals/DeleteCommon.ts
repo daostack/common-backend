@@ -1,6 +1,6 @@
-import { PROPOSALS } from "../../../enums/governance/PROPOSALS"
+import { PROPOSALS } from "../../../enums"
 import { BaseProposal } from "./BaseProposal"
-import { DeleteCommonArgs } from "../../../schemas/governance/deleteCommon"
+import { DeleteCommonArgs } from "../../../schemas"
 import { Timestamp } from 'firebase-admin/firestore'
 
 export interface DeleteCommon extends BaseProposal {

@@ -1,10 +1,12 @@
 import { responseExecutor } from "../../../util";
 import { Request, Response, NextFunction } from "express";
-import { createDiscussionMessageDataValidationScheme } from "../../../shared/schemas/createDiscussionMessage";
+import { createDiscussionMessageDataValidationScheme } from "../../../shared/schemas";
 import { createDiscussionMessageService } from "../../services";
 import { discussionDb } from "../../db";
 import { isNil } from "lodash";
 import { CommonError } from "../../../util/errors";
+
+export const successMessage = 'Discussion Message created successfully';
 
 export const createDiscussionMessage = async (req: Request, res: Response, next: NextFunction) => (
     await responseExecutor(
@@ -26,6 +28,6 @@ export const createDiscussionMessage = async (req: Request, res: Response, next:
         req,
         res,
         next,
-        successMessage: 'Discussion Message created successfully'
+        successMessage
     })
 )

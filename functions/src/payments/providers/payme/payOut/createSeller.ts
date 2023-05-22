@@ -1,8 +1,8 @@
 import { axios } from '../../../../util/axios';
 import { externalRequestExecutor } from '../../../../util';
-import { ERROR_CODES } from '../../../../shared/enums/ERROR_CODES';
+import { ERROR_CODES } from '../../../../shared/enums';
 import { paymeApi } from '../../../../settings';
-import { ISellerCreationRequest } from '../../../../shared/interfaces/payments/payme/ISellerCreationRequest';
+import { ISellerCreationRequest } from '../../../../shared/interfaces';
 
 export const createSeller = async (body: ISellerCreationRequest) => {
     const { data } = await externalRequestExecutor(

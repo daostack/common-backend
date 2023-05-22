@@ -1,5 +1,5 @@
 import { object, string, number, InferType } from 'yup';
-import { CURRENCIES } from '../enums/CURRENCIES';
+import { CURRENCIES } from '../enums';
 
 export const price = object({
     amount: number().min(0).required(),

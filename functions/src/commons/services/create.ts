@@ -1,17 +1,14 @@
-import { createEvent } from '../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
+import { createEvent } from '../../util';
+import { EVENT_TYPES , COMMON_REGISTERED , COMMON_STATE , CURRENCIES } from '../../shared/enums';
 import { commonsDb } from '../db/common';
 
-import { COMMON_REGISTERED } from '../../shared/enums/COMMON_REGISTERED';
-import { CreateCommonPayload } from '../../shared/types/CreateCommonPayload';
-import { COMMON_STATE } from '../../shared/enums/COMMON_STATE';
+import { CreateCommonPayload } from '../../shared/types';
 import { validatedAnCreateGovernance } from '../../governance/business/validatedAnCreateGovernance';
 
-import { getGovernanceMVPTemplate } from '../../util/templates/governanceMVPTemplate'
+import { getGovernanceMVPTemplate } from '../../util/templates'
 import { addCommonMember } from '../business';
 import { governanceService } from '../../governance/services';
 import { CommonError } from '../../util/errors';
-import { CURRENCIES } from '../../shared/enums/CURRENCIES';
 
 
 export const create = async (payload: CreateCommonPayload) => {

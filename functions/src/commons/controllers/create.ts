@@ -1,5 +1,5 @@
 import { responseExecutor } from '../../util';
-import { createCommonDataValidationScheme } from '../../shared/schemas/createCommon';
+import { createCommonDataValidationScheme } from '../../shared/schemas';
 import { commonsServices } from '../services';
 import { NextFunction, Request, Response } from 'express';
 

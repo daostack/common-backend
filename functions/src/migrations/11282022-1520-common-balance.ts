@@ -1,12 +1,10 @@
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-nocheck
 
 import { db } from "../settings";
-import { COLLECTIONS } from "../shared/enums/COLLECTIONS";
-import { CURRENCIES } from "../shared/enums/CURRENCIES";
-import { PROPOSALS } from "../shared/enums/governance/PROPOSALS";
-import { FundsAllocation } from "../shared/interfaces/governance/proposals/FundsAllocation";
-import { DocInfo } from "../shared/interfaces/payments/DocInfo";
-import { RecursivePartial } from "../shared/utils/RecursivePartial";
+import { COLLECTIONS , CURRENCIES , PROPOSALS } from "../shared/enums";
+import { FundsAllocation , DocInfo } from "../shared/interfaces";
+import { RecursivePartial } from "../shared/utils";
 
 
 const migration = async () => {

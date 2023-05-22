@@ -1,13 +1,22 @@
-import { PROPOSALS } from "../../../enums/governance/PROPOSALS"
+import { PROPOSALS } from "../../../enums"
 import { BaseEntity } from "../../BaseEntity"
 import { FundsAllocation } from "./FundsAllocation";
 import { MemberAdmittance } from "./MemberAdmittance"
 import { AssignCircle } from "./AssignCircle"
 import { RemoveCircle } from "./RemoveCircle"
-import { BasicArgsProposal } from '../../../schemas/governance/basicArgsProposal'
+import { BasicArgsProposal } from '../../../schemas'
 import { Survey } from "./Survey";
 import { CreateCircle } from "./CreateCircle";
 import { DeleteCommon } from "./DeleteCommon";
+
+export * from "./MemberAdmittance";
+export * from "./AssignCircle";
+export * from "./BaseProposal";
+export * from "./CreateCircle";
+export * from "./DeleteCommon";
+export * from "./FundsAllocation";
+export * from "./RemoveCircle";
+export * from "./Survey";
 
 export type ProposalInProgressKeys =
     'data' |

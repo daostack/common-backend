@@ -1,5 +1,5 @@
 import { responseExecutor, } from '../../util';
-import { immediateContributionValidationSchema } from '../../shared/schemas/immediateContribution';
+import { immediateContributionValidationSchema } from '../../shared/schemas';
 import { commonsServices } from '../services';
 import { NextFunction, Request, Response } from 'express';
 

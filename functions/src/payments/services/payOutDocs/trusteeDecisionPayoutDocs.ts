@@ -1,9 +1,8 @@
 import { Timestamp } from 'firebase-admin/firestore';
 
-import { createEvent } from '../../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
+import { createEvent } from '../../../util/db';
+import { EVENT_TYPES , FUNDING_ALLOCATION_STATUS } from '../../../shared/enums';
 import { proposalsDb } from '../../../proposals/db/proposals';
-import { FUNDING_ALLOCATION_STATUS } from '../../../shared/enums/FUNDING_ALLOCATION_STATUS';
 import { deletePayoutDocs } from '../../business/payme/payOut/deletePayoutDocs';
 
 interface ITrusteeDecision { approved: boolean, proposalId: string, rejectionReason?: string }

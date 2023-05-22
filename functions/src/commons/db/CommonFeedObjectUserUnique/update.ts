@@ -1,5 +1,5 @@
 import { Timestamp } from 'firebase-admin/firestore';
-import { CommonFeedObjectUserUniqueUpdate } from '../../../shared/interfaces/commons/CommonFeedObjectUserUnique';
+import { CommonFeedObjectUserUniqueUpdate } from '../../../shared/interfaces';
 import { CommonFeedObjectUserUniqueSubcollection } from './CommonFeedObjectUserUniqueSubcollection';
 
 

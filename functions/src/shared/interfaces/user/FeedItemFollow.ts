@@ -1,6 +1,6 @@
 import { Timestamp } from 'firebase-admin/firestore';
 import { BaseEntity } from '../BaseEntity';
-import { FeedObjectTypes } from '../commons/CommonFeedObject';
+import { FeedObjectTypes } from '../commons';
 
 export interface FeedItemFollow extends BaseEntity {
     type: FeedObjectTypes;

@@ -1,7 +1,7 @@
 import { Timestamp } from 'firebase-admin/firestore';
 import { v4 } from "uuid";
 import { CommonMembersSubcollection } from "./CommonMembersSubcollection";
-import { CommonMember } from '../../../shared/interfaces/commons/CommonMember';
+import { CommonMember } from '../../../shared/interfaces';
 
 interface AddCommonMember {
     commonId: string,

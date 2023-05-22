@@ -1,9 +1,8 @@
-import { User } from '../../shared/interfaces/user/User';
-import { BaseEntity } from '../../shared/interfaces';
+import { User , BaseEntity } from '../../shared/interfaces';
 import { userDb } from '../db';
 import { CommonError } from '../../util/errors';
-import { ERROR_CODES } from '../../shared/enums/ERROR_CODES';
-import { DbOperationConfig } from '../../util/db/operations';
+import { ERROR_CODES } from '../../shared/enums';
+import { DbOperationConfig } from '../../util/db';
 
 export const createUser = async (payload: Omit<User, keyof BaseEntity>, config?: DbOperationConfig) => {
     const existingUser = await userDb.get(payload.uid, false, config);

@@ -1,4 +1,4 @@
-import { RecursivePartial } from "../../utils/RecursivePartial";
+import { RecursivePartial } from "../../utils";
 import { BaseEntity } from "../BaseEntity";
 import { SoftDeleteEntity } from "../SoftDeleteEntity";
 

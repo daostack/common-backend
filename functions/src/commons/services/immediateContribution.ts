@@ -6,14 +6,13 @@ import { createPaymentPage } from '../../payments/business/payme/payIn/createPay
 import { isCommonMember } from '../business';
 import { addBalance } from '../business/balance/addBalance';
 import { createSubscription } from '../../subscriptions/business/createSubscription';
-import { CONTRIBUTION } from '../../shared/enums/CONTRIBUTION';
-import { ImmediateContributionPayload } from '../../shared/schemas/immediateContribution';
-import { Payment } from '../../shared/interfaces/payments/Payment';
+import { CONTRIBUTION , CONTRIBUTION_SOURCE_TYPE } from '../../shared/enums';
+import { ImmediateContributionPayload } from '../../shared/schemas';
+import { Payment } from '../../shared/interfaces';
 import {
     ArgumentError,
     CommonError,
 } from '../../util/errors';
-import { CONTRIBUTION_SOURCE_TYPE } from '../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
 
 export const immediateContribution = async (payload: ImmediateContributionPayload) => {
 

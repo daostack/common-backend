@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import * as editProposalArgsService from '../../services/proposals/editArgs';
 import { object, string } from 'yup';
-import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
+import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums';
 import { responseExecutor } from '../../../util';
 import { CommonError } from '../../../util/errors';
 import { proposalsDb } from '../../db/proposals';

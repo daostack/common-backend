@@ -1,14 +1,12 @@
 import * as yup from 'yup';
 
 import { subscriptionDb } from '../db';
-import { Payment } from '../../shared/interfaces/payments/Payment';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { createEvent } from '../../util/db/eventDbService';
+import { Payment } from '../../shared/interfaces';
+import { EVENT_TYPES , PAYMENT_STATUSES , CONTRIBUTION_SOURCE_TYPE } from '../../shared/enums';
+import { createEvent } from '../../util/db';
 import { handleFailedSubscriptionPayment } from './handleFailedPayment'
 import { handleSuccessfulSubscriptionPayment } from './handleSuccessfulPayment'
-import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
 import { createPayment } from '../../payments/business/createPayment';
-import { CONTRIBUTION_SOURCE_TYPE } from '../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
 
 const createSubscriptionPaymentValidationSchema = yup.object({
   subscriptionId: yup.string()

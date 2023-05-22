@@ -1,7 +1,7 @@
 import { Timestamp } from 'firebase-admin/firestore'
 import { isNil } from 'lodash'
 import { isCommonMember } from '../../../commons/business'
-import { UpdateDiscussionMessage } from "../../../shared/schemas/updateDiscussionMessage"
+import { UpdateDiscussionMessage } from "../../../shared/schemas"
 import { discussionMessageDb } from "../../db"
 
 

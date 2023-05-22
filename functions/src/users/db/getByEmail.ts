@@ -1,6 +1,6 @@
 import { ArgumentError, CommonError, NotFoundError } from '../../util/errors';
 import { UserCollection } from './UserCollection';
-import { User } from '../../shared/interfaces/user/User';
+import { User } from '../../shared/interfaces';
 
 /**
  * Tries to find the user by provided email address

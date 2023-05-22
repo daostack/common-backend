@@ -1,6 +1,6 @@
 import { InferType, array, string, object, boolean } from "yup";
-import { PROPOSALS } from "../../enums/governance/PROPOSALS";
-import { CIRCLE_TYPES } from "../../interfaces/governance/Circles";
+import { PROPOSALS } from "../../enums";
+import { CIRCLE_TYPES } from "../../interfaces";
 import { basicArgsProposal } from "./basicArgsProposal";
 import { circle } from "./governanceTemplate/circles";
 import {

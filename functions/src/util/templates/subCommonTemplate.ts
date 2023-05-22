@@ -1,4 +1,4 @@
-import { GovernanceTemplate } from "../../shared/schemas/governance/governanceTemplate/governanceTemplate";
+import { GovernanceTemplate } from "../../shared/schemas";
 
 export const getSubCommonTemplate = () => {
   return {

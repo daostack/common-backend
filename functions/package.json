@@ -18,7 +18,8 @@
     "use:dev": "cd ../env && ./env.sh -dev",
     "use:staging": "cd ../env && ./env.sh -stg",
     "use:production": "cd ../env && ./env.sh -prod",
-    "prepare:hooks": "cd .. ; husky install"
+    "prepare:hooks": "cd .. ; husky install",
+    "lint": "eslint ."
   },
   "lint-staged": {
     "src/**/*": [
@@ -65,6 +66,7 @@
     "concurrently": "^8.0.1",
     "eslint": "^8.40.0",
     "eslint-config-prettier": "^8.8.0",
+    "eslint-plugin-import": "^2.27.5",
     "firebase-functions-test": "^3.1.0",
     "husky": "^8.0.3",
     "lint-staged": "^13.2.2",

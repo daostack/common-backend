@@ -1,14 +1,10 @@
-import { ItemType } from '../../shared/types/ItemType';
-import { Proposal } from '../../shared/interfaces/proposals/Proposal';
-import { Discussion } from '../../shared/interfaces/discussions/Discussion';
-import { DiscussionMessage } from '../../shared/interfaces/discussions/DiscussionMessage';
+import { ItemType } from '../../shared/types';
+import { Proposal , Discussion , DiscussionMessage } from '../../shared/interfaces';
 import { discussionDb, discussionMessageDb } from '../../discussion/db';
 import { proposalsDb } from '../../proposals/db/proposals';
-import { createEvent } from '../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { MODERATION_TYPES } from '../../shared/enums/MODERATION_TYPES';
-import { MODERATION_FLAGS } from '../../shared/enums/MODERATION_FLAGS';
-import { RecursivePartial } from '../../shared/utils/RecursivePartial';
+import { createEvent } from '../../util/db';
+import { EVENT_TYPES , MODERATION_TYPES , MODERATION_FLAGS } from '../../shared/enums';
+import { RecursivePartial } from '../../shared/utils';
 import { FieldValue } from 'firebase-admin/firestore';
 
 const updateDiscussionMessage = async (discussionMessage: DiscussionMessage) => {

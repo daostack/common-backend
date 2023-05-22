@@ -1,8 +1,8 @@
 import { isNil } from 'lodash';
 import { NotFoundError } from '../../../util/errors';
-import { ChatMessageUserStatus } from '../../../shared/interfaces/chat/ChatMessageUserStatus';
+import { ChatMessageUserStatus } from '../../../shared/interfaces';
 import { db } from '../../../settings';
-import { SUBCOLLECTIONS } from '../../../shared/enums/COLLECTIONS';
+import { SUBCOLLECTIONS } from '../../../shared/enums';
 
 
 async function get(chatMessageId: string, throws: true): Promise<ChatMessageUserStatus | never>;

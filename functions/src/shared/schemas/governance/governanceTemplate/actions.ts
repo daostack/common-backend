@@ -1,5 +1,5 @@
 import { object, boolean, InferType } from 'yup';
-import { ACTIONS } from '../../../enums/governance/ACTIONS';
+import { ACTIONS } from '../../../enums';
 
 
 export const actions = object({

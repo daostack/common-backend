@@ -1,8 +1,8 @@
 import { getAuth } from 'firebase-admin/auth';
 import { leave } from '../../commons/services/leave';
 import { db } from '../../settings';
-import { SUBCOLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { User } from '../../shared/interfaces/user/User';
+import { SUBCOLLECTIONS } from '../../shared/enums';
+import { User } from '../../shared/interfaces';
 import { userDb } from '../db';
 
 export const markAsDeleted = async (user: User) => {

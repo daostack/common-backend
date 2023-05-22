@@ -1,11 +1,9 @@
-import { AddPayoutDocs } from '../../../shared/types/AddPayoutDocs';
+import { AddPayoutDocs } from '../../../shared/types';
 import { proposalsDb } from '../../../proposals/db/proposals';
-import { createEvent } from '../../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
+import { createEvent } from '../../../util/db';
+import { EVENT_TYPES , PROPOSALS , CURRENCIES } from '../../../shared/enums';
 import { ArgumentError } from '../../../util/errors';
-import { FundsAllocation } from '../../../shared/interfaces/governance/proposals/FundsAllocation';
-import { PROPOSALS } from '../../../shared/enums/governance/PROPOSALS';
-import { CURRENCIES } from '../../../shared/enums/CURRENCIES';
+import { FundsAllocation } from '../../../shared/interfaces';
 
 export const addPayoutDocs = async (payload: AddPayoutDocs) => {
     const totalInvoicesAmount = payload.payoutDocs.reduce((prev, curr) => {

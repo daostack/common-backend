@@ -1,6 +1,6 @@
 import { db } from "../../settings"
-import { COLLECTIONS } from "../../shared/enums/COLLECTIONS"
-import { SupportersData } from "../../shared/interfaces/SupportersFlow"
+import { COLLECTIONS } from "../../shared/enums"
+import { SupportersData } from "../../shared/interfaces"
 
 
 

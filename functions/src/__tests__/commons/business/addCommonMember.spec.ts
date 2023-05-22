@@ -2,11 +2,10 @@ import sinon from 'sinon'
 import { describe, it } from "mocha";
 import { expect } from "chai";
 
-import { IEvent } from '../../../shared/interfaces/events/IEvent';
-import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
+import { IEvent } from '../../../shared/interfaces';
+import { EVENT_TYPES , ERROR_CODES } from '../../../shared/enums';
 
-import * as eventDb from '../../../util/db/eventDbService'
+import * as eventDb from '../../../util/db'
 import { commonsDb } from '../../../commons/db/common';
 import { governanceDb } from '../../../governance/db/index'
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';

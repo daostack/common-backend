@@ -1,17 +1,10 @@
 import { Timestamp } from 'firebase-admin/firestore';
-import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
-import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
+import { PROPOSALS, PROPOSAL_STATE , EVENT_TYPES } from '../../../shared/enums';
 import { commonsDb } from '../../../commons/db/common';
 import { proposalsDb } from '../../db/proposals';
-import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
-import { createEvent } from '../../../util/db/eventDbService';
+import { Proposal , FundsAllocation , MemberAdmittance , AssignCircle , RemoveCircle , CreateCircle , DeleteCommon } from '../../../shared/interfaces';
+import { createEvent } from '../../../util/db';
 import { ArgumentError } from '../../../util/errors';
-import { FundsAllocation } from '../../../shared/interfaces/governance/proposals/FundsAllocation';
-import { MemberAdmittance } from '../../../shared/interfaces/governance/proposals/MemberAdmittance';
-import { AssignCircle } from '../../../shared/interfaces/governance/proposals/AssignCircle';
-import { RemoveCircle } from '../../../shared/interfaces/governance/proposals/RemoveCircle';
-import { CreateCircle } from '../../../shared/interfaces/governance/proposals/CreateCircle';
-import { DeleteCommon } from '../../../shared/interfaces/governance/proposals/DeleteCommon';
 
 
 /**

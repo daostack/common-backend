@@ -1,6 +1,6 @@
 import { Timestamp } from 'firebase-admin/firestore';
 import { discussionCollection } from './discussionCollection';
-import { Discussion } from '../../../shared/interfaces/discussions/Discussion';
+import { Discussion } from '../../../shared/interfaces';
 import { NotFoundError } from '../../../util/errors';
 
 type UpdateDiscussionPayload = Partial<

@@ -1,9 +1,7 @@
 import * as functions from 'firebase-functions';
-import { RUNTIME_OPTIONS } from '../../shared/configs/RUNTIME_OPTIONS';
-import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { COMMON_REGISTERED } from '../../shared/enums/COMMON_REGISTERED';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { createEvent } from '../../util/db/eventDbService';
+import { createEvent } from '../../util';
+import { RUNTIME_OPTIONS } from '../../shared/configs';
+import { COLLECTIONS, COMMON_REGISTERED, EVENT_TYPES } from '../../shared/enums';
 
 export const onCommonWhitelisted = functions.runWith({ ...RUNTIME_OPTIONS }).firestore
   .document(`/${COLLECTIONS.Commons}/{id}`)

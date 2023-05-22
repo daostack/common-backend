@@ -1,10 +1,10 @@
 import { Timestamp, Transaction, UpdateData } from 'firebase-admin/firestore';
 
 
-import { Governance } from '../../shared/interfaces/governance/Governance';
+import { Governance } from '../../shared/interfaces';
 import { get } from './get';
 import { GovernanceCollection } from './GovernanceCollection';
-import { RecursivePartial } from '../../shared/utils/RecursivePartial';
+import { RecursivePartial } from '../../shared/utils';
 
 
 type UpdatableGovernanceFields = RecursivePartial<Omit<Governance, 'commonId' | 'createdAt' | 'id'>>

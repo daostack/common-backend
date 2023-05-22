@@ -1,8 +1,8 @@
 import * as functions from 'firebase-functions';
-import { RUNTIME_OPTIONS } from '../../shared/configs/RUNTIME_OPTIONS';
-import { Discussion } from '../../shared/interfaces/discussions/Discussion';
+import { RUNTIME_OPTIONS } from '../../shared/configs';
+import { Discussion } from '../../shared/interfaces';
 
-import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
+import { COLLECTIONS } from '../../shared/enums';
 
 import { countDiscussions } from '../business/discussion/countDiscussions';
 

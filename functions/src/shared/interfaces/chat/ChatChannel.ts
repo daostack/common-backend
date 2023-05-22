@@ -1,6 +1,6 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { BaseEntity } from "../BaseEntity";
-import { Link } from "../../schemas/link";
+import { Link } from "../../schemas";
 
 export interface ChatChannel extends BaseEntity {
     name: string;

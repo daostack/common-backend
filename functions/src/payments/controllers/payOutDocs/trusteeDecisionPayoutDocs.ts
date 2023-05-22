@@ -2,7 +2,7 @@ import { responseExecutor } from '../../../util/responseExecutor';
 import { ArgumentError, CommonError } from '../../../util/errors';
 import { payOutDocsService } from '../../services/payOutDocs'
 import { userDb } from '../../../users/db';
-import { USER_ROLES } from '../../../shared/enums/USER_ROLES';
+import { USER_ROLES } from '../../../shared/enums';
 import { NextFunction, Request, Response } from 'express';
 
 export const trusteeDecisionPayoutDocs = async (req: Request, res: Response, next: NextFunction) => {

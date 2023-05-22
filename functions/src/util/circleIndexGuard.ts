@@ -1,4 +1,4 @@
-import { CircleIndex } from "../shared/interfaces/governance/Circles"
+import { CircleIndex } from "../shared/interfaces"
 import { CommonError } from "./errors"
 
 export const circleIndexGuard = (n: number | string) => {

@@ -1,5 +1,5 @@
 import { Timestamp } from "firebase-admin/firestore"
-import { ChatMessage } from "../../shared/interfaces/chat/ChatMessage"
+import { ChatMessage } from "../../shared/interfaces"
 import { chatMessageUserStatusDb } from "../db/chatMessageUserStatus"
 
 export const markChatMessageSeen = async (chatMessage: ChatMessage) => {

@@ -1,7 +1,7 @@
 import * as functions from 'firebase-functions';
 
 import { commonApp, commonRouter } from '../util';
-import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
+import { RUNTIME_OPTIONS } from '../shared/configs';
 import { responseExecutor } from '../util/responseExecutor';
 import { reportContent } from './business/reportContent';
 import { showContent } from './business/showContent';
@@ -29,9 +29,8 @@ router.post('/hide', async (req: Request, res: Response, next: NextFunction) => 
   await responseExecutor(
     async () => {
       return await hideContent({
-        ...req.body,
-        userId: req.user.uid
-      });
+        ...req.body
+      }, req.user.uid);
     }, {
     req,
     res,
@@ -44,9 +43,8 @@ router.post('/show', async (req: Request, res: Response, next: NextFunction) => 
   await responseExecutor(
     async () => {
       return await showContent({
-        ...req.body,
-        userId: req.user.uid
-      });
+        ...req.body
+      }, req.user.uid);
     }, {
     req,
     res,

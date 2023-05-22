@@ -1,5 +1,5 @@
 import { CommonsCollection } from './CommonsCollection';
-import { Common } from '../../../shared/interfaces/commons/Common';
+import { Common } from '../../../shared/interfaces';
 
 
 export const list = async () => {

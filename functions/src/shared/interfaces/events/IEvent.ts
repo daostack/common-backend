@@ -1,5 +1,5 @@
 import { BaseEntity } from '../BaseEntity';
-import { EVENT_TYPES } from '../../enums/EVENT_TYPES';
+import { EVENT_TYPES } from '../../enums';
 
 export interface IEvent extends BaseEntity {
   userId?: string;

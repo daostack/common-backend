@@ -1,9 +1,8 @@
 import { Timestamp } from 'firebase-admin/firestore';
-import { ChatMessage } from '../../../shared/interfaces/chat/ChatMessage';
+import { ChatMessage , BaseEntity } from '../../../shared/interfaces';
 import { isNil } from 'lodash';
 import { db } from '../../../settings';
-import { SUBCOLLECTIONS } from '../../../shared/enums/COLLECTIONS';
-import { BaseEntity } from '../../../shared/interfaces';
+import { SUBCOLLECTIONS } from '../../../shared/enums';
 
 export type ChatMessageUpdate = Partial<Pick<Omit<ChatMessage, keyof BaseEntity>, 'text' | 'images' | 'files' | 'editedAt' | 'mentions'>>
 

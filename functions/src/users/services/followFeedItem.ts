@@ -1,5 +1,5 @@
 import { InferType } from "yup";
-import { FeedObjectTypes } from "../../shared/interfaces/commons/CommonFeedObject";
+import { FeedObjectTypes } from "../../shared/interfaces";
 import { followFeedItemRequest } from "../controllers/followFeedItem";
 import { feedItemFollowsDb } from "../db/feedItemFollows";
 import { inboxItemDb } from "../db/inbox";

@@ -1,13 +1,12 @@
 import * as functions from 'firebase-functions';
 import { getSellers } from '../../payments/providers/payme/payOut/getSellers';
 import { sellerDb } from '../../payments/db/sellers/index'
-import { ISeller } from '../../shared/interfaces/payments/payme/ISeller'
-import { SELLER_STATUSES } from '../../shared/enums/SELLER_STATUSES';
+import { ISeller } from '../../shared/interfaces'
+import { SELLER_STATUSES , EVENT_TYPES } from '../../shared/enums';
 import { Timestamp } from 'firebase-admin/firestore';
 import { BankAccountDetailsDb } from '../../payments/db/bankAccountDetails'
-import { createEvent } from '../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { num } from '../../util/helpers/num'
+import { createEvent } from '../../util/db';
+import { num } from '../../util/helpers'
 
 export const checkPendingSellerStatus = async () => {
     const sellers = await sellerDb.getMany({ status: SELLER_STATUSES.PENDING })

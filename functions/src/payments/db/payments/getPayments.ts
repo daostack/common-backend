@@ -1,9 +1,9 @@
 
-import { Payment } from '../../../shared/interfaces/payments/Payment';
+import { Payment } from '../../../shared/interfaces';
 import { PaymentsCollection } from './PaymentsCollection';
 import { Query } from 'firebase-admin/firestore';
 import { CommonError } from '../../../util/errors';
-import { PAYMENT_STATUSES } from '../../../shared/enums/PAYMENT_STATUSES';
+import { PAYMENT_STATUSES } from '../../../shared/enums';
 export interface GetPaymentsOptions {
   /**
    * Get all payments with ID (should be only one)

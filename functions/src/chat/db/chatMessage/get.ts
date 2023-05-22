@@ -1,8 +1,8 @@
 import { isNil } from 'lodash';
-import { ChatMessage } from '../../../shared/interfaces/chat/ChatMessage';
+import { ChatMessage } from '../../../shared/interfaces';
 import { NotFoundError } from '../../../util/errors';
 import { db } from '../../../settings';
-import { SUBCOLLECTIONS } from '../../../shared/enums/COLLECTIONS';
+import { SUBCOLLECTIONS } from '../../../shared/enums';
 
 
 async function get(chatMessageId: string, throws: true): Promise<ChatMessage | never>;

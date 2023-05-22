@@ -5,7 +5,7 @@ import { string } from 'yup';
 import { governanceDb } from '../db';
 import {  validatedAnEditGovernance } from '../business/validatedAnCreateGovernance';
 import { userDb } from '../../users/db';
-import { USER_ROLES } from '../../shared/enums/USER_ROLES';
+import { USER_ROLES } from '../../shared/enums';
 import { UnauthorizedError } from '../../util/errors';
 
 export const update = async (req: Request, res: Response, next: NextFunction) => {

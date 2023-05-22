@@ -1,14 +1,13 @@
 import * as functions from 'firebase-functions';
-import { PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
-import { Proposal } from '../../shared/interfaces/proposals/Proposal';
+import { PROPOSAL_STATE } from '../../shared/enums';
+import { Proposal , CalculatedVotes } from '../../shared/interfaces';
 import { proposalsDb } from '../db/proposals';
 import { ProposalsCollection } from '../db/proposals/ProposalsCollection';
-import { genericWhere } from '../../util/db/genericWhere';
+import { genericWhere } from '../../util/db';
 import { isExpired, finalizeVotingProposal, processVote } from '../business';
 import { calculateFinalState } from '../business/proposals/calculateFinalState';
 import { votesSubcollectionDb } from '../db/votes';
 import { calculateTotalMembersWithVotingRights } from '../business/proposals/calculateTotalMembersWithVotingRights';
-import { CalculatedVotes } from '../../shared/interfaces/governance/proposals/BaseProposal';
 import { CommonMembersSubcollectionDb } from '../../commons/db/commonMembers';
 import { generateCirclesDataForCommonMember } from '../../commons/business/generateCirclesDataForCommonMember';
 import { governanceDb } from '../../governance/db';

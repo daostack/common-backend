@@ -1,6 +1,5 @@
 import { Transaction, Timestamp } from 'firebase-admin/firestore';
-import { BaseEntity } from '../../../shared/interfaces';
-import { Vote } from '../../../shared/interfaces/Vote';
+import { BaseEntity , Vote } from '../../../shared/interfaces';
 import { ArgumentError } from '../../../util/errors';
 import { VotesSubcollection } from "../votes/VotesSubcollection"
 

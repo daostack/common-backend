@@ -1,11 +1,10 @@
 import sendgrid from '@sendgrid/mail';
 import { logger } from '../../util/logger';
-import { env } from '../../shared/configs/env';
+import { env } from '../../shared/configs';
 import { getSecret } from '../../settings';
-import { IDynamicTemplateArgs } from '../../shared/interfaces/ISendTemplatedEmailData';
+import { IDynamicTemplateArgs } from '../../shared/interfaces';
 import { getEnumKeyByEnumValue } from '../../util/getEnumKeyByEnumValue';
-import { EMAIL_TEMPLATE_IDS } from '../../shared/enums/EMAIL_TEMPLATES';
-import { ENVIRONMENTS } from '../../shared/enums/ENVIRONMENTS';
+import { EMAIL_TEMPLATE_IDS , ENVIRONMENTS } from '../../shared/enums';
 
 
 const globalDefaultStubs = {

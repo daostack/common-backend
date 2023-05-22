@@ -1,12 +1,10 @@
 import { Timestamp } from 'firebase-admin/firestore';
 import { v4 } from 'uuid';
 
-import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
+import { Proposal , BaseEntity } from '../../../shared/interfaces';
 
 import { ProposalsCollection } from './ProposalsCollection';
-import { BaseEntity } from '../../../shared/interfaces';
-import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
-import { MODERATION_FLAGS } from '../../../shared/enums/MODERATION_FLAGS'
+import { PROPOSAL_STATE , MODERATION_FLAGS } from '../../../shared/enums';
 import { calculateTotalMembersWithVotingRights } from '../../business/proposals/calculateTotalMembersWithVotingRights';
 import { discussionDb } from '../../../discussion/db';
 

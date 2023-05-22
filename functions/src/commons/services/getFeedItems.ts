@@ -1,13 +1,13 @@
 import { Timestamp, FieldPath } from "firebase-admin/firestore";
-import { CommonFeedObject } from "../../shared/interfaces/commons/CommonFeedObject";
+import { CommonFeedObject } from "../../shared/interfaces";
 import { CommonFeedSubcollection } from "../db/commonFeed/CommonFeedSubcollection";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { isNil } from "lodash";
 import { commonsDb } from "../db/common";
 import { CommonError } from "../../util/errors";
 import { db } from "../../settings";
-import { COLLECTIONS, SUBCOLLECTIONS } from "../../shared/enums/COLLECTIONS";
-import { PinnedFeedItem } from "../../shared/schemas/pinOrUnpinFeedItem";
+import { COLLECTIONS, SUBCOLLECTIONS } from "../../shared/enums";
+import { PinnedFeedItem } from "../../shared/schemas";
 import { isDefined } from "../../util/isDefined";
 
 export const getFeedItems = async ({ commonId, startAfter, limit = 10, userId = '', includeSubCommonsFeedItems }:

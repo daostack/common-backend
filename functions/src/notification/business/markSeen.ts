@@ -1,7 +1,7 @@
 import { db } from '../../settings';
 
-import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { INotificationModel } from '../../shared/interfaces/INotificationModel';
+import { COLLECTIONS } from '../../shared/enums';
+import { INotificationModel } from '../../shared/interfaces';
 
 export const markSeen = async (id: string, notification: INotificationModel, userId: string) => {
   if (!Array.isArray(notification.seen)) notification.seen = []

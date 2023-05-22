@@ -1,8 +1,6 @@
 import { generateCirclesDataForCommonMember } from "../../commons/business/generateCirclesDataForCommonMember";
-import { ACTIONS } from "../../shared/enums/governance/ACTIONS";
-import { PROPOSALS } from "../../shared/enums/governance/PROPOSALS";
-import { CommonMember } from "../../shared/interfaces/commons/CommonMember";
-import { Circles } from "../../shared/interfaces/governance/Circles";
+import { ACTIONS , PROPOSALS } from "../../shared/enums";
+import { CommonMember , Circles } from "../../shared/interfaces";
 import { CommonError } from "../../util/errors";
 
 interface Query {

@@ -1,19 +1,15 @@
 import { BankAccountDetailsDb } from '../../db/bankAccountDetails';
-import { IBankAccountDetails, IOnlyBankAccountDetails } from '../../../shared/interfaces/payments/bankAccountDetails/IBankAccountDetails';
+import { IBankAccountDetails, IOnlyBankAccountDetails , Proposal , FundsAllocation } from '../../../shared/interfaces';
 import { CommonError } from '../../../util/errors';
 import { sellerDb } from '../../db/sellers';
 import { uploadSellerFiles } from '../../../payments/business/payme/payOut/uploadSellerFiles';
 import { createSeller } from '../../business/payme/payOut/createSeller';
-import { SELLER_STATUSES } from '../../../shared/enums/SELLER_STATUSES';
+import { SELLER_STATUSES , FUNDING_ALLOCATION_STATUS , ERROR_CODES } from '../../../shared/enums';
 
-import * as _ from 'lodash';
+import _ from 'lodash';
 import { ProposalsCollection } from '../../../proposals/db/proposals/ProposalsCollection';
 import { createSellerDraft } from '../../business/payme/payOut/createSellerDraft';
-import { FUNDING_ALLOCATION_STATUS } from '../../../shared/enums/FUNDING_ALLOCATION_STATUS';
-import { genericWhere } from '../../../util/db/genericWhere';
-import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
-import { FundsAllocation } from '../../../shared/interfaces/governance/proposals/FundsAllocation';
-import { ERROR_CODES } from '../../../shared/enums/ERROR_CODES';
+import { genericWhere } from '../../../util/db';
 
 export const updateBankAccountDetails = async (details: Partial<IOnlyBankAccountDetails>, userId: string) => {
 

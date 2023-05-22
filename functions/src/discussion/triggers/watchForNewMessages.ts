@@ -1,11 +1,10 @@
 import * as functions from 'firebase-functions';
-import { RUNTIME_OPTIONS } from '../../shared/configs/RUNTIME_OPTIONS';
+import { RUNTIME_OPTIONS } from '../../shared/configs';
 
-import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { createEvent } from '../../util/db/eventDbService';
+import { COLLECTIONS , EVENT_TYPES } from '../../shared/enums';
+import { createEvent } from '../../util/db';
 
-import { DiscussionMessage } from '../../shared/interfaces/discussions/DiscussionMessage';
+import { DiscussionMessage } from '../../shared/interfaces';
 import { countDiscussionMessages } from '../business/discussionMessage/countDiscussionMessages';
 import { setFollowForMentionedUsers } from '../business/discussionMessage/setFollowForMentionedUsers';
 import { updateLastMessage } from '../business/discussion/updateLastMessage';

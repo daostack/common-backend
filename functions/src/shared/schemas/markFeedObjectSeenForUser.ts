@@ -1,5 +1,5 @@
 import { object, string, InferType } from 'yup';
-import { LastSeenEntity } from '../interfaces/commons/CommonFeedObjectUserUnique';
+import { LastSeenEntity } from '../interfaces';
 
 export const markFeedObjectSeenForUser = object({
     feedObjectId: string().uuid().required(),

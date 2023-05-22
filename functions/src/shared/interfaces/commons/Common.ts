@@ -1,9 +1,6 @@
 import { BaseEntity } from '../BaseEntity';
-import { COMMON_STATE } from '../../enums/COMMON_STATE';
-import { COMMON_REGISTERED } from '../../enums/COMMON_REGISTERED';
-import { Link } from '../../schemas/link';
-import { Price } from '../../schemas/price';
-import { PinnedFeedItem } from '../../schemas/pinOrUnpinFeedItem';
+import { COMMON_STATE , COMMON_REGISTERED } from '../../enums';
+import { Link , Price , PinnedFeedItem } from '../../schemas';
 
 
 /**

@@ -1,10 +1,10 @@
 import * as functions from 'firebase-functions';
-import { } from '../../shared/configs/RUNTIME_OPTIONS';
+import { } from '../../shared/configs';
 import { getSellers } from '../providers/payme/payOut/getSellers';
 import { transferFunds } from '../providers/payme/payOut/transferFunds';
 import { getSellerStoreKey, getTrusteeStoreKey } from '../providers/payme/utils';
-import { ITransferFundsRequest } from '../../shared/interfaces/payments/payme/ITransferFundsRequest';
-import { CURRENCIES } from '../../shared/enums/CURRENCIES';
+import { ITransferFundsRequest } from '../../shared/interfaces';
+import { CURRENCIES } from '../../shared/enums';
 
 
 export const transferFromDaostackToTrusteeWallet = functions.pubsub

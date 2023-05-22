@@ -1,13 +1,9 @@
 import { db } from "../settings";
-import { COLLECTIONS, SUBCOLLECTIONS } from "../shared/enums/COLLECTIONS";
+import { COLLECTIONS, SUBCOLLECTIONS , PROPOSAL_STATE } from "../shared/enums";
 import { Timestamp } from 'firebase-admin/firestore'
-import { PROPOSAL_STATE } from '../shared/enums/governance/PROPOSALS'
-import { Proposal } from "../shared/interfaces/proposals/Proposal";
-import { Vote } from "../shared/interfaces";
-import { CommonMember } from "../shared/interfaces/commons/CommonMember";
+import { Proposal , Vote , CommonMember , Governance } from "../shared/interfaces";
 import { v4 } from "uuid";
 import { generateCirclesDataForCommonMember } from "../commons/business/generateCirclesDataForCommonMember";
-import { Governance } from "../shared/interfaces/governance/Governance";
 
 /**
 * Adds a nullable vote for members who didn't case a vote to finalized proposals

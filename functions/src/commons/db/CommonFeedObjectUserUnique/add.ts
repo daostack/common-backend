@@ -1,8 +1,7 @@
 import { v4 } from 'uuid';
 import { Timestamp } from 'firebase-admin/firestore';
-import { BaseEntity } from '../../../shared/interfaces';
+import { BaseEntity , CommonFeedObjectUserUnique } from '../../../shared/interfaces';
 import { CommonFeedObjectUserUniqueSubcollection } from './CommonFeedObjectUserUniqueSubcollection';
-import { CommonFeedObjectUserUnique } from '../../../shared/interfaces/commons/CommonFeedObjectUserUnique';
 
 
 export const add = async (commonFeedObjectUserUnique: Omit<CommonFeedObjectUserUnique, 'commonId' | keyof Omit<BaseEntity, 'createdAt'>>, commonId: string) => {
