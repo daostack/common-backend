@@ -23,7 +23,7 @@ export const editDiscussionController = async (req: Request, res: Response, next
                 throw new Error(`Only discussion owner can edit discussion`)
             }
 
-            await discussionDb.updateDiscussion(req.params.discussionId, updateDoc)
+            await discussionDb.updateDiscussion(id, updateDoc)
         },
         {
             req,

@@ -14,10 +14,10 @@ const extractText = (children: RichTextChild[]): string => {
     let result = "";
     for (const child of children) {
         if (child.type === 'paragraph') {
+            result += ' ';
             if (child.children) {
                 result += extractText(child.children);
             }
-            result += ' ';
         } else if (child.type === 'mention') {
             result += "@" + child.displayName + " ";
         } else if (child.text !== undefined) {
