@@ -1,0 +1,11 @@
+import axios from 'axios'
+import { env } from '../shared/configs'
+
+export const api = axios.create({
+    baseURL: `http://127.0.0.1:5003/${env.secretManagerProject}/us-central1`,
+    validateStatus: () => true,
+})
+
+export const ApiEndpoints = {
+    CreateUser: '/users/create',
+}
