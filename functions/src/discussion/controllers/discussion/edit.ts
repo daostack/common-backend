@@ -24,6 +24,9 @@ export const editDiscussionController = async (req: Request, res: Response, next
             }
 
             await discussionDb.updateDiscussion(id, updateDoc)
+
+            const updatedDiscussion = await discussionDb.getDiscussion(id, true)
+            return { data: updatedDiscussion };
         },
         {
             req,
