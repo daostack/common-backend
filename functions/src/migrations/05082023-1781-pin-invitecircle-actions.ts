@@ -12,7 +12,7 @@ const migration = async () => {
         batch.set<Partial<Governance>>(
             governance.ref,
             {
-                circles: { 2: { allowedActions: { [ACTIONS.LEAVE_CIRCLE]: true, [ACTIONS.INVITE_TO_CIRCLE]: true } } },
+                circles: { 2: { allowedActions: { [ACTIONS.PIN_OR_UNPIN_FEED_ITEMS]: true, [ACTIONS.INVITE_TO_CIRCLE]: true } } },
                 actions: { [ACTIONS.PIN_OR_UNPIN_FEED_ITEMS]: true, [ACTIONS.INVITE_TO_CIRCLE]: true },
             },
             { merge: true }
