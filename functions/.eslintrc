@@ -16,12 +16,7 @@
   },
   "settings": {
     "node": true,
-    "typescript": true,
-    "import/resolver": {
-      "typescript": {
-        "alwaysTryTypes": true
-      }
-    }
+    "typescript": true
   },
   "plugins": ["@typescript-eslint"],
   "rules": {
