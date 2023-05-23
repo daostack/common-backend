@@ -12,9 +12,8 @@ interface RichText {
 
 const extractText = (children: RichTextChild[]): string => {
     let result = "";
-    for (const child of children) {
+    children.forEach((child, index) => {
         if (child.type === 'paragraph') {
-            result += ' ';
             if (child.children) {
                 result += extractText(child.children);
             }
@@ -26,7 +25,11 @@ const extractText = (children: RichTextChild[]): string => {
         if (child.children) {
             result += extractText(child.children);
         }
-    }
+      
+        if (index === children.length - 1) {
+              result += ' '
+        }
+    }) 
     return result;
 }
 
