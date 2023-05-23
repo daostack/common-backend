@@ -6,6 +6,7 @@ import { isDefined } from "../../util/isDefined"
 import { InboxItemsSubcollection } from "../db/inbox/InboxCollection"
 import { chatChannelDb } from "../../chat/db/chatChannel"
 import { feedItemFollowsDb } from "../db/feedItemFollows"
+import { isNil } from "lodash"
 
 export const getInbox = async (userId: string, { startAfter, limit = 10 }: { startAfter: Timestamp | undefined, limit: number | undefined }) => {
     const user = await userDb.get(userId, true)
@@ -24,7 +25,10 @@ export const getInbox = async (userId: string, { startAfter, limit = 10 }: { sta
 
     const chatChannelsWithMetadata = (await Promise.all(chatChannels.map(async (item) => await chatChannelDb.get(item.itemId, true)))).filter(isDefined)
     const feedItemFollowsWithMetadata = (await Promise.all(feedItemFollows.map(async ({ itemId }) => {
-        const feedItemFollow = await feedItemFollowsDb.getByObjectId(itemId, userId, true)
+        const feedItemFollow = await feedItemFollowsDb.getByObjectId(itemId, userId, false)
+
+        if (isNil(feedItemFollow)) return;
+
         const common = await commonsDb.get(feedItemFollow.commonId, true)
 
         let parentCommonName
