@@ -39,6 +39,8 @@ export const getFeedItems = async ({ commonId, startAfter, limit = 10, userId = 
             .where(FieldPath.documentId(), "in", [...directSubcommonsIds, commonId].map(id => `${COLLECTIONS.Commons}/${id}/${SUBCOLLECTIONS.CommonFeed}`))
         : CommonFeedSubcollection(commonId)
 
+    query = query.where('isDeleted', '==', false);
+
     if (startAfter) {
         query = query.startAfter('updatedAt', startAfter);
     }
