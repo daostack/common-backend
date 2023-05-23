@@ -14,7 +14,7 @@ export const setFollowForMentionedUsers = async (discussionMessage: DiscussionMe
 
     await Promise.all(mentions.map(async (userId) => {
         try {
-            await isCommonMember(userId, discussionMessage.commonId, true);
+            await isCommonMember(discussionMessage.commonId, userId, true);
             
             const follow = await feedItemFollowsDb.add({
                 type: feedObject.data.type,
