@@ -1,6 +1,10 @@
-import '../settings'
-import { resetEnvironment } from './utils/reset';
+import "../settings";
+import { resetEnvironment } from "./utils/reset";
+import { resetCoverageCacheFolder } from "../util/coverage";
 
-export default async function setup() {
-    await resetEnvironment();
+export async function setup() {
+  if (process.env.V8_COVERAGE) {
+    await resetCoverageCacheFolder();
+  }
+  await resetEnvironment();
 }

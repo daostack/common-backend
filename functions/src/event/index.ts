@@ -2,7 +2,7 @@ import * as functions from 'firebase-functions';
 import { Timestamp } from 'firebase-admin/firestore';
 
 import { notifyData } from '../notification/notification'
-import { createNotification, genericWhere } from '../util';
+import { createNotification, genericWhere, runTriggerMiddlewares } from '../util';
 import { eventData } from './event';
 import { ProposalsCollection } from '../proposals/db/proposals/ProposalsCollection';
 import { IEvent, MemberAdmittance, Proposal } from '../shared/interfaces';
@@ -61,8 +61,9 @@ const processEvent = async (event: IEvent): Promise<void> => {
 
 export const commonEventListeners = functions
   .runWith({ ...RUNTIME_OPTIONS })
-  .firestore
-  .document('/event/{id}')
-  .onCreate(async (snap) => {
-    await processEvent(snap.data() as IEvent)
-  });
+  .firestore.document("/event/{id}")
+  .onCreate(async (snap) =>
+    runTriggerMiddlewares(async () => {
+      await processEvent(snap.data() as IEvent);
+    })
+  );

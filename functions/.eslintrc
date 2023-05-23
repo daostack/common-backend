@@ -49,6 +49,7 @@
             "firebase-functions/**/*",
             "firebase-functions/*",
             "vitest/*",
+            "@vitest/**/*",
             "dayjs/**/*",
             "**/shared/*",
             "**/util/*",

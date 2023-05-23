@@ -68,6 +68,7 @@ lib-cov
 # Coverage directory used by tools like istanbul
 coverage
 *.lcov
+coverage_cache
 
 # nyc test coverage
 .nyc_output

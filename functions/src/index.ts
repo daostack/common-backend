@@ -1,4 +1,5 @@
 import './util/logger';
+import './util/coverage';
 
 import * as cron from './crons';
 import { commonsTriggers, commonsApp } from './commons';
