@@ -8,7 +8,7 @@ export const add = async ({ itemId, userId, type, updatedAt} : { itemId: string,
 
     const existingInboxItem = await InboxItemsSubcollection(userId).where('itemId', '==', itemId).where('type', '==', type).get();
     
-    if (!existingInboxItem.empty) return existingInboxItem;
+    if (!existingInboxItem.empty) return existingInboxItem[0].data();
 
     const inboxItem: InboxItem = {
         itemId,
