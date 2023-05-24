@@ -4,7 +4,6 @@ import './util/coverage';
 import * as cron from './crons';
 import { commonsTriggers, commonsApp } from './commons';
 import * as discussionTriggers from './discussion/triggers';
-import * as paymentTriggers from './payments/triggers';
 
 import { paymentsApp, paymentsCrons } from './payments';
 import { usersApp } from './users';
@@ -40,7 +39,6 @@ exports.notificationSub = commonNotificationListener;
 exports.proposalCrons = proposalsCrons;
 exports.paymentsCrons = paymentsCrons;
 exports.proposalTriggers = proposalsTriggers;
-exports.paymentTriggers = paymentTriggers;
 exports.commonsTriggers = commonsTriggers;
 exports.discussionTriggers = discussionTriggers;
 exports.dailySubscriptionsCron = dailySubscriptionCron;

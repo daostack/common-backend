@@ -1,7 +1,5 @@
-import * as functions from 'firebase-functions'
 import { isNil } from 'lodash'
-import { RUNTIME_OPTIONS } from '../../shared/configs'
-import { COLLECTIONS , EVENT_TYPES } from '../../shared/enums'
+import { EVENT_TYPES } from '../../shared/enums'
 import { IEvent } from '../../shared/interfaces'
 import { commonsDb } from '../db/common'
 import { CommonMembersSubcollectionDb } from '../db/commonMembers'
@@ -10,22 +8,19 @@ import { discussionMessageCollection } from '../../discussion/db/discussionMessa
 import { feedItemFollowsDb } from '../../users/db/feedItemFollows'
 import { userDb } from '../../users/db'
 
-export const onFeedItemDeleted = functions
-    .runWith({ ...RUNTIME_OPTIONS })
-    .firestore.document(`/${COLLECTIONS.Events}/{id}`)
-    .onCreate(async (eventSnap, _context) => {
-        const { type, objectIds = [] } = eventSnap.data() as IEvent
+export const onFeedItemDeleted = async (
+    event: Omit<IEvent, 'type'> & { type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED }
+) => {
+    const { objectIds = [] } = event
 
-        if (type !== EVENT_TYPES.COMMON_FEED_ITEM_DELETED) return
+    const [commonId, feedItemId, discussionId] = objectIds
+    if (isNil(commonId) || isNil(feedItemId)) return
 
-        const [commonId, feedItemId, discussionId] = objectIds
-        if (isNil(commonId) || isNil(feedItemId)) return
-
-        await Promise.all([
-            removePinnedFeedItem(commonId, feedItemId),
-            updateInboxCount(commonId, discussionId, feedItemId),
-        ])
-    })
+    await Promise.all([
+        removePinnedFeedItem(commonId, feedItemId),
+        updateInboxCount(commonId, discussionId, feedItemId),
+    ])
+}
 
 async function removePinnedFeedItem(commonId: string, feedItemId: string) {
     const common = await commonsDb.get(commonId, false)
