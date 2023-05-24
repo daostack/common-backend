@@ -1,9 +1,8 @@
 import { it, expect, describe, afterAll } from "vitest";
-import { signInUser } from "./utils/firebase/auth";
 import { ApiEndpoints, api } from "./api";
 import { resetEnvironment } from "./utils/reset";
-import { firebaseUserFactory } from "./fixtures/firebaseUser";
-import { flushTriggers } from "./utils/firebase";
+import { firebaseUserFactory } from "./fixtures";
+import { flushTriggers, signInUser } from "./utils/firebase";
 
 describe("/users/create endpoint", () => {
   afterAll(async () => {

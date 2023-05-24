@@ -29,7 +29,7 @@ export const create = async (payload: CreateCommonPayload) => {
     } = payload;
 
     if (!useTemplate) {
-        throw new CommonError("unsupported", { useTemplate })
+        throw new CommonError("unsupported", { statusCode: 400, useTemplate })
     } else {
         const common = await commonsDb.add({
             name,
@@ -61,13 +61,14 @@ export const create = async (payload: CreateCommonPayload) => {
         });
 
         const govTemplate = getGovernanceMVPTemplate()
+        const memberAdmittanceProposal = govTemplate.proposals.MEMBER_ADMITTANCE;
 
-        if (memberAdmittanceOptions && govTemplate?.proposals?.MEMBER_ADMITTANCE) {
+        if (memberAdmittanceOptions && memberAdmittanceProposal) {
 
             const { minFeeMonthly, minFeeOneTime, paymentMustGoThrough } = memberAdmittanceOptions
 
-            govTemplate.proposals.MEMBER_ADMITTANCE.limitations = {
-                ...govTemplate.proposals.MEMBER_ADMITTANCE.limitations,
+            memberAdmittanceProposal.limitations = {
+                ...memberAdmittanceProposal.limitations,
                 ...(typeof minFeeMonthly !== 'undefined' && { minFeeMonthly }),
                 ...(typeof minFeeOneTime !== 'undefined' && { minFeeOneTime }),
                 ...(typeof paymentMustGoThrough !== 'undefined' && { paymentMustGoThrough }),

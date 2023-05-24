@@ -20,8 +20,8 @@
     "use:production": "cd ../env && ./env.sh -prod",
     "prepare:hooks": "cd .. ; husky install",
     "test-unit": "NODE_ENV=test mocha \"src/__tests__/**/*.spec.ts\"",
-    "test-e2e": "NODE_ENV=local-dev FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 vitest run",
-    "coverage": "V8_COVERAGE=true npm run test-e2e -- --coverage",
+    "test-e2e": "NODE_ENV=local-dev FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 vitest",
+    "coverage": "V8_COVERAGE=true npm run test-e2e -- run --coverage",
     "lint": "eslint ."
   },
   "lint-staged": {

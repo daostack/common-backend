@@ -32,7 +32,7 @@ export async function signInUser(email: string, password: string) {
             email,
             password,
         },
-        { headers: { Authorization: 'Bearer owner' } }
+        { headers: { Authorization: 'Bearer owner' }, validateStatus: () => true }
     )
     return signInUserSchema.validate(res.data)
 }

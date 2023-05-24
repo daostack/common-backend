@@ -1,22 +1,23 @@
 import { Factory } from "fishery";
 import { faker } from "@faker-js/faker";
-import { createUser } from "../utils/firebase/auth";
+import { createUser } from "../utils/firebase";
 
-type FirebaseUser = {
+export type FirebaseUser = {
   email: string;
   password: string;
   displayName: string;
   photoUrl?: string;
   phoneNumber?: string;
 };
+export type CreatedFirebaseUser = FirebaseUser & {
+  kind: string;
+  uid: string;
+};
 export const firebaseUserFactory = Factory.define<
   FirebaseUser,
   any,
-  FirebaseUser & {
-    kind: string;
-    uid: string;
-  }
->(({ params, onCreate }) => {
+  CreatedFirebaseUser
+>(({ onCreate }) => {
   onCreate(async (userPayload) => {
     const user = await createUser(userPayload);
     return {
@@ -31,7 +32,6 @@ export const firebaseUserFactory = Factory.define<
     password: faker.internet.password(),
     photoUrl: faker.image.url(),
     displayName: faker.person.fullName(),
-    phoneNumber: faker.phone.number('+1-###-###-####'),
-    ...params,
+    phoneNumber: faker.phone.number("+1-###-###-####"),
   };
 });

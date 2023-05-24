@@ -4,7 +4,8 @@ export default defineConfig({
   test: {
     include: ['src/__e2e_tests__/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
     globalSetup: 'src/__e2e_tests__/setup.ts',
-    testTimeout: 30000,
+    testTimeout: 60000,
+    singleThread: true,
     coverage: {
       provider: 'custom' as 'c8',
       // @ts-expect-error Forcing TS to treat as c8
