@@ -12,10 +12,11 @@ export default defineConfig({
       customProviderModule: 'src/__e2e_tests__/coverage',
       all: true,
       src: ['src'],
-      reporter: ['html-spa'],
+      reporter: ['html-spa', 'json'],
       exclude: [
         "coverage/**",
-        "**/*.d.ts",
+        "coverage/**",
+        "src/migrations/**",
         "**/*{.,-}test.{js,cjs,mjs,ts,tsx,jsx}",
         "**/*{.,-}spec.{js,cjs,mjs,ts,tsx,jsx}",
         "**/__tests__/**",
