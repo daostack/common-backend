@@ -2,8 +2,6 @@ import * as functions from 'firebase-functions';
 import { RUNTIME_OPTIONS } from '../shared/configs';
 import { commonApp, commonRouter } from '../util';
 
-import triggers from './triggers';
-
 import {
     sendChatMessage,
     updateChatMessage,
@@ -36,5 +34,3 @@ chatRouter.post('message/:messageId/seen', markChatMessageSeen);
 export const chatApp = functions
     .runWith({ ...RUNTIME_OPTIONS })
     .https.onRequest(commonApp(chatRouter));
-
-export const chatTriggers = triggers;
