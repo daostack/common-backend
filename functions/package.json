@@ -11,6 +11,7 @@
   "scripts": {
     "dev": "NODE_ENV=local-dev FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 firebase emulators:start",
     "dev:coverage": "V8_COVERAGE=true npm run dev",
+    "build:watch": "tsc -w",
     "build": "npm run test-unit && tsc -p tsconfig.prod.json",
     "deploy:dev": "cd ../env && ./env.sh -dev -deploy",
     "deploy:staging": "cd ../env && ./env.sh -stg -deploy",
