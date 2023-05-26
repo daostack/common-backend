@@ -62,4 +62,6 @@ export interface DiscussionMessage extends BaseEntity {
   editedAt?: Timestamp;
 
   mentions: string[];
+
+  isSystemMessage?: boolean;
 }
