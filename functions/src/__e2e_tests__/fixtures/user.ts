@@ -3,6 +3,7 @@ import { faker } from "@faker-js/faker";
 import { signInUser } from "../utils/firebase/auth";
 import { CreatedFirebaseUser, firebaseUserFactory } from "./firebaseUser";
 import { ApiEndpoints, api } from "../api";
+import { flushTriggers } from "../utils/firebase";
 
 export const userFactory = Factory.define<
   {
@@ -31,6 +32,7 @@ export const userFactory = Factory.define<
       },
       validateStatus: (status) => status === 200,
     });
+    await flushTriggers();
     return user;
   });
 

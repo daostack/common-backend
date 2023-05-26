@@ -3,7 +3,7 @@ import { faker } from "@faker-js/faker";
 import { UnstructuredRule } from "../../shared/interfaces";
 import { ApiEndpoints, api } from "../api";
 import { CreatedFirebaseUser } from "./firebaseUser";
-import { signInUser } from "../utils/firebase";
+import { flushTriggers, signInUser } from "../utils/firebase";
 
 type Link = {
   title: string;
@@ -40,7 +40,9 @@ export const commonFactory = Factory.define<Common, { owner: CreatedFirebaseUser
       headers: {
         Authorization: `${auth.idToken}`,
       },
+      validateStatus: (status) => status === 200,
     });
+    await flushTriggers();
     return {
       ...payload,
       id: res.data.id,
