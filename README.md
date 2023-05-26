@@ -18,3 +18,7 @@ If you want to have a safe dev space for tests, use the dedicated Firebase proje
 1) `firebase use dev`
 2) `npm run use:dev`
 3) `npm run deploy:dev`
+
+# E2E tests
+1) Run the emulator with `npm run dev`
+2) Run the tests in watch mode with `npm run test-e2e`
