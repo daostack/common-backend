@@ -1,13 +1,13 @@
 interface RichTextChild {
-    type: string;
+    type?: string;
     text?: string;
     children?: RichTextChild[];
     displayName?: string;
 }
 
-interface RichText {
-    type: string;
-    children: RichTextChild[];
+export interface RichText {
+    type?: string;
+    children?: RichTextChild[];
 }
 
 const extractText = (children: RichTextChild[]): string => {
@@ -36,7 +36,7 @@ const extractText = (children: RichTextChild[]): string => {
 export const richTextToPlainText = (richText: RichText[]): string => {
     let result = "";
     for (const item of richText) {
-        result += extractText(item.children);
+        if (item.children) result += extractText(item.children);
     }
     return result.trim();
 }

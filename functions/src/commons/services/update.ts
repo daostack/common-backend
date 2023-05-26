@@ -5,6 +5,7 @@ import { CommonUpdatePayload } from '../../shared/types';
 import { CommonUpdate } from '../../shared/interfaces';
 import { CommonsCollection } from '../db/common/CommonsCollection';
 import { CommonError } from '../../util/errors';
+import { createSystemMessagesOnCommonAboutEdited } from '../business/createSystemMessagesOnCommonAboutEdited';
 
 /**
  * Updating the common with the new data
@@ -31,6 +32,12 @@ export const update = async (payload: CommonUpdatePayload): Promise<CommonUpdate
     }
 
     const updatedCommon = await commonsDb.update(payload.changes, payload.commonId);
+
+    const aboutIsChanged = payload.changes?.description !== common.description;
+    
+    if (aboutIsChanged) {
+        await createSystemMessagesOnCommonAboutEdited(payload.commonId, payload.userId)
+    }
 
     await createEvent({
         userId: payload.userId,
