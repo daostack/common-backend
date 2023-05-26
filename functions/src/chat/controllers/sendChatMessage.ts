@@ -41,7 +41,10 @@ export const sendChatMessage = async (req: Request, res: Response, next: NextFun
                 ownerName: user.displayName,
                 ownerAvatar: {
                     title: 'avatar',
-                    url: user.photoURL,
+                    url: {
+                        title: 'avatar',
+                        value: user.photoURL,
+                    },
                 }
             })
 
