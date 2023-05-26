@@ -1,23 +1,35 @@
-import { v4 } from 'uuid';
-import { InboxItem } from '../../../shared/interfaces';
-import { InboxItemsSubcollection } from './InboxCollection';
-import { Timestamp } from 'firebase-admin/firestore';
+import { v4 } from "uuid";
+import { InboxItem } from "../../../shared/interfaces";
+import { InboxItemsSubcollection } from "./InboxCollection";
+import { Timestamp } from "firebase-admin/firestore";
 
-export const add = async ({ itemId, userId, type, updatedAt} : { itemId: string, userId: string, type: InboxItem['type'], updatedAt: Timestamp }) => {
-    if (!userId || !itemId || !type) return;
+export const add = async ({
+  itemId,
+  userId,
+  type,
+  updatedAt,
+}: {
+  itemId: string;
+  userId: string;
+  type: InboxItem["type"];
+  updatedAt: Timestamp;
+}) => {
+  if (!userId || !itemId || !type) return;
 
-    const existingInboxItem = await InboxItemsSubcollection(userId).where('itemId', '==', itemId).where('type', '==', type).get();
-    
-    if (!existingInboxItem.empty) return existingInboxItem[0].data();
+  const existingInboxItem = await InboxItemsSubcollection(userId)
+    .where("itemId", "==", itemId)
+    .where("type", "==", type)
+    .get();
 
-    const inboxItem: InboxItem = {
-        itemId,
-        type,
-        updatedAt
-    }
+  if (!existingInboxItem.empty) return existingInboxItem.docs[0].data();
 
-    await InboxItemsSubcollection(userId).doc(v4()).set(inboxItem);
+  const inboxItem: InboxItem = {
+    itemId,
+    type,
+    updatedAt,
+  };
 
-    return inboxItem;
+  await InboxItemsSubcollection(userId).doc(v4()).set(inboxItem);
+
+  return inboxItem;
 };
-
