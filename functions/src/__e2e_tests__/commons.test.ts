@@ -79,14 +79,14 @@ describe("/commons/create endpoint", () => {
     it("General discussion is created and pinned", async () => {
       const { common } = await getOrCreateTestData();
       const commonInDb = await getCommon(common.id);
-      const pinnedGeneralFeedItem = commonInDb.pinnedFeedItems?.[0];
-
       assert(commonInDb);
+
+      const pinnedGeneralFeedItem = commonInDb.pinnedFeedItems?.[0];
       assert(pinnedGeneralFeedItem);
 
       const generalFeedItem = await getCommonFeedItem(
         common.id,
-        pinnedGeneralFeedItem?.feedObjectId
+        pinnedGeneralFeedItem.feedObjectId
       );
 
       assert(generalFeedItem);
