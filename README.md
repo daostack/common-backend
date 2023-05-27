@@ -21,5 +21,8 @@ If you want to have a safe dev space for tests, use the dedicated Firebase proje
 
 # E2E tests
 1) Run the firebase emulators with `npm run dev`
-1) Compile the firebase functions in backgroun with `npm run build:watch`
-2) Run the tests in watch mode with `npm run test-e2e`
+2) Compile the firebase functions in backgroun with `npm run build:watch`
+3) Run the tests in watch mode with `npm run test-e2e`
+
+Optional: Set `TRIGGERS_TIMEOUT_MS` env variable to a lower value to execute tests faster, at the expense of increasing the likelyhood of missing a trigger while
+asserting a condition.

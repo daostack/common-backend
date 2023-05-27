@@ -10,6 +10,7 @@ export async function disableBackgroundTriggers() {
 }
 
 export function flushTriggers(): Promise<void> {
+  const timeoutMs = process.env.TRIGGERS_TIMEOUT_MS !== undefined ? parseInt(process.env.TRIGGERS_TIMEOUT_MS) : 4000;
   let timeout: NodeJS.Timeout | null = null;
   let resolveFn: () => void;
 
@@ -23,13 +24,13 @@ export function flushTriggers(): Promise<void> {
     timeout = setTimeout(() => {
       webSocket.off('message', messageHandler);
       resolveFn();
-    }, 2000);
+    }, timeoutMs);
   };
 
   webSocket.on('open', () => {
     timeout = setTimeout(() => {
       webSocket.close();
-    }, 2000);
+    }, timeoutMs);
   });
 
   webSocket.on('close', () => {
