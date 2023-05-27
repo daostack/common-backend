@@ -1,6 +1,6 @@
 import { db } from '../settings'
 import { COLLECTIONS, SUBCOLLECTIONS } from '../shared/enums'
-import { CommonFeedObject , FeedItemFollow } from '../shared/interfaces'
+import { CommonFeedObject, FeedItemFollow, InboxItem } from '../shared/interfaces'
 
 const migration = async () => {
     const fixFollowsLastActivity = async () => {
@@ -34,6 +34,57 @@ const migration = async () => {
                                     .doc(follow.id),
                                 {
                                     lastActivity: feedItem.updatedAt,
+                                }
+                            )
+                        }
+                    })
+                )
+                const userInboxItems = (
+                    await db.collection(COLLECTIONS.Users).doc(user.id).collection(SUBCOLLECTIONS.Inbox).get()
+                ).docs.map((doc) => [doc.id, doc.data() as InboxItem] as const)
+                await Promise.all(
+                    userInboxItems.map(async ([inboxItemId, inboxItem]) => {
+                        const isFollow = inboxItem.type === 'FeedItemFollow'
+                        if (!isFollow) return
+                        const followDoc = await db
+                            .collection(COLLECTIONS.Users)
+                            .doc(user.id)
+                            .collection(SUBCOLLECTIONS.FeedItemFollows)
+                            .doc(inboxItem.itemId)
+                            .get()
+                        if (!followDoc.exists) return
+                        const follow = followDoc.data() as FeedItemFollow
+                        const feedItem = (
+                            await db
+                                .collection(COLLECTIONS.Commons)
+                                .doc(follow.commonId)
+                                .collection(SUBCOLLECTIONS.CommonFeed)
+                                .doc(follow.feedItemId)
+                                .get()
+                        )?.data() as CommonFeedObject | undefined
+                        if (feedItem && !feedItem.updatedAt.isEqual(follow.lastActivity)) {
+                            console.log('Updating follow', feedItem.id)
+                            batch.update(
+                                db
+                                    .collection(COLLECTIONS.Users)
+                                    .doc(user.id)
+                                    .collection(SUBCOLLECTIONS.FeedItemFollows)
+                                    .doc(follow.id),
+                                {
+                                    lastActivity: feedItem.updatedAt,
+                                }
+                            )
+                        }
+                        if (feedItem && !feedItem.updatedAt.isEqual(inboxItem.updatedAt)) {
+                            console.log('Updating inbox', inboxItemId)
+                            batch.update(
+                                db
+                                    .collection(COLLECTIONS.Users)
+                                    .doc(user.id)
+                                    .collection(SUBCOLLECTIONS.Inbox)
+                                    .doc(inboxItemId),
+                                {
+                                    updatedAt: feedItem.updatedAt,
                                 }
                             )
                         }

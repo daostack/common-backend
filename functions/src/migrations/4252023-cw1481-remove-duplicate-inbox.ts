@@ -1,6 +1,6 @@
 import { db } from "../settings";
 import { COLLECTIONS, SUBCOLLECTIONS } from "../shared/enums";
-import { User , FeedItemFollow } from "../shared/interfaces";
+import { User , FeedItemFollow, InboxItem } from "../shared/interfaces";
 
 const migration = async () => {
   const clearInbox = async () => {
@@ -20,12 +20,37 @@ const migration = async () => {
             (doc) => [doc.id, doc.data() as FeedItemFollow] as const
           );
         
-        const seenSet = new Set();
+        const followSeenSet = new Set();
         for (const feedItemFollow of feedItemFollows) {
-          if (seenSet.has(feedItemFollow[1].feedItemId)) {
+          if (followSeenSet.has(feedItemFollow[1].feedItemId)) {
+            console.log(`Deleting ${feedItemFollow[1].feedItemId}`);
             batch.delete(db.collection(COLLECTIONS.Users).doc(user.uid).collection(SUBCOLLECTIONS.FeedItemFollows).doc(feedItemFollow[0]));
           }
-          seenSet.add(feedItemFollow[1].feedItemId);
+          followSeenSet.add(feedItemFollow[1].feedItemId);
+        }
+
+        const inboxItems = (await db.collection(COLLECTIONS.Users).doc(user.uid).collection(SUBCOLLECTIONS.Inbox)
+          .get()).docs.map(
+            (doc) => [doc.id, doc.data() as InboxItem] as const
+          );
+
+        const inboxFollowSeenSet = new Set();
+        const inboxChannelSeenSet = new Set();
+        for (const [id, inboxItem] of inboxItems) {
+          if (inboxItem.type === 'ChatChannel') {
+            if (inboxChannelSeenSet.has(inboxItem.itemId)) {
+              console.log(`Deleting ${inboxItem.itemId}`);
+              batch.delete(db.collection(COLLECTIONS.Users).doc(user.uid).collection(SUBCOLLECTIONS.Inbox).doc(id));
+            }
+            inboxChannelSeenSet.add(inboxItem.itemId);
+          }
+          if (inboxItem.type === 'FeedItemFollow') {
+            if (inboxFollowSeenSet.has(inboxItem.itemId)) {
+              console.log(`Deleting ${inboxItem.itemId}`);
+              batch.delete(db.collection(COLLECTIONS.Users).doc(user.uid).collection(SUBCOLLECTIONS.Inbox).doc(id));
+            }
+            inboxFollowSeenSet.add(inboxItem.itemId);
+          }
         }
 
         batches.push(batch);
