@@ -4,7 +4,6 @@ import { usersService } from '../services';
 import { getAuth } from 'firebase-admin/auth';
 import { UnauthorizedError } from '../../util/errors';
 import { NextFunction, Request, Response } from 'express';
-import { ENVIRONMENTS } from '../../shared/enums';
 import { db } from '../../settings';
 import { DbOperationType } from '../../util/db';
 
@@ -15,24 +14,17 @@ export const createUser = async (req: Request, res: Response, next: NextFunction
                   if (!req.headers.authorization || typeof req.headers.authorization !== 'string') {
                         throw new UnauthorizedError();
                   }
+                  const userData = await getAuth().verifyIdToken(req.headers.authorization);
 
-                  const useTest = process.env.NODE_ENV === ENVIRONMENTS.LOCAL && req.body?.test;
-
-                  const userData = useTest ? {
-                        uid: JSON.parse(req.headers.authorization).uid,
-                        email: JSON.parse(req.headers.authorization).email,
-                  } : await getAuth().verifyIdToken(req.headers.authorization);
-
-                  const userId = userData.uid;
-                  const email = userData.email || '';
-
-                  if (!userId) throw new UnauthorizedError(req, { userId })
-
-                  const validatedUser = await createUserValidationSchema.validate(req.body);
+                  const validatedUser = await createUserValidationSchema.validate({
+                        ...req.body,
+                        email: userData.email,
+                        uid: userData.uid,
+                  });
 
                   return await db.runTransaction(async (transaction) => {
                         return usersService.create(
-                              { ...validatedUser, inboxCounter: 0, email, uid: userId },
+                              { ...validatedUser, inboxCounter: 0 },
                               { type: DbOperationType.Transaction, transaction }
                         );
                   });

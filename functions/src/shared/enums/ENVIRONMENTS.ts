@@ -1,5 +1,5 @@
 export enum ENVIRONMENTS {
-    LOCAL = 'local',
+    LOCAL = 'local-dev',
     TEST = 'test',
     DEV = 'dev',
     STAGING = 'staging',

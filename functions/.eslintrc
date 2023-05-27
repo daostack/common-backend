@@ -44,9 +44,12 @@
         {
           "allow": [
             "**/__tests__/**/*",
+            "**/__e2e_tests__/**/*",
             "firebase-admin/*",
             "firebase-functions/**/*",
             "firebase-functions/*",
+            "vitest/*",
+            "@vitest/**/*",
             "dayjs/**/*",
             "**/shared/*",
             "**/util/*",
