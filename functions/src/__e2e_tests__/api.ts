@@ -9,4 +9,5 @@ export const api = axios.create({
 export const ApiEndpoints = {
     CreateUser: '/users/create',
     CreateCommon: '/commons/create',
+    CreateDiscussion: '/discussions/create',
 }

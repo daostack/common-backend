@@ -1,4 +1,5 @@
 import { cert, initializeApp } from 'firebase-admin/app';
+import admin from 'firebase-admin';
 import { getFirestore } from 'firebase-admin/firestore';
 
 import { env , ADMIN_KEYS } from './shared/configs';
@@ -12,10 +13,21 @@ export const baseUrl = env.endpoints.base;
 
 // process.env.FIRESTORE_EMULATOR_HOST = 'localhost:8080'
 
-initializeApp({
-  credential: cert(ADMIN_KEYS as unknown as string),
-  databaseURL
-});
+let _db: ReturnType<typeof getFirestore> = undefined as unknown as ReturnType<typeof getFirestore>;
+if (admin.apps.length === 0) {
+  initializeApp({
+    credential: cert(ADMIN_KEYS as unknown as string),
+    databaseURL
+  });
+  _db = getFirestore();
+  _db.settings({
+    ignoreUndefinedProperties: true,
+    ...(process.env.FIRESTORE_EMULATOR_HOST === "127.0.0.1:8080" && {
+      host: "127.0.0.1",
+      port: 8080,
+    }),
+  });
+}
 
 const secretClient = new SecretManagerServiceClient();
 
@@ -27,14 +39,5 @@ const getSecretFn = async (secretName: string) => {
 };
 
 
-export const db = getFirestore();
+export const db = _db;
 export const getSecret = getSecretFn;
-
-db.settings({
-  ignoreUndefinedProperties: true,
-  ...(process.env.FIRESTORE_EMULATOR_HOST === '127.0.0.1:8080' &&
-  {
-    host: '127.0.0.1',
-    port: 8080
-  })
-});

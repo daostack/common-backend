@@ -1,4 +1,3 @@
-import "../../settings";
 import { getFirestore } from "firebase-admin/firestore";
 import { COLLECTIONS, SUBCOLLECTIONS } from "../../shared/enums";
 import { Common, CommonFeedObject, Discussion } from "../../shared/interfaces";
