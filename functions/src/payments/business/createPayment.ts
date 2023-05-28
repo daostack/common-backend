@@ -40,7 +40,7 @@ export const createPayment = async (
 
     const [card] = (await CardCollection.where('ownerId', '==', userId).get()).docs;
 
-    if (!card.exists) throw new NotFoundError('card');
+    if (!card.exists) throw new NotFoundError(userId, 'card for owner');
 
     const { token: buyer_key, provider } = card.data();
 
@@ -48,7 +48,7 @@ export const createPayment = async (
 
     const user = await userDb.get(userId, true);
 
-    if (!user) throw new NotFoundError("Card owner", userId)
+    if (!user) throw new NotFoundError(userId, "Card owner")
 
     const { name: commonName } = await commonsDb.get(commonId, true);
     const userFullName = getUserFullName(user)

@@ -34,7 +34,7 @@ async function getSubcommonByCircleId(parentCommonId: string, circleId: string, 
 
     if (throws === true) {
         if (common.docs) return common.docs[0].data() as Common
-        else throw new NotFoundError('Subcommon by circleId', circleId);
+        else throw new NotFoundError(circleId, 'Subcommon by circleId');
     };
 
     return common.docs[0]?.data();
