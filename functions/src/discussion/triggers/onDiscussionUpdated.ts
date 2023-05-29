@@ -8,11 +8,12 @@ import { proposalsDb } from '../../proposals/db/proposals';
 import { discussionMessageCollection } from '../db/discussionMessage';
 import { feedItemFollowsDb } from '../../users/db/feedItemFollows';
 import { inboxItemDb } from '../../users/db/inbox';
+import { runTriggerMiddlewares } from '../../util';
 
 
 export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS }).firestore
     .document(`/${COLLECTIONS.Discussion}/{id}`)
-    .onUpdate(async (update) => {
+    .onUpdate(async (update) => runTriggerMiddlewares(async () => {
         const currDiscussion = update.after.data() as Discussion;
         const prevDiscussion = update.before.data() as Discussion;
 
@@ -86,4 +87,4 @@ export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS }).fir
                 }
             }
         }
-    });
+    }));

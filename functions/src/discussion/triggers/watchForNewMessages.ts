@@ -9,19 +9,23 @@ import { countDiscussionMessages } from '../business/discussionMessage/countDisc
 import { setFollowForMentionedUsers } from '../business/discussionMessage/setFollowForMentionedUsers';
 import { updateLastMessage } from '../business/discussion/updateLastMessage';
 import { incrementFeedObjectCountForUsers } from '../../commons/business/incrementFeedObjectCountForUser';
+import { runTriggerMiddlewares } from '../../util';
 
 
-export const watchForNewMessages = functions.runWith({ ...RUNTIME_OPTIONS }).firestore
-    .document(`/${COLLECTIONS.DiscussionMessage}/{id}`)
-    .onCreate(async (snap) => {
-        const discussionMessage = snap.data() as DiscussionMessage;
-        await updateLastMessage(discussionMessage.discussionId)
-        await countDiscussionMessages(discussionMessage, +1);
-        await incrementFeedObjectCountForUsers(discussionMessage.id)
-        await setFollowForMentionedUsers(discussionMessage);
-        await createEvent({
-            userId: discussionMessage.ownerId,
-            objectId: snap.id,
-            type: EVENT_TYPES.MESSAGE_CREATED
-        });
-    });
+export const watchForNewMessages = functions
+  .runWith({ ...RUNTIME_OPTIONS })
+  .firestore.document(`/${COLLECTIONS.DiscussionMessage}/{id}`)
+  .onCreate(async (snap) =>
+    runTriggerMiddlewares(async () => {
+      const discussionMessage = snap.data() as DiscussionMessage;
+      await updateLastMessage(discussionMessage.discussionId);
+      await countDiscussionMessages(discussionMessage, +1);
+      await incrementFeedObjectCountForUsers(discussionMessage.id);
+      await setFollowForMentionedUsers(discussionMessage);
+      await createEvent({
+        userId: discussionMessage.ownerId,
+        objectId: snap.id,
+        type: EVENT_TYPES.MESSAGE_CREATED,
+      });
+    })
+  );
