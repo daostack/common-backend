@@ -10,4 +10,6 @@ export const ApiEndpoints = {
     CreateUser: '/users/create',
     CreateCommon: '/commons/create',
     CreateDiscussion: '/discussions/create',
+    CreateProposal: '/proposals/create',
+    ExecuteProposalAction: '/proposals/action',
 }

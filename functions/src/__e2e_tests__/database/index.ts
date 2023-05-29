@@ -1,6 +1,6 @@
 import { getFirestore } from "firebase-admin/firestore";
 import { COLLECTIONS, SUBCOLLECTIONS } from "../../shared/enums";
-import { Common, CommonFeedObject, Discussion } from "../../shared/interfaces";
+import { Common, CommonFeedObject, Discussion, Governance } from "../../shared/interfaces";
 
 export async function getCommon(id: string) {
   const db = getFirestore();
@@ -29,4 +29,13 @@ export async function getCommonFeedItem(commonId: string, itemId: string) {
     .doc(itemId)
     .get()
     .then((doc) => doc.data() as CommonFeedObject);
+}
+
+export async function getCommonGovernance(commonId: string) {
+  const db = getFirestore();
+  return db
+    .collection(COLLECTIONS.Governance)
+    .where("commonId", "==", commonId)
+    .get()
+    .then((snap) => snap.docs[0].data() as Governance);
 }
