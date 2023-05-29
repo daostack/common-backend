@@ -21,7 +21,7 @@ export const getUserByEmail = async (email: string): Promise<User> => {
     .get();
 
   if (!user.docs.length) {
-    throw new NotFoundError('user.email', email);
+    throw new NotFoundError(email, 'user.email');
   }
 
   if (user.docs.length > 1) {

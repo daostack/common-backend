@@ -13,7 +13,7 @@ async function getUser(userId: string, throws: boolean, config?: DbOperationConf
 
   if (throws === true) {
     if (user.exists) return user.data() as User
-    else throw new NotFoundError('user', userId)
+    else throw new NotFoundError(userId, 'user')
   };
 
   return user?.data();

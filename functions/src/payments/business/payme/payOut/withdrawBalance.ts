@@ -10,7 +10,7 @@ export const withdrawBalance = async (userId: string): Promise<true | IPaymeErro
 
     const { paymeSellerId } = await sellerDb.get({ userId }, true);
 
-    if (!paymeSellerId) throw new NotFoundError(`could not find seller for userId: ${userId}`);
+    if (!paymeSellerId) throw new NotFoundError(userId, `seller for userId`);
 
     const body: IWithdrawalRequest = {
         payme_client_key: await getClientKey(),

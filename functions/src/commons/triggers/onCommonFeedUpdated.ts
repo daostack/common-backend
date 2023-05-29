@@ -5,13 +5,22 @@ import { CommonMembersSubcollectionDb } from '../db/commonMembers'
 import { feedItemFollowsDb } from '../../users/db/feedItemFollows'
 import { CommonFeedObject } from '../../shared/interfaces'
 import { inboxItemDb } from '../../users/db/inbox'
+import { runTriggerMiddlewares } from '../../util'
 
 export const onCommonFeedUpdated = functions
     .runWith({ ...RUNTIME_OPTIONS })
-    .firestore.document(`/${COLLECTIONS.Commons}/{commonId}/${SUBCOLLECTIONS.CommonFeed}/{feedItemId}`)
-    .onUpdate(async (update, context) => {
-        await updateFollowsLastActivity(context.params.commonId, context.params.feedItemId, update)
-    })
+    .firestore.document(
+        `/${COLLECTIONS.Commons}/{commonId}/${SUBCOLLECTIONS.CommonFeed}/{feedItemId}`
+    )
+    .onUpdate(async (update, context) =>
+        runTriggerMiddlewares(async () => {
+            await updateFollowsLastActivity(
+                context.params.commonId,
+                context.params.feedItemId,
+                update
+            );
+        })
+    );
 
 async function updateFollowsLastActivity(
     commonId: string,
