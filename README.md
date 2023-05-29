@@ -1,4 +1,4 @@
-[![codecov](https://codecov.io/gh/daostack/common-backend/branch/tests/graph/badge.svg?token=9a9qZ3uSs1)](https://codecov.io/gh/daostack/common-backend)
+[![codecov](https://codecov.io/gh/daostack/common-backend/branch/dev/graph/badge.svg?token=9a9qZ3uSs1)](https://codecov.io/gh/daostack/common-backend)
 
 # Installation
 1) Extract relevant env files to ./env - see `Env set up` in notion.
