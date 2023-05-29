@@ -46,11 +46,10 @@ export const createSystemMessagesOnCommonMemberAdded = async (
       commonId: common.id,
       discussionId: discussion.id,
       isSystemMessage: true,
-      ownerId: "system",
       ownerName: "System",
       ownerAvatar: "",
       text: JSON.stringify(text),
       mentions: [user.uid],
-    });
+    }, "system");
   }
 };

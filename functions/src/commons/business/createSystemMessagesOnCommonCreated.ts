@@ -43,12 +43,11 @@ export const createSystemMessagesOnCommonCreated = async (commonId: string) => {
     commonId: common.id,
     discussionId: discussion.id,
     isSystemMessage: true,
-    ownerId: "system",
     ownerName: "System",
     ownerAvatar: "",
     text: JSON.stringify(text),
     mentions: [user.uid],
-  });
+  }, "system");
 
   if (common?.directParent?.commonId) {
     const parentCommon = await commonsDb.get(
@@ -79,12 +78,11 @@ export const createSystemMessagesOnCommonCreated = async (commonId: string) => {
         commonId: parentCommon.id,
         discussionId: parentGeneralDiscussion.docs[0].id,
         isSystemMessage: true,
-        ownerId: "system",
         ownerName: "System",
         ownerAvatar: "",
         text: JSON.stringify(parentText),
         mentions: [user.uid],
-      });
+      }, "system");
     }
   }
 };

@@ -66,24 +66,25 @@ export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS }).fir
                     currDiscussion.id, currDiscussion.commonId)
             }
 
-            if (lastMessage && feedItem) {
-                const follow = await feedItemFollowsDb.add({
+            if (lastMessage && feedItem && lastMessage.ownerType === 'user') {
+                const follow = await feedItemFollowsDb.add(
+                  {
                     type: feedItem.data.type,
                     feedItemId: feedItem.id,
                     emailSubscribed: true,
                     pushSubscribed: true,
                     commonId: currDiscussion.commonId,
-                },
-                    lastMessage.ownerId
-                )
+                  },
+                  lastMessage.ownerId
+                );
 
                 if (follow) {
-                    await inboxItemDb.add({
-                        type: 'FeedItemFollow',
-                        itemId: follow.id,
-                        userId: lastMessage.ownerId,
-                        updatedAt: feedItem.updatedAt
-                    })
+                  await inboxItemDb.add({
+                    type: "FeedItemFollow",
+                    itemId: follow.id,
+                    userId: lastMessage.ownerId,
+                    updatedAt: feedItem.updatedAt,
+                  });
                 }
             }
         }
