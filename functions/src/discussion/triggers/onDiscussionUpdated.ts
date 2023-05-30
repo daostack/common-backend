@@ -32,6 +32,7 @@ export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS }).fir
             logger.error('onDiscussionUpdated: couldnt get last message', err)
         }
 
+        const shouldUpdateLastMessage = lastMessage?.ownerType === 'user';
         const feedItem = await commonFeedDb.get(currDiscussion?.proposalId ?? currDiscussion.id, currDiscussion.commonId, false);
 
         if (feedItem) {
@@ -40,7 +41,7 @@ export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS }).fir
                 await commonFeedDb.update(
                     {
                         updatedAt: currDiscussion.updatedAt,
-                        ...(messageContent && {
+                        ...(messageContent && shouldUpdateLastMessage && {
                             data: {
                                 lastMessage: messageContent,
                                 hasImages: !!lastMessage?.images?.length,
@@ -54,7 +55,7 @@ export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS }).fir
                     {
                         circleVisibility: currDiscussion?.circleVisibility || [],
                         updatedAt: currDiscussion.updatedAt,
-                        ...(messageContent && {
+                        ...(messageContent && shouldUpdateLastMessage &&{
                             data: {
                                 lastMessage: messageContent,
                                 hasImages: !!lastMessage?.images?.length,
