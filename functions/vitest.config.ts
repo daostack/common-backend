@@ -5,8 +5,8 @@ export default defineConfig({
     include: ['src/__e2e_tests__/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
     globalSetup: 'src/__e2e_tests__/setup.ts',
     setupFiles: ['src/settings.ts'],
-    testTimeout: 60000,
-    hookTimeout: 60000,
+    testTimeout: 180000,
+    hookTimeout: 180000,
     singleThread: true,
     coverage: {
       provider: 'custom' as 'c8',

@@ -34,8 +34,10 @@ export const messageCreated = {
 
         try {
             if (discussionMessage.parentId) {
-                const recieverId = (await discussionMessageDb.getDiscussionMessage(discussionMessage.parentId, true)).ownerId
-                reciever = await userDb.get(recieverId, true)
+                const parentMessage = await discussionMessageDb.getDiscussionMessage(discussionMessage.parentId, true);
+                if (parentMessage.ownerType === 'user') {
+                    reciever = await userDb.get(parentMessage.ownerId, true)
+                }
             };
 
         } catch (e) { logger.error('reciever not found', { discussionMessage }) }
@@ -53,7 +55,12 @@ export const messageCreated = {
         }
 
         return {
-            sender: (await userDb.get(discussionMessage.ownerId, true)),
+            ...discussionMessage.ownerType === 'user' ? {
+                sender: (await userDb.get(discussionMessage.ownerId, true)),
+                senderType: 'user'
+            } : {
+                senderType: 'system'
+            },
             discussionOwner: (await userDb.get(discussion.ownerId, true)),
             reciever,
             discussionMessage,
@@ -66,19 +73,19 @@ export const messageCreated = {
         };
     },
     notification: async ({ sender, commonData, path }: {
-        sender: User;
+        sender?: User;
         commonData: Common;
         path: string;
     }): Promise<Record<string, string>> => (
         {
             title: `New comment!`,
-            body: `The member ${getUserFullName(sender)} commented in "${commonData.name}"`,
+            body: sender ? `The member ${getUserFullName(sender)} commented in "${commonData.name}"` : `The system commented in "${commonData.name}"`,
             image: commonData.image || '',
             path
         }
     ),
     email: async ({ sender, discussionOwner, parentCommonName, commonData, reciever, discussionMessage, discussion, feedItem, discussionMessageText }: {
-        sender: User;
+        sender?: User;
         discussionOwner: User;
         commonData: Common;
         reciever: User | undefined,
@@ -92,9 +99,9 @@ export const messageCreated = {
 
         const usedAddresses = new Set<string>();
 
-        if (discussionOwner.uid === discussionMessage.ownerId && discussionOwner.email) usedAddresses.add(discussionOwner.email)
+        if (discussionMessage.ownerType === 'user' && discussionOwner.uid === discussionMessage.ownerId && discussionOwner.email) usedAddresses.add(discussionOwner.email)
 
-        if (reciever?.email && reciever.uid !== sender.uid) {
+        if (reciever?.email && (!sender || reciever.uid !== sender.uid)) {
             usedAddresses.add(reciever.email)
 
             emailsToSend.push({
@@ -105,7 +112,9 @@ export const messageCreated = {
                     commonName: parentCommonName ? parentCommonName : commonData.name,
                     projectName: parentCommonName ? commonData.name : '',
                     discussionName: discussion.title,
-                    replyUser: getUserFullName(sender),
+                    ...sender && {
+                        replyUser: getUserFullName(sender),
+                    },
                     messageLink: `${getCommonLink(commonData.id)}?item=${feedItem.id}&message=${discussionMessage.id}`,
                     messageContent: discussionMessageText
 
@@ -124,7 +133,9 @@ export const messageCreated = {
                     commonName: parentCommonName ? parentCommonName : commonData.name,
                     projectName: parentCommonName ? commonData.name : '',
                     discussionName: discussion.title,
-                    otherUserName: getUserFullName(sender),
+                    ...sender && {
+                        otherUserName: getUserFullName(sender),
+                    },
                     messageLink: `${getCommonLink(commonData.id)}?item=${feedItem.id}&message=${discussionMessage.id}`,
                     messageContent: discussionMessageText
 
