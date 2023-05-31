@@ -1,9 +1,7 @@
-import * as functions from 'firebase-functions';
-import { RUNTIME_OPTIONS } from '../../shared/configs';
-
-import { COLLECTIONS , EVENT_TYPES } from '../../shared/enums';
-import { createEvent } from '../../util/db';
-
+import * as functions from "firebase-functions";
+import { RUNTIME_OPTIONS } from "../../shared/configs";
+import { COLLECTIONS, EVENT_TYPES } from "../../shared/enums";
+import { createEvent } from "../../util/db";
 import { DiscussionMessage } from '../../shared/interfaces';
 import { countDiscussionMessages } from '../business/discussionMessage/countDiscussionMessages';
 import { setFollowForMentionedUsers } from '../business/discussionMessage/setFollowForMentionedUsers';
@@ -23,7 +21,10 @@ export const watchForNewMessages = functions
       await incrementFeedObjectCountForUsers(discussionMessage.id);
       await setFollowForMentionedUsers(discussionMessage);
       await createEvent({
-        userId: discussionMessage.ownerId,
+        userId:
+          discussionMessage.ownerType === "user"
+            ? discussionMessage.ownerId
+            : undefined,
         objectId: snap.id,
         type: EVENT_TYPES.MESSAGE_CREATED,
       });

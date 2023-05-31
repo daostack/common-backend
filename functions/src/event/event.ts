@@ -53,7 +53,7 @@ const excludeOwner = (membersId: string[], ownerId: string): string[] => (
  * @param  discussionId           - id of the discussion/proposal
  * @return userFilter             - array of users that should be notified about this comment
  */
-const limitRecipients = async (discussionOwner: string, discussionId: string, discussionMessageOwner: string) => {
+const limitRecipients = async (discussionOwner: string, discussionId: string, discussionMessageOwner?: string) => {
   let users = [], lastDoc = null, didBreak = false;
   const userFilter: string[] = [];
 
@@ -64,7 +64,11 @@ const limitRecipients = async (discussionOwner: string, discussionId: string, di
     // the last doc from which to start counting the next batch of messages
     lastDoc = messages[messages.length - 1];
 
-    users = messages.map(message => (message.data() as DiscussionMessage).ownerId);
+    users = messages.flatMap(message => {
+      const data = (message.data() as DiscussionMessage);
+      if (data.ownerType === 'system') return [];
+      return [data.ownerId];
+    });
 
     // when this is the first comment, users will be empty, discussionOwner should get this notification, if we get here after a few baches, it's fine
     messages.length < NOTIFICATIONS_CONFIG.MESSAGES_LIMIT && users.push(discussionOwner);
@@ -74,6 +78,10 @@ const limitRecipients = async (discussionOwner: string, discussionId: string, di
   } while (userFilter.length <= NOTIFICATIONS_CONFIG.MAX_NOTIFICATIONS_COUNT
   && users.length >= NOTIFICATIONS_CONFIG.MESSAGES_LIMIT
     && !didBreak);
+
+  if (!discussionMessageOwner) {
+    return userFilter;
+  }
 
   return excludeOwner(userFilter, discussionMessageOwner);
 }
@@ -122,7 +130,13 @@ export const eventData: Partial<Record<EVENT_TYPES, IEventData>> = {
       const discussion = (await discussionDb.getDiscussion(discussionId, true));
 
       const discussionOwner = discussion?.ownerId;
-      return await limitRecipients(discussionOwner, discussionId, discussionMessage?.ownerId);
+      return await limitRecipients(
+        discussionOwner,
+        discussionId,
+        discussionMessage.ownerType === "user"
+          ? discussionMessage.ownerId
+          : undefined
+      );
     }
   },
   [EVENT_TYPES.DISCUSSION_CREATED]: {
