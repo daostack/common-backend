@@ -1,6 +1,6 @@
 import { ArgumentError, CommonError, NotFoundError } from '../../util/errors';
 import { UserCollection } from './UserCollection';
-import { User } from '../../shared/interfaces/user/User';
+import { User } from '../../shared/interfaces';
 
 /**
  * Tries to find the user by provided email address
@@ -21,7 +21,7 @@ export const getUserByEmail = async (email: string): Promise<User> => {
     .get();
 
   if (!user.docs.length) {
-    throw new NotFoundError('user.email', email);
+    throw new NotFoundError(email, 'user.email');
   }
 
   if (user.docs.length > 1) {

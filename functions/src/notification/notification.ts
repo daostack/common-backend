@@ -1,5 +1,5 @@
-import { IEventObject } from '../shared/interfaces/events/IEventObject';
-import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
+import { IEventObject } from '../shared/interfaces';
+import { EVENT_TYPES } from '../shared/enums';
 
 import { commonCreated } from './definitions/commonCreated';
 import { requestToJoinCreated } from './definitions/requestToJoinCreated';

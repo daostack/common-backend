@@ -1,5 +1,5 @@
-import { User } from '../../shared/interfaces/user/User';
-import { getOperation, DbOperationConfig } from '../../util/db/operations';
+import { User } from '../../shared/interfaces';
+import { getOperation, DbOperationConfig } from '../../util/db';
 import { ArgumentError, NotFoundError } from '../../util/errors';
 import { UserCollection } from './UserCollection';
 
@@ -13,7 +13,7 @@ async function getUser(userId: string, throws: boolean, config?: DbOperationConf
 
   if (throws === true) {
     if (user.exists) return user.data() as User
-    else throw new NotFoundError('user', userId)
+    else throw new NotFoundError(userId, 'user')
   };
 
   return user?.data();

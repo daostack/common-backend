@@ -1,6 +1,6 @@
 import { responseExecutor } from '../../util';
 import { commonsDb } from '../db/common';
-import { SearchCommonsOptions } from '../../shared/interfaces/commons/SearchCommonsOptions';
+import { SearchCommonsOptions } from '../../shared/interfaces';
 import { ArgumentError } from '../../util/errors';
 import { NextFunction, Request, Response } from 'express';
 

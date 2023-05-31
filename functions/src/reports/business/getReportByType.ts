@@ -1,4 +1,4 @@
-import { REPORTS } from '../../shared/enums/REPORTS';
+import { REPORTS } from '../../shared/enums';
 
 import { getPayInsDataSet } from './getPayInsDataSet';
 import { getPayOutsDataSet } from './getPayOutsDataSet';

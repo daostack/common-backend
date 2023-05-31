@@ -1,10 +1,8 @@
-import { PROPOSALS } from "../../../enums/governance/PROPOSALS"
-import { FUNDING_ALLOCATION_STATUS } from "../../../enums/FUNDING_ALLOCATION_STATUS"
+import { PROPOSALS , FUNDING_ALLOCATION_STATUS } from "../../../enums"
 import { BaseProposal } from "./BaseProposal"
-import { DocInfo } from "../../payments/DocInfo"
+import { DocInfo } from "../../payments"
 import { Timestamp } from 'firebase-admin/firestore'
-import { FundsAllocationArgs } from "../../../schemas/governance/fundsAllocation"
-import { Price } from "../../../schemas/price"
+import { FundsAllocationArgs , Price } from "../../../schemas"
 
 
 export interface FundsAllocation extends BaseProposal {

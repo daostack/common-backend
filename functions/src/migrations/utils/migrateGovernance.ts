@@ -4,8 +4,8 @@ import { governanceDb } from "../../governance/db";
 import { governanceService } from "../../governance/services";
 import { CommonMembersSubcollectionDb } from "../../commons/db/commonMembers";
 import { db } from "../../settings";
-import { COLLECTIONS } from "../../shared/enums/COLLECTIONS";
-import { getGovernanceMVPTemplate } from "../../util/templates/governanceMVPTemplate";
+import { COLLECTIONS } from "../../shared/enums";
+import { getGovernanceMVPTemplate } from "../../util/templates";
 
 
 const migration = async (commonId: string) => {

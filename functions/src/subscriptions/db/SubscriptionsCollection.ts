@@ -1,5 +1,5 @@
-import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
+import { COLLECTIONS } from '../../shared/enums';
+import { Subscription } from '../../shared/interfaces';
 import { db } from '../../util';
 
 

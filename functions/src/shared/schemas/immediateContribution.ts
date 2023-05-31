@@ -1,5 +1,5 @@
 import { string, boolean, InferType, object, number } from 'yup';
-import { CONTRIBUTION } from '../enums/CONTRIBUTION';
+import { CONTRIBUTION } from '../enums';
 import { price } from './price';
 
 export const immediateContributionValidationSchema = object({

@@ -1,6 +1,6 @@
 import { db } from '../../../util';
-import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
-import { Payment } from '../../../shared/interfaces/payments/Payment'; // new generic type
+import { COLLECTIONS } from '../../../shared/enums';
+import { Payment } from '../../../shared/interfaces'; // new generic type
 
 
 export const PaymentsCollection = db.collection(COLLECTIONS.Payments)

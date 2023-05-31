@@ -1,5 +1,5 @@
 import { responseExecutor } from '../../util/responseExecutor';
-import { updateUserValidationSchema } from '../../shared/schemas/updateUser';
+import { updateUserValidationSchema } from '../../shared/schemas';
 import { usersService } from '../services';
 import { NextFunction, Request, Response } from 'express';
 

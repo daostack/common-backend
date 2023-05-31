@@ -3,9 +3,9 @@ import { generateCirclesDataForCommonMember } from '../../../commons/business/ge
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
 import { governanceDb } from '../../../governance/db';
 import { db } from '../../../settings';
-import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { UpdateVote } from '../../../shared/schemas/updateVote';
-import { createEvent } from '../../../util/db/eventDbService';
+import { EVENT_TYPES } from '../../../shared/enums';
+import { UpdateVote } from '../../../shared/schemas';
+import { createEvent } from '../../../util/db';
 import { CommonError } from '../../../util/errors';
 import { proposalsDb } from '../../db/proposals';
 import { votesSubcollectionDb } from '../../db/votes';

@@ -1,8 +1,8 @@
 import { axios } from '../../../../util/axios';
 import { externalRequestExecutor } from '../../../../util';
-import { ERROR_CODES } from '../../../../shared/enums/ERROR_CODES';
+import { ERROR_CODES } from '../../../../shared/enums';
 import { paymeApi } from '../../../../settings';
-import { ITransferFundsRequest } from '../../../../shared/interfaces/payments/payme/ITransferFundsRequest';
+import { ITransferFundsRequest } from '../../../../shared/interfaces';
 
 
 export const transferFunds = async (body: ITransferFundsRequest): Promise<any> => {

@@ -1,8 +1,8 @@
 import { discussionDb } from "../../../discussion/db"
 import { proposalsDb } from "../../../proposals/db/proposals"
-import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES"
-import { FeedObjectTypes } from "../../../shared/interfaces/commons/CommonFeedObject"
-import { createEvent } from "../../../util/db/eventDbService"
+import { EVENT_TYPES } from "../../../shared/enums"
+import { FeedObjectTypes } from "../../../shared/interfaces"
+import { createEvent } from "../../../util/db"
 import { commonFeedDb } from "../../db/commonFeed"
 
 

@@ -1,7 +1,7 @@
 import { Transaction, CollectionReference, Query } from 'firebase-admin/firestore';
-import { RecursivePartialArrayed } from '../../shared/utils/RecursivePartial';
-import { pathToDelimiter } from '../helpers/pathToDelimiter'
-import { CommonError } from '../errors/CommonError'
+import { RecursivePartialArrayed } from '../../shared/utils';
+import { pathToDelimiter } from '../helpers'
+import { CommonError } from '../errors'
 import { isArray } from 'lodash';
 
 /**

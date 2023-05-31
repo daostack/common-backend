@@ -1,8 +1,7 @@
-import { PROPOSALS } from "../../../enums/governance/PROPOSALS"
+import { PROPOSALS } from "../../../enums"
 import { BaseProposal } from "./BaseProposal"
-import { MemberAdmittanceArgs } from "../../../schemas/governance/memberAdmittance"
+import { MemberAdmittanceArgs , Price } from "../../../schemas"
 import { Timestamp } from 'firebase-admin/firestore'
-import { Price } from "../../../schemas/price"
 
 export interface MemberAdmittance extends BaseProposal {
     data: {

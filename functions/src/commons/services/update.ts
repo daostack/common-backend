@@ -1,10 +1,11 @@
 import { commonsDb } from '../db/common';
-import { createEvent } from '../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { CommonUpdatePayload } from '../../shared/types/CommonUpdatePayload';
-import { CommonUpdate } from '../../shared/interfaces/commons/Common';
+import { createEvent } from '../../util/db';
+import { EVENT_TYPES } from '../../shared/enums';
+import { CommonUpdatePayload } from '../../shared/types';
+import { CommonUpdate } from '../../shared/interfaces';
 import { CommonsCollection } from '../db/common/CommonsCollection';
 import { CommonError } from '../../util/errors';
+import { createSystemMessagesOnCommonAboutEdited } from '../business/createSystemMessagesOnCommonAboutEdited';
 
 /**
  * Updating the common with the new data
@@ -15,7 +16,9 @@ export const update = async (payload: CommonUpdatePayload): Promise<CommonUpdate
 
     const common = await commonsDb.get(payload.commonId, true)
 
-    if (payload.changes?.name && common.directParent?.commonId) {
+    const nameIsUnchanged = payload.changes?.name === common.name;
+
+    if (payload.changes?.name && common.directParent?.commonId && !nameIsUnchanged) {
         const existingCommons = await CommonsCollection.orderBy('name')
             .where('directParent.commonId', '==', common.directParent?.commonId)
             .get()
@@ -29,6 +32,12 @@ export const update = async (payload: CommonUpdatePayload): Promise<CommonUpdate
     }
 
     const updatedCommon = await commonsDb.update(payload.changes, payload.commonId);
+
+    const aboutIsChanged = payload.changes?.description !== common.description;
+    
+    if (aboutIsChanged) {
+        await createSystemMessagesOnCommonAboutEdited(payload.commonId, payload.userId)
+    }
 
     await createEvent({
         userId: payload.userId,

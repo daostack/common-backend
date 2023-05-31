@@ -1,5 +1,4 @@
-import { Circle } from "../../shared/interfaces/governance/Circles";
-import { Governance } from "../../shared/interfaces/governance/Governance";
+import { Circle , Governance } from "../../shared/interfaces";
 
 // According to hierarchy
 export const getHighestCircle = (circles: Governance['circles']): Circle => {

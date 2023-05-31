@@ -1,14 +1,16 @@
 import { Request, Response, NextFunction } from "express";
 import { responseExecutor } from "../../../util";
-import { createDiscussionDataValidationScheme } from '../../../shared/schemas/createDiscussion';
+import { createDiscussionDataValidationScheme } from '../../../shared/schemas';
 import { createDiscussionService } from '../../services'
 import { hasPermission } from "../../../users/business";
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers";
-import { ACTIONS } from "../../../shared/enums/governance/ACTIONS";
+import { ACTIONS } from "../../../shared/enums";
 import { CommonError } from "../../../util/errors";
 import { governanceDb } from "../../../governance/db";
-import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex";
+import { findGovCircleWithIndex } from "../../../util/helpers";
 import { generateCirclesDataForCommonMember } from "../../../commons/business/generateCirclesDataForCommonMember";
+
+export const successMessage = 'Discussion created successfully';
 
 export const createDiscussion = async (req: Request, res: Response, next: NextFunction) => (
     await responseExecutor(
@@ -42,6 +44,6 @@ export const createDiscussion = async (req: Request, res: Response, next: NextFu
         req,
         res,
         next,
-        successMessage: 'Discussion created successfully'
+        successMessage
     })
 )

@@ -3,12 +3,9 @@ import path from 'path';
 import os from 'os';
 import JSZip from 'jszip'
 
-import { USER_ROLES } from '../../shared/enums/USER_ROLES';
-import { STATUS_CODES } from '../../shared/enums/STATUS_CODES';
-import { REPORTS } from '../../shared/enums/REPORTS';
+import { USER_ROLES , STATUS_CODES , ENVIRONMENTS , REPORTS } from '../../shared/enums';
 import { NextFunction, Request, Response } from 'express';
 import { UnauthorizedError } from '../../util/errors';
-import { ENVIRONMENTS } from '../../shared/enums/ENVIRONMENTS';
 
 import { getReportByType } from '../business/getReportByType';
 import { generateCsvBuffer } from '../utils/generateCsvBuffer';

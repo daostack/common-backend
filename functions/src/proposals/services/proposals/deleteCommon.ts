@@ -2,15 +2,13 @@ import { Timestamp } from 'firebase-admin/firestore';
 import dayjs from 'dayjs';
 import { proposalsDb } from '../../db/proposals';
 import { ProposalsCollection } from '../../db/proposals/ProposalsCollection';
-import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { DeleteCommonArgs } from '../../../shared/schemas/governance/deleteCommon';
-import { createEvent } from '../../../util/db/eventDbService';
-import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
+import { EVENT_TYPES , PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums';
+import { DeleteCommonArgs } from '../../../shared/schemas';
+import { createEvent , genericWhere } from '../../../util/db';
 import { governanceDb } from '../../../governance/db';
-import { DeleteCommon } from '../../../shared/interfaces/governance/proposals/DeleteCommon';
+import { DeleteCommon } from '../../../shared/interfaces';
 import { CommonError } from '../../../util/errors';
 import { commonsDb } from '../../../commons/db/common';
-import { genericWhere } from '../../../util/db/genericWhere';
 import { createCommonFeedObject } from '../../../commons/business/createCommonFeedObject';
 
 

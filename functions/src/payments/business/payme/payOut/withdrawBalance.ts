@@ -1,17 +1,16 @@
 import { getClientKey } from '../../../providers/payme/utils';
 import { paymePayOutProvider } from '../../../providers/payme/payOut'
-import { CURRENCIES } from '../../../../shared/enums/CURRENCIES';
-import { IWithdrawalRequest } from '../../../../shared/interfaces/payments/payme/IWithdrawalRequest';
+import { CURRENCIES } from '../../../../shared/enums';
+import { IWithdrawalRequest , IPaymeError } from '../../../../shared/interfaces';
 import { sellerDb } from '../../../db/sellers';
 import { NotFoundError } from '../../../../util/errors';
-import { IPaymeError } from '../../../../shared/interfaces/payments/payme/IPaymeError';
 
 
 export const withdrawBalance = async (userId: string): Promise<true | IPaymeError> => {
 
     const { paymeSellerId } = await sellerDb.get({ userId }, true);
 
-    if (!paymeSellerId) throw new NotFoundError(`could not find seller for userId: ${userId}`);
+    if (!paymeSellerId) throw new NotFoundError(userId, `seller for userId`);
 
     const body: IWithdrawalRequest = {
         payme_client_key: await getClientKey(),

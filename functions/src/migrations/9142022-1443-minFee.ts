@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/ban-ts-comment */
 // @ts-nocheck
 // https://github.com/daostack/common-backend/issues/1443
 
@@ -6,7 +7,7 @@ import { GovernanceCollection } from "../governance/db/GovernanceCollection"
 import { PaymentsCollection } from "../payments/db/payments/PaymentsCollection"
 import { proposalsDb } from "../proposals/db/proposals"
 import { db } from "../settings"
-import { CURRENCIES } from "../shared/enums/CURRENCIES"
+import { CURRENCIES } from "../shared/enums"
 import { SubscriptionsCollection } from "../subscriptions/db/SubscriptionsCollection"
 
 /**
@@ -98,8 +99,8 @@ const subscriptionsMigration = async () => {
     }
 }
 
-// (async () => {
-//     await governanceMigration();
-//     await paymentsMigration();
-//     await subscriptionsMigration();
-// })()
+(async () => {
+    await governanceMigration();
+    await paymentsMigration();
+    await subscriptionsMigration();
+})()

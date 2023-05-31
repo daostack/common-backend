@@ -1,6 +1,6 @@
 import { db } from '../../util';
-import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { Governance } from "../../shared/interfaces/governance/Governance";
+import { COLLECTIONS } from '../../shared/enums';
+import { Governance } from "../../shared/interfaces";
 
 
 export const GovernanceCollection = db.collection(COLLECTIONS.Governance)

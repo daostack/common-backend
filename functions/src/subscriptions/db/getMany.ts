@@ -1,7 +1,6 @@
 import { Query } from 'firebase-admin/firestore';
 
-import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
-import { GetSubscriptionsOptions } from '../../shared/interfaces/subscriptions/GetSubscriptionsOptions';
+import { Subscription , GetSubscriptionsOptions } from '../../shared/interfaces';
 import { SubscriptionsCollection } from './SubscriptionsCollection';
 
 /**

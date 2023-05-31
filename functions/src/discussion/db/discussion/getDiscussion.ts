@@ -1,6 +1,5 @@
-import { ArgumentError } from '../../../util/errors';
-import { Discussion } from '../../../shared/interfaces/discussions/Discussion';
-import { NotFoundError } from '../../../util/errors';
+import { ArgumentError, NotFoundError } from '../../../util/errors';
+import { Discussion } from '../../../shared/interfaces';
 import { discussionCollection } from './discussionCollection';
 
 

@@ -1,4 +1,4 @@
-import { CommonFeedObject } from '../../../shared/interfaces/commons/CommonFeedObject';
+import { CommonFeedObject } from '../../../shared/interfaces';
 import { NotFoundError } from '../../../util/errors';
 import { CommonFeedSubcollection } from './CommonFeedSubcollection';
 

@@ -1,4 +1,4 @@
-import { Discussion } from "../../../shared/interfaces/discussions/Discussion";
+import { Discussion } from "../../../shared/interfaces";
 import { countDiscussions } from "./countDiscussions";
 
 export async function onDiscussionDeleted(discussion: Discussion) {

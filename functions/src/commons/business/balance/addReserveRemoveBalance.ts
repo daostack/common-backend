@@ -1,10 +1,10 @@
 import { commonsDb } from '../../db/common';
 import { CommonsCollection } from '../../db/common/CommonsCollection';
 import { ArgumentError, CommonError } from '../../../util/errors';
-import { Common } from '../../../shared/interfaces/commons/Common';
+import { Common } from '../../../shared/interfaces';
 import { db } from '../../../settings';
-import { Price } from '../../../shared/schemas/price';
-import { CURRENCIES } from '../../../shared/enums/CURRENCIES';
+import { Price } from '../../../shared/schemas';
+import { CURRENCIES } from '../../../shared/enums';
 
 interface AddReserveRemoveBalance {
     commonId: string

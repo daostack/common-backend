@@ -1,7 +1,7 @@
 
 import { discussionMessageDb } from '../../db';
 import { userDb } from '../../../users/db';
-import { CreateDiscussionMessage } from '../../../shared/schemas/createDiscussionMessage';
+import { CreateDiscussionMessage } from '../../../shared/schemas';
 import { isCommonMember } from '../../../commons/business';
 
 
@@ -11,9 +11,9 @@ export const createDiscussionMessageService = async (payload: CreateDiscussionMe
 
     await Promise.all(payload.mentions.map(async uid => isCommonMember(payload.commonId, uid, true)))
 
-    const discussionMessage = await discussionMessageDb.addDiscussionMessage({
-        text: payload.text ?? '',
-        ownerId: payload.ownerId,
+    const discussionMessage = await discussionMessageDb.addDiscussionMessage(
+      {
+        text: payload.text ?? "",
         commonId: payload.commonId,
         discussionId: payload.discussionId,
         images: payload.images,
@@ -23,7 +23,9 @@ export const createDiscussionMessageService = async (payload: CreateDiscussionMe
         ownerName: `${user.firstName} ${user.lastName}`,
         mentions: payload.mentions,
         files: payload.files,
-    })
+      },
+      user.uid
+    );
 
     return discussionMessage;
 };

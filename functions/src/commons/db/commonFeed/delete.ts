@@ -1,6 +1,6 @@
 
-import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { createEvent } from '../../../util/db/eventDbService';
+import { EVENT_TYPES } from '../../../shared/enums';
+import { createEvent } from '../../../util/db';
 import { CommonFeedSubcollection } from './CommonFeedSubcollection';
 
 /**
@@ -19,6 +19,7 @@ export const deleteCommonFeedObject = async (id: string, commonId: string, discu
         await feedObject.ref.update({
             isDeleted: true,
             deletedAt: new Date(),
+            updatedAt: new Date(),
         })
         await createEvent({
             type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED,

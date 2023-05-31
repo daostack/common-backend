@@ -1,8 +1,7 @@
 import { Timestamp } from 'firebase-admin/firestore';
 import { v4 } from 'uuid';
 
-import { BaseEntity } from '../../shared/interfaces';
-import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
+import { BaseEntity , Subscription } from '../../shared/interfaces';
 import { SubscriptionsCollection } from './SubscriptionsCollection';
 
 /**

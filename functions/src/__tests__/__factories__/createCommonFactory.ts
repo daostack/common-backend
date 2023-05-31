@@ -1,9 +1,7 @@
 import { faker } from "@faker-js/faker"
 import { v4 } from "uuid"
-import { COMMON_REGISTERED } from "../../shared/enums/COMMON_REGISTERED"
-import { COMMON_STATE } from "../../shared/enums/COMMON_STATE"
-import { CURRENCIES } from "../../shared/enums/CURRENCIES"
-import { Common } from "../../shared/interfaces/commons/Common"
+import { COMMON_REGISTERED , COMMON_STATE , CURRENCIES } from "../../shared/enums"
+import { Common } from "../../shared/interfaces"
 import { Timestamp } from 'firebase-admin/firestore';
 
 interface Options {

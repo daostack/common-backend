@@ -1,5 +1,4 @@
-import { Link } from "../../schemas/link";
-import { Price } from "../../schemas/price";
+import { Link , Price } from "../../schemas";
 
 export interface PaymentLink {
     url: Link,

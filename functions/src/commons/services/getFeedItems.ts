@@ -1,13 +1,13 @@
 import { Timestamp, FieldPath } from "firebase-admin/firestore";
-import { CommonFeedObject } from "../../shared/interfaces/commons/CommonFeedObject";
+import { CommonFeedObject } from "../../shared/interfaces";
 import { CommonFeedSubcollection } from "../db/commonFeed/CommonFeedSubcollection";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { isNil } from "lodash";
 import { commonsDb } from "../db/common";
 import { CommonError } from "../../util/errors";
 import { db } from "../../settings";
-import { COLLECTIONS, SUBCOLLECTIONS } from "../../shared/enums/COLLECTIONS";
-import { PinnedFeedItem } from "../../shared/schemas/pinOrUnpinFeedItem";
+import { COLLECTIONS, SUBCOLLECTIONS } from "../../shared/enums";
+import { PinnedFeedItem } from "../../shared/schemas";
 import { isDefined } from "../../util/isDefined";
 
 export const getFeedItems = async ({ commonId, startAfter, limit = 10, userId = '', includeSubCommonsFeedItems }:
@@ -39,12 +39,13 @@ export const getFeedItems = async ({ commonId, startAfter, limit = 10, userId = 
             .where(FieldPath.documentId(), "in", [...directSubcommonsIds, commonId].map(id => `${COLLECTIONS.Commons}/${id}/${SUBCOLLECTIONS.CommonFeed}`))
         : CommonFeedSubcollection(commonId)
 
+    query = query.where('isDeleted', '==', false).orderBy('updatedAt', 'desc');
+
     if (startAfter) {
-        query = query.startAfter('updatedAt', startAfter);
+        query = query.startAfter(startAfter);
     }
 
-
-    const feedItems = (await query.orderBy('updatedAt', 'desc').limit(limit).get()).docs.map((item) => {
+    const feedItems = (await query.limit(limit).get()).docs.map((item) => {
         const commonId = item.ref.parent.parent?.id as string
         const data = item.data() as CommonFeedObject
         return { ...data, commonId }

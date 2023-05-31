@@ -2,19 +2,15 @@ import { Timestamp } from 'firebase-admin/firestore';
 import dayjs from 'dayjs';
 import { proposalsDb } from '../../db/proposals';
 import { ProposalsCollection } from '../../db/proposals/ProposalsCollection';
-import { MemberAdmittance } from '../../../shared/interfaces/governance/proposals/MemberAdmittance';
-import { STATUS_CODES } from '../../../shared/enums/STATUS_CODES';
-import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { MemberAdmittanceArgs } from '../../../shared/schemas/governance/memberAdmittance';
+import { MemberAdmittance } from '../../../shared/interfaces';
+import { STATUS_CODES , COLLECTIONS , EVENT_TYPES , PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums';
+import { MemberAdmittanceArgs } from '../../../shared/schemas';
 import { ArgumentError, CommonError } from '../../../util/errors';
 import { isCommonMember } from '../../../commons/business';
-import { createEvent } from '../../../util/db/eventDbService';
-import { PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
+import { createEvent , genericWhere } from '../../../util/db';
 import { governanceDb } from '../../../governance/db';
-import { genericWhere } from '../../../util/db/genericWhere';
 import { cardDb } from '../../../payments/db/cards';
 import { db } from '../../../settings';
-import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
 
 
 export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {

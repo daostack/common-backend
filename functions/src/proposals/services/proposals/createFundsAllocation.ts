@@ -1,21 +1,17 @@
 import { Timestamp } from 'firebase-admin/firestore';
 import dayjs from 'dayjs';
-import { EVENT_TYPES } from '../../../shared/enums/EVENT_TYPES';
-import { createEvent } from '../../../util/db/eventDbService';
+import { EVENT_TYPES , PROPOSALS , FUNDING_ALLOCATION_STATUS , SELLER_STATUSES , ACTIONS } from '../../../shared/enums';
+import { createEvent } from '../../../util/db';
 import { ArgumentError, CommonError } from '../../../util/errors';
 import { proposalsDb } from '../../db/proposals';
-import { FundsAllocation } from '../../../shared/interfaces/governance/proposals/FundsAllocation';
-import { ALLOCATE_FUNDS_TO, FundsAllocationArgs } from '../../../shared/schemas/governance/fundsAllocation';
-import { PROPOSALS } from '../../../shared/enums/governance/PROPOSALS';
-import { FUNDING_ALLOCATION_STATUS } from '../../../shared/enums/FUNDING_ALLOCATION_STATUS';
+import { FundsAllocation } from '../../../shared/interfaces';
+import { ALLOCATE_FUNDS_TO, FundsAllocationArgs } from '../../../shared/schemas';
 import { governanceDb } from '../../../governance/db';
 import { sellerDb } from '../../../payments/db/sellers'
-import { SELLER_STATUSES } from '../../../shared/enums/SELLER_STATUSES';
 import { commonsDb } from '../../../commons/db/common';
 import { isCommonMember } from '../../../commons/business';
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
 import { hasPermission } from '../../../users/business';
-import { ACTIONS } from '../../../shared/enums/governance/ACTIONS';
 import { createCommonFeedObject } from '../../../commons/business/createCommonFeedObject';
 
 

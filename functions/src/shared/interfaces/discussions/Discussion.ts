@@ -1,6 +1,6 @@
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
-import { DISCUSSION_PREDEFINED_TYPES } from '../../enums/DISCUSSION';
-import { Link } from '../../schemas/link';
+import { DISCUSSION_PREDEFINED_TYPES } from '../../enums';
+import { Link } from '../../schemas';
 
 import { BaseEntity } from '../BaseEntity';
 import { Moderation } from '../Moderation';
@@ -31,6 +31,11 @@ export interface Discussion extends BaseEntity, SoftDeleteEntity {
    * When was the last message sent in this discussion
    */
   lastMessage: Timestamp;
+
+  /**
+   * When was the discussion edited
+   */
+  editedAt?: Timestamp
 
   /**
    * File URLs the discussion owner added in discussion creation

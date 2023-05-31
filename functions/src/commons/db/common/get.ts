@@ -1,7 +1,7 @@
 import { CommonsCollection } from './CommonsCollection';
 import { ArgumentError, NotFoundError } from '../../../util/errors';
 import { Transaction } from 'firebase-admin/firestore';
-import { Common } from '../../../shared/interfaces/commons/Common';
+import { Common } from '../../../shared/interfaces';
 
 
 async function get(commonId: string, throws: true): Promise<Common | never>;
@@ -34,7 +34,7 @@ async function getSubcommonByCircleId(parentCommonId: string, circleId: string, 
 
     if (throws === true) {
         if (common.docs) return common.docs[0].data() as Common
-        else throw new NotFoundError('Subcommon by circleId', circleId);
+        else throw new NotFoundError(circleId, 'Subcommon by circleId');
     };
 
     return common.docs[0]?.data();

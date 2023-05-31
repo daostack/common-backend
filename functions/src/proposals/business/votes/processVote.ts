@@ -1,7 +1,7 @@
 import { calculateVotesWeight } from './calculateVotesWeight';
 import { countVotes } from './countVotes';
-import { CalculatedVotes, Weight } from '../../../shared/interfaces/governance/proposals/BaseProposal';
-import { VOTE_OUTCOME } from '../../../shared/enums/VOTE_OUTCOME';
+import { CalculatedVotes, Weight } from '../../../shared/interfaces';
+import { VOTE_OUTCOME } from '../../../shared/enums';
 import { CommonError } from '../../../util/errors';
 
 interface ProcessVote {

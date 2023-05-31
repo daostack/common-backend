@@ -1,19 +1,19 @@
 import * as functions from 'firebase-functions';
-import { RUNTIME_OPTIONS } from '../../shared/configs/RUNTIME_OPTIONS';
-import { Discussion } from '../../shared/interfaces/discussions/Discussion';
+import { RUNTIME_OPTIONS } from '../../shared/configs';
+import { Discussion , DiscussionMessage , CommonFeedObject } from '../../shared/interfaces';
 
-import { COLLECTIONS } from '../../shared/enums/COLLECTIONS';
-import { DiscussionMessage } from '../../shared/interfaces/discussions/DiscussionMessage';
+import { COLLECTIONS } from '../../shared/enums';
 import { commonFeedDb } from '../../commons/db/commonFeed';
 import { proposalsDb } from '../../proposals/db/proposals';
-import { CommonFeedObject } from '../../shared/interfaces/commons/CommonFeedObject';
 import { discussionMessageCollection } from '../db/discussionMessage';
 import { feedItemFollowsDb } from '../../users/db/feedItemFollows';
+import { inboxItemDb } from '../../users/db/inbox';
+import { runTriggerMiddlewares } from '../../util';
 
 
 export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS }).firestore
     .document(`/${COLLECTIONS.Discussion}/{id}`)
-    .onUpdate(async (update) => {
+    .onUpdate(async (update) => runTriggerMiddlewares(async () => {
         const currDiscussion = update.after.data() as Discussion;
         const prevDiscussion = update.before.data() as Discussion;
 
@@ -32,6 +32,7 @@ export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS }).fir
             logger.error('onDiscussionUpdated: couldnt get last message', err)
         }
 
+        const shouldUpdateLastMessage = lastMessage?.ownerType === 'user';
         const feedItem = await commonFeedDb.get(currDiscussion?.proposalId ?? currDiscussion.id, currDiscussion.commonId, false);
 
         if (feedItem) {
@@ -40,7 +41,7 @@ export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS }).fir
                 await commonFeedDb.update(
                     {
                         updatedAt: currDiscussion.updatedAt,
-                        ...(messageContent && {
+                        ...(messageContent && shouldUpdateLastMessage && {
                             data: {
                                 lastMessage: messageContent,
                                 hasImages: !!lastMessage?.images?.length,
@@ -54,7 +55,7 @@ export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS }).fir
                     {
                         circleVisibility: currDiscussion?.circleVisibility || [],
                         updatedAt: currDiscussion.updatedAt,
-                        ...(messageContent && {
+                        ...(messageContent && shouldUpdateLastMessage &&{
                             data: {
                                 lastMessage: messageContent,
                                 hasImages: !!lastMessage?.images?.length,
@@ -66,17 +67,26 @@ export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS }).fir
                     currDiscussion.id, currDiscussion.commonId)
             }
 
-            if (lastMessage && feedItem) {
-                await feedItemFollowsDb.add(
-                    {
-                        type: feedItem.data.type,
-                        feedItemId: feedItem.id,
-                        emailSubscribed: true,
-                        pushSubscribed: true,
-                        commonId: currDiscussion.commonId,
-                    },
-                    lastMessage.ownerId
+            if (lastMessage && feedItem && lastMessage.ownerType === 'user') {
+                const follow = await feedItemFollowsDb.add(
+                  {
+                    type: feedItem.data.type,
+                    feedItemId: feedItem.id,
+                    emailSubscribed: true,
+                    pushSubscribed: true,
+                    commonId: currDiscussion.commonId,
+                  },
+                  lastMessage.ownerId
                 );
+
+                if (follow) {
+                  await inboxItemDb.add({
+                    type: "FeedItemFollow",
+                    itemId: follow.id,
+                    userId: lastMessage.ownerId,
+                    updatedAt: feedItem.updatedAt,
+                  });
+                }
             }
         }
-    });
+    }));

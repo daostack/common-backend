@@ -2,14 +2,12 @@ import { Timestamp } from 'firebase-admin/firestore';
 import { v4 } from 'uuid';
 import { createSubscriptionPayment } from '../handlers/createSubscriptionPayment';
 import { commonsDb } from '../../commons/db/common';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { Subscription } from '../../shared/interfaces/subscriptions/Subscription';
-import { createEvent } from '../../util/db/eventDbService';
+import { EVENT_TYPES , CONTRIBUTION_SOURCE_TYPE , SUBSCRIPTION_STATUS } from '../../shared/enums';
+import { Subscription } from '../../shared/interfaces';
+import { createEvent } from '../../util/db';
 import { subscriptionDb } from '../db';
-import { CONTRIBUTION_SOURCE_TYPE } from '../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
-import { Price } from '../../shared/schemas/price';
+import { Price } from '../../shared/schemas';
 import dayjs from 'dayjs';
-import { SUBSCRIPTION_STATUS } from '../../shared/enums/SUBSCRIPTION_STATUS';
 
 
 interface CreateSubscription {

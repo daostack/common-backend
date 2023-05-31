@@ -1,7 +1,7 @@
 import { Timestamp } from 'firebase-admin/firestore'
-import { PROPOSALS } from "../../../enums/governance/PROPOSALS"
+import { PROPOSALS } from "../../../enums"
 import { BaseProposal } from "./BaseProposal"
-import { AssignCircleArgs } from "../../../schemas/governance/assignCircle"
+import { AssignCircleArgs } from "../../../schemas"
 
 
 export interface AssignCircle extends BaseProposal {

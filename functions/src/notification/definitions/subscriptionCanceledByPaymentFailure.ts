@@ -1,8 +1,7 @@
 import { commonsDb } from "../../commons/db/common";
-import { env } from "../../shared/configs/env";
-import { EMAIL_TEMPLATE_IDS } from "../../shared/enums/EMAIL_TEMPLATES";
-import { User, IDynamicTemplateArgs } from "../../shared/interfaces";
-import { Common } from "../../shared/interfaces/commons/Common";
+import { env } from "../../shared/configs";
+import { EMAIL_TEMPLATE_IDS } from "../../shared/enums";
+import { User, IDynamicTemplateArgs , Common } from "../../shared/interfaces";
 import { subscriptionDb } from "../../subscriptions/db";
 import { userDb } from "../../users/db";
 import { getCommonLink } from "../../util/getCommonLink";

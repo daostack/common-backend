@@ -1,4 +1,4 @@
-import { PAYMENT_STATUSES } from "../../enums/PAYMENT_STATUSES";
+import { PAYMENT_STATUSES } from "../../enums";
 
 export interface SubscriptionPayment {
     /**

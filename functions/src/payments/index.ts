@@ -1,7 +1,7 @@
 import * as functions from 'firebase-functions';
 
 import { commonApp, commonRouter } from '../util';
-import { RUNTIME_OPTIONS } from '../shared/configs/RUNTIME_OPTIONS';
+import { RUNTIME_OPTIONS } from '../shared/configs';
 import { paymeRouter, payOutDocsRouter, bankAccountDetailsRouter } from './routers';
 const payments = commonRouter();
 

@@ -1,6 +1,6 @@
 import { axios } from '../../../../util/axios';
 import { paymeApi } from '../../../../settings';
-import { ICreatePaymentPage } from "../../../../shared/interfaces/payments/payme/ICreatePaymentPage"
+import { ICreatePaymentPage } from "../../../../shared/interfaces"
 import { CommonError } from '../../../../util/errors';
 
 

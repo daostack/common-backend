@@ -1,8 +1,6 @@
 import { db } from '../settings'
-import { COLLECTIONS, SUBCOLLECTIONS } from '../shared/enums/COLLECTIONS'
-import { Common } from '../shared/interfaces/commons/Common'
-import { CommonFeedObject } from '../shared/interfaces/commons/CommonFeedObject'
-import { Discussion } from '../shared/interfaces/discussions/Discussion'
+import { COLLECTIONS, SUBCOLLECTIONS } from '../shared/enums'
+import { Common , CommonFeedObject , Discussion } from '../shared/interfaces'
 
 const migration = async () => {
     const addDeletedField = async () => {

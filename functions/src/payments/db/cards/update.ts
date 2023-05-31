@@ -1,6 +1,6 @@
 import { Timestamp } from 'firebase-admin/firestore';
 
-import { ICard } from '../../../shared/interfaces/payments/cards/ICard';
+import { ICard } from '../../../shared/interfaces';
 import { CardCollection } from './CardCollection';
 
 

@@ -2,7 +2,7 @@ import { CommonError } from '../../util/errors';
 import { responseExecutor } from '../../util';
 import { updateSubscriptionBusiness } from '../business';
 import { subscriptionDb } from '../db';
-import { updateSubscriptionValidationSchema } from '../../shared/schemas/updateSubscription';
+import { updateSubscriptionValidationSchema } from '../../shared/schemas';
 import { NextFunction, Request, Response } from 'express';
 
 export const update = async (req: Request, res: Response, next: NextFunction) => {

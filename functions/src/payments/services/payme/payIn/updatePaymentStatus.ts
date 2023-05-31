@@ -1,11 +1,10 @@
 import { v4 } from "uuid";
-import { CONTRIBUTION } from "../../../../shared/enums/CONTRIBUTION";
-import { CONTRIBUTION_SOURCE_TYPE } from "../../../../shared/enums/CONTRIBUTION_SOURCE_TYPE";
+import { CONTRIBUTION , CONTRIBUTION_SOURCE_TYPE } from "../../../../shared/enums";
 import { ArgumentError, CommonError } from '../../../../util/errors';
 import { cardDb } from "../../../db/cards";
 import { paymentDb } from "../../../db/payments";
 import { determinePaymentStatus } from "../../../utils";
-import { ICard } from "../../../../shared/interfaces/payments/cards/ICard";
+import { ICard } from "../../../../shared/interfaces";
 import { createSubscription } from "../../../../subscriptions/business/createSubscription";
 import { throneCard } from "./throneCard";
 import { addBalance } from "../../../../commons/business/balance/addBalance";

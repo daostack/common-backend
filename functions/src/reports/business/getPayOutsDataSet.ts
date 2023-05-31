@@ -2,12 +2,12 @@ import { sortByCommonNames } from '../utils/sortByCommonNames';
 
 import { sellerDb } from '../../payments/db/sellers';
 
-import { FundsAllocation } from '../../shared/interfaces/governance/proposals/FundsAllocation';
-import { genericWhere } from '../../util/db/genericWhere';
+import { FundsAllocation } from '../../shared/interfaces';
+import { genericWhere } from '../../util/db';
 import { ProposalsCollection } from '../../proposals/db/proposals/ProposalsCollection';
-import { ALLOCATE_FUNDS_TO } from '../../shared/schemas/governance/fundsAllocation';
-import { PROPOSALS, PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
-import { RecursivePartialArrayed } from '../../shared/utils/RecursivePartial';
+import { ALLOCATE_FUNDS_TO } from '../../shared/schemas';
+import { PROPOSALS, PROPOSAL_STATE } from '../../shared/enums';
+import { RecursivePartialArrayed } from '../../shared/utils';
 import { BankAccountDetailsDb } from '../../payments/db/bankAccountDetails';
 import { CommonError } from '../../util/errors';
 import { commonsDb } from '../../commons/db/common';

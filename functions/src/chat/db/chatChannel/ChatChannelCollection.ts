@@ -1,6 +1,6 @@
 import { db } from '../../../util';
-import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
-import { ChatChannel } from '../../../shared/interfaces/chat/ChatChannel';
+import { COLLECTIONS } from '../../../shared/enums';
+import { ChatChannel } from '../../../shared/interfaces';
 
 
 export const ChatChannelCollection = db.collection(COLLECTIONS.ChatChannel)

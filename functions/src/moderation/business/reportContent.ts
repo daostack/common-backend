@@ -1,9 +1,9 @@
 import { Timestamp } from 'firebase-admin/firestore';
 
 import { updateEntity } from './updateEntity';
-import { MODERATION_FLAGS } from '../../shared/enums/MODERATION_FLAGS';
-import { ReportContentPayload } from '../../shared/types/ReportContentPayload';
-import { reportContentDataValidationScheme } from '../../shared/schemas/reportContent';
+import { MODERATION_FLAGS } from '../../shared/enums';
+import { ReportContentPayload } from '../../shared/types';
+import { reportContentDataValidationScheme } from '../../shared/schemas';
 import { db } from '../../util';
 
 

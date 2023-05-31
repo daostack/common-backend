@@ -1,4 +1,4 @@
-import { SELLER_STATUSES } from '../../../enums/SELLER_STATUSES';
+import { SELLER_STATUSES } from '../../../enums';
 import { BaseEntity } from '../../BaseEntity';
 
 export interface ISeller extends BaseEntity {

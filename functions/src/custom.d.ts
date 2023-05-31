@@ -1,5 +1,5 @@
-import { Logger } from '@types/pino'
-import { ENVIRONMENTS } from './shared/enums/ENVIRONMENTS';
+import { Logger, LogFn } from 'pino'
+import { ENVIRONMENTS } from './shared/enums';
 import { User } from './shared/interfaces';
 
 declare global {
@@ -27,5 +27,7 @@ declare global {
     }
   }
 
-  declare const logger: Logger;
+  declare const logger: Logger & {
+    notice: LogFn
+  };
 }

@@ -1,6 +1,6 @@
 import { Timestamp } from 'firebase-admin/firestore';
 import { CommonError } from '../../../util/errors';
-import { IOnlyBankAccountDetails } from '../../../shared/interfaces/payments/bankAccountDetails/IBankAccountDetails'
+import { IOnlyBankAccountDetails } from '../../../shared/interfaces'
 import { BankAccountDetailsCollection } from './BankAccountDetailsCollection';
 
 export const updateBankAccountDetails = async (bankAccount: Partial<IOnlyBankAccountDetails>, userId: string): Promise<Partial<IOnlyBankAccountDetails>> => {

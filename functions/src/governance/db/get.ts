@@ -1,6 +1,6 @@
 import { ArgumentError, CommonError } from "../../util/errors";
 import { GovernanceCollection } from './GovernanceCollection';
-import { Governance } from "../../shared/interfaces/governance/Governance";
+import { Governance } from "../../shared/interfaces";
 import { Transaction } from 'firebase-admin/firestore';
 
 

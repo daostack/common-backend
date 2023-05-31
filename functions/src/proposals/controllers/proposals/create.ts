@@ -1,16 +1,11 @@
 import { array, string } from 'yup';
-import { PROPOSALS } from '../../../shared/enums/governance/PROPOSALS';
+import { PROPOSALS } from '../../../shared/enums';
 import { Request, Response, NextFunction } from 'express';
 
 import { responseExecutor } from '../../../util';
 import { ArgumentError, CommonError } from '../../../util/errors';
 
-import { memberAdmittanceArgs } from '../../../shared/schemas/governance/memberAdmittance';
-import { fundsAllocationArgs } from '../../../shared/schemas/governance/fundsAllocation';
-import { assignCircleArgs } from '../../../shared/schemas/governance/assignCircle';
-import { removeCircleArgs } from '../../../shared/schemas/governance/removeCircle';
-import { surveyArgs } from '../../../shared/schemas/governance/survey';
-import { createCircleArgs } from '../../../shared/schemas/governance/createCircle';
+import { memberAdmittanceArgs , fundsAllocationArgs , assignCircleArgs , removeCircleArgs , surveyArgs , createCircleArgs , deleteCommonArgs } from '../../../shared/schemas';
 
 import { createFundsAllocation } from '../../services/proposals/createFundsAllocation';
 import { createMemberAdmittance } from '../../services/proposals/createMemberAdmittance';
@@ -22,7 +17,6 @@ import { createCircleAction } from '../../services/proposals/createCircle';
 
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
 import { hasPermission } from '../../../users/business';
-import { deleteCommonArgs } from '../../../shared/schemas/governance/deleteCommon';
 import { governanceDb } from '../../../governance/db';
 import { getProposalTypeWeights } from '../../business/proposals/getProposalTypeWeights';
 import { fixProposalCircleVisibility } from '../../business/proposals/fixCircleVisibility';
