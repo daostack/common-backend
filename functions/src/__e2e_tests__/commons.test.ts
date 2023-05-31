@@ -11,6 +11,8 @@ import {
 } from "./fixtures";
 import { getCommon, getCommonFeedItem, getDiscussion } from "./database";
 import { DISCUSSION_PREDEFINED_TYPES } from "../shared/enums";
+import { discussionFactory } from "./fixtures/discussion";
+import { Timestamp } from "firebase-admin/firestore";
 
 describe("/commons/create endpoint", () => {
   afterAll(async () => {
