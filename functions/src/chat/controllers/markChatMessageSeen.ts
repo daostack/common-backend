@@ -20,7 +20,7 @@ export const markChatMessageSeen = async (req: Request, res: Response, next: Nex
                 throw new UnauthorizedError(req, 'You are not a participant of this chat channel')
             }
 
-            return await chatService.markChatMessageSeen(chatMessage);
+            return await chatService.markChatMessageSeen(chatMessage, req.user.uid);
         },
         {
             req,
