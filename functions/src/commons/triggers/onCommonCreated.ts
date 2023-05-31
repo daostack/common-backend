@@ -7,20 +7,23 @@ import { Common, CreateDiscussionPayload } from "../../shared/interfaces";
 import { commonsDb } from "../db/common";
 import { commonFeedDb } from "../db/commonFeed";
 import { createSystemMessagesOnCommonCreated } from "../business/createSystemMessagesOnCommonCreated";
+import { runTriggerMiddlewares } from "../../util";
 
 export const onCommonCreated = functions
   .runWith({ ...RUNTIME_OPTIONS })
   .firestore.document(`/${COLLECTIONS.Commons}/{id}`)
-  .onCreate(async (snap, _context) => {
-    const common = snap.data() as Common;
-    await createAndPinDiscussion(common, {
-      title: "General",
-      message: "",
-      predefinedType: DISCUSSION_PREDEFINED_TYPES.GENERAL,
-    });
+  .onCreate(async (snap) =>
+    runTriggerMiddlewares(async () => {
+      const common = snap.data() as Common;
+      await createAndPinDiscussion(common, {
+        title: "General",
+        message: "",
+        predefinedType: DISCUSSION_PREDEFINED_TYPES.GENERAL,
+      });
 
-    await createSystemMessagesOnCommonCreated(common.id);
-  });
+      await createSystemMessagesOnCommonCreated(common.id);
+    })
+  );
 
 async function createAndPinDiscussion(
   common: DocumentData,

@@ -12,4 +12,5 @@ export const ApiEndpoints = {
     CreateDiscussion: '/discussions/create',
     CreateProposal: '/proposals/create',
     ExecuteProposalAction: '/proposals/action',
+    GetCommonFeedItems: (commonId: string) => `/commons/${commonId}/feed-items`,
 }

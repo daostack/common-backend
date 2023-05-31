@@ -11,6 +11,8 @@ import {
 } from "./fixtures";
 import { getCommon, getCommonFeedItem, getDiscussion } from "./database";
 import { DISCUSSION_PREDEFINED_TYPES } from "../shared/enums";
+import { discussionFactory } from "./fixtures/discussion";
+import { Timestamp } from "firebase-admin/firestore";
 
 describe("/commons/create endpoint", () => {
   afterAll(async () => {
@@ -116,6 +118,111 @@ describe("/commons/create endpoint", () => {
 
       expect(res.status).toBe(400);
       expect(res.data.error).to.include("unsupported");
+    });
+  });
+});
+
+describe("/commons/:commonId/feed-items", () => {
+  afterAll(async () => {
+    await resetEnvironment();
+  });
+
+  it("Requires authentication", async () => {
+    const payload = {};
+    const res = await api.post(
+      ApiEndpoints.GetCommonFeedItems("test"),
+      payload
+    );
+
+    expect(res.status).toBe(401);
+  });
+
+  describe("Should get feed items", () => {
+    let cachedTestData:
+      | { common: CreatedCommon; owner: CreatedFirebaseUser }
+      | undefined = undefined;
+
+    async function getOrCreateTestData(forceRefresh = false) {
+      if (cachedTestData && !forceRefresh) {
+        return cachedTestData;
+      }
+      const owner = await userFactory.create();
+      const common = await commonFactory.create({}, { transient: { owner } });
+      cachedTestData = {
+        common,
+        owner,
+      };
+      return cachedTestData;
+    }
+
+    it("Pinned feed items are ignored", async () => {
+      const { common, owner } = await getOrCreateTestData(true);
+      const auth = await signInUser(owner.email, owner.password);
+      /**
+       * Ensure that there is a pinned feed item.
+       * By default, the general discussion is pinned.
+       */
+      const commonInDb = await getCommon(common.id);
+      const pinnedGeneralFeedItem = commonInDb?.pinnedFeedItems?.[0];
+      assert(pinnedGeneralFeedItem);
+      // Create a new feed item
+      const discussion = await discussionFactory.create(undefined, {
+        transient: { common, member: owner },
+      });
+
+      const res = await api.get(ApiEndpoints.GetCommonFeedItems(common.id), {
+        headers: {
+          Authorization: `${auth.idToken}`,
+        },
+      });
+
+      expect(res.status).toBe(200);
+      expect(res.data.data.feedItems).toHaveLength(1);
+      const feedItem = res.data.data.feedItems[0];
+      expect(feedItem.data.id).toBe(discussion.id);
+    });
+
+    it("Can get paginated feed items", async () => {
+      const { common, owner } = await getOrCreateTestData(true);
+      const auth = await signInUser(owner.email, owner.password);
+    
+      // Create 20 discussions
+      await Promise.all(
+        Array.from({ length: 15 }).map(() =>
+          discussionFactory.create({}, {
+            transient: { common, member: owner },
+          })
+        )
+      );
+
+      const firstPageRes = await api.get(ApiEndpoints.GetCommonFeedItems(common.id), {
+        params: {
+          limit: 10,
+        },
+        headers: {
+          Authorization: `${auth.idToken}`,
+        },
+      });
+      expect(firstPageRes.status).toBe(200);
+      expect(firstPageRes.data.data.feedItems).toHaveLength(10);
+      expect(firstPageRes.data.hasMore).toBe(true);
+
+      const lastDocTimestamp = new Timestamp(
+        firstPageRes.data.lastDocTimestamp._seconds,
+        firstPageRes.data.lastDocTimestamp._nanoseconds
+      )
+      const secondPageRes = await api.get(ApiEndpoints.GetCommonFeedItems(common.id), {
+        params: {
+          limit: 10,
+          startAfter: lastDocTimestamp.toDate(),
+        },
+        headers: {
+          Authorization: `${auth.idToken}`,
+        },
+      });
+      
+      expect(secondPageRes.status).toBe(200);
+      expect(secondPageRes.data.data.feedItems).toHaveLength(5);
     });
   });
 });
