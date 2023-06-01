@@ -4,11 +4,15 @@ import { tagValidationSchema } from './tag';
 
 // The validation schema for creating a discussion
 export const createDiscussionMessageDataValidationScheme = object({
-
-  text: string().when('images', {
-    is: (images: Link[]) => images?.length === 0,
-    then: (string) => string.required()
-  }),
+  text: string()
+    .when("images", {
+      is: (images?: Link[]) => (images || []).length === 0,
+      then: (string) => string.required(),
+    })
+    .when("files", {
+      is: (files?: Link[]) => (files || []).length === 0,
+      then: (string) => string.required(),
+    }),
 
   ownerId: string().required(),
 
@@ -25,7 +29,6 @@ export const createDiscussionMessageDataValidationScheme = object({
   files: array().of(link).default([]),
 
   tags: array(tagValidationSchema).optional(),
-
 });
 
 export type CreateDiscussionMessage = InferType<typeof createDiscussionMessageDataValidationScheme>
