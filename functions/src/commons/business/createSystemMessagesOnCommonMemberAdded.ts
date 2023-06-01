@@ -1,6 +1,7 @@
 import { discussionMessageDb } from "../../discussion/db";
 import { discussionCollection } from "../../discussion/db/discussion/discussionCollection";
 import { DISCUSSION_PREDEFINED_TYPES } from "../../shared/enums";
+import { SystemDiscussionMessageType } from "../../shared/interfaces";
 import { userDb } from "../../users/db";
 import { commonsDb } from "../db/common";
 
@@ -50,6 +51,13 @@ export const createSystemMessagesOnCommonMemberAdded = async (
       ownerAvatar: "",
       text: JSON.stringify(text),
       mentions: [user.uid],
-    }, "system");
+      ownerType: "system",
+      systemMessageType: SystemDiscussionMessageType.CommonMemberAdded,
+      systemMessageData: {
+        commonId,
+        userId: user.uid,
+        commonType,
+      }
+    });
   }
 };

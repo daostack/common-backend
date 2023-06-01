@@ -1,6 +1,7 @@
 import { discussionMessageDb } from "../../discussion/db";
 import { discussionCollection } from "../../discussion/db/discussion/discussionCollection";
 import { DISCUSSION_PREDEFINED_TYPES } from "../../shared/enums";
+import { SystemDiscussionMessageType } from "../../shared/interfaces";
 import { userDb } from "../../users/db";
 import { getCommonLink } from "../../util";
 import { commonsDb } from "../db/common";
@@ -49,5 +50,12 @@ export const createSystemMessagesOnCommonAboutEdited = async (commonId: string, 
     ownerAvatar: "",
     text: JSON.stringify(text),
     mentions: [user.uid],
-  }, "system");
+    ownerType: "system",
+    systemMessageType: SystemDiscussionMessageType.CommonEdited,
+    systemMessageData: {
+      commonId,
+      commonType,
+      userId: user.uid,
+    }
+  });
 };
