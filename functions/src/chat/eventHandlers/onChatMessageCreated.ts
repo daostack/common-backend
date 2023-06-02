@@ -5,6 +5,7 @@ import { chatChannelDb } from '../db/chatChannel';
 import { FieldValue } from 'firebase-admin/firestore';
 import { chatMessageDb } from '../db/chatMessage';
 import { inboxItemDb } from '../../users/db/inbox';
+import { updateChatChannelUserUniqueStatus } from "../business/updateChatChannelUserUniqueStatus";
 
 export const onChatMessageCreated = async (event: Omit<IEvent, 'type'> & { type: EVENT_TYPES.CHAT_MESSAGE_CREATED }) => {
     const { objectIds } = event;
@@ -32,6 +33,8 @@ export const onChatMessageCreated = async (event: Omit<IEvent, 'type'> & { type:
                 userId: participant,
                 updatedAt: chatMessage.createdAt
             })
+
+            await updateChatChannelUserUniqueStatus(chatMessage, participant);
         }))
 
     }
