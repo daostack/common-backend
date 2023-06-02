@@ -1,9 +1,9 @@
 import { responseExecutor } from '../../util';
-import { commonUpdateDataValidationScheme } from '../../shared/schemas/commonUpdate';
+import { commonUpdateDataValidationScheme } from '../../shared/schemas';
 import { commonsServices } from '../services';
 import { NextFunction, Request, Response } from 'express';
 import { CommonMembersSubcollectionDb } from '../db/commonMembers';
-import { ACTIONS } from '../../shared/enums/governance/ACTIONS';
+import { ACTIONS } from '../../shared/enums';
 import { hasPermission } from '../../users/business';
 import { governanceDb } from '../../governance/db';
 

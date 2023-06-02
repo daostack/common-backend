@@ -1,4 +1,4 @@
-import { COLLECTIONS } from "../enums/COLLECTIONS";
+import { COLLECTIONS } from "../enums";
 
 export interface AuditLog {
     operation: 'DeleteDocument';

@@ -1,8 +1,7 @@
 import { Timestamp } from 'firebase-admin/firestore';
-import { BaseEntity } from '../../../shared/interfaces';
-import { SharedOmit } from '../../../shared/types/SharedOmit';
+import { BaseEntity , ICard } from '../../../shared/interfaces';
+import { SharedOmit } from '../../../shared/types';
 
-import { ICard } from '../../../shared/interfaces/payments/cards/ICard';
 import { CardCollection } from './CardCollection';
 
 /**

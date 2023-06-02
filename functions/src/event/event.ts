@@ -1,30 +1,15 @@
 import { QueryDocumentSnapshot } from 'firebase-admin/firestore';
-import { Common } from '../shared/interfaces/commons/Common';
-import { Discussion } from '../shared/interfaces/discussions/Discussion';
-import { DiscussionMessage } from '../shared/interfaces/discussions/DiscussionMessage';
+import { Common , Discussion , DiscussionMessage , Payment , Proposal , Subscription , IEventData , MemberAdmittance , FundsAllocation , User , AssignCircle , RemoveCircle , CreateCircle , Survey , DeleteCommon } from '../shared/interfaces';
 import { proposalsDb } from '../proposals/db/proposals';
 import { commonsDb } from '../commons/db/common';
 import { subscriptionDb } from '../subscriptions/db';
 import { paymentDb } from '../payments/db/payments';
 import { discussionDb, discussionMessageDb } from '../discussion/db';
-import { NOTIFICATIONS_CONFIG } from '../shared/configs/NOTIFICATIONS_CONFIG';
-import { Payment } from '../shared/interfaces/payments/Payment';
+import { NOTIFICATIONS_CONFIG } from '../shared/configs';
 import { getCommonNotificationModerators } from '../commons/business';
-import { EVENT_TYPES } from '../shared/enums/EVENT_TYPES';
-import { Proposal } from '../shared/interfaces/proposals/Proposal';
-import { Subscription } from '../shared/interfaces/subscriptions/Subscription';
-import { IEventData } from '../shared/interfaces/events/IEventData';
-import { MemberAdmittance } from '../shared/interfaces/governance/proposals/MemberAdmittance';
-import { FundsAllocation } from '../shared/interfaces/governance/proposals/FundsAllocation';
+import { EVENT_TYPES , ACTIONS } from '../shared/enums';
 import { CommonMembersSubcollection } from "../commons/db/commonMembers/CommonMembersSubcollection"
-import { ACTIONS } from '../shared/enums/governance/ACTIONS';
-import { User } from '../shared/interfaces';
 import { userDb } from '../users/db';
-import { AssignCircle } from '../shared/interfaces/governance/proposals/AssignCircle';
-import { RemoveCircle } from '../shared/interfaces/governance/proposals/RemoveCircle';
-import { CreateCircle } from '../shared/interfaces/governance/proposals/CreateCircle';
-import { Survey } from '../shared/interfaces/governance/proposals/Survey';
-import { DeleteCommon } from '../shared/interfaces/governance/proposals/DeleteCommon';
 
 /**
  * [handleUserFilter      - handles adding users to the userFilter of the notification]
@@ -68,7 +53,7 @@ const excludeOwner = (membersId: string[], ownerId: string): string[] => (
  * @param  discussionId           - id of the discussion/proposal
  * @return userFilter             - array of users that should be notified about this comment
  */
-const limitRecipients = async (discussionOwner: string, discussionId: string, discussionMessageOwner: string) => {
+const limitRecipients = async (discussionOwner: string, discussionId: string, discussionMessageOwner?: string) => {
   let users = [], lastDoc = null, didBreak = false;
   const userFilter: string[] = [];
 
@@ -79,7 +64,11 @@ const limitRecipients = async (discussionOwner: string, discussionId: string, di
     // the last doc from which to start counting the next batch of messages
     lastDoc = messages[messages.length - 1];
 
-    users = messages.map(message => (message.data() as DiscussionMessage).ownerId);
+    users = messages.flatMap(message => {
+      const data = (message.data() as DiscussionMessage);
+      if (data.ownerType === 'system') return [];
+      return [data.ownerId];
+    });
 
     // when this is the first comment, users will be empty, discussionOwner should get this notification, if we get here after a few baches, it's fine
     messages.length < NOTIFICATIONS_CONFIG.MESSAGES_LIMIT && users.push(discussionOwner);
@@ -89,6 +78,10 @@ const limitRecipients = async (discussionOwner: string, discussionId: string, di
   } while (userFilter.length <= NOTIFICATIONS_CONFIG.MAX_NOTIFICATIONS_COUNT
   && users.length >= NOTIFICATIONS_CONFIG.MESSAGES_LIMIT
     && !didBreak);
+
+  if (!discussionMessageOwner) {
+    return userFilter;
+  }
 
   return excludeOwner(userFilter, discussionMessageOwner);
 }
@@ -137,7 +130,13 @@ export const eventData: Partial<Record<EVENT_TYPES, IEventData>> = {
       const discussion = (await discussionDb.getDiscussion(discussionId, true));
 
       const discussionOwner = discussion?.ownerId;
-      return await limitRecipients(discussionOwner, discussionId, discussionMessage?.ownerId);
+      return await limitRecipients(
+        discussionOwner,
+        discussionId,
+        discussionMessage.ownerType === "user"
+          ? discussionMessage.ownerId
+          : undefined
+      );
     }
   },
   [EVENT_TYPES.DISCUSSION_CREATED]: {
@@ -306,5 +305,12 @@ export const eventData: Partial<Record<EVENT_TYPES, IEventData>> = {
 
     notifyUserFilter: async (proposal: DeleteCommon) =>
       [proposal.data.args.proposerId],
+  },
+  [EVENT_TYPES.DISCUSSION_DELETED]: {
+    eventObject: async (discussionId: string) =>
+      await discussionDb.unsafe_getDiscussion(discussionId, true) as Discussion,
+
+    notifyUserFilter: async (discussion: Discussion) =>
+      [discussion.ownerId],
   },
 };

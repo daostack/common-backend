@@ -2,10 +2,8 @@ import { Request, Response } from 'express';
 import { UnauthorizedError, NotFoundError, CommonError } from "../../../../util/errors";
 import { paymePayInService } from '../../../services/payme/payIn'
 import { getClientKey, getSellerStoreKey, md5Verification } from '../../../providers/payme/utils';
-import { PAYME_STATUS } from '../../../../shared/enums/payme/STATUSES';
+import { PAYME_STATUS , CONTRIBUTION , CONTRIBUTION_SOURCE_TYPE } from '../../../../shared/enums';
 import { commonsDb } from '../../../../commons/db/common';
-import { CONTRIBUTION } from "../../../../shared/enums/CONTRIBUTION";
-import { CONTRIBUTION_SOURCE_TYPE } from '../../../../shared/enums/CONTRIBUTION_SOURCE_TYPE';
 import { paymePayInProvider } from '../../../providers/payme/payIn';
 import { PaymeDetails } from './updateBuyerTokenStatus';
 import { PaymentsLinksCollection } from '../../../db/payments/paymentLinks/PaymentLinksCollection';

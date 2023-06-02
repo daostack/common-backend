@@ -1,9 +1,8 @@
-import { ERROR_CODES } from "../../../shared/enums/ERROR_CODES";
-import { PROPOSALS } from "../../../shared/enums/governance/PROPOSALS";
-import { Governance } from "../../../shared/interfaces/governance/Governance"
-import { CreateCircleActionArgs } from "../../../shared/schemas/governance/createCircle"
+import { ERROR_CODES , PROPOSALS } from "../../../shared/enums";
+import { Governance } from "../../../shared/interfaces"
+import { CreateCircleActionArgs } from "../../../shared/schemas"
 import { CommonError } from "../../../util/errors"
-import { findGovCircleWithIndex } from '../../../util/helpers/findGovCircleWithIndex';
+import { findGovCircleWithIndex } from '../../../util/helpers';
 
 
 export const validateCreateCircle = (governance: Governance, createCirclePayload: CreateCircleActionArgs) => {

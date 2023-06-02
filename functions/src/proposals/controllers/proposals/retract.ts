@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { object, string } from 'yup';
 import { isCommonMember } from '../../../commons/business';
-import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
+import { PROPOSAL_STATE } from '../../../shared/enums';
 
 import { responseExecutor } from '../../../util';
 import { CommonError } from '../../../util/errors';

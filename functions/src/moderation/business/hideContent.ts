@@ -1,15 +1,15 @@
 import { Timestamp } from 'firebase-admin/firestore';
 
 import { updateEntity } from './updateEntity';
-import { MODERATION_FLAGS } from '../../shared/enums/MODERATION_FLAGS';
-import { HideContentPayload } from '../../shared/types/HideContentPayload';
-import { hideContentDataValidationScheme } from '../../shared/schemas/hideContent';
+import { MODERATION_FLAGS , ACTIONS , MODERATION_TYPES } from '../../shared/enums';
+import { HideContentPayload } from '../../shared/types';
+import { hideContentDataValidationScheme } from '../../shared/schemas';
 import { db } from '../../util';
 import { CommonMembersSubcollectionDb } from '../../commons/db/commonMembers';
-import { ACTIONS } from '../../shared/enums/governance/ACTIONS';
-import { MODERATION_TYPES } from '../../shared/enums/MODERATION_TYPES';
 import { hasPermission } from '../../users/business';
 import { governanceDb } from '../../governance/db';
+import { getItemCommonId } from '../util/items';
+
 import { discussionDb, discussionMessageDb } from '../../discussion/db';
 import { proposalsDb } from '../../proposals/db/proposals';
 
@@ -28,11 +28,11 @@ const checkIfAlreadyHidden = async (itemId: string, itemType: MODERATION_TYPES) 
   }
 }
 
-export const hideContent = async (hideContentPayload: HideContentPayload) => {
+export const hideContent = async (hideContentPayload: HideContentPayload, userId: string) => {
 
-  const validatedHideContentPayload = await hideContentDataValidationScheme.validate(hideContentPayload);
+  const  { itemId, type } = await hideContentDataValidationScheme.validate(hideContentPayload);
 
-  const { itemId, userId, type, commonId } = validatedHideContentPayload;
+  const commonId = await getItemCommonId(itemId, type);
 
   const commonMember = await CommonMembersSubcollectionDb.get({ commonId, userId }, true)
 

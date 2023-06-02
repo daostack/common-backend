@@ -1,6 +1,6 @@
 import { Timestamp } from 'firebase-admin/firestore';
-import { FeedItemFollow } from '../../../shared/interfaces/user/FeedItemFollow';
-import { RecursivePartial } from '../../../shared/utils/RecursivePartial';
+import { FeedItemFollow } from '../../../shared/interfaces';
+import { RecursivePartial } from '../../../shared/utils';
 import { FeedItemFollowsSubcollection } from './FeedItemFollowsSubcollection';
 
 

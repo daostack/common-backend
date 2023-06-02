@@ -1,10 +1,9 @@
 import { Timestamp } from 'firebase-admin/firestore';
 
-import { User } from '../../shared/interfaces/user/User';
+import { User , BaseEntity } from '../../shared/interfaces';
 import { UserCollection } from './UserCollection';
 import { CommonError } from '../../util/errors';
-import { BaseEntity } from '../../shared/interfaces';
-import { DbOperationConfig, setOperation } from '../../util/db/operations';
+import { DbOperationConfig, setOperation } from '../../util/db';
 
 export const addUser = async (
   user: Omit<User, keyof BaseEntity>,

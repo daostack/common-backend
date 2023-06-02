@@ -2,26 +2,19 @@ import * as functions from 'firebase-functions';
 import { Timestamp } from 'firebase-admin/firestore';
 
 import { proposalsDb } from '../db/proposals';
-import { FUNDING_ALLOCATION_STATUS } from '../../shared/enums/FUNDING_ALLOCATION_STATUS';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
-import { FundsAllocation } from '../../shared/interfaces/governance/proposals/FundsAllocation';
+import { FUNDING_ALLOCATION_STATUS , EVENT_TYPES , SELLER_STATUSES , PROPOSALS, PROPOSAL_STATE , CURRENCIES , ENVIRONMENTS } from '../../shared/enums';
+import { FundsAllocation , Proposal } from '../../shared/interfaces';
 import { withdrawBalance } from '../../payments/business/payme/payOut/withdrawBalance';
-import { createEvent } from '../../util/db/eventDbService';
-import { genericWhere } from '../../util/db/genericWhere';
-import { Proposal } from '../../shared/interfaces/proposals/Proposal';
+import { createEvent , genericWhere } from '../../util/db';
 import { ProposalsCollection } from '../db/proposals/ProposalsCollection';
 import { sellerDb } from '../../payments/db/sellers';
 import { getSellers } from '../../payments/providers/payme/payOut/getSellers';
 import { transferFunds } from '../../payments/business/payme/payOut/transferFunds';
 import { getTrusteeStoreKey } from '../../payments/providers/payme/utils';
 import { CommonError, PaymentError } from '../../util/errors';
-import { SELLER_STATUSES } from '../../shared/enums/SELLER_STATUSES';
-import { PROPOSALS, PROPOSAL_STATE } from '../../shared/enums/governance/PROPOSALS';
 import { removeReserve } from '../../commons/business/balance/removeReserve';
 import { addBalance } from '../../commons/business/balance/addBalance';
-import { ALLOCATE_FUNDS_TO } from '../../shared/schemas/governance/fundsAllocation';
-import { CURRENCIES } from '../../shared/enums/CURRENCIES';
-import { ENVIRONMENTS } from '../../shared/enums/ENVIRONMENTS';
+import { ALLOCATE_FUNDS_TO } from '../../shared/schemas';
 
 export const withdrawFundsFromSellerToBankCb = async () => {
 

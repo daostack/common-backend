@@ -1,13 +1,13 @@
-import { ISeller } from '../../../../shared/interfaces/payments/payme/ISeller';
+import { ISeller } from '../../../../shared/interfaces';
 import { sellerDb } from '../../../db/sellers';
 import { BankAccountDetailsDb } from '../../../../payments/db/bankAccountDetails';
-import { NotFoundError } from '../../../../util/errors/NotFoundError';
-import { SELLER_STATUSES } from '../../../../shared/enums/SELLER_STATUSES'
+import { NotFoundError } from '../../../../util/errors';
+import { SELLER_STATUSES } from '../../../../shared/enums'
 
 export const createSellerDraft = async (userId: string): Promise<ISeller> => {
     const bankAccountDetails = await BankAccountDetailsDb.get(userId);
 
-    if (!bankAccountDetails) throw new NotFoundError(`{userId: ${userId}}`, 'bankAccountDetails');
+    if (!bankAccountDetails) throw new NotFoundError(userId, 'bankAccountDetails for user');
 
     const existingSeller = await sellerDb.get({ userId }, false);
 

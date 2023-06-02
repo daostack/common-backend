@@ -1,4 +1,4 @@
-import { INotificationModel } from '../../shared/interfaces/INotificationModel';
+import { INotificationModel } from '../../shared/interfaces';
 import { notifyData } from '../notification';
 import { sendMailDynamicTemplate } from '../utils/mailer';
 

@@ -1,8 +1,7 @@
 import { axios } from '../../../../util/axios';
 import { externalRequestExecutor } from '../../../../util';
-import { ERROR_CODES } from '../../../../shared/enums/ERROR_CODES';
+import { ERROR_CODES , CURRENCIES } from '../../../../shared/enums';
 import { paymeApi } from '../../../../settings';
-import { CURRENCIES } from '../../../../shared/enums/CURRENCIES';
 import { getClientKey } from '../utils'
 
 interface IPaymeRawSeller {

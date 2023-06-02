@@ -1,5 +1,4 @@
-import { ACTIONS } from "../../enums/governance/ACTIONS"
-import { PROPOSALS } from "../../enums/governance/PROPOSALS"
+import { ACTIONS , PROPOSALS } from "../../enums"
 
 export type AllowedActions = { [key in ACTIONS]?: true }
 

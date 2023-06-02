@@ -6,14 +6,12 @@ import { sortByUserNames } from '../utils/sortByUserNames';
 import { userDb } from '../../users/db';
 import { BankAccountDetailsDb } from '../../payments/db/bankAccountDetails';
 import { discussionMessageDb } from '../../discussion/db';
-import { PAYMENT_STATUSES } from '../../shared/enums/PAYMENT_STATUSES';
-import { GENDERS } from '../../shared/enums/GENDERS';
+import { PAYMENT_STATUSES , GENDERS , SUBCOLLECTIONS } from '../../shared/enums';
 import { CommonError } from '../../util/errors';
-import { genericWhere } from '../../util/db/genericWhere';
+import { genericWhere } from '../../util/db';
 import { ProposalsCollection } from '../../proposals/db/proposals/ProposalsCollection';
 import { PaymentsCollection } from '../../payments/db/payments/PaymentsCollection';
 import { db } from '../../settings';
-import { SUBCOLLECTIONS } from '../../shared/enums/COLLECTIONS';
 import { commonsDb } from '../../commons/db/common';
 import { isEmpty } from 'lodash'
 

@@ -4,7 +4,7 @@ import { chatService } from '../services'
 import { NextFunction, Request, Response } from 'express';
 import { chatChannelDb } from '../db/chatChannel';
 import { UnauthorizedError } from '../../util/errors';
-import { link } from '../../shared/schemas/link';
+import { link } from '../../shared/schemas';
 import { userDb } from '../../users/db';
 
 export const sendChatMessageValidationSchema = object({
@@ -41,7 +41,10 @@ export const sendChatMessage = async (req: Request, res: Response, next: NextFun
                 ownerName: user.displayName,
                 ownerAvatar: {
                     title: 'avatar',
-                    url: user.photoURL,
+                    value: {
+                        title: 'avatar',
+                        value: user.photoURL,
+                    },
                 }
             })
 

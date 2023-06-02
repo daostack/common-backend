@@ -1,6 +1,6 @@
 import { ArgumentError, NotFoundError } from '../../../util/errors';
 
-import { Payment } from '../../../shared/interfaces/payments/Payment';
+import { Payment } from '../../../shared/interfaces';
 import { PaymentsCollection } from './PaymentsCollection';
 
 

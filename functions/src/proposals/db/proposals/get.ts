@@ -1,5 +1,5 @@
 import { Transaction } from 'firebase-admin/firestore';
-import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
+import { Proposal } from '../../../shared/interfaces';
 import { ProposalsCollection } from './ProposalsCollection';
 import { ArgumentError, NotFoundError } from '../../../util/errors';
 

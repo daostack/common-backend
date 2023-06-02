@@ -1,10 +1,9 @@
 import { v4 } from 'uuid';
 import { Timestamp } from 'firebase-admin/firestore';
 
-import { Discussion } from '../../../shared/interfaces/discussions/Discussion';
-import { SharedOmit } from '../../../shared/types/SharedOmit';
+import { Discussion } from '../../../shared/interfaces';
+import { SharedOmit , OmittedDiscussionCreationProperties } from '../../../shared/types';
 import { discussionCollection } from './discussionCollection';
-import { OmittedDiscussionCreationProperties } from '../../../shared/types/OmittedDiscussionCreationProperties';
 
 /**
  * Add the id to the passed discussion object and
@@ -19,6 +18,7 @@ export const addDiscussion = async (discussion: SharedOmit<Discussion, OmittedDi
     id: v4(),
     createdAt: Timestamp.fromDate(new Date()),
     updatedAt: Timestamp.fromDate(new Date()),
+    isDeleted: false,
     lastMessage: Timestamp.fromDate(new Date()),
     messageCount: 0,
     followers: [],

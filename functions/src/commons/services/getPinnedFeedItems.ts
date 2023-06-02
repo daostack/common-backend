@@ -1,4 +1,4 @@
-import { CommonFeedObject } from "../../shared/interfaces/commons/CommonFeedObject";
+import { CommonFeedObject } from "../../shared/interfaces";
 import { commonsDb } from "../db/common";
 import { isDefined } from "../../util/isDefined";
 import { commonFeedDb } from "../db/commonFeed";

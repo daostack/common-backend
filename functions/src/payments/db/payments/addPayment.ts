@@ -1,9 +1,8 @@
 
 import { v4 } from 'uuid';
 import { Timestamp } from 'firebase-admin/firestore';
-import { BaseEntity } from '../../../shared/interfaces';
-import { SharedOmit } from '../../../shared/types/SharedOmit';
-import { Payment } from '../../../shared/interfaces/payments/Payment';
+import { BaseEntity , Payment } from '../../../shared/interfaces';
+import { SharedOmit } from '../../../shared/types';
 import { PaymentsCollection } from './PaymentsCollection';
 
 /**

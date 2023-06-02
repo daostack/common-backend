@@ -1,0 +1,1 @@
+export { onDiscussionDeleted } from './onDiscussionDeleted';

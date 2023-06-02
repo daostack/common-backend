@@ -1,6 +1,5 @@
 import { v4 } from "uuid"
-import { User } from "../../shared/interfaces"
-import { CommonMember } from "../../shared/interfaces/commons/CommonMember"
+import { User , CommonMember } from "../../shared/interfaces"
 import { Timestamp } from 'firebase-admin/firestore';
 
 interface Options {

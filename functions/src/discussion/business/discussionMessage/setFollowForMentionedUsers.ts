@@ -1,6 +1,7 @@
+import { inboxItemDb } from "../../../users/db/inbox";
 import { isCommonMember } from "../../../commons/business";
 import { commonFeedDb } from "../../../commons/db/commonFeed";
-import { DiscussionMessage } from "../../../shared/interfaces/discussions/DiscussionMessage";
+import { DiscussionMessage } from "../../../shared/interfaces";
 import { feedItemFollowsDb } from "../../../users/db/feedItemFollows";
 import { discussionDb } from "../../db";
 
@@ -13,15 +14,25 @@ export const setFollowForMentionedUsers = async (discussionMessage: DiscussionMe
 
     await Promise.all(mentions.map(async (userId) => {
         try {
-            await isCommonMember(userId, discussionMessage.commonId, true);
+            await isCommonMember(discussionMessage.commonId, userId, true);
             
-            await feedItemFollowsDb.add({
+            const follow = await feedItemFollowsDb.add({
                 type: feedObject.data.type,
                 feedItemId: feedObject.id,
                 emailSubscribed: true,
                 pushSubscribed: true,
                 commonId: discussionMessage.commonId,
             }, userId)
+
+            if (follow) {
+                await inboxItemDb.add({
+                    type: 'FeedItemFollow',
+                    itemId: follow.id,
+                    userId,
+                    updatedAt: feedObject.updatedAt
+                })
+            }
+
         } catch (err) {
             logger.error("user mentioned is not a common member", err);
         }

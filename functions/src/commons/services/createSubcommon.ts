@@ -1,19 +1,16 @@
-import { createEvent } from '../../util/db/eventDbService';
-import { EVENT_TYPES } from '../../shared/enums/EVENT_TYPES';
+import { createEvent } from '../../util';
+import { EVENT_TYPES , COMMON_REGISTERED , COMMON_STATE , CURRENCIES } from '../../shared/enums';
 import { commonsDb } from '../db/common';
 
-import { COMMON_REGISTERED } from '../../shared/enums/COMMON_REGISTERED';
-import { COMMON_STATE } from '../../shared/enums/COMMON_STATE';
 import { validatedAnCreateGovernance } from '../../governance/business/validatedAnCreateGovernance';
 
 import { addCommonMember } from '../business';
 import { CommonMembersSubcollection } from '../db/commonMembers/CommonMembersSubcollection';
-import { CreateSubCommonPayload } from '../../shared/schemas/createSubCommon';
+import { CreateSubCommonPayload } from '../../shared/schemas';
 import { governanceService } from '../../governance/services';
-import { findGovCircleWithIndex } from '../../util/helpers/findGovCircleWithIndex';
+import { findGovCircleWithIndex } from '../../util/helpers';
 import { governanceDb } from '../../governance/db';
-import { CURRENCIES } from '../../shared/enums/CURRENCIES';
-import { getProjectTemplate } from '../../util/templates/projectTemplate';
+import { getProjectTemplate } from '../../util/templates';
 
 
 export const createSubcommon = async (payload: CreateSubCommonPayload) => {

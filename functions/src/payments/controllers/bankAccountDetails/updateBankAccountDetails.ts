@@ -1,11 +1,10 @@
 import { responseExecutor } from '../../../util';
-import { NotFoundError } from '../../../util/errors';
-import { bankAccountDetailsValidationSchema } from '../../../shared/schemas/bankAccounts';
+import { NotFoundError, CommonError } from '../../../util/errors';
+import { bankAccountDetailsValidationSchema } from '../../../shared/schemas';
 import { BankAccountDetailsDb } from '../../db/bankAccountDetails';
 import { bankAccountDetailsService } from '../../services/bankAccountDetails/index';
 import { sellerDb } from '../../db/sellers';
-import { SELLER_STATUSES } from '../../../shared/enums/SELLER_STATUSES';
-import { CommonError } from '../../../util/errors';
+import { SELLER_STATUSES } from '../../../shared/enums';
 import { NextFunction, Request, Response } from 'express';
 
 export const updateBankAccountDetails = async (req: Request, res: Response, next: NextFunction) =>

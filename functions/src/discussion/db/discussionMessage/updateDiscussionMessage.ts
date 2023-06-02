@@ -1,6 +1,6 @@
 import { Timestamp } from 'firebase-admin/firestore';
 import { discussionMessageCollection } from './index';
-import { DiscussionMessage } from '../../../shared/interfaces/discussions/DiscussionMessage';
+import { DiscussionMessage } from '../../../shared/interfaces';
 import { NotFoundError } from '../../../util/errors';
 
 export const updateDiscussionMessage = async (discussionMessageId: string, update: Partial<DiscussionMessage>) => {

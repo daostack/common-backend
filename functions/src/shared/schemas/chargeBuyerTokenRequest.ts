@@ -1,5 +1,5 @@
 import * as yup from 'yup';
-import { CURRENCIES } from "../enums/CURRENCIES";
+import { CURRENCIES } from "../enums";
 
 export const chargeBuyerTokenRequestValidationSchema = yup.object({
 

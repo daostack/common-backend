@@ -1,4 +1,4 @@
-import { ENVIRONMENTS } from '../enums/ENVIRONMENTS';
+import { ENVIRONMENTS } from '../enums';
 
 export interface Env {
   environment: ENVIRONMENTS;

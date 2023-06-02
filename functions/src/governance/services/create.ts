@@ -1,5 +1,4 @@
-import { Governance } from '../../shared/interfaces/governance/Governance';
-import { BaseEntity } from '../../shared/interfaces';
+import { Governance , BaseEntity } from '../../shared/interfaces';
 import { governanceDb } from '../db';
 import { commonsDb } from '../../commons/db/common';
 

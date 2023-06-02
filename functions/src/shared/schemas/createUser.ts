@@ -1,6 +1,10 @@
-import { string, InferType, object, boolean } from 'yup';
+import { string, InferType, object } from 'yup';
 
 export const createUserValidationSchema = object({
+    uid: string().required(),
+
+    email: string().default(''),
+
     photoURL: string()
         .url()
         .required(),
@@ -18,8 +22,6 @@ export const createUserValidationSchema = object({
     intro: string().default(''),
 
     provider: string(),
-
-    test: boolean()
 });
 
 export type CreateUser = InferType<typeof createUserValidationSchema>

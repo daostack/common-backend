@@ -1,8 +1,8 @@
 import { governanceDb } from "../../../governance/db"
-import { PROPOSALS } from "../../../shared/enums/governance/PROPOSALS"
-import { Weight } from "../../../shared/interfaces/governance/proposals/BaseProposal"
+import { PROPOSALS } from "../../../shared/enums"
+import { Weight } from "../../../shared/interfaces"
 import { CommonError } from "../../../util/errors"
-import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex"
+import { findGovCircleWithIndex } from "../../../util/helpers"
 
 export async function getProposalTypeWeights(
   type: PROPOSALS,

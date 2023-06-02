@@ -1,6 +1,6 @@
-import { PROPOSALS } from "../../../enums/governance/PROPOSALS"
+import { PROPOSALS } from "../../../enums"
 import { BaseProposal } from "./BaseProposal"
-import { SurveyArgs } from "../../../schemas/governance/survey"
+import { SurveyArgs } from "../../../schemas"
 import { Timestamp } from 'firebase-admin/firestore';
 
 export interface Survey extends BaseProposal {

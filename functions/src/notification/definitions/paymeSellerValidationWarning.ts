@@ -1,5 +1,5 @@
-import { env } from "../../shared/configs/env";
-import { EMAIL_TEMPLATE_IDS } from "../../shared/enums/EMAIL_TEMPLATES";
+import { env } from "../../shared/configs";
+import { EMAIL_TEMPLATE_IDS } from "../../shared/enums";
 import { User, IDynamicTemplateArgs } from "../../shared/interfaces";
 import { userDb } from "../../users/db";
 

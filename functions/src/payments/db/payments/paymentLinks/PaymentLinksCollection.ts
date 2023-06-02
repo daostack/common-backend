@@ -1,6 +1,6 @@
 import { db } from '../../../../util';
-import { COLLECTIONS } from '../../../../shared/enums/COLLECTIONS';
-import { PaymentLink } from '../../../../shared/interfaces/payments/PaymentLink';
+import { COLLECTIONS } from '../../../../shared/enums';
+import { PaymentLink } from '../../../../shared/interfaces';
 
 
 export const PaymentsLinksCollection = db.collection(COLLECTIONS.PaymentLinks)

@@ -23,7 +23,7 @@ export const createChatChannel = async (req: Request, res: Response, next: NextF
                 userId,
                 name,
                 description,
-                participants: new Set([...participants, userId]),
+                participants: [...new Set([...participants, userId])],
             });
 
             return await chatService.createChatChannel(validated);

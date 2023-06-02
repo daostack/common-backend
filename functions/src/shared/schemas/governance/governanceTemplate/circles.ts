@@ -1,5 +1,5 @@
 import { object, string, array, InferType, number } from 'yup';
-import { CIRCLE_TYPES } from '../../../interfaces/governance/Circles';
+import { CIRCLE_TYPES } from '../../../interfaces';
 import { actions } from './actions';
 import {
     allowedProposals,
@@ -23,6 +23,6 @@ export const circle = object({
 
 export const circles = array().of(circle).min(1).max(32).required()
 
-export interface Circle extends InferType<typeof circle> { }
+export interface CircleCreate extends InferType<typeof circle> { }
 
-export interface Circles extends InferType<typeof circles> { }
+export interface CirclesCreate extends InferType<typeof circles> { }

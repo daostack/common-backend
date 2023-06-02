@@ -1,6 +1,6 @@
 import { responseExecutor } from '../../../util';
 import { AlreadyExistsError } from '../../../util/errors';
-import { bankAccountDetailsValidationSchema } from '../../../shared/schemas/bankAccounts';
+import { bankAccountDetailsValidationSchema } from '../../../shared/schemas';
 import { bankAccountDetailsService } from '../../services/bankAccountDetails'
 import { BankAccountDetailsDb } from '../../db/bankAccountDetails';
 import { NextFunction, Request, Response } from 'express';

@@ -1,7 +1,6 @@
-import { GovernanceTemplate } from "../../shared/schemas/governance/governanceTemplate/governanceTemplate";
-import { Proposals } from "../../shared/schemas/governance/governanceTemplate/proposals";
+import { GovernanceTemplate } from "../../shared/schemas"
 
-export const getProjectTemplate = () => {
+export const getProjectTemplate = (): GovernanceTemplate => {
   return {
     circles: [
       {
@@ -95,7 +94,9 @@ export const getProjectTemplate = () => {
           RECEIVE_REPORT_PROPOSAL_NOTIFICATION: true,
           UPDATE_COMMON: true,
           CREATE_SUBCOMMON: true,
-          CREATE_PROJECT: true
+          CREATE_PROJECT: true,
+          PIN_OR_UNPIN_FEED_ITEMS: true,
+          INVITE_TO_CIRCLE: true
         },
         allowedProposals: {
           ASSIGN_CIRCLE: [1, 2],
@@ -194,6 +195,6 @@ export const getProjectTemplate = () => {
         local: {},
         limitations: {}
       }
-    } as Partial<Proposals>
-  } as GovernanceTemplate
+    }
+  }
 }

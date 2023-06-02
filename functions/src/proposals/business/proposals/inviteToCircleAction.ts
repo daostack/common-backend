@@ -4,11 +4,11 @@ import { object, string, date, InferType } from "yup";
 import { commonsDb } from "../../../commons/db/common";
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers";
 import { governanceDb } from "../../../governance/db";
-import { EVENT_TYPES } from "../../../shared/enums/EVENT_TYPES";
-import { INVITATION_STATUS, INVITATION_TYPES } from "../../../shared/interfaces/invitations/Invitation";
-import { createEvent } from "../../../util/db/eventDbService";
+import { EVENT_TYPES } from "../../../shared/enums";
+import { INVITATION_STATUS, INVITATION_TYPES } from "../../../shared/interfaces";
+import { createEvent } from "../../../util/db";
 import { CommonError } from "../../../util/errors";
-import { findGovCircleWithIndex } from "../../../util/helpers/findGovCircleWithIndex";
+import { findGovCircleWithIndex } from "../../../util/helpers";
 import { invitationsDb } from "../../db/invitations";
 
 export const circleInvitationActionArgs = object({

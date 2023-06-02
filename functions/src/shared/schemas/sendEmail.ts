@@ -1,5 +1,5 @@
 import { string, object } from 'yup';
-import { CLIENT_EMAIL_TYPES } from '../enums/CLIENT_EMAIL_TYPES';
+import { CLIENT_EMAIL_TYPES } from '../enums';
 
 export const sendEmailValidationSchema = object({
         senderEmail: string()

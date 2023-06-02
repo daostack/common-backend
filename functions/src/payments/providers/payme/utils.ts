@@ -1,7 +1,6 @@
 import crypto from 'crypto';
-import { API_KEYS } from '../../../shared/enums/API_KEYS';
+import { API_KEYS , ENVIRONMENTS } from '../../../shared/enums';
 import { getSecret } from '../../../settings';
-import { ENVIRONMENTS } from '../../../shared/enums/ENVIRONMENTS';
 
 export const getSellerStoreKey = async (): Promise<string> => await getSecret(API_KEYS.STORE_KEY);
 

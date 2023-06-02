@@ -1,5 +1,5 @@
 import { BaseEntity } from './BaseEntity';
-import { VOTE_OUTCOME } from '../enums/VOTE_OUTCOME';
+import { VOTE_OUTCOME } from '../enums';
 
 export interface Vote extends BaseEntity {
     /**

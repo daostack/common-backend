@@ -5,7 +5,7 @@ import { NextFunction, Request, Response } from 'express';
 import { isEmpty } from 'lodash';
 import { checkLeaveCommonErrors, LEAVE_COMMON_ERRORS } from '../../commons/business/checkLeaveCommonErrors';
 import { db } from '../../settings';
-import { SUBCOLLECTIONS } from '../../shared/enums/COLLECTIONS';
+import { SUBCOLLECTIONS } from '../../shared/enums';
 import { CommonError } from '../../util/errors';
 
 export const markAsDeleted = async (req: Request, res: Response, next: NextFunction) => {

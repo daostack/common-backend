@@ -1,10 +1,8 @@
 import { db } from "../settings";
-import { COLLECTIONS, SUBCOLLECTIONS } from "../shared/enums/COLLECTIONS";
+import { COLLECTIONS, SUBCOLLECTIONS , DISCUSSION_PREDEFINED_TYPES } from "../shared/enums";
 import { Timestamp } from "firebase-admin/firestore";
 import { v4 } from "uuid";
-import { DISCUSSION_PREDEFINED_TYPES } from "../shared/enums/DISCUSSION";
-import { Common } from "../shared/interfaces/commons/Common";
-import { FeedObjectTypes } from "../shared/interfaces/commons/CommonFeedObject";
+import { Common , FeedObjectTypes } from "../shared/interfaces";
 
 /**
  * Adds a nullable vote for members who didn't case a vote to finalized proposals

@@ -1,8 +1,8 @@
 import { Timestamp } from 'firebase-admin/firestore';
 import { isNil } from 'lodash';
-import { ChatMessageUserStatus } from '../../../shared/interfaces/chat/ChatMessageUserStatus';
+import { ChatMessageUserStatus } from '../../../shared/interfaces';
 import { db } from '../../../settings';
-import { SUBCOLLECTIONS } from '../../../shared/enums/COLLECTIONS';
+import { SUBCOLLECTIONS } from '../../../shared/enums';
 
 export type ChatMessageUpdate = Pick<ChatMessageUserStatus, 'seen' | 'seenAt' | 'updatedAt'>
 

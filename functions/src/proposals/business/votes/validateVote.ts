@@ -2,10 +2,9 @@ import { isCommonMember } from '../../../commons/business';
 import { CommonError } from '../../../util/errors';
 import { proposalsDb } from '../../db/proposals';
 import { isExpired } from '..';
-import { PROPOSAL_STATE } from '../../../shared/enums/governance/PROPOSALS';
+import { PROPOSAL_STATE , ACTIONS } from '../../../shared/enums';
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
 import { hasPermission } from '../../../users/business';
-import { ACTIONS } from '../../../shared/enums/governance/ACTIONS';
 import { governanceDb } from '../../../governance/db';
 import { generateCirclesDataForCommonMember } from '../../../commons/business/generateCirclesDataForCommonMember';
 

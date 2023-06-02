@@ -1,9 +1,8 @@
 
 import { Timestamp } from 'firebase-admin/firestore';
-import { ISeller } from '../../../shared/interfaces/payments/payme/ISeller';
+import { ISeller , BaseEntity } from '../../../shared/interfaces';
 import { SellersCollection } from './SellersCollection';
 import { v4 } from 'uuid'
-import { BaseEntity } from '../../../shared/interfaces';
 
 export const addSeller = async (seller: Omit<ISeller, keyof BaseEntity>): Promise<ISeller> => {
   const sellerDoc: ISeller = {

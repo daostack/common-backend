@@ -1,9 +1,9 @@
 import { Timestamp, Transaction } from 'firebase-admin/firestore';
 
-import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
+import { Proposal } from '../../../shared/interfaces';
 import { getProposal } from './get';
 import { ProposalsCollection } from './ProposalsCollection';
-import { RecursivePartial } from '../../../shared/utils/RecursivePartial';
+import { RecursivePartial } from '../../../shared/utils';
 
 
 type UpdatableProposalFields = RecursivePartial<Pick<Proposal, 'data' | 'votes' | 'state' | 'data' | 'approvalDate' | 'updatedAt'>>

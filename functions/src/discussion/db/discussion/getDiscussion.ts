@@ -1,6 +1,5 @@
-import { ArgumentError } from '../../../util/errors';
-import { Discussion } from '../../../shared/interfaces/discussions/Discussion';
-import { NotFoundError } from '../../../util/errors';
+import { ArgumentError, NotFoundError } from '../../../util/errors';
+import { Discussion } from '../../../shared/interfaces';
 import { discussionCollection } from './discussionCollection';
 
 
@@ -9,9 +8,9 @@ async function getDiscussion(discussionId: string, throws: false): Promise<Discu
 async function getDiscussion(discussionId: string, throws: boolean) {
   if (!discussionId) throw new ArgumentError('discussionId', discussionId)
 
-  // The discussion must not have deletedAt
   const discussion = await discussionCollection
       .where('id', '==', discussionId)
+      .where('isDeleted', '==', false)
       .get()
       .then((querySnapshot) => {
           if (querySnapshot.empty) return null
@@ -25,4 +24,22 @@ async function getDiscussion(discussionId: string, throws: boolean) {
   return discussion?.data()
 }
 
-export { getDiscussion };
+async function unsafe_getDiscussion(discussionId: string, throws: boolean) {
+    if (!discussionId) throw new ArgumentError('discussionId', discussionId)
+  
+    const discussion = await discussionCollection
+        .where('id', '==', discussionId)
+        .get()
+        .then((querySnapshot) => {
+            if (querySnapshot.empty) return null
+            else return querySnapshot.docs[0]
+        })
+  
+    if (throws === true && discussion === null) {
+        throw new NotFoundError(discussionId, 'discussion')
+    }
+  
+    return discussion?.data()
+  }
+
+export { getDiscussion, unsafe_getDiscussion };

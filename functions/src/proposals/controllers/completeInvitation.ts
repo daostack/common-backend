@@ -2,7 +2,7 @@ import dayjs from 'dayjs';
 import { Request, Response, NextFunction } from 'express';
 import { boolean, object, string } from 'yup';
 import { isCommonMember } from '../../commons/business';
-import { INVITATION_STATUS, INVITATION_TYPES } from '../../shared/interfaces/invitations/Invitation';
+import { INVITATION_STATUS, INVITATION_TYPES } from '../../shared/interfaces';
 import { responseExecutor } from '../../util';
 import { CommonError } from '../../util/errors';
 import { invitationsDb } from '../db/invitations';

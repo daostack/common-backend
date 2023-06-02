@@ -1,7 +1,6 @@
 import { db } from "../settings";
-import { COLLECTIONS } from "../shared/enums/COLLECTIONS";
-import { PROPOSALS } from "../shared/enums/governance/PROPOSALS";
-import { Governance } from "../shared/interfaces/governance/Governance";
+import { COLLECTIONS , PROPOSALS } from "../shared/enums";
+import { Governance } from "../shared/interfaces";
 
 const migration = async () => {
 

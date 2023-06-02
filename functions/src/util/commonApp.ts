@@ -7,7 +7,8 @@ import {
   ipMiddleware,
   requestLoggingMiddleware,
   routeBasedMiddleware,
-  sessions
+  sessions,
+  expressCoverageMiddleware
 } from './middleware';
 
 export const commonRouter = express.Router;
@@ -33,6 +34,10 @@ export const commonApp = (router?: express.Router, options?: ICommonAppOptions):
   app.use(cors({
     origin: true
   }));
+
+  if (process.env.V8_COVERAGE) {
+    app.use(expressCoverageMiddleware);
+  }
 
   app.use(routeBasedMiddleware(authenticate, {
     exclude: options?.unauthenticatedRoutes || []

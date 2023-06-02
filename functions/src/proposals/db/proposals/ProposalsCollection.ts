@@ -1,6 +1,6 @@
 import { db } from '../../../util';
-import { COLLECTIONS } from '../../../shared/enums/COLLECTIONS';
-import { Proposal } from '../../../shared/interfaces/proposals/Proposal';
+import { COLLECTIONS } from '../../../shared/enums';
+import { Proposal } from '../../../shared/interfaces';
 
 
 export const ProposalsCollection = db.collection(COLLECTIONS.Proposals)

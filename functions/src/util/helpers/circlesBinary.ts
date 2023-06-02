@@ -1,4 +1,4 @@
-import { CircleIndex } from "../../shared/interfaces/governance/Circles";
+import { CircleIndex } from "../../shared/interfaces";
 import { circleIndexGuard } from "../circleIndexGuard";
 import { CommonError } from "../errors";
 

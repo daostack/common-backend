@@ -1,13 +1,15 @@
-import * as yup from 'yup';
-import { VOTE_OUTCOME } from '../enums/VOTE_OUTCOME';
+import { object, string, mixed, InferType } from 'yup';
+import { VOTE_OUTCOME } from '../enums';
 
-export const createVoteValidationScheme = yup.object({
-  voterId: yup.string()
+export const createVoteValidationScheme = object({
+  voterId: string()
     .required(),
 
-  proposalId: yup.string()
+  proposalId: string()
     .uuid()
     .required(),
 
-  outcome: yup.mixed<VOTE_OUTCOME>().oneOf(Object.values(VOTE_OUTCOME)).required()
+  outcome: mixed<VOTE_OUTCOME>().oneOf(Object.values(VOTE_OUTCOME)).required()
 }).noUnknown(true);
+
+export type CreateVoteArgs = InferType<typeof createVoteValidationScheme>

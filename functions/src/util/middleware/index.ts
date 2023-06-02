@@ -1,6 +1,8 @@
-export { requestLoggingMiddleware } from './requestLoggingMiddleware';
-export { routeBasedMiddleware } from './routeBasedMiddleware';
-export { errorHandling } from './errorHandlingMiddleware';
-export { authenticate } from './authenticateMiddleware';
-export { sessions } from './sessionMiddleware';
-export { ipMiddleware } from './ipMiddleware';
+export * from './authenticateMiddleware';
+export * from './errorHandlingMiddleware';
+export * from './ipMiddleware';
+export * from './requestLoggingMiddleware';
+export * from './routeBasedMiddleware';
+export * from './sessionMiddleware';
+export * from './coverageMiddleware';
+export * from './runTriggerMiddlewares';

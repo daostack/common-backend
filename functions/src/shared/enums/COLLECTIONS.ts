@@ -34,4 +34,5 @@ export enum SUBCOLLECTIONS {
     FeedItemFollows = 'feedItemFollows',
     ChatMessages = 'chatMessages',
     ChatMessagesUserUnique = 'chatMessagesUserUnique',
+    Inbox= 'inbox'
 }

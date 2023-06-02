@@ -1,6 +1,6 @@
 import { Timestamp } from 'firebase-admin/firestore';
 import { discussionCollection } from './discussionCollection';
-import { Discussion } from '../../../shared/interfaces/discussions/Discussion';
+import { Discussion } from '../../../shared/interfaces';
 import { NotFoundError } from '../../../util/errors';
 
 type UpdateDiscussionPayload = Partial<
@@ -16,8 +16,9 @@ export const updateDiscussion = async (discussionId: string, update: UpdateDiscu
 
   const discussionRef = discussionCollection.doc(discussionId)
   const discussionSnapshot = await discussionRef.get()
+  const discussion = discussionSnapshot.data();
 
-  if (!discussionSnapshot.exists) throw new NotFoundError(discussionId, 'discussion')
+  if (!discussionSnapshot.exists || discussion?.isDeleted) throw new NotFoundError(discussionId, 'discussion')
 
   await discussionRef.set(discussionUpdated, { merge: true });
 

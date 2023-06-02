@@ -1,4 +1,4 @@
-import { ISeller } from '../../../shared/interfaces/payments/payme/ISeller';
+import { ISeller } from '../../../shared/interfaces';
 import { ArgumentError, CommonError } from '../../../util/errors';
 
 import { SellersCollection } from './SellersCollection';

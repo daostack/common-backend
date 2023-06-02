@@ -1,8 +1,7 @@
 import { commonsDb } from "../../commons/db/common";
 import { proposalsDb } from "../../proposals/db/proposals";
-import { EVENT_TYPES } from "../../shared/enums/EVENT_TYPES";
-import { Common } from "../../shared/interfaces/commons/Common";
-import { FundsAllocation } from "../../shared/interfaces/governance/proposals/FundsAllocation";
+import { EVENT_TYPES } from "../../shared/enums";
+import { Common , FundsAllocation } from "../../shared/interfaces";
 import { userDb } from "../../users/db";
 
 

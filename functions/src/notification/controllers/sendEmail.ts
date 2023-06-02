@@ -1,9 +1,8 @@
-import { env } from '../../shared/configs/env';
+import { env } from '../../shared/configs';
 import { responseExecutor } from '../../util/responseExecutor';
-import { sendEmailValidationSchema } from '../../shared/schemas/sendEmail';
-import { EMAIL_TEMPLATE_IDS } from '../../shared/enums/EMAIL_TEMPLATES';
-import { CLIENT_EMAIL_TYPES } from '../../shared/enums/CLIENT_EMAIL_TYPES';
-import { IDynamicTemplateArgs } from '../../shared/interfaces/ISendTemplatedEmailData';
+import { sendEmailValidationSchema } from '../../shared/schemas';
+import { EMAIL_TEMPLATE_IDS , CLIENT_EMAIL_TYPES } from '../../shared/enums';
+import { IDynamicTemplateArgs } from '../../shared/interfaces';
 import { sendMailDynamicTemplate } from '../utils/mailer';
 import { NextFunction, Request, Response } from 'express';
 

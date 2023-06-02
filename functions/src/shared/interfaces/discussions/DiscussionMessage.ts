@@ -1,26 +1,20 @@
-import { Timestamp } from 'firebase-admin/firestore';
-import { Link } from '../../schemas/link';
-import { BaseEntity } from '../BaseEntity';
+import { Timestamp } from "firebase-admin/firestore";
+import { Link } from "../../schemas";
+import { BaseEntity } from "../BaseEntity";
 
-import { Moderation } from '../Moderation';
-import { DiscussionMessageTag } from './DiscussionMessageTag'
+import { Moderation } from "../Moderation";
+import { DiscussionMessageTag } from "./DiscussionMessageTag";
 
-export interface DiscussionMessage extends BaseEntity {
-
+export type DiscussionMessage = BaseEntity & {
   /**
    * ID of the common which is associated with the parent discussion of this message
    */
   commonId: string;
 
   /**
-   * ID of the parent discussion of this message, could be a Discussion ID, or a Proposal ID 
+   * ID of the parent discussion of this message, could be a Discussion ID, or a Proposal ID
    */
   discussionId: string;
-
-  /**
-   * The ID of the creator of the message
-   */
-  ownerId: string;
 
   /**
    * The name of the creator of the message
@@ -62,4 +56,17 @@ export interface DiscussionMessage extends BaseEntity {
   editedAt?: Timestamp;
 
   mentions: string[];
-}
+
+  isSystemMessage?: boolean;
+} & (
+    | {
+        /**
+         * The ID of the creator of the message
+         */
+        ownerId: string;
+        ownerType: "user";
+      }
+    | {
+        ownerType: "system";
+      }
+  );

@@ -3,7 +3,7 @@ import { responseExecutor } from '../../util/responseExecutor';
 import { usersService } from '../services';
 import { NextFunction, Request, Response } from 'express';
 import { Timestamp } from 'firebase-admin/firestore';
-import { ArgumentError } from '../../util/errors/ArgumentError';
+import { ArgumentError } from '../../util/errors';
 
 export const getInbox = async (req: Request, res: Response, next: NextFunction) => {
       await responseExecutor(

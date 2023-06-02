@@ -95,6 +95,10 @@ export enum EVENT_TYPES {
     PROPOSAL_REPORTED = 'proposalReported',
     DISCUSSION_REPORTED = 'discussionReported',
 
+    //deletion
+    DISCUSSION_DELETED = 'discussionDeleted',
+    COMMON_FEED_ITEM_DELETED = 'commonFeedItemFeleted',
+
     USER_COMPLETED_SUPPORTERS_FLOW = 'userCompletedSupportersFlow',
 
     PROJECT_CREATED = 'projectCreated',
@@ -112,4 +116,9 @@ export enum EVENT_TYPES {
     NEW_FEED_ITEM_CREATED = 'newFeedItemCreated',
 
     CHAT_MESSAGE_CREATED = 'chatMessageCreated',
+
+    USER_FOLLOWED_FEED_ITEM = 'userFollowedFeedItem',
+    USER_UNFOLLOWED_FEED_ITEM = 'userUnfollowedFeedItem',
+    USER_ADDED_TO_CHAT_CHANNEL = 'userAddedToChatChannel',
+    USER_REMOVED_FROM_CHAT_CHANNEL = 'userRemovedFromChatChannel',
 }

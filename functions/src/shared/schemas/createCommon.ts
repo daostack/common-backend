@@ -26,8 +26,7 @@ export const createCommonDataValidationScheme = object({
 
   searchable: boolean().default(false),
 
-  // If gov becomes dynamic, false will be an option
-  useTemplate: boolean().oneOf([true]).required(),
+  useTemplate: boolean().required(),
 
   unstructuredRules: array().of(unstructuredRule).max(32).default([]),
 

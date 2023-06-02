@@ -1,9 +1,8 @@
-import { CURRENCIES } from "../../../enums/CURRENCIES";
-import {
+import { CURRENCIES ,
     NOTIFICATION_TYPE,
     SALE_STATUS,
     PAYME_STATUS
-} from '../../../enums/payme/STATUSES';
+} from "../../../enums";
 
 
 export interface IPaymeCallbackUpdate {

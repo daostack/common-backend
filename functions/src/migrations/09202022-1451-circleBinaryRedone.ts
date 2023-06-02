@@ -1,17 +1,16 @@
 // https://github.com/daostack/common-backend/pull/1451
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-nocheck
 import { commonsDb } from "../commons/db/common"
 import { CommonMembersSubcollection } from "../commons/db/commonMembers/CommonMembersSubcollection"
 import { GovernanceCollection } from "../governance/db/GovernanceCollection"
 import { ProposalsCollection } from "../proposals/db/proposals/ProposalsCollection"
 import { db } from "../settings"
-import { numberToBinary } from "../util/helpers/circlesBinary"
+import { numberToBinary } from "../util/helpers"
 import { FieldValue } from 'firebase-admin/firestore'
-import { PROPOSALS } from "../shared/enums/governance/PROPOSALS"
-import { GlobalDefinition } from '../shared/interfaces/governance/proposals/BaseProposal'
-import { MemberAdmittance } from "../shared/interfaces/governance/proposals/MemberAdmittance"
+import { PROPOSALS } from "../shared/enums"
+import { GlobalDefinition , MemberAdmittance , GovDefinitionAssignCircle } from '../shared/interfaces'
 import { circleIndexGuard } from "../util/circleIndexGuard"
-import { GovDefinitionAssignCircle } from "../shared/interfaces/governance/proposals"
 
 /**
  * -- Governance and Proposals
@@ -157,7 +156,7 @@ const governanceMigration = async () => {
                                                         circles: {
                                                             bin: circlesBin,
                                                             map: Object.entries(governance.circles).reduce(
-                                                                (prev, [key, circle], index) => {
+                                                                (prev, [_key, circle], index) => {
                                                                     if (circlesBinArray[index]) return { ...prev, [index]: circle.id }
                                                                     else return prev
                                                                 }, {}

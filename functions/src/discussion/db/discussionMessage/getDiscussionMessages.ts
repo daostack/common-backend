@@ -1,5 +1,5 @@
 
-import { DiscussionMessage } from '../../../shared/interfaces/discussions/DiscussionMessage';
+import { DiscussionMessage } from '../../../shared/interfaces';
 import { getDiscussionMessagsSnapshot } from './getDiscussionMessagsSnapshot';
 
 
