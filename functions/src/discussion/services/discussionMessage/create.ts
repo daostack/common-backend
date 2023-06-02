@@ -23,8 +23,9 @@ export const createDiscussionMessageService = async (payload: CreateDiscussionMe
         ownerName: `${user.firstName} ${user.lastName}`,
         mentions: payload.mentions,
         files: payload.files,
+        ownerType: "user",
+        ownerId: user.uid
       },
-      user.uid
     );
 
     return discussionMessage;

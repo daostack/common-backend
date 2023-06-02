@@ -3,10 +3,11 @@ import { Timestamp } from 'firebase-admin/firestore';
 
 import { discussionMessageCollection } from './index';
 import { DiscussionMessage , BaseEntity } from '../../../shared/interfaces';
+import type { Except } from 'type-fest';
 
 
 // eslint-disable-next-line @typescript-eslint/ban-types
-export const addDiscussionMessage = async (discussionMessage: Omit<DiscussionMessage, keyof BaseEntity | 'ownerType' | 'ownerId'>, ownerId: (string & {}) | 'system') => {
+export const addDiscussionMessage = async (discussionMessage: Except<DiscussionMessage, keyof BaseEntity>) => {
 
   const id = v4()
 
@@ -15,12 +16,6 @@ export const addDiscussionMessage = async (discussionMessage: Omit<DiscussionMes
     id,
     createdAt: Timestamp.now(),
     updatedAt: Timestamp.now(),
-    ...ownerId === 'system' ? {
-      ownerType: 'system'
-    } : {
-      ownerType: 'user',
-      ownerId
-    }
   };
 
   await discussionMessageCollection
