@@ -94,7 +94,9 @@ export const getProjectTemplate = (): GovernanceTemplate => {
           RECEIVE_REPORT_PROPOSAL_NOTIFICATION: true,
           UPDATE_COMMON: true,
           CREATE_SUBCOMMON: true,
-          CREATE_PROJECT: true
+          CREATE_PROJECT: true,
+          PIN_OR_UNPIN_FEED_ITEMS: true,
+          INVITE_TO_CIRCLE: true
         },
         allowedProposals: {
           ASSIGN_CIRCLE: [1, 2],
