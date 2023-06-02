@@ -16,6 +16,7 @@ export const sendChatMessageValidationSchema = object({
     ownerId: string().required(),
     ownerName: string().required(),
     ownerAvatar: link.required(),
+    parentId: string().uuid().optional(),
 })
 
 export type SendChatMessageValidated = InferType<typeof sendChatMessageValidationSchema>
