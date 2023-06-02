@@ -6,9 +6,11 @@ import { tagValidationSchema } from './tag';
 export const createDiscussionMessageDataValidationScheme = object({
   text: string()
     .when(["images", "files"], {
-      is: (images?: Link[], files?: []) => [...(images || []), ...(files || [])].length === 0,
+      is: (images?: Link[], files?: []) =>
+        [...(images || []), ...(files || [])].length === 0,
       then: (string) => string.required(),
-    }),
+    })
+    .default(""),
 
   ownerId: string().required(),
 
