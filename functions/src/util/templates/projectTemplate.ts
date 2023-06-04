@@ -156,6 +156,7 @@ export const getProjectTemplate = (): GovernanceTemplate => {
       UPDATE_COMMON: true,
       CREATE_PROJECT: true,
       INVITE_TO_CIRCLE: true,
+      PIN_OR_UNPIN_FEED_ITEMS: true,
       CREATE_SUBCOMMON: true
     },
     proposals: {
