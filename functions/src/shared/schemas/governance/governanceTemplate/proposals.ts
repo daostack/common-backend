@@ -38,7 +38,9 @@ export const globalProposalRules = object({
     weights: array().of(weight).min(1).required(),
     quorum: number().min(0).max(100).required(),
     minApprove: number().min(0).max(100).required(),
-    maxReject: number().min(0).max(100).required()
+    maxReject: number().min(0).max(100).required(),
+    minApproveUnit: string().oneOf(['percent', 'absolute']).required(),
+    maxRejectUnit: string().oneOf(['percent', 'absolute']).required(),
 }).noUnknown(true)
 
 export const assignCircleProposalDefinition = object({

@@ -9,22 +9,38 @@ interface CalculateFinalStateArgs {
 
 export const calculateFinalState = ({ votes, global }: CalculateFinalStateArgs) => {
 
-    const { weightedApproved, weightedRejected, total, totalMembersWithVotingRight } = votes;
-    const { maxReject, minApprove, quorum } = global
+    const { weightedApproved, weightedRejected, total, totalMembersWithVotingRight, rejected, approved } = votes;
+    const { maxReject, minApprove, quorum, minApproveUnit, maxRejectUnit } = global
 
     if (!totalMembersWithVotingRight) return PROPOSAL_STATE.FAILED
 
     if (minApprove === 0 && quorum === 0) {
-        if (maxReject > 0 && weightedRejected <= maxReject) return PROPOSAL_STATE.PASSED
-        if (maxReject > 0 && weightedRejected > maxReject) return PROPOSAL_STATE.FAILED
         if (maxReject === 0) return PROPOSAL_STATE.PASSED
+        if (maxRejectUnit === 'percent') {
+            if (maxReject > 0 && weightedRejected <= maxReject) return PROPOSAL_STATE.PASSED
+            if (maxReject > 0 && weightedRejected > maxReject) return PROPOSAL_STATE.FAILED
+        } else if (maxRejectUnit === 'absolute') {
+            if (maxReject > 0 && rejected <= maxReject) return PROPOSAL_STATE.PASSED
+            if (maxReject > 0 && rejected > maxReject) return PROPOSAL_STATE.FAILED
+        }
     }
 
-    if (
-        weightedRejected <= maxReject &&
-        weightedRejected < weightedApproved &&
-        weightedApproved >= minApprove &&
-        (total / totalMembersWithVotingRight) > quorum / 100
-    ) return PROPOSAL_STATE.PASSED
+    let maxRejectPassed = false;
+    let minApprovePassed = false;
+
+    if (maxRejectUnit === 'percent') {
+        if (weightedRejected <= maxReject && weightedRejected < weightedApproved) maxRejectPassed = true
+    } else if (maxRejectUnit === 'absolute') {
+        if (rejected <= maxReject) maxRejectPassed = true
+    }
+
+    if (minApproveUnit === 'percent') {
+        if (weightedApproved >= minApprove) minApprovePassed = true
+    } else if (minApproveUnit === 'absolute') {
+        if (approved >= minApprove) minApprovePassed = true
+    }
+
+    if (maxRejectPassed && minApprovePassed && (total / totalMembersWithVotingRight) > quorum / 100) return PROPOSAL_STATE.PASSED
+
     return PROPOSAL_STATE.FAILED
 }

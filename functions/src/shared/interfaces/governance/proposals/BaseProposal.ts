@@ -39,14 +39,22 @@ export interface GlobalDefinition {
     discussionDuration: number    // time in hours
     quorum: number      // required percentage of common member votes with voting rights (any vote)
     weights: Weight[]  // sum of values is 100%, ordered array by value (descending)
-    minApprove: number  // weight based percentage
-    maxReject: number   // weight based percentage
+    minApprove: number
+    maxReject: number
+    minApproveUnit: 'percent' | 'absolute'
+    maxRejectUnit: 'percent' | 'absolute'
 }
 
 export interface Weight {
     circles: CirclesMap,
     value: number
 }
+
+export enum ProposalResolutionType {
+    IMMEDIATE = 'IMMEDIATE',
+    WAIT_FOR_EXPIRATION = 'WAIT_FOR_EXPIRATION'
+}
+
 export interface BaseProposal extends BaseEntity {
     global: GlobalDefinition
 
@@ -68,6 +76,8 @@ export interface BaseProposal extends BaseEntity {
     discussionId: string;
 
     type: PROPOSALS
+
+    resolutionType: ProposalResolutionType;
 
     moderation: Moderation
 }

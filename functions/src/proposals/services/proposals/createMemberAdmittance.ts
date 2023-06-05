@@ -2,7 +2,7 @@ import { Timestamp } from 'firebase-admin/firestore';
 import dayjs from 'dayjs';
 import { proposalsDb } from '../../db/proposals';
 import { ProposalsCollection } from '../../db/proposals/ProposalsCollection';
-import { MemberAdmittance } from '../../../shared/interfaces';
+import { MemberAdmittance, ProposalResolutionType } from '../../../shared/interfaces';
 import { STATUS_CODES , COLLECTIONS , EVENT_TYPES , PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums';
 import { MemberAdmittanceArgs } from '../../../shared/schemas';
 import { ArgumentError, CommonError } from '../../../util/errors';
@@ -118,7 +118,8 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
             },
             global,
             limitations,
-            type: PROPOSALS.MEMBER_ADMITTANCE
+            type: PROPOSALS.MEMBER_ADMITTANCE,
+            resolutionType: ProposalResolutionType.WAIT_FOR_EXPIRATION,
         }) as MemberAdmittance;
 
         await createEvent({

@@ -4,7 +4,7 @@ import { EVENT_TYPES , PROPOSALS , FUNDING_ALLOCATION_STATUS , SELLER_STATUSES ,
 import { createEvent } from '../../../util/db';
 import { ArgumentError, CommonError } from '../../../util/errors';
 import { proposalsDb } from '../../db/proposals';
-import { FundsAllocation } from '../../../shared/interfaces';
+import { FundsAllocation, ProposalResolutionType } from '../../../shared/interfaces';
 import { ALLOCATE_FUNDS_TO, FundsAllocationArgs } from '../../../shared/schemas';
 import { governanceDb } from '../../../governance/db';
 import { sellerDb } from '../../../payments/db/sellers'
@@ -110,7 +110,8 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
             type: PROPOSALS.FUNDS_ALLOCATION,
             global,
             local,
-            limitations
+            limitations,
+            resolutionType: ProposalResolutionType.WAIT_FOR_EXPIRATION,
         }) as FundsAllocation;
 
         await createEvent({

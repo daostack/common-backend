@@ -5,7 +5,7 @@ import { EVENT_TYPES , PROPOSALS } from '../../../shared/enums';
 import { SurveyArgs } from '../../../shared/schemas';
 import { createEvent } from '../../../util/db';
 import { governanceDb } from '../../../governance/db';
-import { Survey } from '../../../shared/interfaces';
+import { ProposalResolutionType, Survey } from '../../../shared/interfaces';
 import { CommonError } from '../../../util/errors';
 import { createCommonFeedObject } from '../../../commons/business/createCommonFeedObject';
 
@@ -45,7 +45,8 @@ export const createSurvey = async (payload: SurveyArgs) => {
             local,
             limitations,
             global,
-            type: PROPOSALS.SURVEY
+            type: PROPOSALS.SURVEY,
+            resolutionType: ProposalResolutionType.WAIT_FOR_EXPIRATION,
         }) as Survey;
 
         await createEvent({

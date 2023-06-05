@@ -57,9 +57,11 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
             quorum: 25,
             weights: [{ circles: [2], value: 100 }],
             minApprove: 50,
+            minApproveUnit: 'percent',
             maxReject: 20,
+            maxRejectUnit: 'percent',
             votingDuration: 12,
-            discussionDuration: 0
+            discussionDuration: 0,
           },
           local: {},
           limitations: {}
@@ -69,9 +71,11 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
             quorum: 25,
             weights: [{ circles: [2], value: 100 }],
             minApprove: 50,
+            minApproveUnit: 'percent',
             maxReject: 20,
+            maxRejectUnit: 'percent',
             votingDuration: 48,
-            discussionDuration: 48
+            discussionDuration: 48,
           },
           local: {},
           limitations: {}
@@ -120,7 +124,9 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
             quorum: 25,
             weights: [{ circles: [2], value: 100 }],
             minApprove: 50,
+            minApproveUnit: 'percent',
             maxReject: 20,
+            maxRejectUnit: 'percent',
             votingDuration: 12,
             discussionDuration: 0
           },
@@ -132,9 +138,11 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
             quorum: 25,
             weights: [{ circles: [2], value: 100 }],
             minApprove: 50,
+            minApproveUnit: 'percent',
             maxReject: 20,
+            maxRejectUnit: 'percent',
             votingDuration: 48,
-            discussionDuration: 48
+            discussionDuration: 48,
           },
           local: {},
           limitations: {}
@@ -176,7 +184,9 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           quorum: 0,
           weights: [{ circles: [2, 1], value: 100 }],
           minApprove: 0,
+          minApproveUnit: 'percent',
           maxReject: 20,
+          maxRejectUnit: 'percent',
           votingDuration: 0,
           discussionDuration: 0
         },
@@ -195,7 +205,9 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           quorum: 10,
           weights: [{ circles: [2, 1, 0], value: 100 }],
           minApprove: 50,
+          minApproveUnit: 'percent',
           maxReject: 33,
+          maxRejectUnit: 'percent',
           votingDuration: 36,
           discussionDuration: 0
         },
@@ -207,7 +219,9 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           quorum: 25,
           weights: [{ circles: [2, 1, 0], value: 100 }],
           minApprove: 40,
+          minApproveUnit: 'percent',
           maxReject: 60,
+          maxRejectUnit: 'percent',
           votingDuration: 48,
           discussionDuration: 0
         },
@@ -219,7 +233,9 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           weights: [{ circles: [2], value: 100 }],
           quorum: 60,
           minApprove: 50,
+          minApproveUnit: 'percent',
           maxReject: 20,
+          maxRejectUnit: 'percent',
           votingDuration: 48,
           discussionDuration: 0
         },

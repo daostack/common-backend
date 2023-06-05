@@ -6,7 +6,7 @@ import { EVENT_TYPES , PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums';
 import { DeleteCommonArgs } from '../../../shared/schemas';
 import { createEvent , genericWhere } from '../../../util/db';
 import { governanceDb } from '../../../governance/db';
-import { DeleteCommon } from '../../../shared/interfaces';
+import { DeleteCommon, ProposalResolutionType } from '../../../shared/interfaces';
 import { CommonError } from '../../../util/errors';
 import { commonsDb } from '../../../commons/db/common';
 import { createCommonFeedObject } from '../../../commons/business/createCommonFeedObject';
@@ -59,7 +59,8 @@ export const deleteCommon = async (payload: DeleteCommonArgs) => {
             local,
             limitations,
             global,
-            type: PROPOSALS.DELETE_COMMON
+            type: PROPOSALS.DELETE_COMMON,
+            resolutionType: ProposalResolutionType.WAIT_FOR_EXPIRATION,
         }) as DeleteCommon;
 
         await createEvent({
