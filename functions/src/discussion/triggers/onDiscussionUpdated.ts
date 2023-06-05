@@ -22,7 +22,13 @@ export const onDiscussionUpdated = functions.runWith({ ...RUNTIME_OPTIONS }).fir
         let lastMessage: DiscussionMessage | undefined = undefined;
         try {
             if (prevDiscussion.lastMessage?.toMillis() < currDiscussion.lastMessage?.toMillis()) {
-                lastMessage = (await discussionMessageCollection.orderBy('createdAt', 'desc').limit(1).get()).docs[0].data();
+                lastMessage = (
+                  await discussionMessageCollection
+                    .where("discussionId", "==", currDiscussion.id)
+                    .orderBy("createdAt", "desc")
+                    .limit(1)
+                    .get()
+                ).docs[0].data();
                 messageContent = {
                     userName: lastMessage.ownerName,
                     content: lastMessage.text
