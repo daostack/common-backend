@@ -17,7 +17,7 @@ export const deleteDiscussionMessage = async (req: Request, res: Response, next:
             if (discussionMessage.ownerType === 'system') throw new CommonError("Can't delete system message")
             if (discussionMessage.ownerId !== req.user.uid) throw new CommonError("Can't delete message that is not yours", req.body.id)
 
-            return await deleteDiscussionMessageService(req.body.id);
+            return await deleteDiscussionMessageService(discussionMessage.discussionId, req.body.id);
         }, {
         req,
         res,
