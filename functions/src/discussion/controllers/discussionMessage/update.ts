@@ -12,9 +12,9 @@ export const updateDiscussionMessage = async (req: Request, res: Response, next:
 
             const validatedPayload = await updateDiscussionMessageDataValidationScheme.validate(req.body);
 
-            const { commonId } = await discussionMessageDb.getDiscussionMessage(validatedPayload.discussionMessageId, true)
+            const { commonId, discussionId } = await discussionMessageDb.getDiscussionMessage(validatedPayload.discussionMessageId, true)
 
-            return await updateDiscussionMessageService(validatedPayload, commonId);
+            return await updateDiscussionMessageService(validatedPayload, discussionId, commonId);
 
         }, {
         req,
