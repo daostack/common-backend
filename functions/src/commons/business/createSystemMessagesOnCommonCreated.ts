@@ -34,6 +34,7 @@ export const createSystemMessagesOnCommonCreated = async (commonId: string) => {
           type: "mention",
           displayName: userName,
           userId: user.uid,
+          children: [{ text: "" }],
         },
         { text: ` created this ${commonType}` },
       ],
@@ -54,7 +55,7 @@ export const createSystemMessagesOnCommonCreated = async (commonId: string) => {
       commonId,
       commonType,
       userId: user.uid,
-    }
+    },
   });
 
   if (common?.directParent?.commonId) {
@@ -96,7 +97,7 @@ export const createSystemMessagesOnCommonCreated = async (commonId: string) => {
           commonId,
           commonType,
           userId: user.uid,
-        }
+        },
       });
     }
   }

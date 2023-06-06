@@ -6,7 +6,10 @@ import { userDb } from "../../users/db";
 import { getCommonLink } from "../../util";
 import { commonsDb } from "../db/common";
 
-export const createSystemMessagesOnCommonAboutEdited = async (commonId: string, userId: string) => {
+export const createSystemMessagesOnCommonAboutEdited = async (
+  commonId: string,
+  userId: string
+) => {
   const common = await commonsDb.get(commonId, true);
 
   const discussion = (
@@ -35,6 +38,7 @@ export const createSystemMessagesOnCommonAboutEdited = async (commonId: string, 
           type: "mention",
           displayName: userName,
           userId: user.uid,
+          children: [{ text: "" }],
         },
         { text: ` edited this ${commonType}'s info: ` },
         { text: `${getCommonLink}/about` },
@@ -56,6 +60,6 @@ export const createSystemMessagesOnCommonAboutEdited = async (commonId: string, 
       commonId,
       commonType,
       userId: user.uid,
-    }
+    },
   });
 };
