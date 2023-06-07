@@ -32,7 +32,7 @@ export const createUser = async (req: Request, res: Response, next: NextFunction
 
                   return await db.runTransaction(async (transaction) => {
                         return usersService.create(
-                              { ...validatedUser, inboxCounter: 0 },
+                              { ...validatedUser },
                               { type: DbOperationType.Transaction, transaction }
                         );
                   });
