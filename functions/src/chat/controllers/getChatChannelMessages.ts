@@ -5,6 +5,7 @@ import { NextFunction, Request, Response } from 'express';
 import { Timestamp } from 'firebase-admin/firestore';
 import { ArgumentError , UnauthorizedError } from '../../util/errors';
 import { chatChannelDb } from '../db/chatChannel';
+import { isNil } from 'lodash';
 
 export const getChatChannelMessages = async (req: Request, res: Response, next: NextFunction) => {
     await responseExecutor(
@@ -19,6 +20,10 @@ export const getChatChannelMessages = async (req: Request, res: Response, next: 
 
             const startAfter = await string().optional().validate(req.query?.startAfter);
             const limit = await number().optional().validate(req.query?.limit);
+
+            if (!isNil(limit) && (limit > 100 || limit < 1)) {
+                throw new ArgumentError("limit")
+            }
 
             let startAfterTimestamp;
 

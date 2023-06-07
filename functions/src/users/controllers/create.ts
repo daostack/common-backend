@@ -17,6 +17,7 @@ export const createUser = async (req: Request, res: Response, next: NextFunction
                   }
 
                   const useTest = process.env.NODE_ENV === ENVIRONMENTS.LOCAL && req.body?.test;
+                  console.log(process.env.NODE_ENV)
 
                   const userData = useTest ? {
                         uid: JSON.parse(req.headers.authorization).uid,

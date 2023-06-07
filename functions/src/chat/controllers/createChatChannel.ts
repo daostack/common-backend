@@ -1,5 +1,5 @@
 import { InferType, array, object, string } from 'yup';
-import { responseExecutor } from '../../util';
+import { CommonError, responseExecutor } from '../../util';
 import { chatService } from '../services'
 import { NextFunction, Request, Response } from 'express';
 
@@ -18,6 +18,8 @@ export const createChatChannel = async (req: Request, res: Response, next: NextF
 
             const userId = req.user.uid;
             const { name, description, participants } = req.body;
+
+            if (participants.length === 0) throw new CommonError('Participants must be at least 1');
 
             const validated = await createChatChannelValidationSchema.validate({
                 userId,
