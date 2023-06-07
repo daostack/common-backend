@@ -37,6 +37,7 @@ export const createSystemMessagesOnCommonMemberAdded = async (
             type: "mention",
             displayName: userName,
             userId: user.uid,
+            children: [{ text: "" }],
           },
           { text: ` joined this ${commonType}` },
         ],
@@ -57,7 +58,7 @@ export const createSystemMessagesOnCommonMemberAdded = async (
         commonId,
         userId: user.uid,
         commonType,
-      }
+      },
     });
   }
 };
