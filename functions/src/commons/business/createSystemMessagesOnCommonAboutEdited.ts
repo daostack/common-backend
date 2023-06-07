@@ -41,7 +41,7 @@ export const createSystemMessagesOnCommonAboutEdited = async (
           children: [{ text: "" }],
         },
         { text: ` edited this ${commonType}'s info: ` },
-        { text: `${getCommonLink}/about` },
+        { text: `${getCommonLink(commonId)}/about` },
       ],
     },
   ];
