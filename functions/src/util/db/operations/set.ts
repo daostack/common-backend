@@ -7,7 +7,13 @@ import type {
   WithFieldValue,
   SetOptions,
 } from "firebase-admin/firestore";
-import { BatchOperationConfig, DbOperationConfig, DbOperationType, NonAtomicOperationConfig, TransactionOperationConfig } from "./types";
+import {
+  BatchOperationConfig,
+  DbOperationConfig,
+  DbOperationType,
+  NonAtomicOperationConfig,
+  TransactionOperationConfig,
+} from "./types";
 
 export async function setOperation<T extends DocumentData>(
   config: NonAtomicOperationConfig | undefined,

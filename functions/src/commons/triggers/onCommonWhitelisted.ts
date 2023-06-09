@@ -1,7 +1,11 @@
-import * as functions from 'firebase-functions';
-import { createEvent, runTriggerMiddlewares } from '../../util';
-import { RUNTIME_OPTIONS } from '../../shared/configs';
-import { COLLECTIONS, COMMON_REGISTERED, EVENT_TYPES } from '../../shared/enums';
+import * as functions from "firebase-functions";
+import { createEvent, runTriggerMiddlewares } from "../../util";
+import { RUNTIME_OPTIONS } from "../../shared/configs";
+import {
+  COLLECTIONS,
+  COMMON_REGISTERED,
+  EVENT_TYPES,
+} from "../../shared/enums";
 
 export const onCommonWhitelisted = functions
   .runWith({ ...RUNTIME_OPTIONS })

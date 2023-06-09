@@ -1,2 +1,2 @@
-export { discussionDb } from './discussion'
-export { discussionMessageDb } from './discussionMessage'
+export { discussionDb } from "./discussion";
+export { discussionMessageDb } from "./discussionMessage";

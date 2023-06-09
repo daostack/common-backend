@@ -1,14 +1,13 @@
-import { PROPOSALS } from "../../../enums"
-import { BaseProposal } from "./BaseProposal"
-import { SurveyArgs } from "../../../schemas"
-import { Timestamp } from 'firebase-admin/firestore';
+import { PROPOSALS } from "../../../enums";
+import { BaseProposal } from "./BaseProposal";
+import { SurveyArgs } from "../../../schemas";
+import { Timestamp } from "firebase-admin/firestore";
 
 export interface Survey extends BaseProposal {
-    data: {
-        votingExpiresOn: Timestamp | null
-        discussionExpiresOn: Timestamp | null
-        args: SurveyArgs
-    },
-    type: PROPOSALS.SURVEY
-
+  data: {
+    votingExpiresOn: Timestamp | null;
+    discussionExpiresOn: Timestamp | null;
+    args: SurveyArgs;
+  };
+  type: PROPOSALS.SURVEY;
 }

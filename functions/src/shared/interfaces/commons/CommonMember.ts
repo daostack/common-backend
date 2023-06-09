@@ -1,8 +1,8 @@
-import { Timestamp } from 'firebase-admin/firestore';
+import { Timestamp } from "firebase-admin/firestore";
 export interface CommonMember {
-    readonly id: string;
-    readonly userId: string;
-    rulesAccepted: boolean;
-    joinedAt: Timestamp;
-    circleIds: string[]
+  readonly id: string;
+  readonly userId: string;
+  rulesAccepted: boolean;
+  joinedAt: Timestamp;
+  circleIds: string[];
 }

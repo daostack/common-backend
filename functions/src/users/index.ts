@@ -1,22 +1,28 @@
-import * as functions from 'firebase-functions';
+import * as functions from "firebase-functions";
 
-import { commonApp, commonRouter } from '../util';
-import { RUNTIME_OPTIONS } from '../shared/configs';
+import { commonApp, commonRouter } from "../util";
+import { RUNTIME_OPTIONS } from "../shared/configs";
 
-import { createUser, updateUser, markAsDeleted, followFeedItem, getInbox } from './controllers';
+import {
+  createUser,
+  updateUser,
+  markAsDeleted,
+  followFeedItem,
+  getInbox,
+} from "./controllers";
 
 const usersRouter = commonRouter();
 
-usersRouter.post('/create', createUser);
-usersRouter.post('/follow-feed-item', followFeedItem);
-usersRouter.put('/update', updateUser);
-usersRouter.put('/delete', markAsDeleted);
-usersRouter.get('/inbox', getInbox);
+usersRouter.post("/create", createUser);
+usersRouter.post("/follow-feed-item", followFeedItem);
+usersRouter.put("/update", updateUser);
+usersRouter.put("/delete", markAsDeleted);
+usersRouter.get("/inbox", getInbox);
 
 export const usersApp = functions
   .runWith({ ...RUNTIME_OPTIONS })
-  .https.onRequest(commonApp(usersRouter, {
-    unauthenticatedRoutes: [
-      '/create'
-    ]
-  }));
+  .https.onRequest(
+    commonApp(usersRouter, {
+      unauthenticatedRoutes: ["/create"],
+    })
+  );

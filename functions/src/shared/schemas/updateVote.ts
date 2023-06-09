@@ -1,10 +1,10 @@
-import { string, object, InferType } from 'yup';
-import { VOTE_OUTCOME } from '../enums';
+import { string, object, InferType } from "yup";
+import { VOTE_OUTCOME } from "../enums";
 
 export const updateVoteValidationScheme = object({
-    voterId: string().required(),
-    proposalId: string().required(),
-    outcome: string().oneOf(Object.values(VOTE_OUTCOME)).defined().required()
+  voterId: string().required(),
+  proposalId: string().required(),
+  outcome: string().oneOf(Object.values(VOTE_OUTCOME)).defined().required(),
 });
 
-export type UpdateVote = InferType<typeof updateVoteValidationScheme>
+export type UpdateVote = InferType<typeof updateVoteValidationScheme>;

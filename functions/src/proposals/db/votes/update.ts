@@ -1,50 +1,50 @@
-import { Transaction, Timestamp } from 'firebase-admin/firestore';
-import { BaseEntity , Vote } from '../../../shared/interfaces';
-import { ArgumentError } from '../../../util/errors';
-import { VotesSubcollection } from "../votes/VotesSubcollection"
+import { Transaction, Timestamp } from "firebase-admin/firestore";
+import { BaseEntity, Vote } from "../../../shared/interfaces";
+import { ArgumentError } from "../../../util/errors";
+import { VotesSubcollection } from "../votes/VotesSubcollection";
 
 interface UpdateVote {
-    vote: Partial<Omit<Vote, keyof BaseEntity>>
-    voteId: string
-    proposalId: string
+  vote: Partial<Omit<Vote, keyof BaseEntity>>;
+  voteId: string;
+  proposalId: string;
 }
 
-
 export const updateVote = async ({ vote, voteId, proposalId }: UpdateVote) => {
-    if (!vote) throw new ArgumentError('vote', vote);
-    if (!proposalId) throw new ArgumentError('proposalId', proposalId);
+  if (!vote) throw new ArgumentError("vote", vote);
+  if (!proposalId) throw new ArgumentError("proposalId", proposalId);
 
-    const voteDoc = {
-        ...vote,
-        updatedAt: Timestamp.fromDate(new Date()),
-    };
+  const voteDoc = {
+    ...vote,
+    updatedAt: Timestamp.fromDate(new Date()),
+  };
 
-    await VotesSubcollection(proposalId).doc(voteId).update(voteDoc)
+  await VotesSubcollection(proposalId).doc(voteId).update(voteDoc);
 
-    return voteDoc;
+  return voteDoc;
 };
 
 interface UpdateVoteTransactional {
-    vote: Partial<Omit<Vote, keyof BaseEntity>>
-    voteId: string
-    proposalId: string
-    transaction: Transaction
+  vote: Partial<Omit<Vote, keyof BaseEntity>>;
+  voteId: string;
+  proposalId: string;
+  transaction: Transaction;
 }
 
-export const updateVoteTransactional = async (payload: UpdateVoteTransactional) => {
+export const updateVoteTransactional = async (
+  payload: UpdateVoteTransactional
+) => {
+  const { transaction, vote, voteId, proposalId } = payload;
 
-    const { transaction, vote, voteId, proposalId } = payload
+  if (!vote) throw new ArgumentError("vote", vote);
+  if (!proposalId) throw new ArgumentError("proposalId", proposalId);
+  if (!transaction) throw new ArgumentError("transaction", voteId);
 
-    if (!vote) throw new ArgumentError('vote', vote);
-    if (!proposalId) throw new ArgumentError('proposalId', proposalId);
-    if (!transaction) throw new ArgumentError('transaction', voteId)
+  const voteDoc = {
+    ...vote,
+    updatedAt: Timestamp.fromDate(new Date()),
+  };
 
-    const voteDoc = {
-        ...vote,
-        updatedAt: Timestamp.fromDate(new Date()),
-    };
+  transaction.update(VotesSubcollection(proposalId).doc(voteId), voteDoc);
 
-    transaction.update(VotesSubcollection(proposalId).doc(voteId), voteDoc)
-
-    return voteDoc;
+  return voteDoc;
 };

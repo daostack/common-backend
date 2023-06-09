@@ -1,7 +1,7 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 //@ts-nocheck
-import { pino } from 'pino';
-import { ENVIRONMENTS } from '../shared/enums';
+import { pino } from "pino";
+import { ENVIRONMENTS } from "../shared/enums";
 
 /**
   https://cloud.google.com/logging/docs/reference/v2/rest/v2/LogEntry#logseverity
@@ -26,8 +26,8 @@ const customLevels = {
   error: 500,
   critical: 600,
   alert: 700,
-  emergency: 800
-}
+  emergency: 800,
+};
 
 const pinoLevelToSeverityLookup: Record<string, string> = {
   default: "DEFAULT",
@@ -38,59 +38,60 @@ const pinoLevelToSeverityLookup: Record<string, string> = {
   error: "ERROR",
   critical: "CRITICAL",
   alert: "ALERT",
-  emergency: "EMERGENCY"
+  emergency: "EMERGENCY",
 };
 
 export const logger = pino({
-  messageKey: 'message',
+  messageKey: "message",
   customLevels,
   formatters: {
     level(label, number) {
       return {
-        severity: pinoLevelToSeverityLookup[label] || pinoLevelToSeverityLookup['info'],
+        severity:
+          pinoLevelToSeverityLookup[label] || pinoLevelToSeverityLookup["info"],
         level: number,
-      }
+      };
     },
     log(message) {
-      return { ...message }
-    }
+      return { ...message };
+    },
   },
   ...(process.env.NODE_ENV === ENVIRONMENTS.LOCAL && {
     transport: {
-      target: 'pino-pretty',
+      target: "pino-pretty",
       options: {
         messageKey: "message",
         colorize: true,
         translateTime: "SYS:dd-mm-yyyy HH:MM:ss",
         ignore: "pid,hostname",
-        messageOnly: true
+        messageOnly: true,
       },
-    }
-  })
-})
+    },
+  }),
+});
 
 global.logger = {
   debug: (message, context, args) => {
-    logger.debug({ message, context, args })
+    logger.debug({ message, context, args });
   },
 
   info: (message, context, args) => {
-    logger.info({ message, context, args })
+    logger.info({ message, context, args });
   },
 
   notice: (message, context, args) => {
-    logger.notice({ message, context, args })
+    logger.notice({ message, context, args });
   },
 
   warn: (message, context, args) => {
-    logger.warn({ message, context, args })
+    logger.warn({ message, context, args });
   },
 
   error: (message, context, args) => {
-    logger.error({ message, context, args })
+    logger.error({ message, context, args });
   },
 
   critical: (message, context, args) => {
-    logger.critical({ message, context, args })
+    logger.critical({ message, context, args });
   },
 };

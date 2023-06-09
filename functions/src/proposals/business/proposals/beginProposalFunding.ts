@@ -1,67 +1,85 @@
-import { FUNDING_ALLOCATION_STATUS , PROPOSALS, PROPOSAL_STATE } from '../../../shared/enums';
-import { proposalsDb } from '../../db/proposals';
-import { commonsDb } from '../../../commons/db/common';
-import { CommonError } from '../../../util/errors';
-import { FundsAllocation } from '../../../shared/interfaces';
-import { addReserveRemoveBalance } from '../../../commons/business/balance/addReserveRemoveBalance';
-import { ALLOCATE_FUNDS_TO } from '../../../shared/schemas';
-import { addBalance } from '../../../commons/business/balance/addBalance';
-import { removeBalance } from '../../../commons/business/balance/removeBalance';
+import {
+  FUNDING_ALLOCATION_STATUS,
+  PROPOSALS,
+  PROPOSAL_STATE,
+} from "../../../shared/enums";
+import { proposalsDb } from "../../db/proposals";
+import { commonsDb } from "../../../commons/db/common";
+import { CommonError } from "../../../util/errors";
+import { FundsAllocation } from "../../../shared/interfaces";
+import { addReserveRemoveBalance } from "../../../commons/business/balance/addReserveRemoveBalance";
+import { ALLOCATE_FUNDS_TO } from "../../../shared/schemas";
+import { addBalance } from "../../../commons/business/balance/addBalance";
+import { removeBalance } from "../../../commons/business/balance/removeBalance";
 
 export const beginProposalFunding = async (proposalId: string) => {
-  const proposal = await proposalsDb.get(proposalId, true) as FundsAllocation;
+  const proposal = (await proposalsDb.get(proposalId, true)) as FundsAllocation;
   const common = await commonsDb.get(proposal.data.args.commonId, true);
 
-  logger.notice({ proposalId, description: 'Begin proposal funding', data: { proposal } })
+  logger.notice({
+    proposalId,
+    description: "Begin proposal funding",
+    data: { proposal },
+  });
 
-  let error = ''
+  let error = "";
 
   if (proposal.type !== PROPOSALS.FUNDS_ALLOCATION) {
-    error = 'Only FUNDS_ALLOCATION proposal can be funded'
-
+    error = "Only FUNDS_ALLOCATION proposal can be funded";
   } else if (proposal.state !== PROPOSAL_STATE.PASSED) {
-    error = 'Only PASSED proposal can be funded'
-
+    error = "Only PASSED proposal can be funded";
   } else if (common.balance < proposal.data.args.amount) {
-    error = `Proposal with id ${proposal.id} cannot be funded, because the common does not have enough balance!`
+    error = `Proposal with id ${proposal.id} cannot be funded, because the common does not have enough balance!`;
   }
 
   if (error) {
-    logger.error({ proposalId, description: 'update common balance error', data: { error } })
-    throw new CommonError(error)
+    logger.error({
+      proposalId,
+      description: "update common balance error",
+      data: { error },
+    });
+    throw new CommonError(error);
   }
 
-  if (proposal.data.args.to === ALLOCATE_FUNDS_TO.subcommon &&
-    proposal.data.args.subcommonId) {
-    await removeBalance({ commonId: proposal.data.args.commonId, amount: proposal.data.args.amount })
-    await addBalance({ commonId: proposal.data.args.subcommonId, amount: proposal.data.args.amount })
+  if (
+    proposal.data.args.to === ALLOCATE_FUNDS_TO.subcommon &&
+    proposal.data.args.subcommonId
+  ) {
+    await removeBalance({
+      commonId: proposal.data.args.commonId,
+      amount: proposal.data.args.amount,
+    });
+    await addBalance({
+      commonId: proposal.data.args.subcommonId,
+      amount: proposal.data.args.amount,
+    });
 
-    return await proposalsDb.update(
-      proposal.id,
-      {
-        data: {
-          tracker: {
-            status: FUNDING_ALLOCATION_STATUS.COMPLETED
-          }
-        },
-        state: PROPOSAL_STATE.COMPLETED
-      }
-    );
-  }
-
-  await addReserveRemoveBalance({ commonId: proposal.data.args.commonId, amount: proposal.data.args.amount });
-
-  const updatedProposal = await proposalsDb.update(
-    proposal.id,
-    {
+    return await proposalsDb.update(proposal.id, {
       data: {
         tracker: {
-          status: FUNDING_ALLOCATION_STATUS.PENDING_INVOICE_UPLOAD
-        }
+          status: FUNDING_ALLOCATION_STATUS.COMPLETED,
+        },
       },
-    }
-  );
+      state: PROPOSAL_STATE.COMPLETED,
+    });
+  }
 
-  logger.notice({ description: 'Common balance updated successfully', data: { proposal: updatedProposal }, proposalId })
+  await addReserveRemoveBalance({
+    commonId: proposal.data.args.commonId,
+    amount: proposal.data.args.amount,
+  });
 
+  const updatedProposal = await proposalsDb.update(proposal.id, {
+    data: {
+      tracker: {
+        status: FUNDING_ALLOCATION_STATUS.PENDING_INVOICE_UPLOAD,
+      },
+    },
+  });
+
+  logger.notice({
+    description: "Common balance updated successfully",
+    data: { proposal: updatedProposal },
+    proposalId,
+  });
 };

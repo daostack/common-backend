@@ -1,38 +1,38 @@
-import { isNil } from 'lodash'
-import { EVENT_TYPES } from '../../shared/enums'
-import { IEvent } from '../../shared/interfaces'
-import { feedItemFollowsDb } from '../../users/db/feedItemFollows'
-import { commonFeedDb } from '../db/commonFeed'
-import { inboxItemDb } from '../../users/db/inbox'
+import { isNil } from "lodash";
+import { EVENT_TYPES } from "../../shared/enums";
+import { IEvent } from "../../shared/interfaces";
+import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
+import { commonFeedDb } from "../db/commonFeed";
+import { inboxItemDb } from "../../users/db/inbox";
 
 export const onNewFeedItemCreated = async (
-    event: Omit<IEvent, 'type'> & { type: EVENT_TYPES.NEW_FEED_ITEM_CREATED }
+  event: Omit<IEvent, "type"> & { type: EVENT_TYPES.NEW_FEED_ITEM_CREATED }
 ) => {
-    const { objectIds = [], userId } = event
+  const { objectIds = [], userId } = event;
 
-    const [commonId, feedItemId] = objectIds
+  const [commonId, feedItemId] = objectIds;
 
-    if (isNil(commonId) || isNil(feedItemId) || isNil(userId)) return
+  if (isNil(commonId) || isNil(feedItemId) || isNil(userId)) return;
 
-    const feedItem = await commonFeedDb.getByObjectId(feedItemId, commonId, true)
+  const feedItem = await commonFeedDb.getByObjectId(feedItemId, commonId, true);
 
-    const follow = await feedItemFollowsDb.add(
-        {
-            type: feedItem.data.type,
-            feedItemId: feedItem.id,
-            emailSubscribed: true,
-            pushSubscribed: true,
-            commonId,
-        },
-        userId
-    )
+  const follow = await feedItemFollowsDb.add(
+    {
+      type: feedItem.data.type,
+      feedItemId: feedItem.id,
+      emailSubscribed: true,
+      pushSubscribed: true,
+      commonId,
+    },
+    userId
+  );
 
-    if (follow) {
-        await inboxItemDb.add({
-            type: 'FeedItemFollow',
-            itemId: follow.id,
-            userId,
-            updatedAt: feedItem.updatedAt,
-        })
-    }
-}
+  if (follow) {
+    await inboxItemDb.add({
+      type: "FeedItemFollow",
+      itemId: follow.id,
+      userId,
+      updatedAt: feedItem.updatedAt,
+    });
+  }
+};
