@@ -6,6 +6,7 @@ import { chatChannelDb } from '../db/chatChannel';
 import { UnauthorizedError } from '../../util/errors';
 import { Link, link } from "../../shared/schemas";
 import { userDb } from "../../users/db";
+import { v4 } from "uuid";
 
 export const sendChatMessageValidationSchema = object({
   chatChannelId: string().uuid().required(),
@@ -23,6 +24,7 @@ export const sendChatMessageValidationSchema = object({
   ownerName: string().required(),
   ownerAvatar: link.required(),
   parentId: string().uuid().optional(),
+  id: string().uuid().optional().default(v4()),
 });
 
 export type SendChatMessageValidated = InferType<

@@ -3,33 +3,36 @@ import { RUNTIME_OPTIONS } from '../shared/configs';
 import { commonApp, commonRouter } from '../util';
 
 import {
-    sendChatMessage,
-    updateChatMessage,
-    createChatChannel,
-    updateChatChannel,
-    getChatChannel,
-    getChatChannelMessages,
-    markChatMessageSeen,
-    getDmUsers
-} from './controllers';
+  sendChatMessage,
+  updateChatMessage,
+  createChatChannel,
+  updateChatChannel,
+  getChatChannel,
+  getChatChannelMessages,
+  markChatMessageSeen,
+  getDmUsers,
+  deleteChatMessage,
+} from "./controllers";
 
 const chatRouter = commonRouter();
 
-chatRouter.get('/users', getDmUsers);
+chatRouter.get("/users", getDmUsers);
 
-chatRouter.post('/channel', createChatChannel);
+chatRouter.post("/channel", createChatChannel);
 
-chatRouter.patch('/channel/:channelId', updateChatChannel);
+chatRouter.patch("/channel/:channelId", updateChatChannel);
 
-chatRouter.get('/channel/:channelId', getChatChannel);
+chatRouter.get("/channel/:channelId", getChatChannel);
 
-chatRouter.post('/:channelId/message', sendChatMessage);
+chatRouter.post("/:channelId/message", sendChatMessage);
 
-chatRouter.patch('/message/:messageId', updateChatMessage);
+chatRouter.patch("/message/:messageId", updateChatMessage);
 
-chatRouter.get('/channel/:channelId/messages', getChatChannelMessages);
+chatRouter.get("/channel/:channelId/messages", getChatChannelMessages);
 
-chatRouter.post('message/:messageId/seen', markChatMessageSeen);
+chatRouter.post("/message/:messageId/seen", markChatMessageSeen);
+
+chatRouter.delete("/message/:messageId", deleteChatMessage);
 
 export const chatApp = functions
     .runWith({ ...RUNTIME_OPTIONS })

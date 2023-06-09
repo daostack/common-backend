@@ -6,3 +6,4 @@ export { getChatChannel } from './getChatChannel';
 export { getChatChannelMessages } from './getChatChannelMessages';
 export { markChatMessageSeen } from './markChatMessageSeen';
 export { getDmUsers } from './getDmUsers';
+export { deleteChatMessage } from "./deleteChatMessage";

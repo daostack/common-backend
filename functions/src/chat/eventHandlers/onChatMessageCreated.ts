@@ -36,7 +36,7 @@ export const onChatMessageCreated = async (
 
     await Promise.all(
       chatChannel.participants.map(async (participant) => {
-        if (participant === chatMessage.ownerId)
+        if (participant === chatMessage.ownerId) {
           return await chatChannelUserStatusDb.update(
             {
               notSeenCount: 0,
@@ -49,6 +49,7 @@ export const onChatMessageCreated = async (
             participant,
             true
           );
+        }
 
         await inboxItemDb.update({
           itemId: chatChannelId,

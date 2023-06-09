@@ -16,8 +16,9 @@ export const createUser = async (req: Request, res: Response, next: NextFunction
                         throw new UnauthorizedError();
                   }
 
-                  const useTest = process.env.NODE_ENV === ENVIRONMENTS.LOCAL && req.body?.test;
-                  console.log(process.env.NODE_ENV)
+                  const useTest =
+                    process.env.NODE_ENV === ENVIRONMENTS.LOCAL &&
+                    req.body?.test;
 
                   const userData = useTest ? {
                         uid: JSON.parse(req.headers.authorization).uid,
