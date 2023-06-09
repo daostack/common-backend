@@ -1,81 +1,52 @@
-import { db } from "../../../settings";
-import {
-  EVENT_TYPES,
-  PROPOSALS,
-  PROPOSAL_STATE,
-  COMMON_REGISTERED,
-  COMMON_STATE,
-} from "../../../shared/enums";
-import { createEvent, genericWhere } from "../../../util/db";
-import { proposalsDb } from "../../db/proposals";
-import { ProposalsCollection } from "../../db/proposals/ProposalsCollection";
-import { DeleteCommon } from "../../../shared/interfaces";
-import { commonsDb } from "../../../commons/db/common";
-import { CommonError } from "../../../util/errors";
+import { db } from "../../../settings"
+import { EVENT_TYPES , PROPOSALS, PROPOSAL_STATE , COMMON_REGISTERED , COMMON_STATE } from "../../../shared/enums"
+import { createEvent , genericWhere } from "../../../util/db"
+import { proposalsDb } from "../../db/proposals"
+import { ProposalsCollection } from '../../db/proposals/ProposalsCollection';
+import { DeleteCommon } from "../../../shared/interfaces"
+import { commonsDb } from "../../../commons/db/common"
+import { CommonError } from "../../../util/errors"
+
 
 export const deleteCommon = async (proposalId: string) => {
-  logger.notice("trying to delete common", { proposalId });
+    logger.notice("trying to delete common", { proposalId })
 
-  try {
-    await db.runTransaction(async (transaction) => {
-      const proposal = (await proposalsDb.transactional.get(
-        transaction,
-        proposalId,
-        true
-      )) as DeleteCommon;
+    try {
 
-      const common = await commonsDb.transactional.get(
-        { transaction, commonId: proposal.data.args.commonId },
-        true
-      );
+        await db.runTransaction(async transaction => {
+            const proposal = await proposalsDb.transactional.get(transaction, proposalId, true) as DeleteCommon
 
-      if (common.balance.amount > 1)
-        throw new CommonError("Cannot delete common with positive balance", {
-          proposalId,
-          balance: common.balance,
-        });
+            const common = await commonsDb.transactional.get({ transaction, commonId: proposal.data.args.commonId }, true)
 
-      const activeProposals = await genericWhere(
-        ProposalsCollection,
-        {
-          data: { args: { commonId: proposal.data.args.commonId } },
-          state: [PROPOSAL_STATE.DISCUSSION, PROPOSAL_STATE.VOTING],
-        },
-        { transaction }
-      );
+            if (common.balance.amount > 1) throw new CommonError("Cannot delete common with positive balance", { proposalId, balance: common.balance })
 
-      const activeProposalsWithOutDeleteCommon = activeProposals.filter(
-        (proposal) => proposal.type !== PROPOSALS.DELETE_COMMON
-      );
+            const activeProposals = await genericWhere(ProposalsCollection,
+                {
+                    data: { args: { commonId: proposal.data.args.commonId } },
+                    state: [PROPOSAL_STATE.DISCUSSION, PROPOSAL_STATE.VOTING],
+                }, { transaction })
 
-      if (activeProposalsWithOutDeleteCommon.length)
-        throw new CommonError("Cannot delete common with active proposals", {
-          proposalId,
-          activeProposals,
-        });
+            const activeProposalsWithOutDeleteCommon = activeProposals.filter(proposal => proposal.type !== PROPOSALS.DELETE_COMMON)
 
-      await commonsDb.transactional.update(
-        transaction,
-        {
-          register: COMMON_REGISTERED.NA,
-          state: COMMON_STATE.INACTIVE,
-        },
-        common.id,
-        true
-      );
+            if (activeProposalsWithOutDeleteCommon.length) throw new CommonError("Cannot delete common with active proposals", { proposalId, activeProposals })
 
-      await proposalsDb.transactional.update(transaction, proposal.id, {
-        state: PROPOSAL_STATE.COMPLETED,
-      });
+            await commonsDb.transactional.update(transaction, {
+                register: COMMON_REGISTERED.NA,
+                state: COMMON_STATE.INACTIVE
+            }, common.id, true)
 
-      await createEvent({
-        type: EVENT_TYPES.DELETE_COMMON_PROPOSAL_COMPLETED,
-        objectId: proposal.data.args.commonId,
-        userId: proposal.data.args.proposerId,
-      });
-    });
-  } catch (e) {
-    logger.notice("Failed to delete common", { proposalId, error: e });
-    await proposalsDb.update(proposalId, { state: PROPOSAL_STATE.FAILED });
-  }
-};
+            await proposalsDb.transactional.update(transaction, proposal.id, { state: PROPOSAL_STATE.COMPLETED })
+
+            await createEvent({
+                type: EVENT_TYPES.DELETE_COMMON_PROPOSAL_COMPLETED,
+                objectId: proposal.data.args.commonId,
+                userId: proposal.data.args.proposerId
+            });
+        })
+
+
+    } catch (e) {
+        logger.notice("Failed to delete common", { proposalId, error: e })
+        await proposalsDb.update(proposalId, { state: PROPOSAL_STATE.FAILED })
+    }
+}

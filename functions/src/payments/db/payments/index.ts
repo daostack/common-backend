@@ -1,7 +1,8 @@
-import { addPayment } from "./addPayment";
-import { updatePayment } from "./updatePayment";
-import { getPayments } from "./getPayments";
-import { getPayment } from "./getPayment";
+import { addPayment } from './addPayment';
+import { updatePayment } from './updatePayment';
+import { getPayments } from './getPayments';
+import { getPayment } from './getPayment';
+
 
 export const paymentDb = {
   /**

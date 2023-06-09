@@ -1,4 +1,4 @@
-import { COLLECTIONS, SUBCOLLECTIONS } from "../../../shared/enums";
+import { COLLECTIONS, SUBCOLLECTIONS } from '../../../shared/enums';
 import { ChatChannelUserStatus } from "../../../shared/interfaces";
 import { db } from "../../../util";
 

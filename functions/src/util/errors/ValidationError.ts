@@ -1,7 +1,8 @@
-import * as yup from "yup";
+import * as yup from 'yup';
 
-import { CommonError } from "./CommonError";
-import { ERROR_CODES, STATUS_CODES } from "../../shared/enums";
+import { CommonError } from './CommonError';
+import { ERROR_CODES , STATUS_CODES } from '../../shared/enums';
+
 
 /**
  * The validation error occurs if an input value does not match
@@ -9,13 +10,12 @@ import { ERROR_CODES, STATUS_CODES } from "../../shared/enums";
  */
 export class ValidationError extends CommonError {
   constructor(validationError: yup.ValidationError) {
-    super("Validation failed", {
-      userMessage:
-        "The request cannot be processed, because the validation failed",
+    super('Validation failed', {
+      userMessage: 'The request cannot be processed, because the validation failed',
       statusCode: STATUS_CODES.UnprocessableEntity,
       errorCode: ERROR_CODES.ValidationError,
 
-      errors: validationError.errors,
+      errors: validationError.errors
     });
   }
 }

@@ -1,39 +1,30 @@
 import { PROPOSAL_STATE } from "../../../shared/enums";
 import { CalculatedVotes, GlobalDefinition } from "../../../shared/interfaces";
 
+
 interface CalculateFinalStateArgs {
-  votes: CalculatedVotes;
-  global: GlobalDefinition;
+    votes: CalculatedVotes,
+    global: GlobalDefinition
 }
 
-export const calculateFinalState = ({
-  votes,
-  global,
-}: CalculateFinalStateArgs) => {
-  const {
-    weightedApproved,
-    weightedRejected,
-    total,
-    totalMembersWithVotingRight,
-  } = votes;
-  const { maxReject, minApprove, quorum } = global;
+export const calculateFinalState = ({ votes, global }: CalculateFinalStateArgs) => {
 
-  if (!totalMembersWithVotingRight) return PROPOSAL_STATE.FAILED;
+    const { weightedApproved, weightedRejected, total, totalMembersWithVotingRight } = votes;
+    const { maxReject, minApprove, quorum } = global
 
-  if (minApprove === 0 && quorum === 0) {
-    if (maxReject > 0 && weightedRejected <= maxReject)
-      return PROPOSAL_STATE.PASSED;
-    if (maxReject > 0 && weightedRejected > maxReject)
-      return PROPOSAL_STATE.FAILED;
-    if (maxReject === 0) return PROPOSAL_STATE.PASSED;
-  }
+    if (!totalMembersWithVotingRight) return PROPOSAL_STATE.FAILED
 
-  if (
-    weightedRejected <= maxReject &&
-    weightedRejected < weightedApproved &&
-    weightedApproved >= minApprove &&
-    total / totalMembersWithVotingRight > quorum / 100
-  )
-    return PROPOSAL_STATE.PASSED;
-  return PROPOSAL_STATE.FAILED;
-};
+    if (minApprove === 0 && quorum === 0) {
+        if (maxReject > 0 && weightedRejected <= maxReject) return PROPOSAL_STATE.PASSED
+        if (maxReject > 0 && weightedRejected > maxReject) return PROPOSAL_STATE.FAILED
+        if (maxReject === 0) return PROPOSAL_STATE.PASSED
+    }
+
+    if (
+        weightedRejected <= maxReject &&
+        weightedRejected < weightedApproved &&
+        weightedApproved >= minApprove &&
+        (total / totalMembersWithVotingRight) > quorum / 100
+    ) return PROPOSAL_STATE.PASSED
+    return PROPOSAL_STATE.FAILED
+}

@@ -1,50 +1,46 @@
-import { governanceDb } from "../../../governance/db";
-import { EVENT_TYPES } from "../../../shared/enums";
-import { FeedObjectTypes, CIRCLE_TYPES } from "../../../shared/interfaces";
-import { createEvent } from "../../../util/db";
-import { findGovCircleWithIndex } from "../../../util/helpers";
-import { commonsDb } from "../../db/common";
-import { commonFeedDb } from "../../db/commonFeed";
+import { governanceDb } from "../../../governance/db"
+import { EVENT_TYPES } from "../../../shared/enums"
+import { FeedObjectTypes , CIRCLE_TYPES } from "../../../shared/interfaces"
+import { createEvent } from "../../../util/db"
+import { findGovCircleWithIndex } from "../../../util/helpers"
+import { commonsDb } from "../../db/common"
+import { commonFeedDb } from "../../db/commonFeed"
 
-export const createProjectCreatedCommonFeedObject = async (
-  projectId: string
-) => {
-  const { directParent, founderId, createdAt, id } = await commonsDb.get(
-    projectId,
-    true
-  );
 
-  if (directParent?.commonId && directParent?.circleId) {
-    const governance = await governanceDb.get(
-      { commonId: directParent.commonId },
-      true
-    );
+export const createProjectCreatedCommonFeedObject = async (projectId: string) => {
+    const {
+        directParent,
+        founderId,
+        createdAt,
+        id
+    } = await commonsDb.get(projectId, true)
 
-    const circle = findGovCircleWithIndex(
-      governance.circles,
-      directParent.circleId
-    );
+    if (directParent?.commonId && directParent?.circleId) {
 
-    if (circle.circle.type === CIRCLE_TYPES.project) {
-      const feedItem = await commonFeedDb.add(
-        {
-          userId: founderId,
-          createdAt: createdAt,
-          data: {
-            type: FeedObjectTypes.ProjectCreation,
-            id: id,
-            discussionId: null,
-          },
-          circleVisibility: [],
-        },
-        directParent.commonId
-      );
+        const governance = await governanceDb.get({ commonId: directParent.commonId }, true)
 
-      await createEvent({
-        type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
-        userId: founderId,
-        objectIds: [id, feedItem?.id || ""],
-      });
+        const circle = findGovCircleWithIndex(governance.circles, directParent.circleId)
+
+        if (circle.circle.type === CIRCLE_TYPES.project) {
+
+            const feedItem = await commonFeedDb.add({
+                userId: founderId,
+                createdAt: createdAt,
+                data: {
+                    type: FeedObjectTypes.ProjectCreation,
+                    id: id,
+                    discussionId: null
+                },
+                circleVisibility: []
+            }, directParent.commonId)
+
+            await createEvent({
+                type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
+                userId: founderId,
+                objectIds: [id, feedItem?.id || '']
+            })
+        }
     }
-  }
-};
+
+
+}

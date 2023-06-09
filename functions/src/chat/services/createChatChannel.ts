@@ -7,60 +7,41 @@ import { CommonError } from "../../util/errors";
 import { CreateChatChannelValidated } from "../controllers/createChatChannel";
 import { chatChannelDb } from "../db/chatChannel";
 
-export const createChatChannel = async ({
-  userId,
-  participants,
-  description,
-  name,
-}: CreateChatChannelValidated) => {
-  const commonsUserMemberAt = (
-    await db
-      .collectionGroup(SUBCOLLECTIONS.Members)
-      .where("userId", "==", userId)
-      .get()
-  ).docs.map((ref) => ref.ref.path.split("/")[1]);
+export const createChatChannel = async ({ userId, participants, description, name }: CreateChatChannelValidated) => {
 
-  await Promise.all(
-    participants.map(async (participant) => {
-      await userDb.get(participant, true);
+    const commonsUserMemberAt =
+        (await db.collectionGroup(SUBCOLLECTIONS.Members)
+            .where('userId', '==', userId)
+            .get()).docs.map(ref => ref.ref.path.split('/')[1])
+
+    await Promise.all(participants.map(async (participant) => {
+        await userDb.get(participant, true)
+    }))
+
+    await Promise.all(participants.map(async (participant) => {
+        if (!commonsUserMemberAt.find(async commonId => {
+            return await CommonMembersSubcollectionDb.get({ commonId, userId: participant }, false)
+        })) {
+            throw new CommonError('User is not a member of one of your commons', { userId: participant })
+        }
+    }))
+
+    const chatChannel = await chatChannelDb.add({
+        name,
+        description,
+        participants,
+        createdBy: userId,
+        messageCount: 0,
     })
-  );
 
-  await Promise.all(
-    participants.map(async (participant) => {
-      if (
-        !commonsUserMemberAt.find(async (commonId) => {
-          return await CommonMembersSubcollectionDb.get(
-            { commonId, userId: participant },
-            false
-          );
+    await Promise.all([...new Set([...participants, userId])].map(async (participant) => {
+        await inboxItemDb.add({
+            type: 'ChatChannel',
+            itemId: chatChannel.id,
+            userId: participant,
+            updatedAt: chatChannel.createdAt,
         })
-      ) {
-        throw new CommonError("User is not a member of one of your commons", {
-          userId: participant,
-        });
-      }
-    })
-  );
+    }))
 
-  const chatChannel = await chatChannelDb.add({
-    name,
-    description,
-    participants,
-    createdBy: userId,
-    messageCount: 0,
-  });
-
-  await Promise.all(
-    [...new Set([...participants, userId])].map(async (participant) => {
-      await inboxItemDb.add({
-        type: "ChatChannel",
-        itemId: chatChannel.id,
-        userId: participant,
-        updatedAt: chatChannel.createdAt,
-      });
-    })
-  );
-
-  return chatChannel;
-};
+    return chatChannel
+}

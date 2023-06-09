@@ -1,8 +1,8 @@
-import { Timestamp } from "firebase-admin/firestore";
-import { v4 } from "uuid";
+import { Timestamp } from 'firebase-admin/firestore';
+import { v4 } from 'uuid';
 
-import { BaseEntity, Subscription } from "../../shared/interfaces";
-import { SubscriptionsCollection } from "./SubscriptionsCollection";
+import { BaseEntity , Subscription } from '../../shared/interfaces';
+import { SubscriptionsCollection } from './SubscriptionsCollection';
 
 /**
  * Prepares the passed subscription for saving and saves it. Please note that
@@ -10,10 +10,9 @@ import { SubscriptionsCollection } from "./SubscriptionsCollection";
  *
  * @param subscription - the subscription to be saves
  */
-export const addSubscription = async (
-  subscription: Omit<Subscription, keyof BaseEntity>
-): Promise<Subscription> => {
+export const addSubscription = async (subscription: Omit<Subscription, keyof BaseEntity>): Promise<Subscription> => {
   const subscriptionDoc = {
+
     id: v4(),
     createdAt: Timestamp.now(),
     updatedAt: Timestamp.now(),
@@ -21,7 +20,9 @@ export const addSubscription = async (
     ...subscription,
   };
 
-  await SubscriptionsCollection.doc(subscriptionDoc.id).set(subscriptionDoc);
+  await SubscriptionsCollection
+    .doc(subscriptionDoc.id)
+    .set(subscriptionDoc);
 
   return subscriptionDoc;
 };

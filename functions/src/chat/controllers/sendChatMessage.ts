@@ -1,9 +1,9 @@
-import { InferType, array, object, string } from "yup";
-import { responseExecutor } from "../../util";
-import { chatService } from "../services";
-import { NextFunction, Request, Response } from "express";
-import { chatChannelDb } from "../db/chatChannel";
-import { UnauthorizedError } from "../../util/errors";
+import { InferType, array, object, string } from 'yup';
+import { responseExecutor } from '../../util';
+import { chatService } from '../services'
+import { NextFunction, Request, Response } from 'express';
+import { chatChannelDb } from '../db/chatChannel';
+import { UnauthorizedError } from '../../util/errors';
 import { Link, link } from "../../shared/schemas";
 import { userDb } from "../../users/db";
 import { v4 } from "uuid";

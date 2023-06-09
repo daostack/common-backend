@@ -1,12 +1,9 @@
-import { v4 } from "uuid";
-import { Timestamp } from "firebase-admin/firestore";
+import { v4 } from 'uuid';
+import { Timestamp } from 'firebase-admin/firestore';
 
-import { Discussion } from "../../../shared/interfaces";
-import {
-  SharedOmit,
-  OmittedDiscussionCreationProperties,
-} from "../../../shared/types";
-import { discussionCollection } from "./discussionCollection";
+import { Discussion } from '../../../shared/interfaces';
+import { SharedOmit , OmittedDiscussionCreationProperties } from '../../../shared/types';
+import { discussionCollection } from './discussionCollection';
 
 /**
  * Add the id to the passed discussion object and
@@ -15,9 +12,8 @@ import { discussionCollection } from "./discussionCollection";
  * @param discussion - The discussion that we want to save
  */
 
-export const addDiscussion = async (
-  discussion: SharedOmit<Discussion, OmittedDiscussionCreationProperties>
-): Promise<Discussion> => {
+export const addDiscussion = async (discussion: SharedOmit<Discussion, OmittedDiscussionCreationProperties>): Promise<Discussion> => {
+
   const discussionDoc: Discussion = {
     id: v4(),
     createdAt: Timestamp.fromDate(new Date()),
@@ -27,10 +23,12 @@ export const addDiscussion = async (
     messageCount: 0,
     followers: [],
 
-    ...discussion,
+    ...discussion
   };
 
-  await discussionCollection.doc(discussionDoc.id).set(discussionDoc);
+  await discussionCollection
+    .doc(discussionDoc.id)
+    .set(discussionDoc);
 
   return discussionDoc;
 };
