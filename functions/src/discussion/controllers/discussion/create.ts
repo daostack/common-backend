@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { responseExecutor } from "../../../util";
-import { createDiscussionDataValidationScheme } from "../../../shared/schemas";
-import { createDiscussionService } from "../../services";
+import { createDiscussionDataValidationScheme } from '../../../shared/schemas';
+import { createDiscussionService } from '../../services'
 import { hasPermission } from "../../../users/business";
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers";
 import { ACTIONS } from "../../../shared/enums";
@@ -10,65 +10,40 @@ import { governanceDb } from "../../../governance/db";
 import { findGovCircleWithIndex } from "../../../util/helpers";
 import { generateCirclesDataForCommonMember } from "../../../commons/business/generateCirclesDataForCommonMember";
 
-export const successMessage = "Discussion created successfully";
+export const successMessage = 'Discussion created successfully';
 
-export const createDiscussion = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-) =>
-  await responseExecutor(
-    async () => {
-      const validated = await createDiscussionDataValidationScheme.validate({
-        ...req.body,
-        ownerId: req.user.uid,
-      });
+export const createDiscussion = async (req: Request, res: Response, next: NextFunction) => (
+    await responseExecutor(
+        async () => {
 
-      const commonMember = await CommonMembersSubcollectionDb.get(
-        { userId: req.user.uid, commonId: validated.commonId },
-        true
-      );
-      const governance = await governanceDb.get(
-        { commonId: validated.commonId },
-        true
-      );
+            const validated = await createDiscussionDataValidationScheme.validate({
+                ...req.body,
+                ownerId: req.user.uid
+            });
 
-      hasPermission(
-        {
-          commonMember,
-          circles: governance.circles,
-          key: ACTIONS.CREATE_DISCUSSION,
-        },
-        true
-      );
+            const commonMember = await CommonMembersSubcollectionDb.get({ userId: req.user.uid, commonId: validated.commonId }, true)
+            const governance = await governanceDb.get({ commonId: validated.commonId }, true)
 
-      const circlesData = generateCirclesDataForCommonMember(
-        governance.circles,
-        commonMember.circleIds
-      );
+            hasPermission({ commonMember, circles: governance.circles, key: ACTIONS.CREATE_DISCUSSION }, true)
 
-      if (validated.circleVisibility?.length) {
-        const commonMemberCircles = new Set([
-          ...Object.values(circlesData.circles.map),
-        ]);
+            const circlesData = generateCirclesDataForCommonMember(governance.circles, commonMember.circleIds)
 
-        validated.circleVisibility.forEach((circleId) => {
-          if (!commonMemberCircles.has(circleId))
-            throw new CommonError(
-              "Cannot set visibility to circle you are not a part of",
-              { circleId }
-            );
+            if (validated.circleVisibility?.length) {
+                const commonMemberCircles = new Set([...Object.values(circlesData.circles.map)])
 
-          findGovCircleWithIndex(governance.circles, circleId);
-        });
-      }
+                validated.circleVisibility.forEach(circleId => {
+                    if (!commonMemberCircles.has(circleId))
+                        throw new CommonError('Cannot set visibility to circle you are not a part of', { circleId })
 
-      return await createDiscussionService(validated);
-    },
-    {
-      req,
-      res,
-      next,
-      successMessage,
-    }
-  );
+                    findGovCircleWithIndex(governance.circles, circleId)
+                })
+            }
+
+            return await createDiscussionService(validated);
+        }, {
+        req,
+        res,
+        next,
+        successMessage
+    })
+)

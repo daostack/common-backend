@@ -1,9 +1,10 @@
-import { link } from "./link";
-import { object, string, array, InferType } from "yup";
-import { tagValidationSchema } from "./tag";
+import { link } from './link';
+import { object, string, array, InferType } from 'yup';
+import { tagValidationSchema } from './tag';
 
 // The validation schema for creating a discussion
 export const updateDiscussionMessageDataValidationScheme = object({
+
   ownerId: string().required(),
 
   discussionMessageId: string().required(),
@@ -21,6 +22,4 @@ export const updateDiscussionMessageDataValidationScheme = object({
   mentions: array().of(string().defined()).optional(),
 });
 
-export type UpdateDiscussionMessage = InferType<
-  typeof updateDiscussionMessageDataValidationScheme
->;
+export type UpdateDiscussionMessage = InferType<typeof updateDiscussionMessageDataValidationScheme> 

@@ -1,4 +1,4 @@
-import { EMAIL_TEMPLATE_IDS } from "../enums";
+import { EMAIL_TEMPLATE_IDS } from '../enums';
 
 export interface IDynamicTemplateArgs {
   dest: string;
@@ -7,3 +7,4 @@ export interface IDynamicTemplateArgs {
   dynamicTemplateData?: Record<string, unknown>;
   templateId: EMAIL_TEMPLATE_IDS;
 }
+

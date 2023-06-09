@@ -1,33 +1,26 @@
-import { responseExecutor } from "../../../util";
-import { NotFoundError } from "../../../util/errors";
-import { bankAccountDetailsService } from "../../services/bankAccountDetails/index";
-import { NextFunction, Request, Response } from "express";
+import { responseExecutor } from '../../../util';
+import { NotFoundError } from '../../../util/errors';
+import { bankAccountDetailsService } from '../../services/bankAccountDetails/index';
+import { NextFunction, Request, Response } from 'express';
 
-export const getBankAccountDetails = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-) =>
-  await responseExecutor(
-    async () => {
-      const {
-        user: { uid: userId },
-      } = req;
 
-      const data = await bankAccountDetailsService.getBankAccountDetails(
-        userId
-      );
+export const getBankAccountDetails = async (req: Request, res: Response, next: NextFunction) =>
+    await responseExecutor(
+        async () => {
+            const { user: { uid: userId } } = req;
 
-      if (!data) throw new NotFoundError(userId);
+            const data = await bankAccountDetailsService.getBankAccountDetails(userId);
 
-      logger.info("Getting bank account details", { userId });
+            if (!data) throw new NotFoundError(userId);
 
-      return data;
-    },
-    {
-      req,
-      res,
-      next,
-      successMessage: `Fetched bank account details`,
-    }
-  );
+            logger.info('Getting bank account details', { userId });
+
+            return data;
+        },
+        {
+            req,
+            res,
+            next,
+            successMessage: `Fetched bank account details`
+        }
+    );

@@ -8,60 +8,47 @@ import { CommonMember } from "../shared/interfaces";
 // import { Circle } from "../shared/interfaces";
 import { circleIndexGuard } from "../util/circleIndexGuard";
 
+
 const migration = async () => {
-  const governances = (await db.collection(COLLECTIONS.Governance).get()).docs;
+    const governances = (await db.collection(COLLECTIONS.Governance).get()).docs
 
-  await Promise.all(
-    governances.map(async (gov) => {
-      const batch = db.batch();
+    await Promise.all(governances.map(async gov => {
 
-      const govData = gov.data();
+        const batch = db.batch()
 
-      const commonMembers = await db
-        .collection(COLLECTIONS.Commons)
-        .doc(govData.id)
-        .collection(SUBCOLLECTIONS.Members)
-        .get();
+        const govData = gov.data()
 
-      // first run this snippet without the second
-      // Object.keys(govData.circles).map(async (index) => {
-      //     const hierarchy: Circle['hierarchy'] = {
-      //         tier: Number(index) * 10,
-      //         exclusions: []
-      //     }
+        const commonMembers = await db.collection(COLLECTIONS.Commons).doc(govData.id).collection(SUBCOLLECTIONS.Members).get()
 
-      //     batch.set(gov.ref, {
-      //         circles: {
-      //             [index]: { hierarchy }
-      //         }
-      //     }, { merge: true })
-      // })
+        // first run this snippet without the second
+        // Object.keys(govData.circles).map(async (index) => {
+        //     const hierarchy: Circle['hierarchy'] = {
+        //         tier: Number(index) * 10,
+        //         exclusions: []
+        //     }
 
-      // seconds this snippet without the first
-      commonMembers.forEach((commonMember) => {
-        const commonMemberData = commonMember.data() as CommonMember;
+        //     batch.set(gov.ref, {
+        //         circles: {
+        //             [index]: { hierarchy }
+        //         }
+        //     }, { merge: true })
+        // })
 
-        const commonMemberCircleIndexes = [
-          ...Object.keys(commonMemberData.circles.map).map(circleIndexGuard),
-        ];
+        // seconds this snippet without the first
+        commonMembers.forEach(commonMember => {
+            const commonMemberData = commonMember.data() as CommonMember
 
-        const circleData = generateCirclesDataForCommonMember(
-          govData.circles,
-          commonMemberCircleIndexes
-        );
+            const commonMemberCircleIndexes = [...Object.keys(commonMemberData.circles.map).map(circleIndexGuard)]
 
-        batch.set(
-          commonMember.ref,
-          { ...commonMemberData, ...circleData },
-          { merge: false }
-        );
-      });
+            const circleData = generateCirclesDataForCommonMember(govData.circles, commonMemberCircleIndexes)
 
-      await batch.commit();
-    })
-  );
-};
+            batch.set(commonMember.ref, { ...commonMemberData, ...circleData }, { merge: false })
+        })
+
+        await batch.commit()
+    }))
+}
 
 (async () => {
-  await migration();
-})();
+    await migration()
+})()

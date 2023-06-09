@@ -11,8 +11,9 @@
  * still be active, but it will be revoked on the next due date
  */
 export enum SUBSCRIPTION_STATUS {
-  Active = "Active",
-  CanceledByUser = "CanceledByUser",
-  CanceledByPaymentFailure = "CanceledByPaymentFailure",
-  PaymentFailed = "PaymentFailed",
+    Active = 'Active',
+    CanceledByUser = 'CanceledByUser',
+    CanceledByPaymentFailure = 'CanceledByPaymentFailure',
+    PaymentFailed = 'PaymentFailed'
 }
+

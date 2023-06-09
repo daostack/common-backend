@@ -1,17 +1,15 @@
-import { db } from "../../../../util";
-import { COLLECTIONS } from "../../../../shared/enums";
-import { PaymentLink } from "../../../../shared/interfaces";
+import { db } from '../../../../util';
+import { COLLECTIONS } from '../../../../shared/enums';
+import { PaymentLink } from '../../../../shared/interfaces';
 
-export const PaymentsLinksCollection = db
-  .collection(COLLECTIONS.PaymentLinks)
-  .withConverter<PaymentLink>({
-    fromFirestore(
-      snapshot: FirebaseFirestore.QueryDocumentSnapshot
-    ): PaymentLink {
-      return snapshot.data() as PaymentLink;
-    },
 
-    toFirestore(object): FirebaseFirestore.DocumentData {
-      return object;
-    },
-  });
+export const PaymentsLinksCollection = db.collection(COLLECTIONS.PaymentLinks)
+    .withConverter<PaymentLink>({
+        fromFirestore(snapshot: FirebaseFirestore.QueryDocumentSnapshot): PaymentLink {
+            return snapshot.data() as PaymentLink;
+        },
+
+        toFirestore(object): FirebaseFirestore.DocumentData {
+            return object;
+        }
+    });

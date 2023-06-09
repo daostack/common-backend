@@ -1,26 +1,24 @@
-import { v4 } from "uuid";
-import { Timestamp } from "firebase-admin/firestore";
-import { BaseEntity, ChatMessage } from "../../../shared/interfaces";
-import { ChatMessagesSubcollection } from "./ChatMessagesSubcollection";
-import { isNil } from "lodash";
-import { CommonError } from "../../../util/errors";
+import { v4 } from 'uuid';
+import { Timestamp } from 'firebase-admin/firestore';
+import { BaseEntity , ChatMessage } from '../../../shared/interfaces';
+import { ChatMessagesSubcollection } from './ChatMessagesSubcollection';
+import { isNil } from 'lodash';
+import { CommonError } from '../../../util/errors';
+
 
 export const add = async (chatMessage: Omit<ChatMessage, keyof BaseEntity>) => {
-  if (isNil(chatMessage?.chatChannelId))
-    throw new CommonError("chatChannelId is required", chatMessage);
+    if (isNil(chatMessage?.chatChannelId)) throw new CommonError('chatChannelId is required', chatMessage)
 
-  const id = v4();
+    const id = v4();
 
-  const chatMessageDoc: ChatMessage = {
-    ...chatMessage,
-    createdAt: Timestamp.now(),
-    updatedAt: Timestamp.now(),
-    id,
-  };
+    const chatMessageDoc: ChatMessage = {
+        ...chatMessage,
+        createdAt: Timestamp.now(),
+        updatedAt: Timestamp.now(),
+        id
+    };
 
-  await ChatMessagesSubcollection(chatMessage.chatChannelId)
-    .doc(id)
-    .set(chatMessageDoc);
+    await ChatMessagesSubcollection(chatMessage.chatChannelId).doc(id).set(chatMessageDoc);
 
-  return chatMessageDoc;
+    return chatMessageDoc;
 };

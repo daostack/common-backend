@@ -1,60 +1,43 @@
-import { CalculatedVotes, Weight } from "../../../shared/interfaces";
-import { RecursivePartial } from "../../../shared/utils";
-import { round2Decimal } from "../../../util/round2Decimal";
-import { relativeOutcomePercentage } from "./relativeOutcomePercentage";
+import { CalculatedVotes, Weight } from "../../../shared/interfaces"
+import { RecursivePartial } from "../../../shared/utils"
+import { round2Decimal } from "../../../util/round2Decimal"
+import { relativeOutcomePercentage } from "./relativeOutcomePercentage"
+
 
 export const calculateVotesWeight = (
-  weights: Weight[],
-  votes: RecursivePartial<CalculatedVotes>
+    weights: Weight[],
+    votes: RecursivePartial<CalculatedVotes>
 ) => {
-  const { circles } = votes;
 
-  let weightedAbstained = 0,
-    weightedApproved = 0,
-    weightedRejected = 0;
+    const { circles } = votes
 
-  if (circles) {
-    weights.forEach(({ circles: circleGroup, value }) => {
-      const approvedVotes = circles[circleGroup.bin]?.approved || 0;
+    let weightedAbstained = 0,
+        weightedApproved = 0,
+        weightedRejected = 0;
 
-      const abstainedVotes = circles[circleGroup.bin]?.abstained || 0;
+    if (circles) {
+        weights.forEach(({ circles: circleGroup, value }) => {
+            const approvedVotes = circles[circleGroup.bin]?.approved || 0
 
-      const rejectedVotes = circles[circleGroup.bin]?.rejected || 0;
+            const abstainedVotes = circles[circleGroup.bin]?.abstained || 0
 
-      const totalVotesForWeight =
-        approvedVotes + abstainedVotes + rejectedVotes;
+            const rejectedVotes = circles[circleGroup.bin]?.rejected || 0
 
-      weightedApproved =
-        weightedApproved +
-        round2Decimal(
-          relativeOutcomePercentage({
-            weight: value,
-            outcomeCount: approvedVotes,
-            totalVotesForWeight,
-          })
-        );
+            const totalVotesForWeight = approvedVotes + abstainedVotes + rejectedVotes
 
-      weightedAbstained =
-        weightedAbstained +
-        round2Decimal(
-          relativeOutcomePercentage({
-            weight: value,
-            outcomeCount: abstainedVotes,
-            totalVotesForWeight,
-          })
-        );
+            weightedApproved =
+                weightedApproved + round2Decimal(relativeOutcomePercentage(
+                    { weight: value, outcomeCount: approvedVotes, totalVotesForWeight }))
 
-      weightedRejected =
-        weightedRejected +
-        round2Decimal(
-          relativeOutcomePercentage({
-            weight: value,
-            outcomeCount: rejectedVotes,
-            totalVotesForWeight,
-          })
-        );
-    });
+            weightedAbstained =
+                weightedAbstained + round2Decimal(relativeOutcomePercentage(
+                    { weight: value, outcomeCount: abstainedVotes, totalVotesForWeight }))
 
-    return { ...votes, weightedAbstained, weightedApproved, weightedRejected };
-  }
-};
+            weightedRejected =
+                weightedRejected + round2Decimal(relativeOutcomePercentage(
+                    { weight: value, outcomeCount: rejectedVotes, totalVotesForWeight }))
+        })
+
+        return { ...votes, weightedAbstained, weightedApproved, weightedRejected }
+    }
+}

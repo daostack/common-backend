@@ -1,18 +1,17 @@
-import { object, string, InferType } from "yup";
-import { LastSeenEntity } from "../interfaces";
+import { object, string, InferType } from 'yup';
+import { LastSeenEntity } from '../interfaces';
 
 export const markFeedObjectSeenForUser = object({
-  feedObjectId: string().uuid().required(),
+    feedObjectId: string().uuid().required(),
 
-  commonId: string().uuid().required(),
+    commonId: string().uuid().required(),
 
-  lastSeenId: string().uuid(),
+    lastSeenId: string().uuid(),
 
-  userId: string().required(),
+    userId: string().required(),
 
-  type: string().oneOf(Object.values(LastSeenEntity)),
-}).noUnknown(true);
+    type: string().oneOf(Object.values(LastSeenEntity)),
 
-export type MarkFeedObjectSeenForUser = InferType<
-  typeof markFeedObjectSeenForUser
->;
+}).noUnknown(true)
+
+export type MarkFeedObjectSeenForUser = InferType<typeof markFeedObjectSeenForUser>

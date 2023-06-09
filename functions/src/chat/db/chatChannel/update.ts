@@ -1,31 +1,20 @@
-import { Timestamp } from "firebase-admin/firestore";
-import { ChatChannelCollection } from "./ChatChannelCollection";
-import { ChatChannel, BaseEntity } from "../../../shared/interfaces";
+import { Timestamp } from 'firebase-admin/firestore';
+import { ChatChannelCollection } from './ChatChannelCollection';
+import { ChatChannel , BaseEntity } from '../../../shared/interfaces';
 
-export type ChatChannelUpdate = Partial<
-  Pick<
-    Omit<ChatChannel, keyof BaseEntity>,
-    "name" | "description" | "lastMessage" | "participants" | "messageCount"
-  >
->;
+export type ChatChannelUpdate = Partial<Pick<Omit<ChatChannel, keyof BaseEntity>, 'name' | 'description' | 'lastMessage' | 'participants' | 'messageCount'>>
 
-export const update = async (
-  chatChannelUpdate: ChatChannelUpdate,
-  chatChannelId: string,
-  setUpdatedAt = true
-): Promise<ChatChannelUpdate> => {
-  const updatingChatChannelEntity: {
-    updatedAt?: Timestamp;
-  } & ChatChannelUpdate = {
-    ...chatChannelUpdate,
-  };
+export const update = async (chatChannelUpdate: ChatChannelUpdate, chatChannelId: string, setUpdatedAt = true): Promise<ChatChannelUpdate> => {
 
-  if (setUpdatedAt)
-    (updatingChatChannelEntity.updatedAt = Timestamp.now()),
-      await ChatChannelCollection.doc(chatChannelId).set(
-        updatingChatChannelEntity,
-        { merge: true }
-      );
+    const updatingChatChannelEntity: { updatedAt?: Timestamp } & ChatChannelUpdate = {
+        ...chatChannelUpdate,
+    };
 
-  return updatingChatChannelEntity;
+    if (setUpdatedAt) updatingChatChannelEntity.updatedAt = Timestamp.now(),
+
+        await ChatChannelCollection
+            .doc(chatChannelId)
+            .set(updatingChatChannelEntity, { merge: true });
+
+    return updatingChatChannelEntity;
 };
