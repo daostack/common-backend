@@ -1,73 +1,73 @@
-import { Timestamp } from "firebase-admin/firestore";
-import { PROPOSALS, PROPOSAL_STATE, VOTE_OUTCOME } from "../../../enums";
-import { BaseEntity } from "../../BaseEntity";
-import { Moderation } from "../../Moderation";
-import { CirclesMap } from "../Circles";
+import { Timestamp } from 'firebase-admin/firestore'
+import { PROPOSALS, PROPOSAL_STATE , VOTE_OUTCOME } from "../../../enums"
+import { BaseEntity } from "../../BaseEntity"
+import { Moderation } from "../../Moderation"
+import { CirclesMap } from "../Circles"
 
 export interface VoteTracker {
-  [key: number]: {
-    [VOTE_OUTCOME.APPROVED]: number;
-    [VOTE_OUTCOME.ABSTAINED]: number;
-    [VOTE_OUTCOME.REJECTED]: number;
-  };
+    [key: number]: {
+        [VOTE_OUTCOME.APPROVED]: number
+        [VOTE_OUTCOME.ABSTAINED]: number
+        [VOTE_OUTCOME.REJECTED]: number
+    }
 }
 
 export interface CalculatedVotes {
-  circles: VoteTracker;
+    circles: VoteTracker
 
-  weightedApproved: number;
+    weightedApproved: number,
 
-  weightedAbstained: number;
+    weightedAbstained: number,
 
-  weightedRejected: number;
+    weightedRejected: number,
 
-  total: number;
+    total: number,
 
-  abstained: number;
+    abstained: number,
 
-  rejected: number;
+    rejected: number,
 
-  approved: number;
+    approved: number,
 
-  totalMembersWithVotingRight: number;
+    totalMembersWithVotingRight: number
 
-  notVoted: number;
+    notVoted: number
 }
 
 export interface GlobalDefinition {
-  votingDuration: number; // time in hours
-  discussionDuration: number; // time in hours
-  quorum: number; // required percentage of common member votes with voting rights (any vote)
-  weights: Weight[]; // sum of values is 100%, ordered array by value (descending)
-  minApprove: number; // weight based percentage
-  maxReject: number; // weight based percentage
+    votingDuration: number    // time in hours
+    discussionDuration: number    // time in hours
+    quorum: number      // required percentage of common member votes with voting rights (any vote)
+    weights: Weight[]  // sum of values is 100%, ordered array by value (descending)
+    minApprove: number  // weight based percentage
+    maxReject: number   // weight based percentage
 }
 
 export interface Weight {
-  circles: CirclesMap;
-  value: number;
+    circles: CirclesMap,
+    value: number
 }
 export interface BaseProposal extends BaseEntity {
-  global: GlobalDefinition;
+    global: GlobalDefinition
 
-  local: Record<string, unknown>;
+    local: Record<string, unknown>
 
-  limitations: Record<string, unknown>;
+    limitations: Record<string, unknown>
 
-  votes: CalculatedVotes;
+    votes: CalculatedVotes
 
-  data: Record<string, unknown> & {
-    votingExpiresOn: Timestamp | null;
-    discussionExpiresOn: Timestamp | null;
-  };
+    data: Record<string, unknown> & {
+        votingExpiresOn: Timestamp | null
+        discussionExpiresOn: Timestamp | null
+    }
 
-  state: PROPOSAL_STATE;
+    state: PROPOSAL_STATE
 
-  approvalDate: Timestamp | null;
+    approvalDate: Timestamp | null
 
-  discussionId: string;
+    discussionId: string;
 
-  type: PROPOSALS;
+    type: PROPOSALS
 
-  moderation: Moderation;
+    moderation: Moderation
 }

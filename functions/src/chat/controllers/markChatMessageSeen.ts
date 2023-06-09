@@ -1,48 +1,32 @@
-import { string } from "yup";
-import { responseExecutor } from "../../util";
-import { chatService } from "../services";
-import { NextFunction, Request, Response } from "express";
-import { chatMessageDb } from "../db/chatMessage";
-import { chatChannelDb } from "../db/chatChannel";
-import { UnauthorizedError } from "../../util/errors";
+import { string } from 'yup';
+import { responseExecutor } from '../../util';
+import { chatService } from '../services'
+import { NextFunction, Request, Response } from 'express';
+import { chatMessageDb } from '../db/chatMessage';
+import { chatChannelDb } from '../db/chatChannel';
+import { UnauthorizedError } from '../../util/errors';
 
-export const markChatMessageSeen = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-) => {
-  await responseExecutor(
-    async () => {
-      const chatMessageId = await string()
-        .uuid()
-        .required()
-        .validate(req.params.messageId);
+export const markChatMessageSeen = async (req: Request, res: Response, next: NextFunction) => {
+    await responseExecutor(
+        async () => {
 
-      const chatMessage = await chatMessageDb.get(chatMessageId, true);
+            const chatMessageId = await string().uuid().required().validate(req.params.messageId)
 
-      const chatChannel = await chatChannelDb.get(
-        chatMessage.chatChannelId,
-        true
-      );
+            const chatMessage = await chatMessageDb.get(chatMessageId, true);
 
-      if (
-        !chatChannel.participants.find(
-          (participant) => participant === req.user.uid
-        )
-      ) {
-        throw new UnauthorizedError(
-          req,
-          "You are not a participant of this chat channel"
-        );
-      }
+            const chatChannel = await chatChannelDb.get(chatMessage.chatChannelId, true);
 
-      return await chatService.markChatMessageSeen(chatMessage, req.user.uid);
-    },
-    {
-      req,
-      res,
-      next,
-      successMessage: "Chat message seen marked successfully",
-    }
-  );
+            if (!chatChannel.participants.find((participant) => participant === req.user.uid)) {
+                throw new UnauthorizedError(req, 'You are not a participant of this chat channel')
+            }
+
+            return await chatService.markChatMessageSeen(chatMessage, req.user.uid);
+        },
+        {
+            req,
+            res,
+            next,
+            successMessage: 'Chat message seen marked successfully',
+        }
+    );
 };

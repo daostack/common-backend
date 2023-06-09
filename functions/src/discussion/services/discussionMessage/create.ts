@@ -1,33 +1,32 @@
-import { discussionMessageDb } from "../../db";
-import { userDb } from "../../../users/db";
-import { CreateDiscussionMessage } from "../../../shared/schemas";
-import { isCommonMember } from "../../../commons/business";
 
-export const createDiscussionMessageService = async (
-  payload: CreateDiscussionMessage
-) => {
-  const user = await userDb.get(payload.ownerId, true);
+import { discussionMessageDb } from '../../db';
+import { userDb } from '../../../users/db';
+import { CreateDiscussionMessage } from '../../../shared/schemas';
+import { isCommonMember } from '../../../commons/business';
 
-  await Promise.all(
-    payload.mentions.map(async (uid) =>
-      isCommonMember(payload.commonId, uid, true)
-    )
-  );
 
-  const discussionMessage = await discussionMessageDb.addDiscussionMessage({
-    text: payload.text ?? "",
-    commonId: payload.commonId,
-    discussionId: payload.discussionId,
-    images: payload.images,
-    parentId: payload.parentId,
-    tags: payload.tags,
-    ownerAvatar: user.photoURL,
-    ownerName: `${user.firstName} ${user.lastName}`,
-    mentions: payload.mentions,
-    files: payload.files,
-    ownerType: "user",
-    ownerId: user.uid,
-  });
+export const createDiscussionMessageService = async (payload: CreateDiscussionMessage) => {
 
-  return discussionMessage;
+    const user = await userDb.get(payload.ownerId, true);
+
+    await Promise.all(payload.mentions.map(async uid => isCommonMember(payload.commonId, uid, true)))
+
+    const discussionMessage = await discussionMessageDb.addDiscussionMessage(
+      {
+        text: payload.text ?? "",
+        commonId: payload.commonId,
+        discussionId: payload.discussionId,
+        images: payload.images,
+        parentId: payload.parentId,
+        tags: payload.tags,
+        ownerAvatar: user.photoURL,
+        ownerName: `${user.firstName} ${user.lastName}`,
+        mentions: payload.mentions,
+        files: payload.files,
+        ownerType: "user",
+        ownerId: user.uid
+      },
+    );
+
+    return discussionMessage;
 };

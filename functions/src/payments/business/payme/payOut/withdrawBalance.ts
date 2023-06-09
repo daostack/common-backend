@@ -1,36 +1,34 @@
-import { getClientKey } from "../../../providers/payme/utils";
-import { paymePayOutProvider } from "../../../providers/payme/payOut";
-import { CURRENCIES } from "../../../../shared/enums";
-import { IWithdrawalRequest, IPaymeError } from "../../../../shared/interfaces";
-import { sellerDb } from "../../../db/sellers";
-import { NotFoundError } from "../../../../util/errors";
+import { getClientKey } from '../../../providers/payme/utils';
+import { paymePayOutProvider } from '../../../providers/payme/payOut'
+import { CURRENCIES } from '../../../../shared/enums';
+import { IWithdrawalRequest , IPaymeError } from '../../../../shared/interfaces';
+import { sellerDb } from '../../../db/sellers';
+import { NotFoundError } from '../../../../util/errors';
 
-export const withdrawBalance = async (
-  userId: string
-): Promise<true | IPaymeError> => {
-  const { paymeSellerId } = await sellerDb.get({ userId }, true);
 
-  if (!paymeSellerId) throw new NotFoundError(userId, `seller for userId`);
+export const withdrawBalance = async (userId: string): Promise<true | IPaymeError> => {
 
-  const body: IWithdrawalRequest = {
-    payme_client_key: await getClientKey(),
-    seller_payme_id: paymeSellerId,
-    withdrawal_currency: CURRENCIES.ILS,
-    language: "en",
-  };
+    const { paymeSellerId } = await sellerDb.get({ userId }, true);
 
-  try {
-    logger.notice("Trying to withdraw balance", { userId });
-    await paymePayOutProvider.withdrawBalance(body);
-  } catch (e) {
-    const error = e as any;
+    if (!paymeSellerId) throw new NotFoundError(userId, `seller for userId`);
 
-    logger.error("Could not withdraw balance!", {
-      userId,
-      response: error.data.response,
-    });
-    return error.data.response as IPaymeError;
-  }
+    const body: IWithdrawalRequest = {
+        payme_client_key: await getClientKey(),
+        seller_payme_id: paymeSellerId,
+        withdrawal_currency: CURRENCIES.ILS,
+        language: 'en'
+    }
 
-  return true;
-};
+    try {
+        logger.notice('Trying to withdraw balance', { userId })
+        await paymePayOutProvider.withdrawBalance(body);
+    } catch (e) {
+
+        const error = e as any
+
+        logger.error('Could not withdraw balance!', { userId, response: error.data.response })
+        return error.data.response as IPaymeError;
+    }
+
+    return true;
+}

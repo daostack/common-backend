@@ -1,4 +1,4 @@
-import { CardCollection } from "./CardCollection";
+import { CardCollection } from './CardCollection';
 
 /**
  * Handles deleting a card
@@ -6,7 +6,10 @@ import { CardCollection } from "./CardCollection";
  * @return boolean true if success
  */
 export const deleteCard = async (id: string): Promise<boolean> => {
-  await CardCollection.doc(id).delete();
+
+  await CardCollection
+    .doc(id)
+    .delete();
 
   return true;
 };
