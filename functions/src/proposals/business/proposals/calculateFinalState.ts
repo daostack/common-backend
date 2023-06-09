@@ -1,4 +1,4 @@
-import { PROPOSAL_STATE } from "../../../shared/enums";
+import { PROPOSAL_STATE, ProposalOutcomeUnit } from "../../../shared/enums";
 import { CalculatedVotes, GlobalDefinition } from "../../../shared/interfaces";
 
 
@@ -16,10 +16,10 @@ export const calculateFinalState = ({ votes, global }: CalculateFinalStateArgs) 
 
     if (minApprove === 0 && quorum === 0) {
         if (maxReject === 0) return PROPOSAL_STATE.PASSED
-        if (maxRejectUnit === 'percent') {
+        if (maxRejectUnit === ProposalOutcomeUnit.PERCENT) {
             if (maxReject > 0 && weightedRejected <= maxReject) return PROPOSAL_STATE.PASSED
             if (maxReject > 0 && weightedRejected > maxReject) return PROPOSAL_STATE.FAILED
-        } else if (maxRejectUnit === 'absolute') {
+        } else if (maxRejectUnit === ProposalOutcomeUnit.ABSOLUTE) {
             if (maxReject > 0 && rejected <= maxReject) return PROPOSAL_STATE.PASSED
             if (maxReject > 0 && rejected > maxReject) return PROPOSAL_STATE.FAILED
         }
@@ -28,15 +28,15 @@ export const calculateFinalState = ({ votes, global }: CalculateFinalStateArgs) 
     let maxRejectPassed = false;
     let minApprovePassed = false;
 
-    if (maxRejectUnit === 'percent') {
+    if (maxRejectUnit === ProposalOutcomeUnit.PERCENT) {
         if (weightedRejected <= maxReject && weightedRejected < weightedApproved) maxRejectPassed = true
-    } else if (maxRejectUnit === 'absolute') {
+    } else if (maxRejectUnit === ProposalOutcomeUnit.ABSOLUTE) {
         if (rejected <= maxReject) maxRejectPassed = true
     }
 
-    if (minApproveUnit === 'percent') {
+    if (minApproveUnit === ProposalOutcomeUnit.PERCENT) {
         if (weightedApproved >= minApprove) minApprovePassed = true
-    } else if (minApproveUnit === 'absolute') {
+    } else if (minApproveUnit === ProposalOutcomeUnit.ABSOLUTE) {
         if (approved >= minApprove) minApprovePassed = true
     }
 

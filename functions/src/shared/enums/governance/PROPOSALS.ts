@@ -31,3 +31,8 @@ export enum PROPOSAL_STATE {
     RETRACTED = 'retracted',
     COMPLETED = 'completed'
 }
+
+export enum ProposalOutcomeUnit {
+    PERCENT = 'percent',
+    ABSOLUTE = 'absolute'
+}

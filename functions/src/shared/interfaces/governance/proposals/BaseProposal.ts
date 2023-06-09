@@ -1,5 +1,5 @@
 import { Timestamp } from 'firebase-admin/firestore'
-import { PROPOSALS, PROPOSAL_STATE , VOTE_OUTCOME } from "../../../enums"
+import { PROPOSALS, PROPOSAL_STATE , ProposalOutcomeUnit, VOTE_OUTCOME } from "../../../enums"
 import { BaseEntity } from "../../BaseEntity"
 import { Moderation } from "../../Moderation"
 import { CirclesMap } from "../Circles"
@@ -41,8 +41,8 @@ export interface GlobalDefinition {
     weights: Weight[]  // sum of values is 100%, ordered array by value (descending)
     minApprove: number
     maxReject: number
-    minApproveUnit: 'percent' | 'absolute'
-    maxRejectUnit: 'percent' | 'absolute'
+    minApproveUnit: ProposalOutcomeUnit
+    maxRejectUnit: ProposalOutcomeUnit
 }
 
 export interface Weight {
