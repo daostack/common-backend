@@ -7,9 +7,10 @@ import { InboxItemsSubcollection } from "../db/inbox/InboxCollection"
 import { chatChannelDb } from "../../chat/db/chatChannel"
 import { feedItemFollowsDb } from "../db/feedItemFollows"
 import { isNil } from "lodash"
+import { getInboxCounter } from "../business/getInboxCounter"
 
 export const getInbox = async (userId: string, { startAfter, limit = 10 }: { startAfter: Timestamp | undefined, limit: number | undefined }) => {
-    const user = await userDb.get(userId, true)
+    await userDb.get(userId, true)
 
     let inboxQuery = InboxItemsSubcollection(userId)
         .orderBy('updatedAt', 'desc')
@@ -62,10 +63,11 @@ export const getInbox = async (userId: string, { startAfter, limit = 10 }: { sta
     const lastDocTimestamp =
         inbox[inbox.length - 1]?.updatedAt || null;
 
+    const inboxCounter = await getInboxCounter(userId);
 
     return {
         inboxWithMetadata,
-        inboxCounter: user.inboxCounter,
+        inboxCounter,
         firstDocTimestamp,
         lastDocTimestamp,
         count: inbox.length,

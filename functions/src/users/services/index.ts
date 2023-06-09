@@ -9,5 +9,5 @@ export const usersService = {
     update: updateUser,
     markAsDeleted,
     followFeedItem,
-    getInbox
+    getInbox,
 };
