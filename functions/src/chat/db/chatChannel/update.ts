@@ -1,8 +1,13 @@
-import { Timestamp } from 'firebase-admin/firestore';
-import { ChatChannelCollection } from './ChatChannelCollection';
-import { ChatChannel , BaseEntity } from '../../../shared/interfaces';
+import { Timestamp } from "firebase-admin/firestore";
+import { ChatChannelCollection } from "./ChatChannelCollection";
+import { ChatChannel, BaseEntity } from "../../../shared/interfaces";
 
-export type ChatChannelUpdate = Partial<Pick<Omit<ChatChannel, keyof BaseEntity>, 'name' | 'description' | 'lastMessage' | 'participants' | 'messageCount'>>
+export type ChatChannelUpdate = Partial<
+  Pick<
+    Omit<ChatChannel, keyof BaseEntity>,
+    "name" | "description" | "lastMessage" | "participants" | "messageCount"
+  >
+>;
 
 export const update = async (
   chatChannelUpdate: { updatedAt?: Timestamp } & ChatChannelUpdate,

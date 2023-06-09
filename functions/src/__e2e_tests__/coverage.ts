@@ -14,7 +14,7 @@ class CustomCoverageProvider extends C8CoverageProvider {
     try {
       const files = await fs.promises.readdir(COVERAGE_CACHE_DIR);
       const jsonFiles = files.filter((file) => path.extname(file) === ".json");
-  
+
       await Promise.allSettled(
         jsonFiles.map(async (file) => {
           const filePath = path.join(COVERAGE_CACHE_DIR, file);
@@ -26,7 +26,7 @@ class CustomCoverageProvider extends C8CoverageProvider {
 
       await resetCoverageCacheFolder();
     } catch (err) {
-      if (!(err instanceof Error && 'code' in err && err.code === 'ENOENT')) {
+      if (!(err instanceof Error && "code" in err && err.code === "ENOENT")) {
         throw err;
       }
     }

@@ -1,4 +1,6 @@
-import * as yup from 'yup';
-import { createCommonDataValidationScheme } from '../schemas';
+import * as yup from "yup";
+import { createCommonDataValidationScheme } from "../schemas";
 
-export type CreateCommonPayload = yup.InferType<typeof createCommonDataValidationScheme>;
+export type CreateCommonPayload = yup.InferType<
+  typeof createCommonDataValidationScheme
+>;

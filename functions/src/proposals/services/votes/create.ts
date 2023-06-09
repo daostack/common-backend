@@ -1,22 +1,29 @@
-import { EVENT_TYPES , VOTE_OUTCOME } from '../../../shared/enums';
-import { createEvent } from '../../../util/db';
-import { votesSubcollectionDb } from "../../db/votes"
+import { EVENT_TYPES, VOTE_OUTCOME } from "../../../shared/enums";
+import { createEvent } from "../../../util/db";
+import { votesSubcollectionDb } from "../../db/votes";
 
 interface CreateVote {
-    voterId: string;
-    outcome: VOTE_OUTCOME;
-    proposalId: string;
-    commonId: string
+  voterId: string;
+  outcome: VOTE_OUTCOME;
+  proposalId: string;
+  commonId: string;
 }
 
-export const createVote = async ({ proposalId, voterId, outcome, commonId }: CreateVote) => {
-    const vote = await votesSubcollectionDb.add({ vote: { outcome, voterId, proposalId, commonId } });
+export const createVote = async ({
+  proposalId,
+  voterId,
+  outcome,
+  commonId,
+}: CreateVote) => {
+  const vote = await votesSubcollectionDb.add({
+    vote: { outcome, voterId, proposalId, commonId },
+  });
 
-    await createEvent({
-        type: EVENT_TYPES.PROCESS_VOTE,
-        objectIds: [vote.id, proposalId],
-        userId: vote.voterId
-    });
+  await createEvent({
+    type: EVENT_TYPES.PROCESS_VOTE,
+    objectIds: [vote.id, proposalId],
+    userId: vote.voterId,
+  });
 
-    return vote;
+  return vote;
 };

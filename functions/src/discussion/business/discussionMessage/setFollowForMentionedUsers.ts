@@ -5,36 +5,49 @@ import { DiscussionMessage } from "../../../shared/interfaces";
 import { feedItemFollowsDb } from "../../../users/db/feedItemFollows";
 import { discussionDb } from "../../db";
 
-export const setFollowForMentionedUsers = async (discussionMessage: DiscussionMessage) => {
-    const { mentions = [] } = discussionMessage;
+export const setFollowForMentionedUsers = async (
+  discussionMessage: DiscussionMessage
+) => {
+  const { mentions = [] } = discussionMessage;
 
-    const discussion = await discussionDb.getDiscussion(discussionMessage.discussionId, true);
+  const discussion = await discussionDb.getDiscussion(
+    discussionMessage.discussionId,
+    true
+  );
 
-    const feedObject = await commonFeedDb.get(discussion?.proposalId || discussion.id, discussionMessage.commonId, true);
+  const feedObject = await commonFeedDb.get(
+    discussion?.proposalId || discussion.id,
+    discussionMessage.commonId,
+    true
+  );
 
-    await Promise.all(mentions.map(async (userId) => {
-        try {
-            await isCommonMember(discussionMessage.commonId, userId, true);
-            
-            const follow = await feedItemFollowsDb.add({
-                type: feedObject.data.type,
-                feedItemId: feedObject.id,
-                emailSubscribed: true,
-                pushSubscribed: true,
-                commonId: discussionMessage.commonId,
-            }, userId)
+  await Promise.all(
+    mentions.map(async (userId) => {
+      try {
+        await isCommonMember(discussionMessage.commonId, userId, true);
 
-            if (follow) {
-                await inboxItemDb.add({
-                    type: 'FeedItemFollow',
-                    itemId: follow.id,
-                    userId,
-                    updatedAt: feedObject.updatedAt
-                })
-            }
+        const follow = await feedItemFollowsDb.add(
+          {
+            type: feedObject.data.type,
+            feedItemId: feedObject.id,
+            emailSubscribed: true,
+            pushSubscribed: true,
+            commonId: discussionMessage.commonId,
+          },
+          userId
+        );
 
-        } catch (err) {
-            logger.error("user mentioned is not a common member", err);
+        if (follow) {
+          await inboxItemDb.add({
+            type: "FeedItemFollow",
+            itemId: follow.id,
+            userId,
+            updatedAt: feedObject.updatedAt,
+          });
         }
-    }))
-}
+      } catch (err) {
+        logger.error("user mentioned is not a common member", err);
+      }
+    })
+  );
+};

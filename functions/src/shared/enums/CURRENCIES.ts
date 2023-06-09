@@ -1,14 +1,14 @@
 export enum CURRENCIES {
-    ILS = 'ILS',
-    USD = 'USD'
+  ILS = "ILS",
+  USD = "USD",
 }
 
 export const CurrencySymbols = {
-   SHEKEL: '₪',
-   USD: '$',
- };
+  SHEKEL: "₪",
+  USD: "$",
+};
 
- export const LocaleString = {
- 	us: 'en-US',
- 	il: 'he-IL',
- }
+export const LocaleString = {
+  us: "en-US",
+  il: "he-IL",
+};

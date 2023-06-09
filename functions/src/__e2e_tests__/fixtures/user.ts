@@ -22,7 +22,7 @@ export const userFactory = Factory.define<
   onCreate(async (data) => {
     // eslint-disable-next-line prefer-const
     let { user, ...payload } = data;
-    if (user.uid === '') {
+    if (user.uid === "") {
       user = await firebaseUserFactory.create(user);
     }
     const auth = await signInUser(user.email, user.password);
@@ -38,7 +38,7 @@ export const userFactory = Factory.define<
 
   const user = associations.user || {
     ...firebaseUserFactory.build(),
-    uid: '',
+    uid: "",
     kind: faker.string.alpha(),
   };
   return {

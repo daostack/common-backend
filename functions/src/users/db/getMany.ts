@@ -1,8 +1,8 @@
-import { Query } from 'firebase-admin/firestore';
+import { Query } from "firebase-admin/firestore";
 
-import { CommonError } from '../../util/errors';
-import { UserCollection } from './UserCollection';
-import { User , IGetUsersOptions } from '../../shared/interfaces';
+import { CommonError } from "../../util/errors";
+import { UserCollection } from "./UserCollection";
+import { User, IGetUsersOptions } from "../../shared/interfaces";
 
 /**
  * Returns array of all votes casted to the user
@@ -14,21 +14,19 @@ export const getUsers = async (options: IGetUsersOptions): Promise<User[]> => {
 
   // Validators and warners
   if (options.sortByAsc && options.sortByDesc) {
-    logger.warn('Both sorting options are selected');
+    logger.warn("Both sorting options are selected");
   }
 
   if (options.ids) {
-    usersQuery = usersQuery.where('id', 'in', options.ids);
+    usersQuery = usersQuery.where("id", "in", options.ids);
   }
 
   if (options.sortByDesc) {
-    usersQuery = usersQuery
-      .orderBy(options.sortByDesc, 'desc');
+    usersQuery = usersQuery.orderBy(options.sortByDesc, "desc");
   }
 
   if (options.sortByAsc) {
-    usersQuery = usersQuery
-      .orderBy(options.sortByAsc, 'asc');
+    usersQuery = usersQuery.orderBy(options.sortByAsc, "asc");
   }
 
   // Sorting and paging
@@ -36,30 +34,27 @@ export const getUsers = async (options: IGetUsersOptions): Promise<User[]> => {
     const { first, last, after } = options;
 
     if (!options.sortByAsc && !options.sortByDesc) {
-      usersQuery = usersQuery
-        .orderBy('createdAt', 'desc');
+      usersQuery = usersQuery.orderBy("createdAt", "desc");
     }
 
     if (first && last) {
-      throw new CommonError('Only first or only last can be selected, not both!');
+      throw new CommonError(
+        "Only first or only last can be selected, not both!"
+      );
     }
 
     if (first) {
-      usersQuery = usersQuery
-        .limit(first);
+      usersQuery = usersQuery.limit(first);
     }
 
     if (last) {
-      usersQuery = usersQuery
-        .limit(last);
+      usersQuery = usersQuery.limit(last);
     }
 
     if (after && after > 0) {
-      usersQuery = usersQuery
-        .offset(after);
+      usersQuery = usersQuery.offset(after);
     }
   }
 
-  return (await usersQuery.get())
-    .docs.map(x => x.data()) as User[];
+  return (await usersQuery.get()).docs.map((x) => x.data()) as User[];
 };

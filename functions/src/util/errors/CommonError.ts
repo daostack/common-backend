@@ -1,6 +1,6 @@
-import { v4 as uuidv4 } from 'uuid';
+import { v4 as uuidv4 } from "uuid";
 
-import { ERROR_CODES , STATUS_CODES } from '../../shared/enums';
+import { ERROR_CODES, STATUS_CODES } from "../../shared/enums";
 
 interface IErrorData {
   userMessage?: string;
@@ -39,10 +39,7 @@ export class CommonError extends Error implements ICommonError {
    * @param message - the error message (required)
    * @param data - more data, related to the error (optional)
    */
-  constructor(
-    message: string,
-    data: IErrorData | unknown = {}
-  ) {
+  constructor(message: string, data: IErrorData | unknown = {}) {
     const errorId = uuidv4();
     super(`${message} (${errorId})`);
     Error.captureStackTrace(this, this.constructor);
@@ -51,9 +48,12 @@ export class CommonError extends Error implements ICommonError {
 
     this.name = "Common Error";
 
-    this.errorCode = (data as IErrorData)?.errorCode || ERROR_CODES.GenericError;
-    this.statusCode = (data as IErrorData)?.statusCode || STATUS_CODES.InternalServerError;
-    this.userMessage = (data as IErrorData)?.userMessage || 'Something bad happened.';
+    this.errorCode =
+      (data as IErrorData)?.errorCode || ERROR_CODES.GenericError;
+    this.statusCode =
+      (data as IErrorData)?.statusCode || STATUS_CODES.InternalServerError;
+    this.userMessage =
+      (data as IErrorData)?.userMessage || "Something bad happened.";
 
     this.data = data;
   }
