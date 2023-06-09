@@ -1,29 +1,35 @@
-import { responseExecutor } from '../../../util';
-import { updateVoteValidationScheme } from '../../../shared/schemas';
-import { updateVote } from '../../services/votes/update';
-import { Request, Response, NextFunction } from 'express';
-import { validateVote } from '../../business/votes/validateVote';
+import { responseExecutor } from "../../../util";
+import { updateVoteValidationScheme } from "../../../shared/schemas";
+import { updateVote } from "../../services/votes/update";
+import { Request, Response, NextFunction } from "express";
+import { validateVote } from "../../business/votes/validateVote";
 
-export const update = async (req: Request, res: Response, next: NextFunction) => {
-    await responseExecutor(
-        async () => {
-            const payload = {
-                voterId: req.user.uid,
-                proposalId: req.body.proposalId,
-                outcome: req.body.outcome,
-            };
+export const update = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  await responseExecutor(
+    async () => {
+      const payload = {
+        voterId: req.user.uid,
+        proposalId: req.body.proposalId,
+        outcome: req.body.outcome,
+      };
 
-            const validatedPayload = await updateVoteValidationScheme.validate(payload)
+      const validatedPayload = await updateVoteValidationScheme.validate(
+        payload
+      );
 
-            await validateVote(validatedPayload.proposalId, payload.voterId);
+      await validateVote(validatedPayload.proposalId, payload.voterId);
 
-            return await updateVote(validatedPayload);
-        },
-        {
-            req,
-            res,
-            next,
-            successMessage: `Successfully updated the vote!`,
-        }
-    );
+      return await updateVote(validatedPayload);
+    },
+    {
+      req,
+      res,
+      next,
+      successMessage: `Successfully updated the vote!`,
+    }
+  );
 };

@@ -1,9 +1,9 @@
-import { sendChatMessage } from './sendChatMessage';
-import { updateChatMessage } from './updateChatMessage';
-import { createChatChannel } from './createChatChannel';
-import { updateChatChannel } from './updateChatChannel';
-import { getChatChannelMessages } from './getChatChannelMessages';
-import { markChatMessageSeen } from './markChatMessageSeen';
+import { sendChatMessage } from "./sendChatMessage";
+import { updateChatMessage } from "./updateChatMessage";
+import { createChatChannel } from "./createChatChannel";
+import { updateChatChannel } from "./updateChatChannel";
+import { getChatChannelMessages } from "./getChatChannelMessages";
+import { markChatMessageSeen } from "./markChatMessageSeen";
 import { deleteChatMessage } from "./deleteChatMessage";
 
 export const chatService = {

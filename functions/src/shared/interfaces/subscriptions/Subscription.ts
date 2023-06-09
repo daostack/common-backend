@@ -1,70 +1,69 @@
-import { Timestamp } from 'firebase-admin/firestore';
+import { Timestamp } from "firebase-admin/firestore";
 
-import { BaseEntity } from '../BaseEntity';
-import { SubscriptionPayment } from './SubscriptionPayment';
-import { SUBSCRIPTION_STATUS , CONTRIBUTION_SOURCE_TYPE } from '../../enums';
-import { Price } from '../../schemas';
-
+import { BaseEntity } from "../BaseEntity";
+import { SubscriptionPayment } from "./SubscriptionPayment";
+import { SUBSCRIPTION_STATUS, CONTRIBUTION_SOURCE_TYPE } from "../../enums";
+import { Price } from "../../schemas";
 
 export interface Subscription extends BaseEntity {
-    /**
-     * Link to the current funding card
-     */
-    cardId: string;
+  /**
+   * Link to the current funding card
+   */
+  cardId: string;
 
-    /**
-     * The Id of the user, from whom the subscription was
-     * created
-     */
-    userId: string;
+  /**
+   * The Id of the user, from whom the subscription was
+   * created
+   */
+  userId: string;
 
-    contributionSourceType: CONTRIBUTION_SOURCE_TYPE
+  contributionSourceType: CONTRIBUTION_SOURCE_TYPE;
 
-    /**
-     * if the subscription was created because of a proposal, id will be set
-     */
-    proposalId?: string;
+  /**
+   * if the subscription was created because of a proposal, id will be set
+   */
+  proposalId?: string;
 
-    commonId: string;
+  commonId: string;
 
-    /**
-     * When the next payment is going to be created
-     */
-    dueDate: Timestamp;
+  /**
+   * When the next payment is going to be created
+   */
+  dueDate: Timestamp;
 
-    /**
-     * The currents status of the subscription
-     */
-    status: SUBSCRIPTION_STATUS;
+  /**
+   * The currents status of the subscription
+   */
+  status: SUBSCRIPTION_STATUS;
 
-    /**
-     * The amount, that we are going to charge monthly
-     */
-    price: Price;
+  /**
+   * The amount, that we are going to charge monthly
+   */
+  price: Price;
 
-    /**
-     * List of the failed payment only for the current due payment
-     * resets to empty array if current due payment succeeded
-     */
-    paymentFailures: SubscriptionPayment[];
+  /**
+   * List of the failed payment only for the current due payment
+   * resets to empty array if current due payment succeeded
+   */
+  paymentFailures: SubscriptionPayment[];
 
-    /**
-     * Whether the membership for the user in the common was revoked
-     */
-    revoked: boolean;
+  /**
+   * Whether the membership for the user in the common was revoked
+   */
+  revoked: boolean;
 
-    /**
-     * The number of charges made for the subscription
-     */
-    charges: number;
+  /**
+   * The number of charges made for the subscription
+   */
+  charges: number;
 
-    /**
-     * The last time the subscription was successfully charged
-     */
-    lastChargedAt: Timestamp | null;
+  /**
+   * The last time the subscription was successfully charged
+   */
+  lastChargedAt: Timestamp | null;
 
-    /**
-     * The cancellation date
-     */
-    canceledAt: Timestamp | null;
+  /**
+   * The cancellation date
+   */
+  canceledAt: Timestamp | null;
 }

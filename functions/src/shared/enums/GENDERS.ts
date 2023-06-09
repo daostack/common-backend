@@ -1,4 +1,4 @@
 export enum GENDERS {
-    Female,
-    Male,
-};
+  Female,
+  Male,
+}

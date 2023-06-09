@@ -1,1 +1,1 @@
-export { onChatMessageCreated } from './onChatMessageCreated'
+export { onChatMessageCreated } from "./onChatMessageCreated";

@@ -1,12 +1,16 @@
-import * as functions from 'firebase-functions';
-import { RUNTIME_OPTIONS } from '../../shared/configs';
-import { COLLECTIONS , PROPOSALS, PROPOSAL_STATE } from '../../shared/enums';
-import { Proposal , MemberAdmittance, FundsAllocation } from '../../shared/interfaces';
-import { createSellerDraft } from '../../payments/business/payme/payOut/createSellerDraft';
-import { countProposals } from '../business/proposals/updateCommonProposalCount';
-import { finalizeVotingProposal } from '../business';
-import { setFollowForEligableVoters } from '../business/proposals/setFollowForEligableVoters';
-import { runTriggerMiddlewares } from '../../util';
+import * as functions from "firebase-functions";
+import { RUNTIME_OPTIONS } from "../../shared/configs";
+import { COLLECTIONS, PROPOSALS, PROPOSAL_STATE } from "../../shared/enums";
+import {
+  Proposal,
+  MemberAdmittance,
+  FundsAllocation,
+} from "../../shared/interfaces";
+import { createSellerDraft } from "../../payments/business/payme/payOut/createSellerDraft";
+import { countProposals } from "../business/proposals/updateCommonProposalCount";
+import { finalizeVotingProposal } from "../business";
+import { setFollowForEligableVoters } from "../business/proposals/setFollowForEligableVoters";
+import { runTriggerMiddlewares } from "../../util";
 
 export const onProposalCreated = functions
   .runWith({ ...RUNTIME_OPTIONS })

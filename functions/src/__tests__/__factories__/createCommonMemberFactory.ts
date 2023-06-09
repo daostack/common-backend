@@ -1,17 +1,19 @@
-import { v4 } from "uuid"
-import { User , CommonMember } from "../../shared/interfaces"
-import { Timestamp } from 'firebase-admin/firestore';
+import { v4 } from "uuid";
+import { User, CommonMember } from "../../shared/interfaces";
+import { Timestamp } from "firebase-admin/firestore";
 
 interface Options {
-    user?: User,
-    circleIds: string[]
+  user?: User;
+  circleIds: string[];
 }
 
-export const createCommonMemberFactory =
-    ({ user, circleIds }: Options): CommonMember => ({
-        id: v4(),
-        userId: user?.uid || v4(),
-        circleIds,
-        joinedAt: Timestamp.now(),
-        rulesAccepted: true
-    })
+export const createCommonMemberFactory = ({
+  user,
+  circleIds,
+}: Options): CommonMember => ({
+  id: v4(),
+  userId: user?.uid || v4(),
+  circleIds,
+  joinedAt: Timestamp.now(),
+  rulesAccepted: true,
+});

@@ -1,5 +1,5 @@
-import { Timestamp } from 'firebase-admin/firestore';
-import { MODERATION_FLAGS } from '../enums';
+import { Timestamp } from "firebase-admin/firestore";
+import { MODERATION_FLAGS } from "../enums";
 
 export interface Moderation {
   flag: MODERATION_FLAGS;
