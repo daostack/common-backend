@@ -1,12 +1,11 @@
-import * as functions from 'firebase-functions';
-import { RUNTIME_OPTIONS } from '../../shared/configs';
+import * as functions from "firebase-functions";
+import { RUNTIME_OPTIONS } from "../../shared/configs";
 
-import { COLLECTIONS } from '../../shared/enums';
+import { COLLECTIONS } from "../../shared/enums";
 
-import { DiscussionMessage } from '../../shared/interfaces';
-import { countDiscussionMessages } from '../business/discussionMessage/countDiscussionMessages';
-import { runTriggerMiddlewares } from '../../util';
-
+import { DiscussionMessage } from "../../shared/interfaces";
+import { countDiscussionMessages } from "../business/discussionMessage/countDiscussionMessages";
+import { runTriggerMiddlewares } from "../../util";
 
 export const watchForDeletedMessages = functions
   .runWith({ ...RUNTIME_OPTIONS })

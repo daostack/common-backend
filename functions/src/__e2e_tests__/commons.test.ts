@@ -185,24 +185,30 @@ describe("/commons/:commonId/feed-items", () => {
     it("Can get paginated feed items", async () => {
       const { common, owner } = await getOrCreateTestData(true);
       const auth = await signInUser(owner.email, owner.password);
-    
+
       // Create 20 discussions
       await Promise.all(
         Array.from({ length: 15 }).map(() =>
-          discussionFactory.create({}, {
-            transient: { common, member: owner },
-          })
+          discussionFactory.create(
+            {},
+            {
+              transient: { common, member: owner },
+            }
+          )
         )
       );
 
-      const firstPageRes = await api.get(ApiEndpoints.GetCommonFeedItems(common.id), {
-        params: {
-          limit: 10,
-        },
-        headers: {
-          Authorization: `${auth.idToken}`,
-        },
-      });
+      const firstPageRes = await api.get(
+        ApiEndpoints.GetCommonFeedItems(common.id),
+        {
+          params: {
+            limit: 10,
+          },
+          headers: {
+            Authorization: `${auth.idToken}`,
+          },
+        }
+      );
       expect(firstPageRes.status).toBe(200);
       expect(firstPageRes.data.data.feedItems).toHaveLength(10);
       expect(firstPageRes.data.hasMore).toBe(true);
@@ -210,17 +216,20 @@ describe("/commons/:commonId/feed-items", () => {
       const lastDocTimestamp = new Timestamp(
         firstPageRes.data.lastDocTimestamp._seconds,
         firstPageRes.data.lastDocTimestamp._nanoseconds
-      )
-      const secondPageRes = await api.get(ApiEndpoints.GetCommonFeedItems(common.id), {
-        params: {
-          limit: 10,
-          startAfter: lastDocTimestamp.toDate(),
-        },
-        headers: {
-          Authorization: `${auth.idToken}`,
-        },
-      });
-      
+      );
+      const secondPageRes = await api.get(
+        ApiEndpoints.GetCommonFeedItems(common.id),
+        {
+          params: {
+            limit: 10,
+            startAfter: lastDocTimestamp.toDate(),
+          },
+          headers: {
+            Authorization: `${auth.idToken}`,
+          },
+        }
+      );
+
       expect(secondPageRes.status).toBe(200);
       expect(secondPageRes.data.data.feedItems).toHaveLength(5);
     });

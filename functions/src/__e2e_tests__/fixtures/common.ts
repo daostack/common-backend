@@ -31,10 +31,14 @@ export type Common = {
 export type CreatedCommon = Common & {
   id: string;
 };
-export const commonFactory = Factory.define<Common, { owner: CreatedFirebaseUser }, CreatedCommon>(({ onCreate, transientParams }) => {
+export const commonFactory = Factory.define<
+  Common,
+  { owner: CreatedFirebaseUser },
+  CreatedCommon
+>(({ onCreate, transientParams }) => {
   onCreate(async (payload) => {
     const { owner } = transientParams;
-    if (!owner) throw new Error('Owner is required to create common');
+    if (!owner) throw new Error("Owner is required to create common");
     const auth = await signInUser(owner.email, owner.password);
     const res = await api.post(ApiEndpoints.CreateCommon, payload, {
       headers: {

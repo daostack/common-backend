@@ -1,24 +1,27 @@
-import { responseExecutor } from '../../util';
-import { deactivateCommonDataValidationScheme } from '../../shared/schemas';
-import { commonsServices } from '../services';
-import { NextFunction, Request, Response } from 'express';
+import { responseExecutor } from "../../util";
+import { deactivateCommonDataValidationScheme } from "../../shared/schemas";
+import { commonsServices } from "../services";
+import { NextFunction, Request, Response } from "express";
 
-export const deactivate = async (req: Request, res: Response, next: NextFunction) => {
-    await responseExecutor(
-        async () => {
+export const deactivate = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  await responseExecutor(
+    async () => {
+      const validated = await deactivateCommonDataValidationScheme.validate({
+        ...req.body,
+        userId: req.user.uid,
+      });
 
-            const validated = await deactivateCommonDataValidationScheme.validate({
-                ...req.body,
-                userId: req.user.uid,
-            });
-
-            return await commonsServices.deactivate(validated);
-        },
-        {
-            req,
-            res,
-            next,
-            successMessage: 'Common deactivated successfully'
-        }
-    );
+      return await commonsServices.deactivate(validated);
+    },
+    {
+      req,
+      res,
+      next,
+      successMessage: "Common deactivated successfully",
+    }
+  );
 };

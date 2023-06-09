@@ -6,28 +6,37 @@ import { discussionDb } from "../../db";
 import { isNil } from "lodash";
 import { CommonError } from "../../../util/errors";
 
-export const successMessage = 'Discussion Message created successfully';
+export const successMessage = "Discussion Message created successfully";
 
-export const createDiscussionMessage = async (req: Request, res: Response, next: NextFunction) => (
-    await responseExecutor(
-        async () => {
+export const createDiscussionMessage = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) =>
+  await responseExecutor(
+    async () => {
+      const validated =
+        await createDiscussionMessageDataValidationScheme.validate({
+          ...req.body,
+          ownerId: req.user.uid,
+        });
 
-            const validated = await createDiscussionMessageDataValidationScheme.validate({
-                ...req.body,
-                ownerId: req.user.uid
-            });
+      if (
+        !validated.files.length &&
+        isNil(validated.text) &&
+        !validated.images.length
+      ) {
+        throw new CommonError("can't create empty message");
+      }
 
-            if (!validated.files.length && isNil(validated.text) && !validated.images.length) {
-                throw new CommonError("can't create empty message")
-            }
+      await discussionDb.getDiscussion(validated.discussionId, true);
 
-            await discussionDb.getDiscussion(validated.discussionId, true)
-
-            return await createDiscussionMessageService(validated);
-        }, {
-        req,
-        res,
-        next,
-        successMessage
-    })
-)
+      return await createDiscussionMessageService(validated);
+    },
+    {
+      req,
+      res,
+      next,
+      successMessage,
+    }
+  );

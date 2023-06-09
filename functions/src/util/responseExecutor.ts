@@ -1,6 +1,6 @@
-import express from 'express';
+import express from "express";
 
-import { STATUS_CODES } from '../shared/enums';
+import { STATUS_CODES } from "../shared/enums";
 
 interface IResponseExecutorAction {
   (): any;
@@ -14,31 +14,38 @@ interface IResponseExecutorPayload {
 }
 
 interface IResponseExecutor {
-  (action: IResponseExecutorAction, payload: IResponseExecutorPayload): Promise<void>
+  (
+    action: IResponseExecutorAction,
+    payload: IResponseExecutorPayload
+  ): Promise<void>;
 }
 
-export const responseExecutor: IResponseExecutor = async (action, { req, res, next, successMessage }): Promise<void> => {
+export const responseExecutor: IResponseExecutor = async (
+  action,
+  { req, res, next, successMessage }
+): Promise<void> => {
   try {
-    const actionResult = await action() || {};
+    const actionResult = (await action()) || {};
 
     logger.info(`Request action successfully finished execution.`, {
       requestId: req.requestId,
 
-      result: actionResult
+      result: actionResult,
     });
 
-    res
-      .status(STATUS_CODES.Ok)
-      .json({
-        message: successMessage,
-        ...actionResult
-      });
+    res.status(STATUS_CODES.Ok).json({
+      message: successMessage,
+      ...actionResult,
+    });
 
     return next();
   } catch (e) {
-    logger.error('An error occurred while executing the response executor\'s action', {
-      error: e
-    });
+    logger.error(
+      "An error occurred while executing the response executor's action",
+      {
+        error: e,
+      }
+    );
 
     return next(e);
   }

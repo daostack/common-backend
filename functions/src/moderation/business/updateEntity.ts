@@ -1,17 +1,35 @@
-import { ItemType } from '../../shared/types';
-import { Proposal , Discussion , DiscussionMessage } from '../../shared/interfaces';
-import { discussionDb, discussionMessageDb } from '../../discussion/db';
-import { proposalsDb } from '../../proposals/db/proposals';
-import { createEvent } from '../../util/db';
-import { EVENT_TYPES , MODERATION_TYPES , MODERATION_FLAGS } from '../../shared/enums';
-import { RecursivePartial } from '../../shared/utils';
-import { FieldValue } from 'firebase-admin/firestore';
+import { ItemType } from "../../shared/types";
+import {
+  Proposal,
+  Discussion,
+  DiscussionMessage,
+} from "../../shared/interfaces";
+import { discussionDb, discussionMessageDb } from "../../discussion/db";
+import { proposalsDb } from "../../proposals/db/proposals";
+import { createEvent } from "../../util/db";
+import {
+  EVENT_TYPES,
+  MODERATION_TYPES,
+  MODERATION_FLAGS,
+} from "../../shared/enums";
+import { RecursivePartial } from "../../shared/utils";
+import { FieldValue } from "firebase-admin/firestore";
 
-const updateDiscussionMessage = async (discussionMessage: DiscussionMessage) => {
-  const setVisibile = discussionMessage.moderation?.flag === MODERATION_FLAGS.visible
-  await discussionMessageDb.updateDiscussionMessage(discussionMessage.id, discussionMessage);
-  await discussionDb.updateDiscussion(discussionMessage.discussionId, { hiddenMessageCount: setVisibile ? FieldValue.increment(-1) : FieldValue.increment(1) })
-} 
+const updateDiscussionMessage = async (
+  discussionMessage: DiscussionMessage
+) => {
+  const setVisibile =
+    discussionMessage.moderation?.flag === MODERATION_FLAGS.visible;
+  await discussionMessageDb.updateDiscussionMessage(
+    discussionMessage.id,
+    discussionMessage
+  );
+  await discussionDb.updateDiscussion(discussionMessage.discussionId, {
+    hiddenMessageCount: setVisibile
+      ? FieldValue.increment(-1)
+      : FieldValue.increment(1),
+  });
+};
 
 /**
  * Mapping each entity to the corresponsing database update function
@@ -19,8 +37,12 @@ const updateDiscussionMessage = async (discussionMessage: DiscussionMessage) => 
  * @param  item    - the item with all moderation changes
  * @param  type    - type of the item
  */
-export const updateEntity = async (itemId: string, item: RecursivePartial<ItemType>, type: string) => {
-  let eventType = '';
+export const updateEntity = async (
+  itemId: string,
+  item: RecursivePartial<ItemType>,
+  type: string
+) => {
+  let eventType = "";
 
   switch (type) {
     case MODERATION_TYPES.discussion:
@@ -29,7 +51,7 @@ export const updateEntity = async (itemId: string, item: RecursivePartial<ItemTy
       break;
     case MODERATION_TYPES.discussionMessage:
       eventType = EVENT_TYPES.DISCUSSION_MESSAGE_REPORTED;
-      await updateDiscussionMessage(item as DiscussionMessage)
+      await updateDiscussionMessage(item as DiscussionMessage);
       break;
     case MODERATION_TYPES.proposals:
       eventType = EVENT_TYPES.PROPOSAL_REPORTED;
@@ -42,7 +64,7 @@ export const updateEntity = async (itemId: string, item: RecursivePartial<ItemTy
   // this event creats a notification for the moderator that an item was reported
   if (item?.moderation?.flag === MODERATION_FLAGS.reported) {
     await createEvent({
-      userId: item.moderation.reporter ?? 'anonymous',
+      userId: item.moderation.reporter ?? "anonymous",
       objectId: itemId,
       type: eventType as EVENT_TYPES,
     });

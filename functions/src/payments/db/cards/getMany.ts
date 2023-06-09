@@ -1,6 +1,6 @@
-import { ICard , IGetCardsOptions } from '../../../shared/interfaces';
-import { CardCollection } from './CardCollection';
-import { Query } from 'firebase-admin/firestore';
+import { ICard, IGetCardsOptions } from "../../../shared/interfaces";
+import { CardCollection } from "./CardCollection";
+import { Query } from "firebase-admin/firestore";
 
 /**
  * Returns all cards matching the chosen options
@@ -11,15 +11,15 @@ export const getCards = async (options: IGetCardsOptions): Promise<ICard[]> => {
   let cardsQuery: Query<ICard> = CardCollection;
 
   if (options.ownerId) {
-    cardsQuery = cardsQuery.where('ownerId', '==', options.ownerId);
+    cardsQuery = cardsQuery.where("ownerId", "==", options.ownerId);
   }
 
   if (options.cardId) {
-    cardsQuery = cardsQuery.where('cardId', '==', options.cardId);
+    cardsQuery = cardsQuery.where("cardId", "==", options.cardId);
   }
 
   if (options.provider) {
-    cardsQuery = cardsQuery.where('provider', '==', options.provider);
+    cardsQuery = cardsQuery.where("provider", "==", options.provider);
   }
 
   if (options.sort) {
@@ -28,7 +28,7 @@ export const getCards = async (options: IGetCardsOptions): Promise<ICard[]> => {
     if (sort.orderByAsc) {
       cardsQuery = cardsQuery.orderBy(sort.orderByAsc);
     } else if (sort.orderByDesc) {
-      cardsQuery = cardsQuery.orderBy(sort.orderByDesc, 'desc');
+      cardsQuery = cardsQuery.orderBy(sort.orderByDesc, "desc");
     }
 
     if (sort.limit) {
@@ -36,6 +36,5 @@ export const getCards = async (options: IGetCardsOptions): Promise<ICard[]> => {
     }
   }
 
-  return (await cardsQuery.get()).docs
-    .map(card => card.data());
+  return (await cardsQuery.get()).docs.map((card) => card.data());
 };

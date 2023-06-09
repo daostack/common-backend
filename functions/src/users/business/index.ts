@@ -1,1 +1,1 @@
-export { hasPermission } from './hasPermission';
+export { hasPermission } from "./hasPermission";
