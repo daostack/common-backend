@@ -1,6 +1,6 @@
 import { db } from "../settings";
 import { SUBCOLLECTIONS } from "../shared/enums";
-import { FieldValue } from "firebase-admin/firestore";
+import { FieldValue } from 'firebase-admin/firestore'
 
 /**
  * remove reputation, tokenBalance from CommonMember
@@ -8,44 +8,42 @@ import { FieldValue } from "firebase-admin/firestore";
  * remove tokens from User
  */
 const migration = async () => {
-  const commonMembers = async () => {
-    const batches: FirebaseFirestore.WriteBatch[] = [];
 
-    const commonMembers = (
-      await db.collectionGroup(SUBCOLLECTIONS.Members).get()
-    ).docs;
 
-    let batch = db.batch();
+    const commonMembers = async () => {
+        const batches: FirebaseFirestore.WriteBatch[] = []
 
-    commonMembers.forEach((commonMember, index) => {
-      const commonMemberData = commonMember.data();
+        const commonMembers = (await db.collectionGroup(SUBCOLLECTIONS.Members).get()).docs
 
-      batch.set(
-        commonMember.ref,
-        {
-          ...commonMemberData,
-          circleIds: [...new Set(Object.values(commonMemberData.circles.map))],
-          allowedActions: FieldValue.delete(),
-          allowedProposals: FieldValue.delete(),
-          circles: FieldValue.delete(),
-        },
-        { merge: true }
-      );
+        let batch = db.batch()
 
-      if (index % 500 === 0) {
-        batches.push(batch);
-        batch = db.batch();
-      } else if (index === commonMembers.length - 1) {
-        batches.push(batch);
-      }
-    });
+        commonMembers.forEach((commonMember, index) => {
 
-    return batches;
-  };
+            const commonMemberData = commonMember.data()
 
-  return await Promise.all(
-    [...(await commonMembers())].map((batch) => batch.commit())
-  );
-};
+            batch.set(commonMember.ref, {
+                ...commonMemberData,
+                circleIds: [...new Set(Object.values(commonMemberData.circles.map))],
+                allowedActions: FieldValue.delete(),
+                allowedProposals: FieldValue.delete(),
+                circles: FieldValue.delete(),
+            }, { merge: true })
 
-(async () => await migration())();
+            if (index % 500 === 0) {
+                batches.push(batch);
+                batch = db.batch()
+            } else if (index === commonMembers.length - 1) {
+                batches.push(batch)
+            }
+        })
+
+        return batches
+    }
+
+
+    return await Promise.all([
+        ...await commonMembers()
+    ].map(batch => batch.commit()))
+}
+
+(async () => await migration())()

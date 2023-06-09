@@ -1,39 +1,27 @@
-import { Timestamp } from "firebase-admin/firestore";
-import { ChatMessage, BaseEntity } from "../../../shared/interfaces";
-import { isNil } from "lodash";
-import { db } from "../../../settings";
-import { SUBCOLLECTIONS } from "../../../shared/enums";
+import { Timestamp } from 'firebase-admin/firestore';
+import { ChatMessage , BaseEntity } from '../../../shared/interfaces';
+import { isNil } from 'lodash';
+import { db } from '../../../settings';
+import { SUBCOLLECTIONS } from '../../../shared/enums';
 
-export type ChatMessageUpdate = Partial<
-  Pick<
-    Omit<ChatMessage, keyof BaseEntity>,
-    "text" | "images" | "files" | "editedAt" | "mentions"
-  >
->;
+export type ChatMessageUpdate = Partial<Pick<Omit<ChatMessage, keyof BaseEntity>, 'text' | 'images' | 'files' | 'editedAt' | 'mentions'>>
 
 export const update = async (
-  chatMessageUpdate: ChatMessageUpdate,
-  chatMessageId: string,
-  setUpdatedAt = true
-) => {
-  if (isNil(chatMessageId)) return undefined;
+    chatMessageUpdate: ChatMessageUpdate,
+    chatMessageId: string,
+    setUpdatedAt = true) => {
 
-  const updatingChatMessageEntity: ChatMessageUpdate & {
-    updatedAt?: Timestamp;
-  } = {
-    ...chatMessageUpdate,
-  };
+    if (isNil(chatMessageId)) return undefined
 
-  if (setUpdatedAt) updatingChatMessageEntity.updatedAt = Timestamp.now();
+    const updatingChatMessageEntity: ChatMessageUpdate & { updatedAt?: Timestamp } = {
+        ...chatMessageUpdate,
+    };
 
-  const chatMessage = (
-    await db
-      .collectionGroup(SUBCOLLECTIONS.ChatMessages)
-      .where("id", "==", chatMessageId)
-      .get()
-  ).docs[0];
+    if (setUpdatedAt) updatingChatMessageEntity.updatedAt = Timestamp.now()
 
-  await chatMessage.ref.set(updatingChatMessageEntity, { merge: true });
+    const chatMessage = (await db.collectionGroup(SUBCOLLECTIONS.ChatMessages).where("id", '==', chatMessageId).get()).docs[0]
 
-  return updatingChatMessageEntity;
+    await chatMessage.ref.set(updatingChatMessageEntity, { merge: true })
+
+    return updatingChatMessageEntity;
 };

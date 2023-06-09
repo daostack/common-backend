@@ -13,10 +13,7 @@ export enum SystemDiscussionMessageType {
   CommonCreated = "common-created",
 }
 
-type SystemDiscussionMessage =
-  | CommonCreatedSystemMessage
-  | CommonMemberAddedSystemMessage
-  | CommonEditedSystemMessage;
+type SystemDiscussionMessage = CommonCreatedSystemMessage | CommonMemberAddedSystemMessage | CommonEditedSystemMessage;
 
 type CommonCreatedSystemMessage = BaseSystemDiscussionMessage & {
   systemMessageType: SystemDiscussionMessageType.CommonCreated;
@@ -25,7 +22,7 @@ type CommonCreatedSystemMessage = BaseSystemDiscussionMessage & {
     commonId: string;
     userId: string;
   };
-};
+}
 
 type CommonMemberAddedSystemMessage = BaseSystemDiscussionMessage & {
   systemMessageType: SystemDiscussionMessageType.CommonMemberAdded;
@@ -34,7 +31,7 @@ type CommonMemberAddedSystemMessage = BaseSystemDiscussionMessage & {
     commonId: string;
     userId: string;
   };
-};
+}
 
 type CommonEditedSystemMessage = BaseSystemDiscussionMessage & {
   systemMessageType: SystemDiscussionMessageType.CommonEdited;
@@ -43,7 +40,7 @@ type CommonEditedSystemMessage = BaseSystemDiscussionMessage & {
     commonId: string;
     userId: string;
   };
-};
+}
 
 type BaseSystemDiscussionMessage = BaseDiscussionMessage & {
   ownerType: "system";

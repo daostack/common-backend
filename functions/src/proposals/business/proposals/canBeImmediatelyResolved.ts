@@ -1,7 +1,7 @@
 import { Proposal, ProposalResolutionType } from "../../../shared/interfaces";
 import { PROPOSAL_STATE } from "../../../shared/enums";
 import { ArgumentError } from "../../../util/errors";
-import { calculateProposalVotes } from "./calculateVotes";
+import { calculateProposalVotes } from './calculateVotes';
 import { calculateFinalState } from "./calculateFinalState";
 
 export const canBeImmediatelyResolved = async (proposal: Proposal) => {
@@ -12,8 +12,8 @@ export const canBeImmediatelyResolved = async (proposal: Proposal) => {
       proposal.state !== PROPOSAL_STATE.DISCUSSION)
   )
     return false;
-
-  const { votes } = await calculateProposalVotes(proposal);
+  
+  const { votes} = await calculateProposalVotes(proposal);
   const finalState = calculateFinalState({ votes, global: proposal.global });
   return finalState === PROPOSAL_STATE.PASSED;
 };

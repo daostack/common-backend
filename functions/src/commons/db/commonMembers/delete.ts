@@ -1,29 +1,19 @@
 import { CommonMembersSubcollection } from "./CommonMembersSubcollection";
 import { ArgumentError, CommonError } from "../../../util/errors";
 
+
 interface DeleteCommonMemberQuery {
-  commonId: string;
-  userId: string;
+    commonId: string,
+    userId: string
 }
 
-export const deleteCommonMember = async ({
-  userId,
-  commonId,
-}: DeleteCommonMemberQuery) => {
-  if (!userId || !commonId)
-    throw new ArgumentError("Delete common member", { userId, commonId });
+export const deleteCommonMember = async ({ userId, commonId }: DeleteCommonMemberQuery) => {
 
-  const [commonMember] = (
-    await CommonMembersSubcollection(commonId)
-      .where("userId", "==", userId)
-      .get()
-  ).docs;
+    if (!userId || !commonId) throw new ArgumentError("Delete common member", { userId, commonId })
 
-  if (!commonMember)
-    throw new CommonError("Cant delete non existant common member", {
-      userId,
-      commonId,
-    });
+    const [commonMember] = (await CommonMembersSubcollection(commonId).where("userId", '==', userId).get()).docs
 
-  return commonMember.ref.delete();
-};
+    if (!commonMember) throw new CommonError("Cant delete non existant common member", { userId, commonId });
+
+    return commonMember.ref.delete()
+}

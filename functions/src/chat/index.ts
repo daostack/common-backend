@@ -1,6 +1,6 @@
-import * as functions from "firebase-functions";
-import { RUNTIME_OPTIONS } from "../shared/configs";
-import { commonApp, commonRouter } from "../util";
+import * as functions from 'firebase-functions';
+import { RUNTIME_OPTIONS } from '../shared/configs';
+import { commonApp, commonRouter } from '../util';
 
 import {
   sendChatMessage,
@@ -35,5 +35,5 @@ chatRouter.post("/message/:messageId/seen", markChatMessageSeen);
 chatRouter.delete("/message/:messageId", deleteChatMessage);
 
 export const chatApp = functions
-  .runWith({ ...RUNTIME_OPTIONS })
-  .https.onRequest(commonApp(chatRouter));
+    .runWith({ ...RUNTIME_OPTIONS })
+    .https.onRequest(commonApp(chatRouter));

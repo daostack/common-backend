@@ -1,117 +1,88 @@
-import { Transaction } from "firebase-admin/firestore";
+import { Transaction } from 'firebase-admin/firestore';
 import { CommonMembersSubcollection } from "./CommonMembersSubcollection";
 import { CommonMember } from "../../../shared/interfaces";
 import { ArgumentError, CommonError } from "../../../util/errors";
 
+
 interface GetCommonMemberQuery {
-  commonId: string;
-  userId: string;
+    commonId: string,
+    userId: string
 }
 
-async function get(
-  payload: GetCommonMemberQuery,
-  throws: true
-): Promise<CommonMember | never>;
-async function get(
-  payload: GetCommonMemberQuery,
-  throws: false
-): Promise<CommonMember | undefined>;
+
+async function get(payload: GetCommonMemberQuery, throws: true): Promise<CommonMember | never>;
+async function get(payload: GetCommonMemberQuery, throws: false): Promise<CommonMember | undefined>;
 async function get(payload: GetCommonMemberQuery, throws: boolean) {
-  const { commonId, userId } = payload;
 
-  if (!userId || !commonId)
-    throw new ArgumentError("Get common member", { userId, commonId });
+    const { commonId, userId } = payload;
 
-  const [commonMember] = (
-    await CommonMembersSubcollection(commonId)
-      .where("userId", "==", userId)
-      .get()
-  ).docs;
+    if (!userId || !commonId) throw new ArgumentError("Get common member", { userId, commonId })
 
-  if (throws === true) {
-    if (commonMember?.exists) return commonMember.data() as CommonMember;
-    else throw new CommonError("Common member not found", { userId, commonId });
-  }
+    const [commonMember] = (await CommonMembersSubcollection(commonId).where("userId", '==', userId).get()).docs
 
-  return commonMember?.data();
+    if (throws === true) {
+        if (commonMember?.exists) return commonMember.data() as CommonMember
+        else throw new CommonError("Common member not found", { userId, commonId });
+    };
+
+    return commonMember?.data();
 }
 
 interface GetCommonMemberTransactional {
-  transaction: Transaction;
-  commonId: string;
-  userId: string;
+    transaction: Transaction
+    commonId: string,
+    userId: string
 }
 
-async function getCommonMemberTransactional(
-  payload: GetCommonMemberTransactional,
-  throws: true
-): Promise<CommonMember | never>;
-async function getCommonMemberTransactional(
-  payload: GetCommonMemberTransactional,
-  throws: false
-): Promise<CommonMember | undefined>;
-async function getCommonMemberTransactional(
-  payload: GetCommonMemberTransactional,
-  throws: boolean
-) {
-  const { commonId, userId, transaction } = payload;
+async function getCommonMemberTransactional(payload: GetCommonMemberTransactional, throws: true): Promise<CommonMember | never>;
+async function getCommonMemberTransactional(payload: GetCommonMemberTransactional, throws: false): Promise<CommonMember | undefined>;
+async function getCommonMemberTransactional(payload: GetCommonMemberTransactional, throws: boolean) {
 
-  if (!userId || !commonId || !transaction)
-    throw new ArgumentError("Get common member", { userId, commonId });
+    const { commonId, userId, transaction } = payload;
 
-  const [commonMember] = (
-    await transaction.get(
-      CommonMembersSubcollection(commonId).where("userId", "==", userId)
-    )
-  ).docs;
+    if (!userId || !commonId || !transaction) throw new ArgumentError("Get common member", { userId, commonId })
 
-  if (throws === true) {
-    if (commonMember?.exists) return commonMember.data() as CommonMember;
-    else throw new CommonError("Common member not found", { userId, commonId });
-  }
+    const [commonMember] = (await transaction.get(CommonMembersSubcollection(commonId).where("userId", "==", userId))).docs
 
-  return commonMember?.data();
+    if (throws === true) {
+        if (commonMember?.exists) return commonMember.data() as CommonMember
+        else throw new CommonError("Common member not found", { userId, commonId });
+    };
+
+    return commonMember?.data();
 }
+
 
 interface GetManyCommonMemberQuery {
-  commonId: string;
+    commonId: string
 }
 
-export const getMany = async (
-  { commonId }: GetManyCommonMemberQuery,
-  throws = true
-) => {
-  if (!commonId)
-    throw new ArgumentError("Get many common members", { commonId });
 
-  const commonMembers = (await CommonMembersSubcollection(commonId).get()).docs;
+export const getMany = async ({ commonId }: GetManyCommonMemberQuery, throws = true) => {
 
-  if (!commonMembers.length && throws)
-    throw new CommonError("Common members not found", { commonId });
+    if (!commonId) throw new ArgumentError("Get many common members", { commonId })
 
-  return commonMembers?.map((entity) => entity.data());
-};
+    const commonMembers = (await CommonMembersSubcollection(commonId).get()).docs
+
+    if (!commonMembers.length && throws) throw new CommonError("Common members not found", { commonId });
+
+    return commonMembers?.map(entity => entity.data())
+}
 
 interface GetCommonMembersTransactional {
-  transaction: Transaction;
-  commonId: string;
+    transaction: Transaction
+    commonId: string
 }
 
-export const getCommonMembersTransactional = async (
-  { transaction, commonId }: GetCommonMembersTransactional,
-  throws = false
-) => {
-  if (!commonId || !transaction)
-    throw new ArgumentError("Get common members", { commonId });
+export const getCommonMembersTransactional = async ({ transaction, commonId }: GetCommonMembersTransactional, throws = false) => {
 
-  const commonMembers = (
-    await transaction.get(CommonMembersSubcollection(commonId))
-  ).docs;
+    if (!commonId || !transaction) throw new ArgumentError("Get common members", { commonId })
 
-  if (!commonMembers.length && throws)
-    throw new CommonError("common members not found", { commonId });
+    const commonMembers = (await transaction.get(CommonMembersSubcollection(commonId))).docs
 
-  return commonMembers?.map((entity) => entity.data());
-};
+    if (!commonMembers.length && throws) throw new CommonError("common members not found", { commonId })
 
-export { get, getCommonMemberTransactional };
+    return commonMembers?.map(entity => entity.data())
+}
+
+export { get, getCommonMemberTransactional }

@@ -6,37 +6,22 @@ import { deleteDiscussionMessageService } from "../../services";
 
 export const successMessage = "Discussion Message deleted successfully";
 
-export const deleteDiscussionMessage = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-) =>
-  await responseExecutor(
-    async () => {
-      if (!req.body.id) throw new ArgumentError("id");
+export const deleteDiscussionMessage = async (req: Request, res: Response, next: NextFunction) => (
+    await responseExecutor(
+        async () => {
 
-      const discussionMessage = await discussionMessageDb.getDiscussionMessage(
-        req.body.id,
-        true
-      );
+            if (!req.body.id) throw new ArgumentError('id')
 
-      if (discussionMessage.ownerType === "system")
-        throw new CommonError("Can't delete system message");
-      if (discussionMessage.ownerId !== req.user.uid)
-        throw new CommonError(
-          "Can't delete message that is not yours",
-          req.body.id
-        );
+            const discussionMessage = await discussionMessageDb.getDiscussionMessage(req.body.id, true)
 
-      return await deleteDiscussionMessageService(
-        discussionMessage.discussionId,
-        req.body.id
-      );
-    },
-    {
-      req,
-      res,
-      next,
-      successMessage,
-    }
-  );
+            if (discussionMessage.ownerType === 'system') throw new CommonError("Can't delete system message")
+            if (discussionMessage.ownerId !== req.user.uid) throw new CommonError("Can't delete message that is not yours", req.body.id)
+
+            return await deleteDiscussionMessageService(discussionMessage.discussionId, req.body.id);
+        }, {
+        req,
+        res,
+        next,
+        successMessage
+    })
+)

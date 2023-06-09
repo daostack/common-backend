@@ -1,92 +1,65 @@
-import { merge } from "lodash";
-import { generateCirclesDataForCommonMember } from "../../../commons/business/generateCirclesDataForCommonMember";
-import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers";
-import { governanceDb } from "../../../governance/db";
-import { db } from "../../../settings";
-import { EVENT_TYPES } from "../../../shared/enums";
-import { UpdateVote } from "../../../shared/schemas";
-import { createEvent } from "../../../util/db";
-import { CommonError } from "../../../util/errors";
-import { proposalsDb } from "../../db/proposals";
-import { votesSubcollectionDb } from "../../db/votes";
+import { merge } from 'lodash';
+import { generateCirclesDataForCommonMember } from '../../../commons/business/generateCirclesDataForCommonMember';
+import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
+import { governanceDb } from '../../../governance/db';
+import { db } from '../../../settings';
+import { EVENT_TYPES } from '../../../shared/enums';
+import { UpdateVote } from '../../../shared/schemas';
+import { createEvent } from '../../../util/db';
+import { CommonError } from '../../../util/errors';
+import { proposalsDb } from '../../db/proposals';
+import { votesSubcollectionDb } from '../../db/votes';
 
-export const updateVote = async ({
-  proposalId,
-  outcome,
-  voterId,
-}: UpdateVote) => {
-  return await db.runTransaction(async (transaction) => {
-    const vote = await votesSubcollectionDb.transactional.get(
-      {
-        transaction,
-        proposalId,
-        userId: voterId,
-      },
-      true
-    );
+export const updateVote = async ({ proposalId, outcome, voterId }: UpdateVote) => {
+  return await db.runTransaction(async transaction => {
 
-    const proposal = await proposalsDb.transactional.get(
+    const vote = await votesSubcollectionDb.transactional.get({
+      transaction, proposalId, userId: voterId
+    }, true)
+
+    const proposal = await proposalsDb.transactional.get(transaction, proposalId, true)
+
+    const commonMember = await CommonMembersSubcollectionDb.transactional.get({
       transaction,
-      proposalId,
-      true
-    );
+      userId: voterId,
+      commonId: proposal.data.args.commonId
+    }, true)
 
-    const commonMember = await CommonMembersSubcollectionDb.transactional.get(
-      {
-        transaction,
-        userId: voterId,
-        commonId: proposal.data.args.commonId,
-      },
-      true
-    );
+    const governance = await governanceDb.transactional.get({ transaction, commonId: proposal.data.args.commonId }, true);
 
-    const governance = await governanceDb.transactional.get(
-      { transaction, commonId: proposal.data.args.commonId },
-      true
-    );
-
-    const circlesData = generateCirclesDataForCommonMember(
-      governance.circles,
-      commonMember.circleIds
-    );
+    const circlesData = generateCirclesDataForCommonMember(governance.circles, commonMember.circleIds)
 
     const updatedVote = await votesSubcollectionDb.transactional.update({
       transaction,
       vote: { outcome },
       proposalId,
-      voteId: vote.id,
+      voteId: vote.id
     });
 
-    const weight = proposal.global.weights.find(
-      ({ circles }) => circlesData.circles.bin & circles.bin
-    );
+
+    const weight = proposal.global.weights.find(({ circles }) => circlesData.circles.bin & circles.bin)
 
     if (!weight) throw new CommonError("weight not found", proposal);
 
-    if (!vote.outcome) return;
+    if (!vote.outcome) return
 
     const { circles: circlesMap } = weight;
 
-    const prevCircleOutcomeCount =
-      proposal.votes.circles?.[circlesMap.bin]?.[vote.outcome];
+    const prevCircleOutcomeCount = proposal.votes.circles?.[circlesMap.bin]?.[vote.outcome];
 
-    if (!vote.outcome) return;
+    if (!vote.outcome) return
 
     await proposalsDb.transactional.update(transaction, proposal.id, {
       votes: {
         circles: {
           [circlesMap.bin]: {
-            [vote.outcome]:
-              prevCircleOutcomeCount > 0 ? prevCircleOutcomeCount - 1 : 0,
-          },
+            [vote.outcome]: prevCircleOutcomeCount > 0 ? prevCircleOutcomeCount - 1 : 0
+          }
         },
         total: proposal.votes.total - 1 > 0 ? proposal.votes.total - 1 : 0,
-        [vote.outcome]:
-          proposal.votes[vote.outcome] - 1 > 0
-            ? proposal.votes[vote.outcome] - 1
-            : 0,
-      },
-    });
+        [vote.outcome]: proposal.votes[vote.outcome] - 1 > 0 ? proposal.votes[vote.outcome] - 1 : 0
+      }
+    })
 
     await createEvent({
       type: EVENT_TYPES.PROCESS_VOTE,
@@ -95,5 +68,5 @@ export const updateVote = async ({
     });
 
     return merge(vote, updatedVote);
-  });
+  })
 };

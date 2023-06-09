@@ -1,3 +1,4 @@
+
 export enum SALE_TYPES {
-  TOKEN = "token",
+    TOKEN = 'token'
 }

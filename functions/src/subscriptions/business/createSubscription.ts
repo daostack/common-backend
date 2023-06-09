@@ -1,27 +1,24 @@
-import { Timestamp } from "firebase-admin/firestore";
-import { v4 } from "uuid";
-import { createSubscriptionPayment } from "../handlers/createSubscriptionPayment";
-import { commonsDb } from "../../commons/db/common";
-import {
-  EVENT_TYPES,
-  CONTRIBUTION_SOURCE_TYPE,
-  SUBSCRIPTION_STATUS,
-} from "../../shared/enums";
-import { Subscription } from "../../shared/interfaces";
-import { createEvent } from "../../util/db";
-import { subscriptionDb } from "../db";
-import { Price } from "../../shared/schemas";
-import dayjs from "dayjs";
+import { Timestamp } from 'firebase-admin/firestore';
+import { v4 } from 'uuid';
+import { createSubscriptionPayment } from '../handlers/createSubscriptionPayment';
+import { commonsDb } from '../../commons/db/common';
+import { EVENT_TYPES , CONTRIBUTION_SOURCE_TYPE , SUBSCRIPTION_STATUS } from '../../shared/enums';
+import { Subscription } from '../../shared/interfaces';
+import { createEvent } from '../../util/db';
+import { subscriptionDb } from '../db';
+import { Price } from '../../shared/schemas';
+import dayjs from 'dayjs';
+
 
 interface CreateSubscription {
-  commonId: string;
-  userId: string;
-  price: Price;
-  cardId: string;
-  proposalId?: string;
-  paymentId: string;
-  startAt?: Date;
-  contributionSourceType: CONTRIBUTION_SOURCE_TYPE;
+  commonId: string
+  userId: string
+  price: Price
+  cardId: string
+  proposalId?: string
+  paymentId: string
+  startAt?: Date
+  contributionSourceType: CONTRIBUTION_SOURCE_TYPE
 }
 
 export const createSubscription = async ({
@@ -32,8 +29,9 @@ export const createSubscription = async ({
   paymentId,
   proposalId,
   startAt,
-  contributionSourceType,
+  contributionSourceType
 }: CreateSubscription) => {
+
   const common = await commonsDb.get(commonId, true);
 
   const subscription: Subscription = await subscriptionDb.add({
@@ -54,7 +52,7 @@ export const createSubscription = async ({
 
     paymentFailures: [],
 
-    commonId: common.id,
+    commonId: common.id
   });
 
   await createEvent({
@@ -69,7 +67,7 @@ export const createSubscription = async ({
     subscriptionId: subscription.id,
     paymentId,
     sessionId: v4(),
-    contributionSourceType,
+    contributionSourceType
   });
 
   return payment;

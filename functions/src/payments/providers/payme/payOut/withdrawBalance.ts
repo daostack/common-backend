@@ -1,27 +1,28 @@
-import { axios } from "../../../../util/axios";
-import { externalRequestExecutor } from "../../../../util";
-import { ERROR_CODES } from "../../../../shared/enums";
-import { paymeApi } from "../../../../settings";
-import { IWithdrawalRequest } from "../../../../shared/interfaces";
+import { axios } from '../../../../util/axios';
+import { externalRequestExecutor } from '../../../../util';
+import { ERROR_CODES } from '../../../../shared/enums';
+import { paymeApi } from '../../../../settings';
+import { IWithdrawalRequest } from '../../../../shared/interfaces';
+
 
 export const withdrawBalance = async (body: IWithdrawalRequest) => {
-  const { data } = await externalRequestExecutor(
-    async () => {
-      const options = {
-        headers: {
-          "Content-type": "application/json",
+    const { data } = await externalRequestExecutor(
+        async () => {
+            const options = {
+                headers: {
+                    'Content-type': 'application/json'
+                },
+                ...body
+            };
+
+            return await axios.post(`${paymeApi}/withdraw-balance`, options)
         },
-        ...body,
-      };
+        {
+            errorCode: ERROR_CODES.PayMeError,
+            userMessage:
+                'Call failed. Please try again later and if the issue persist contact us.'
+        }
+    );
 
-      return await axios.post(`${paymeApi}/withdraw-balance`, options);
-    },
-    {
-      errorCode: ERROR_CODES.PayMeError,
-      userMessage:
-        "Call failed. Please try again later and if the issue persist contact us.",
-    }
-  );
-
-  return data;
-};
+    return data;
+}
