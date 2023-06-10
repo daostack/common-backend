@@ -5,7 +5,7 @@ import { createEvent } from '../../../util/db';
 import { proposalsDb } from '../../db/proposals';
 import { governanceDb } from '../../../governance/db';
 import { AssignCircleArgs } from '../../../shared/schemas';
-import { AssignCircle } from '../../../shared/interfaces';
+import { AssignCircle, ProposalResolutionType } from '../../../shared/interfaces';
 import { ArgumentError, CommonError } from '../../../util/errors';
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
 import { generateCirclesDataForCommonMember } from '../../../commons/business/generateCirclesDataForCommonMember';
@@ -67,7 +67,8 @@ export const createAssignCircle = async (payload: AssignCircleArgs) => {
             type: PROPOSALS.ASSIGN_CIRCLE,
             global,
             local,
-            limitations
+            limitations,
+            resolutionType: ProposalResolutionType.WAIT_FOR_EXPIRATION,
         }) as AssignCircle;
 
         await createEvent({

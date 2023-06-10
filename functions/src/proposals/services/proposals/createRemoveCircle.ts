@@ -5,7 +5,7 @@ import { createEvent } from '../../../util/db';
 import { proposalsDb } from '../../db/proposals';
 import { governanceDb } from '../../../governance/db';
 import { RemoveCircleArgs } from '../../../shared/schemas';
-import { RemoveCircle } from '../../../shared/interfaces';
+import { ProposalResolutionType, RemoveCircle } from '../../../shared/interfaces';
 import { ArgumentError, CommonError } from '../../../util/errors';
 import { CommonMembersSubcollectionDb } from '../../../commons/db/commonMembers';
 import { generateCirclesDataForCommonMember } from '../../../commons/business/generateCirclesDataForCommonMember';
@@ -67,7 +67,8 @@ export const createRemoveCircle = async (payload: RemoveCircleArgs) => {
             type: PROPOSALS.REMOVE_CIRCLE,
             global,
             local,
-            limitations
+            limitations,
+            resolutionType: ProposalResolutionType.WAIT_FOR_EXPIRATION,
         }) as RemoveCircle;
 
         await createEvent({

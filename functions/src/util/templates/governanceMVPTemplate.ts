@@ -1,3 +1,4 @@
+import { ProposalOutcomeUnit } from "../../shared/enums"
 import { GovernanceTemplate } from "../../shared/schemas"
 
 export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
@@ -57,9 +58,11 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
             quorum: 25,
             weights: [{ circles: [2], value: 100 }],
             minApprove: 50,
+            minApproveUnit: ProposalOutcomeUnit.PERCENT,
             maxReject: 20,
+            maxRejectUnit: ProposalOutcomeUnit.PERCENT,
             votingDuration: 12,
-            discussionDuration: 0
+            discussionDuration: 0,
           },
           local: {},
           limitations: {}
@@ -69,9 +72,11 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
             quorum: 25,
             weights: [{ circles: [2], value: 100 }],
             minApprove: 50,
+            minApproveUnit: ProposalOutcomeUnit.PERCENT,
             maxReject: 20,
+            maxRejectUnit: ProposalOutcomeUnit.PERCENT,
             votingDuration: 48,
-            discussionDuration: 48
+            discussionDuration: 48,
           },
           local: {},
           limitations: {}
@@ -120,7 +125,9 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
             quorum: 25,
             weights: [{ circles: [2], value: 100 }],
             minApprove: 50,
+            minApproveUnit: ProposalOutcomeUnit.PERCENT,
             maxReject: 20,
+            maxRejectUnit: ProposalOutcomeUnit.PERCENT,
             votingDuration: 12,
             discussionDuration: 0
           },
@@ -132,9 +139,11 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
             quorum: 25,
             weights: [{ circles: [2], value: 100 }],
             minApprove: 50,
+            minApproveUnit: ProposalOutcomeUnit.PERCENT,
             maxReject: 20,
+            maxRejectUnit: ProposalOutcomeUnit.PERCENT,
             votingDuration: 48,
-            discussionDuration: 48
+            discussionDuration: 48,
           },
           local: {},
           limitations: {}
@@ -176,7 +185,9 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           quorum: 0,
           weights: [{ circles: [2, 1], value: 100 }],
           minApprove: 0,
+          minApproveUnit: ProposalOutcomeUnit.PERCENT,
           maxReject: 20,
+          maxRejectUnit: ProposalOutcomeUnit.PERCENT,
           votingDuration: 0,
           discussionDuration: 0
         },
@@ -195,7 +206,9 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           quorum: 10,
           weights: [{ circles: [2, 1, 0], value: 100 }],
           minApprove: 50,
+          minApproveUnit: ProposalOutcomeUnit.PERCENT,
           maxReject: 33,
+          maxRejectUnit: ProposalOutcomeUnit.PERCENT,
           votingDuration: 36,
           discussionDuration: 0
         },
@@ -207,7 +220,9 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           quorum: 25,
           weights: [{ circles: [2, 1, 0], value: 100 }],
           minApprove: 40,
+          minApproveUnit: ProposalOutcomeUnit.PERCENT,
           maxReject: 60,
+          maxRejectUnit: ProposalOutcomeUnit.PERCENT,
           votingDuration: 48,
           discussionDuration: 0
         },
@@ -219,7 +234,9 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           weights: [{ circles: [2], value: 100 }],
           quorum: 60,
           minApprove: 50,
+          minApproveUnit: ProposalOutcomeUnit.PERCENT,
           maxReject: 20,
+          maxRejectUnit: ProposalOutcomeUnit.PERCENT,
           votingDuration: 48,
           discussionDuration: 0
         },

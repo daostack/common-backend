@@ -5,7 +5,7 @@ import { EVENT_TYPES , PROPOSALS } from '../../../shared/enums';
 import { CreateCircleArgs } from '../../../shared/schemas';
 import { createEvent } from '../../../util/db';
 import { governanceDb } from '../../../governance/db';
-import { CreateCircle } from '../../../shared/interfaces';
+import { CreateCircle, ProposalResolutionType } from '../../../shared/interfaces';
 import { CommonError } from '../../../util/errors';
 import { validateCreateCircle } from '../../business/proposals/validateCreateCircle';
 import { createCommonFeedObject } from '../../../commons/business/createCommonFeedObject';
@@ -53,7 +53,8 @@ export const createCircleAction = async (payload: CreateCircleArgs) => {
             local,
             limitations,
             global,
-            type: PROPOSALS.CREATE_CIRCLE
+            type: PROPOSALS.CREATE_CIRCLE,
+            resolutionType: ProposalResolutionType.WAIT_FOR_EXPIRATION,
         }) as CreateCircle;
 
         await createEvent({

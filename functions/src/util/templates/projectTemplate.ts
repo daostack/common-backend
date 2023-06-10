@@ -1,3 +1,4 @@
+import { ProposalOutcomeUnit } from "../../shared/enums"
 import { GovernanceTemplate } from "../../shared/schemas"
 
 export const getProjectTemplate = (): GovernanceTemplate => {
@@ -48,7 +49,9 @@ export const getProjectTemplate = (): GovernanceTemplate => {
             quorum: 25,
             weights: [{ circles: [2], value: 100 }],
             minApprove: 33,
+            minApproveUnit: ProposalOutcomeUnit.PERCENT,
             maxReject: 67,
+            maxRejectUnit: ProposalOutcomeUnit.PERCENT,
             votingDuration: 36,
             discussionDuration: 0
           },
@@ -60,7 +63,9 @@ export const getProjectTemplate = (): GovernanceTemplate => {
             quorum: 25,
             weights: [{ circles: [2], value: 100 }],
             minApprove: 33,
+            minApproveUnit: ProposalOutcomeUnit.PERCENT,
             maxReject: 67,
+            maxRejectUnit: ProposalOutcomeUnit.PERCENT,
             votingDuration: 48,
             discussionDuration: 48
           },
@@ -110,7 +115,9 @@ export const getProjectTemplate = (): GovernanceTemplate => {
             quorum: 25,
             weights: [{ circles: [2], value: 100 }],
             minApprove: 50,
+            minApproveUnit: ProposalOutcomeUnit.PERCENT,
             maxReject: 50,
+            maxRejectUnit: ProposalOutcomeUnit.PERCENT,
             votingDuration: 36,
             discussionDuration: 0
           },
@@ -122,7 +129,9 @@ export const getProjectTemplate = (): GovernanceTemplate => {
             quorum: 25,
             weights: [{ circles: [2], value: 100 }],
             minApprove: 50,
+            minApproveUnit: ProposalOutcomeUnit.PERCENT,
             maxReject: 50,
+            maxRejectUnit: ProposalOutcomeUnit.PERCENT,
             votingDuration: 48,
             discussionDuration: 48
           },
@@ -165,7 +174,9 @@ export const getProjectTemplate = (): GovernanceTemplate => {
           quorum: 10,
           weights: [{ circles: [2, 1], value: 100 }],
           minApprove: 50,
+          minApproveUnit: ProposalOutcomeUnit.PERCENT,
           maxReject: 50,
+          maxRejectUnit: ProposalOutcomeUnit.PERCENT,
           votingDuration: 36,
           discussionDuration: 12
         },
@@ -177,7 +188,9 @@ export const getProjectTemplate = (): GovernanceTemplate => {
           quorum: 25,
           weights: [{ circles: [2, 1, 0], value: 100 }],
           minApprove: 40,
+          minApproveUnit: ProposalOutcomeUnit.PERCENT,
           maxReject: 60,
+          maxRejectUnit: ProposalOutcomeUnit.PERCENT,
           votingDuration: 48,
           discussionDuration: 0
         },
@@ -189,7 +202,9 @@ export const getProjectTemplate = (): GovernanceTemplate => {
           weights: [{ circles: [2], value: 100 }],
           quorum: 60,
           minApprove: 50,
+          minApproveUnit: ProposalOutcomeUnit.PERCENT,
           maxReject: 20,
+          maxRejectUnit: ProposalOutcomeUnit.PERCENT,
           votingDuration: 48,
           discussionDuration: 0
         },

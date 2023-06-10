@@ -1,5 +1,5 @@
 import { object, number, string, array, boolean, InferType } from 'yup';
-import { PROPOSALS } from '../../../enums';
+import { PROPOSALS, ProposalOutcomeUnit } from '../../../enums';
 import { price } from '../../price';
 
 export const circleIndex = number().integer().min(0).max(31).defined()
@@ -38,7 +38,9 @@ export const globalProposalRules = object({
     weights: array().of(weight).min(1).required(),
     quorum: number().min(0).max(100).required(),
     minApprove: number().min(0).max(100).required(),
-    maxReject: number().min(0).max(100).required()
+    maxReject: number().min(0).max(100).required(),
+    minApproveUnit: string().oneOf([ProposalOutcomeUnit.PERCENT, ProposalOutcomeUnit.ABSOLUTE]).required(),
+    maxRejectUnit: string().oneOf([ProposalOutcomeUnit.PERCENT, ProposalOutcomeUnit.ABSOLUTE]).required(),
 }).noUnknown(true)
 
 export const assignCircleProposalDefinition = object({
