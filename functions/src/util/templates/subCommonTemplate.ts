@@ -25,15 +25,15 @@ export const getSubCommonTemplate = () => {
           RECEIVE_REPORT_PROPOSAL_NOTIFICATION: true,
           UPDATE_COMMON: true,
           LEAVE_CIRCLE: true,
-          CREATE_PROJECT: true
+          CREATE_PROJECT: true,
         },
         allowedProposals: {
           SURVEY: true,
           FUNDS_ALLOCATION: true,
-          DELETE_COMMON: true
+          DELETE_COMMON: true,
         },
-        hierarchy: null
-      }
+        hierarchy: null,
+      },
     ],
     actions: {
       CONTRIBUTE: true,
@@ -55,7 +55,7 @@ export const getSubCommonTemplate = () => {
       RECEIVE_REPORT_PROPOSAL_NOTIFICATION: true,
       UPDATE_COMMON: true,
       LEAVE_CIRCLE: true,
-      CREATE_PROJECT: true
+      CREATE_PROJECT: true,
     },
     proposals: {
       FUNDS_ALLOCATION: {
@@ -65,10 +65,10 @@ export const getSubCommonTemplate = () => {
           minApprove: 50,
           maxReject: 33,
           votingDuration: 36,
-          discussionDuration: 12
+          discussionDuration: 12,
         },
         local: {},
-        limitations: {}
+        limitations: {},
       },
       SURVEY: {
         global: {
@@ -77,10 +77,10 @@ export const getSubCommonTemplate = () => {
           minApprove: 40,
           maxReject: 60,
           votingDuration: 48,
-          discussionDuration: 48
+          discussionDuration: 48,
         },
         local: {},
-        limitations: {}
+        limitations: {},
       },
       DELETE_COMMON: {
         global: {
@@ -89,11 +89,11 @@ export const getSubCommonTemplate = () => {
           minApprove: 50,
           maxReject: 20,
           votingDuration: 48,
-          discussionDuration: 0
+          discussionDuration: 0,
         },
         local: {},
-        limitations: {}
-      }
-    }
-  } as GovernanceTemplate
-}
+        limitations: {},
+      },
+    },
+  } as GovernanceTemplate;
+};

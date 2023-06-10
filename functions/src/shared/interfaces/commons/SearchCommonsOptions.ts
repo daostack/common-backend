@@ -1,26 +1,26 @@
 export interface SearchCommonsOptions {
-    search?: string;
+  search?: string;
 
-    skip?: number;
+  skip?: number;
 
-    limit?: number;
+  limit?: number;
 
-    commonId?: string;
+  commonId?: string;
 
-    /**
-     * Get the last {number} of elements sorted
-     * by createdAt date
-     */
-    last?: number;
+  /**
+   * Get the last {number} of elements sorted
+   * by createdAt date
+   */
+  last?: number;
 
-    /**
-     * Get the first {number} of elements sorted
-     * by createdAt date
-     */
-    first?: number;
+  /**
+   * Get the first {number} of elements sorted
+   * by createdAt date
+   */
+  first?: number;
 
-    /**
-     * If sorting skip {number} elements
-     */
-    after?: number;
+  /**
+   * If sorting skip {number} elements
+   */
+  after?: number;
 }

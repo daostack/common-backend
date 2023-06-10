@@ -1,8 +1,8 @@
-import * as functions from 'firebase-functions';
+import * as functions from "firebase-functions";
 
-import { RUNTIME_OPTIONS } from '../../shared/configs';
-import { chargeSubscriptions } from '../business';
-import { runTriggerMiddlewares } from '../../util';
+import { RUNTIME_OPTIONS } from "../../shared/configs";
+import { chargeSubscriptions } from "../business";
+import { runTriggerMiddlewares } from "../../util";
 
 /**
  * Runs the daily crons job, responsible for charging the subscriptions

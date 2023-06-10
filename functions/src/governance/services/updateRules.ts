@@ -1,10 +1,13 @@
-import { governanceDb } from '../db';
-import { UnstructuredRule } from '../../shared/interfaces';
+import { governanceDb } from "../db";
+import { UnstructuredRule } from "../../shared/interfaces";
 
+export const updateRules = async (
+  unstructuredRules: UnstructuredRule[],
+  governanceId: string
+) => {
+  const updatedGovernance = await governanceDb.update(governanceId, {
+    unstructuredRules,
+  });
 
-export const updateRules = async (unstructuredRules: UnstructuredRule[], governanceId: string) => {
-
-    const updatedGovernance = await governanceDb.update(governanceId, { unstructuredRules });
-
-    return updatedGovernance
-}
+  return updatedGovernance;
+};

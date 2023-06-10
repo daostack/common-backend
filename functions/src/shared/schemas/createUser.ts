@@ -1,27 +1,25 @@
-import { string, InferType, object } from 'yup';
+import { string, InferType, object } from "yup";
 
 export const createUserValidationSchema = object({
-    uid: string().required(),
+  uid: string().required(),
 
-    email: string().default(''),
+  email: string().default(""),
 
-    photoURL: string()
-        .url()
-        .required(),
+  photoURL: string().url().required(),
 
-    firstName: string().required(),
+  firstName: string().required(),
 
-    lastName: string().required(),
+  lastName: string().required(),
 
-    displayName: string(),
+  displayName: string(),
 
-    country: string().default(''),
+  country: string().default(""),
 
-    phoneNumber: string(),
+  phoneNumber: string(),
 
-    intro: string().default(''),
+  intro: string().default(""),
 
-    provider: string(),
+  provider: string(),
 });
 
-export type CreateUser = InferType<typeof createUserValidationSchema>
+export type CreateUser = InferType<typeof createUserValidationSchema>;

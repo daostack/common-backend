@@ -8,12 +8,9 @@ const migration = async () => {
   const batches: WriteBatch[] = [];
   proposalsSnap.docs.forEach((proposalDoc) => {
     const batch = db.batch();
-    batch.update(
-      proposalDoc.ref,
-      {
-        resolutionType: ProposalResolutionType.WAIT_FOR_EXPIRATION,
-      },
-    );
+    batch.update(proposalDoc.ref, {
+      resolutionType: ProposalResolutionType.WAIT_FOR_EXPIRATION,
+    });
     batches.push(batch);
   });
   return await Promise.all(batches.map((batch) => batch.commit()));

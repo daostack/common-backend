@@ -1,9 +1,8 @@
-import { string, array, boolean, object, number } from 'yup';
+import { string, array, boolean, object, number } from "yup";
 
-import { link } from './link';
-import { unstructuredRule } from './governance/governanceTemplate/unstructuredRules';
-import { price } from './price';
-
+import { link } from "./link";
+import { unstructuredRule } from "./governance/governanceTemplate/unstructuredRules";
+import { price } from "./price";
 
 export const createCommonDataValidationScheme = object({
   userId: string().required(),
@@ -12,9 +11,9 @@ export const createCommonDataValidationScheme = object({
 
   image: string().url().required(),
 
-  byline: string().default(''),
+  byline: string().default(""),
 
-  description: string().default(''),
+  description: string().default(""),
 
   links: array(link).default([]),
 
@@ -31,11 +30,14 @@ export const createCommonDataValidationScheme = object({
   unstructuredRules: array().of(unstructuredRule).max(32).default([]),
 
   memberAdmittanceOptions: object({
-    minFeeOneTime: price.shape({ amount: number().min(500).required() }).nullable(),
+    minFeeOneTime: price
+      .shape({ amount: number().min(500).required() })
+      .nullable(),
 
-    minFeeMonthly: price.shape({ amount: number().min(500).required() }).nullable(),
+    minFeeMonthly: price
+      .shape({ amount: number().min(500).required() })
+      .nullable(),
 
-    paymentMustGoThrough: boolean()
-  })
-
+    paymentMustGoThrough: boolean(),
+  }),
 }).noUnknown(true);

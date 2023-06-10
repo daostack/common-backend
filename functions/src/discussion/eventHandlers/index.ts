@@ -1,1 +1,1 @@
-export { onDiscussionDeleted } from './onDiscussionDeleted';
+export { onDiscussionDeleted } from "./onDiscussionDeleted";

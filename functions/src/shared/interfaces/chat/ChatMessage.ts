@@ -2,7 +2,6 @@ import { Timestamp } from "firebase-admin/firestore";
 import { Link } from "../../schemas";
 import { BaseEntity } from "../BaseEntity";
 
-
 export interface ChatMessage extends BaseEntity {
   chatChannelId: string;
   ownerId: string;

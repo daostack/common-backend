@@ -4,36 +4,40 @@ import { throneCard } from "./throneCard";
 import { GetBuyerTokenReponse } from "../../../providers/payme/payIn/getBuyerToken";
 
 interface UpdateBuyerTokenStatus {
-    userId: string
-    cardId: string
+  userId: string;
+  cardId: string;
 }
 
-export const updateBuyerTokenStatus = async (buyer_name: string, buyerToken: GetBuyerTokenReponse, { userId, cardId }: UpdateBuyerTokenStatus) => {
+export const updateBuyerTokenStatus = async (
+  buyer_name: string,
+  buyerToken: GetBuyerTokenReponse,
+  { userId, cardId }: UpdateBuyerTokenStatus
+) => {
+  const { buyer_key, buyer_card_mask, buyer_card_expiry, buyer_card_brand } =
+    buyerToken;
 
-    const {
-        buyer_key,
-        buyer_card_mask,
-        buyer_card_expiry,
-        buyer_card_brand,
-    } = buyerToken
+  try {
+    const card = await cardDb.add(
+      {
+        token: buyer_key,
+        provider: "PAYME",
+        ownerId: userId,
+        fullName: buyer_name as string,
+        metadata: {
+          network: buyer_card_brand.toUpperCase(),
+          digits: buyer_card_mask.substring(12),
+          expiration: buyer_card_expiry,
+        },
+      },
+      cardId
+    );
 
-    try {
-        const card = await cardDb.add({
-            token: buyer_key,
-            provider: "PAYME",
-            ownerId: userId,
-            fullName: buyer_name as string,
-            metadata: {
-                network: buyer_card_brand.toUpperCase(),
-                digits: buyer_card_mask.substring(12),
-                expiration: buyer_card_expiry
-            }
-        }, cardId);
-
-        await throneCard(card)
-
-    } catch (e) {
-        throw new CommonError('could not save card!', { userId, cardId, buyerToken },)
-    }
-
-}
+    await throneCard(card);
+  } catch (e) {
+    throw new CommonError("could not save card!", {
+      userId,
+      cardId,
+      buyerToken,
+    });
+  }
+};

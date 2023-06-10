@@ -65,17 +65,19 @@ export const proposalFactory = Factory.define<
   if (!common) throw new Error('"common" is required to create proposal');
 
   onCreate(async (payload) => {
-  if (!proposer) throw new Error('"proposer" is required to create proposal');
-  const auth = await signInUser(proposer.email, proposer.password);
-    const res = await api.post(ApiEndpoints.CreateProposal, payload, {
-      headers: {
-        Authorization: `${auth.idToken}`,
-      },
-      validateStatus: (status) => status === 200,
-    }).catch((err) => {
-      console.log(err.response.data.error)
-      throw new Error(err.response.data.error);
-    });
+    if (!proposer) throw new Error('"proposer" is required to create proposal');
+    const auth = await signInUser(proposer.email, proposer.password);
+    const res = await api
+      .post(ApiEndpoints.CreateProposal, payload, {
+        headers: {
+          Authorization: `${auth.idToken}`,
+        },
+        validateStatus: (status) => status === 200,
+      })
+      .catch((err) => {
+        console.log(err.response.data.error);
+        throw new Error(err.response.data.error);
+      });
     await flushTriggers();
     return res.data;
   });

@@ -1,5 +1,5 @@
-import { CommonError } from './CommonError';
-import { ERROR_CODES , STATUS_CODES } from '../../shared/enums';
+import { CommonError } from "./CommonError";
+import { ERROR_CODES, STATUS_CODES } from "../../shared/enums";
 
 /**
  * The error that is thrown when the requested object
@@ -14,13 +14,12 @@ export class NotFoundError extends CommonError {
    * @param entity - The type of entity, that was not found
    */
   constructor(identifier: string, entity?: string) {
-    super(`Cannot find ${entity || 'entity'} with identifier ${identifier}`, {
-      userMessage:
-        (entity)
-          ? `Ooops! We were not able to find ${entity} with id ${identifier}`
-          : 'We were unable to find the requested resource!',
+    super(`Cannot find ${entity || "entity"} with identifier ${identifier}`, {
+      userMessage: entity
+        ? `Ooops! We were not able to find ${entity} with id ${identifier}`
+        : "We were unable to find the requested resource!",
       errorCode: ERROR_CODES.NotFound,
-      statusCode: STATUS_CODES.NotFound
+      statusCode: STATUS_CODES.NotFound,
     });
   }
 }

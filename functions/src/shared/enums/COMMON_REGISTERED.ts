@@ -5,6 +5,6 @@
  * "registered" - The common is whitelisted and part of the featured list
  */
 export enum COMMON_REGISTERED {
-    NA = 'na',
-    REGISTERED = 'registered',
+  NA = "na",
+  REGISTERED = "registered",
 }

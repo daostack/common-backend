@@ -1,6 +1,12 @@
 import { getFirestore } from "firebase-admin/firestore";
 import { COLLECTIONS, SUBCOLLECTIONS } from "../../shared/enums";
-import { Common, CommonFeedObject, Discussion, DiscussionMessage, Governance } from "../../shared/interfaces";
+import {
+  Common,
+  CommonFeedObject,
+  Discussion,
+  DiscussionMessage,
+  Governance,
+} from "../../shared/interfaces";
 
 export async function getCommon(id: string) {
   const db = getFirestore();

@@ -1,9 +1,9 @@
-import * as functions from 'firebase-functions';
-import { RUNTIME_OPTIONS } from '../../shared/configs';
-import { COLLECTIONS , PROPOSALS } from '../../shared/enums';
-import { Proposal } from '../../shared/interfaces';
-import { countProposals } from '../business/proposals/updateCommonProposalCount';
-import { runTriggerMiddlewares } from '../../util';
+import * as functions from "firebase-functions";
+import { RUNTIME_OPTIONS } from "../../shared/configs";
+import { COLLECTIONS, PROPOSALS } from "../../shared/enums";
+import { Proposal } from "../../shared/interfaces";
+import { countProposals } from "../business/proposals/updateCommonProposalCount";
+import { runTriggerMiddlewares } from "../../util";
 
 export const onProposalDeleted = functions
   .runWith({ ...RUNTIME_OPTIONS })

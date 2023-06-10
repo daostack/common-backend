@@ -1,9 +1,8 @@
-
-import { v4 } from 'uuid';
-import { Timestamp } from 'firebase-admin/firestore';
-import { BaseEntity , Payment } from '../../../shared/interfaces';
-import { SharedOmit } from '../../../shared/types';
-import { PaymentsCollection } from './PaymentsCollection';
+import { v4 } from "uuid";
+import { Timestamp } from "firebase-admin/firestore";
+import { BaseEntity, Payment } from "../../../shared/interfaces";
+import { SharedOmit } from "../../../shared/types";
+import { PaymentsCollection } from "./PaymentsCollection";
 
 /**
  * Prepares the passed payment for saving and saves it. Please note that
@@ -11,17 +10,18 @@ import { PaymentsCollection } from './PaymentsCollection';
  *
  * @param payment - the payment to be saved
  */
-export const addPayment = async (payment: SharedOmit<Payment, keyof BaseEntity>, id?: string): Promise<Payment> => {
+export const addPayment = async (
+  payment: SharedOmit<Payment, keyof BaseEntity>,
+  id?: string
+): Promise<Payment> => {
   const paymentDoc: Payment = {
     id: id || v4(),
     createdAt: Timestamp.now(),
     updatedAt: Timestamp.now(),
-    ...payment
+    ...payment,
   };
 
-  await PaymentsCollection
-    .doc(paymentDoc.id)
-    .set(paymentDoc);
+  await PaymentsCollection.doc(paymentDoc.id).set(paymentDoc);
 
   return paymentDoc;
 };

@@ -2,56 +2,79 @@
 // @ts-nocheck
 
 import { db } from "../settings";
-import { COLLECTIONS , CURRENCIES , PROPOSALS } from "../shared/enums";
-import { FundsAllocation , DocInfo } from "../shared/interfaces";
+import { COLLECTIONS, CURRENCIES, PROPOSALS } from "../shared/enums";
+import { FundsAllocation, DocInfo } from "../shared/interfaces";
 import { RecursivePartial } from "../shared/utils";
 
-
 const migration = async () => {
-    const commons = (await db.collection(COLLECTIONS.Commons).get()).docs
+  const commons = (await db.collection(COLLECTIONS.Commons).get()).docs;
 
-    const fundAllocations = (await db.collection(COLLECTIONS.Proposals).where(
-        "type",
-        "==",
-        PROPOSALS.FUNDS_ALLOCATION
-    ).get()).docs
+  const fundAllocations = (
+    await db
+      .collection(COLLECTIONS.Proposals)
+      .where("type", "==", PROPOSALS.FUNDS_ALLOCATION)
+      .get()
+  ).docs;
 
-    const batch = db.batch()
+  const batch = db.batch();
 
-    commons.forEach(commonRef => {
-        batch.set(commonRef.ref, {
-            balance: { amount: commonRef.data().balance, currency: CURRENCIES.ILS },
-            reservedBalance: { amount: commonRef.data().reservedBalance, currency: CURRENCIES.ILS },
-            raised: { amount: commonRef.data().raised, currency: CURRENCIES.ILS },
-        }, { merge: true })
-    })
+  commons.forEach((commonRef) => {
+    batch.set(
+      commonRef.ref,
+      {
+        balance: { amount: commonRef.data().balance, currency: CURRENCIES.ILS },
+        reservedBalance: {
+          amount: commonRef.data().reservedBalance,
+          currency: CURRENCIES.ILS,
+        },
+        raised: { amount: commonRef.data().raised, currency: CURRENCIES.ILS },
+      },
+      { merge: true }
+    );
+  });
 
-    fundAllocations.forEach(fundAllocationRef => {
-        const payoutDocs: DocInfo[] = [];
+  fundAllocations.forEach((fundAllocationRef) => {
+    const payoutDocs: DocInfo[] = [];
 
-        if (fundAllocationRef.data().data.legal.payoutDocs.length) {
-            fundAllocationRef.data().data.legal.payoutDocs.forEach(doc => {
-                payoutDocs.push({
-                    ...doc,
-                    ...(doc.amount && { amount: { amount: doc.amount, currency: CURRENCIES.ILS } })
-                })
-            })
-        }
+    if (fundAllocationRef.data().data.legal.payoutDocs.length) {
+      fundAllocationRef.data().data.legal.payoutDocs.forEach((doc) => {
+        payoutDocs.push({
+          ...doc,
+          ...(doc.amount && {
+            amount: { amount: doc.amount, currency: CURRENCIES.ILS },
+          }),
+        });
+      });
+    }
 
-        batch.set<RecursivePartial<FundsAllocation>>(fundAllocationRef.ref, {
-            data: {
-                args: {
-                    amount: { amount: fundAllocationRef.data().data.args.amount, currency: CURRENCIES.ILS }
-                },
-                legal: {
-                    payoutDocs,
-                    totalInvoicesAmount: fundAllocationRef.data().data.legal.totalInvoicesAmount ? { amount: fundAllocationRef.data().data.legal.totalInvoicesAmount, currency: CURRENCIES.ILS } : null
+    batch.set<RecursivePartial<FundsAllocation>>(
+      fundAllocationRef.ref,
+      {
+        data: {
+          args: {
+            amount: {
+              amount: fundAllocationRef.data().data.args.amount,
+              currency: CURRENCIES.ILS,
+            },
+          },
+          legal: {
+            payoutDocs,
+            totalInvoicesAmount: fundAllocationRef.data().data.legal
+              .totalInvoicesAmount
+              ? {
+                  amount:
+                    fundAllocationRef.data().data.legal.totalInvoicesAmount,
+                  currency: CURRENCIES.ILS,
                 }
-            }
-        }, { merge: true })
-    })
+              : null,
+          },
+        },
+      },
+      { merge: true }
+    );
+  });
 
-    await batch.commit()
-}
+  await batch.commit();
+};
 
-(async () => await migration())()
+(async () => await migration())();

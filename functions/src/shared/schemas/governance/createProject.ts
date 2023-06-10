@@ -1,30 +1,29 @@
-import { object, InferType, string } from 'yup'
-import { createSubCommon } from '../createSubCommon'
-import { createCircleActionArgs } from './createCircle'
+import { object, InferType, string } from "yup";
+import { createSubCommon } from "../createSubCommon";
+import { createCircleActionArgs } from "./createCircle";
 
 export const createProjectActionArgs = object({
+  newCircleArgs: createCircleActionArgs
+    .pick(["circleDefinition", "existingCircleChanges", "includeInProposals"])
+    .required(),
 
-    newCircleArgs: createCircleActionArgs.pick([
-        'circleDefinition',
-        'existingCircleChanges',
-        'includeInProposals'
-    ]).required(),
+  subcommonDefinition: createSubCommon
+    .pick([
+      "name",
+      "byline",
+      "description",
+      "image",
+      "links",
+      "unstructuredRules",
+      "gallery",
+      "video",
+      "tags",
+    ])
+    .required(),
 
-    subcommonDefinition: createSubCommon.pick([
-        'name',
-        'byline',
-        'description',
-        'image',
-        'links',
-        'unstructuredRules',
-        'gallery',
-        'video',
-        'tags'
-    ]).required(),
+  commonId: string().uuid().required(),
 
-    commonId: string().uuid().required(),
+  userId: string().required(),
+}).noUnknown();
 
-    userId: string().required()
-}).noUnknown()
-
-export type CreateProjectActionArgs = InferType<typeof createProjectActionArgs>
+export type CreateProjectActionArgs = InferType<typeof createProjectActionArgs>;

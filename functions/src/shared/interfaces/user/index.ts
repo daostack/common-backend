@@ -1,2 +1,2 @@
-export * from './FeedItemFollow';
-export * from './User';
+export * from "./FeedItemFollow";
+export * from "./User";
