@@ -6,7 +6,7 @@ import { WriteBatch } from "firebase-admin/firestore";
 const migration = async () => {
   const proposalsSnap = await db.collection(COLLECTIONS.Proposals).get();
   const batches: WriteBatch[] = [];
-  proposalsSnap.docs.forEach(async (proposalDoc) => {
+  proposalsSnap.docs.forEach((proposalDoc) => {
     const batch = db.batch();
     batch.update(
       proposalDoc.ref,
@@ -16,7 +16,6 @@ const migration = async () => {
     );
     batches.push(batch);
   });
-
   return await Promise.all(batches.map((batch) => batch.commit()));
 };
 
