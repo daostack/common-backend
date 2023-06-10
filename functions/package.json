@@ -10,6 +10,7 @@
   },
   "scripts": {
     "dev": "tsc; NODE_ENV=local-dev FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 firebase emulators:start",
+    "dev:data": "npm run dev -- --import=./firebaseExport --export-on-exit=./firebaseExport",
     "dev:coverage": "V8_COVERAGE=true npm run dev",
     "build:watch": "tsc -w",
     "build": "npm run test-unit && tsc -p tsconfig.prod.json",
@@ -23,7 +24,8 @@
     "test-unit": "NODE_ENV=test mocha \"src/__tests__/**/*.spec.ts\"",
     "test-e2e": "NODE_ENV=local-dev FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 vitest",
     "coverage": "V8_COVERAGE=true npm run test-e2e -- run --coverage",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "import:firestore": "fire-import firestore"
   },
   "lint-staged": {
     "src/**/*": [
@@ -76,6 +78,7 @@
     "eslint-config-prettier": "^8.8.0",
     "eslint-import-resolver-typescript": "^3.5.5",
     "eslint-plugin-import": "^2.27.5",
+    "fire-import": "^1.1.11",
     "firebase-functions-test": "^3.1.0",
     "fishery": "^2.2.2",
     "husky": "^8.0.3",
