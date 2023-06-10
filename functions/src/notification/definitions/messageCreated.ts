@@ -95,54 +95,69 @@ export const messageCreated = {
         feedItem: CommonFeedObject,
         discussionMessageText: string
     }): Promise<IDynamicTemplateArgs[]> => {
-        const emailsToSend: IDynamicTemplateArgs[] = []
+      const emailsToSend: IDynamicTemplateArgs[] = [];
 
-        const usedAddresses = new Set<string>();
+      if (discussionMessage.ownerType === "system") {
+        return emailsToSend;
+      }
 
-        if (discussionMessage.ownerType === 'user' && discussionOwner.uid === discussionMessage.ownerId && discussionOwner.email) usedAddresses.add(discussionOwner.email)
+      const usedAddresses = new Set<string>();
 
-        if (reciever?.email && (!sender || reciever.uid !== sender.uid)) {
-            usedAddresses.add(reciever.email)
+      if (
+        discussionMessage.ownerType === "user" &&
+        discussionOwner.uid === discussionMessage.ownerId &&
+        discussionOwner.email
+      )
+        usedAddresses.add(discussionOwner.email);
 
-            emailsToSend.push({
-                dest: reciever.email,
-                templateId: EMAIL_TEMPLATE_IDS.REPLY_ON_MY_MESSAGE,
-                dynamicTemplateData: {
-                    userName: getUserFullName(reciever),
-                    commonName: parentCommonName ? parentCommonName : commonData.name,
-                    projectName: parentCommonName ? commonData.name : '',
-                    discussionName: discussion.title,
-                    ...sender && {
-                        replyUser: getUserFullName(sender),
-                    },
-                    messageLink: `${getCommonLink(commonData.id)}?item=${feedItem.id}&message=${discussionMessage.id}`,
-                    messageContent: discussionMessageText
+      if (reciever?.email && (!sender || reciever.uid !== sender.uid)) {
+        usedAddresses.add(reciever.email);
 
-                }
-            })
-        }
+        emailsToSend.push({
+          dest: reciever.email,
+          templateId: EMAIL_TEMPLATE_IDS.REPLY_ON_MY_MESSAGE,
+          dynamicTemplateData: {
+            userName: getUserFullName(reciever),
+            commonName: parentCommonName ? parentCommonName : commonData.name,
+            projectName: parentCommonName ? commonData.name : "",
+            discussionName: discussion.title,
+            ...(sender && {
+              replyUser: getUserFullName(sender),
+            }),
+            messageLink: `${getCommonLink(commonData.id)}?item=${
+              feedItem.id
+            }&message=${discussionMessage.id}`,
+            messageContent: discussionMessageText,
+          },
+        });
+      }
 
-        if (discussionOwner?.email && !usedAddresses.has(discussionOwner?.email)) {
-            usedAddresses.add(discussionOwner.email)
+      if (
+        discussionOwner?.email &&
+        !usedAddresses.has(discussionOwner?.email)
+      ) {
+        usedAddresses.add(discussionOwner.email);
 
-            emailsToSend.push({
-                dest: discussionOwner.email,
-                templateId: EMAIL_TEMPLATE_IDS.ACTIVITY_REPORT_NEW_MESSAGE_IN_YOUR_DISCUSSION_EN,
-                dynamicTemplateData: {
-                    userName: getUserFullName(discussionOwner),
-                    commonName: parentCommonName ? parentCommonName : commonData.name,
-                    projectName: parentCommonName ? commonData.name : '',
-                    discussionName: discussion.title,
-                    ...sender && {
-                        otherUserName: getUserFullName(sender),
-                    },
-                    messageLink: `${getCommonLink(commonData.id)}?item=${feedItem.id}&message=${discussionMessage.id}`,
-                    messageContent: discussionMessageText
+        emailsToSend.push({
+          dest: discussionOwner.email,
+          templateId:
+            EMAIL_TEMPLATE_IDS.ACTIVITY_REPORT_NEW_MESSAGE_IN_YOUR_DISCUSSION_EN,
+          dynamicTemplateData: {
+            userName: getUserFullName(discussionOwner),
+            commonName: parentCommonName ? parentCommonName : commonData.name,
+            projectName: parentCommonName ? commonData.name : "",
+            discussionName: discussion.title,
+            ...(sender && {
+              otherUserName: getUserFullName(sender),
+            }),
+            messageLink: `${getCommonLink(commonData.id)}?item=${
+              feedItem.id
+            }&message=${discussionMessage.id}`,
+            messageContent: discussionMessageText,
+          },
+        });
+      }
 
-                }
-            })
-        }
-
-        return emailsToSend
+      return emailsToSend;
     }
 }
