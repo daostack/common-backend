@@ -36,7 +36,11 @@ export const retract = async (
       )
         throw new CommonError(
           "Cant retract proposal thats not in voting or discussion",
-          { proposalId, userId, commonId }
+          {
+            proposalId,
+            userId,
+            commonId,
+          }
         );
 
       if (proposal.data.args.proposerId !== userId)

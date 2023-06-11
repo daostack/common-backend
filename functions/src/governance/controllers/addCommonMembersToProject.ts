@@ -55,7 +55,10 @@ export const addCommonMembersToProject = async (
       if (projectSubcommon.founderId !== userId)
         throw new CommonError(
           "not founder of project subcommon, cant add members",
-          { userId, projectSubcommonId: projectSubcommon.id }
+          {
+            userId,
+            projectSubcommonId: projectSubcommon.id,
+          }
         );
 
       await Promise.all(

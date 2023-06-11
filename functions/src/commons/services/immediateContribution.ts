@@ -68,7 +68,11 @@ export const immediateContribution = async (
   } else {
     throw new CommonError(
       `immediateContribution - contributionType not specified`,
-      { contributionType, userId, commonId }
+      {
+        contributionType,
+        userId,
+        commonId,
+      }
     );
   }
 

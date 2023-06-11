@@ -72,12 +72,18 @@ export const validatedAnEditGovernance = async (
 ) => {
   const validatedGovernanceDraft = await editGovernanceTemplate.validate(
     payload,
-    { abortEarly: false, stripUnknown: false }
+    {
+      abortEarly: false,
+      stripUnknown: false,
+    }
   );
 
   const unstructuredRules = await existingUnstructuredRulesSchema.validate(
     rules,
-    { abortEarly: false, stripUnknown: false }
+    {
+      abortEarly: false,
+      stripUnknown: false,
+    }
   );
 
   const { proposals, actions, circles } = validatedGovernanceDraft;
@@ -145,7 +151,9 @@ export const validatedAnEditGovernance = async (
     ) {
       throw new CommonError(
         "Assign circle indexes are not defined in governance",
-        { circles: next.allowedProposals?.ASSIGN_CIRCLE }
+        {
+          circles: next.allowedProposals?.ASSIGN_CIRCLE,
+        }
       );
     } else if (next.allowedProposals?.ASSIGN_CIRCLE) {
       allowedProposals.ASSIGN_CIRCLE =
@@ -164,7 +172,9 @@ export const validatedAnEditGovernance = async (
     ) {
       throw new CommonError(
         "Remove circle indexes are not defined in governance",
-        { circles: next.allowedProposals?.REMOVE_CIRCLE }
+        {
+          circles: next.allowedProposals?.REMOVE_CIRCLE,
+        }
       );
     } else if (next.allowedProposals?.REMOVE_CIRCLE) {
       allowedProposals.REMOVE_CIRCLE =
@@ -377,7 +387,9 @@ function formatGovernanceTemplate(
     ) {
       throw new CommonError(
         "Assign circle indexes are not defined in governance",
-        { circles: next.allowedProposals?.ASSIGN_CIRCLE }
+        {
+          circles: next.allowedProposals?.ASSIGN_CIRCLE,
+        }
       );
     } else if (next.allowedProposals?.ASSIGN_CIRCLE) {
       allowedProposals.ASSIGN_CIRCLE =
@@ -396,7 +408,9 @@ function formatGovernanceTemplate(
     ) {
       throw new CommonError(
         "Remove circle indexes are not defined in governance",
-        { circles: next.allowedProposals?.REMOVE_CIRCLE }
+        {
+          circles: next.allowedProposals?.REMOVE_CIRCLE,
+        }
       );
     } else if (next.allowedProposals?.REMOVE_CIRCLE) {
       allowedProposals.REMOVE_CIRCLE =

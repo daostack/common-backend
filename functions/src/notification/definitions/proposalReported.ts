@@ -21,7 +21,10 @@ export const proposalReported = {
     if (!proposalData?.moderation?.reporter)
       throw new CommonError(
         "EVENT_TYPES.PROPOSAL_REPORTED - proposalData?.moderation?.reporter is not defined",
-        { proposalData, commonData }
+        {
+          proposalData,
+          commonData,
+        }
       );
 
     return {

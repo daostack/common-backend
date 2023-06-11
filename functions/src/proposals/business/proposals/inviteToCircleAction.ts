@@ -71,7 +71,10 @@ export const inviteToCircleAction = async (
   )
     throw new CommonError(
       "Cannot create invite to circle that is already assigned to member",
-      { circleId, inviteeId }
+      {
+        circleId,
+        inviteeId,
+      }
     );
 
   if (expiresAt && dayjs(expiresAt).isBefore(dayjs().add(1, "h").toDate()))

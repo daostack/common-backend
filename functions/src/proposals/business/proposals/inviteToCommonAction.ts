@@ -54,7 +54,10 @@ export const inviteToCommonAction = async (
   if (await isCommonMember(commonId, inviteeId, false))
     throw new CommonError(
       "Cannot invite a user that is already a common member to common",
-      { commonId, userId: inviteeId }
+      {
+        commonId,
+        userId: inviteeId,
+      }
     );
 
   const circleIdsInGovernance = new Set(

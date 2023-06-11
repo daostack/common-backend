@@ -34,7 +34,9 @@ export const chargeSubscription = async (
   if (!dayjs(subscription.dueDate.toDate()).isSameOrBefore(new Date(), "day")) {
     logger.error(
       `Trying to charge subscription ${subscription.id}, but the due date is in the future!`,
-      { subscription }
+      {
+        subscription,
+      }
     );
 
     return;

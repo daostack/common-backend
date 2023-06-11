@@ -48,7 +48,10 @@ export const markSeen = async (
       ) {
         throw new CommonError(
           "You've already marked this notification as seen",
-          { userId: req.user.uid, notificationId: req.body.id }
+          {
+            userId: req.user.uid,
+            notificationId: req.body.id,
+          }
         );
       }
 

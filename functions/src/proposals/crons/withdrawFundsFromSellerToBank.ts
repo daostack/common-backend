@@ -97,7 +97,10 @@ export const withdrawFundsFromSellerToBankCb = async () => {
         } catch (e) {
           throw new PaymentError(
             "Couldnt transfer unused funds to trustees from seller, aborting",
-            { seller, proposal }
+            {
+              seller,
+              proposal,
+            }
           );
         }
       }
@@ -142,7 +145,6 @@ export const withdrawFundsFromSellerToBankCb = async () => {
             "[withdrawFundsFromSellerToBank cron] Marking proposal as completed...",
             proposal
           );
-
           (await proposalsDb.update(proposalId, {
             state: PROPOSAL_STATE.COMPLETED,
             data: {

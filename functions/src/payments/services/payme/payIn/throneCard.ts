@@ -18,7 +18,11 @@ export const throneCard = async (newCard: ICard): Promise<boolean> => {
   } catch (e) {
     throw new CommonError(
       "could not attach new card to existing subscriptions!",
-      { userId: newCard.ownerId, cardId: newCard.id, ...newCard }
+      {
+        userId: newCard.ownerId,
+        cardId: newCard.id,
+        ...newCard,
+      }
     );
   }
 

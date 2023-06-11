@@ -77,7 +77,10 @@ export const fundingRequestAcceptedInsufficientFunds = {
         }),
         commonBalance: (common.balance.amount / 100).toLocaleString(
           LocaleString.il,
-          { style: "currency", currency: CURRENCIES.ILS }
+          {
+            style: "currency",
+            currency: CURRENCIES.ILS,
+          }
         ),
         fromEmail: env.mail.sender,
       },

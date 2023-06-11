@@ -155,7 +155,10 @@ export const fundingRequestAccepted = {
         commonLink: `${getCommonLink(commonData.id)}?item=${feedItem.id}`,
         commonBalance: (commonData.balance.amount / 100).toLocaleString(
           LocaleString.il,
-          { style: "currency", currency: CURRENCIES.ILS }
+          {
+            style: "currency",
+            currency: CURRENCIES.ILS,
+          }
         ),
         commonId: commonData.id,
         proposalId: proposalData.id,

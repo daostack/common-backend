@@ -20,7 +20,6 @@ usersRouter.put("/delete", markAsDeleted);
 usersRouter.get("/inbox", getInbox);
 
 export const usersApp = functions
-
   .runWith({ ...RUNTIME_OPTIONS })
   .https.onRequest(
     commonApp(usersRouter, {

@@ -19,7 +19,10 @@ export const discussionReported = {
     if (!discussion?.moderation?.reporter)
       throw new CommonError(
         "EVENT_TYPES.DISCUSSION_REPORTED - discussion?.moderation?.reporter is not defined",
-        { discussion, commonId }
+        {
+          discussion,
+          commonId,
+        }
       );
 
     return {

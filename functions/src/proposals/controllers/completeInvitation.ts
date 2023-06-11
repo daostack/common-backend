@@ -35,7 +35,10 @@ export const completeInvitation = async (
         if (await isCommonMember(invitation.commonId, userId, false))
           throw new CommonError(
             "Cannot invite a user that is already a common member to common",
-            { commonId: invitation.commonId, userId }
+            {
+              commonId: invitation.commonId,
+              userId,
+            }
           );
       }
 

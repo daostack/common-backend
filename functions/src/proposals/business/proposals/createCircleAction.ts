@@ -138,7 +138,10 @@ export const createCircleAction = async (
     if (weights.length > 1)
       throw new CommonError(
         "Cannot change circle weight calculation for non 100% weight definition",
-        { proposalKey, args }
+        {
+          proposalKey,
+          args,
+        }
       );
 
     const { newCircles } = setCircleByBinaryIndex({
@@ -201,7 +204,10 @@ export const createCircleAction = async (
       if (weights.length > 1)
         throw new CommonError(
           "Cannot change circle weight calculation for non 100% weight definition",
-          { proposalKey: PROPOSALS.ASSIGN_CIRCLE, args }
+          {
+            proposalKey: PROPOSALS.ASSIGN_CIRCLE,
+            args,
+          }
         );
 
       const { newCircles } = setCircleByBinaryIndex({
@@ -242,7 +248,10 @@ export const createCircleAction = async (
       if (weights.length > 1)
         throw new CommonError(
           "Cannot change circle weight calculation for non 100% weight definition",
-          { proposalKey: PROPOSALS.REMOVE_CIRCLE, args }
+          {
+            proposalKey: PROPOSALS.REMOVE_CIRCLE,
+            args,
+          }
         );
 
       const { newCircles } = setCircleByBinaryIndex({

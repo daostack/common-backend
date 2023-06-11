@@ -46,7 +46,9 @@ export const proposerFundingRequestTransferCompleted = {
     ).docs.map((doc) => doc.data().userId);
     const bccRecepientsHighestCircle = await getUserEmails(
       highestCircleCommonMembers,
-      { userIds: [proposalFundsRecipient.uid] }
+      {
+        userIds: [proposalFundsRecipient.uid],
+      }
     );
 
     return {

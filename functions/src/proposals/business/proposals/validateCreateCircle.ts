@@ -77,7 +77,10 @@ export const validateCreateCircle = (
     ) {
       throw new CommonError(
         "Cannot add weight to assign circle proposal for non existant proposal",
-        { circleId: circle.id, createCirclePayload }
+        {
+          circleId: circle.id,
+          createCirclePayload,
+        }
       );
     }
     if (
@@ -87,7 +90,10 @@ export const validateCreateCircle = (
     ) {
       throw new CommonError(
         "Cannot add weight to remove circle proposal for non existant proposal",
-        { circleId: circle.id, createCirclePayload }
+        {
+          circleId: circle.id,
+          createCirclePayload,
+        }
       );
     }
 
@@ -97,7 +103,9 @@ export const validateCreateCircle = (
     ) {
       throw new CommonError(
         "Cannot add option to assign circle without having an assign circle proposal defined",
-        { createCirclePayload }
+        {
+          createCirclePayload,
+        }
       );
     }
 
@@ -107,7 +115,9 @@ export const validateCreateCircle = (
     ) {
       throw new CommonError(
         "Cannot add option to assign circle without having an assign circle proposal defined",
-        { createCirclePayload }
+        {
+          createCirclePayload,
+        }
       );
     }
   });
@@ -148,7 +158,10 @@ export const validateCreateCircle = (
       } else if (!governance.proposals[castedProposalKey]) {
         throw new CommonError(
           "Cannot allow proposal if doesnt exist on governance",
-          { proposalKey, createCirclePayload }
+          {
+            proposalKey,
+            createCirclePayload,
+          }
         );
       }
     }

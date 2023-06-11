@@ -43,7 +43,9 @@ export const paymeListener = async (
       if (!seller)
         throw new CommonError(
           `payme updated a seller id ${seller_id} that was not found in our db`,
-          { event: req.body }
+          {
+            event: req.body,
+          }
         );
 
       if (status_code != "0") {

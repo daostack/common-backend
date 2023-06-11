@@ -22,7 +22,10 @@ const migration = async () => {
         if (message.ownerId === "system") {
           batch.update(
             db.collection(COLLECTIONS.DiscussionMessage).doc(message.id),
-            { ownerType: "system", ownerId: FieldValue.delete() }
+            {
+              ownerType: "system",
+              ownerId: FieldValue.delete(),
+            }
           );
         } else {
           batch.update(

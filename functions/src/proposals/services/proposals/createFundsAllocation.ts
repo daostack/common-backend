@@ -96,7 +96,9 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
         if (seller?.status == SELLER_STATUSES.REJECTED) {
           throw new CommonError(
             "cant create funding proposal since the seller is rejected (otherMember)",
-            { payload }
+            {
+              payload,
+            }
           );
         }
       }
@@ -123,7 +125,9 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
     if (amount && common.balance < amount)
       throw new CommonError(
         "cant create funds allocation proposal with amount lower than common balance",
-        { amount }
+        {
+          amount,
+        }
       );
 
     const fundingAllocation = (await proposalsDb.add({
