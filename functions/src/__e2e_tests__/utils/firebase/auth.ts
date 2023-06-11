@@ -38,7 +38,5 @@ export async function signInUser(email: string, password: string) {
 }
 
 export async function resetUsers() {
-  await axios.delete(
-    `http://127.0.0.1:8086/emulator/v1/projects/${env.secretManagerProject}/accounts`
-  );
+  await axios.delete(`http://127.0.0.1:8086/emulator/v1/projects/${env.secretManagerProject}/accounts`);
 }

@@ -2,12 +2,7 @@ import { it, expect, describe, afterAll, beforeAll, beforeEach } from "vitest";
 import { ApiEndpoints, api } from "./api";
 // import { resetEnvironment } from "./utils/reset";
 import { flushTriggers, signInUser } from "./utils/firebase";
-import {
-  CreatedCommon,
-  CreatedFirebaseUser,
-  commonFactory,
-  userFactory,
-} from "./fixtures";
+import { CreatedCommon, CreatedFirebaseUser, commonFactory, userFactory } from "./fixtures";
 import { proposalFactory } from "./fixtures/proposal";
 import { PROPOSALS } from "../shared/enums";
 import { getCommonGovernance } from "./database";

@@ -10,10 +10,7 @@ export async function disableBackgroundTriggers() {
 }
 
 export function flushTriggers(): Promise<void> {
-  const timeoutMs =
-    process.env.TRIGGERS_TIMEOUT_MS !== undefined
-      ? parseInt(process.env.TRIGGERS_TIMEOUT_MS)
-      : 4000;
+  const timeoutMs = process.env.TRIGGERS_TIMEOUT_MS !== undefined ? parseInt(process.env.TRIGGERS_TIMEOUT_MS) : 4000;
   let timeout: NodeJS.Timeout | null = null;
   let resolveFn: () => void;
 

@@ -3,12 +3,7 @@ import { signInUser } from "./utils/firebase/auth";
 import { ApiEndpoints, api } from "./api";
 import { resetEnvironment } from "./utils/reset";
 import { flushTriggers } from "./utils/firebase";
-import {
-  CreatedCommon,
-  CreatedFirebaseUser,
-  commonFactory,
-  userFactory,
-} from "./fixtures";
+import { CreatedCommon, CreatedFirebaseUser, commonFactory, userFactory } from "./fixtures";
 import { getCommon, getCommonFeedItem, getDiscussion } from "./database";
 import { DISCUSSION_PREDEFINED_TYPES } from "../shared/enums";
 import { discussionFactory } from "./fixtures/discussion";
@@ -27,9 +22,7 @@ describe("/commons/create endpoint", () => {
   });
 
   describe("Should create common successfully", () => {
-    let cachedTestData:
-      | { common: CreatedCommon; owner: CreatedFirebaseUser }
-      | undefined = undefined;
+    let cachedTestData: { common: CreatedCommon; owner: CreatedFirebaseUser } | undefined = undefined;
 
     async function getOrCreateTestData() {
       if (cachedTestData) {
@@ -67,14 +60,8 @@ describe("/commons/create endpoint", () => {
       assert(commonInDb);
       expect(res.status).toBe(200);
       expect(commonInDb.name).toBe(payload.name);
-      expect(
-        commonInDb.memberCount,
-        "Members count must include the owner"
-      ).toBe(1);
-      expect(
-        commonInDb.founderId,
-        "Founder must be the user who created the common"
-      ).toBe(user.uid);
+      expect(commonInDb.memberCount, "Members count must include the owner").toBe(1);
+      expect(commonInDb.founderId, "Founder must be the user who created the common").toBe(user.uid);
       expect(commonInDb.createdAt.toMillis()).toBeGreaterThan(testStartTime);
     });
 
@@ -86,19 +73,14 @@ describe("/commons/create endpoint", () => {
       const pinnedGeneralFeedItem = commonInDb.pinnedFeedItems?.[0];
       assert(pinnedGeneralFeedItem);
 
-      const generalFeedItem = await getCommonFeedItem(
-        common.id,
-        pinnedGeneralFeedItem.feedObjectId
-      );
+      const generalFeedItem = await getCommonFeedItem(common.id, pinnedGeneralFeedItem.feedObjectId);
 
       assert(generalFeedItem);
 
       const generalDiscussion = await getDiscussion(generalFeedItem.data.id);
 
       assert(generalDiscussion);
-      expect(generalDiscussion.predefinedType).toBe(
-        DISCUSSION_PREDEFINED_TYPES.GENERAL
-      );
+      expect(generalDiscussion.predefinedType).toBe(DISCUSSION_PREDEFINED_TYPES.GENERAL);
       expect(generalDiscussion.title).toBe("General");
     });
   });
@@ -129,18 +111,13 @@ describe("/commons/:commonId/feed-items", () => {
 
   it("Requires authentication", async () => {
     const payload = {};
-    const res = await api.post(
-      ApiEndpoints.GetCommonFeedItems("test"),
-      payload
-    );
+    const res = await api.post(ApiEndpoints.GetCommonFeedItems("test"), payload);
 
     expect(res.status).toBe(401);
   });
 
   describe("Should get feed items", () => {
-    let cachedTestData:
-      | { common: CreatedCommon; owner: CreatedFirebaseUser }
-      | undefined = undefined;
+    let cachedTestData: { common: CreatedCommon; owner: CreatedFirebaseUser } | undefined = undefined;
 
     async function getOrCreateTestData(forceRefresh = false) {
       if (cachedTestData && !forceRefresh) {
@@ -198,17 +175,14 @@ describe("/commons/:commonId/feed-items", () => {
         )
       );
 
-      const firstPageRes = await api.get(
-        ApiEndpoints.GetCommonFeedItems(common.id),
-        {
-          params: {
-            limit: 10,
-          },
-          headers: {
-            Authorization: `${auth.idToken}`,
-          },
-        }
-      );
+      const firstPageRes = await api.get(ApiEndpoints.GetCommonFeedItems(common.id), {
+        params: {
+          limit: 10,
+        },
+        headers: {
+          Authorization: `${auth.idToken}`,
+        },
+      });
       expect(firstPageRes.status).toBe(200);
       expect(firstPageRes.data.data.feedItems).toHaveLength(10);
       expect(firstPageRes.data.hasMore).toBe(true);
@@ -217,18 +191,15 @@ describe("/commons/:commonId/feed-items", () => {
         firstPageRes.data.lastDocTimestamp._seconds,
         firstPageRes.data.lastDocTimestamp._nanoseconds
       );
-      const secondPageRes = await api.get(
-        ApiEndpoints.GetCommonFeedItems(common.id),
-        {
-          params: {
-            limit: 10,
-            startAfter: lastDocTimestamp.toDate(),
-          },
-          headers: {
-            Authorization: `${auth.idToken}`,
-          },
-        }
-      );
+      const secondPageRes = await api.get(ApiEndpoints.GetCommonFeedItems(common.id), {
+        params: {
+          limit: 10,
+          startAfter: lastDocTimestamp.toDate(),
+        },
+        headers: {
+          Authorization: `${auth.idToken}`,
+        },
+      });
 
       expect(secondPageRes.status).toBe(200);
       expect(secondPageRes.data.data.feedItems).toHaveLength(5);

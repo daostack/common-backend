@@ -2,13 +2,7 @@ import { it, expect, describe, afterAll, assert, beforeAll } from "vitest";
 import { ApiEndpoints, api } from "./api";
 import { resetEnvironment } from "./utils/reset";
 import { flushTriggers, signInUser } from "./utils/firebase";
-import {
-  CreatedCommon,
-  CreatedFirebaseUser,
-  commonFactory,
-  discussionMessageFactory,
-  userFactory,
-} from "./fixtures";
+import { CreatedCommon, CreatedFirebaseUser, commonFactory, discussionMessageFactory, userFactory } from "./fixtures";
 import { CreatedDiscussion, discussionFactory } from "./fixtures/discussion";
 import { getDiscussion, getDiscussionMessage } from "./database";
 import { faker } from "@faker-js/faker";
@@ -49,10 +43,7 @@ describe("/discussions/create endpoint", () => {
       const discussionInDb = await getDiscussion(res.data.id);
       assert(discussionInDb);
       expect(discussionInDb.title).toBe(payload.title);
-      expect(
-        discussionInDb.ownerId,
-        "Owner must be the user who created the discussion"
-      ).toBe(owner.uid);
+      expect(discussionInDb.ownerId, "Owner must be the user who created the discussion").toBe(owner.uid);
       expect(discussionInDb.commonId).toBe(common.id);
     });
   });
@@ -77,28 +68,18 @@ describe("/discussions/message endpoint", () => {
     beforeAll(async () => {
       owner = await userFactory.create();
       common = await commonFactory.create({}, { transient: { owner } });
-      discussion = await discussionFactory.create(
-        {},
-        { transient: { member: owner, common } }
-      );
+      discussion = await discussionFactory.create({}, { transient: { member: owner, common } });
     });
 
     it("Can create discussion message", async () => {
       const auth = await signInUser(owner.email, owner.password);
       const member = owner;
-      const payload = discussionMessageFactory.build(
-        {},
-        { transient: { discussion, common, member } }
-      );
-      const res = await api.post(
-        ApiEndpoints.CreateDiscussionMessage,
-        payload,
-        {
-          headers: {
-            Authorization: `${auth.idToken}`,
-          },
-        }
-      );
+      const payload = discussionMessageFactory.build({}, { transient: { discussion, common, member } });
+      const res = await api.post(ApiEndpoints.CreateDiscussionMessage, payload, {
+        headers: {
+          Authorization: `${auth.idToken}`,
+        },
+      });
       await flushTriggers();
 
       expect(res.status).toBe(200);
@@ -119,15 +100,11 @@ describe("/discussions/message endpoint", () => {
         },
         { transient: { discussion, common, member } }
       );
-      const res = await api.post(
-        ApiEndpoints.CreateDiscussionMessage,
-        payload,
-        {
-          headers: {
-            Authorization: `${auth.idToken}`,
-          },
-        }
-      );
+      const res = await api.post(ApiEndpoints.CreateDiscussionMessage, payload, {
+        headers: {
+          Authorization: `${auth.idToken}`,
+        },
+      });
       await flushTriggers();
 
       expect(res.status).toBe(200);
@@ -145,15 +122,11 @@ describe("/discussions/message endpoint", () => {
         },
         { transient: { discussion, common, member } }
       );
-      const res = await api.post(
-        ApiEndpoints.CreateDiscussionMessage,
-        payload,
-        {
-          headers: {
-            Authorization: `${auth.idToken}`,
-          },
-        }
-      );
+      const res = await api.post(ApiEndpoints.CreateDiscussionMessage, payload, {
+        headers: {
+          Authorization: `${auth.idToken}`,
+        },
+      });
       await flushTriggers();
 
       expect(res.status).toBe(200);
@@ -169,10 +142,7 @@ describe("/discussions/message endpoint", () => {
     beforeAll(async () => {
       owner = await userFactory.create();
       common = await commonFactory.create({}, { transient: { owner } });
-      discussion = await discussionFactory.create(
-        {},
-        { transient: { member: owner, common } }
-      );
+      discussion = await discussionFactory.create({}, { transient: { member: owner, common } });
     });
 
     it("Can't create message with no content", async () => {
@@ -186,15 +156,11 @@ describe("/discussions/message endpoint", () => {
         },
         { transient: { discussion, common, member } }
       );
-      const res = await api.post(
-        ApiEndpoints.CreateDiscussionMessage,
-        payload,
-        {
-          headers: {
-            Authorization: `${auth.idToken}`,
-          },
-        }
-      );
+      const res = await api.post(ApiEndpoints.CreateDiscussionMessage, payload, {
+        headers: {
+          Authorization: `${auth.idToken}`,
+        },
+      });
       await flushTriggers();
 
       expect(res.status).toBe(400);
