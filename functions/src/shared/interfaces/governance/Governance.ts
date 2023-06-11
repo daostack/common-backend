@@ -8,6 +8,9 @@ export interface Governance extends BaseEntity {
   actions: Partial<{ [key in ACTIONS]: boolean }>;
   proposals: Partial<Proposals>;
   circles: Circles;
+  discussions: {
+    defaultVisibility: number;
+  };
   unstructuredRules: UnstructuredRule[];
   readonly commonId: string;
 }
