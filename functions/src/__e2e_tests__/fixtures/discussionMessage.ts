@@ -51,7 +51,6 @@ export const discussionMessageFactory = Factory.define<
       validateStatus: (status) => status === 200,
     });
     await flushTriggers();
-    console.dir(res.data, { depth: null });
     return {
       ...payload,
       id: res.data.id,
