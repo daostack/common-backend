@@ -2,7 +2,10 @@ import { discussionDb, discussionMessageDb } from "../../discussion/db";
 import { proposalsDb } from "../../proposals/db/proposals";
 import { MODERATION_TYPES } from "../../shared/enums";
 
-export const getItemCommonId = async (itemId: string, type: MODERATION_TYPES) => {
+export const getItemCommonId = async (
+  itemId: string,
+  type: MODERATION_TYPES
+) => {
   if (type === MODERATION_TYPES.discussion) {
     const discussion = await discussionDb.getDiscussion(itemId, true);
     return discussion.commonId;
@@ -14,9 +17,12 @@ export const getItemCommonId = async (itemId: string, type: MODERATION_TYPES) =>
   }
 
   if (type === MODERATION_TYPES.discussionMessage) {
-    const message = await discussionMessageDb.getDiscussionMessage(itemId, true);
+    const message = await discussionMessageDb.getDiscussionMessage(
+      itemId,
+      true
+    );
     return message.commonId;
   }
 
-  throw new Error(`Unexpected type ${type}`)
-}
+  throw new Error(`Unexpected type ${type}`);
+};

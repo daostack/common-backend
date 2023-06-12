@@ -1,8 +1,12 @@
 import { db } from "../settings";
-import { COLLECTIONS, SUBCOLLECTIONS , DISCUSSION_PREDEFINED_TYPES } from "../shared/enums";
+import {
+  COLLECTIONS,
+  SUBCOLLECTIONS,
+  DISCUSSION_PREDEFINED_TYPES,
+} from "../shared/enums";
 import { Timestamp } from "firebase-admin/firestore";
 import { v4 } from "uuid";
-import { Common , FeedObjectTypes } from "../shared/interfaces";
+import { Common, FeedObjectTypes } from "../shared/interfaces";
 
 /**
  * Adds a nullable vote for members who didn't case a vote to finalized proposals
@@ -11,8 +15,9 @@ const migration = async () => {
   const addGeneralDiscussionToCommons = async () => {
     const batches: FirebaseFirestore.WriteBatch[] = [];
 
-    const commons = (await db.collection(COLLECTIONS.Commons).get())
-      .docs.map((doc) => doc.data()) as Common[];
+    const commons = (await db.collection(COLLECTIONS.Commons).get()).docs.map(
+      (doc) => doc.data()
+    ) as Common[];
 
     await Promise.all(
       commons.map(async (common) => {
@@ -72,10 +77,9 @@ const migration = async () => {
           { pinnedAt: Timestamp.now(), feedObjectId: commonFeedObjectDoc.id },
           ...(common?.pinnedFeedItems || []),
         ];
-        batch.update(
-          db.collection(COLLECTIONS.Commons).doc(common.id),
-          { pinnedFeedItems }
-        );
+        batch.update(db.collection(COLLECTIONS.Commons).doc(common.id), {
+          pinnedFeedItems,
+        });
 
         batches.push(batch);
       })

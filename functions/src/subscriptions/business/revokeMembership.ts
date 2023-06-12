@@ -1,9 +1,11 @@
-import { removeCommonMember } from '../../commons/business';
-import { commonsDb } from '../../commons/db/common';
-import { Subscription } from '../../shared/interfaces';
+import { removeCommonMember } from "../../commons/business";
+import { commonsDb } from "../../commons/db/common";
+import { Subscription } from "../../shared/interfaces";
 
-export const revokeMembership = async (subscription: Subscription): Promise<void> => {
-  const common = await commonsDb.get(subscription.commonId, true)
+export const revokeMembership = async (
+  subscription: Subscription
+): Promise<void> => {
+  const common = await commonsDb.get(subscription.commonId, true);
 
-  await removeCommonMember(common, subscription.userId)
+  await removeCommonMember(common, subscription.userId);
 };

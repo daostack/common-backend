@@ -1,4 +1,4 @@
 export enum MATH {
-    SUBTRACT = 'SUBTRACT',
-    ADD = 'ADD'
+  SUBTRACT = "SUBTRACT",
+  ADD = "ADD",
 }

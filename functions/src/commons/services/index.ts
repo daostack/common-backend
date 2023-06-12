@@ -1,25 +1,25 @@
-import { create } from './create';
-import { update } from './update';
-import { deactivate } from './deactivate';
-import { immediateContribution } from './immediateContribution';
-import { leave } from './leave';
-import { createSubcommon } from './createSubcommon';
-import { setSupportersFlow } from './setSupportersFlow';
-import { markFeedObjectSeenForUser } from './markFeedObjectSeenForUser';
-import { acceptRules } from './acceptRules';
-import { getFeedItems } from './getFeedItems';
-import { getPinnedFeedItems } from './getPinnedFeedItems';
+import { create } from "./create";
+import { update } from "./update";
+import { deactivate } from "./deactivate";
+import { immediateContribution } from "./immediateContribution";
+import { leave } from "./leave";
+import { createSubcommon } from "./createSubcommon";
+import { setSupportersFlow } from "./setSupportersFlow";
+import { markFeedObjectSeenForUser } from "./markFeedObjectSeenForUser";
+import { acceptRules } from "./acceptRules";
+import { getFeedItems } from "./getFeedItems";
+import { getPinnedFeedItems } from "./getPinnedFeedItems";
 
 export const commonsServices = {
-    create,
-    update,
-    deactivate,
-    immediateContribution,
-    leave,
-    createSubcommon,
-    setSupportersFlow,
-    markFeedObjectSeenForUser,
-    acceptRules,
-    getFeedItems,
-    getPinnedFeedItems
+  create,
+  update,
+  deactivate,
+  immediateContribution,
+  leave,
+  createSubcommon,
+  setSupportersFlow,
+  markFeedObjectSeenForUser,
+  acceptRules,
+  getFeedItems,
+  getPinnedFeedItems,
 };

@@ -1,14 +1,16 @@
-import { object, string, array, InferType } from 'yup';
-import { Link, link } from './link';
-import { tagValidationSchema } from './tag';
+import { object, string, array, InferType } from "yup";
+import { Link, link } from "./link";
+import { tagValidationSchema } from "./tag";
 
 // The validation schema for creating a discussion
 export const createDiscussionMessageDataValidationScheme = object({
   text: string()
     .when(["images", "files"], {
-      is: (images?: Link[], files?: []) => [...(images || []), ...(files || [])].length === 0,
+      is: (images?: Link[], files?: []) =>
+        [...(images || []), ...(files || [])].length === 0,
       then: (string) => string.required(),
-    }),
+    })
+    .default(""),
 
   ownerId: string().required(),
 
@@ -27,4 +29,6 @@ export const createDiscussionMessageDataValidationScheme = object({
   tags: array(tagValidationSchema).optional(),
 });
 
-export type CreateDiscussionMessage = InferType<typeof createDiscussionMessageDataValidationScheme>
+export type CreateDiscussionMessage = InferType<
+  typeof createDiscussionMessageDataValidationScheme
+>;

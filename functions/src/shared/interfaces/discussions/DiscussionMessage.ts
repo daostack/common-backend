@@ -5,7 +5,59 @@ import { BaseEntity } from "../BaseEntity";
 import { Moderation } from "../Moderation";
 import { DiscussionMessageTag } from "./DiscussionMessageTag";
 
-export type DiscussionMessage = BaseEntity & {
+export type DiscussionMessage = UserDiscussionMessage | SystemDiscussionMessage;
+
+export enum SystemDiscussionMessageType {
+  CommonMemberAdded = "common-member-added",
+  CommonEdited = "common-edited",
+  CommonCreated = "common-created",
+}
+
+type SystemDiscussionMessage =
+  | CommonCreatedSystemMessage
+  | CommonMemberAddedSystemMessage
+  | CommonEditedSystemMessage;
+
+type CommonCreatedSystemMessage = BaseSystemDiscussionMessage & {
+  systemMessageType: SystemDiscussionMessageType.CommonCreated;
+  systemMessageData: {
+    commonType: "space" | "common";
+    commonId: string;
+    userId: string;
+  };
+};
+
+type CommonMemberAddedSystemMessage = BaseSystemDiscussionMessage & {
+  systemMessageType: SystemDiscussionMessageType.CommonMemberAdded;
+  systemMessageData: {
+    commonType: "space" | "common";
+    commonId: string;
+    userId: string;
+  };
+};
+
+type CommonEditedSystemMessage = BaseSystemDiscussionMessage & {
+  systemMessageType: SystemDiscussionMessageType.CommonEdited;
+  systemMessageData: {
+    commonType: "space" | "common";
+    commonId: string;
+    userId: string;
+  };
+};
+
+type BaseSystemDiscussionMessage = BaseDiscussionMessage & {
+  ownerType: "system";
+};
+
+type UserDiscussionMessage = BaseDiscussionMessage & {
+  /**
+   * The ID of the creator of the message
+   */
+  ownerId: string;
+  ownerType: "user";
+};
+
+type BaseDiscussionMessage = BaseEntity & {
   /**
    * ID of the common which is associated with the parent discussion of this message
    */
@@ -58,15 +110,4 @@ export type DiscussionMessage = BaseEntity & {
   mentions: string[];
 
   isSystemMessage?: boolean;
-} & (
-    | {
-        /**
-         * The ID of the creator of the message
-         */
-        ownerId: string;
-        ownerType: "user";
-      }
-    | {
-        ownerType: "system";
-      }
-  );
+};

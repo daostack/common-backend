@@ -1,5 +1,6 @@
-import * as yup from 'yup';
-import { updateDiscussionMessageDataValidationScheme } from '../schemas';
+import * as yup from "yup";
+import { updateDiscussionMessageDataValidationScheme } from "../schemas";
 
-export type UpdateDiscussionMessagePayload = yup.InferType<typeof updateDiscussionMessageDataValidationScheme>;
-
+export type UpdateDiscussionMessagePayload = yup.InferType<
+  typeof updateDiscussionMessageDataValidationScheme
+>;

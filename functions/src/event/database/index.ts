@@ -1,5 +1,5 @@
-import { getEvent } from './getEvent';
+import { getEvent } from "./getEvent";
 
 export const eventsDb = {
-  get: getEvent
+  get: getEvent,
 };

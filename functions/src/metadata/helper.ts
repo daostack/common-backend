@@ -1,13 +1,20 @@
-import { Request, Response, NextFunction } from "express"
-import { finalizeExpiredVotingProposalsCb, moveDiscussionProposalsToVotingCb, withdrawFundsFromSellerToBankCb } from "../proposals/crons"
+import { Request, Response, NextFunction } from "express";
+import {
+  finalizeExpiredVotingProposalsCb,
+  moveDiscussionProposalsToVotingCb,
+  withdrawFundsFromSellerToBankCb,
+} from "../proposals/crons";
 
-export const helper = async (_req: Request, res: Response, _next: NextFunction) => {
+export const helper = async (
+  _req: Request,
+  res: Response,
+  _next: NextFunction
+) => {
+  await moveDiscussionProposalsToVotingCb();
 
-    await moveDiscussionProposalsToVotingCb()
+  await finalizeExpiredVotingProposalsCb();
 
-    await finalizeExpiredVotingProposalsCb()
+  await withdrawFundsFromSellerToBankCb();
 
-    await withdrawFundsFromSellerToBankCb()
-
-    res.status(200).send('done')
-}
+  res.status(200).send("done");
+};

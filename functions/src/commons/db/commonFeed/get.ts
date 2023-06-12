@@ -1,71 +1,102 @@
-import { CommonFeedObject } from '../../../shared/interfaces';
-import { NotFoundError } from '../../../util/errors';
-import { CommonFeedSubcollection } from './CommonFeedSubcollection';
+import { CommonFeedObject } from "../../../shared/interfaces";
+import { NotFoundError } from "../../../util/errors";
+import { CommonFeedSubcollection } from "./CommonFeedSubcollection";
 
 /**
- * 
+ *
  * @param id the id of the object type - the `data.id` not the id of the feed object
  */
-async function get(id: string, commonId: string, throws: true): Promise<CommonFeedObject | never>;
-async function get(id: string, commonId: string, throws: false): Promise<CommonFeedObject | undefined>;
+async function get(
+  id: string,
+  commonId: string,
+  throws: true
+): Promise<CommonFeedObject | never>;
+async function get(
+  id: string,
+  commonId: string,
+  throws: false
+): Promise<CommonFeedObject | undefined>;
 async function get(id: string, commonId: string, throws: boolean) {
-    if (!id) return undefined;
-    if (!commonId) return undefined;
+  if (!id) return undefined;
+  if (!commonId) return undefined;
 
-    const commonFeedObject = (await CommonFeedSubcollection(commonId)
-        .where('data.id', '==', id)
-        .where('isDeleted', '==', false)
-        .get()).docs || [];
+  const commonFeedObject =
+    (
+      await CommonFeedSubcollection(commonId)
+        .where("data.id", "==", id)
+        .where("isDeleted", "==", false)
+        .get()
+    ).docs || [];
 
-    if (throws === true) {
-        if (commonFeedObject[0]) return commonFeedObject[0].data() as CommonFeedObject
-        else throw new NotFoundError(id, 'CommonFeedObject');
-    };
+  if (throws === true) {
+    if (commonFeedObject[0])
+      return commonFeedObject[0].data() as CommonFeedObject;
+    else throw new NotFoundError(id, "CommonFeedObject");
+  }
 
-    return commonFeedObject[0]?.data();
+  return commonFeedObject[0]?.data();
 }
-
 
 /**
- * 
+ *
  * @param getByObjectId the id of the doc type - the id of the feed object
  */
-async function getByObjectId(id: string, commonId: string, throws: true): Promise<CommonFeedObject | never>;
-async function getByObjectId(id: string, commonId: string, throws: false): Promise<CommonFeedObject | undefined>;
+async function getByObjectId(
+  id: string,
+  commonId: string,
+  throws: true
+): Promise<CommonFeedObject | never>;
+async function getByObjectId(
+  id: string,
+  commonId: string,
+  throws: false
+): Promise<CommonFeedObject | undefined>;
 async function getByObjectId(id: string, commonId: string, throws: boolean) {
-    if (!id) return undefined;
-    if (!commonId) return undefined;
+  if (!id) return undefined;
+  if (!commonId) return undefined;
 
-    const commonFeedObjectSnap = (await CommonFeedSubcollection(commonId)
-        .doc(id)
-        .get());
+  const commonFeedObjectSnap = await CommonFeedSubcollection(commonId)
+    .doc(id)
+    .get();
 
-    const commonFeedObject = commonFeedObjectSnap.data();
+  const commonFeedObject = commonFeedObjectSnap.data();
 
-    if (!commonFeedObject || commonFeedObject.isDeleted) {
-        if (throws === true) throw new NotFoundError(id, 'CommonFeedObject');
-        return undefined;
-    }
+  if (!commonFeedObject || commonFeedObject.isDeleted) {
+    if (throws === true) throw new NotFoundError(id, "CommonFeedObject");
+    return undefined;
+  }
 
-    return commonFeedObject;
+  return commonFeedObject;
 }
 
-async function unsafe_getByObjectId(id: string, commonId: string, throws: true): Promise<CommonFeedObject | never>;
-async function unsafe_getByObjectId(id: string, commonId: string, throws: false): Promise<CommonFeedObject | undefined>;
-async function unsafe_getByObjectId(id: string, commonId: string, throws: boolean) {
-    if (!id) return undefined;
-    if (!commonId) return undefined;
+async function unsafe_getByObjectId(
+  id: string,
+  commonId: string,
+  throws: true
+): Promise<CommonFeedObject | never>;
+async function unsafe_getByObjectId(
+  id: string,
+  commonId: string,
+  throws: false
+): Promise<CommonFeedObject | undefined>;
+async function unsafe_getByObjectId(
+  id: string,
+  commonId: string,
+  throws: boolean
+) {
+  if (!id) return undefined;
+  if (!commonId) return undefined;
 
-    const commonFeedObjectSnap = (await CommonFeedSubcollection(commonId)
-        .doc(id)
-        .get());
+  const commonFeedObjectSnap = await CommonFeedSubcollection(commonId)
+    .doc(id)
+    .get();
 
-    if (!commonFeedObjectSnap.exists) {
-        if (throws === true) throw new NotFoundError(id, 'CommonFeedObject');
-        return undefined;
-    }
+  if (!commonFeedObjectSnap.exists) {
+    if (throws === true) throw new NotFoundError(id, "CommonFeedObject");
+    return undefined;
+  }
 
-    return commonFeedObjectSnap.data();
+  return commonFeedObjectSnap.data();
 }
 
-export { get, getByObjectId, unsafe_getByObjectId }
+export { get, getByObjectId, unsafe_getByObjectId };

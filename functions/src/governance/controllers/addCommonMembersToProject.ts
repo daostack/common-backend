@@ -1,65 +1,101 @@
-import { NextFunction, Request, Response } from 'express';
-import { responseExecutor } from '../../util';
-import { governanceDb } from '../db';
-import { commonsDb } from '../../commons/db/common';
-import { array, object, string } from 'yup';
-import { findGovCircleWithIndex } from '../../util/helpers';
-import { CIRCLE_TYPES } from '../../shared/interfaces';
-import { isCommonMember } from '../../commons/business';
-import { db } from '../../settings';
-import { CommonError } from '../../util/errors';
-import { assignCircleToMemberAction } from '../../proposals/business';
+import { NextFunction, Request, Response } from "express";
+import { responseExecutor } from "../../util";
+import { governanceDb } from "../db";
+import { commonsDb } from "../../commons/db/common";
+import { array, object, string } from "yup";
+import { findGovCircleWithIndex } from "../../util/helpers";
+import { CIRCLE_TYPES } from "../../shared/interfaces";
+import { isCommonMember } from "../../commons/business";
+import { db } from "../../settings";
+import { CommonError } from "../../util/errors";
+import { assignCircleToMemberAction } from "../../proposals/business";
 
+export const addCommonMembersToProject = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) =>
+  await responseExecutor(
+    async () => {
+      const { parentCommonId, projectCircleId, userId, commonMembersIds } =
+        await object({
+          parentCommonId: string().required(),
+          projectCircleId: string().required(),
+          userId: string().required(),
+          commonMembersIds: array().of(string().required()).min(1).required(),
+        })
+          .noUnknown()
+          .validate({
+            ...req.body,
+            userId: req.user.uid,
+          });
 
+      const common = await commonsDb.get(parentCommonId, true);
 
-export const addCommonMembersToProject = async (req: Request, res: Response, next: NextFunction) =>
-    await responseExecutor(
-        async () => {
-            const { parentCommonId, projectCircleId, userId, commonMembersIds } = await object({
-                parentCommonId: string().required(),
-                projectCircleId: string().required(),
-                userId: string().required(),
-                commonMembersIds: array().of(string().required()).min(1).required()
-            }).noUnknown().validate({
-                ...req.body,
-                userId: req.user.uid
-            })
+      const governance = await governanceDb.get({ commonId: common.id }, true);
 
-            const common = await commonsDb.get(parentCommonId, true);
+      const projectCircle = findGovCircleWithIndex(
+        governance.circles,
+        projectCircleId
+      );
 
-            const governance = await governanceDb.get({ commonId: common.id }, true)
+      if (projectCircle.circle.type !== CIRCLE_TYPES.project)
+        throw new CommonError("circle is not a project circle", {
+          circleId: projectCircleId,
+        });
 
-            const projectCircle = findGovCircleWithIndex(governance.circles, projectCircleId)
+      const projectSubcommon = await commonsDb.getSubcommonByCircleId(
+        parentCommonId,
+        projectCircleId,
+        true
+      );
 
-            if (projectCircle.circle.type !== CIRCLE_TYPES.project) throw new CommonError("circle is not a project circle", { circleId: projectCircleId })
+      const commonMembersToAddSet = [...new Set([...commonMembersIds])];
 
-            const projectSubcommon = await commonsDb.getSubcommonByCircleId(parentCommonId, projectCircleId, true)
+      if (projectSubcommon.founderId !== userId)
+        throw new CommonError(
+          "not founder of project subcommon, cant add members",
+          {
+            userId,
+            projectSubcommonId: projectSubcommon.id,
+          }
+        );
 
-            const commonMembersToAddSet = [...new Set([...commonMembersIds])]
+      await Promise.all(
+        commonMembersToAddSet.map(async (commonMemberId) => {
+          await isCommonMember(parentCommonId, commonMemberId, true);
+        })
+      );
 
-            if (projectSubcommon.founderId !== userId)
-                throw new CommonError("not founder of project subcommon, cant add members",
-                    { userId, projectSubcommonId: projectSubcommon.id })
+      await db.runTransaction(async (transaction) => {
+        await Promise.all(
+          commonMembersToAddSet.map(async (commonMemberId) => {
+            if (
+              !(await isCommonMember(
+                projectSubcommon.id,
+                commonMemberId,
+                false
+              ))
+            ) {
+              await assignCircleToMemberAction(
+                {
+                  commonId: common.id,
+                  userId: commonMemberId,
+                  circleId: projectCircleId,
+                },
+                transaction
+              );
+            }
+          })
+        );
+      });
 
-            await Promise.all(commonMembersToAddSet.map(async commonMemberId => {
-                await isCommonMember(parentCommonId, commonMemberId, true)
-            }))
-
-
-            await db.runTransaction(async transaction => {
-                await Promise.all(commonMembersToAddSet.map(async commonMemberId => {
-                    if (!await isCommonMember(projectSubcommon.id, commonMemberId, false)) {
-                        await assignCircleToMemberAction({ commonId: common.id, userId: commonMemberId, circleId: projectCircleId }, transaction)
-                    }
-                }))
-            })
-
-            return true
-        },
-        {
-            req,
-            res,
-            next,
-            successMessage: `Added common members to project`
-        }
-    );
+      return true;
+    },
+    {
+      req,
+      res,
+      next,
+      successMessage: `Added common members to project`,
+    }
+  );

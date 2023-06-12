@@ -1,18 +1,30 @@
-import { Circle , Governance } from "../../shared/interfaces";
+import { Circle, Governance } from "../../shared/interfaces";
 
 // According to hierarchy
-export const getHighestCircle = (circles: Governance['circles']): Circle => {
-    let highest: Circle | null = null
+export const getHighestCircle = (circles: Governance["circles"]): Circle => {
+  let highest: Circle | null = null;
 
-    Object.values(circles)
-        .filter(circle => circle.hierarchy !== null &&
-            circle.hierarchy.exclusions.length === 0).forEach(circle => {
-                if (!highest) highest = circle
-                else if ((highest.hierarchy && circle.hierarchy) &&
-                    highest.hierarchy?.tier < circle.hierarchy?.tier) highest = circle
-            })
+  Object.values(circles)
+    .filter(
+      (circle) =>
+        circle.hierarchy !== null && circle.hierarchy.exclusions.length === 0
+    )
+    .forEach((circle) => {
+      if (!highest) highest = circle;
+      else if (
+        highest.hierarchy &&
+        circle.hierarchy &&
+        highest.hierarchy?.tier < circle.hierarchy?.tier
+      )
+        highest = circle;
+    });
 
-    if (!highest) throw { error: "Couldnt get highest hierarchical circle as there were no circles valid for checking", circles }
+  if (!highest)
+    throw {
+      error:
+        "Couldnt get highest hierarchical circle as there were no circles valid for checking",
+      circles,
+    };
 
-    return highest
-}
+  return highest;
+};

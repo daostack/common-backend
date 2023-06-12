@@ -1,13 +1,13 @@
 export interface PaymentSource {
-    /**
-     * The id of the payment source (reference to the cardId or whatever is being used)
-     */
-    id: string;
+  /**
+   * The id of the payment source (reference to the cardId or whatever is being used)
+   */
+  id: string;
 
-    /**
-     * sale ID as given from the payment processor (provider)
-     */
-    saleId?: string
+  /**
+   * sale ID as given from the payment processor (provider)
+   */
+  saleId?: string;
 
-    provider: string
+  provider: string;
 }

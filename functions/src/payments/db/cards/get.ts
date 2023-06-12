@@ -1,7 +1,7 @@
-import { ArgumentError, NotFoundError } from '../../../util/errors';
+import { ArgumentError, NotFoundError } from "../../../util/errors";
 
-import { ICard } from '../../../shared/interfaces';
-import { CardCollection } from './CardCollection';
+import { ICard } from "../../../shared/interfaces";
+import { CardCollection } from "./CardCollection";
 
 /**
  * Gets card by id
@@ -16,15 +16,13 @@ import { CardCollection } from './CardCollection';
  */
 export const getCard = async (cardId: string): Promise<ICard> => {
   if (!cardId) {
-    throw new ArgumentError('cardId', cardId);
+    throw new ArgumentError("cardId", cardId);
   }
 
-  const card = (await CardCollection
-    .doc(cardId)
-    .get()).data();
+  const card = (await CardCollection.doc(cardId).get()).data();
 
   if (!card) {
-    throw new NotFoundError(cardId, 'card');
+    throw new NotFoundError(cardId, "card");
   }
 
   return card;

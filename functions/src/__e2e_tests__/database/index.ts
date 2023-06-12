@@ -1,6 +1,6 @@
 import { getFirestore } from "firebase-admin/firestore";
 import { COLLECTIONS, SUBCOLLECTIONS } from "../../shared/enums";
-import { Common, CommonFeedObject, Discussion, Governance } from "../../shared/interfaces";
+import { Common, CommonFeedObject, Discussion, DiscussionMessage, Governance } from "../../shared/interfaces";
 
 export async function getCommon(id: string) {
   const db = getFirestore();
@@ -18,6 +18,15 @@ export async function getDiscussion(id: string) {
     .doc(id)
     .get()
     .then((doc) => doc.data() as Discussion);
+}
+
+export async function getDiscussionMessage(id: string) {
+  const db = getFirestore();
+  return db
+    .collection(COLLECTIONS.DiscussionMessage)
+    .doc(id)
+    .get()
+    .then((doc) => doc.data() as DiscussionMessage);
 }
 
 export async function getCommonFeedItem(commonId: string, itemId: string) {

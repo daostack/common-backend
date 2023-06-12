@@ -1,45 +1,60 @@
-import { Timestamp } from 'firebase-admin/firestore';
+import { Timestamp } from "firebase-admin/firestore";
 
-import { createEvent } from '../../../util/db';
-import { EVENT_TYPES , FUNDING_ALLOCATION_STATUS } from '../../../shared/enums';
-import { proposalsDb } from '../../../proposals/db/proposals';
-import { deletePayoutDocs } from '../../business/payme/payOut/deletePayoutDocs';
+import { createEvent } from "../../../util/db";
+import { EVENT_TYPES, FUNDING_ALLOCATION_STATUS } from "../../../shared/enums";
+import { proposalsDb } from "../../../proposals/db/proposals";
+import { deletePayoutDocs } from "../../business/payme/payOut/deletePayoutDocs";
 
-interface ITrusteeDecision { approved: boolean, proposalId: string, rejectionReason?: string }
+interface ITrusteeDecision {
+  approved: boolean;
+  proposalId: string;
+  rejectionReason?: string;
+}
 
-export const trusteeDecisionPayoutDocs = async ({ approved, proposalId, rejectionReason = "Bad documents." }: ITrusteeDecision) => {
-
-    if (approved) {
-        const proposal = await proposalsDb.update(
-            proposalId,
-            {
-                data: {
-                    tracker: {
-                        status: FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL,
-                        trusteeApprovedAt: Timestamp.now()
-                    }
-                }
-            })
-
-        await createEvent({
-            objectId: proposalId,
-            type: EVENT_TYPES.FUNDING_REQUEST_TRUSTEE_APPROVED
-        });
-
-        logger.notice({ proposalId, description: 'Trustees decision: Approved.', data: { proposal, approved, proposalId, rejectionReason } })
-
-        return;
-
-    } else {
-        logger.notice({ proposalId, description: 'Trustees decision: Not Approved.', data: { approved, proposalId, rejectionReason } })
-    }
-
-    logger.notice("Trustees rejected payout docs for proposal! deleting the docs...", { proposalId });
-
-    await deletePayoutDocs(proposalId, rejectionReason)
+export const trusteeDecisionPayoutDocs = async ({
+  approved,
+  proposalId,
+  rejectionReason = "Bad documents.",
+}: ITrusteeDecision) => {
+  if (approved) {
+    const proposal = await proposalsDb.update(proposalId, {
+      data: {
+        tracker: {
+          status: FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL,
+          trusteeApprovedAt: Timestamp.now(),
+        },
+      },
+    });
 
     await createEvent({
-        objectId: proposalId,
-        type: EVENT_TYPES.FUNDING_REQUEST_TRUSTEE_REJECTED
+      objectId: proposalId,
+      type: EVENT_TYPES.FUNDING_REQUEST_TRUSTEE_APPROVED,
     });
+
+    logger.notice({
+      proposalId,
+      description: "Trustees decision: Approved.",
+      data: { proposal, approved, proposalId, rejectionReason },
+    });
+
+    return;
+  } else {
+    logger.notice({
+      proposalId,
+      description: "Trustees decision: Not Approved.",
+      data: { approved, proposalId, rejectionReason },
+    });
+  }
+
+  logger.notice(
+    "Trustees rejected payout docs for proposal! deleting the docs...",
+    { proposalId }
+  );
+
+  await deletePayoutDocs(proposalId, rejectionReason);
+
+  await createEvent({
+    objectId: proposalId,
+    type: EVENT_TYPES.FUNDING_REQUEST_TRUSTEE_REJECTED,
+  });
 };

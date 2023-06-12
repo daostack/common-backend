@@ -1,42 +1,58 @@
-import { Request, Response, NextFunction } from 'express';
-import { object, string } from 'yup';
-import { isCommonMember } from '../../../commons/business';
-import { PROPOSAL_STATE } from '../../../shared/enums';
+import { Request, Response, NextFunction } from "express";
+import { object, string } from "yup";
+import { isCommonMember } from "../../../commons/business";
+import { PROPOSAL_STATE } from "../../../shared/enums";
 
-import { responseExecutor } from '../../../util';
-import { CommonError } from '../../../util/errors';
-import { proposalsDb } from '../../db/proposals';
+import { responseExecutor } from "../../../util";
+import { CommonError } from "../../../util/errors";
+import { proposalsDb } from "../../db/proposals";
 
-import { retract as retractService } from '../../services/proposals/retract'
+import { retract as retractService } from "../../services/proposals/retract";
 
+export const retract = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  await responseExecutor(
+    async () => {
+      const { proposalId, commonId, userId } = await object({
+        proposalId: string().uuid().required(),
+        commonId: string().uuid().required(),
+        userId: string().required(),
+      }).validate({
+        proposalId: req.body.proposalId,
+        commonId: req.body.commonId,
+        userId: req.user.uid,
+      });
 
-export const retract = async (req: Request, res: Response, next: NextFunction) => {
-    await responseExecutor(
-        async () => {
-            const { proposalId, commonId, userId } = await object({
-                proposalId: string().uuid().required(),
-                commonId: string().uuid().required(),
-                userId: string().required()
-            }).validate({ proposalId: req.body.proposalId, commonId: req.body.commonId, userId: req.user.uid })
+      await isCommonMember(commonId, userId, true);
 
-            await isCommonMember(commonId, userId, true)
+      const proposal = await proposalsDb.get(proposalId, true);
 
-                const proposal = await proposalsDb.get(proposalId, true)
+      if (
+        proposal.state !== PROPOSAL_STATE.DISCUSSION &&
+        proposal.state !== PROPOSAL_STATE.VOTING
+      )
+        throw new CommonError(
+          "Cant retract proposal thats not in voting or discussion",
+          {
+            proposalId,
+            userId,
+            commonId,
+          }
+        );
 
-                if (proposal.state !== PROPOSAL_STATE.DISCUSSION &&
-                    proposal.state !== PROPOSAL_STATE.VOTING)
-                    throw new CommonError("Cant retract proposal thats not in voting or discussion", { proposalId, userId, commonId })
+      if (proposal.data.args.proposerId !== userId)
+        throw new CommonError("Unauthorized", { proposalId, userId, commonId });
 
-                if (proposal.data.args.proposerId !== userId) throw new CommonError("Unauthorized", { proposalId, userId, commonId })
-
-                return await retractService(proposal)
-
-        },
-        {
-            req,
-            res,
-            next,
-            successMessage: `${req.body.type} proposal retracted`,
-        }
-    );
+      return await retractService(proposal);
+    },
+    {
+      req,
+      res,
+      next,
+      successMessage: `${req.body.type} proposal retracted`,
+    }
+  );
 };

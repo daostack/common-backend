@@ -1,7 +1,7 @@
-import { BaseEntity } from '../BaseEntity';
-import { USER_ROLES } from '../../enums';
+import { BaseEntity } from "../BaseEntity";
+import { USER_ROLES } from "../../enums";
 
-export interface User extends Omit<BaseEntity, 'id'> {
+export interface User extends Omit<BaseEntity, "id"> {
   uid: string;
 
   email?: string;
@@ -18,6 +18,4 @@ export interface User extends Omit<BaseEntity, 'id'> {
   deleted?: true;
 
   roles?: USER_ROLES[];
-
-  inboxCounter?: number;
 }
