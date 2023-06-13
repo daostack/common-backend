@@ -6,6 +6,8 @@ import { commonFeedDb } from "../db/commonFeed";
 import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { inboxItemDb } from "../../users/db/inbox";
+import { userDb } from "../../users/db";
+import { getInboxCounter } from "../../users/business/getInboxCounter";
 
 export const incrementFeedObjectCountForUsers = async (
   discussionMessageId: string
@@ -124,6 +126,10 @@ export const incrementFeedObjectCountForUsers = async (
                   itemId: follow.id,
                   userId: member.userId,
                   updatedAt: commonFeedObject.updatedAt,
+                });
+
+                await userDb.update(member.userId, {
+                  inboxCounter: await getInboxCounter(member.userId),
                 });
               }
             }
