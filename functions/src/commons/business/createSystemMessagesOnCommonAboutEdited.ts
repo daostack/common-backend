@@ -1,3 +1,4 @@
+import { v4 } from "uuid";
 import { discussionMessageDb } from "../../discussion/db";
 import { discussionCollection } from "../../discussion/db/discussion/discussionCollection";
 import { DISCUSSION_PREDEFINED_TYPES } from "../../shared/enums";
@@ -61,5 +62,6 @@ export const createSystemMessagesOnCommonAboutEdited = async (
       commonType,
       userId: user.uid,
     },
+    id: v4(),
   });
 };
