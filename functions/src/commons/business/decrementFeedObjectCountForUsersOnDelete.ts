@@ -53,7 +53,7 @@ export const decrementFeedObjectCountForUsersOnDelete = async (
           ) {
             await commonFeedObjectUserUniqueDb.update(
               {
-                count: feedObjectUserUnique.count - 1,
+                count: Math.max(feedObjectUserUnique.count - 1, 0),
               },
               commonFeedObject.id,
               member.userId,
@@ -63,7 +63,7 @@ export const decrementFeedObjectCountForUsersOnDelete = async (
             if (feedItemFollow) {
               const follow = await feedItemFollowsDb.update(
                 {
-                  count: feedItemFollow.count - 1,
+                  count: Math.max(feedItemFollow.count - 1, 0),
                 },
                 commonFeedObject.id,
                 member.userId
