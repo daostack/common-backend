@@ -7,11 +7,12 @@ const migration = async () => {
   const batches: WriteBatch[] = [];
   governancesSnap.docs.forEach(async (governanceDoc) => {
     const batch = db.batch();
+    const governance = governanceDoc.data();
     batch.set(
       governanceDoc.ref,
       {
         discussions: {
-          defaultVisibility: 0,
+          defaultVisibility: governance.circles[0].id,
         },
       },
       { merge: true }
