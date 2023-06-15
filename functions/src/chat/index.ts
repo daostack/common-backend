@@ -12,6 +12,7 @@ import {
   markChatMessageSeen,
   getDmUsers,
   deleteChatMessage,
+  markChatChannelSeen,
 } from "./controllers";
 
 const chatRouter = commonRouter();
@@ -31,6 +32,8 @@ chatRouter.patch("/message/:messageId", updateChatMessage);
 chatRouter.get("/channel/:channelId/messages", getChatChannelMessages);
 
 chatRouter.post("/message/:messageId/seen", markChatMessageSeen);
+
+chatRouter.post("/channel/:channelId/seen", markChatChannelSeen);
 
 chatRouter.delete("/message/:messageId", deleteChatMessage);
 

@@ -9,10 +9,10 @@ import { link } from "../../shared/schemas";
 import { userDb } from "../../users/db";
 
 const updateChatMessageValidationSchema = object({
-  text: string(),
-  images: array().of(link.defined()),
-  files: array().of(link.defined()),
-  mentions: array().of(string().defined()),
+  text: string().optional(),
+  images: array().of(link.defined()).optional(),
+  files: array().of(link.defined()).optional(),
+  mentions: array().of(string().defined()).optional(),
 });
 
 export type UpdateChatMessageValidated = InferType<
@@ -53,12 +53,12 @@ export const updateChatMessage = async (
         text: req.body?.text,
         images: req.body?.images,
         files: req.body?.files,
-        mentions: new Set(req.body?.mentions),
+        mentions: req.body?.mentions,
       });
 
       if (validated.mentions) {
         await Promise.all(
-          validated.mentions.map(async (mention) => {
+          [...new Set(validated.mentions)].map(async (mention) => {
             await userDb.get(mention, true);
             if (
               !chatChannel.participants.find(

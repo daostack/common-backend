@@ -20,7 +20,7 @@ export interface Common extends BaseEntity {
    * The URL of the image, used as header for
    * the common profile page
    */
-  image: string;
+  image?: string;
 
   links: Link[];
 

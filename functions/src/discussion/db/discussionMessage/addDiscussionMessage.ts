@@ -7,9 +7,9 @@ import type { Except } from "type-fest";
 
 // eslint-disable-next-line @typescript-eslint/ban-types
 export const addDiscussionMessage = async (
-  discussionMessage: Except<DiscussionMessage, keyof BaseEntity>
+  discussionMessage: Except<DiscussionMessage, keyof Omit<BaseEntity, "id">>
 ) => {
-  const id = v4();
+  const id = discussionMessage.id ?? v4();
 
   const discussionMessageDoc: DiscussionMessage = {
     ...discussionMessage,

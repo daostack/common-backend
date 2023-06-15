@@ -1,3 +1,4 @@
+import { v4 } from "uuid";
 import { discussionMessageDb } from "../../discussion/db";
 import { discussionCollection } from "../../discussion/db/discussion/discussionCollection";
 import { DISCUSSION_PREDEFINED_TYPES } from "../../shared/enums";
@@ -56,6 +57,7 @@ export const createSystemMessagesOnCommonCreated = async (commonId: string) => {
       commonType,
       userId: user.uid,
     },
+    id: v4(),
   });
 
   if (common?.directParent?.commonId) {
@@ -99,6 +101,7 @@ export const createSystemMessagesOnCommonCreated = async (commonId: string) => {
           commonType,
           userId: user.uid,
         },
+        id: v4(),
       });
     }
   }
