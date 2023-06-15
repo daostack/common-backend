@@ -15,6 +15,15 @@ export const add = async (
 ) => {
   if (!commonId) return undefined;
 
+  const existingObjects =
+    (
+      await CommonFeedObjectUserUniqueSubcollection(commonId)
+        .where("feedObjectId", "==", commonFeedObjectUserUnique.feedObjectId)
+        .where("userId", "==", commonFeedObjectUserUnique.userId)
+        .get()
+    ).docs || [];
+  if (existingObjects[0]) return existingObjects[0].data();
+
   const id = v4();
 
   const commonFeedObjectUserUniqueDoc: CommonFeedObjectUserUnique = {
