@@ -605,7 +605,8 @@
       "collectionGroup": "chatMessages",
       "fieldPath": "createdAt",
       "indexes": [
-        { "queryScope": "COLLECTION_GROUP", "order": "DESCENDING" }
+        { "queryScope": "COLLECTION_GROUP", "order": "DESCENDING" },
+        { "queryScope": "COLLECTION", "order": "DESCENDING" }
       ]
     }
   ]
