@@ -30,8 +30,7 @@ export const onChatMessageCreated = async (
           id: chatMessage.id,
         },
       },
-      chatChannelId,
-      false
+      chatChannelId
     );
 
     const chatChannel = await chatChannelDb.get(chatChannelId, true);

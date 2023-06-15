@@ -42,7 +42,7 @@ export const deleteChatMessage = async (chatMessageId: string) => {
   await chatChannelDb.update(
     chatChannelUpdate,
     chatMessage.chatChannelId,
-    false
+    true
   );
 
   return { chatMessageId };
