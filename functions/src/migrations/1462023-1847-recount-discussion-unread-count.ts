@@ -67,8 +67,8 @@ const migration = async () => {
               unreadCount = await db
                 .collection(COLLECTIONS.DiscussionMessage)
                 .where("discussionId", "==", feedObject.data.id)
-                .orderBy("createdAt", "asc")
-                .startAfter(lastSeenMessage.createdAt)
+                .orderBy("createdAt", "desc")
+                .endBefore(lastSeenMessage.createdAt)
                 .count()
                 .get()
                 .then((snap) => snap.data().count);
@@ -82,17 +82,20 @@ const migration = async () => {
                 unreadCount = await db
                   .collection(COLLECTIONS.DiscussionMessage)
                   .where("discussionId", "==", proposal.discussionId)
-                  .orderBy("createdAt", "asc")
-                  .startAfter(lastSeenMessage.createdAt)
+                  .orderBy("createdAt", "desc")
+                  .endBefore(lastSeenMessage.createdAt)
                   .count()
                   .get()
                   .then((snap) => snap.data().count);
               }
             } else {
-              console.log('Ignored type', feedObject.data.type)
+              console.log("Ignored type", feedObject.data.type);
             }
 
-            if (unreadCount !== undefined && unreadCount !== userUniqueObj.count) {
+            if (
+              unreadCount !== undefined &&
+              unreadCount !== userUniqueObj.count
+            ) {
               console.log(
                 "Updating",
                 `${common.id} ${userUniqueObjRef.id}`,

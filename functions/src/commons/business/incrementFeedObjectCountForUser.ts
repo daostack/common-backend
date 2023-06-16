@@ -80,7 +80,7 @@ export const incrementFeedObjectCountForUsers = async (
             createdAt: Timestamp.now(),
             feedObjectId: commonFeedObject.id,
             userId: member.userId,
-            count: 1,
+            count: 0,
           },
           discussion.commonId
         );
