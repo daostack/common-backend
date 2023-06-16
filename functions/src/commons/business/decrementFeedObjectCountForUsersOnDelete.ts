@@ -60,24 +60,6 @@ export const decrementFeedObjectCountForUsersOnDelete = async (
               discussion.commonId
             );
 
-            if (feedItemFollow) {
-              const follow = await feedItemFollowsDb.update(
-                {
-                  count: Math.max(feedItemFollow.count - 1, 0),
-                },
-                commonFeedObject.id,
-                member.userId
-              );
-
-              if (follow?.id) {
-                await inboxItemDb.update({
-                  itemId: follow.id,
-                  userId: member.userId,
-                  updatedAt: commonFeedObject.updatedAt,
-                });
-              }
-            }
-
             return;
           }
         }
