@@ -16,7 +16,7 @@ import { moderationApp } from "./moderation";
 import { notificationsApp, commonNotificationListener } from "./notification";
 import { governanceApp } from "./governance";
 import { reportsApp } from "./reports";
-import { chatApp } from "./chat";
+import { chatApp, chatTriggers } from "./chat";
 import { commonEventListeners } from "./event";
 
 // --- Express apps
@@ -40,6 +40,7 @@ exports.proposalCrons = proposalsCrons;
 exports.paymentsCrons = paymentsCrons;
 exports.proposalTriggers = proposalsTriggers;
 exports.commonsTriggers = commonsTriggers;
+exports.chatTriggers = chatTriggers;
 exports.discussionTriggers = discussionTriggers;
 exports.dailySubscriptionsCron = dailySubscriptionCron;
 
