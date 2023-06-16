@@ -32,13 +32,15 @@ export const getDmUsers = async (
           return user;
         })
       );
-      const data = sortBy(users, "firstName").map((user) => ({
-        uid: user.uid,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        displayName: user.displayName,
-        photoURL: user.photoURL,
-      }));
+      const data = sortBy(users, (user) => user.firstName.toLowerCase()).map(
+        (user) => ({
+          uid: user.uid,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          displayName: user.displayName,
+          photoURL: user.photoURL,
+        })
+      );
 
       return { data };
     },

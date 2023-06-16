@@ -22,6 +22,8 @@ export const createDiscussionMessageDataValidationScheme = object({
 
   parentId: string().uuid().optional(),
 
+  id: string().uuid().optional(),
+
   mentions: array().of(string().defined()).default([]),
 
   files: array().of(link).default([]),

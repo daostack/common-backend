@@ -9,7 +9,7 @@ export const createCommonDataValidationScheme = object({
 
   name: string().required(),
 
-  image: string().url().required(),
+  image: string().url().optional(),
 
   byline: string().default(""),
 

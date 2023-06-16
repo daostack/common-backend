@@ -7,6 +7,8 @@ import { chatMessageDb } from "../db/chatMessage";
 import { inboxItemDb } from "../../users/db/inbox";
 import { updateChatChannelUserUniqueStatus } from "../business/updateChatChannelUserUniqueStatus";
 import { chatChannelUserStatusDb } from "../db/chatChannelUserStatus";
+import { getInboxCounter } from "../../users/business/getInboxCounter";
+import { userDb } from "../../users/db";
 
 export const onChatMessageCreated = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.CHAT_MESSAGE_CREATED }
@@ -28,8 +30,7 @@ export const onChatMessageCreated = async (
           id: chatMessage.id,
         },
       },
-      chatChannelId,
-      false
+      chatChannelId
     );
 
     const chatChannel = await chatChannelDb.get(chatChannelId, true);
@@ -55,6 +56,10 @@ export const onChatMessageCreated = async (
           itemId: chatChannelId,
           userId: participant,
           updatedAt: chatMessage.createdAt,
+        });
+
+        await userDb.update(participant, {
+          inboxCounter: await getInboxCounter(participant),
         });
 
         await updateChatChannelUserUniqueStatus(chatMessage, participant);
