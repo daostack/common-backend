@@ -1,10 +1,6 @@
 /* eslint-disable no-debugger */
 import { C8CoverageProvider } from "@vitest/coverage-c8/dist/provider";
-import type {
-  CoverageProvider,
-  CoverageProviderModule,
-  ReportContext,
-} from "vitest";
+import type { CoverageProvider, CoverageProviderModule, ReportContext } from "vitest";
 import fs from "fs";
 import path from "path";
 import { COVERAGE_CACHE_DIR, resetCoverageCacheFolder } from "../util/coverage";

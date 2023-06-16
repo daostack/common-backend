@@ -76,5 +76,9 @@ service cloud.firestore {
     match /chatChannel/{chatChannelId}/chatMessages/{chatMessageId}/chatMessagesUserUnique/{chatMessagesUserUniqueId} {
       allow read: if request.auth != null && request.auth.uid == resource.data.userId;
     }
+
+    match /chatChannel/{chatChannelId}/chatChannelUserUnique/{chatChannelUserUniqueId} {
+      allow read: if request.auth != null && request.auth.uid == resource.data.userId;
+    }
   }
 }

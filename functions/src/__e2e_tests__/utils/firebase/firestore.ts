@@ -1,16 +1,11 @@
 import axios from "axios";
 import { env } from "../../../shared/configs";
-import {
-  disableBackgroundTriggers,
-  enableBackgroundTriggers,
-} from "./backgroundTriggers";
+import { disableBackgroundTriggers, enableBackgroundTriggers } from "./backgroundTriggers";
 
 export const resetFirestoreDb = async () => {
   /** DO NOT DELETE */
   if (!process.env.FIRESTORE_EMULATOR_HOST) {
-    throw new Error(
-      "Test can only run on emulator. It will delete all current data"
-    );
+    throw new Error("Test can only run on emulator. It will delete all current data");
   }
   await disableBackgroundTriggers();
   await axios.delete(

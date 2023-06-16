@@ -17,7 +17,6 @@ export const updateChatChannelUserUniqueStatus = async (
       return await chatChannelUserStatusDb.update(
         {
           notSeenCount: FieldValue.increment(1),
-          lastSeenChatMessageId: chatMessage.id,
           updatedAt: Timestamp.now(),
         },
         chatMessage.chatChannelId,
@@ -28,7 +27,6 @@ export const updateChatChannelUserUniqueStatus = async (
 
     return await chatChannelUserStatusDb.add({
       chatChannelId: chatMessage.chatChannelId,
-      lastSeenChatMessageId: chatMessage.id,
       userId,
       seenOnce: false,
       notSeenCount: 1,

@@ -38,8 +38,7 @@ export const discussionMessageFactory = Factory.define<
 >(({ onCreate, transientParams }) => {
   const { common, discussion } = transientParams;
   if (!common) throw new Error('"common" is required to create discussion');
-  if (!discussion)
-    throw new Error('"discussion" is required to create discussion');
+  if (!discussion) throw new Error('"discussion" is required to create discussion');
 
   onCreate(async (payload) => {
     const { member } = transientParams;
@@ -52,7 +51,6 @@ export const discussionMessageFactory = Factory.define<
       validateStatus: (status) => status === 200,
     });
     await flushTriggers();
-    console.dir(res.data, { depth: null });
     return {
       ...payload,
       id: res.data.id,
