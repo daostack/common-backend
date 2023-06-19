@@ -5,17 +5,7 @@ import { CreatedFirebaseUser } from "./firebaseUser";
 import { flushTriggers, signInUser } from "../utils/firebase";
 import { CreatedCommon } from "./common";
 import { CreatedDiscussion } from "./discussion";
-
-type Link = {
-  title: string;
-  value: string;
-};
-
-type File = {
-  title: string;
-  value: string;
-  size: number;
-};
+import { Link, File } from "../../shared/schemas";
 
 export type DiscussionMessage = {
   commonId: string;

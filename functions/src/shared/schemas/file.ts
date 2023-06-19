@@ -1,13 +1,10 @@
-import { string, object, InferType, number } from "yup";
+import { object, InferType, number } from "yup";
+import { link } from "./link";
 
-const url = string().url();
-
-export const file = object({
-  title: string().default("").max(64),
-
-  value: url.required(),
-
-  size: number(),
-}).noUnknown();
+export const file = link.concat(
+  object({
+    size: number(),
+  })
+);
 
 export type File = InferType<typeof file>;
