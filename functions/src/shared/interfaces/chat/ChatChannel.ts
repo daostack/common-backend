@@ -12,6 +12,8 @@ export interface ChatChannel extends BaseEntity {
     ownerName: string;
     ownerAvatar: Link;
     id: string;
+    hasFiles?: boolean;
+    hasImages?: boolean;
   };
   messageCount: number | FieldValue;
   createdBy: string;

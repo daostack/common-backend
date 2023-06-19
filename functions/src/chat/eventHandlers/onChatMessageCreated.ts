@@ -25,6 +25,8 @@ export const onChatMessageCreated = async (
           ownerName: chatMessage.ownerName,
           ownerAvatar: chatMessage.ownerAvatar,
           id: chatMessage.id,
+          hasFiles: !!chatMessage?.files?.length,
+          hasImages: !!chatMessage?.images?.length,
         },
       },
       chatChannelId
