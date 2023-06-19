@@ -14,7 +14,7 @@ export const onCommonFeedUpdated = functions
   )
   .onUpdate(async (update, context) =>
     runTriggerMiddlewares(async () => {
-      await updateFollowsLastActivity(
+      await updateDependentUpdatedAts(
         context.params.commonId,
         context.params.feedItemId,
         update
@@ -22,7 +22,7 @@ export const onCommonFeedUpdated = functions
     })
   );
 
-async function updateFollowsLastActivity(
+async function updateDependentUpdatedAts(
   commonId: string,
   feedItemId: string,
   update: functions.Change<functions.firestore.QueryDocumentSnapshot>
@@ -42,25 +42,21 @@ async function updateFollowsLastActivity(
         member.userId,
         false
       );
-      if (
-        feedItemFollow &&
-        feedItemFollow.lastActivity < currFeedItem.updatedAt
-      ) {
-        await feedItemFollowsDb.update(
-          {
-            lastActivity: currFeedItem.updatedAt,
-          },
-          feedItemId,
-          member.userId
-        );
-
-        if (feedItemFollow?.id) {
-          await inboxItemDb.update({
+      if (feedItemFollow) {
+        await Promise.all([
+          feedItemFollowsDb.update(
+            {
+              lastActivity: currFeedItem.updatedAt,
+            },
+            feedItemId,
+            member.userId
+          ),
+          inboxItemDb.update({
             itemId: feedItemFollow.id,
             userId: member.userId,
             updatedAt: currFeedItem.updatedAt,
-          });
-        }
+          }),
+        ]);
       }
     })
   );
