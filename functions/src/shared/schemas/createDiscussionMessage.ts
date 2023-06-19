@@ -1,6 +1,7 @@
 import { object, string, array, InferType } from "yup";
 import { Link, link } from "./link";
 import { tagValidationSchema } from "./tag";
+import { file } from "./file";
 
 // The validation schema for creating a discussion
 export const createDiscussionMessageDataValidationScheme = object({
@@ -26,7 +27,7 @@ export const createDiscussionMessageDataValidationScheme = object({
 
   mentions: array().of(string().defined()).default([]),
 
-  files: array().of(link).default([]),
+  files: array().of(file).default([]),
 
   tags: array(tagValidationSchema).optional(),
 });

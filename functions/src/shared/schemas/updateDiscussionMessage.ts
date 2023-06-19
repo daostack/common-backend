@@ -1,4 +1,5 @@
 import { link } from "./link";
+import { file } from "./file";
 import { object, string, array, InferType } from "yup";
 import { tagValidationSchema } from "./tag";
 
@@ -14,7 +15,7 @@ export const updateDiscussionMessageDataValidationScheme = object({
 
   images: array(link).optional(),
 
-  files: array(link).optional(),
+  files: array(file).optional(),
 
   tags: array(tagValidationSchema).default([]).optional(),
 

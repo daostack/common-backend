@@ -126,7 +126,7 @@ describe("POST /discussions/message endpoint", () => {
       const payload = discussionMessageFactory.build(
         {
           text: undefined,
-          files: [{ title: faker.lorem.lines(1), value: faker.image.url() }],
+          files: [{ title: faker.lorem.lines(1), value: faker.image.url(), size: faker.number.int(1000000) }],
         },
         { transient: { discussion, common, member } }
       );

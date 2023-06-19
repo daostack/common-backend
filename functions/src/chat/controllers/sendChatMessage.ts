@@ -4,7 +4,7 @@ import { chatService } from "../services";
 import { NextFunction, Request, Response } from "express";
 import { chatChannelDb } from "../db/chatChannel";
 import { UnauthorizedError } from "../../util/errors";
-import { Link, link } from "../../shared/schemas";
+import { Link, link, file } from "../../shared/schemas";
 import { userDb } from "../../users/db";
 import { v4 } from "uuid";
 
@@ -18,7 +18,7 @@ export const sendChatMessageValidationSchema = object({
     })
     .default(""),
   images: array(link).default([]),
-  files: array().of(link).default([]),
+  files: array().of(file).default([]),
   mentions: array().of(string().defined()).default([]),
   ownerId: string().required(),
   ownerName: string().required(),

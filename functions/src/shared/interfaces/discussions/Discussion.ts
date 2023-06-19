@@ -1,6 +1,6 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { DISCUSSION_PREDEFINED_TYPES } from "../../enums";
-import { Link } from "../../schemas";
+import { File, Link } from "../../schemas";
 
 import { BaseEntity } from "../BaseEntity";
 import { Moderation } from "../Moderation";
@@ -40,7 +40,7 @@ export interface Discussion extends BaseEntity, SoftDeleteEntity {
   /**
    * File URLs the discussion owner added in discussion creation
    */
-  files: Link[];
+  files: File[];
 
   /**
    * Image URLs the discussion owner added in discussion creation

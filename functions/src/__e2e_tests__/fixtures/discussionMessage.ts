@@ -11,12 +11,18 @@ type Link = {
   value: string;
 };
 
+type File = {
+  title: string;
+  value: string;
+  size: number;
+};
+
 export type DiscussionMessage = {
   commonId: string;
   discussionId: string;
   text?: string;
   images?: Link[];
-  files?: Link[];
+  files?: File[];
   parentId?: string;
   mentions?: string[];
   tags?: {

@@ -1,5 +1,5 @@
 import { DISCUSSION_PREDEFINED_TYPES } from "../enums";
-import { Link } from "../schemas";
+import { File, Link } from "../schemas";
 
 export interface CreateDiscussionPayload {
   title: string;
@@ -10,7 +10,7 @@ export interface CreateDiscussionPayload {
 
   commonId: string;
 
-  files: Link[];
+  files: File[];
 
   images: Link[];
 

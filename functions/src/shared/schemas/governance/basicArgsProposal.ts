@@ -1,5 +1,6 @@
 import { string, array, object, InferType } from "yup";
 import { link } from "../link";
+import { file } from "../file";
 
 export const basicArgsProposal = object({
   commonId: string().uuid().required(),
@@ -14,7 +15,7 @@ export const basicArgsProposal = object({
 
   links: array().of(link).default([]),
 
-  files: array().of(link).default([]),
+  files: array().of(file).default([]),
 
   circleVisibility: array().of(string().required()).default([]),
 });
