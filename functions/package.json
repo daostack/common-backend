@@ -44,7 +44,7 @@
     "express-pino-logger": "^7.0.0",
     "firebase": "^9.22.1",
     "firebase-admin": "^11.8.0",
-    "firebase-functions": "^4.4.0",
+    "firebase-functions": "^4.4.1",
     "google-libphonenumber": "^3.2.32",
     "json2csv": "^5.0.7",
     "jszip": "^3.10.1",
