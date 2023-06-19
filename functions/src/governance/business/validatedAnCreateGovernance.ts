@@ -19,6 +19,7 @@ import {
 } from "../../shared/interfaces";
 import { proposalValidationAndFormat } from "./proposalValidationAndFormat";
 import { array, InferType, string, object } from "yup";
+import { circleIndexGuard } from "../../util";
 
 /**
  * The assumption is the common id is final
@@ -37,7 +38,7 @@ export const validatedAnCreateGovernance = async (
     stripUnknown: false,
   });
 
-  const { proposals, actions, circles } = validatedGovernanceDraft;
+  const { proposals, actions, circles, discussions } = validatedGovernanceDraft;
 
   const formattedData = formatGovernanceTemplate(actions, proposals, circles);
 
@@ -45,12 +46,19 @@ export const validatedAnCreateGovernance = async (
     UnstructuredRule[]
   >((prev, next) => [...prev, { ...next, id: v4() }], []);
 
+  const defaultVisibilityCircle =  formattedData.circles[circleIndexGuard(discussions.defaultVisibility)];
+  if (!defaultVisibilityCircle) {
+    throw new CommonError("Invalid defaultVisibilityCircle", discussions.defaultVisibility);
+  }
   const structuredGovernance: Omit<Governance, keyof BaseEntity> = {
     proposals: formattedData.proposals,
     circles: formattedData.circles,
     unstructuredRules: formattedUnstructuredRules,
     actions,
     commonId,
+    discussions: {
+      defaultVisibility: defaultVisibilityCircle.id,
+    }
   };
 
   return structuredGovernance;
@@ -86,7 +94,7 @@ export const validatedAnEditGovernance = async (
     }
   );
 
-  const { proposals, actions, circles } = validatedGovernanceDraft;
+  const { proposals, actions, circles, discussions } = validatedGovernanceDraft;
 
   const governanceActions = Object.keys(actions);
   const governanceProposals = Object.keys(proposals);
@@ -299,12 +307,20 @@ export const validatedAnEditGovernance = async (
     }
   );
 
+  const defaultVisibilityCircle =  formattedCircles[circleIndexGuard(discussions.defaultVisibility)];
+  if (!defaultVisibilityCircle) {
+    throw new CommonError("Invalid defaultVisibilityCircle", discussions.defaultVisibility);
+  }
+
   const structuredGovernance: Omit<Governance, keyof BaseEntity> = {
     proposals: formattedProposals,
     circles: formattedCircles,
     unstructuredRules,
     actions,
     commonId,
+    discussions: {
+      defaultVisibility: defaultVisibilityCircle.id,
+    },
   };
 
   return structuredGovernance;
