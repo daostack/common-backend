@@ -8,7 +8,7 @@ import { inboxItemDb } from "../../users/db/inbox";
 export const onChatChannelUpdated = functions
   .runWith({ ...RUNTIME_OPTIONS })
   .firestore.document(`/${COLLECTIONS.ChatChannel}/{channelId}`)
-  .onUpdate(async (update, context) =>
+  .onUpdate((update, context) =>
     runTriggerMiddlewares(async () => {
       await updateDependentUpdatedAts(context.params.channelId, update);
     })
@@ -20,11 +20,11 @@ async function updateDependentUpdatedAts(
 ) {
   const channel = update.after.data() as ChatChannel;
   const prevChannel = update.before.data() as ChatChannel;
-  if (channel.updatedAt === prevChannel.updatedAt) return;
+  if (channel.updatedAt.isEqual(prevChannel.updatedAt)) return;
 
   await Promise.all(
     channel.participants.map(async (participant) => {
-      inboxItemDb.update({
+      await inboxItemDb.update({
         itemId: chatChannelId,
         userId: participant,
         updatedAt: channel.updatedAt,
