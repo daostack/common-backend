@@ -4,6 +4,7 @@ import { followFeedItemRequest } from "../controllers/followFeedItem";
 import { feedItemFollowsDb } from "../db/feedItemFollows";
 import { inboxItemDb } from "../db/inbox";
 import { CommonError } from "../../util/errors";
+import { commonFeedDb } from "../../commons/db/commonFeed";
 
 export const followFeedItem = async (
   payload: InferType<typeof followFeedItemRequest> & { type: FeedObjectTypes }
@@ -19,11 +20,10 @@ export const followFeedItem = async (
   } = payload;
 
   if (action === "follow") {
-    const existingFollow = await feedItemFollowsDb.get(
-      feedItemId,
-      userId,
-      false
-    );
+    const [feedItem, existingFollow] = await Promise.all([
+      commonFeedDb.getByObjectId(feedItemId, commonId, true),
+      feedItemFollowsDb.get(feedItemId, userId, false),
+    ]);
 
     if (existingFollow) throw new CommonError("Already following item");
 
@@ -43,7 +43,7 @@ export const followFeedItem = async (
         type: "FeedItemFollow",
         itemId: follow.id,
         userId,
-        updatedAt: follow.updatedAt,
+        updatedAt: feedItem.updatedAt,
       });
     }
 

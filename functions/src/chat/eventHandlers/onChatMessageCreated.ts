@@ -4,7 +4,6 @@ import { isArray } from "lodash";
 import { chatChannelDb } from "../db/chatChannel";
 import { FieldValue } from "firebase-admin/firestore";
 import { chatMessageDb } from "../db/chatMessage";
-import { inboxItemDb } from "../../users/db/inbox";
 import { updateChatChannelUserUniqueStatus } from "../business/updateChatChannelUserUniqueStatus";
 import { chatChannelUserStatusDb } from "../db/chatChannelUserStatus";
 import { getInboxCounter } from "../../users/business/getInboxCounter";
@@ -51,12 +50,6 @@ export const onChatMessageCreated = async (
             true
           );
         }
-
-        await inboxItemDb.update({
-          itemId: chatChannelId,
-          userId: participant,
-          updatedAt: chatMessage.createdAt,
-        });
 
         await userDb.update(participant, {
           inboxCounter: await getInboxCounter(participant),

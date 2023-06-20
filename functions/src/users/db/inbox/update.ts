@@ -6,7 +6,7 @@ export const update = async ({
   userId,
   updatedAt,
 }: Pick<InboxItem, "itemId" | "updatedAt"> & { userId: string }) => {
-  if (!userId || itemId || updatedAt) return undefined;
+  if (!userId || !itemId || !updatedAt) return undefined;
 
   const inboxItemUpdate = { itemId, updatedAt };
 

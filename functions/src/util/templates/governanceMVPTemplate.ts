@@ -244,5 +244,8 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
         limitations: {},
       },
     },
+    discussions: {
+      defaultVisibility: 0,
+    },
   };
 };

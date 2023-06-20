@@ -212,5 +212,8 @@ export const getProjectTemplate = (): GovernanceTemplate => {
         limitations: {},
       },
     },
+    discussions: {
+      defaultVisibility: 0,
+    },
   };
 };

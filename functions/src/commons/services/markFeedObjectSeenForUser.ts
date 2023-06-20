@@ -6,8 +6,6 @@ import { discussionMessageDb } from "../../discussion/db";
 import { LastSeenEntity } from "../../shared/interfaces";
 import dayjs from "dayjs";
 import { isNil } from "lodash";
-import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
-import { inboxItemDb } from "../../users/db/inbox";
 
 export const markFeedObjectSeenForUser = async ({
   feedObjectId,
@@ -98,30 +96,5 @@ export const markFeedObjectSeenForUser = async ({
       userId,
       commonId
     );
-  }
-
-  const feedItemFollow = await feedItemFollowsDb.get(
-    feedObjectUserUnique.feedObjectId,
-    userId,
-    false
-  );
-
-  if (feedItemFollow) {
-    const follow = await feedItemFollowsDb.update(
-      {
-        count: 0,
-        lastSeen: Timestamp.now(),
-      },
-      feedObjectUserUnique.feedObjectId,
-      userId
-    );
-
-    if (follow?.id) {
-      await inboxItemDb.update({
-        itemId: follow.id,
-        userId,
-        updatedAt: follow.lastSeen as Timestamp,
-      });
-    }
   }
 };

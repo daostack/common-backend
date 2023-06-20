@@ -14,6 +14,7 @@ import {
   deleteChatMessage,
   markChatChannelSeen,
 } from "./controllers";
+import { onChatChannelUpdated } from "./triggers/onChatChannelUpdated";
 
 const chatRouter = commonRouter();
 
@@ -40,3 +41,7 @@ chatRouter.delete("/message/:messageId", deleteChatMessage);
 export const chatApp = functions
   .runWith({ ...RUNTIME_OPTIONS })
   .https.onRequest(commonApp(chatRouter));
+
+export const chatTriggers = {
+  onChatChannelUpdated,
+};

@@ -15,17 +15,18 @@ export const update = async (
     ...feedItemFollowUpdate,
   };
 
-  if (setUpdatedAt)
-    (updatingFeedItemFollowEntity.updatedAt = Timestamp.now()),
-      await Promise.all(
-        (
-          await FeedItemFollowsSubcollection(userId)
-            .where("feedItemId", "==", feedItemFollowUpdateId)
-            .get()
-        ).docs.map(async (object) =>
-          object.ref.set(updatingFeedItemFollowEntity, { merge: true })
-        )
-      );
+  if (setUpdatedAt) {
+    updatingFeedItemFollowEntity.updatedAt = Timestamp.now();
+  }
+  await Promise.all(
+    (
+      await FeedItemFollowsSubcollection(userId)
+        .where("feedItemId", "==", feedItemFollowUpdateId)
+        .get()
+    ).docs.map(async (object) =>
+      object.ref.set(updatingFeedItemFollowEntity, { merge: true })
+    )
+  );
 
   return updatingFeedItemFollowEntity;
 };
