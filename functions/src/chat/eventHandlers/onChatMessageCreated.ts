@@ -6,8 +6,6 @@ import { FieldValue } from "firebase-admin/firestore";
 import { chatMessageDb } from "../db/chatMessage";
 import { updateChatChannelUserUniqueStatus } from "../business/updateChatChannelUserUniqueStatus";
 import { chatChannelUserStatusDb } from "../db/chatChannelUserStatus";
-import { getInboxCounter } from "../../users/business/getInboxCounter";
-import { userDb } from "../../users/db";
 
 export const onChatMessageCreated = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.CHAT_MESSAGE_CREATED }
@@ -27,6 +25,8 @@ export const onChatMessageCreated = async (
           ownerName: chatMessage.ownerName,
           ownerAvatar: chatMessage.ownerAvatar,
           id: chatMessage.id,
+          hasFiles: !!chatMessage?.files?.length,
+          hasImages: !!chatMessage?.images?.length,
         },
       },
       chatChannelId
@@ -50,10 +50,6 @@ export const onChatMessageCreated = async (
             true
           );
         }
-
-        await userDb.update(participant, {
-          inboxCounter: await getInboxCounter(participant),
-        });
 
         await updateChatChannelUserUniqueStatus(chatMessage, participant);
       })

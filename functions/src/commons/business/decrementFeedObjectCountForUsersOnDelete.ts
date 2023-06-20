@@ -4,6 +4,8 @@ import { commonFeedDb } from "../db/commonFeed";
 import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { DiscussionMessage } from "../../shared/interfaces";
+import { getInboxCounter } from "../../users/business/getInboxCounter";
+import { userDb } from "../../users/db";
 
 export const decrementFeedObjectCountForUsersOnDelete = async (
   deletedDiscussionMessage: DiscussionMessage
@@ -25,6 +27,10 @@ export const decrementFeedObjectCountForUsersOnDelete = async (
 
   await Promise.all(
     commonMembers.map(async (member) => {
+      await userDb.update(member.userId, {
+        inboxCounter: await getInboxCounter(member.userId),
+      });
+
       const feedObjectUserUnique = await commonFeedObjectUserUniqueDb.get(
         commonFeedObject.id,
         member.userId,
