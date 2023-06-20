@@ -5,13 +5,13 @@ import { NextFunction, Request, Response } from "express";
 import { chatMessageDb } from "../db/chatMessage";
 import { chatChannelDb } from "../db/chatChannel";
 import { UnauthorizedError } from "../../util/errors";
-import { link } from "../../shared/schemas";
+import { file, link } from "../../shared/schemas";
 import { userDb } from "../../users/db";
 
 const updateChatMessageValidationSchema = object({
   text: string().optional(),
   images: array().of(link.defined()).optional(),
-  files: array().of(link.defined()).optional(),
+  files: array().of(file.defined()).optional(),
   mentions: array().of(string().defined()).optional(),
 });
 

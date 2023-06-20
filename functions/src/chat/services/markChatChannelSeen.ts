@@ -1,5 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { chatChannelUserStatusDb } from "../db/chatChannelUserStatus";
+import { getInboxCounter } from "../../users/business/getInboxCounter";
+import { userDb } from "../../users/db";
 
 export const markChatChannelSeen = async (
   chatChannelId: string,
@@ -12,7 +14,7 @@ export const markChatChannelSeen = async (
   );
 
   if (existingChatChannelUserStatus) {
-    return await chatChannelUserStatusDb.update(
+    const status = await chatChannelUserStatusDb.update(
       {
         seenOnce: true,
         seenAt: Timestamp.now(),
@@ -23,13 +25,25 @@ export const markChatChannelSeen = async (
       userId,
       true
     );
+
+    await userDb.update(userId, {
+      inboxCounter: await getInboxCounter(userId),
+    });
+
+    return status;
   }
 
-  return await chatChannelUserStatusDb.add({
+  const status = await chatChannelUserStatusDb.add({
     chatChannelId: chatChannelId,
     userId,
     seenOnce: true,
     seenAt: Timestamp.now(),
     notSeenCount: 0,
   });
+
+  await userDb.update(userId, {
+    inboxCounter: await getInboxCounter(userId),
+  });
+
+  return status;
 };
