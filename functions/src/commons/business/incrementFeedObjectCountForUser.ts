@@ -5,6 +5,8 @@ import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
 import { commonFeedDb } from "../db/commonFeed";
 import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
+import { getInboxCounter } from "../../users/business/getInboxCounter";
+import { userDb } from "../../users/db";
 
 export const incrementFeedObjectCountForUsers = async (
   discussionMessageId: string
@@ -30,6 +32,10 @@ export const incrementFeedObjectCountForUsers = async (
 
   await Promise.all(
     commonMembers.map(async (member) => {
+      await userDb.update(member.userId, {
+        inboxCounter: await getInboxCounter(member.userId),
+      });
+
       const feedItemFollow = await feedItemFollowsDb.get(
         commonFeedObject.id,
         member.userId,

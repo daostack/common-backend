@@ -4,6 +4,8 @@ import { COLLECTIONS } from "../../shared/enums";
 import { runTriggerMiddlewares } from "../../util";
 import { ChatChannel } from "../../shared/interfaces";
 import { inboxItemDb } from "../../users/db/inbox";
+import { getInboxCounter } from "../../users/business/getInboxCounter";
+import { userDb } from "../../users/db";
 
 export const onChatChannelUpdated = functions
   .runWith({ ...RUNTIME_OPTIONS })
@@ -28,6 +30,10 @@ async function updateDependentUpdatedAts(
         itemId: chatChannelId,
         userId: participant,
         updatedAt: channel.updatedAt,
+      });
+
+      await userDb.update(participant, {
+        inboxCounter: await getInboxCounter(participant),
       });
     })
   );

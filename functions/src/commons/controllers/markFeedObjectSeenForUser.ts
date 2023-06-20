@@ -2,6 +2,8 @@ import { Request, Response, NextFunction } from "express";
 import { markFeedObjectSeenForUser as markFeedObjectSeenForUserSchema } from "../../shared/schemas";
 import { responseExecutor } from "../../util";
 import { commonsServices } from "../services";
+import { getInboxCounter } from "../../users/business/getInboxCounter";
+import { userDb } from "../../users/db";
 
 export const markFeedObjectSeenForUser = async (
   req: Request,
@@ -19,7 +21,15 @@ export const markFeedObjectSeenForUser = async (
         payload
       );
 
-      return await commonsServices.markFeedObjectSeenForUser(validatedPayload);
+      const seen = await commonsServices.markFeedObjectSeenForUser(
+        validatedPayload
+      );
+
+      await userDb.update(payload.userId, {
+        inboxCounter: await getInboxCounter(payload.userId),
+      });
+
+      return seen;
     },
     {
       req,
