@@ -1,45 +1,53 @@
-import { Timestamp, Transaction } from 'firebase-admin/firestore';
-import { CommonUpdate } from '../../../shared/interfaces';
-import { CommonsCollection } from "./CommonsCollection"
+import { Timestamp, Transaction } from "firebase-admin/firestore";
+import { CommonUpdate } from "../../../shared/interfaces";
+import { CommonsCollection } from "./CommonsCollection";
 
 /**
  * Updates the common in the backing store
- * 
+ *
  * Not usable to update balance related properties
  *
  * @param common - The updated common
  */
-export const update = async (common: CommonUpdate, commonId: string, setUpdatedAt = true): Promise<CommonUpdate> => {
-    delete common.balance;
-    delete common.reservedBalance;
-    delete common.raised;
+export const update = async (
+  common: CommonUpdate,
+  commonId: string,
+  setUpdatedAt = true
+): Promise<CommonUpdate> => {
+  delete common.balance;
+  delete common.reservedBalance;
+  delete common.raised;
 
-    const updatingCommonEntity: { updatedAt?: Timestamp } & CommonUpdate = {
-        ...common,
-    };
+  const updatingCommonEntity: { updatedAt?: Timestamp } & CommonUpdate = {
+    ...common,
+  };
 
-    if (setUpdatedAt) updatingCommonEntity.updatedAt = Timestamp.now(),
+  if (setUpdatedAt)
+    (updatingCommonEntity.updatedAt = Timestamp.now()),
+      await CommonsCollection.doc(commonId).update(updatingCommonEntity);
 
-        await CommonsCollection
-            .doc(commonId)
-            .update(updatingCommonEntity);
-
-    return updatingCommonEntity;
+  return updatingCommonEntity;
 };
 
-export const updateCommonTransactional = async (transaction: Transaction, common: CommonUpdate, commonId: string, setUpdatedAt = true): Promise<CommonUpdate> => {
-    delete common.balance;
-    delete common.reservedBalance;
-    delete common.raised;
+export const updateCommonTransactional = async (
+  transaction: Transaction,
+  common: CommonUpdate,
+  commonId: string,
+  setUpdatedAt = true
+): Promise<CommonUpdate> => {
+  delete common.balance;
+  delete common.reservedBalance;
+  delete common.raised;
 
-    const updatingCommonEntity: { updatedAt?: Timestamp } & CommonUpdate = {
-        ...common,
-    };
+  const updatingCommonEntity: { updatedAt?: Timestamp } & CommonUpdate = {
+    ...common,
+  };
 
-    if (setUpdatedAt) updatingCommonEntity.updatedAt = Timestamp.now(),
+  if (setUpdatedAt)
+    (updatingCommonEntity.updatedAt = Timestamp.now()),
+      transaction.set(CommonsCollection.doc(commonId), updatingCommonEntity, {
+        merge: true,
+      });
 
-        transaction.set(CommonsCollection
-            .doc(commonId), updatingCommonEntity, { merge: true })
-
-    return updatingCommonEntity;
+  return updatingCommonEntity;
 };

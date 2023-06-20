@@ -1,5 +1,5 @@
-import { CommonError } from './CommonError';
-import { ERROR_CODES , STATUS_CODES } from '../../shared/enums';
+import { CommonError } from "./CommonError";
+import { ERROR_CODES, STATUS_CODES } from "../../shared/enums";
 
 /**
  * Thrown when trying to create an already existing resource,
@@ -12,7 +12,7 @@ export class AlreadyExistsError extends CommonError {
       resource,
 
       statusCode: STATUS_CODES.InternalServerError,
-      errorCode: ERROR_CODES.AlreadyExists
+      errorCode: ERROR_CODES.AlreadyExists,
     });
   }
 }

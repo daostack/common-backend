@@ -1,1 +1,1 @@
-export * from './RecursivePartial'
+export * from "./RecursivePartial";

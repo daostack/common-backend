@@ -1,4 +1,5 @@
-import { GovernanceTemplate } from "../../shared/schemas"
+import { ProposalOutcomeUnit } from "../../shared/enums";
+import { GovernanceTemplate } from "../../shared/schemas";
 
 export const getProjectTemplate = (): GovernanceTemplate => {
   return {
@@ -13,15 +14,15 @@ export const getProjectTemplate = (): GovernanceTemplate => {
           CREATE_PROPOSAL: true,
           REPORT_PROPOSAL: true,
           REPORT_MESSAGE: true,
-          REPORT_DISCUSSION: true
+          REPORT_DISCUSSION: true,
         },
         allowedProposals: {
-          ASSIGN_CIRCLE: [1]
+          ASSIGN_CIRCLE: [1],
         },
         hierarchy: {
           tier: 0,
-          exclusions: []
-        }
+          exclusions: [],
+        },
       },
       {
         name: "Team",
@@ -41,36 +42,40 @@ export const getProjectTemplate = (): GovernanceTemplate => {
         allowedProposals: {
           ASSIGN_CIRCLE: [1, 2],
           REMOVE_CIRCLE: [1, 2],
-          FUNDS_ALLOCATION: true
+          FUNDS_ALLOCATION: true,
         },
         assignProposalDefinition: {
           global: {
             quorum: 25,
             weights: [{ circles: [2], value: 100 }],
             minApprove: 33,
+            minApproveUnit: ProposalOutcomeUnit.PERCENT,
             maxReject: 67,
+            maxRejectUnit: ProposalOutcomeUnit.PERCENT,
             votingDuration: 36,
-            discussionDuration: 0
+            discussionDuration: 0,
           },
           local: {},
-          limitations: {}
+          limitations: {},
         },
         removeProposalDefinition: {
           global: {
             quorum: 25,
             weights: [{ circles: [2], value: 100 }],
             minApprove: 33,
+            minApproveUnit: ProposalOutcomeUnit.PERCENT,
             maxReject: 67,
+            maxRejectUnit: ProposalOutcomeUnit.PERCENT,
             votingDuration: 48,
-            discussionDuration: 48
+            discussionDuration: 48,
           },
           local: {},
-          limitations: {}
+          limitations: {},
         },
         hierarchy: {
           tier: 10,
-          exclusions: []
-        }
+          exclusions: [],
+        },
       },
       {
         name: "Leaders",
@@ -96,44 +101,48 @@ export const getProjectTemplate = (): GovernanceTemplate => {
           CREATE_SUBCOMMON: true,
           CREATE_PROJECT: true,
           PIN_OR_UNPIN_FEED_ITEMS: true,
-          INVITE_TO_CIRCLE: true
+          INVITE_TO_CIRCLE: true,
         },
         allowedProposals: {
           ASSIGN_CIRCLE: [1, 2],
           REMOVE_CIRCLE: [1, 2],
           SURVEY: true,
           FUNDS_ALLOCATION: true,
-          DELETE_COMMON: true
+          DELETE_COMMON: true,
         },
         assignProposalDefinition: {
           global: {
             quorum: 25,
             weights: [{ circles: [2], value: 100 }],
             minApprove: 50,
+            minApproveUnit: ProposalOutcomeUnit.PERCENT,
             maxReject: 50,
+            maxRejectUnit: ProposalOutcomeUnit.PERCENT,
             votingDuration: 36,
-            discussionDuration: 0
+            discussionDuration: 0,
           },
           local: {},
-          limitations: {}
+          limitations: {},
         },
         removeProposalDefinition: {
           global: {
             quorum: 25,
             weights: [{ circles: [2], value: 100 }],
             minApprove: 50,
+            minApproveUnit: ProposalOutcomeUnit.PERCENT,
             maxReject: 50,
+            maxRejectUnit: ProposalOutcomeUnit.PERCENT,
             votingDuration: 48,
-            discussionDuration: 48
+            discussionDuration: 48,
           },
           local: {},
-          limitations: {}
+          limitations: {},
         },
         hierarchy: {
           tier: 20,
-          exclusions: []
-        }
-      }
+          exclusions: [],
+        },
+      },
     ],
     actions: {
       CONTRIBUTE: true,
@@ -157,7 +166,7 @@ export const getProjectTemplate = (): GovernanceTemplate => {
       CREATE_PROJECT: true,
       INVITE_TO_CIRCLE: true,
       PIN_OR_UNPIN_FEED_ITEMS: true,
-      CREATE_SUBCOMMON: true
+      CREATE_SUBCOMMON: true,
     },
     proposals: {
       FUNDS_ALLOCATION: {
@@ -165,37 +174,46 @@ export const getProjectTemplate = (): GovernanceTemplate => {
           quorum: 10,
           weights: [{ circles: [2, 1], value: 100 }],
           minApprove: 50,
+          minApproveUnit: ProposalOutcomeUnit.PERCENT,
           maxReject: 50,
+          maxRejectUnit: ProposalOutcomeUnit.PERCENT,
           votingDuration: 36,
-          discussionDuration: 12
+          discussionDuration: 12,
         },
         local: {},
-        limitations: {}
+        limitations: {},
       },
       SURVEY: {
         global: {
           quorum: 25,
           weights: [{ circles: [2, 1, 0], value: 100 }],
           minApprove: 40,
+          minApproveUnit: ProposalOutcomeUnit.PERCENT,
           maxReject: 60,
+          maxRejectUnit: ProposalOutcomeUnit.PERCENT,
           votingDuration: 48,
-          discussionDuration: 0
+          discussionDuration: 0,
         },
         local: {},
-        limitations: {}
+        limitations: {},
       },
       DELETE_COMMON: {
         global: {
           weights: [{ circles: [2], value: 100 }],
           quorum: 60,
           minApprove: 50,
+          minApproveUnit: ProposalOutcomeUnit.PERCENT,
           maxReject: 20,
+          maxRejectUnit: ProposalOutcomeUnit.PERCENT,
           votingDuration: 48,
-          discussionDuration: 0
+          discussionDuration: 0,
         },
         local: {},
-        limitations: {}
-      }
-    }
-  }
-}
+        limitations: {},
+      },
+    },
+    discussions: {
+      defaultVisibility: 0,
+    },
+  };
+};

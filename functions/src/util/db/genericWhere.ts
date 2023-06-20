@@ -1,8 +1,12 @@
-import { Transaction, CollectionReference, Query } from 'firebase-admin/firestore';
-import { RecursivePartialArrayed } from '../../shared/utils';
-import { pathToDelimiter } from '../helpers'
-import { CommonError } from '../errors'
-import { isArray } from 'lodash';
+import {
+  Transaction,
+  CollectionReference,
+  Query,
+} from "firebase-admin/firestore";
+import { RecursivePartialArrayed } from "../../shared/utils";
+import { pathToDelimiter } from "../helpers";
+import { CommonError } from "../errors";
+import { isArray } from "lodash";
 
 /**
  * Since firestore allows where queries only as dot notation for complex nested objects,
@@ -34,48 +38,47 @@ import { isArray } from 'lodash';
  */
 
 interface QueryOptions {
-    first?: number
-    last?: number
-    after?: number
-    transaction?: Transaction
+  first?: number;
+  last?: number;
+  after?: number;
+  transaction?: Transaction;
 }
 
 export const genericWhere = async <T>(
-    collection: CollectionReference<T>,
-    query: RecursivePartialArrayed<T>,
-    options: QueryOptions = {}
+  collection: CollectionReference<T>,
+  query: RecursivePartialArrayed<T>,
+  options: QueryOptions = {}
 ): Promise<T[]> => {
-    const formattedQueries = pathToDelimiter(query)
+  const formattedQueries = pathToDelimiter(query);
 
-    let compoundQuery: Query<T> = collection;
+  let compoundQuery: Query<T> = collection;
 
-    Object.entries(formattedQueries).forEach(([key, value]) => {
-        if (isArray(value)) compoundQuery = compoundQuery.where(key, "in", value)
-        else compoundQuery = compoundQuery.where(key, "==", value)
-    });
+  Object.entries(formattedQueries).forEach(([key, value]) => {
+    if (isArray(value)) compoundQuery = compoundQuery.where(key, "in", value);
+    else compoundQuery = compoundQuery.where(key, "==", value);
+  });
 
-    // Sorting and paging
+  // Sorting and paging
 
-    const { first, last, after, transaction } = options
+  const { first, last, after, transaction } = options;
 
-    if (first || last) {
-        if (first && last) throw new CommonError('Only first or only last can be selected, not both!');
+  if (first || last) {
+    if (first && last)
+      throw new CommonError(
+        "Only first or only last can be selected, not both!"
+      );
 
-        if (first)
-            compoundQuery = compoundQuery
-                .orderBy('createdAt', 'asc')
-                .limit(first);
+    if (first)
+      compoundQuery = compoundQuery.orderBy("createdAt", "asc").limit(first);
 
-        if (last)
-            compoundQuery = compoundQuery
-                .orderBy('createdAt', 'desc')
-                .limit(last);
+    if (last)
+      compoundQuery = compoundQuery.orderBy("createdAt", "desc").limit(last);
 
-        if (after)
-            compoundQuery = compoundQuery
-                .offset(after);
-    } else if (after) throw new CommonError('`after` specified but not `first` or `last`');
+    if (after) compoundQuery = compoundQuery.offset(after);
+  } else if (after)
+    throw new CommonError("`after` specified but not `first` or `last`");
 
-    if (transaction) return (await transaction.get(compoundQuery)).docs.map(doc => doc.data())
-    return (await compoundQuery.get()).docs.map(doc => doc.data())
-}
+  if (transaction)
+    return (await transaction.get(compoundQuery)).docs.map((doc) => doc.data());
+  return (await compoundQuery.get()).docs.map((doc) => doc.data());
+};

@@ -1,8 +1,8 @@
-import { Timestamp } from 'firebase-admin/firestore';
-import { BaseEntity , ICard } from '../../../shared/interfaces';
-import { SharedOmit } from '../../../shared/types';
+import { Timestamp } from "firebase-admin/firestore";
+import { BaseEntity, ICard } from "../../../shared/interfaces";
+import { SharedOmit } from "../../../shared/types";
 
-import { CardCollection } from './CardCollection';
+import { CardCollection } from "./CardCollection";
 
 /**
  * Prepares the passed card for saving and saves it. Please note that
@@ -10,7 +10,10 @@ import { CardCollection } from './CardCollection';
  *
  * @param card - the card to be saved
  */
-export const addCard = async (card: SharedOmit<ICard, keyof BaseEntity>, cardId: string): Promise<ICard> => {
+export const addCard = async (
+  card: SharedOmit<ICard, keyof BaseEntity>,
+  cardId: string
+): Promise<ICard> => {
   const cardDoc: ICard = {
     id: cardId,
 
@@ -20,9 +23,7 @@ export const addCard = async (card: SharedOmit<ICard, keyof BaseEntity>, cardId:
     ...card,
   };
 
-  await CardCollection
-    .doc(cardId)
-    .set(cardDoc);
+  await CardCollection.doc(cardId).set(cardDoc);
 
   return cardDoc;
 };

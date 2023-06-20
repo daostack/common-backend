@@ -1,11 +1,11 @@
-import { Logger, LogFn } from 'pino'
-import { ENVIRONMENTS } from './shared/enums';
-import { User } from './shared/interfaces';
+import { Logger, LogFn } from "pino";
+import { ENVIRONMENTS } from "./shared/enums";
+import { User } from "./shared/interfaces";
 
 declare global {
   declare namespace Express {
     export interface Request {
-      user: User
+      user: User;
 
       /**
        * Unique ID for each request made
@@ -20,7 +20,6 @@ declare global {
     }
   }
 
-
   declare namespace NodeJS {
     export interface ProcessEnv {
       NODE_ENV: ENVIRONMENTS;
@@ -28,6 +27,6 @@ declare global {
   }
 
   declare const logger: Logger & {
-    notice: LogFn
+    notice: LogFn;
   };
 }

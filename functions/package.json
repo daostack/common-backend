@@ -10,6 +10,7 @@
   },
   "scripts": {
     "dev": "tsc; NODE_ENV=local-dev FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 firebase emulators:start",
+    "dev:data": "npm run dev -- --import=./firebaseExport --export-on-exit=./firebaseExport",
     "dev:coverage": "V8_COVERAGE=true npm run dev",
     "build:watch": "tsc -w",
     "build": "npm run test-unit && tsc -p tsconfig.prod.json",
@@ -23,7 +24,8 @@
     "test-unit": "NODE_ENV=test mocha \"src/__tests__/**/*.spec.ts\"",
     "test-e2e": "NODE_ENV=local-dev FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 vitest",
     "coverage": "V8_COVERAGE=true npm run test-e2e -- run --coverage",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "import:firestore": "fire-import firestore"
   },
   "lint-staged": {
     "src/**/*": [
@@ -37,12 +39,12 @@
     "@sendgrid/mail": "^7.7.0",
     "axios": "^1.4.0",
     "cors": "^2.8.5",
-    "dayjs": "^1.11.7",
+    "dayjs": "^1.11.8",
     "express": "^4.17.1",
     "express-pino-logger": "^7.0.0",
-    "firebase": "^9.22.1",
+    "firebase": "^9.22.2",
     "firebase-admin": "^11.8.0",
-    "firebase-functions": "^4.4.0",
+    "firebase-functions": "^4.4.1",
     "google-libphonenumber": "^3.2.32",
     "json2csv": "^5.0.7",
     "jszip": "^3.10.1",
@@ -50,6 +52,7 @@
     "pino": "^8.14.1",
     "pino-pretty": "^10.0.0",
     "redlock": "^5.0.0-beta.2",
+    "type-fest": "^3.12.0",
     "uuid": "^9.0.0",
     "ws": "^8.13.0",
     "yup": "^1.2.0"
@@ -65,16 +68,18 @@
     "@types/node": "^20.2.3",
     "@types/sinon": "^10.0.15",
     "@types/uuid": "^9.0.1",
-    "@types/ws": "^8.5.4",
+    "@types/ws": "^8.5.5",
     "@typescript-eslint/eslint-plugin": "^5.59.6",
-    "@typescript-eslint/parser": "^5.59.7",
+    "@typescript-eslint/parser": "^5.59.9",
     "@vitest/coverage-c8": "^0.31.1",
     "chai": "^4.3.7",
     "concurrently": "^8.0.1",
-    "eslint": "^8.40.0",
+    "eslint": "^8.42.0",
     "eslint-config-prettier": "^8.8.0",
     "eslint-import-resolver-typescript": "^3.5.5",
     "eslint-plugin-import": "^2.27.5",
+    "eslint-plugin-prettier": "^4.2.1",
+    "fire-import": "^1.1.11",
     "firebase-functions-test": "^3.1.0",
     "fishery": "^2.2.2",
     "husky": "^8.0.3",
@@ -84,7 +89,7 @@
     "sinon": "^15.1.0",
     "ts-node": "^10.9.1",
     "tsconfig-paths": "^4.2.0",
-    "typescript": "^5.0.4",
-    "vitest": "^0.31.1"
+    "typescript": "^5.1.3",
+    "vitest": "^0.31.4"
   }
 }

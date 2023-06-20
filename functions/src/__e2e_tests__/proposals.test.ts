@@ -1,13 +1,8 @@
-import { it, expect, describe, afterAll, beforeAll, beforeEach } from "vitest";
+import { it, expect, describe, afterAll, beforeAll, beforeEach, assert } from "vitest";
 import { ApiEndpoints, api } from "./api";
 // import { resetEnvironment } from "./utils/reset";
 import { flushTriggers, signInUser } from "./utils/firebase";
-import {
-  CreatedCommon,
-  CreatedFirebaseUser,
-  commonFactory,
-  userFactory,
-} from "./fixtures";
+import { CreatedCommon, CreatedFirebaseUser, commonFactory, userFactory } from "./fixtures";
 import { proposalFactory } from "./fixtures/proposal";
 import { PROPOSALS } from "../shared/enums";
 import { getCommonGovernance } from "./database";
@@ -120,7 +115,7 @@ describe("/proposals/create endpoint", () => {
         { transient: { common, proposer: newMember } }
       );
       const governance = await getCommonGovernance(common.id);
-
+      assert(governance, "Governance must exist");
       /**
        * Act: create a proposal to add the member to a circle.
        */
@@ -154,6 +149,7 @@ describe("/proposals/create endpoint", () => {
        */
       const newMember = await userFactory.create();
       const governance = await getCommonGovernance(common.id);
+      assert(governance, "Governance must exist");
       const testCircleId = governance.circles[1]?.id;
       await proposalFactory.create(
         {

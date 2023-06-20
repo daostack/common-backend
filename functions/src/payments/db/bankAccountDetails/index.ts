@@ -1,9 +1,8 @@
-import { addBankAccountDetails } from './addBankAccountDetails';
-import { updateBankAccountDetails } from './updateBankAccountDetails';
-import { getBankAccountDetails } from './getBankAccountDetails';
-import { getBankAccountDetailsList } from './getBankAccountDetailsList';
-import { deleteBankAccountDetails } from './deleteBankAccountDetails';
-
+import { addBankAccountDetails } from "./addBankAccountDetails";
+import { updateBankAccountDetails } from "./updateBankAccountDetails";
+import { getBankAccountDetails } from "./getBankAccountDetails";
+import { getBankAccountDetailsList } from "./getBankAccountDetailsList";
+import { deleteBankAccountDetails } from "./deleteBankAccountDetails";
 
 export const BankAccountDetailsDb = {
   /**
@@ -28,5 +27,5 @@ export const BankAccountDetailsDb = {
   /**
    * Delete BankAccountDetails from the BankAccountDetails collection
    */
-  delete: deleteBankAccountDetails
+  delete: deleteBankAccountDetails,
 };

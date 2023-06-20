@@ -1,23 +1,17 @@
-import { object, string } from 'yup';
-
+import { object, string } from "yup";
 
 export const updateUserValidationSchema = object({
-    userId: string()
-        .required(),
+  userId: string().required(),
 
-    changes: object({
-        email: string()
-            .email()
-            .optional(),
+  changes: object({
+    email: string().email().optional(),
 
-        photoURL: string()
-            .url()
-            .optional(),
+    photoURL: string().url().optional(),
 
-        firstName: string().optional(),
+    firstName: string().optional(),
 
-        lastName: string().optional(),
+    lastName: string().optional(),
 
-        displayName: string().optional(),
-    }),
+    displayName: string().optional(),
+  }),
 });

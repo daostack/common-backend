@@ -1,13 +1,14 @@
-import * as yup from 'yup';
-import { MODERATION_TYPES } from '../enums';
+import * as yup from "yup";
+import { MODERATION_TYPES } from "../enums";
 
 export const reportContentDataValidationScheme = yup.object({
-  moderationData: yup.object({
-    reasons: yup.string().required(),
-    moderatorNote: yup.string().required(),
-    itemId: yup.string().required(),
-  }).required(),
+  moderationData: yup
+    .object({
+      reasons: yup.string().required(),
+      moderatorNote: yup.string().required(),
+      itemId: yup.string().required(),
+    })
+    .required(),
   userId: yup.string().optional(),
-  type: yup.string()
-    .oneOf(Object.values(MODERATION_TYPES)).required(),
+  type: yup.string().oneOf(Object.values(MODERATION_TYPES)).required(),
 });

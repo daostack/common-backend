@@ -1,6 +1,8 @@
+import { v4 } from "uuid";
 import { discussionMessageDb } from "../../discussion/db";
 import { discussionCollection } from "../../discussion/db/discussion/discussionCollection";
 import { DISCUSSION_PREDEFINED_TYPES } from "../../shared/enums";
+import { SystemDiscussionMessageType } from "../../shared/interfaces";
 import { userDb } from "../../users/db";
 import { commonsDb } from "../db/common";
 
@@ -33,6 +35,7 @@ export const createSystemMessagesOnCommonCreated = async (commonId: string) => {
           type: "mention",
           displayName: userName,
           userId: user.uid,
+          children: [{ text: "" }],
         },
         { text: ` created this ${commonType}` },
       ],
@@ -47,7 +50,15 @@ export const createSystemMessagesOnCommonCreated = async (commonId: string) => {
     ownerAvatar: "",
     text: JSON.stringify(text),
     mentions: [user.uid],
-  }, "system");
+    ownerType: "system",
+    systemMessageType: SystemDiscussionMessageType.CommonCreated,
+    systemMessageData: {
+      commonId,
+      commonType,
+      userId: user.uid,
+    },
+    id: v4(),
+  });
 
   if (common?.directParent?.commonId) {
     const parentCommon = await commonsDb.get(
@@ -68,6 +79,7 @@ export const createSystemMessagesOnCommonCreated = async (commonId: string) => {
               type: "mention",
               displayName: userName,
               userId: user.uid,
+              children: [{ text: "" }],
             },
             { text: ` created the space ${common.name}` },
           ],
@@ -82,7 +94,15 @@ export const createSystemMessagesOnCommonCreated = async (commonId: string) => {
         ownerAvatar: "",
         text: JSON.stringify(parentText),
         mentions: [user.uid],
-      }, "system");
+        ownerType: "system",
+        systemMessageType: SystemDiscussionMessageType.CommonCreated,
+        systemMessageData: {
+          commonId,
+          commonType,
+          userId: user.uid,
+        },
+        id: v4(),
+      });
     }
   }
 };

@@ -1,3 +1,3 @@
 export interface GetSubscriptionsOptions {
-    userId?: string;
+  userId?: string;
 }

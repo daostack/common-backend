@@ -1,29 +1,32 @@
-import { axios } from '../../../../util/axios';
-import { paymeApi } from '../../../../settings';
-import { CommonError } from '../../../../util/errors';
+import { axios } from "../../../../util/axios";
+import { paymeApi } from "../../../../settings";
+import { CommonError } from "../../../../util/errors";
 
 interface PaymentFeeBody {
-    seller_payme_id: string,
-    payme_client_key: string,
-    sale_payme_id: string
+  seller_payme_id: string;
+  payme_client_key: string;
+  sale_payme_id: string;
 }
 
 export const getPaymentFee = async (body: PaymentFeeBody) => {
-    try {
-        const options = {
-            headers: {
-                'Content-type': 'application/json'
-            },
-            ...body
-        };
+  try {
+    const options = {
+      headers: {
+        "Content-type": "application/json",
+      },
+      ...body,
+    };
 
-        const res = await axios.post(`${paymeApi}/get-sales`, options)
+    const res = await axios.post(`${paymeApi}/get-sales`, options);
 
-        if (!res?.data) throw new CommonError("Calling getPaymentFee failed", { body, response: res })
-        return res.data;
-
-    } catch (e) {
-        logger.error('getPaymentFee', { error: e })
-        throw new CommonError("External call failed, try again later")
-    }
-}
+    if (!res?.data)
+      throw new CommonError("Calling getPaymentFee failed", {
+        body,
+        response: res,
+      });
+    return res.data;
+  } catch (e) {
+    logger.error("getPaymentFee", { error: e });
+    throw new CommonError("External call failed, try again later");
+  }
+};

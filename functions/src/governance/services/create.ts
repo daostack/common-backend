@@ -1,13 +1,16 @@
-import { Governance , BaseEntity } from '../../shared/interfaces';
-import { governanceDb } from '../db';
-import { commonsDb } from '../../commons/db/common';
+import { Governance, BaseEntity } from "../../shared/interfaces";
+import { governanceDb } from "../db";
+import { commonsDb } from "../../commons/db/common";
 
+export const create = async (
+  governance: Omit<Governance, keyof BaseEntity>
+) => {
+  const createdGovernance = await governanceDb.create(governance);
 
-export const create = async (governance: Omit<Governance, keyof BaseEntity>) => {
+  await commonsDb.update(
+    { governanceId: createdGovernance.id },
+    governance.commonId
+  );
 
-    const createdGovernance = await governanceDb.create(governance);
-
-    await commonsDb.update({ governanceId: createdGovernance.id }, governance.commonId)
-
-    return createdGovernance
-}
+  return createdGovernance;
+};

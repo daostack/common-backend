@@ -1,23 +1,23 @@
-import './util/logger';
-import './util/coverage';
+import "./util/logger";
+import "./util/coverage";
 
-import * as cron from './crons';
-import { commonsTriggers, commonsApp } from './commons';
-import * as discussionTriggers from './discussion/triggers';
+import * as cron from "./crons";
+import { commonsTriggers, commonsApp } from "./commons";
+import * as discussionTriggers from "./discussion/triggers";
 
-import { paymentsApp, paymentsCrons } from './payments';
-import { usersApp } from './users';
-import { proposalsCrons, proposalsTriggers, proposalsApp } from './proposals';
-import { subscriptionsApp } from './subscriptions';
-import { metadataApp } from './metadata';
-import { discussionApp } from './discussion';
-import { dailySubscriptionCron } from './subscriptions/cron/daily';
-import { moderationApp } from './moderation';
-import { notificationsApp, commonNotificationListener } from './notification';
-import { governanceApp } from './governance';
-import { reportsApp } from './reports';
-import { chatApp } from './chat';
-import { commonEventListeners } from './event';
+import { paymentsApp, paymentsCrons } from "./payments";
+import { usersApp } from "./users";
+import { proposalsCrons, proposalsTriggers, proposalsApp } from "./proposals";
+import { subscriptionsApp } from "./subscriptions";
+import { metadataApp } from "./metadata";
+import { discussionApp } from "./discussion";
+import { dailySubscriptionCron } from "./subscriptions/cron/daily";
+import { moderationApp } from "./moderation";
+import { notificationsApp, commonNotificationListener } from "./notification";
+import { governanceApp } from "./governance";
+import { reportsApp } from "./reports";
+import { chatApp, chatTriggers } from "./chat";
+import { commonEventListeners } from "./event";
 
 // --- Express apps
 export const users = usersApp;
@@ -40,6 +40,7 @@ exports.proposalCrons = proposalsCrons;
 exports.paymentsCrons = paymentsCrons;
 exports.proposalTriggers = proposalsTriggers;
 exports.commonsTriggers = commonsTriggers;
+exports.chatTriggers = chatTriggers;
 exports.discussionTriggers = discussionTriggers;
 exports.dailySubscriptionsCron = dailySubscriptionCron;
 

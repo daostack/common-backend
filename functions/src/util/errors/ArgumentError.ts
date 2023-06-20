@@ -1,5 +1,5 @@
-import { CommonError } from './CommonError';
-import { ERROR_CODES , STATUS_CODES } from '../../shared/enums';
+import { CommonError } from "./CommonError";
+import { ERROR_CODES, STATUS_CODES } from "../../shared/enums";
 
 /**
  * The exception that is thrown when one of the arguments provided to a
@@ -14,10 +14,9 @@ export class ArgumentError extends CommonError {
       argumentValue,
 
       statusCode: STATUS_CODES.InternalServerError,
-      errorCode:
-        argumentValue
-          ? ERROR_CODES.ArgumentError
-          : ERROR_CODES.ArgumentNullError
+      errorCode: argumentValue
+        ? ERROR_CODES.ArgumentError
+        : ERROR_CODES.ArgumentNullError,
     });
   }
 }

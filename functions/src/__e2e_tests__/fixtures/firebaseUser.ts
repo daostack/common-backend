@@ -13,11 +13,7 @@ export type CreatedFirebaseUser = FirebaseUser & {
   kind: string;
   uid: string;
 };
-export const firebaseUserFactory = Factory.define<
-  FirebaseUser,
-  any,
-  CreatedFirebaseUser
->(({ onCreate }) => {
+export const firebaseUserFactory = Factory.define<FirebaseUser, any, CreatedFirebaseUser>(({ onCreate }) => {
   onCreate(async (userPayload) => {
     const user = await createUser(userPayload);
     return {

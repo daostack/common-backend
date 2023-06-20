@@ -3,28 +3,26 @@ import { EMAIL_TEMPLATE_IDS } from "../../shared/enums";
 import { User, IDynamicTemplateArgs } from "../../shared/interfaces";
 import { userDb } from "../../users/db";
 
-
 export const paymeSellerValidationWarning = {
-    data: async (userId: string) => {
-        const user = await userDb.get(userId, true);
-        return {
-            user
-        };
-    },
-    email: ({ user }: {
-        user: User;
-    }): IDynamicTemplateArgs[] => {
-        const emailsToSend: IDynamicTemplateArgs[] = []
+  data: async (userId: string) => {
+    const user = await userDb.get(userId, true);
+    return {
+      user,
+    };
+  },
+  email: ({ user }: { user: User }): IDynamicTemplateArgs[] => {
+    const emailsToSend: IDynamicTemplateArgs[] = [];
 
-        if (user.email) emailsToSend.push({
-            dest: user.email,
-            templateId: EMAIL_TEMPLATE_IDS.PAYME_SELLER_VALIDATION_WARNING_USER_EN,
-            dynamicTemplateData: {
-                firstName: user.firstName,
-                fromEmail: env.mail.payoutEmail,
-            }
-        })
+    if (user.email)
+      emailsToSend.push({
+        dest: user.email,
+        templateId: EMAIL_TEMPLATE_IDS.PAYME_SELLER_VALIDATION_WARNING_USER_EN,
+        dynamicTemplateData: {
+          firstName: user.firstName,
+          fromEmail: env.mail.payoutEmail,
+        },
+      });
 
-        return emailsToSend
-    }
-}
+    return emailsToSend;
+  },
+};

@@ -1,4 +1,4 @@
-import { CommonError } from './CommonError';
+import { CommonError } from "./CommonError";
 
 /**
  * The error that is thrown when a requested method
@@ -6,6 +6,6 @@ import { CommonError } from './CommonError';
  */
 export class NotImplementedError extends CommonError {
   constructor(message?: string) {
-    super(message || 'Not implemented!');
+    super(message || "Not implemented!");
   }
 }

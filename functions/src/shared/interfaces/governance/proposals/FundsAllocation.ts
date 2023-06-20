@@ -1,33 +1,32 @@
-import { PROPOSALS , FUNDING_ALLOCATION_STATUS } from "../../../enums"
-import { BaseProposal } from "./BaseProposal"
-import { DocInfo } from "../../payments"
-import { Timestamp } from 'firebase-admin/firestore'
-import { FundsAllocationArgs , Price } from "../../../schemas"
-
+import { PROPOSALS, FUNDING_ALLOCATION_STATUS } from "../../../enums";
+import { BaseProposal } from "./BaseProposal";
+import { DocInfo } from "../../payments";
+import { Timestamp } from "firebase-admin/firestore";
+import { FundsAllocationArgs, Price } from "../../../schemas";
 
 export interface FundsAllocation extends BaseProposal {
-    data: {
-        votingExpiresOn: Timestamp | null
-        discussionExpiresOn: Timestamp | null
-        args: FundsAllocationArgs
-        legal: {
-            payoutDocs: DocInfo[]
+  data: {
+    votingExpiresOn: Timestamp | null;
+    discussionExpiresOn: Timestamp | null;
+    args: FundsAllocationArgs;
+    legal: {
+      payoutDocs: DocInfo[];
 
-            payoutDocsUserComment: string | null
+      payoutDocsUserComment: string | null;
 
-            totalInvoicesAmount: Price | null
+      totalInvoicesAmount: Price | null;
 
-            payoutDocsRejectionReason: string | null
-        },
-        tracker: {
-            status: FUNDING_ALLOCATION_STATUS
+      payoutDocsRejectionReason: string | null;
+    };
+    tracker: {
+      status: FUNDING_ALLOCATION_STATUS;
 
-            invoicesNotUploadedNotificationsCounter: number
+      invoicesNotUploadedNotificationsCounter: number;
 
-            trusteeApprovedAt: Timestamp | null
+      trusteeApprovedAt: Timestamp | null;
 
-            withdrawnAt: Timestamp | null,
-        }
-    },
-    type: PROPOSALS.FUNDS_ALLOCATION
+      withdrawnAt: Timestamp | null;
+    };
+  };
+  type: PROPOSALS.FUNDS_ALLOCATION;
 }

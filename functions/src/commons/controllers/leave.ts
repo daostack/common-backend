@@ -1,40 +1,49 @@
-import { responseExecutor } from '../../util';
-import { leaveCommonDataValidationScheme } from '../../shared/schemas';
-import { commonsServices } from '../services';
-import { NextFunction, Request, Response } from 'express';
-import { commonsDb } from '../db/common';
-import { db } from '../../settings';
-import { removeCircleFromMemberAction } from '../../proposals/business';
+import { responseExecutor } from "../../util";
+import { leaveCommonDataValidationScheme } from "../../shared/schemas";
+import { commonsServices } from "../services";
+import { NextFunction, Request, Response } from "express";
+import { commonsDb } from "../db/common";
+import { db } from "../../settings";
+import { removeCircleFromMemberAction } from "../../proposals/business";
 
-export const leave = async (req: Request, res: Response, next: NextFunction) => {
-    await responseExecutor(
-        async () => {
+export const leave = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  await responseExecutor(
+    async () => {
+      const validated = await leaveCommonDataValidationScheme.validate({
+        ...req.body,
+        userId: req.user.uid,
+      });
 
-            const validated = await leaveCommonDataValidationScheme.validate({ ...req.body, userId: req.user.uid });
+      const { userId, commonId } = validated;
 
-            const { userId, commonId } = validated;
+      const common = await commonsDb.get(commonId, true);
 
-            const common = await commonsDb.get(commonId, true)
+      if (common?.directParent && common?.directParent.circleId) {
+        const parentCommonId = common.directParent.commonId;
+        const circleId = common.directParent.circleId;
+        return await db.runTransaction(async (transaction) => {
+          return await removeCircleFromMemberAction(
+            {
+              circleId,
+              commonId: parentCommonId,
+              userId,
+            },
+            transaction
+          );
+        });
+      }
 
-            if (common?.directParent && common?.directParent.circleId) {
-                const parentCommonId = common.directParent.commonId
-                const circleId = common.directParent.circleId
-                return await db.runTransaction(async transaction => {
-                    return await removeCircleFromMemberAction({
-                        circleId,
-                        commonId: parentCommonId,
-                        userId
-                    }, transaction)
-                })
-            }
-
-            return await commonsServices.leave(validated);
-        },
-        {
-            req,
-            res,
-            next,
-            successMessage: 'You successfully left the common'
-        }
-    );
+      return await commonsServices.leave(validated);
+    },
+    {
+      req,
+      res,
+      next,
+      successMessage: "You successfully left the common",
+    }
+  );
 };

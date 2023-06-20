@@ -1,1 +1,1 @@
-export type CardCvvCheck = 'pending' | 'pass' | 'fail' | 'unavailable';
+export type CardCvvCheck = "pending" | "pass" | "fail" | "unavailable";

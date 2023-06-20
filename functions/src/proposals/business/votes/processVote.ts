@@ -1,14 +1,14 @@
-import { calculateVotesWeight } from './calculateVotesWeight';
-import { countVotes } from './countVotes';
-import { CalculatedVotes, Weight } from '../../../shared/interfaces';
-import { VOTE_OUTCOME } from '../../../shared/enums';
-import { CommonError } from '../../../util/errors';
+import { calculateVotesWeight } from "./calculateVotesWeight";
+import { countVotes } from "./countVotes";
+import { CalculatedVotes, Weight } from "../../../shared/interfaces";
+import { VOTE_OUTCOME } from "../../../shared/enums";
+import { CommonError } from "../../../util/errors";
 
 interface ProcessVote {
-  commonMemberCircles: number
-  proposalWeights: Weight[],
-  proposalVotes: CalculatedVotes,
-  voteOutcome: VOTE_OUTCOME
+  commonMemberCircles: number;
+  proposalWeights: Weight[];
+  proposalVotes: CalculatedVotes;
+  voteOutcome: VOTE_OUTCOME;
 }
 
 /**
@@ -19,20 +19,20 @@ export const processVote = ({
   commonMemberCircles,
   proposalWeights,
   proposalVotes,
-  voteOutcome
+  voteOutcome,
 }: ProcessVote) => {
-
   try {
     const countedVotes = countVotes({
       commonMemberCircles,
       proposalWeights,
       proposalVotes,
-      voteOutcome
-    })
+      voteOutcome,
+    });
 
-    return calculateVotesWeight(proposalWeights, countedVotes)
-
+    return calculateVotesWeight(proposalWeights, countedVotes);
   } catch (err) {
-    throw new CommonError('An error occurred while proccessing a vote', { err })
+    throw new CommonError("An error occurred while proccessing a vote", {
+      err,
+    });
   }
 };

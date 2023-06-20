@@ -1,83 +1,120 @@
-import { PROPOSAL_STATE } from "../../../shared/enums"
-import { Proposal , CommonMember , Vote , CirclesMap } from "../../../shared/interfaces"
-import { genericWhere } from "../../../util/db"
-import { proposalsDb } from "../../db/proposals"
-import { ProposalsCollection } from '../../db/proposals/ProposalsCollection';
-import { votesSubcollectionDb } from "../../db/votes"
-import { Transaction } from 'firebase-admin/firestore'
+import { PROPOSAL_STATE } from "../../../shared/enums";
+import {
+  Proposal,
+  CommonMember,
+  Vote,
+  CirclesMap,
+} from "../../../shared/interfaces";
+import { genericWhere } from "../../../util/db";
+import { proposalsDb } from "../../db/proposals";
+import { ProposalsCollection } from "../../db/proposals/ProposalsCollection";
+import { votesSubcollectionDb } from "../../db/votes";
+import { Transaction } from "firebase-admin/firestore";
 import { governanceDb } from "../../../governance/db";
 import { generateCirclesDataForCommonMember } from "../../../commons/business/generateCirclesDataForCommonMember";
 
 interface ResetVotes {
-    commonId: string,
-    proposalId: string
-    commonMember: CommonMember,
-    transaction: Transaction
+  commonId: string;
+  proposalId: string;
+  commonMember: CommonMember;
+  transaction: Transaction;
 }
 
-export const resetVoteForUserOnProposals = async ({ proposalId, commonId, commonMember, transaction }: ResetVotes) => {
-
-    const countDownProposals = await genericWhere<Proposal>(ProposalsCollection, {
-        data: {
-            args: {
-                commonId
-            }
+export const resetVoteForUserOnProposals = async ({
+  proposalId,
+  commonId,
+  commonMember,
+  transaction,
+}: ResetVotes) => {
+  const countDownProposals = await genericWhere<Proposal>(
+    ProposalsCollection,
+    {
+      data: {
+        args: {
+          commonId,
         },
-        state: PROPOSAL_STATE.VOTING
+      },
+      state: PROPOSAL_STATE.VOTING,
     },
-        { transaction }
-    )
+    { transaction }
+  );
 
-    const proposalsVotedOn = await Promise.all(countDownProposals.map(async countdownProposal => {
-
+  const proposalsVotedOn =
+    (await Promise.all(
+      countDownProposals.map(async (countdownProposal) => {
         if (countdownProposal.id === proposalId) return;
 
-        const vote = await votesSubcollectionDb.transactional.get({ transaction, proposalId: countdownProposal.id, userId: commonMember.userId }, false)
+        const vote = await votesSubcollectionDb.transactional.get(
+          {
+            transaction,
+            proposalId: countdownProposal.id,
+            userId: commonMember.userId,
+          },
+          false
+        );
 
-        const governance = await governanceDb.transactional.get({ transaction, commonId: countdownProposal.data.args.commonId }, true)
+        const governance = await governanceDb.transactional.get(
+          { transaction, commonId: countdownProposal.data.args.commonId },
+          true
+        );
 
-        const circlesData = generateCirclesDataForCommonMember(governance.circles, commonMember.circleIds)
+        const circlesData = generateCirclesDataForCommonMember(
+          governance.circles,
+          commonMember.circleIds
+        );
 
         if (vote) {
-            const weight = countdownProposal.global.weights.find(({ circles }) => circlesData.circles.bin & circles.bin)
+          const weight = countdownProposal.global.weights.find(
+            ({ circles }) => circlesData.circles.bin & circles.bin
+          );
 
-            if (weight) {
-                const { circles } = weight
-                return { countdownProposal, vote, circles }
-            }
-
-            else return
-
+          if (weight) {
+            const { circles } = weight;
+            return { countdownProposal, vote, circles };
+          } else return;
         }
-    })) || []
+      })
+    )) || [];
 
+  await Promise.all(
+    proposalsVotedOn.map(async (proposalElement) => {
+      if (!proposalElement) return;
 
-    await Promise.all(proposalsVotedOn.map(async (proposalElement) => {
+      const { countdownProposal, vote, circles } = proposalElement;
 
-        if (!proposalElement) return
+      if (!vote.outcome) return;
 
-        const { countdownProposal, vote, circles } = proposalElement
+      const prevCircleOutcomeCount =
+        countdownProposal.votes.circles?.[circles.bin]?.[vote.outcome];
 
-        if (!vote.outcome) return
+      await proposalsDb.transactional.update(
+        transaction,
+        countdownProposal.id,
+        {
+          votes: {
+            circles: {
+              [circles.bin]: {
+                [vote.outcome]:
+                  prevCircleOutcomeCount > 0 ? prevCircleOutcomeCount - 1 : 0,
+              },
+            },
+            total:
+              countdownProposal.votes.total - 1 > 0
+                ? countdownProposal.votes.total - 1
+                : 0,
+            [vote.outcome]:
+              countdownProposal.votes[vote.outcome] - 1 > 0
+                ? countdownProposal.votes[vote.outcome] - 1
+                : 0,
+          },
+        }
+      );
+    })
+  );
 
-        const prevCircleOutcomeCount = countdownProposal.votes.circles?.[circles.bin]?.[vote.outcome];
-
-        await proposalsDb.transactional.update(transaction, countdownProposal.id, {
-            votes: {
-                circles: {
-                    [circles.bin]: {
-                        [vote.outcome]: prevCircleOutcomeCount > 0 ? prevCircleOutcomeCount - 1 : 0
-                    }
-                },
-                total: countdownProposal.votes.total - 1 > 0 ? countdownProposal.votes.total - 1 : 0,
-                [vote.outcome]: countdownProposal.votes[vote.outcome] - 1 > 0 ? countdownProposal.votes[vote.outcome] - 1 : 0
-            }
-        })
-    }))
-
-    return proposalsVotedOn.filter(d => d !== undefined) as {
-        countdownProposal: Proposal;
-        vote: Vote;
-        circles: CirclesMap;
-    }[]
-}
+  return proposalsVotedOn.filter((d) => d !== undefined) as {
+    countdownProposal: Proposal;
+    vote: Vote;
+    circles: CirclesMap;
+  }[];
+};

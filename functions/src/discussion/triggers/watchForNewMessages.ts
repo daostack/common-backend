@@ -2,13 +2,12 @@ import * as functions from "firebase-functions";
 import { RUNTIME_OPTIONS } from "../../shared/configs";
 import { COLLECTIONS, EVENT_TYPES } from "../../shared/enums";
 import { createEvent } from "../../util/db";
-import { DiscussionMessage } from '../../shared/interfaces';
-import { countDiscussionMessages } from '../business/discussionMessage/countDiscussionMessages';
-import { setFollowForMentionedUsers } from '../business/discussionMessage/setFollowForMentionedUsers';
-import { updateLastMessage } from '../business/discussion/updateLastMessage';
-import { incrementFeedObjectCountForUsers } from '../../commons/business/incrementFeedObjectCountForUser';
-import { runTriggerMiddlewares } from '../../util';
-
+import { DiscussionMessage } from "../../shared/interfaces";
+import { countDiscussionMessages } from "../business/discussionMessage/countDiscussionMessages";
+import { setFollowForMentionedUsers } from "../business/discussionMessage/setFollowForMentionedUsers";
+import { updateLastMessage } from "../business/discussion/updateLastMessage";
+import { incrementFeedObjectCountForUsers } from "../../commons/business/incrementFeedObjectCountForUser";
+import { runTriggerMiddlewares } from "../../util";
 
 export const watchForNewMessages = functions
   .runWith({ ...RUNTIME_OPTIONS })

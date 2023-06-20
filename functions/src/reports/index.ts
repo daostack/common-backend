@@ -1,14 +1,14 @@
-import * as functions from 'firebase-functions';
+import * as functions from "firebase-functions";
 
-import { commonApp, commonRouter } from '../util';
-import { RUNTIME_OPTIONS } from '../shared/configs';
+import { commonApp, commonRouter } from "../util";
+import { RUNTIME_OPTIONS } from "../shared/configs";
 
-import { getReportsArchive } from './controllers/getReportsArchive';
+import { getReportsArchive } from "./controllers/getReportsArchive";
 
 const reportsRouter = commonRouter();
 
-reportsRouter.get('/', getReportsArchive);
+reportsRouter.get("/", getReportsArchive);
 
 export const reportsApp = functions
-    .runWith({ ...RUNTIME_OPTIONS, memory: '1GB' })
-    .https.onRequest(commonApp(reportsRouter));
+  .runWith({ ...RUNTIME_OPTIONS, memory: "1GB" })
+  .https.onRequest(commonApp(reportsRouter));

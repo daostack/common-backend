@@ -1,24 +1,33 @@
-import { paymePayInProvider } from "../../../providers/payme/payIn"
-import { ICreatePaymentPage } from "../../../../shared/interfaces"
+import { paymePayInProvider } from "../../../providers/payme/payIn";
+import { ICreatePaymentPage } from "../../../../shared/interfaces";
 import { PaymentsLinksCollection } from "../../../db/payments/paymentLinks/PaymentLinksCollection";
 interface CreatePaymentPage {
-    userId: string
-    cardId: string
+  userId: string;
+  cardId: string;
 }
 
-export const createBuyerTokenPage = async (body: ICreatePaymentPage, { userId, cardId }: CreatePaymentPage) => {
-    const { sale_url } = await paymePayInProvider.createPaymentPage(body)
+export const createBuyerTokenPage = async (
+  body: ICreatePaymentPage,
+  { userId, cardId }: CreatePaymentPage
+) => {
+  const { sale_url } = await paymePayInProvider.createPaymentPage(body);
 
-    await PaymentsLinksCollection.doc(cardId).set({
-        userId,
-        paymentId: cardId,
-        url: {
-            value: sale_url,
-            title: `Buyer token page`
-        }
-    }, { merge: false })
+  await PaymentsLinksCollection.doc(cardId).set(
+    {
+      userId,
+      paymentId: cardId,
+      url: {
+        value: sale_url,
+        title: `Buyer token page`,
+      },
+    },
+    { merge: false }
+  );
 
-    logger.notice(`[createBuyerToken] new pending transaction, timeout in 30 minutes`, { userId, cardId });
+  logger.notice(
+    `[createBuyerToken] new pending transaction, timeout in 30 minutes`,
+    { userId, cardId }
+  );
 
-    return sale_url;
-}
+  return sale_url;
+};

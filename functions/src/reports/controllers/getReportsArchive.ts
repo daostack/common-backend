@@ -1,58 +1,68 @@
-import fs from 'fs';
-import path from 'path';
-import os from 'os';
-import JSZip from 'jszip'
+import fs from "fs";
+import path from "path";
+import os from "os";
+import JSZip from "jszip";
 
-import { USER_ROLES , STATUS_CODES , ENVIRONMENTS , REPORTS } from '../../shared/enums';
-import { NextFunction, Request, Response } from 'express';
-import { UnauthorizedError } from '../../util/errors';
+import {
+  USER_ROLES,
+  STATUS_CODES,
+  ENVIRONMENTS,
+  REPORTS,
+} from "../../shared/enums";
+import { NextFunction, Request, Response } from "express";
+import { UnauthorizedError } from "../../util/errors";
 
-import { getReportByType } from '../business/getReportByType';
-import { generateCsvBuffer } from '../utils/generateCsvBuffer';
+import { getReportByType } from "../business/getReportByType";
+import { generateCsvBuffer } from "../utils/generateCsvBuffer";
 
+export const getReportsArchive = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    if (
+      process.env.NODE_ENV !== ENVIRONMENTS.LOCAL &&
+      !req.user?.roles?.includes(USER_ROLES.TRUSTEE)
+    )
+      throw new UnauthorizedError(req);
 
-export const getReportsArchive = async (req: Request, res: Response, next: NextFunction) => {
-    try {
+    const reportsDir = path.join(os.tmpdir(), "reports");
 
-        if (
-            process.env.NODE_ENV !== ENVIRONMENTS.LOCAL &&
-            !req.user?.roles?.includes(USER_ROLES.TRUSTEE)
-        ) throw new UnauthorizedError(req)
+    if (!fs.existsSync(reportsDir)) fs.mkdirSync(reportsDir);
 
-        const reportsDir = path.join(os.tmpdir(), 'reports');
+    const zip = new JSZip();
 
-        if (!fs.existsSync(reportsDir)) fs.mkdirSync(reportsDir);
+    await Promise.all(
+      Object.values(REPORTS).map(async (reportType) => {
+        const reportDataSet = await getReportByType(reportType);
 
-        const zip = new JSZip();
+        if (!reportDataSet || !reportDataSet.length) return;
 
-        await Promise.all(
-            Object.values(REPORTS)
-                .map(
-                    async reportType => {
-                        const reportDataSet = await getReportByType(reportType);
+        const csvBuffer = generateCsvBuffer(reportDataSet);
 
-                        if (!reportDataSet || !reportDataSet.length) return;
+        zip.file(`${reportType}.csv`, csvBuffer);
+      })
+    );
 
-                        const csvBuffer = generateCsvBuffer(reportDataSet)
+    const zipped = await zip.generateAsync({
+      compression: "DEFLATE",
+      type: "nodebuffer",
+    });
+    0;
+    res.header("Content-Type", "application/zip");
+    res.attachment("reports.zip");
+    res.status(STATUS_CODES.Ok).send(zipped);
 
-                        zip.file(`${reportType}.csv`, csvBuffer)
-                    }
-                )
-        );
+    return next();
+  } catch (error) {
+    logger.error(
+      "[getReportsArchive] An error occurred while executing the action",
+      {
+        error,
+      }
+    );
 
-        const zipped = await zip.generateAsync({ compression: 'DEFLATE', type: 'nodebuffer' })
-        0
-        res.header('Content-Type', 'application/zip');
-        res.attachment('reports.zip');
-        res.status(STATUS_CODES.Ok).send(zipped);
-
-        return next()
-
-    } catch (error) {
-        logger.error('[getReportsArchive] An error occurred while executing the action', {
-            error,
-        });
-
-        return next(error);
-    }
+    return next(error);
+  }
 };

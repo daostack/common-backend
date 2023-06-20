@@ -1,2 +1,2 @@
-export * from './sendEmail';
-export * from './markSeen';
+export * from "./sendEmail";
+export * from "./markSeen";

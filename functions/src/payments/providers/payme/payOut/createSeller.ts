@@ -1,27 +1,27 @@
-import { axios } from '../../../../util/axios';
-import { externalRequestExecutor } from '../../../../util';
-import { ERROR_CODES } from '../../../../shared/enums';
-import { paymeApi } from '../../../../settings';
-import { ISellerCreationRequest } from '../../../../shared/interfaces';
+import { axios } from "../../../../util/axios";
+import { externalRequestExecutor } from "../../../../util";
+import { ERROR_CODES } from "../../../../shared/enums";
+import { paymeApi } from "../../../../settings";
+import { ISellerCreationRequest } from "../../../../shared/interfaces";
 
 export const createSeller = async (body: ISellerCreationRequest) => {
-    const { data } = await externalRequestExecutor(
-        async () => {
-            const options = {
-                headers: {
-                    'Content-type': 'application/json'
-                },
-                ...body,
-                language: 'en'
-            };
-            return await axios.post(`${paymeApi}/create-seller`, options)
+  const { data } = await externalRequestExecutor(
+    async () => {
+      const options = {
+        headers: {
+          "Content-type": "application/json",
         },
-        {
-            errorCode: ERROR_CODES.PayMeError,
-            userMessage:
-                'Call failed. Please try again later and if the issue persist contact us.'
-        }
-    );
+        ...body,
+        language: "en",
+      };
+      return await axios.post(`${paymeApi}/create-seller`, options);
+    },
+    {
+      errorCode: ERROR_CODES.PayMeError,
+      userMessage:
+        "Call failed. Please try again later and if the issue persist contact us.",
+    }
+  );
 
-    return data;
-}
+  return data;
+};

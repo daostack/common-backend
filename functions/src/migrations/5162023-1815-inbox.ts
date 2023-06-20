@@ -4,24 +4,29 @@ import { db } from "../util";
 import { FeedItemFollow } from "../shared/interfaces";
 
 const migration = async () => {
-    const batch = db.batch();
+  const batch = db.batch();
 
-    (await db.collectionGroup(SUBCOLLECTIONS.FeedItemFollows).get()).docs.map(doc => doc.data()).forEach((followData) => {
-        const follow = followData as FeedItemFollow;
+  (await db.collectionGroup(SUBCOLLECTIONS.FeedItemFollows).get()).docs
+    .map((doc) => doc.data())
+    .forEach((followData) => {
+      const follow = followData as FeedItemFollow;
 
-        const ref = db.collection(COLLECTIONS.Users).doc(follow.userId).collection(SUBCOLLECTIONS.Inbox).doc(v4());
+      const ref = db
+        .collection(COLLECTIONS.Users)
+        .doc(follow.userId)
+        .collection(SUBCOLLECTIONS.Inbox)
+        .doc(v4());
 
-        batch.set(ref, {
-            type: 'FeedItemFollow',
-            itemId: follow.id,
-            updatedAt: follow.updatedAt,
-        })
+      batch.set(ref, {
+        type: "FeedItemFollow",
+        itemId: follow.id,
+        updatedAt: follow.updatedAt,
+      });
+    });
 
-    })
-
-    await batch.commit()
-}
+  await batch.commit();
+};
 
 (async () => {
-    await migration()
-})()
+  await migration();
+})();

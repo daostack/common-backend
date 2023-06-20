@@ -1,18 +1,18 @@
-import { CURRENCIES } from '../../enums';
+import { CURRENCIES } from "../../enums";
 
 export interface PaymentFees {
-    /**
-     * The amount of the fee in cents of the currency
-     */
-    amount: number;
+  /**
+   * The amount of the fee in cents of the currency
+   */
+  amount: number;
 
-    /**
-     * The currency of the payment
-     */
-    currency: CURRENCIES;
+  /**
+   * The currency of the payment
+   */
+  currency: CURRENCIES;
 
-    /**
-     * in case an error occured when fetching fees
-     */
-    error?: string
+  /**
+   * in case an error occured when fetching fees
+   */
+  error?: string;
 }

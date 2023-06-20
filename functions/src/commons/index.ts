@@ -1,8 +1,8 @@
-import * as functions from 'firebase-functions';
-import { RUNTIME_OPTIONS } from '../shared/configs';
-import { commonApp, commonRouter } from '../util';
+import * as functions from "firebase-functions";
+import { RUNTIME_OPTIONS } from "../shared/configs";
+import { commonApp, commonRouter } from "../util";
 
-import triggers from './triggers';
+import triggers from "./triggers";
 
 import {
   create,
@@ -16,34 +16,37 @@ import {
   markFeedObjectSeenForUser,
   acceptRules,
   getFeedItems,
-  getPinnedFeedItems
-} from './controllers';
+  getPinnedFeedItems,
+} from "./controllers";
 
 const commonsRouter = commonRouter();
 
-commonsRouter.post('/mark-feed-object-seen-for-user', markFeedObjectSeenForUser);
+commonsRouter.post(
+  "/mark-feed-object-seen-for-user",
+  markFeedObjectSeenForUser
+);
 
-commonsRouter.post('/create', create);
+commonsRouter.post("/create", create);
 
-commonsRouter.get('/:commonId/feed-items', getFeedItems);
+commonsRouter.get("/:commonId/feed-items", getFeedItems);
 
-commonsRouter.post('/subcommon/create', createSubcommon);
+commonsRouter.post("/subcommon/create", createSubcommon);
 
-commonsRouter.post('/update', update);
+commonsRouter.post("/update", update);
 
-commonsRouter.get('/search', search);
+commonsRouter.get("/search", search);
 
-commonsRouter.post('/deactivate', deactivate);
+commonsRouter.post("/deactivate", deactivate);
 
-commonsRouter.post('/immediate-contribution', immediateContribution);
+commonsRouter.post("/immediate-contribution", immediateContribution);
 
-commonsRouter.post('/leave', leave);
+commonsRouter.post("/leave", leave);
 
-commonsRouter.post('/set-supporters-flow', setSupportersFlow);
+commonsRouter.post("/set-supporters-flow", setSupportersFlow);
 
-commonsRouter.post('/accept-rules', acceptRules);
+commonsRouter.post("/accept-rules", acceptRules);
 
-commonsRouter.get('/:commonId/pinned-feed-items', getPinnedFeedItems);
+commonsRouter.get("/:commonId/pinned-feed-items", getPinnedFeedItems);
 
 export const commonsApp = functions
   .runWith({ ...RUNTIME_OPTIONS })

@@ -1,18 +1,18 @@
-import { Timestamp } from 'firebase-admin/firestore';
+import { Timestamp } from "firebase-admin/firestore";
 
-import { EVENT_TYPES , PAYMENT_STATUSES } from '../../shared/enums';
-import { subscriptionDb } from '../db';
+import { EVENT_TYPES, PAYMENT_STATUSES } from "../../shared/enums";
+import { subscriptionDb } from "../db";
 
-import { addMonth } from '../../util';
-import { createEvent } from '../../util/db';
-import { ArgumentError, CommonError } from '../../util/errors';
-import { Payment , Subscription } from '../../shared/interfaces';
-import { addBalance } from '../../commons/business/balance/addBalance';
+import { addMonth } from "../../util";
+import { createEvent } from "../../util/db";
+import { ArgumentError, CommonError } from "../../util/errors";
+import { Payment, Subscription } from "../../shared/interfaces";
+import { addBalance } from "../../commons/business/balance/addBalance";
 
-import dayjs from 'dayjs';
-import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
+import dayjs from "dayjs";
+import isSameOrBefore from "dayjs/plugin/isSameOrBefore";
 
-dayjs.extend(isSameOrBefore)
+dayjs.extend(isSameOrBefore);
 
 /**
  * Clears the state of the subscription and updates the due date on payment success
@@ -23,7 +23,10 @@ dayjs.extend(isSameOrBefore)
  * @throws { CommonError } - If there is no subscription passed (or is null/undefined)
  * @throws { CommonError } - If the due date for the subscription is in the future
  */
-export const handleSuccessfulSubscriptionPayment = async (subscription: Subscription, payment: Payment): Promise<void> => {
+export const handleSuccessfulSubscriptionPayment = async (
+  subscription: Subscription,
+  payment: Payment
+): Promise<void> => {
   if (!subscription) {
     throw new CommonError(`
       Cannot handle successful payment without providing subscription object!
@@ -38,28 +41,33 @@ export const handleSuccessfulSubscriptionPayment = async (subscription: Subscrip
 
   // Check if the payment has really succeeded
   if (payment.status !== PAYMENT_STATUSES.CONFIRMED) {
-    throw new CommonError('Cannot handle successful payment for payment that is not actually successful', {
-      subscription,
-      payment
-    });
+    throw new CommonError(
+      "Cannot handle successful payment for payment that is not actually successful",
+      {
+        subscription,
+        payment,
+      }
+    );
   }
 
   await createEvent({
     type: EVENT_TYPES.SUBSCRIPTION_PAYMENT_CONFIRMED,
     objectId: payment.id,
-    userId: payment.userId
+    userId: payment.userId,
   });
 
   // Update the date only if it is in the past (it should always be!)
-  if (dayjs(subscription.dueDate.toDate()).isSameOrBefore(new Date(), 'day')) {
+  if (dayjs(subscription.dueDate.toDate()).isSameOrBefore(new Date(), "day")) {
     subscription.dueDate = Timestamp.fromDate(addMonth(subscription.dueDate));
   } else {
     logger.error(
       `Trying to update due date that is in the future 
       for subscription with id (${subscription.id})! 
-    `, {
-      subscription
-    });
+    `,
+      {
+        subscription,
+      }
+    );
   }
 
   // Update metadata about the subscription
@@ -68,7 +76,10 @@ export const handleSuccessfulSubscriptionPayment = async (subscription: Subscrip
   subscription.paymentFailures = [];
 
   // Update the commons balance
-  await addBalance({ commonId: subscription.commonId, amount: subscription.price });
+  await addBalance({
+    commonId: subscription.commonId,
+    amount: subscription.price,
+  });
 
-  await subscriptionDb.update(subscription)
+  await subscriptionDb.update(subscription);
 };

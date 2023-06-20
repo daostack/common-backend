@@ -1,17 +1,22 @@
-import { string, boolean, InferType, object, number } from 'yup';
-import { CONTRIBUTION } from '../enums';
-import { price } from './price';
+import { string, boolean, InferType, object, number } from "yup";
+import { CONTRIBUTION } from "../enums";
+import { price } from "./price";
 
 export const immediateContributionValidationSchema = object({
-    price: price.shape({ amount: number().min(500).required() }).required(),
+  price: price.shape({ amount: number().min(500).required() }).required(),
 
-    commonId: string().required(),
+  commonId: string().required(),
 
-    saveCard: boolean().optional(),
+  saveCard: boolean().optional(),
 
-    contributionType: string().oneOf(Object.values(CONTRIBUTION)).defined().required(),
+  contributionType: string()
+    .oneOf(Object.values(CONTRIBUTION))
+    .defined()
+    .required(),
 
-    userId: string().required(),
+  userId: string().required(),
 });
 
-export type ImmediateContributionPayload = InferType<typeof immediateContributionValidationSchema>;
+export type ImmediateContributionPayload = InferType<
+  typeof immediateContributionValidationSchema
+>;

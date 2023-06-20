@@ -1,7 +1,7 @@
 import { db } from "../settings";
 import { COLLECTIONS, SUBCOLLECTIONS } from "../shared/enums";
-import { FieldValue } from 'firebase-admin/firestore'
-import { Governance , Circle , User } from "../shared/interfaces";
+import { FieldValue } from "firebase-admin/firestore";
+import { Governance, Circle, User } from "../shared/interfaces";
 
 /**
  * remove reputation, tokenBalance from CommonMember
@@ -9,115 +9,118 @@ import { Governance , Circle , User } from "../shared/interfaces";
  * remove tokens from User
  */
 const migration = async () => {
+  const commonMembers = async () => {
+    const batches: FirebaseFirestore.WriteBatch[] = [];
 
+    const commonMembers = (
+      await db.collectionGroup(SUBCOLLECTIONS.Members).get()
+    ).docs;
 
-    const commonMembers = async () => {
-        const batches: FirebaseFirestore.WriteBatch[] = []
+    let batch = db.batch();
 
-        const commonMembers = (await db.collectionGroup(SUBCOLLECTIONS.Members).get()).docs
+    commonMembers.forEach((commonMember, index) => {
+      batch.set(
+        commonMember.ref,
+        {
+          reputation: FieldValue.delete(),
+          tokenBalance: FieldValue.delete(),
+        },
+        { merge: true }
+      );
 
-        let batch = db.batch()
+      if (index % 500 === 0) {
+        batches.push(batch);
+        batch = db.batch();
+      } else if (index === commonMembers.length - 1) {
+        batches.push(batch);
+      }
+    });
 
-        commonMembers.forEach((commonMember, index) => {
+    return batches;
+  };
 
-            batch.set(commonMember.ref, {
-                reputation: FieldValue.delete(),
-                tokenBalance: FieldValue.delete()
-            }, { merge: true })
+  const users = async () => {
+    const batches: FirebaseFirestore.WriteBatch[] = [];
 
-            if (index % 500 === 0) {
-                batches.push(batch);
-                batch = db.batch()
-            } else if (index === commonMembers.length - 1) {
-                batches.push(batch)
-            }
-        })
+    const users = (await db.collection(COLLECTIONS.Users).get()).docs;
 
-        return batches
-    }
+    let batch = db.batch();
 
-    const users = async () => {
-        const batches: FirebaseFirestore.WriteBatch[] = []
+    users.forEach((user, index) => {
+      const userData = user.data() as User;
 
-        const users = (await db.collection(COLLECTIONS.Users).get()).docs
+      batch.set(user.ref, {
+        uid: userData.uid,
+        email: userData.email || "",
+        photoURL: userData.photoURL,
+        createdAt: userData.createdAt,
+        country: userData.country,
+        updatedAt: userData.updatedAt || userData.createdAt,
+        intro: userData.intro || "",
+        firstName: userData.firstName || "",
+        lastName: userData.lastName || "",
+        displayName: userData.displayName || "",
+        ...(userData?.deleted && { deleted: true }),
+        ...(userData?.roles && { roles: userData.roles }),
+      });
 
-        let batch = db.batch()
+      if (index % 500 === 0) {
+        batches.push(batch);
+        batch = db.batch();
+      } else if (index === users.length - 1) {
+        batches.push(batch);
+      }
+    });
 
-        users.forEach((user, index) => {
+    return batches;
+  };
 
-            const userData = user.data() as User
+  const governances = async () => {
+    const governances = (await db.collection(COLLECTIONS.Governance).get())
+      .docs;
 
-            batch.set(user.ref, {
-                uid: userData.uid,
-                email: userData.email || '',
-                photoURL: userData.photoURL,
-                createdAt: userData.createdAt,
-                country: userData.country,
-                updatedAt: userData.updatedAt || userData.createdAt,
-                intro: userData.intro || '',
-                firstName: userData.firstName || '',
-                lastName: userData.lastName || '',
-                displayName: userData.displayName || '',
-                ...(userData?.deleted && { deleted: true }),
-                ...(userData?.roles && { roles: userData.roles }),
-            })
+    const batches: FirebaseFirestore.WriteBatch[] = [];
 
-            if (index % 500 === 0) {
-                batches.push(batch);
-                batch = db.batch()
-            } else if (index === users.length - 1) {
-                batches.push(batch)
-            }
-        })
+    let batch = db.batch();
 
-        return batches
-    }
+    governances.forEach((governance, index) => {
+      const governanceData = governance.data() as Governance;
 
-    const governances = async () => {
-        const governances = (await db.collection(COLLECTIONS.Governance).get()).docs
+      const circles: Record<string, Circle> = {};
 
-        const batches: FirebaseFirestore.WriteBatch[] = []
+      Object.entries(governanceData.circles).forEach(([key, circle]) => {
+        circles[key] = {
+          allowedActions: circle.allowedActions,
+          allowedProposals: circle.allowedProposals,
+          hierarchy: circle.hierarchy,
+          id: circle.id,
+          name: circle.name,
+        };
+      });
 
-        let batch = db.batch()
+      batch.set(governance.ref, {
+        ...governanceData,
+        circles,
+      });
 
-        governances.forEach((governance, index) => {
+      if (index % 500 === 0) {
+        batches.push(batch);
+        batch = db.batch();
+      } else if (index === governances.length - 1) {
+        batches.push(batch);
+      }
+    });
 
-            const governanceData = governance.data() as Governance
+    return batches;
+  };
 
-            const circles: Record<string, Circle> = {}
+  return await Promise.all(
+    [
+      ...(await commonMembers()),
+      ...(await users()),
+      ...(await governances()),
+    ].map((batch) => batch.commit())
+  );
+};
 
-            Object.entries(governanceData.circles).forEach((([key, circle]) => {
-
-                circles[key] = {
-                    allowedActions: circle.allowedActions,
-                    allowedProposals: circle.allowedProposals,
-                    hierarchy: circle.hierarchy,
-                    id: circle.id,
-                    name: circle.name,
-                }
-            }))
-
-
-            batch.set(governance.ref, {
-                ...governanceData,
-                circles
-            })
-
-            if (index % 500 === 0) {
-                batches.push(batch);
-                batch = db.batch()
-            } else if (index === governances.length - 1) {
-                batches.push(batch)
-            }
-        })
-
-        return batches
-    }
-
-    return await Promise.all([
-        ...await commonMembers(),
-        ...await users(),
-        ...await governances()].map(batch => batch.commit()))
-}
-
-(async () => await migration())()
+(async () => await migration())();

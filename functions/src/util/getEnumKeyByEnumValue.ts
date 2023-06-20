@@ -1,4 +1,7 @@
-export function getEnumKeyByEnumValue(myEnum: Record<string, unknown>, enumValue: unknown) {
-    const keys = Object.keys(myEnum).filter(x => myEnum[x] == enumValue);
-    return keys.length > 0 ? keys[0] : null;
+export function getEnumKeyByEnumValue(
+  myEnum: Record<string, unknown>,
+  enumValue: unknown
+) {
+  const keys = Object.keys(myEnum).filter((x) => myEnum[x] == enumValue);
+  return keys.length > 0 ? keys[0] : null;
 }

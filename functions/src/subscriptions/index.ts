@@ -1,15 +1,14 @@
-import * as functions from 'firebase-functions';
+import * as functions from "firebase-functions";
 
-import { commonApp, commonRouter } from '../util';
-import { RUNTIME_OPTIONS } from '../shared/configs';
-import { cancel, update } from './controllers'
+import { commonApp, commonRouter } from "../util";
+import { RUNTIME_OPTIONS } from "../shared/configs";
+import { cancel, update } from "./controllers";
 
 const router = commonRouter();
 
-router.post('/cancel', cancel)
+router.post("/cancel", cancel);
 
-router.post('/update', update)
-
+router.post("/update", update);
 
 export const subscriptionsApp = functions
   .runWith({ ...RUNTIME_OPTIONS })

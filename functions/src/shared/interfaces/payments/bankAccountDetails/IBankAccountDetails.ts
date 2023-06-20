@@ -1,13 +1,17 @@
-import { InferType } from 'yup';
-import { Timestamp } from 'firebase-admin/firestore';
-import { bankAccountDetailsValidationSchema } from '../../../schemas';
+import { InferType } from "yup";
+import { Timestamp } from "firebase-admin/firestore";
+import { bankAccountDetailsValidationSchema } from "../../../schemas";
 
-export interface IBankAccountDetails extends InferType<typeof bankAccountDetailsValidationSchema> {
-    createdAt?: Timestamp
+export interface IBankAccountDetails
+  extends InferType<typeof bankAccountDetailsValidationSchema> {
+  createdAt?: Timestamp;
 
-    updatedAt?: Timestamp
+  updatedAt?: Timestamp;
 
-    userId: string,
+  userId: string;
 }
 
-export type IOnlyBankAccountDetails = Omit<IBankAccountDetails, 'updatedAt' | 'createdAt' | 'userId'>
+export type IOnlyBankAccountDetails = Omit<
+  IBankAccountDetails,
+  "updatedAt" | "createdAt" | "userId"
+>;

@@ -1,20 +1,20 @@
 import { DISCUSSION_PREDEFINED_TYPES } from "../enums";
-import { Link } from "../schemas";
+import { File, Link } from "../schemas";
 
 export interface CreateDiscussionPayload {
-    title: string,
+  title: string;
 
-    message: string,
+  message: string;
 
-    ownerId: string,
+  ownerId: string;
 
-    commonId: string,
+  commonId: string;
 
-    files: Link[],
+  files: File[];
 
-    images: Link[],
+  images: Link[];
 
-    circleVisibility: string[],
+  circleVisibility: string[];
 
-    predefinedType?: DISCUSSION_PREDEFINED_TYPES,
+  predefinedType?: DISCUSSION_PREDEFINED_TYPES;
 }

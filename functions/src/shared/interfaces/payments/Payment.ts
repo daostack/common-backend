@@ -1,72 +1,71 @@
-import { BaseEntity } from '../BaseEntity';
-import { PaymentError } from './PaymentError';
-import { PaymentSource } from './PaymentSource';
-import { Nullable } from '../../types';
-import { PaymentFees } from './PaymentFees';
-import { PAYMENT_STATUSES , CONTRIBUTION_SOURCE_TYPE } from '../../enums';
-import { Price } from '../../schemas';
-
+import { BaseEntity } from "../BaseEntity";
+import { PaymentError } from "./PaymentError";
+import { PaymentSource } from "./PaymentSource";
+import { Nullable } from "../../types";
+import { PaymentFees } from "./PaymentFees";
+import { PAYMENT_STATUSES, CONTRIBUTION_SOURCE_TYPE } from "../../enums";
+import { Price } from "../../schemas";
 
 export interface Payment extends BaseEntity {
-    /**
-     * Whether the payment was one-time payment or result of a subscription
-     */
-    type: 'one-time' | 'subscription';
+  /**
+   * Whether the payment was one-time payment or result of a subscription
+   */
+  type: "one-time" | "subscription";
 
-    /**
-     * The current status of the payment
-     */
-    status: PAYMENT_STATUSES;
+  /**
+   * The current status of the payment
+   */
+  status: PAYMENT_STATUSES;
 
-    /**
-     * The type of action that led to the payment
-     */
-    contributionSourceType: CONTRIBUTION_SOURCE_TYPE
+  /**
+   * The type of action that led to the payment
+   */
+  contributionSourceType: CONTRIBUTION_SOURCE_TYPE;
 
-    /**
-     * The type of the payment source
-     */
-    paymentMethod: 'card';
+  /**
+   * The type of the payment source
+   */
+  paymentMethod: "card";
 
-    /**
-     * The amount and currency of the payment
-     */
-    price: Price;
+  /**
+   * The amount and currency of the payment
+   */
+  price: Price;
 
-    /**
-     * the fee charged
-     */
-    fees: PaymentFees
+  /**
+   * the fee charged
+   */
+  fees: PaymentFees;
 
-    /**
-     * The source of the payment
-     */
-    source: PaymentSource;
+  /**
+   * The source of the payment
+   */
+  source: PaymentSource;
 
-    /**
-     * The ID of the proposal, for which the payment was created
-     */
-    proposalId?: string;
+  /**
+   * The ID of the proposal, for which the payment was created
+   */
+  proposalId?: string;
 
-    /*
-     *  The ID of the common that is the beneficiary of the payment
-     */
-    commonId: string;
+  /*
+   *  The ID of the common that is the beneficiary of the payment
+   */
+  commonId: string;
 
-    /**
-     * The ID of the subscription, for which the payment was created
-     * if created for subscription. Undefined otherwise
-     */
-    subscriptionId?: Nullable<string>;
+  /**
+   * The ID of the subscription, for which the payment was created
+   * if created for subscription. Undefined otherwise
+   */
+  subscriptionId?: Nullable<string>;
 
-    /**
-     * The ID of the user that was charged. Useful for retrieving all
-     * payments of one user
-     */
-    userId: string;
+  /**
+   * The ID of the user that was charged. Useful for retrieving all
+   * payments of one user
+   */
+  userId: string;
 
-    /**
-     * Error code and description if exists
-     */
-    error?: PaymentError
+  /**
+   * Error code and description if exists
+   */
+  error?: PaymentError;
 }

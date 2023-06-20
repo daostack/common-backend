@@ -1,9 +1,9 @@
-import { EVENT_TYPES } from '../../shared/enums';
-import { Common } from '../../shared/interfaces';
-import { commonsDb } from '../db/common';
-import { ArgumentError, CommonError, createEvent } from '../../util';
-import { isCommonMember } from './';
-import { CommonMembersSubcollectionDb } from '../db/commonMembers';
+import { EVENT_TYPES } from "../../shared/enums";
+import { Common } from "../../shared/interfaces";
+import { commonsDb } from "../db/common";
+import { ArgumentError, CommonError, createEvent } from "../../util";
+import { isCommonMember } from "./";
+import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 
 export const addCommonMember = async (
   common: Common,
@@ -11,21 +11,26 @@ export const addCommonMember = async (
   circleIds: string[],
   rulesAccepted: boolean
 ) => {
-  if (await isCommonMember(common.id, userId, false)) throw new ArgumentError("Already a common member", userId)
+  if (await isCommonMember(common.id, userId, false))
+    throw new ArgumentError("Already a common member", userId);
 
-  if (circleIds.length < 1) throw new CommonError("cant add member without circle", { common, userId, circleIds })
+  if (circleIds.length < 1)
+    throw new CommonError("cant add member without circle", {
+      common,
+      userId,
+      circleIds,
+    });
 
-  await CommonMembersSubcollectionDb.add(
-    {
-      commonId: common.id,
-      commonMember: {
-        circleIds,
-        userId,
-        rulesAccepted
-      }
-    })
+  await CommonMembersSubcollectionDb.add({
+    commonId: common.id,
+    commonMember: {
+      circleIds,
+      userId,
+      rulesAccepted,
+    },
+  });
 
-  await commonsDb.update({ memberCount: common.memberCount + 1 }, common.id)
+  await commonsDb.update({ memberCount: common.memberCount + 1 }, common.id);
 
   await createEvent({
     userId,

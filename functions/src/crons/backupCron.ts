@@ -1,17 +1,17 @@
-import * as functions from 'firebase-functions';
+import * as functions from "firebase-functions";
 
-import { env } from '../shared/configs';
-import { ENVIRONMENTS } from '../shared/enums';
-import { backupUtil } from '../util/backup';
+import { env } from "../shared/configs";
+import { ENVIRONMENTS } from "../shared/enums";
+import { backupUtil } from "../util/backup";
 
 export const backup = functions.pubsub
-  .schedule('0 */3 * * *')
+  .schedule("0 */3 * * *")
   .onRun(async () => {
     if (env.environment === ENVIRONMENTS.PRODUCTION) {
-      logger.info('🚀 Beginning backup procedure');
+      logger.info("🚀 Beginning backup procedure");
 
       await backupUtil();
 
-      logger.info('✨ Backup procedure done successfully');
+      logger.info("✨ Backup procedure done successfully");
     }
   });

@@ -1,10 +1,10 @@
-import { FieldValue, Timestamp } from 'firebase-admin/firestore';
-import { DISCUSSION_PREDEFINED_TYPES } from '../../enums';
-import { Link } from '../../schemas';
+import { FieldValue, Timestamp } from "firebase-admin/firestore";
+import { DISCUSSION_PREDEFINED_TYPES } from "../../enums";
+import { File, Link } from "../../schemas";
 
-import { BaseEntity } from '../BaseEntity';
-import { Moderation } from '../Moderation';
-import { SoftDeleteEntity } from '../SoftDeleteEntity';
+import { BaseEntity } from "../BaseEntity";
+import { Moderation } from "../Moderation";
+import { SoftDeleteEntity } from "../SoftDeleteEntity";
 
 export interface Discussion extends BaseEntity, SoftDeleteEntity {
   /**
@@ -35,12 +35,12 @@ export interface Discussion extends BaseEntity, SoftDeleteEntity {
   /**
    * When was the discussion edited
    */
-  editedAt?: Timestamp
+  editedAt?: Timestamp;
 
   /**
    * File URLs the discussion owner added in discussion creation
    */
-  files: Link[];
+  files: File[];
 
   /**
    * Image URLs the discussion owner added in discussion creation
@@ -55,7 +55,7 @@ export interface Discussion extends BaseEntity, SoftDeleteEntity {
   /**
    * Moderation object which holds reasons for reporting/hiding the message
    */
-  moderation?: Moderation
+  moderation?: Moderation;
 
   /**
    * Number of messages in this discussion
@@ -66,7 +66,6 @@ export interface Discussion extends BaseEntity, SoftDeleteEntity {
    * A discussion can be linked to a proposal, if it does - proposalId will exist.
    */
   proposalId: string | null;
-
 
   /**
    * If array is empty, everyone in common can view.

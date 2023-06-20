@@ -45,7 +45,7 @@ export const discussionFactory = Factory.define<
       ...payload,
       id: res.data.id,
       ownerId: res.data.ownerId,
-      commonId: res.data.ownerId,
+      commonId: res.data.commonId,
     };
   });
 

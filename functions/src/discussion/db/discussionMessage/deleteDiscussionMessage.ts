@@ -1,4 +1,4 @@
-import { discussionMessageCollection } from './index';
+import { discussionMessageCollection } from "./index";
 
 /**
  * Handles deleting a discussion message
@@ -6,10 +6,7 @@ import { discussionMessageCollection } from './index';
  * @return The discussionMessage before the deletion
  */
 export const deleteDiscussionMessage = async (id: string) => {
-
-  await discussionMessageCollection
-    .doc(id)
-    .delete();
+  await discussionMessageCollection.doc(id).delete();
 
   return true;
 };

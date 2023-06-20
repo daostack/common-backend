@@ -1,5 +1,5 @@
-import { object, string, number } from 'yup';
-import { price } from './price';
+import { object, string, number } from "yup";
+import { price } from "./price";
 
 /**
  * a generic schema for an uploaded legal doc (i.e social id, bank confirmation, invoice, etc.)
@@ -16,11 +16,15 @@ export const DocInfoValidationSchema = object({
 
   //file's format
   mimeType: string()
-    .oneOf(['application/pdf', 'image/png', 'image/jpeg', 'image/gif', 'application/msword'])
+    .oneOf([
+      "application/pdf",
+      "image/png",
+      "image/jpeg",
+      "image/gif",
+      "application/msword",
+    ])
     .required(),
 
   //signed link for downloading from the Firebase Cloud Storage
-  downloadURL: string()
-    .url()
-    .required(),
+  downloadURL: string().url().required(),
 });

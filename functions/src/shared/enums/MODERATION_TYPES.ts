@@ -1,5 +1,5 @@
 export enum MODERATION_TYPES {
-	proposals = 'proposals',
-	discussion = 'discussion',
-	discussionMessage = 'discussionMessage',
+  proposals = "proposals",
+  discussion = "discussion",
+  discussionMessage = "discussionMessage",
 }

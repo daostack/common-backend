@@ -1,56 +1,78 @@
-import { responseExecutor, genericWhere } from '../../util';
-import { createSubCommon } from '../../shared/schemas';
-import { commonsServices } from '../services';
-import { NextFunction, Request, Response } from 'express';
-import { commonsDb } from '../db/common';
-import { CommonsCollection } from '../db/common/CommonsCollection';
-import { Common } from '../../shared/interfaces';
-import { CommonError } from '../../util/errors';
-import { governanceDb } from '../../governance/db';
-import { validateGov } from '../business/validateGov';
-import { CommonMembersSubcollectionDb } from '../db/commonMembers';
-import { hasPermission } from '../../users/business';
-import { ACTIONS } from '../../shared/enums';
+import { responseExecutor, genericWhere } from "../../util";
+import { createSubCommon } from "../../shared/schemas";
+import { commonsServices } from "../services";
+import { NextFunction, Request, Response } from "express";
+import { commonsDb } from "../db/common";
+import { CommonsCollection } from "../db/common/CommonsCollection";
+import { Common } from "../../shared/interfaces";
+import { CommonError } from "../../util/errors";
+import { governanceDb } from "../../governance/db";
+import { validateGov } from "../business/validateGov";
+import { CommonMembersSubcollectionDb } from "../db/commonMembers";
+import { hasPermission } from "../../users/business";
+import { ACTIONS } from "../../shared/enums";
 
-export const createSubcommon = async (req: Request, res: Response, next: NextFunction) => {
-    await responseExecutor(
-        async () => {
-            const payload = {
-                ...req.body,
-                userId: req.user.uid,
-            };
+export const createSubcommon = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  await responseExecutor(
+    async () => {
+      const payload = {
+        ...req.body,
+        userId: req.user.uid,
+      };
 
-            const validatedPayload = await createSubCommon.validate(payload);
+      const validatedPayload = await createSubCommon.validate(payload);
 
-            const { circleId, commonId, userId } = validatedPayload;
+      const { circleId, commonId, userId } = validatedPayload;
 
-            const { governanceId } = validateGov(await commonsDb.get(commonId, true), true)
+      const { governanceId } = validateGov(
+        await commonsDb.get(commonId, true),
+        true
+      );
 
-            const governance = await governanceDb.get({ governanceId }, true)
+      const governance = await governanceDb.get({ governanceId }, true);
 
-            const commonMember = await CommonMembersSubcollectionDb.get({ commonId, userId }, true)
+      const commonMember = await CommonMembersSubcollectionDb.get(
+        { commonId, userId },
+        true
+      );
 
-            hasPermission({ commonMember, circles: governance.circles, key: ACTIONS.CREATE_SUBCOMMON }, true)
-
-            if (!Object.values(governance.circles).find(circle => circle.id === circleId))
-                throw new CommonError('Circle doesnt exist', { circleId, commonId })
-
-            const existingCommon = await genericWhere<Common>(
-                CommonsCollection,
-                {
-                    directParent: { circleId, commonId }
-                }
-            )
-
-            if (existingCommon.length) throw new CommonError('Subcommon already exists', { circleId, existingCommonId: existingCommon[0].id })
-
-            return await commonsServices.createSubcommon(validatedPayload);
-        },
+      hasPermission(
         {
-            req,
-            res,
-            next,
-            successMessage: 'SubCommon created successfully'
-        }
-    );
+          commonMember,
+          circles: governance.circles,
+          key: ACTIONS.CREATE_SUBCOMMON,
+        },
+        true
+      );
+
+      if (
+        !Object.values(governance.circles).find(
+          (circle) => circle.id === circleId
+        )
+      )
+        throw new CommonError("Circle doesnt exist", { circleId, commonId });
+
+      const existingCommon = await genericWhere<Common>(CommonsCollection, {
+        directParent: { circleId, commonId },
+      });
+
+      if (existingCommon.length)
+        throw new CommonError("Subcommon already exists", {
+          circleId,
+          existingCommonId: existingCommon[0].id,
+        });
+
+      return await commonsServices.createSubcommon(validatedPayload);
+    },
+    {
+      req,
+      res,
+      next,
+      successMessage: "SubCommon created successfully",
+    }
+  );
 };

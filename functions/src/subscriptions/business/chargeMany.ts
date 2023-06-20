@@ -1,8 +1,8 @@
-import { Timestamp } from 'firebase-admin/firestore';
+import { Timestamp } from "firebase-admin/firestore";
 
-import { chargeSubscription } from './charge';
-import { SUBSCRIPTION_STATUS } from '../../shared/enums';
-import { SubscriptionsCollection } from '../db/SubscriptionsCollection';
+import { chargeSubscription } from "./charge";
+import { SUBSCRIPTION_STATUS } from "../../shared/enums";
+import { SubscriptionsCollection } from "../db/SubscriptionsCollection";
 
 /**
  *  Charges all subscriptions that are due today. Only
@@ -11,10 +11,16 @@ import { SubscriptionsCollection } from '../db/SubscriptionsCollection';
 export const chargeSubscriptions = async (): Promise<void> => {
   logger.info(`Beginning subscription charging for ${new Date().getDate()}`);
 
-  const subscriptionsDueToday = await SubscriptionsCollection
-    .where('dueDate', '<=', Timestamp.fromMillis(new Date().setHours(23, 59, 59, 999)))
-    .where('status', 'in', [SUBSCRIPTION_STATUS.Active, SUBSCRIPTION_STATUS.PaymentFailed])
-    .get()
+  const subscriptionsDueToday = await SubscriptionsCollection.where(
+    "dueDate",
+    "<=",
+    Timestamp.fromMillis(new Date().setHours(23, 59, 59, 999))
+  )
+    .where("status", "in", [
+      SUBSCRIPTION_STATUS.Active,
+      SUBSCRIPTION_STATUS.PaymentFailed,
+    ])
+    .get();
 
   const promiseArr: Promise<unknown>[] = [];
 
@@ -32,23 +38,31 @@ export const chargeSubscriptions = async (): Promise<void> => {
       }
     }
 
-    if (subscriptionEntity.status === SUBSCRIPTION_STATUS.Active || subscriptionEntity.status === SUBSCRIPTION_STATUS.PaymentFailed) {
-      promiseArr.push((async () => {
-        logger.info(
-          `Charging subscription (${subscriptionEntity.id}) with ${subscriptionEntity.price.amount / 100} ${subscriptionEntity.price.currency}`,
-          {
-            subscription: subscriptionEntity,
-            date: new Date()
-          });
+    if (
+      subscriptionEntity.status === SUBSCRIPTION_STATUS.Active ||
+      subscriptionEntity.status === SUBSCRIPTION_STATUS.PaymentFailed
+    ) {
+      promiseArr.push(
+        (async () => {
+          logger.info(
+            `Charging subscription (${subscriptionEntity.id}) with ${
+              subscriptionEntity.price.amount / 100
+            } ${subscriptionEntity.price.currency}`,
+            {
+              subscription: subscriptionEntity,
+              date: new Date(),
+            }
+          );
 
-        try {
-          await chargeSubscription(subscriptionEntity);
-        } catch (e) {
-          logger.warn('Error occurred while trying to charge subscription', {
-            error: e
-          });
-        }
-      })());
+          try {
+            await chargeSubscription(subscriptionEntity);
+          } catch (e) {
+            logger.warn("Error occurred while trying to charge subscription", {
+              error: e,
+            });
+          }
+        })()
+      );
     } else {
       logger.error(`
         Subscription (${subscriptionEntity.id}) with unsupported 

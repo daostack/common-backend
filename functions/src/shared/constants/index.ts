@@ -1,1 +1,1 @@
-export * from './DATE_REGEX'
+export * from "./DATE_REGEX";

@@ -1,2 +1,2 @@
-export * from './processNotification';
-export * from './markSeen';
+export * from "./processNotification";
+export * from "./markSeen";

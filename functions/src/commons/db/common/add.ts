@@ -1,10 +1,9 @@
-import { v4 } from 'uuid';
-import { Timestamp, Transaction } from 'firebase-admin/firestore';
+import { v4 } from "uuid";
+import { Timestamp, Transaction } from "firebase-admin/firestore";
 
-import { Common , BaseEntity } from '../../../shared/interfaces';
+import { Common, BaseEntity } from "../../../shared/interfaces";
 
-import { CommonsCollection } from './CommonsCollection';
-
+import { CommonsCollection } from "./CommonsCollection";
 
 export const add = async (common: Omit<Common, keyof BaseEntity>) => {
   const id = v4();
@@ -13,7 +12,7 @@ export const add = async (common: Omit<Common, keyof BaseEntity>) => {
     ...common,
     createdAt: Timestamp.now(),
     updatedAt: Timestamp.now(),
-    id
+    id,
   };
 
   await CommonsCollection.doc(id).set(commonDoc);
@@ -21,24 +20,25 @@ export const add = async (common: Omit<Common, keyof BaseEntity>) => {
   return commonDoc;
 };
 
-
 interface AddCommonTransactional {
-  transaction: Transaction,
-  common: Omit<Common, keyof BaseEntity>
+  transaction: Transaction;
+  common: Omit<Common, keyof BaseEntity>;
 }
 
-export const addCommonTransactional = async ({ transaction, common }: AddCommonTransactional) => {
+export const addCommonTransactional = async ({
+  transaction,
+  common,
+}: AddCommonTransactional) => {
   const id = v4();
 
   const commonDoc = {
     ...common,
     createdAt: Timestamp.now(),
     updatedAt: Timestamp.now(),
-    id
+    id,
   };
 
-  transaction.set(CommonsCollection.doc(id), commonDoc)
+  transaction.set(CommonsCollection.doc(id), commonDoc);
 
   return commonDoc;
 };
-

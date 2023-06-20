@@ -2,5 +2,5 @@ import { Discussion } from "../../../shared/interfaces";
 import { countDiscussions } from "./countDiscussions";
 
 export async function onDiscussionDeleted(discussion: Discussion) {
-  await countDiscussions(discussion.commonId, - 1);
+  await countDiscussions(discussion.commonId, -1);
 }

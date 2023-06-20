@@ -1,2 +1,2 @@
-export * from './onProposalCreated';
-export * from './onProposalDeleted';
+export * from "./onProposalCreated";
+export * from "./onProposalDeleted";

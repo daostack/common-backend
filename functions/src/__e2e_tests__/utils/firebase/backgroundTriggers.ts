@@ -1,12 +1,12 @@
-import axios from 'axios';
-import WebSocket from 'ws';
+import axios from "axios";
+import WebSocket from "ws";
 
 export async function enableBackgroundTriggers() {
-  await axios.put('http://localhost:4400/functions/enableBackgroundTriggers')
+  await axios.put("http://localhost:4400/functions/enableBackgroundTriggers");
 }
 
 export async function disableBackgroundTriggers() {
-  await axios.put('http://localhost:4400/functions/disableBackgroundTriggers')
+  await axios.put("http://localhost:4400/functions/disableBackgroundTriggers");
 }
 
 export function flushTriggers(): Promise<void> {
@@ -14,7 +14,7 @@ export function flushTriggers(): Promise<void> {
   let timeout: NodeJS.Timeout | null = null;
   let resolveFn: () => void;
 
-  const webSocket = new WebSocket('ws://127.0.0.1:4500/');
+  const webSocket = new WebSocket("ws://127.0.0.1:4500/");
 
   const messageHandler = () => {
     if (timeout) {
@@ -22,25 +22,25 @@ export function flushTriggers(): Promise<void> {
     }
 
     timeout = setTimeout(() => {
-      webSocket.off('message', messageHandler);
+      webSocket.off("message", messageHandler);
       resolveFn();
     }, timeoutMs);
   };
 
-  webSocket.on('open', () => {
+  webSocket.on("open", () => {
     timeout = setTimeout(() => {
       webSocket.close();
     }, timeoutMs);
   });
 
-  webSocket.on('close', () => {
+  webSocket.on("close", () => {
     if (timeout) {
       clearTimeout(timeout);
     }
     resolveFn();
   });
 
-  webSocket.on('message', messageHandler);
+  webSocket.on("message", messageHandler);
 
   return new Promise((resolve) => {
     resolveFn = resolve;

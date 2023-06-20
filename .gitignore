@@ -573,3 +573,4 @@ build
 
 **/secrets/*
 
+functions/firebaseExport

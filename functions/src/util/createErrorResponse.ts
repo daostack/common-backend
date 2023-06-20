@@ -1,7 +1,7 @@
-import express from 'express';
+import express from "express";
 
-import { ICommonError } from './errors';
-import { STATUS_CODES } from '../shared/enums';
+import { ICommonError } from "./errors";
+import { STATUS_CODES } from "../shared/enums";
 
 export interface IErrorResponse {
   error: string;
@@ -13,7 +13,11 @@ export interface IErrorResponse {
   data?: any;
 }
 
-export const createErrorResponse = (req: express.Request, res: express.Response, error: ICommonError): void => {
+export const createErrorResponse = (
+  req: express.Request,
+  res: express.Response,
+  error: ICommonError
+): void => {
   logger.info(`Error occurred at ${req.path}`);
 
   // Here `error instanceof CommonError` does not work for some
@@ -30,32 +34,34 @@ export const createErrorResponse = (req: express.Request, res: express.Response,
         id: req.requestId,
         body: req.body,
         query: req.query,
-        headers: req.headers
+        headers: req.headers,
       },
-      data: error.data
+      data: error.data,
     };
 
-    const statusCode =
-      error.statusCode ||
-      STATUS_CODES.InternalServerError;
+    const statusCode = error.statusCode || STATUS_CODES.InternalServerError;
 
-    logger.info(`Creating error response with message '${error.message}' for error (${error.errorId || 'No id available'}) occurred in request ${req.requestId}`);
+    logger.info(
+      `Creating error response with message '${error.message}' for error (${
+        error.errorId || "No id available"
+      }) occurred in request ${req.requestId}`
+    );
 
-    logger.error('Error occurred', {
-      error
+    logger.error("Error occurred", {
+      error,
     });
 
-    res
-      .status(statusCode)
-      .json(errorResponse);
+    res.status(statusCode).json(errorResponse);
   } else {
-    logger.warn(`The error passed to createErrorResponse was not of CommonError type. This should never happen!`, {
-        payload: error
+    logger.warn(
+      `The error passed to createErrorResponse was not of CommonError type. This should never happen!`,
+      {
+        payload: error,
       }
     );
 
     res
       .status(STATUS_CODES.InternalServerError)
-      .send(error?.message || error || 'Something bad happened');
+      .send(error?.message || error || "Something bad happened");
   }
 };

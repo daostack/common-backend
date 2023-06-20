@@ -26,3 +26,19 @@ If you want to have a safe dev space for tests, use the dedicated Firebase proje
 
 Optional: Set `TRIGGERS_TIMEOUT_MS` env variable to a lower value to execute tests faster, at the expense of increasing the likelyhood of missing a trigger while
 asserting a condition.
+
+# FAQ
+
+### - How do I run a migration in the local emulator?
+
+  1. Run the emulator with `npm run dev:data` (or `npm run dev` if you want to start with a clean DB)
+  2. Run `NODE_ENV=local-dev FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 npx ts-node src/migrations/{migrationName}.ts` (replace {migrationName} with the name of the migration you want to run)
+   
+### - How do I import data from an environment to the local emulator?
+
+  You may need to install the firebase-tools globally: `npm install -g firebase-tools` and [gcloud CLI](https://cloud.google.com/sdk/gcloud).
+
+  1. Temporarily change the default project in the .firebaserc file to the environment you want to import from.
+  2. Run `npm run import:firestore`
+  3. Restore the default project in the .firebaserc file.
+  4. Run `npm run dev:data`
