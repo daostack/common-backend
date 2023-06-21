@@ -2,7 +2,10 @@ import * as functions from "firebase-functions";
 import { RUNTIME_OPTIONS } from "../../shared/configs";
 import { COLLECTIONS, EVENT_TYPES } from "../../shared/enums";
 import { createEvent } from "../../util/db";
-import { DiscussionMessage, DiscussionMessageOwnerType } from "../../shared/interfaces";
+import {
+  DiscussionMessage,
+  DiscussionMessageOwnerType,
+} from "../../shared/interfaces";
 import { countDiscussionMessages } from "../business/discussionMessage/countDiscussionMessages";
 import { setFollowForMentionedUsers } from "../business/discussionMessage/setFollowForMentionedUsers";
 import { updateLastMessage } from "../business/discussion/updateLastMessage";
@@ -12,7 +15,7 @@ import { runTriggerMiddlewares } from "../../util";
 export const watchForNewMessages = functions
   .runWith({ ...RUNTIME_OPTIONS })
   .firestore.document(`/${COLLECTIONS.DiscussionMessage}/{id}`)
-  .onCreate(async (snap) =>
+  .onCreate((snap) =>
     runTriggerMiddlewares(async () => {
       const discussionMessage = snap.data() as DiscussionMessage;
       await updateLastMessage(discussionMessage.discussionId);

@@ -12,7 +12,7 @@ import { runTriggerMiddlewares } from "../../util";
 export const onCommonCreated = functions
   .runWith({ ...RUNTIME_OPTIONS })
   .firestore.document(`/${COLLECTIONS.Commons}/{id}`)
-  .onCreate(async (snap) =>
+  .onCreate((snap) =>
     runTriggerMiddlewares(async () => {
       const common = snap.data() as Common;
       await createAndPinDiscussion(common, {

@@ -18,7 +18,7 @@ import { runTriggerMiddlewares } from "../../util";
 export const onDiscussionUpdated = functions
   .runWith({ ...RUNTIME_OPTIONS })
   .firestore.document(`/${COLLECTIONS.Discussion}/{id}`)
-  .onUpdate(async (update) =>
+  .onUpdate((update) =>
     runTriggerMiddlewares(async () => {
       const currDiscussion = update.after.data() as Discussion;
       const prevDiscussion = update.before.data() as Discussion;
