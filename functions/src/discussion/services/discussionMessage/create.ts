@@ -3,6 +3,7 @@ import { userDb } from "../../../users/db";
 import { CreateDiscussionMessage } from "../../../shared/schemas";
 import { isCommonMember } from "../../../commons/business";
 import { v4 } from "uuid";
+import { DiscussionMessageOwnerType } from "../../../shared/interfaces";
 
 export const createDiscussionMessageService = async (
   payload: CreateDiscussionMessage
@@ -26,7 +27,7 @@ export const createDiscussionMessageService = async (
     ownerName: `${user.firstName} ${user.lastName}`,
     mentions: payload.mentions,
     files: payload.files,
-    ownerType: "user",
+    ownerType: DiscussionMessageOwnerType.User,
     ownerId: user.uid,
     id: payload.id || v4(),
   });

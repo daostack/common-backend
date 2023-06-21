@@ -15,6 +15,7 @@ import {
   CreateCircle,
   Survey,
   DeleteCommon,
+  DiscussionMessageOwnerType,
 } from "../shared/interfaces";
 import { proposalsDb } from "../proposals/db/proposals";
 import { commonsDb } from "../commons/db/common";
@@ -97,7 +98,7 @@ const limitRecipients = async (
 
     users = messages.flatMap((message) => {
       const data = message.data() as DiscussionMessage;
-      if (data.ownerType === "system") return [];
+      if (data.ownerType === DiscussionMessageOwnerType.System) return [];
       return [data.ownerId];
     });
 
@@ -173,7 +174,7 @@ export const eventData: Partial<Record<EVENT_TYPES, IEventData>> = {
       return await limitRecipients(
         discussionOwner,
         discussionId,
-        discussionMessage.ownerType === "user"
+        discussionMessage.ownerType === DiscussionMessageOwnerType.User
           ? discussionMessage.ownerId
           : undefined
       );

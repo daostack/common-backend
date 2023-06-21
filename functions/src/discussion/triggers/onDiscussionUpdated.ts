@@ -4,6 +4,7 @@ import {
   Discussion,
   DiscussionMessage,
   CommonFeedObject,
+  DiscussionMessageOwnerType,
 } from "../../shared/interfaces";
 
 import { COLLECTIONS } from "../../shared/enums";
@@ -45,7 +46,7 @@ export const onDiscussionUpdated = functions
         logger.error("onDiscussionUpdated: couldnt get last message", err);
       }
 
-      const shouldUpdateLastMessage = lastMessage?.ownerType === "user";
+      const shouldUpdateLastMessage = lastMessage?.ownerType === DiscussionMessageOwnerType.User;
       const feedItem = await commonFeedDb.get(
         currDiscussion?.proposalId ?? currDiscussion.id,
         currDiscussion.commonId,
@@ -91,7 +92,7 @@ export const onDiscussionUpdated = functions
           );
         }
 
-        if (lastMessage && feedItem && lastMessage.ownerType === "user") {
+        if (lastMessage && feedItem && lastMessage.ownerType === DiscussionMessageOwnerType.User) {
           const follow = await feedItemFollowsDb.add(
             {
               type: feedItem.data.type,

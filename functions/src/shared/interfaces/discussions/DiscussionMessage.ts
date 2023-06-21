@@ -13,6 +13,11 @@ export enum SystemDiscussionMessageType {
   CommonCreated = "common-created",
 }
 
+export enum DiscussionMessageOwnerType {
+  User = "user",
+  System = "system",
+}
+
 type SystemDiscussionMessage =
   | CommonCreatedSystemMessage
   | CommonMemberAddedSystemMessage
@@ -46,7 +51,7 @@ type CommonEditedSystemMessage = BaseSystemDiscussionMessage & {
 };
 
 type BaseSystemDiscussionMessage = BaseDiscussionMessage & {
-  ownerType: "system";
+  ownerType: DiscussionMessageOwnerType.System;
 };
 
 type UserDiscussionMessage = BaseDiscussionMessage & {
@@ -54,7 +59,7 @@ type UserDiscussionMessage = BaseDiscussionMessage & {
    * The ID of the creator of the message
    */
   ownerId: string;
-  ownerType: "user";
+  ownerType: DiscussionMessageOwnerType.User;
 };
 
 type BaseDiscussionMessage = BaseEntity & {

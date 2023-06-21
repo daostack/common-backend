@@ -7,6 +7,7 @@ import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { getInboxCounter } from "../../users/business/getInboxCounter";
 import { userDb } from "../../users/db";
+import { DiscussionMessageOwnerType } from "../../shared/interfaces";
 
 export const incrementFeedObjectCountForUsers = async (
   discussionMessageId: string
@@ -43,7 +44,7 @@ export const incrementFeedObjectCountForUsers = async (
       );
 
       if (
-        discussionMessage.ownerType === "user" &&
+        discussionMessage.ownerType === DiscussionMessageOwnerType.User &&
         member.userId === discussionMessage.ownerId
       ) {
         await commonFeedObjectUserUniqueDb.update(

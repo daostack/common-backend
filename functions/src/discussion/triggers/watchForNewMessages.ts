@@ -2,7 +2,7 @@ import * as functions from "firebase-functions";
 import { RUNTIME_OPTIONS } from "../../shared/configs";
 import { COLLECTIONS, EVENT_TYPES } from "../../shared/enums";
 import { createEvent } from "../../util/db";
-import { DiscussionMessage } from "../../shared/interfaces";
+import { DiscussionMessage, DiscussionMessageOwnerType } from "../../shared/interfaces";
 import { countDiscussionMessages } from "../business/discussionMessage/countDiscussionMessages";
 import { setFollowForMentionedUsers } from "../business/discussionMessage/setFollowForMentionedUsers";
 import { updateLastMessage } from "../business/discussion/updateLastMessage";
@@ -21,7 +21,7 @@ export const watchForNewMessages = functions
       await setFollowForMentionedUsers(discussionMessage);
       await createEvent({
         userId:
-          discussionMessage.ownerType === "user"
+          discussionMessage.ownerType === DiscussionMessageOwnerType.User
             ? discussionMessage.ownerId
             : undefined,
         objectId: snap.id,
