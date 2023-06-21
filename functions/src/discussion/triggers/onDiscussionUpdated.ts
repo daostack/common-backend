@@ -40,6 +40,7 @@ export const onDiscussionUpdated = functions
           messageContent = {
             userName: lastMessage.ownerName,
             content: lastMessage.text,
+            ownerType: lastMessage.ownerType,
           };
         }
       } catch (err) {
