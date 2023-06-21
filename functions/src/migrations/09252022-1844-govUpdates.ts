@@ -22,7 +22,7 @@ const migration = async () => {
             },
           }),
           ...(governance.proposals.FUNDS_ALLOCATION && {
-            MEMBER_ADMITTANCE: {
+            FUNDS_ALLOCATION: {
               global: {
                 minApproveUnit: "percent",
                 maxRejectUnit: "percent",
