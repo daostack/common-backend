@@ -1,6 +1,7 @@
 import { RecursivePartial } from "../../utils";
 import { BaseEntity } from "../BaseEntity";
 import { SoftDeleteEntity } from "../SoftDeleteEntity";
+import { DiscussionMessageOwnerType } from "../discussions";
 
 export enum FeedObjectTypes {
   Proposal = "Proposal",
@@ -17,7 +18,11 @@ export interface CommonFeedObject extends BaseEntity, SoftDeleteEntity {
     type: FeedObjectTypes;
     id: string;
     discussionId: string | null;
-    lastMessage?: { userName: string; content: string };
+    lastMessage?: {
+      userName: string;
+      content: string;
+      ownerType: DiscussionMessageOwnerType;
+    };
     hasFiles?: boolean;
     hasImages?: boolean;
   };

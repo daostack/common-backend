@@ -3,6 +3,7 @@ import { Request, Response, NextFunction } from "express";
 import { discussionMessageDb } from "../../db";
 import { ArgumentError, CommonError } from "../../../util/errors";
 import { deleteDiscussionMessageService } from "../../services";
+import { DiscussionMessageOwnerType } from "../../../shared/interfaces";
 
 export const successMessage = "Discussion Message deleted successfully";
 
@@ -20,7 +21,7 @@ export const deleteDiscussionMessage = async (
         true
       );
 
-      if (discussionMessage.ownerType === "system")
+      if (discussionMessage.ownerType === DiscussionMessageOwnerType.System)
         throw new CommonError("Can't delete system message");
       if (discussionMessage.ownerId !== req.user.uid)
         throw new CommonError(
@@ -28,10 +29,10 @@ export const deleteDiscussionMessage = async (
           req.body.id
         );
 
-      return await deleteDiscussionMessageService(
-        discussionMessage.discussionId,
-        req.body.id
-      );
+      return await deleteDiscussionMessageService({
+        discussionId: discussionMessage.discussionId,
+        messageId: req.body.id,
+      });
     },
     {
       req,

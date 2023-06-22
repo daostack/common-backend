@@ -8,7 +8,7 @@ import { runTriggerMiddlewares } from "../../util";
 export const onProposalDeleted = functions
   .runWith({ ...RUNTIME_OPTIONS })
   .firestore.document(`/${COLLECTIONS.Proposals}/{id}`)
-  .onDelete(async (proposalSnap) =>
+  .onDelete((proposalSnap) =>
     runTriggerMiddlewares(async () => {
       const proposal = proposalSnap.data() as Proposal;
       if (proposal.type !== PROPOSALS.MEMBER_ADMITTANCE) {

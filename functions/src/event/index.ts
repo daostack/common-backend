@@ -153,7 +153,7 @@ const processEvent = async (event: IEvent): Promise<void> => {
 export const commonEventListeners = functions
   .runWith({ ...RUNTIME_OPTIONS })
   .firestore.document(`/${COLLECTIONS.Events}/{id}`)
-  .onCreate(async (snap) =>
+  .onCreate((snap) =>
     runTriggerMiddlewares(async () => {
       await processEvent(snap.data() as IEvent);
     })

@@ -22,7 +22,7 @@ export const notificationsApp = functions
 export const commonNotificationListener = functions
   .runWith({ ...RUNTIME_OPTIONS })
   .firestore.document("/notification/{id}")
-  .onCreate(async (snap) =>
+  .onCreate((snap) =>
     runTriggerMiddlewares(async () => {
       return processNotification(snap.data() as INotificationModel);
     })

@@ -11,6 +11,7 @@ import {
   Discussion,
   DiscussionMessage,
   CommonFeedObject,
+  DiscussionMessageOwnerType,
 } from "../../shared/interfaces";
 import { userDb } from "../../users/db";
 import { commonFeedDb } from "../../commons/db/commonFeed";
@@ -58,7 +59,7 @@ export const messageCreated = {
           discussionMessage.parentId,
           true
         );
-        if (parentMessage.ownerType === "user") {
+        if (parentMessage.ownerType === DiscussionMessageOwnerType.User) {
           reciever = await userDb.get(parentMessage.ownerId, true);
         }
       }
@@ -81,13 +82,13 @@ export const messageCreated = {
     }
 
     return {
-      ...(discussionMessage.ownerType === "user"
+      ...(discussionMessage.ownerType === DiscussionMessageOwnerType.User
         ? {
             sender: await userDb.get(discussionMessage.ownerId, true),
-            senderType: "user",
+            senderType: DiscussionMessageOwnerType.User,
           }
         : {
-            senderType: "system",
+            senderType: DiscussionMessageOwnerType.System,
           }),
       discussionOwner: await userDb.get(discussion.ownerId, true),
       reciever,
@@ -141,14 +142,14 @@ export const messageCreated = {
   }): Promise<IDynamicTemplateArgs[]> => {
     const emailsToSend: IDynamicTemplateArgs[] = [];
 
-    if (discussionMessage.ownerType === "system") {
+    if (discussionMessage.ownerType === DiscussionMessageOwnerType.System) {
       return emailsToSend;
     }
 
     const usedAddresses = new Set<string>();
 
     if (
-      discussionMessage.ownerType === "user" &&
+      discussionMessage.ownerType === DiscussionMessageOwnerType.User &&
       discussionOwner.uid === discussionMessage.ownerId &&
       discussionOwner.email
     )

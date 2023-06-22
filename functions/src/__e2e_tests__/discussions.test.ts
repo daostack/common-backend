@@ -13,7 +13,7 @@ import {
 import { faker } from "@faker-js/faker";
 import { PROPOSALS } from "../shared/enums";
 import { proposalFactory } from "./fixtures/proposal";
-import { LastSeenEntity } from "../shared/interfaces";
+import { DiscussionMessageOwnerType, LastSeenEntity } from "../shared/interfaces";
 
 describe("/discussions/create endpoint", () => {
   afterAll(async () => {
@@ -94,7 +94,7 @@ describe("POST /discussions/message endpoint", () => {
       const messageInDb = await getDiscussionMessage(res.data.id);
       assert(messageInDb);
       expect(messageInDb.text).toBe(payload.text);
-      assert(messageInDb.ownerType === "user");
+      assert(messageInDb.ownerType === DiscussionMessageOwnerType.User);
       expect(messageInDb.ownerId).toBe(member.uid);
     });
 
