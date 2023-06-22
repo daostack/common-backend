@@ -48,7 +48,6 @@ export const createSystemMessagesOnCommonMemberAdded = async (
     await discussionMessageDb.addDiscussionMessage({
       commonId: common.id,
       discussionId: discussion.id,
-      isSystemMessage: true,
       ownerName: "System",
       ownerAvatar: "",
       text: JSON.stringify(text),
