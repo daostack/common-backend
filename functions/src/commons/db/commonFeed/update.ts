@@ -18,18 +18,19 @@ export const update = async (
     ...commonFeedObjectUpdate,
   };
 
-  if (setUpdatedAt)
-    (updatingCommonEntity.updatedAt = Timestamp.now()),
-      await Promise.all(
-        (
-          await CommonFeedSubcollection(commonId)
-            .where("data.id", "==", commonFeedObjectUpdateId)
-            .where("isDeleted", "==", false)
-            .get()
-        ).docs.map(async (object) =>
-          object.ref.set(updatingCommonEntity, { merge: true })
-        )
-      );
+  if (setUpdatedAt) {
+    updatingCommonEntity.updatedAt = Timestamp.now();
+  }
+  await Promise.all(
+    (
+      await CommonFeedSubcollection(commonId)
+        .where("data.id", "==", commonFeedObjectUpdateId)
+        .where("isDeleted", "==", false)
+        .get()
+    ).docs.map(async (object) =>
+      object.ref.set(updatingCommonEntity, { merge: true })
+    )
+  );
 
   return updatingCommonEntity;
 };

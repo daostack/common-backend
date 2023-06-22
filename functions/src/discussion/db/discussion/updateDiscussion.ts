@@ -11,6 +11,7 @@ type UpdateDiscussionPayload = Partial<
     | "hiddenMessageCount"
     | "title"
     | "message"
+    | "messageCount"
   >
 >;
 
