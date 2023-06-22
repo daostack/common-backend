@@ -45,7 +45,6 @@ export const createSystemMessagesOnCommonCreated = async (commonId: string) => {
   await discussionMessageDb.addDiscussionMessage({
     commonId: common.id,
     discussionId: discussion.id,
-    isSystemMessage: true,
     ownerName: "System",
     ownerAvatar: "",
     text: JSON.stringify(text),
@@ -89,7 +88,6 @@ export const createSystemMessagesOnCommonCreated = async (commonId: string) => {
       await discussionMessageDb.addDiscussionMessage({
         commonId: parentCommon.id,
         discussionId: parentGeneralDiscussion.docs[0].id,
-        isSystemMessage: true,
         ownerName: "System",
         ownerAvatar: "",
         text: JSON.stringify(parentText),

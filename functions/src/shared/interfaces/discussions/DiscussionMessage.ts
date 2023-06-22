@@ -108,6 +108,4 @@ type BaseDiscussionMessage = BaseEntity & {
   editedAt?: Timestamp;
 
   mentions: string[];
-
-  isSystemMessage?: boolean;
 };
