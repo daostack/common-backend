@@ -8,9 +8,9 @@ import {
 } from "../../shared/interfaces";
 import { countDiscussionMessages } from "../business/discussionMessage/countDiscussionMessages";
 import { setFollowForMentionedUsers } from "../business/discussionMessage/setFollowForMentionedUsers";
-import { updateLastMessage } from "../business/discussion/updateLastMessage";
 import { incrementFeedObjectCountForUsers } from "../../commons/business/incrementFeedObjectCountForUser";
 import { runTriggerMiddlewares } from "../../util";
+import { discussionDb } from "../db";
 
 export const watchForNewMessages = functions
   .runWith({ ...RUNTIME_OPTIONS })
@@ -18,7 +18,9 @@ export const watchForNewMessages = functions
   .onCreate((snap) =>
     runTriggerMiddlewares(async () => {
       const discussionMessage = snap.data() as DiscussionMessage;
-      await updateLastMessage(discussionMessage.discussionId);
+      await discussionDb.updateDiscussion(discussionMessage.discussionId, {
+        lastMessage: discussionMessage.createdAt,
+      });
       await countDiscussionMessages(discussionMessage, +1);
       await incrementFeedObjectCountForUsers(discussionMessage.id);
       await setFollowForMentionedUsers(discussionMessage);

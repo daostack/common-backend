@@ -29,10 +29,10 @@ export const deleteDiscussionMessage = async (
           req.body.id
         );
 
-      return await deleteDiscussionMessageService(
-        discussionMessage.discussionId,
-        req.body.id
-      );
+      return await deleteDiscussionMessageService({
+        discussionId: discussionMessage.discussionId,
+        messageId: req.body.id,
+      });
     },
     {
       req,
