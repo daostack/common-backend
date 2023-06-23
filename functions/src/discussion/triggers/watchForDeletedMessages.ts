@@ -11,7 +11,7 @@ import { decrementFeedObjectCountForUsersOnDelete } from "../../commons/business
 export const watchForDeletedMessages = functions
   .runWith({ ...RUNTIME_OPTIONS })
   .firestore.document(`/${COLLECTIONS.DiscussionMessage}/{id}`)
-  .onDelete(async (snap) =>
+  .onDelete((snap) =>
     runTriggerMiddlewares(async () => {
       const discussionMessage = snap.data() as DiscussionMessage;
       await Promise.all([

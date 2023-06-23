@@ -1,7 +1,10 @@
 import { FieldValue } from "firebase-admin/firestore";
 import { db } from "../settings";
 import { COLLECTIONS } from "../shared/enums";
-import { DiscussionMessage } from "../shared/interfaces";
+import {
+  DiscussionMessage,
+  DiscussionMessageOwnerType,
+} from "../shared/interfaces";
 
 const migration = async () => {
   const batches: FirebaseFirestore.WriteBatch[] = [];
@@ -15,7 +18,10 @@ const migration = async () => {
       const batch = db.batch();
       batches.push(batch);
       const messageId = message.id;
-      if (message.ownerType === "system" && !message.systemMessageType) {
+      if (
+        message.ownerType === DiscussionMessageOwnerType.System &&
+        !message.systemMessageType
+      ) {
         console.log("Deleting message", messageId);
         batch.delete(
           db.collection(COLLECTIONS.DiscussionMessage).doc(messageId)
@@ -32,6 +38,7 @@ const migration = async () => {
           }
         );
       }
+
     })
   );
 

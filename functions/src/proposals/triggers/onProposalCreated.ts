@@ -15,7 +15,7 @@ import { runTriggerMiddlewares } from "../../util";
 export const onProposalCreated = functions
   .runWith({ ...RUNTIME_OPTIONS })
   .firestore.document(`/${COLLECTIONS.Proposals}/{id}`)
-  .onCreate(async (proposalSnap) =>
+  .onCreate((proposalSnap) =>
     runTriggerMiddlewares(async () => {
       const proposal = proposalSnap.data() as Proposal;
 

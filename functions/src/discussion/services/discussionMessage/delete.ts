@@ -2,10 +2,13 @@ import { Timestamp } from "firebase-admin/firestore";
 import { discussionDb, discussionMessageDb } from "../../db";
 import { discussionMessageCollection } from "../../db/discussionMessage";
 
-export const deleteDiscussionMessageService = async (
-  discussionId: string,
-  messageId: string
-) => {
+export const deleteDiscussionMessageService = async ({
+  discussionId,
+  messageId,
+}: {
+  discussionId: string;
+  messageId: string;
+}) => {
   await discussionMessageDb.deleteDiscussionMessage(messageId);
   const lastMessage = (
     await discussionMessageCollection
@@ -14,7 +17,18 @@ export const deleteDiscussionMessageService = async (
       .limit(1)
       .get()
   ).docs[0]?.data();
+  let lastMessageTimestamp: Timestamp;
+  if (lastMessage) {
+    lastMessageTimestamp = lastMessage.createdAt;
+  } else {
+    const discussion = await discussionDb.getDiscussion(discussionId, false);
+    if (discussion) {
+      lastMessageTimestamp = discussion.createdAt;
+    } else {
+      lastMessageTimestamp = Timestamp.fromDate(new Date());
+    }
+  }
   await discussionDb.updateDiscussion(discussionId, {
-    lastMessage: lastMessage?.createdAt || Timestamp.fromDate(new Date()),
+    lastMessage: lastMessageTimestamp,
   });
 };

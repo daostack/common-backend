@@ -11,7 +11,7 @@ import { runTriggerMiddlewares } from "../../util";
 export const dailySubscriptionCron = functions
   .runWith({ ...RUNTIME_OPTIONS })
   .pubsub.schedule("17 5 * * *") // => every day at 05:17 AM
-  .onRun(async () =>
+  .onRun(() =>
     runTriggerMiddlewares(async () => {
       await Promise.all([chargeSubscriptions()]);
     })

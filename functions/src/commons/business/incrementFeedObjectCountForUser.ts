@@ -1,5 +1,5 @@
 import dayjs from "dayjs";
-import { FieldValue, Timestamp } from "firebase-admin/firestore";
+import { Timestamp } from "firebase-admin/firestore";
 import { discussionDb, discussionMessageDb } from "../../discussion/db";
 import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
 import { commonFeedDb } from "../db/commonFeed";
@@ -7,6 +7,10 @@ import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { getInboxCounter } from "../../users/business/getInboxCounter";
 import { userDb } from "../../users/db";
+import {
+  DiscussionMessageOwnerType,
+  LastSeenEntity,
+} from "../../shared/interfaces";
 
 export const incrementFeedObjectCountForUsers = async (
   discussionMessageId: string
@@ -43,13 +47,17 @@ export const incrementFeedObjectCountForUsers = async (
       );
 
       if (
-        discussionMessage.ownerType === "user" &&
+        discussionMessage.ownerType === DiscussionMessageOwnerType.User &&
         member.userId === discussionMessage.ownerId
       ) {
         await commonFeedObjectUserUniqueDb.update(
           {
             count: 0,
-            lastSeen: FieldValue.delete() as unknown as undefined,
+            lastSeen: {
+              id: discussionMessageId,
+              type: LastSeenEntity.DiscussionMessage,
+            },
+            seenOnce: true,
           },
           commonFeedObject.id,
           member.userId,

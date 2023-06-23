@@ -10,8 +10,8 @@ export const countDiscussionMessages = async (
   const discussionId = discussionMessage.discussionId;
   try {
     const discussion = await discussionDb.getDiscussion(discussionId, true);
-    discussion.messageCount = num(discussion.messageCount) + v;
-    await discussionDb.updateDiscussion(discussionId, discussion);
+    const messageCount = num(discussion.messageCount) + v;
+    await discussionDb.updateDiscussion(discussionId, { messageCount });
 
     if (discussion.commonId) {
       try {

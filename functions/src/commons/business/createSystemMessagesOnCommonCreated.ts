@@ -2,7 +2,7 @@ import { v4 } from "uuid";
 import { discussionMessageDb } from "../../discussion/db";
 import { discussionCollection } from "../../discussion/db/discussion/discussionCollection";
 import { DISCUSSION_PREDEFINED_TYPES } from "../../shared/enums";
-import { SystemDiscussionMessageType } from "../../shared/interfaces";
+import { DiscussionMessageOwnerType, SystemDiscussionMessageType } from "../../shared/interfaces";
 import { userDb } from "../../users/db";
 import { commonsDb } from "../db/common";
 
@@ -49,7 +49,7 @@ export const createSystemMessagesOnCommonCreated = async (commonId: string) => {
     ownerAvatar: "",
     text: JSON.stringify(text),
     mentions: [user.uid],
-    ownerType: "system",
+    ownerType: DiscussionMessageOwnerType.System,
     systemMessageType: SystemDiscussionMessageType.CommonCreated,
     systemMessageData: {
       commonId,
@@ -92,7 +92,7 @@ export const createSystemMessagesOnCommonCreated = async (commonId: string) => {
         ownerAvatar: "",
         text: JSON.stringify(parentText),
         mentions: [user.uid],
-        ownerType: "system",
+        ownerType: DiscussionMessageOwnerType.System,
         systemMessageType: SystemDiscussionMessageType.CommonCreated,
         systemMessageData: {
           commonId,

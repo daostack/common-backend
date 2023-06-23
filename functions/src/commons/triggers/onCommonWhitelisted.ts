@@ -10,7 +10,7 @@ import {
 export const onCommonWhitelisted = functions
   .runWith({ ...RUNTIME_OPTIONS })
   .firestore.document(`/${COLLECTIONS.Commons}/{id}`)
-  .onUpdate(async (update) =>
+  .onUpdate((update) =>
     runTriggerMiddlewares(async () => {
       const prevCommon = update.before.data();
       const currCommon = update.after.data();

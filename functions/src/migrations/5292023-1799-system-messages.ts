@@ -1,7 +1,7 @@
 import { db } from "../settings";
 import { COLLECTIONS } from "../shared/enums";
 import { FieldValue } from "firebase-admin/firestore";
-import { DiscussionMessage } from "../shared/interfaces";
+import { DiscussionMessage, DiscussionMessageOwnerType } from "../shared/interfaces";
 
 /**
  * Adds a nullable vote for members who didn't case a vote to finalized proposals
@@ -23,14 +23,14 @@ const migration = async () => {
           batch.update(
             db.collection(COLLECTIONS.DiscussionMessage).doc(message.id),
             {
-              ownerType: "system",
+              ownerType: DiscussionMessageOwnerType.System,
               ownerId: FieldValue.delete(),
             }
           );
         } else {
           batch.update(
             db.collection(COLLECTIONS.DiscussionMessage).doc(message.id),
-            { ownerType: "user" }
+            { ownerType: DiscussionMessageOwnerType.User }
           );
         }
 

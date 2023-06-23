@@ -10,7 +10,7 @@ import { runTriggerMiddlewares } from "../../util";
 export const onDiscussionCreated = functions
   .runWith({ ...RUNTIME_OPTIONS })
   .firestore.document(`/${COLLECTIONS.Discussion}/{id}`)
-  .onCreate(async (discussionSnap) =>
+  .onCreate((discussionSnap) =>
     runTriggerMiddlewares(async () => {
       const discussion = discussionSnap.data() as Discussion;
       await countDiscussions(discussion.commonId, +1);

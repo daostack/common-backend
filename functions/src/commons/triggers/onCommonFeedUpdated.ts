@@ -12,7 +12,7 @@ export const onCommonFeedUpdated = functions
   .firestore.document(
     `/${COLLECTIONS.Commons}/{commonId}/${SUBCOLLECTIONS.CommonFeed}/{feedItemId}`
   )
-  .onUpdate(async (update, context) =>
+  .onUpdate((update, context) =>
     runTriggerMiddlewares(async () => {
       await updateDependentUpdatedAts(
         context.params.commonId,
