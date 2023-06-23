@@ -5,6 +5,8 @@ import { feedItemFollowsDb } from "../db/feedItemFollows";
 import { inboxItemDb } from "../db/inbox";
 import { CommonError } from "../../util/errors";
 import { commonFeedDb } from "../../commons/db/commonFeed";
+import { getInboxCounter } from "../business/getInboxCounter";
+import { userDb } from "../db";
 
 export const followFeedItem = async (
   payload: InferType<typeof followFeedItemRequest> & { type: FeedObjectTypes }
@@ -25,7 +27,9 @@ export const followFeedItem = async (
       feedItemFollowsDb.get(feedItemId, userId, false),
     ]);
 
-    if (existingFollow) throw new CommonError("Already following item");
+    if (existingFollow) {
+      throw new CommonError("Already following item");
+    }
 
     const follow = await feedItemFollowsDb.add(
       {
@@ -45,6 +49,10 @@ export const followFeedItem = async (
         userId,
         updatedAt: feedItem.updatedAt,
       });
+
+      await userDb.update(userId, {
+        inboxCounter: await getInboxCounter(userId),
+      });
     }
 
     return follow;
@@ -54,5 +62,9 @@ export const followFeedItem = async (
     if (deletedFollowId) {
       await inboxItemDb.delete(userId, deletedFollowId);
     }
+
+    await userDb.update(userId, {
+      inboxCounter: await getInboxCounter(userId),
+    });
   }
 };
