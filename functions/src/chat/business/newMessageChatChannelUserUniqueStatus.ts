@@ -2,7 +2,7 @@ import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { chatChannelUserStatusDb } from "../db/chatChannelUserStatus";
 import { ChatMessage } from "../../shared/interfaces";
 
-export const updateChatChannelUserUniqueStatus = async (
+export const updateNewMessageChatChannelUserUniqueStatus = async (
   chatMessage: ChatMessage,
   userId: string
 ) => {
