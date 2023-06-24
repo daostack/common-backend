@@ -14,23 +14,48 @@ export const updateChatChannelUserUniqueStatus = async (
     );
 
     if (existingChatChannelUserStatus) {
-      return await chatChannelUserStatusDb.update(
-        {
-          notSeenCount: FieldValue.increment(1),
-          updatedAt: Timestamp.now(),
-        },
-        chatMessage.chatChannelId,
-        userId,
-        true
-      );
+      if (userId === chatMessage.ownerId) {
+        return await chatChannelUserStatusDb.update(
+          {
+            notSeenCount: 0,
+            lastSeenChatMessageId: chatMessage.id,
+            updatedAt: chatMessage.createdAt,
+            seenAt: chatMessage.createdAt,
+            seenOnce: true,
+          },
+          chatMessage.chatChannelId,
+          chatMessage.ownerId,
+          true
+        );
+      } else {
+        return await chatChannelUserStatusDb.update(
+          {
+            notSeenCount: FieldValue.increment(1),
+            updatedAt: Timestamp.now(),
+          },
+          chatMessage.chatChannelId,
+          userId,
+          true
+        );
+      }
+    } else {
+      if (userId === chatMessage.ownerId) {
+        return await chatChannelUserStatusDb.add({
+          chatChannelId: chatMessage.chatChannelId,
+          lastSeenChatMessageId: chatMessage.id,
+          notSeenCount: 0,
+          userId,
+          seenOnce: true,
+        });
+      } else {
+        return await chatChannelUserStatusDb.add({
+          chatChannelId: chatMessage.chatChannelId,
+          notSeenCount: 1,
+          seenOnce: false,
+          userId,
+        });
+      }
     }
-
-    return await chatChannelUserStatusDb.add({
-      chatChannelId: chatMessage.chatChannelId,
-      userId,
-      seenOnce: false,
-      notSeenCount: 1,
-    });
   } catch (error) {
     logger.error(error);
   }

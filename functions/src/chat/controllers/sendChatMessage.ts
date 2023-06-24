@@ -7,6 +7,7 @@ import { UnauthorizedError } from "../../util/errors";
 import { Link, link, file } from "../../shared/schemas";
 import { userDb } from "../../users/db";
 import { v4 } from "uuid";
+import { chatMessageDb } from "../db/chatMessage";
 
 export const sendChatMessageValidationSchema = object({
   chatChannelId: string().uuid().required(),
@@ -24,7 +25,7 @@ export const sendChatMessageValidationSchema = object({
   ownerName: string().required(),
   ownerAvatar: link.required(),
   parentId: string().uuid().optional(),
-  id: string().uuid().optional().default(v4()),
+  id: string().uuid().required(),
 });
 
 export type SendChatMessageValidated = InferType<
@@ -69,7 +70,15 @@ export const sendChatMessage = async (
         ownerId: user.uid,
         ownerName: user.displayName,
         ownerAvatar,
+        id: req.body.id ?? v4(),
       });
+
+      if (await chatMessageDb.get(validated.id, false)) {
+        throw new UnauthorizedError(
+          req,
+          "Chat message with this id already exists"
+        );
+      }
 
       await Promise.all(
         validated.mentions.map(async (mention) => {
