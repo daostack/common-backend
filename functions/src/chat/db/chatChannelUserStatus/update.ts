@@ -4,9 +4,15 @@ import { ChatChannelUserStatus } from "../../../shared/interfaces";
 import { db } from "../../../settings";
 import { SUBCOLLECTIONS } from "../../../shared/enums";
 
-export type ChatChannelUpdate = Pick<
-  ChatChannelUserStatus,
-  "seenOnce" | "seenAt" | "updatedAt" | "notSeenCount" | "lastSeenChatMessageId"
+export type ChatChannelUpdate = Partial<
+  Pick<
+    ChatChannelUserStatus,
+    | "seenOnce"
+    | "seenAt"
+    | "updatedAt"
+    | "notSeenCount"
+    | "lastSeenChatMessageId"
+  >
 >;
 
 export const update = async (

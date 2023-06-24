@@ -4,8 +4,7 @@ import { isArray } from "lodash";
 import { chatChannelDb } from "../db/chatChannel";
 import { FieldValue } from "firebase-admin/firestore";
 import { chatMessageDb } from "../db/chatMessage";
-import { updateChatChannelUserUniqueStatus } from "../business/updateChatChannelUserUniqueStatus";
-import { chatChannelUserStatusDb } from "../db/chatChannelUserStatus";
+import { updateNewMessageChatChannelUserUniqueStatus } from "../business/newMessageChatChannelUserUniqueStatus";
 
 export const onChatMessageCreated = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.CHAT_MESSAGE_CREATED }
@@ -36,22 +35,10 @@ export const onChatMessageCreated = async (
 
     await Promise.all(
       chatChannel.participants.map(async (participant) => {
-        if (participant === chatMessage.ownerId) {
-          return await chatChannelUserStatusDb.update(
-            {
-              notSeenCount: 0,
-              lastSeenChatMessageId: chatMessageId,
-              updatedAt: chatMessage.createdAt,
-              seenOnce: true,
-              seenAt: chatMessage.createdAt,
-            },
-            chatChannelId,
-            participant,
-            true
-          );
-        }
-
-        await updateChatChannelUserUniqueStatus(chatMessage, participant);
+        await updateNewMessageChatChannelUserUniqueStatus(
+          chatMessage,
+          participant
+        );
       })
     );
   }
