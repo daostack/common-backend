@@ -36,10 +36,6 @@ export const incrementFeedObjectCountForUsers = async (
 
   await Promise.all(
     commonMembers.map(async (member) => {
-      await userDb.update(member.userId, {
-        inboxCounter: await getInboxCounter(member.userId),
-      });
-
       const feedItemFollow = await feedItemFollowsDb.get(
         commonFeedObject.id,
         member.userId,
@@ -75,6 +71,10 @@ export const incrementFeedObjectCountForUsers = async (
           );
         }
 
+        await userDb.update(member.userId, {
+          inboxCounter: await getInboxCounter(member.userId),
+        });
+
         return;
       }
 
@@ -86,7 +86,7 @@ export const incrementFeedObjectCountForUsers = async (
       );
 
       if (!feedObjectUserUnique) {
-        return await commonFeedObjectUserUniqueDb.add(
+        await commonFeedObjectUserUniqueDb.add(
           {
             createdAt: Timestamp.now(),
             feedObjectId: commonFeedObject.id,
@@ -95,6 +95,12 @@ export const incrementFeedObjectCountForUsers = async (
           },
           discussion.commonId
         );
+
+        await userDb.update(member.userId, {
+          inboxCounter: await getInboxCounter(member.userId),
+        });
+
+        return;
       }
 
       if (
@@ -122,6 +128,10 @@ export const incrementFeedObjectCountForUsers = async (
               member.userId,
               discussion.commonId
             );
+
+            await userDb.update(member.userId, {
+              inboxCounter: await getInboxCounter(member.userId),
+            });
             return;
           }
         }

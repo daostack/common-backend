@@ -5,6 +5,7 @@ import { ChatChannel, ChatMessage } from "../../shared/interfaces";
 import { db } from "../../settings";
 import { SUBCOLLECTIONS } from "../../shared/enums";
 import { isNil } from "lodash";
+import { deleteMessageChatChannelUserUniqueStatus } from "../business/deleteMessageChatChannelUserUniqueStatus";
 
 export const deleteChatMessage = async (chatMessageId: string) => {
   const chatMessage = await chatMessageDb.get(chatMessageId, true);
@@ -16,8 +17,10 @@ export const deleteChatMessage = async (chatMessageId: string) => {
     messageCount: FieldValue.increment(-1),
   };
 
+  let currentLastMessage: ChatMessage | undefined;
+
   if (chatChannel?.lastMessage?.id === chatMessageId) {
-    const currentLastMessage = (
+    currentLastMessage = (
       await db
         .collectionGroup(SUBCOLLECTIONS.ChatMessages)
         .orderBy("createdAt", "desc")
@@ -43,6 +46,17 @@ export const deleteChatMessage = async (chatMessageId: string) => {
     chatChannelUpdate,
     chatMessage.chatChannelId,
     true
+  );
+
+  await Promise.all(
+    chatChannel.participants.map(async (participant) => {
+      await deleteMessageChatChannelUserUniqueStatus({
+        deletedMessage: chatMessage,
+        currentLastMessage,
+        userId: participant,
+        chatChannelId: chatMessage.chatChannelId,
+      });
+    })
   );
 
   return { chatMessageId };

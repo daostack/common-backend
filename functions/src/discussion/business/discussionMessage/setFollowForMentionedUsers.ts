@@ -4,6 +4,8 @@ import { commonFeedDb } from "../../../commons/db/commonFeed";
 import { DiscussionMessage } from "../../../shared/interfaces";
 import { feedItemFollowsDb } from "../../../users/db/feedItemFollows";
 import { discussionDb } from "../../db";
+import { getInboxCounter } from "../../../users/business/getInboxCounter";
+import { userDb } from "../../../users/db";
 
 export const setFollowForMentionedUsers = async (
   discussionMessage: DiscussionMessage
@@ -43,6 +45,10 @@ export const setFollowForMentionedUsers = async (
             itemId: follow.id,
             userId,
             updatedAt: feedObject.updatedAt,
+          });
+
+          await userDb.update(userId, {
+            inboxCounter: await getInboxCounter(userId),
           });
         }
       } catch (err) {

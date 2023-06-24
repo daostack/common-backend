@@ -6,6 +6,8 @@ import { discussionMessageDb } from "../../discussion/db";
 import { LastSeenEntity } from "../../shared/interfaces";
 import dayjs from "dayjs";
 import { isNil } from "lodash";
+import { userDb } from "../../users/db";
+import { getInboxCounter } from "../../users/business/getInboxCounter";
 
 export const markFeedObjectSeenForUser = async ({
   feedObjectId,
@@ -40,13 +42,17 @@ export const markFeedObjectSeenForUser = async ({
   }
 
   if (!isNil(lastSeenId) && feedObjectUserUnique?.lastSeen?.id !== lastSeenId) {
-    if (type !== LastSeenEntity.DiscussionMessage) throw "Not implemented";
+    if (type !== LastSeenEntity.DiscussionMessage) {
+      throw "Not implemented";
+    }
+
     const currentLastSeenObject = feedObjectUserUnique?.lastSeen?.id
       ? await discussionMessageDb.getDiscussionMessage(
           feedObjectUserUnique?.lastSeen?.id,
           false
         )
       : null;
+
     const nextLastSeenObject = await discussionMessageDb.getDiscussionMessage(
       lastSeenId,
       true
@@ -97,4 +103,8 @@ export const markFeedObjectSeenForUser = async ({
       commonId
     );
   }
+
+  await userDb.update(userId, {
+    inboxCounter: await getInboxCounter(userId),
+  });
 };
