@@ -1,3 +1,4 @@
+import { v4 } from "uuid";
 import { db } from "../../../settings";
 import {
   EVENT_TYPES,
@@ -12,6 +13,8 @@ import { ProposalsCollection } from "../../db/proposals/ProposalsCollection";
 import { DeleteCommon } from "../../../shared/interfaces";
 import { commonsDb } from "../../../commons/db/common";
 import { CommonError } from "../../../util/errors";
+import { governanceDb } from "../../../governance/db";
+import { circleIndexGuard } from "../../../util";
 
 export const deleteCommon = async (proposalId: string) => {
   logger.notice("trying to delete common", { proposalId });
@@ -53,6 +56,39 @@ export const deleteCommon = async (proposalId: string) => {
           proposalId,
           activeProposals,
         });
+
+      if (common.directParent) {
+        const parentGovernance = await governanceDb.transactional.get(
+          { commonId: common.directParent.commonId, transaction },
+          true
+        );
+        let parentCircleIndex: string | undefined;
+        for (const [index, circle] of Object.entries(
+          parentGovernance.circles
+        )) {
+          if (circle.id === common.directParent.circleId) {
+            parentCircleIndex = index;
+            break;
+          }
+        }
+
+        const parentCircle = parentCircleIndex
+          ? parentGovernance.circles[circleIndexGuard(parentCircleIndex)]
+          : undefined;
+        if (parentCircleIndex && parentCircle) {
+          await governanceDb.transactional.update(
+            transaction,
+            parentGovernance.id,
+            {
+              circles: {
+                [parentCircleIndex]: {
+                  name: `${parentCircle.name} | (Deleted ${v4()})`,
+                },
+              },
+            }
+          );
+        }
+      }
 
       await commonsDb.transactional.update(
         transaction,
