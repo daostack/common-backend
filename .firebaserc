@@ -1,6 +1,6 @@
 {
   "projects": {
-    "default": "common-daostack",
+    "default": "common-dev-dea4e",
     "dev": "common-dev-dea4e",
     "staging": "common-staging-50741",
     "production": "common-daostack"
