@@ -1,5 +1,5 @@
 import { Timestamp } from "firebase-admin/firestore";
-import { Link } from "../../schemas";
+import { Link, NamedLink } from "../../schemas";
 import { BaseEntity } from "../BaseEntity";
 
 export interface ChatMessage extends BaseEntity {
@@ -9,7 +9,7 @@ export interface ChatMessage extends BaseEntity {
   text: string;
   ownerAvatar: Link;
   images?: Link[];
-  files?: Link[];
+  files?: NamedLink[];
   editedAt?: Timestamp;
   mentions: string[]; // userIds
   parentId?: string;
