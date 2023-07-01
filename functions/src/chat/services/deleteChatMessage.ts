@@ -6,6 +6,8 @@ import { db } from "../../settings";
 import { SUBCOLLECTIONS } from "../../shared/enums";
 import { isNil } from "lodash";
 import { deleteMessageChatChannelUserUniqueStatus } from "../business/deleteMessageChatChannelUserUniqueStatus";
+import { getInboxCounter } from "../../users/business/getInboxCounter";
+import { userDb } from "../../users/db";
 
 export const deleteChatMessage = async (chatMessageId: string) => {
   const chatMessage = await chatMessageDb.get(chatMessageId, true);
@@ -55,6 +57,10 @@ export const deleteChatMessage = async (chatMessageId: string) => {
         currentLastMessage,
         userId: participant,
         chatChannelId: chatMessage.chatChannelId,
+      });
+
+      await userDb.update(participant, {
+        inboxCounter: await getInboxCounter(participant),
       });
     })
   );
