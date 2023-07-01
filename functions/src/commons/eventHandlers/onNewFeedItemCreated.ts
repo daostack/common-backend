@@ -4,6 +4,7 @@ import { IEvent } from "../../shared/interfaces";
 import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
 import { commonFeedDb } from "../db/commonFeed";
 import { inboxItemDb } from "../../users/db/inbox";
+import { db } from "../../settings";
 
 export const onNewFeedItemCreated = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.NEW_FEED_ITEM_CREATED }
@@ -28,11 +29,16 @@ export const onNewFeedItemCreated = async (
   );
 
   if (follow) {
-    await inboxItemDb.add({
-      type: "FeedItemFollow",
-      itemId: follow.id,
-      userId,
-      updatedAt: feedItem.updatedAt,
+    await db.runTransaction(async (transaction) => {
+      await inboxItemDb.transactional.add(
+        {
+          type: "FeedItemFollow",
+          itemId: follow.id,
+          userId,
+          updatedAt: feedItem.updatedAt,
+        },
+        { transaction }
+      );
     });
   }
 };

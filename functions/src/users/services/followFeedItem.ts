@@ -7,6 +7,7 @@ import { CommonError } from "../../util/errors";
 import { commonFeedDb } from "../../commons/db/commonFeed";
 import { getInboxCounter } from "../business/getInboxCounter";
 import { userDb } from "../db";
+import { db } from "../../settings";
 
 export const followFeedItem = async (
   payload: InferType<typeof followFeedItemRequest> & { type: FeedObjectTypes }
@@ -43,11 +44,16 @@ export const followFeedItem = async (
     );
 
     if (follow) {
-      await inboxItemDb.add({
-        type: "FeedItemFollow",
-        itemId: follow.id,
-        userId,
-        updatedAt: feedItem.updatedAt,
+      await db.runTransaction(async (transaction) => {
+        await inboxItemDb.transactional.add(
+          {
+            type: "FeedItemFollow",
+            itemId: follow.id,
+            userId,
+            updatedAt: feedItem.updatedAt,
+          },
+          { transaction }
+        );
       });
 
       await userDb.update(userId, {
