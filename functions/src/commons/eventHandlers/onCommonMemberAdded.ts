@@ -6,6 +6,7 @@ import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
 import { commonFeedDb } from "../db/commonFeed";
 import { inboxItemDb } from "../../users/db/inbox";
 import { createSystemMessagesOnCommonMemberAdded } from "../business/createSystemMessagesOnCommonMemberAdded";
+import { db } from "../../settings";
 
 export const onCommonMemberAdded = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.COMMON_MEMBER_ADDED }
@@ -37,11 +38,16 @@ export const onCommonMemberAdded = async (
     );
 
     if (follow) {
-      await inboxItemDb.add({
-        type: "FeedItemFollow",
-        itemId: follow.id,
-        userId,
-        updatedAt: feedItem.updatedAt,
+      await db.runTransaction(async (transaction) => {
+        await inboxItemDb.transactional.add(
+          {
+            type: "FeedItemFollow",
+            itemId: follow.id,
+            userId,
+            updatedAt: feedItem.updatedAt,
+          },
+          { transaction }
+        );
       });
     }
   }

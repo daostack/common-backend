@@ -100,6 +100,7 @@ export const onDiscussionUpdated = functions
         feedItem &&
         lastMessage.ownerType === DiscussionMessageOwnerType.User
       ) {
+        const ownerId = lastMessage.ownerId;
         const follow = await feedItemFollowsDb.add(
           {
             type: feedItem.data.type,
@@ -112,11 +113,16 @@ export const onDiscussionUpdated = functions
         );
 
         if (follow) {
-          await inboxItemDb.add({
-            type: "FeedItemFollow",
-            itemId: follow.id,
-            userId: lastMessage.ownerId,
-            updatedAt: feedItem.updatedAt,
+          await db.runTransaction(async (transaction) => {
+            await inboxItemDb.transactional.add(
+              {
+                type: "FeedItemFollow",
+                itemId: follow.id,
+                userId: ownerId,
+                updatedAt: feedItem.updatedAt,
+              },
+              { transaction }
+            );
           });
         }
       }
