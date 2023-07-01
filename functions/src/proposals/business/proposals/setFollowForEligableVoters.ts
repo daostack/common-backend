@@ -4,6 +4,7 @@ import { commonFeedDb } from "../../../commons/db/commonFeed";
 import { FeedObjectTypes, Proposal } from "../../../shared/interfaces";
 import { feedItemFollowsDb } from "../../../users/db/feedItemFollows";
 import { getAllEligableVotersForProposal } from "../../services/votes/getAllEligableVotersAndVotes";
+import { db } from "../../../settings";
 
 export const setFollowForEligableVoters = async (proposal: Proposal) => {
   const {
@@ -39,11 +40,16 @@ export const setFollowForEligableVoters = async (proposal: Proposal) => {
         );
 
         if (follow) {
-          await inboxItemDb.add({
-            type: "FeedItemFollow",
-            itemId: follow.id,
-            userId,
-            updatedAt: proposalFeedObject.updatedAt,
+          await db.runTransaction(async (transaction) => {
+            await inboxItemDb.transactional.add(
+              {
+                type: "FeedItemFollow",
+                itemId: follow.id,
+                userId,
+                updatedAt: proposalFeedObject.updatedAt,
+              },
+              { transaction }
+            );
           });
         }
       } catch (err) {

@@ -6,6 +6,7 @@ import { feedItemFollowsDb } from "../../../users/db/feedItemFollows";
 import { discussionDb } from "../../db";
 import { getInboxCounter } from "../../../users/business/getInboxCounter";
 import { userDb } from "../../../users/db";
+import { db } from "../../../settings";
 
 export const setFollowForMentionedUsers = async (
   discussionMessage: DiscussionMessage
@@ -40,11 +41,16 @@ export const setFollowForMentionedUsers = async (
         );
 
         if (follow) {
-          await inboxItemDb.add({
-            type: "FeedItemFollow",
-            itemId: follow.id,
-            userId,
-            updatedAt: feedObject.updatedAt,
+          await db.runTransaction(async (transaction) => {
+            await inboxItemDb.transactional.add(
+              {
+                type: "FeedItemFollow",
+                itemId: follow.id,
+                userId,
+                updatedAt: feedObject.updatedAt,
+              },
+              { transaction }
+            );
           });
 
           await userDb.update(userId, {
