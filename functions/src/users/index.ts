@@ -10,9 +10,11 @@ import {
   followFeedItem,
   getInbox,
 } from "./controllers";
+import { refreshGoogleAccessToken } from "./controllers/refreshGoogleAccessToken";
 
 const usersRouter = commonRouter();
 
+usersRouter.post("/auth/google/refresh", refreshGoogleAccessToken);
 usersRouter.post("/create", createUser);
 usersRouter.post("/follow-feed-item", followFeedItem);
 usersRouter.put("/update", updateUser);
@@ -23,6 +25,6 @@ export const usersApp = functions
   .runWith({ ...RUNTIME_OPTIONS })
   .https.onRequest(
     commonApp(usersRouter, {
-      unauthenticatedRoutes: ["/create"],
+      unauthenticatedRoutes: ["/create", "/auth/google/refresh"],
     })
   );

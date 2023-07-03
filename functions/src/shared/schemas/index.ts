@@ -34,3 +34,4 @@ export * from "./updateVote";
 export * from "./file";
 export * from "./uploadSellerFilesRequest";
 export * from "./pinOrUnpinFeedItem";
+export * from "./namedLink";
