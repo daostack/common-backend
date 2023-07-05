@@ -48,8 +48,8 @@ export const getProjectTemplate = (): GovernanceTemplate => {
           global: {
             quorum: 25,
             weights: [{ circles: [2], value: 100 }],
-            minApprove: 33,
-            minApproveUnit: ProposalOutcomeUnit.PERCENT,
+            minApprove: 1,
+            minApproveUnit: ProposalOutcomeUnit.ABSOLUTE,
             maxReject: 67,
             maxRejectUnit: ProposalOutcomeUnit.PERCENT,
             votingDuration: 36,
@@ -114,8 +114,8 @@ export const getProjectTemplate = (): GovernanceTemplate => {
           global: {
             quorum: 25,
             weights: [{ circles: [2], value: 100 }],
-            minApprove: 50,
-            minApproveUnit: ProposalOutcomeUnit.PERCENT,
+            minApprove: 1,
+            minApproveUnit: ProposalOutcomeUnit.ABSOLUTE,
             maxReject: 50,
             maxRejectUnit: ProposalOutcomeUnit.PERCENT,
             votingDuration: 36,
