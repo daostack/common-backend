@@ -9,6 +9,7 @@ import { calculateFinalState } from "../business/proposals/calculateFinalState";
 import { votesSubcollectionDb } from "../db/votes";
 import { calculateProposalVotes } from "../business/proposals/calculateVotes";
 import { canBeImmediatelyResolved } from "../business/proposals/canBeImmediatelyResolved";
+import { Timestamp } from "firebase-admin/firestore";
 
 export const finalizeExpiredVotingProposalsCb = async () => {
   const proposals = await genericWhere<Proposal>(ProposalsCollection, {
@@ -45,7 +46,18 @@ export const finalizeExpiredVotingProposalsCb = async () => {
             global: proposal.global,
           });
 
-          await proposalsDb.update(proposal.id, { votes });
+          const now = Timestamp.now();
+          const votingExpiresOnMs = proposal.data.votingExpiresOn?.toMillis();
+          await proposalsDb.update(proposal.id, {
+            votes,
+            ...(canBeResolved &&
+              (votingExpiresOnMs === undefined ||
+                now.toMillis() < votingExpiresOnMs) && {
+                data: {
+                  votingExpiresOn: now,
+                },
+              }),
+          });
 
           logger.info(
             `Finalizing expired proposal with ID: ${proposal.id} as ${finalState}`,
