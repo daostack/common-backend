@@ -95,7 +95,7 @@ export const createAssignCircle = async (payload: AssignCircleArgs) => {
       global,
       local,
       limitations,
-      resolutionType: ProposalResolutionType.WAIT_FOR_EXPIRATION,
+      resolutionType: ProposalResolutionType.IMMEDIATE,
     })) as AssignCircle;
 
     await createEvent({

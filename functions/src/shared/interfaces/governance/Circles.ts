@@ -59,6 +59,7 @@ export interface Circle {
     exclusions: number[];
   } | null;
   type?: CIRCLE_TYPES | null;
+  autoJoin?: boolean;
 }
 
 export type Circles = Partial<Record<CircleIndex, Circle>>;

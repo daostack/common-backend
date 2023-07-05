@@ -11,6 +11,7 @@ import {
   GovDefinitionRemoveCircle,
   Proposals,
   AssignCircle,
+  Circle,
 } from "../../../shared/interfaces";
 import { createEventTransactional } from "../../../util/db";
 import {
@@ -70,12 +71,13 @@ export const createCircleAction = async (
 
   const generatedAssignRemoveProposals: AllowedProposals = {};
 
-  const newCircle = {
+  const newCircle: Circle = {
     ...(type === CIRCLE_TYPES.project && { type: CIRCLE_TYPES.project }),
     name: circleDefinition.name,
     allowedActions: circleDefinition.allowedActions,
     allowedProposals: generatedAssignRemoveProposals,
     hierarchy: null,
+    autoJoin: circleDefinition.autoJoin,
     id: v4(),
   };
 

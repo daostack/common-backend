@@ -43,6 +43,8 @@ export const createCircleActionArgs = object({
           selfRemove: boolean(),
         })
         .required(),
+
+      autoJoin: boolean().optional(),
     })
     .required(),
 
