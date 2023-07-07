@@ -3,7 +3,7 @@ import { chatMessageDb } from "../db/chatMessage";
 import { FieldValue } from "firebase-admin/firestore";
 import { ChatChannel, ChatMessage } from "../../shared/interfaces";
 import { db } from "../../settings";
-import { SUBCOLLECTIONS } from "../../shared/enums";
+import { COLLECTIONS, SUBCOLLECTIONS } from "../../shared/enums";
 import { isNil } from "lodash";
 import { deleteMessageChatChannelUserUniqueStatus } from "../business/deleteMessageChatChannelUserUniqueStatus";
 import { getInboxCounter } from "../../users/business/getInboxCounter";
@@ -24,7 +24,9 @@ export const deleteChatMessage = async (chatMessageId: string) => {
   if (chatChannel?.lastMessage?.id === chatMessageId) {
     currentLastMessage = (
       await db
-        .collectionGroup(SUBCOLLECTIONS.ChatMessages)
+        .collection(COLLECTIONS.ChatChannel)
+        .doc(chatMessage.chatChannelId)
+        .collection(SUBCOLLECTIONS.ChatMessages)
         .orderBy("createdAt", "desc")
         .limit(1)
         .get()
