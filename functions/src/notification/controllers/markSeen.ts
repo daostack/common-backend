@@ -3,7 +3,7 @@ import { db } from "../../settings";
 import { COLLECTIONS } from "../../shared/enums";
 import { responseExecutor } from "../../util/responseExecutor";
 import { markSeen as markSeenDb } from "../business/markSeen";
-import { INotificationModel } from "../../shared/interfaces";
+import { Notification } from "../../shared/interfaces";
 import { CommonError } from "../../util/errors";
 import { NextFunction, Request, Response } from "express";
 
@@ -23,7 +23,7 @@ export const markSeen = async (
 
       const notification = (
         await db.collection(COLLECTIONS.Notification).doc(req.body.id).get()
-      ).data() as INotificationModel;
+      ).data() as Notification;
       if (!notification) {
         throw new CommonError("Notification not found", {
           userId: req.user.uid,

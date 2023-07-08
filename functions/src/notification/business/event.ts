@@ -1,4 +1,3 @@
-import { QueryDocumentSnapshot } from "firebase-admin/firestore";
 import {
   Common,
   Discussion,
@@ -16,109 +15,19 @@ import {
   Survey,
   DeleteCommon,
   DiscussionMessageOwnerType,
-} from "../shared/interfaces";
-import { proposalsDb } from "../proposals/db/proposals";
-import { commonsDb } from "../commons/db/common";
-import { subscriptionDb } from "../subscriptions/db";
-import { paymentDb } from "../payments/db/payments";
-import { discussionDb, discussionMessageDb } from "../discussion/db";
-import { NOTIFICATIONS_CONFIG } from "../shared/configs";
-import { getCommonNotificationModerators } from "../commons/business";
-import { EVENT_TYPES, ACTIONS } from "../shared/enums";
-import { CommonMembersSubcollection } from "../commons/db/commonMembers/CommonMembersSubcollection";
-import { userDb } from "../users/db";
-
-/**
- * [handleUserFilter      - handles adding users to the userFilter of the notification]
- * @param userIDs         - IDs of the owners of the last X messages
- * @param userFilter      - the array of userId of the users that need to recieve the notification
- * @return                - true: the loop got to break; in this scenario we want to stop the loop in 'limitRecipients' as well
- *                          false: when we didn't hit 'break' and we need 'limitRecipients' to keep running
- */
-const handleUserFilter = (userIDs: string[], userFilter: string[]): boolean => {
-  const discussionMessageOwner = userIDs[0];
-  for (
-    let i = 1, limitCounter = userFilter.length;
-    i < userIDs.length &&
-    limitCounter <= NOTIFICATIONS_CONFIG.MAX_NOTIFICATIONS_COUNT;
-    i++
-  ) {
-    if (discussionMessageOwner === userIDs[1] && limitCounter === 0) {
-      // don't notify any users, this is a consecutive comment of the same user
-      return true;
-    }
-    if (
-      !userFilter.includes(userIDs[i]) &&
-      userIDs[i] !== discussionMessageOwner
-    ) {
-      userFilter.push(userIDs[i]);
-    }
-    // increment counter for each messageOwner in users, including duplicates, but excluding consecutive duplicates
-    if (userIDs[i] !== userIDs[i - 1]) {
-      limitCounter++;
-    }
-  }
-  return false;
-};
-
-// excluding event owner (message creator, etc) from userFilter so she wouldn't get notified
-const excludeOwner = (membersId: string[], ownerId: string): string[] =>
-  membersId.filter((memberId) => memberId !== ownerId);
-
-/**
- *
- * [Notification limiting; users would stop
- * receiving comment notifications after 5 notifications were already sent
- * when the user comments, the counter is 'reset' and starting counting 5 notifications again
- *
- * @param  discussionOwner        - owner of the discussion/proposal
- * @param  discussionId           - id of the discussion/proposal
- * @return userFilter             - array of users that should be notified about this comment
- */
-const limitRecipients = async (
-  discussionOwner: string,
-  discussionId: string,
-  discussionMessageOwner?: string
-) => {
-  let users = [],
-    lastDoc = null,
-    didBreak = false;
-  const userFilter: string[] = [];
-
-  do {
-    const messages: QueryDocumentSnapshot<DiscussionMessage>[] =
-      await discussionMessageDb.getDiscussionMessagsSnapshot(
-        discussionId,
-        NOTIFICATIONS_CONFIG.MESSAGES_LIMIT,
-        lastDoc
-      );
-
-    // the last doc from which to start counting the next batch of messages
-    lastDoc = messages[messages.length - 1];
-
-    users = messages.flatMap((message) => {
-      const data = message.data() as DiscussionMessage;
-      if (data.ownerType === DiscussionMessageOwnerType.System) return [];
-      return [data.ownerId];
-    });
-
-    // when this is the first comment, users will be empty, discussionOwner should get this notification, if we get here after a few baches, it's fine
-    messages.length < NOTIFICATIONS_CONFIG.MESSAGES_LIMIT &&
-      users.push(discussionOwner);
-
-    didBreak = handleUserFilter(users, userFilter);
-  } while (
-    userFilter.length <= NOTIFICATIONS_CONFIG.MAX_NOTIFICATIONS_COUNT &&
-    users.length >= NOTIFICATIONS_CONFIG.MESSAGES_LIMIT &&
-    !didBreak
-  );
-
-  if (!discussionMessageOwner) {
-    return userFilter;
-  }
-
-  return excludeOwner(userFilter, discussionMessageOwner);
-};
+} from "../../shared/interfaces";
+import { proposalsDb } from "../../proposals/db/proposals";
+import { commonsDb } from "../../commons/db/common";
+import { subscriptionDb } from "../../subscriptions/db";
+import { paymentDb } from "../../payments/db/payments";
+import { discussionDb, discussionMessageDb } from "../../discussion/db";
+import { NOTIFICATIONS_CONFIG } from "../../shared/configs";
+import { getCommonNotificationModerators } from "../../commons/business";
+import { EVENT_TYPES, ACTIONS } from "../../shared/enums";
+import { CommonMembersSubcollection } from "../../commons/db/commonMembers/CommonMembersSubcollection";
+import { userDb } from "../../users/db";
+import { excludeOwner } from "./excludeOwner";
+import { limitRecipients } from "./limitRecipients";
 
 export const eventData: Partial<Record<EVENT_TYPES, IEventData>> = {
   [EVENT_TYPES.COMMON_CREATED]: {
