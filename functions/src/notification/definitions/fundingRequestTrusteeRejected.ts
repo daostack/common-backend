@@ -43,14 +43,6 @@ export const fundingRequestTrusteeRejected = {
       bccRecepients,
     };
   },
-  notification: async ({ proposalData }: { proposalData: FundsAllocation }) => {
-    return {
-      title: "Invoices were rejected.",
-      body: `Proposal: ${proposalData.data.args.title}, please reupload.`,
-      image: "",
-      path: `${env.endpoints.appDomain}/invoices/submission/${proposalData.id}`,
-    };
-  },
   email: async ({
     proposerData,
     proposalData,

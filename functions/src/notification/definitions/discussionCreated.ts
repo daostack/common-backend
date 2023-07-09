@@ -47,22 +47,6 @@ export const discussionCreated = {
       feedItem,
     };
   },
-  notification: async ({
-    discussion,
-    creator,
-    commonData,
-    path,
-  }: {
-    discussion: Discussion;
-    creator: User;
-    commonData: Common;
-    path: string;
-  }): Promise<Record<string, string>> => ({
-    title: `New discussion in ${commonData.name}`,
-    body: `By ${getUserFullName(creator)}: "${discussion.title}"`,
-    image: commonData.image || "",
-    path,
-  }),
   email: async ({
     discussion,
     creator,

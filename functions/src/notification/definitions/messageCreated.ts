@@ -101,24 +101,6 @@ export const messageCreated = {
       discussionMessageText,
     };
   },
-  notification: async ({
-    sender,
-    commonData,
-    path,
-  }: {
-    sender?: User;
-    commonData: Common;
-    path: string;
-  }): Promise<Record<string, string>> => ({
-    title: `New comment!`,
-    body: sender
-      ? `The member ${getUserFullName(sender)} commented in "${
-          commonData.name
-        }"`
-      : `The system commented in "${commonData.name}"`,
-    image: commonData.image || "",
-    path,
-  }),
   email: async ({
     sender,
     discussionOwner,

@@ -7,7 +7,6 @@ import { User, IDynamicTemplateArgs, Common } from "../../shared/interfaces";
 import { userDb } from "../../users/db";
 import { CommonError } from "../../util/errors";
 import { getCommonLink } from "../../util/getCommonLink";
-import { notifyModerators } from "../business/notifyModerators";
 
 export const discussionReported = {
   data: async (discussionId: string) => {
@@ -32,16 +31,6 @@ export const discussionReported = {
       path,
     };
   },
-  notification: async ({
-    reporter,
-    commonData,
-    path,
-  }: {
-    reporter: User;
-    commonData: Common;
-    path: string;
-  }): Promise<Record<string, string>> =>
-    notifyModerators(reporter, commonData, path, "post"),
   email: async ({
     commonData,
     reporter,

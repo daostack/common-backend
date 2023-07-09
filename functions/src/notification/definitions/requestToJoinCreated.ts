@@ -55,20 +55,6 @@ export const requestToJoinCreated = {
       feedItem,
     };
   },
-  notification: async ({
-    commonData,
-    proposalData,
-  }: {
-    commonData: Common;
-    proposalData: MemberAdmittance;
-  }) => {
-    return {
-      title: `New members want to join ${commonData.name}`,
-      body: "Your Common has new pending members, view their requests and vote",
-      image: commonData.image || "",
-      path: `ProposalScreen/${commonData.id}/${proposalData.id}`,
-    };
-  },
   email: async ({
     commonData,
     userData,

@@ -5,7 +5,7 @@ import { sendMailDynamicTemplate } from "../utils/mailer";
 export const processEventForEmail = async (notification: Notification) => {
   const definition = eventToEmailDefinitions[notification.eventType];
 
-  if (!definition.data) {
+  if (!definition?.data) {
     throw Error(
       `Not found data method for notification on event type "${notification.eventType}".`
     );

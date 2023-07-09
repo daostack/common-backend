@@ -58,18 +58,6 @@ export const commonMemberAdded = {
       proposalData,
     };
   },
-  notification: async ({
-    commonData,
-  }: {
-    commonData: Common;
-  }): Promise<Record<string, string>> => {
-    return {
-      title: "Congrats!",
-      body: `Your request to join "${commonData.name}" was accepted, you are now a member!`,
-      image: commonData.image || "",
-      path: `CommonProfile/${commonData.id}`,
-    };
-  },
   email: async ({
     commonData,
     proposalData,

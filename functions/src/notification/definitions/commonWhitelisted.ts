@@ -14,14 +14,6 @@ export const commonWhitelisted = {
       userData: await userDb.get(commonData.founderId, true),
     };
   },
-  notification: async ({ commonData }: { commonData: Common }) => {
-    return {
-      title: "A new Common was just featured!",
-      body: `A new Common was just featured: "${commonData.name}". You might want to check it out.`,
-      image: commonData.image || "",
-      path: `CommonProfile/${commonData.id}`,
-    };
-  },
   email: async ({
     commonData,
     userData,

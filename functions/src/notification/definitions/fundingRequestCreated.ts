@@ -4,7 +4,7 @@ import { commonFeedDb } from "../../commons/db/commonFeed";
 import { proposalsDb } from "../../proposals/db/proposals";
 import { getUserFullName } from "../../reports/utils/getUserFullName";
 import { env } from "../../shared/configs";
-import { CurrencySymbols, EMAIL_TEMPLATE_IDS } from "../../shared/enums";
+import { EMAIL_TEMPLATE_IDS } from "../../shared/enums";
 import {
   IDynamicTemplateArgs,
   User,
@@ -60,27 +60,6 @@ export const fundingRequestCreated = {
       proposer: await userDb.get(proposalData.data.args.proposerId, true),
       commonMembersInAtLeastOneCircle,
       feedItem,
-    };
-  },
-
-  notification: async ({
-    proposalData,
-    commonData,
-    proposer,
-  }: {
-    proposalData: FundsAllocation;
-    commonData: Common;
-    proposer: User;
-  }) => {
-    return {
-      title: "A new funding proposal in your Common!",
-      body: `Your fellow member ${getUserFullName(proposer)} is asking for ${
-        CurrencySymbols.SHEKEL
-      }${proposalData.data.args.amount.amount / 100} for their proposal in "${
-        commonData.name
-      }". See the proposal and vote.`,
-      image: commonData.image || "",
-      path: `ProposalScreen/${commonData.id}/${proposalData.id}`,
     };
   },
 

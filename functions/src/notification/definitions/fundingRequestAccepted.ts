@@ -70,20 +70,6 @@ export const fundingRequestAccepted = {
       feedItem,
     };
   },
-  notification: async ({
-    proposalData,
-    commonData,
-  }: {
-    proposalData: FundsAllocation;
-    commonData: Common;
-  }) => {
-    return {
-      title: "New mention",
-      body: "Your proposal was approved!",
-      image: commonData.image || "",
-      path: `Explore/${commonData.id}/${proposalData.id}`,
-    };
-  },
   email: async ({
     proposalOwnerData,
     proposalData,

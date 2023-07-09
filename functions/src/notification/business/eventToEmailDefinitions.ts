@@ -1,4 +1,4 @@
-import { EmailDefinitions } from "../../shared/interfaces";
+import { EmailDefinition } from "../../shared/interfaces";
 import { EVENT_TYPES } from "../../shared/enums";
 
 import { commonCreated } from "../definitions/commonCreated";
@@ -11,7 +11,6 @@ import { discussionReported } from "../definitions/discussionReported";
 import { fundingRequestAccepted } from "../definitions/fundingRequestAccepted";
 import { fundingRequestAcceptedInsufficientFunds } from "../definitions/fundingRequestAcceptedInsufficientFunds";
 import { commonMemberAdded } from "../definitions/commonMemberAdded";
-import { requestToJoinRejected } from "../definitions/requestToJoinRejected";
 import { messageCreated } from "../definitions/messageCreated";
 import { discussionCreated } from "../definitions/discussionCreated";
 import { subscriptionCanceledByPaymentFailure } from "../definitions/subscriptionCanceledByPaymentFailure";
@@ -20,7 +19,6 @@ import { subscriptionPaymentConfirmed } from "../definitions/subscriptionPayment
 import { paymentConfirmed } from "../definitions/paymentConfirmed";
 import { fundingRequestInvoicesNotUploaded } from "../definitions/fundingRequestInvoicesNotUploaded";
 import { proposerFundingRequestTransferCompleted } from "../definitions/proposerFundingRequestTransferCompleted";
-import { fundingRequestRejected } from "../definitions/fundingRequestRejected";
 import { fundingRequestTrusteeRejected } from "../definitions/fundingRequestTrusteeRejected";
 import { paymeSellerValidationWarning } from "../definitions/paymeSellerValidationWarning";
 import { assignCircleProposalAccepted } from "../definitions/assignCircleProposalAccepted";
@@ -36,7 +34,9 @@ import { createCircleProposalCreated } from "../definitions/createCircleProposal
 import { removeCircleProposalCreated } from "../definitions/removeCircleProposalCreated";
 import { surveyCreated } from "../definitions/surveyCreated";
 
-export const eventToEmailDefinitions: Record<string, EmailDefinitions> = {
+export const eventToEmailDefinitions: Partial<
+  Record<EVENT_TYPES, EmailDefinition>
+> = {
   [EVENT_TYPES.COMMON_CREATED]: commonCreated,
   [EVENT_TYPES.REQUEST_TO_JOIN_CREATED]: requestToJoinCreated,
   [EVENT_TYPES.FUNDING_REQUEST_CREATED]: fundingRequestCreated,
@@ -48,7 +48,6 @@ export const eventToEmailDefinitions: Record<string, EmailDefinitions> = {
   [EVENT_TYPES.FUNDING_REQUEST_ACCEPTED_INSUFFICIENT_FUNDS]:
     fundingRequestAcceptedInsufficientFunds,
   [EVENT_TYPES.COMMON_MEMBER_ADDED]: commonMemberAdded,
-  [EVENT_TYPES.REQUEST_TO_JOIN_REJECTED]: requestToJoinRejected,
   [EVENT_TYPES.MESSAGE_CREATED]: messageCreated,
   [EVENT_TYPES.DISCUSSION_CREATED]: discussionCreated,
   [EVENT_TYPES.SUBSCRIPTION_CANCELED_BY_PAYMENT_FAILURE]:
@@ -60,7 +59,6 @@ export const eventToEmailDefinitions: Record<string, EmailDefinitions> = {
     fundingRequestInvoicesNotUploaded,
   [EVENT_TYPES.FUNDING_REQUEST_TRANSFER_COMPLETED]:
     proposerFundingRequestTransferCompleted,
-  [EVENT_TYPES.FUNDING_REQUEST_REJECTED]: fundingRequestRejected,
   [EVENT_TYPES.FUNDING_REQUEST_TRUSTEE_REJECTED]: fundingRequestTrusteeRejected,
   [EVENT_TYPES.PAYME_SELLER_VALIDATION_WARNING]: paymeSellerValidationWarning,
   [EVENT_TYPES.PAYME_SELLER_VALIDATION_REJECTED]: paymeSellerValidationRejected,

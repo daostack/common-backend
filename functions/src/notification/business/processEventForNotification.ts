@@ -9,7 +9,7 @@ export const processEventForNotification = async (
   const notificationDefinition = eventToNotificationDefnitions[event.type];
 
   if (notificationDefinition) {
-    const notificationData = await notificationDefinition.getData(objectId);
+    const notificationData = await notificationDefinition.data(objectId);
     const userFilter = await notificationDefinition.userFilter(
       notificationData
     );
