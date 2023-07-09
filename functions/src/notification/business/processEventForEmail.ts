@@ -1,21 +1,21 @@
 import { Notification } from "../../shared/interfaces";
-import { notifyData } from "../notification";
+import { eventToEmailDefinitions } from "./eventToEmailDefinitions";
 import { sendMailDynamicTemplate } from "../utils/mailer";
 
-export const processNotification = async (notification: Notification) => {
-  const currNotifyObj = notifyData[notification.eventType];
+export const processEventForEmail = async (notification: Notification) => {
+  const definition = eventToEmailDefinitions[notification.eventType];
 
-  if (!currNotifyObj.data) {
+  if (!definition.data) {
     throw Error(
       `Not found data method for notification on event type "${notification.eventType}".`
     );
   }
 
-  const eventNotifyData = await currNotifyObj.data(notification.id);
+  const emailData = await definition.data(notification.id);
 
   // handling email sending separately  from notifications because we don't want to send as many emails as userFilter.length
-  if (currNotifyObj.email) {
-    const emailTemplate = await currNotifyObj.email(eventNotifyData);
+  if (definition.email) {
+    const emailTemplate = await definition.email(emailData);
     await Promise.all(
       emailTemplate.map(async (currEmailTemplate) => {
         const template = currEmailTemplate;

@@ -69,7 +69,7 @@ export const requestToJoinCreated = {
       path: `ProposalScreen/${commonData.id}/${proposalData.id}`,
     };
   },
-  email: ({
+  email: async ({
     commonData,
     userData,
     bccRecepients,
@@ -81,7 +81,7 @@ export const requestToJoinCreated = {
     proposalData: MemberAdmittance;
     bccRecepients: string[];
     feedItem: CommonFeedObject;
-  }): IDynamicTemplateArgs[] => {
+  }): Promise<IDynamicTemplateArgs[]> => {
     const emailsToSend: IDynamicTemplateArgs[] = [];
 
     const {

@@ -84,7 +84,7 @@ export const fundingRequestAccepted = {
       path: `Explore/${commonData.id}/${proposalData.id}`,
     };
   },
-  email: ({
+  email: async ({
     proposalOwnerData,
     proposalData,
     commonData,
@@ -98,7 +98,7 @@ export const fundingRequestAccepted = {
     commonData: Common;
     bccRecepients: string[];
     feedItem: CommonFeedObject;
-  }): IDynamicTemplateArgs[] => {
+  }): Promise<IDynamicTemplateArgs[]> => {
     const emailsToSend: IDynamicTemplateArgs[] = [];
 
     const from =

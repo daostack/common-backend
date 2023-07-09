@@ -2,8 +2,8 @@ import { ProposalsCollection } from "../../proposals/db/proposals/ProposalsColle
 import { EVENT_TYPES, PROPOSALS } from "../../shared/enums";
 import { IEvent, Proposal, MemberAdmittance } from "../../shared/interfaces";
 import { genericWhere } from "../../util";
-import { notifyData } from "../notification";
-import { processEventObjectNotification } from "./processEventObjectNotification";
+import { eventToEmailDefinitions } from "./eventToEmailDefinitions";
+import { processEventForNotification } from "./processEventForNotification";
 
 /**
  * COMMON_MEMBER_ADDED contains the common data and not the requestToJoin, so we
@@ -29,17 +29,19 @@ const addMemberNotification = async (event: IEvent) => {
 };
 
 export const notifyEvent = async (event: IEvent) => {
-  if (event.type in notifyData) {
+  if (event.type in eventToEmailDefinitions) {
     const { objectIds } = event;
     const objectId = await addMemberNotification(event);
 
-    if (objectIds)
+    if (objectIds) {
       await Promise.all(
         objectIds.map(
           async (objectId: string) =>
-            await processEventObjectNotification(objectId, event)
+            await processEventForNotification(objectId, event)
         )
       );
-    else if (objectId) await processEventObjectNotification(objectId, event);
+    } else if (objectId) {
+      await processEventForNotification(objectId, event);
+    }
   }
 };

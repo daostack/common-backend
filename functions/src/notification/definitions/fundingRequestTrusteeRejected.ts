@@ -51,7 +51,7 @@ export const fundingRequestTrusteeRejected = {
       path: `${env.endpoints.appDomain}/invoices/submission/${proposalData.id}`,
     };
   },
-  email: ({
+  email: async ({
     proposerData,
     proposalData,
     bccRecepients,
@@ -59,7 +59,7 @@ export const fundingRequestTrusteeRejected = {
     proposerData: User;
     proposalData: FundsAllocation;
     bccRecepients: string[];
-  }): IDynamicTemplateArgs[] => {
+  }): Promise<IDynamicTemplateArgs[]> => {
     const emailsToSend: IDynamicTemplateArgs[] = [];
 
     emailsToSend.push({

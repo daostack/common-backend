@@ -46,13 +46,13 @@ export const proposalReported = {
     type: string;
   }): Promise<Record<string, string>> =>
     notifyModerators(reporter, commonData, path, type),
-  email: ({
+  email: async ({
     commonData,
     reporter,
   }: {
     commonData: Common;
     reporter: User;
-  }): IDynamicTemplateArgs[] => [
+  }): Promise<IDynamicTemplateArgs[]> => [
     {
       dest: env.mail.adminMail,
       templateId: EMAIL_TEMPLATE_IDS.CONTENT_REPORTED_ADMIN_EN,

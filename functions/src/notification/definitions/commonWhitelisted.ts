@@ -22,13 +22,13 @@ export const commonWhitelisted = {
       path: `CommonProfile/${commonData.id}`,
     };
   },
-  email: ({
+  email: async ({
     commonData,
     userData,
   }: {
     commonData: Common;
     userData: User;
-  }): IDynamicTemplateArgs[] => {
+  }): Promise<IDynamicTemplateArgs[]> => {
     const emailsToSend: IDynamicTemplateArgs[] = [];
 
     if (userData.email)

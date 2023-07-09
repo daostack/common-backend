@@ -43,7 +43,7 @@ export const subscriptionCanceledByUser = {
       bccRecepients,
     };
   },
-  email: ({
+  email: async ({
     subscription,
     user,
     common,
@@ -53,7 +53,7 @@ export const subscriptionCanceledByUser = {
     user: User;
     common: Common;
     bccRecepients: string[];
-  }): IDynamicTemplateArgs[] => {
+  }): Promise<IDynamicTemplateArgs[]> => {
     const emailsToSend: IDynamicTemplateArgs[] = [];
 
     emailsToSend.push({

@@ -1,4 +1,4 @@
 export * from "./IEvent";
-export * from "./IEventData";
-export * from "./IEventObject";
+export * from "./NotificationDefinition";
+export * from "./EmailDefinitions";
 export * from "./IGetEventsOptions";

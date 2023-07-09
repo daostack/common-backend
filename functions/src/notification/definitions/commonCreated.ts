@@ -14,13 +14,13 @@ export const commonCreated = {
       userData: await userDb.get(commonData.founderId, true),
     };
   },
-  email: ({
+  email: async ({
     commonData,
     userData,
   }: {
     commonData: Common;
     userData: User;
-  }): IDynamicTemplateArgs[] => {
+  }): Promise<IDynamicTemplateArgs[]> => {
     if (commonData?.directParent?.commonId) return [];
 
     const emailsToSend: IDynamicTemplateArgs[] = [];

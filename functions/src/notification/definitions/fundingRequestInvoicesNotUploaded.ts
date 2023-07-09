@@ -111,7 +111,7 @@ export const fundingRequestInvoicesNotUploaded = {
       path: `${env.endpoints.appDomain}/invoices/submission/${proposalData.id}`,
     };
   },
-  email: ({
+  email: async ({
     proposalData,
     proposalFundsRecipient,
     bccRecepients,
@@ -120,7 +120,7 @@ export const fundingRequestInvoicesNotUploaded = {
     proposalFundsRecipient: User;
     proposalData: FundsAllocation;
     bccRecepients: string[];
-  }): IDynamicTemplateArgs[] => {
+  }): Promise<IDynamicTemplateArgs[]> => {
     const emailsToSend: IDynamicTemplateArgs[] = [];
 
     emailsToSend.push({

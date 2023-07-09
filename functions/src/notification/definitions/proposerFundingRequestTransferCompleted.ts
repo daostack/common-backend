@@ -59,7 +59,7 @@ export const proposerFundingRequestTransferCompleted = {
       bccRecepientsHighestCircle,
     };
   },
-  email: ({
+  email: async ({
     commonOwnerData,
     proposalData,
     proposalFundsRecipient,
@@ -71,7 +71,7 @@ export const proposerFundingRequestTransferCompleted = {
     proposalData: FundsAllocation;
     bccRecepientsHighestCircle: string[];
     bccRecepientsAllCommonMembers: string[];
-  }): IDynamicTemplateArgs[] => {
+  }): Promise<IDynamicTemplateArgs[]> => {
     const emailsToSend: IDynamicTemplateArgs[] = [];
 
     emailsToSend.push({

@@ -17,13 +17,13 @@ export const subscriptionCanceledByPaymentFailure = {
       user,
     };
   },
-  email: ({
+  email: async ({
     user,
     common,
   }: {
     user: User;
     common: Common;
-  }): IDynamicTemplateArgs[] => {
+  }): Promise<IDynamicTemplateArgs[]> => {
     const emailsToSend: IDynamicTemplateArgs[] = [];
 
     emailsToSend.push({

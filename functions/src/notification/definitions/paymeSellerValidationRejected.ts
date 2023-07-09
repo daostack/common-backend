@@ -10,7 +10,7 @@ export const paymeSellerValidationRejected = {
       user,
     };
   },
-  email: ({ user }: { user: User }): IDynamicTemplateArgs[] => {
+  email: async ({ user }: { user: User }): Promise<IDynamicTemplateArgs[]> => {
     const emailsToSend: IDynamicTemplateArgs[] = [];
 
     emailsToSend.push({

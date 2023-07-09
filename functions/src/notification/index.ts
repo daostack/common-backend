@@ -3,7 +3,7 @@ import * as functions from "firebase-functions";
 import { commonApp, commonRouter, runTriggerMiddlewares } from "../util";
 import { RUNTIME_OPTIONS } from "../shared/configs";
 import { Notification } from "../shared/interfaces";
-import { processNotification } from "./business";
+import { processEventForEmail } from "./business";
 import { sendEmail, markSeen } from "./controllers";
 
 const notifications = commonRouter();
@@ -24,6 +24,6 @@ export const commonNotificationListener = functions
   .firestore.document("/notification/{id}")
   .onCreate((snap) =>
     runTriggerMiddlewares(async () => {
-      return processNotification(snap.data() as Notification);
+      return processEventForEmail(snap.data() as Notification);
     })
   );

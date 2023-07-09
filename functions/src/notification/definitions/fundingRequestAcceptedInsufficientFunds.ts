@@ -46,7 +46,7 @@ export const fundingRequestAcceptedInsufficientFunds = {
       bccRecepients,
     };
   },
-  email: ({
+  email: async ({
     user,
     proposal,
     common,
@@ -56,7 +56,7 @@ export const fundingRequestAcceptedInsufficientFunds = {
     proposal: FundsAllocation;
     common: Common;
     bccRecepients: string[];
-  }): IDynamicTemplateArgs[] => {
+  }): Promise<IDynamicTemplateArgs[]> => {
     const emailsToSend: IDynamicTemplateArgs[] = [];
 
     emailsToSend.push({

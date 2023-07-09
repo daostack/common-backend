@@ -39,7 +39,7 @@ export const subscriptionPaymentConfirmed = {
       common,
     };
   },
-  email: ({
+  email: async ({
     subscription,
     user,
     card,
@@ -49,7 +49,7 @@ export const subscriptionPaymentConfirmed = {
     user: User;
     card: ICard;
     common: Common;
-  }): IDynamicTemplateArgs[] => {
+  }): Promise<IDynamicTemplateArgs[]> => {
     const emailsToSend: IDynamicTemplateArgs[] = [];
 
     emailsToSend.push({

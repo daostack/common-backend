@@ -10,7 +10,7 @@ export const paymeSellerValidationWarning = {
       user,
     };
   },
-  email: ({ user }: { user: User }): IDynamicTemplateArgs[] => {
+  email: async ({ user }: { user: User }): Promise<IDynamicTemplateArgs[]> => {
     const emailsToSend: IDynamicTemplateArgs[] = [];
 
     if (user.email)
