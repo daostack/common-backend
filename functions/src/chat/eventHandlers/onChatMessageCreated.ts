@@ -1,6 +1,6 @@
 import { EVENT_TYPES } from "../../shared/enums";
 import { IEvent } from "../../shared/interfaces";
-import { isArray } from "lodash";
+import { isString } from "lodash";
 import { chatChannelDb } from "../db/chatChannel";
 import { FieldValue } from "firebase-admin/firestore";
 import { chatMessageDb } from "../db/chatMessage";
@@ -9,10 +9,8 @@ import { updateNewMessageChatChannelUserUniqueStatus } from "../business/newMess
 export const onChatMessageCreated = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.CHAT_MESSAGE_CREATED }
 ) => {
-  const { objectIds } = event;
-  if (isArray(objectIds)) {
-    const [chatChannelId, chatMessageId] = objectIds;
-
+  const { objectId: chatMessageId } = event;
+  if (isString(chatMessageId)) {
     const chatMessage = await chatMessageDb.get(chatMessageId, true);
 
     await chatChannelDb.update(
@@ -28,10 +26,13 @@ export const onChatMessageCreated = async (
           hasImages: !!chatMessage?.images?.length,
         },
       },
-      chatChannelId
+      chatMessage.chatChannelId
     );
 
-    const chatChannel = await chatChannelDb.get(chatChannelId, true);
+    const chatChannel = await chatChannelDb.get(
+      chatMessage.chatChannelId,
+      true
+    );
 
     await Promise.all(
       chatChannel.participants.map(async (participant) => {
