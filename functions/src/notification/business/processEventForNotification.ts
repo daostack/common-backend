@@ -9,16 +9,15 @@ export const processEventForNotification = async (
   const notificationDefinition = eventToNotificationDefnitions[event.type];
 
   if (notificationDefinition) {
-    const notificationData = await notificationDefinition.data(objectId);
-    const userFilter = await notificationDefinition.userFilter(
-      notificationData
-    );
+    const data = await notificationDefinition.data(objectId);
+    const notification = await notificationDefinition.notification(data);
+    const userFilter = await notificationDefinition.userFilter(data);
 
     await notificationDb.add({
       eventType: event.type,
       userFilter,
       seen: [],
-      data: {},
+      data: notification,
     });
   }
 };

@@ -1,0 +1,148 @@
+import { isNil, isArray } from "lodash";
+import { commonsDb } from "../../commons/db/common";
+import { commonFeedDb } from "../../commons/db/commonFeed";
+import { richTextToPlainText } from "../../discussion/business/discussionMessage/utils/textExtractor";
+import { discussionMessageDb, discussionDb } from "../../discussion/db";
+import { proposalsDb } from "../../proposals/db/proposals";
+import { getUserFullName } from "../../reports/utils/getUserFullName";
+import {
+  Common,
+  CommonFeedObject,
+  Discussion,
+  DiscussionMessage,
+  DiscussionMessageOwnerType,
+  NotificationDefinition,
+  User,
+} from "../../shared/interfaces";
+import { userDb } from "../../users/db";
+import { limitRecipients } from "../business/limitRecipients";
+
+interface DiscussionMessageNotificationData {
+  sender?: User;
+  senderType: DiscussionMessageOwnerType;
+  discussionOwner: User;
+  reciever?: User;
+  discussionMessage: DiscussionMessage;
+  commonData: Common;
+  path: string;
+  discussion: Discussion;
+  parentCommonName: string;
+  feedItem?: CommonFeedObject;
+  discussionMessageText: string;
+}
+
+export const discussionMessageCreated: NotificationDefinition = {
+  data: async (
+    messageId: string
+  ): Promise<DiscussionMessageNotificationData> => {
+    const discussionMessage = await discussionMessageDb.getDiscussionMessage(
+      messageId,
+      true
+    );
+    const discussion = await discussionDb.getDiscussion(
+      discussionMessage.discussionId,
+      true
+    );
+    const proposal = await proposalsDb.get(
+      discussionMessage.discussionId,
+      false
+    );
+    const commonId = discussionMessage.commonId || proposal?.data.args.commonId;
+
+    if (isNil(commonId)) throw new Error("commonId not found");
+
+    const common = await commonsDb.get(commonId, true);
+    const parentCommonName = common?.directParent?.commonId
+      ? (await commonsDb.get(common?.directParent?.commonId, true)).name
+      : "";
+
+    const path = discussionMessage.commonId
+      ? `Discussions/${commonId}/${discussionMessage.discussionId}`
+      : `ProposalScreen/${commonId}/${discussionMessage.discussionId}/1`; // 1 is tabIndex of chats in ProposalScreen
+
+    let reciever = undefined;
+
+    const feedItem = await commonFeedDb.get(
+      proposal?.id || discussion.id,
+      commonId,
+      false
+    );
+
+    try {
+      if (discussionMessage.parentId) {
+        const parentMessage = await discussionMessageDb.getDiscussionMessage(
+          discussionMessage.parentId,
+          true
+        );
+        if (parentMessage.ownerType === DiscussionMessageOwnerType.User) {
+          reciever = await userDb.get(parentMessage.ownerId, true);
+        }
+      }
+    } catch (e) {
+      logger.error("reciever not found", { discussionMessage });
+    }
+
+    let discussionMessageText: string = discussionMessage.text ?? "";
+
+    try {
+      const parsedMessage = JSON.parse(discussionMessage.text);
+
+      if (isArray(parsedMessage)) {
+        discussionMessageText = richTextToPlainText(parsedMessage);
+      }
+    } catch (e) {
+      logger.notice("failed to parse discussionMessage.text, using default", {
+        discussionMessage,
+      });
+    }
+
+    return {
+      ...(discussionMessage.ownerType === DiscussionMessageOwnerType.User
+        ? {
+            sender: await userDb.get(discussionMessage.ownerId, true),
+            senderType: DiscussionMessageOwnerType.User,
+          }
+        : {
+            senderType: DiscussionMessageOwnerType.System,
+          }),
+      discussionOwner: await userDb.get(discussion.ownerId, true),
+      reciever,
+      discussionMessage,
+      commonData: await commonsDb.get(commonId, true),
+      path,
+      discussion,
+      parentCommonName,
+      feedItem,
+      discussionMessageText,
+    };
+  },
+  notification: async ({
+    sender,
+    commonData,
+    path,
+  }: DiscussionMessageNotificationData): Promise<Record<string, string>> => ({
+    title: `New comment!`,
+    body: sender
+      ? `The member ${getUserFullName(sender)} commented in "${
+          commonData.name
+        }"`
+      : `The system commented in "${commonData.name}"`,
+    image: commonData.image || "",
+    path,
+  }),
+  userFilter: async ({
+    discussionMessage,
+  }: DiscussionMessageNotificationData) => {
+    const discussionId = discussionMessage.discussionId;
+    const discussion = await discussionDb.getDiscussion(discussionId, true);
+
+    const discussionOwner = discussion?.ownerId;
+    return await limitRecipients(
+      discussionOwner,
+      discussionId,
+      discussionMessage.ownerType === DiscussionMessageOwnerType.User
+        ? discussionMessage.ownerId
+        : undefined
+    );
+  },
+};
