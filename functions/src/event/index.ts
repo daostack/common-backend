@@ -16,7 +16,7 @@ import { eventData } from "./event";
 import { ProposalsCollection } from "../proposals/db/proposals/ProposalsCollection";
 import { IEvent, MemberAdmittance, Proposal } from "../shared/interfaces";
 import { COLLECTIONS, EVENT_TYPES, PROPOSALS } from "../shared/enums";
-import { RUNTIME_OPTIONS } from "../shared/configs";
+import { RUNTIME_OPTIONS, env } from "../shared/configs";
 
 /**
  * COMMON_MEMBER_ADDED contains the common data and not the requestToJoin, so we
@@ -151,6 +151,7 @@ const processEvent = async (event: IEvent): Promise<void> => {
 };
 
 export const commonEventListeners = functions
+  .region(...env.functions.defaultRegion)
   .runWith({ ...RUNTIME_OPTIONS })
   .firestore.document(`/${COLLECTIONS.Events}/{id}`)
   .onCreate((snap) =>

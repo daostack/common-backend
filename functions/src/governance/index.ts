@@ -1,7 +1,7 @@
 import * as functions from "firebase-functions";
 
 import { commonApp, commonRouter } from "../util";
-import { RUNTIME_OPTIONS } from "../shared/configs";
+import { RUNTIME_OPTIONS, env } from "../shared/configs";
 
 import {
   create,
@@ -21,5 +21,6 @@ governanceRouter.post("/update", update);
 governanceRouter.post("/addCommonMembersToProject", addCommonMembersToProject);
 
 export const governanceApp = functions
+  .region(...env.functions.defaultRegion)
   .runWith({ ...RUNTIME_OPTIONS })
   .https.onRequest(commonApp(governanceRouter));
