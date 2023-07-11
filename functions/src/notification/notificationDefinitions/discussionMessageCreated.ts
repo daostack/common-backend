@@ -16,6 +16,9 @@ import {
 } from "../../shared/interfaces";
 import { userDb } from "../../users/db";
 import { limitRecipients } from "../business/limitRecipients";
+import { db } from "../../settings";
+import { SUBCOLLECTIONS } from "../../shared/enums";
+import { Url } from "../../shared/schemas";
 
 interface DiscussionMessageNotificationData {
   sender?: User;
@@ -120,7 +123,18 @@ export const discussionMessageCreated: NotificationDefinition = {
     sender,
     commonData,
     path,
-  }: DiscussionMessageNotificationData): Promise<Record<string, string>> => ({
+    discussionMessage,
+  }: DiscussionMessageNotificationData): Promise<{
+    senderName: string;
+    title: string;
+    body: string;
+    createdAt: Date;
+    avatar: Url;
+    isMention: boolean;
+    isReply: boolean;
+    hasImage: boolean;
+    hasFile: boolean;
+  }> => ({
     title: `New comment!`,
     body: sender
       ? `The member ${getUserFullName(sender)} commented in "${
@@ -136,13 +150,32 @@ export const discussionMessageCreated: NotificationDefinition = {
     const discussionId = discussionMessage.discussionId;
     const discussion = await discussionDb.getDiscussion(discussionId, true);
 
-    const discussionOwner = discussion?.ownerId;
-    return await limitRecipients(
-      discussionOwner,
-      discussionId,
-      discussionMessage.ownerType === DiscussionMessageOwnerType.User
-        ? discussionMessage.ownerId
-        : undefined
+    const commonFeedObject = await commonFeedDb.get(
+      discussion.id,
+      discussion.commonId,
+      true
     );
+
+    const discussionFollowers = (
+      await db
+        .collectionGroup(SUBCOLLECTIONS.FeedItemFollows)
+        .where("feedItemId", "==", commonFeedObject.id)
+        .get()
+    ).docs.map((doc) => doc.data().userId);
+
+    const discussionOwner = discussion?.ownerId;
+
+    return [
+      ...new Set([
+        ...discussionFollowers,
+        ...(await limitRecipients(
+          discussionOwner,
+          discussionId,
+          discussionMessage.ownerType === DiscussionMessageOwnerType.User
+            ? discussionMessage.ownerId
+            : undefined
+        )),
+      ]),
+    ];
   },
 };
