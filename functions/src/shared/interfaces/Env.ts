@@ -31,5 +31,9 @@ export interface Env {
     appDomain: string;
   };
 
+  functions: {
+    defaultRegion: string[];
+  };
+
   secretManagerProject: string;
 }

@@ -1,5 +1,5 @@
 import * as functions from "firebase-functions";
-import { RUNTIME_OPTIONS } from "../shared/configs";
+import { RUNTIME_OPTIONS, env } from "../shared/configs";
 import { commonApp, commonRouter } from "../util";
 
 import triggers from "./triggers";
@@ -49,6 +49,7 @@ commonsRouter.post("/accept-rules", acceptRules);
 commonsRouter.get("/:commonId/pinned-feed-items", getPinnedFeedItems);
 
 export const commonsApp = functions
+  .region(...env.functions.defaultRegion)
   .runWith({ ...RUNTIME_OPTIONS })
   .https.onRequest(commonApp(commonsRouter));
 
