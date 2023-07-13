@@ -13,13 +13,7 @@ export const getFeedItems = async (
 ) => {
   await responseExecutor(
     async () => {
-      const {
-        commonId,
-        startAfter,
-        limit,
-        userId,
-        includeSubCommonsFeedItems,
-      } = await object({
+      const { commonId, startAfter, limit, userId } = await object({
         commonId: string().uuid().required(),
         startAfter: string().optional(),
         limit: number().optional(),
@@ -30,8 +24,10 @@ export const getFeedItems = async (
         commonId: req.params?.commonId,
         startAfter: req.query?.startAfter,
         limit: req.query?.limit,
-        includeSubCommonsFeedItems: req.query?.includeSubCommonsFeedItems,
       });
+
+      const includeSubCommonsFeedItems =
+        req.query?.includeSubCommonsFeedItems === "true";
 
       let startAfterTimestamp;
 

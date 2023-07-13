@@ -1,4 +1,4 @@
-import { Timestamp, FieldPath } from "firebase-admin/firestore";
+import { Timestamp } from "firebase-admin/firestore";
 import { CommonFeedObject } from "../../shared/interfaces";
 import { CommonFeedSubcollection } from "../db/commonFeed/CommonFeedSubcollection";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
@@ -49,13 +49,9 @@ export const getFeedItems = async ({
   }
 
   query = includeSubCommonsFeedItems
-    ? db.collectionGroup(SUBCOLLECTIONS.CommonFeed).where(
-        FieldPath.documentId(),
-        "in",
-        [...directSubcommonsIds, commonId].map(
-          (id) => `${COLLECTIONS.Commons}/${id}/${SUBCOLLECTIONS.CommonFeed}`
-        )
-      )
+    ? db
+        .collectionGroup(SUBCOLLECTIONS.CommonFeed)
+        .where("commonId", "in", [...directSubcommonsIds, commonId])
     : CommonFeedSubcollection(commonId);
 
   query = query.where("isDeleted", "==", false).orderBy("updatedAt", "desc");

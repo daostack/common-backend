@@ -12,6 +12,7 @@ export const add = async (
     CommonFeedObject,
     | keyof Omit<BaseEntity, "createdAt">
     | keyof Omit<SoftDeleteEntity, "deletedAt">
+    | "commonId"
   >,
   commonId: string
 ) => {
@@ -21,6 +22,7 @@ export const add = async (
 
   const commonFeedObjectDoc: CommonFeedObject = {
     ...commonFeedObject,
+    commonId,
     isDeleted: false,
     createdAt: Timestamp.now(),
     updatedAt: Timestamp.now(),

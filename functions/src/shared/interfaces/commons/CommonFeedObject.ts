@@ -14,6 +14,7 @@ export enum FeedObjectTypes {
 
 export interface CommonFeedObject extends BaseEntity, SoftDeleteEntity {
   userId: string;
+  commonId: string;
   data: Record<string, unknown> & {
     type: FeedObjectTypes;
     id: string;
