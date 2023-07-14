@@ -1,17 +1,21 @@
-import { Notification } from "../../shared/interfaces";
+import { IEvent } from "../../shared/interfaces";
 import { eventToEmailDefinitions } from "./eventToEmailDefinitions";
 import { sendMailDynamicTemplate } from "../utils/mailer";
+import { isNil } from "lodash";
 
-export const processEventForEmail = async (notification: Notification) => {
-  const definition = eventToEmailDefinitions[notification.eventType];
+export const processEventForEmail = async (event: IEvent) => {
+  const definition = eventToEmailDefinitions[event.type];
 
   if (!definition?.data) {
     throw Error(
-      `Not found data method for notification on event type "${notification.eventType}".`
+      `Not found data method for notification on event type "${event.type}".`
     );
   }
+  if (isNil(event.objectId)) {
+    throw Error(`Not found objectId for event type "${event.type}".`);
+  }
 
-  const emailData = await definition.data(notification.id);
+  const emailData = await definition.data(event.objectId);
 
   // handling email sending separately  from notifications because we don't want to send as many emails as userFilter.length
   if (definition.email) {
