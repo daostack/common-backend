@@ -19,8 +19,9 @@ import { limitRecipients } from "../business/limitRecipients";
 import { db } from "../../settings";
 import { SUBCOLLECTIONS } from "../../shared/enums";
 import { Url } from "../../shared/schemas";
+import { Timestamp } from "firebase-admin/firestore";
 
-interface DiscussionMessageNotificationData {
+export interface DiscussionMessageNotificationData {
   sender?: User;
   senderType: DiscussionMessageOwnerType;
   discussionOwner: User;
@@ -128,20 +129,23 @@ export const discussionMessageCreated: NotificationDefinition = {
     senderName: string;
     title: string;
     body: string;
-    createdAt: Date;
+    createdAt: Timestamp;
     avatar: Url;
-    isMention: boolean;
+    mentions: string[];
     isReply: boolean;
     hasImage: boolean;
     hasFile: boolean;
+    path: string;
   }> => ({
-    title: `New comment!`,
-    body: sender
-      ? `The member ${getUserFullName(sender)} commented in "${
-          commonData.name
-        }"`
-      : `The system commented in "${commonData.name}"`,
-    image: commonData.image || "",
+    senderName: !isNil(sender) ? getUserFullName(sender) : "",
+    title: commonData.name,
+    body: discussionMessage.text,
+    createdAt: discussionMessage.createdAt,
+    avatar: sender?.photoURL,
+    mentions: discussionMessage.mentions,
+    isReply: !isNil(discussionMessage.parentId),
+    hasImage: !!discussionMessage.images?.length,
+    hasFile: !!discussionMessage.files?.length,
     path,
   }),
   userFilter: async ({

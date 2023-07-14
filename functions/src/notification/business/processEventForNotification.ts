@@ -17,7 +17,7 @@ export const processEventForNotification = async (
       eventType: event.type,
       userFilter,
       seen: [],
-      data: notification,
+      data: { ...notification, id: objectId },
     });
   }
 };
