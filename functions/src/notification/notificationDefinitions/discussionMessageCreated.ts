@@ -60,10 +60,6 @@ export const discussionMessageCreated: NotificationDefinition = {
       ? (await commonsDb.get(common?.directParent?.commonId, true)).name
       : "";
 
-    const path = discussionMessage.commonId
-      ? `Discussions/${commonId}/${discussionMessage.discussionId}`
-      : `ProposalScreen/${commonId}/${discussionMessage.discussionId}/1`; // 1 is tabIndex of chats in ProposalScreen
-
     let reciever = undefined;
 
     const feedItem = await commonFeedDb.get(
@@ -71,6 +67,8 @@ export const discussionMessageCreated: NotificationDefinition = {
       commonId,
       false
     );
+
+    const path = `inbox?item=${feedItem?.id}&message=${discussionMessage.id}}`;
 
     try {
       if (discussionMessage.parentId) {
