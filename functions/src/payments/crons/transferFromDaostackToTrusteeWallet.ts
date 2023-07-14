@@ -1,5 +1,5 @@
 import * as functions from "firebase-functions";
-import {} from "../../shared/configs";
+import { env } from "../../shared/configs";
 import { getSellers } from "../providers/payme/payOut/getSellers";
 import { transferFunds } from "../providers/payme/payOut/transferFunds";
 import {
@@ -9,8 +9,9 @@ import {
 import { ITransferFundsRequest } from "../../shared/interfaces";
 import { CURRENCIES } from "../../shared/enums";
 
-export const transferFromDaostackToTrusteeWallet = functions.pubsub
-  .schedule("0 0 * * *") // every day at 00:00
+export const transferFromDaostackToTrusteeWallet = functions
+  .region(...env.functions.defaultRegion)
+  .pubsub.schedule("0 0 * * *") // every day at 00:00
   .onRun(async () => {
     const [DAOstack] = (
       await getSellers({ seller_payme_id: [await getSellerStoreKey()] })

@@ -20,4 +20,9 @@ export interface User extends Omit<BaseEntity, "id"> {
   roles?: USER_ROLES[];
 
   inboxCounter?: number;
+
+  token?: {
+    mobile?: string;
+    web?: string;
+  };
 }

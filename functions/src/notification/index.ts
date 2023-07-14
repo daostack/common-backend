@@ -1,7 +1,7 @@
 import * as functions from "firebase-functions";
 
 import { commonApp, commonRouter, runTriggerMiddlewares } from "../util";
-import { RUNTIME_OPTIONS } from "../shared/configs";
+import { RUNTIME_OPTIONS, env } from "../shared/configs";
 import { IEvent, Notification } from "../shared/interfaces";
 import { processEventForEmail } from "./business";
 import { sendEmail, markSeen } from "./controllers";
@@ -17,10 +17,12 @@ const options = {
   unauthenticatedRoutes: ["/send-email"],
 };
 export const notificationsApp = functions
+  .region(...env.functions.defaultRegion)
   .runWith({ ...RUNTIME_OPTIONS })
   .https.onRequest(commonApp(notifications, options));
 
 export const commonNotificationListener = functions
+  .region(...env.functions.defaultRegion)
   .runWith({ ...RUNTIME_OPTIONS })
   .firestore.document("/notification/{id}")
   .onCreate((snap) =>

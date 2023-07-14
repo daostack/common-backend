@@ -1,6 +1,6 @@
 import * as functions from "firebase-functions";
 
-import { RUNTIME_OPTIONS } from "../shared/configs";
+import { RUNTIME_OPTIONS, env } from "../shared/configs";
 import {
   create as createVote,
   update as updateVote,
@@ -35,6 +35,7 @@ proposalsRouter.get(
 );
 
 export const proposalsApp = functions
+  .region(...env.functions.defaultRegion)
   .runWith({ ...RUNTIME_OPTIONS })
   .https.onRequest(commonApp(proposalsRouter));
 

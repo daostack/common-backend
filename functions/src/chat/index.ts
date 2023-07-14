@@ -1,5 +1,5 @@
 import * as functions from "firebase-functions";
-import { RUNTIME_OPTIONS } from "../shared/configs";
+import { RUNTIME_OPTIONS, env } from "../shared/configs";
 import { commonApp, commonRouter } from "../util";
 
 import {
@@ -39,6 +39,7 @@ chatRouter.post("/channel/:channelId/seen", markChatChannelSeen);
 chatRouter.delete("/message/:messageId", deleteChatMessage);
 
 export const chatApp = functions
+  .region(...env.functions.defaultRegion)
   .runWith({ ...RUNTIME_OPTIONS })
   .https.onRequest(commonApp(chatRouter));
 
