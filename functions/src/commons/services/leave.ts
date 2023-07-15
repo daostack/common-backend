@@ -17,6 +17,8 @@ import {
   checkLeaveCommonErrors,
   LEAVE_COMMON_ERRORS,
 } from "../business/checkLeaveCommonErrors";
+import { getAllSubCommonIdsByCommonId } from "../business/getAllSubcommonsByCommonId";
+import { unfollowByCommonIds } from "../business/unfollowByCommonIds";
 
 /**
  * Leave the common
@@ -81,6 +83,10 @@ export const leave = async (payload: LeaveCommonPayload) => {
   for await (const sub of userSubs) {
     await cancelSubscription(sub, SUBSCRIPTION_STATUS.CanceledByUser);
   }
+
+  const subcommonIds = await getAllSubCommonIdsByCommonId(commonId);
+
+  await unfollowByCommonIds(userId, subcommonIds);
 
   // remove member from common
   await removeCommonMember(common, userId);
