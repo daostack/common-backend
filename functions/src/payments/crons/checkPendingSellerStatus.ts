@@ -7,6 +7,7 @@ import { Timestamp } from "firebase-admin/firestore";
 import { BankAccountDetailsDb } from "../../payments/db/bankAccountDetails";
 import { createEvent } from "../../util/db";
 import { num } from "../../util/helpers";
+import { env } from "../../shared/configs";
 
 export const checkPendingSellerStatus = async () => {
   const sellers = await sellerDb.getMany({ status: SELLER_STATUSES.PENDING });
@@ -85,6 +86,7 @@ export const checkPendingSellerStatus = async () => {
   }
 };
 
-export const checkPendingSellerStatusCron = functions.pubsub
-  .schedule("15 1 * * *") // every day at 01:15
+export const checkPendingSellerStatusCron = functions
+  .region(...env.functions.defaultRegion)
+  .pubsub.schedule("15 1 * * *") // every day at 01:15
   .onRun(checkPendingSellerStatus);

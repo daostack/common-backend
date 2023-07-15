@@ -1,7 +1,7 @@
 import * as functions from "firebase-functions";
 
 import { commonApp, commonRouter } from "../util";
-import { RUNTIME_OPTIONS } from "../shared/configs";
+import { RUNTIME_OPTIONS, env } from "../shared/configs";
 import {
   paymeRouter,
   payOutDocsRouter,
@@ -16,6 +16,7 @@ payments.use("/payout-docs", payOutDocsRouter);
 payments.use("/bank-account-details", bankAccountDetailsRouter);
 
 export const paymentsApp = functions
+  .region(...env.functions.defaultRegion)
   .runWith({ ...RUNTIME_OPTIONS })
   .https.onRequest(
     commonApp(payments, {

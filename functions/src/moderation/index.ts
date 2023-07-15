@@ -1,7 +1,7 @@
 import * as functions from "firebase-functions";
 
 import { commonApp, commonRouter } from "../util";
-import { RUNTIME_OPTIONS } from "../shared/configs";
+import { RUNTIME_OPTIONS, env } from "../shared/configs";
 import { responseExecutor } from "../util/responseExecutor";
 import { reportContent } from "./business/reportContent";
 import { showContent } from "./business/showContent";
@@ -75,6 +75,7 @@ router.post(
 );
 
 export const moderationApp = functions
+  .region(...env.functions.defaultRegion)
   .runWith({ ...RUNTIME_OPTIONS })
   .https.onRequest(
     commonApp(router, {
