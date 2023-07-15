@@ -1,0 +1,40 @@
+import { commonsDb } from "../../commons/db/common";
+import { getUserFullName } from "../../reports/utils/getUserFullName";
+import { env } from "../../shared/configs";
+import { EMAIL_TEMPLATE_IDS } from "../../shared/enums";
+import { User, IDynamicTemplateArgs, Common } from "../../shared/interfaces";
+import { userDb } from "../../users/db";
+import { getCommonLink } from "../../util/getCommonLink";
+
+export const commonWhitelisted = {
+  data: async (commonId: string) => {
+    const commonData = await commonsDb.get(commonId, true);
+    return {
+      commonData,
+      userData: await userDb.get(commonData.founderId, true),
+    };
+  },
+  email: async ({
+    commonData,
+    userData,
+  }: {
+    commonData: Common;
+    userData: User;
+  }): Promise<IDynamicTemplateArgs[]> => {
+    const emailsToSend: IDynamicTemplateArgs[] = [];
+
+    if (userData.email)
+      emailsToSend.push({
+        dest: userData.email,
+        templateId: EMAIL_TEMPLATE_IDS.COMMON_FEATURED_USER_EN,
+        dynamicTemplateData: {
+          commonName: commonData.name,
+          commonLink: getCommonLink(commonData.id),
+          userName: getUserFullName(userData),
+          fromEmail: env.mail.sender,
+        },
+      });
+
+    return emailsToSend;
+  },
+};

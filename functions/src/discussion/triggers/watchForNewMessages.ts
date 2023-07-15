@@ -1,5 +1,5 @@
 import * as functions from "firebase-functions";
-import { RUNTIME_OPTIONS } from "../../shared/configs";
+import { RUNTIME_OPTIONS, env } from "../../shared/configs";
 import { COLLECTIONS, EVENT_TYPES } from "../../shared/enums";
 import { createEvent } from "../../util/db";
 import {
@@ -13,6 +13,7 @@ import { runTriggerMiddlewares } from "../../util";
 import { discussionDb } from "../db";
 
 export const watchForNewMessages = functions
+  .region(...env.functions.defaultRegion)
   .runWith({ ...RUNTIME_OPTIONS })
   .firestore.document(`/${COLLECTIONS.DiscussionMessage}/{id}`)
   .onCreate((snap) =>

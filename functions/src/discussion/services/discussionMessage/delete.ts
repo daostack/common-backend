@@ -1,6 +1,8 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { discussionDb, discussionMessageDb } from "../../db";
 import { discussionMessageCollection } from "../../db/discussionMessage";
+import { db } from "../../../settings";
+import { COLLECTIONS } from "../../../shared/enums";
 
 export const deleteDiscussionMessageService = async ({
   discussionId,
@@ -31,4 +33,13 @@ export const deleteDiscussionMessageService = async ({
   await discussionDb.updateDiscussion(discussionId, {
     lastMessage: lastMessageTimestamp,
   });
+
+  await Promise.all(
+    (
+      await db
+        .collection(COLLECTIONS.Notification)
+        .where("data.id", "==", messageId)
+        .get()
+    ).docs.map(async (doc) => doc.ref.delete())
+  );
 };

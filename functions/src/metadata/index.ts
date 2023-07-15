@@ -29,6 +29,7 @@ if (
 }
 
 export const metadataApp = functions
+  .region(...env.functions.defaultRegion)
   .runWith({ ...RUNTIME_OPTIONS })
   .https.onRequest(
     commonApp(metadataRouter, {

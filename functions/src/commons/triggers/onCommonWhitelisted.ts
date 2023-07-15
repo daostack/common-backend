@@ -1,6 +1,6 @@
 import * as functions from "firebase-functions";
 import { createEvent, runTriggerMiddlewares } from "../../util";
-import { RUNTIME_OPTIONS } from "../../shared/configs";
+import { RUNTIME_OPTIONS, env } from "../../shared/configs";
 import {
   COLLECTIONS,
   COMMON_REGISTERED,
@@ -8,6 +8,7 @@ import {
 } from "../../shared/enums";
 
 export const onCommonWhitelisted = functions
+  .region(...env.functions.defaultRegion)
   .runWith({ ...RUNTIME_OPTIONS })
   .firestore.document(`/${COLLECTIONS.Commons}/{id}`)
   .onUpdate((update) =>

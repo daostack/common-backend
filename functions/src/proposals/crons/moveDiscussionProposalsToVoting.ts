@@ -8,6 +8,7 @@ import { isExpired } from "../business";
 import { db } from "../../settings";
 import dayjs from "dayjs";
 import { Timestamp } from "firebase-admin/firestore";
+import { env } from "../../shared/configs";
 
 export const moveDiscussionProposalsToVotingCb = async () => {
   const proposals = await genericWhere<Proposal>(ProposalsCollection, {
@@ -34,6 +35,7 @@ export const moveDiscussionProposalsToVotingCb = async () => {
   );
 };
 
-export const moveDiscussionProposalsToVoting = functions.pubsub
-  .schedule("*/5 * * * *") // every 5 min
+export const moveDiscussionProposalsToVoting = functions
+  .region(...env.functions.defaultRegion)
+  .pubsub.schedule("*/5 * * * *") // every 5 min
   .onRun(moveDiscussionProposalsToVotingCb);

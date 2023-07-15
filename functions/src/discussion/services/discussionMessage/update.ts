@@ -4,6 +4,7 @@ import { isCommonMember } from "../../../commons/business";
 import { UpdateDiscussionMessage } from "../../../shared/schemas";
 import { discussionDb, discussionMessageDb } from "../../db";
 import { discussionMessageCollection } from "../../db/discussionMessage";
+import { updateDiscussionMessageNotification } from "../../../notification/business/updateDiscussionMessageNotification";
 
 export const updateDiscussionMessageService = async (
   payload: UpdateDiscussionMessage,
@@ -40,4 +41,6 @@ export const updateDiscussionMessageService = async (
       lastMessage: Timestamp.fromDate(new Date()),
     });
   }
+
+  await updateDiscussionMessageNotification(payload.discussionMessageId);
 };

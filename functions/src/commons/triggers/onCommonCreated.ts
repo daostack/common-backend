@@ -1,7 +1,7 @@
 import { DocumentData, Timestamp } from "firebase-admin/firestore";
 import * as functions from "firebase-functions";
 import { createDiscussionService } from "../../discussion/services";
-import { RUNTIME_OPTIONS } from "../../shared/configs";
+import { RUNTIME_OPTIONS, env } from "../../shared/configs";
 import { COLLECTIONS, DISCUSSION_PREDEFINED_TYPES } from "../../shared/enums";
 import { Common, CreateDiscussionPayload } from "../../shared/interfaces";
 import { commonsDb } from "../db/common";
@@ -10,6 +10,7 @@ import { createSystemMessagesOnCommonCreated } from "../business/createSystemMes
 import { runTriggerMiddlewares } from "../../util";
 
 export const onCommonCreated = functions
+  .region(...env.functions.defaultRegion)
   .runWith({ ...RUNTIME_OPTIONS })
   .firestore.document(`/${COLLECTIONS.Commons}/{id}`)
   .onCreate((snap) =>
