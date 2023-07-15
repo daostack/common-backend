@@ -7,19 +7,23 @@ export const unfollowByCommonIds = async (
   userId: string,
   commonIds: string[]
 ) => {
-  const feedItemFollows = (
+  const feedItemFollowsRefs = (
     await db
       .collectionGroup(SUBCOLLECTIONS.FeedItemFollows)
       .where("userId", "==", userId)
       .where("commonId", "in", commonIds)
       .get()
-  ).docs.map((doc) => doc.data() as FeedItemFollow);
+  ).docs;
 
-  if (feedItemFollows?.length) {
+  const feedItemFollowsData = feedItemFollowsRefs.map(
+    (doc) => doc.data() as FeedItemFollow
+  );
+
+  if (feedItemFollowsRefs?.length) {
     // get inbox items and commonFeedObjects document references by feedItemFollow id
     const inboxItemDocRefs = (
       await Promise.all(
-        feedItemFollows.map(
+        feedItemFollowsData.map(
           async (feedItemFollow) =>
             (
               await db
@@ -33,7 +37,7 @@ export const unfollowByCommonIds = async (
 
     const commonFeedObjectDocRefs = (
       await Promise.all(
-        feedItemFollows.map(
+        feedItemFollowsData.map(
           async (feedItemFollow) =>
             (
               await db
@@ -48,7 +52,11 @@ export const unfollowByCommonIds = async (
     ).filter(isDefined);
 
     // Get all the document references
-    const allDocRefs = [...inboxItemDocRefs, ...commonFeedObjectDocRefs];
+    const allDocRefs = [
+      ...inboxItemDocRefs,
+      ...commonFeedObjectDocRefs,
+      ...feedItemFollowsRefs.map((doc) => doc.ref),
+    ];
 
     // Create batches
     const batches = createDeleteBatches(allDocRefs);
