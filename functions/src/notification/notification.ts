@@ -35,6 +35,7 @@ import { deleteCommonProposalCreated } from "./definitions/deleteCommonProposalC
 import { createCircleProposalCreated } from "./definitions/createCircleProposalCreated";
 import { removeCircleProposalCreated } from "./definitions/removeCircleProposalCreated";
 import { surveyCreated } from "./definitions/surveyCreated";
+import { chatMessageCreated } from "./definitions/chatMessageCreated";
 
 export const notifyData: Record<string, IEventObject> = {
   [EVENT_TYPES.COMMON_CREATED]: commonCreated,
@@ -75,4 +76,5 @@ export const notifyData: Record<string, IEventObject> = {
   [EVENT_TYPES.CREATE_CIRCLE_PROPOSAL_CREATED]: createCircleProposalCreated,
   [EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_CREATED]: removeCircleProposalCreated,
   [EVENT_TYPES.SURVEY_CREATED]: surveyCreated,
+  [EVENT_TYPES.CHAT_MESSAGE_CREATED]: chatMessageCreated,
 };

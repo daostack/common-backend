@@ -11,7 +11,7 @@ export const sendChatMessage = async (
   await createEvent({
     type: EVENT_TYPES.CHAT_MESSAGE_CREATED,
     userId: chatMessageData.ownerId,
-    objectIds: [chatMessage.chatChannelId, chatMessage.id],
+    objectId: chatMessage.id,
   });
 
   return chatMessage;
