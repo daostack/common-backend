@@ -43,7 +43,7 @@
     "express": "^4.17.1",
     "express-pino-logger": "^7.0.0",
     "firebase": "^9.22.2",
-    "firebase-admin": "^11.9.0",
+    "firebase-admin": "^11.10.1",
     "firebase-functions": "^4.4.1",
     "google-libphonenumber": "^3.2.32",
     "json2csv": "^5.0.7",
