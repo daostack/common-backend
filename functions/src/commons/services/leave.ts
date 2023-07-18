@@ -86,7 +86,9 @@ export const leave = async (payload: LeaveCommonPayload) => {
 
   const subcommonIds = await getAllSubCommonIdsByCommonId(commonId);
 
-  await unfollowByCommonIds(userId, subcommonIds);
+  if (subcommonIds?.length) {
+    await unfollowByCommonIds(userId, subcommonIds);
+  }
 
   // remove member from common
   await removeCommonMember(common, userId);
