@@ -3,9 +3,12 @@ import { RUNTIME_OPTIONS, env } from "../../shared/configs";
 import { COLLECTIONS, SUBCOLLECTIONS } from "../../shared/enums";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
-import { CommonFeedObject } from "../../shared/interfaces";
+import { Common, CommonFeedObject } from "../../shared/interfaces";
 import { inboxItemDb } from "../../users/db/inbox";
 import { runTriggerMiddlewares } from "../../util";
+import { commonFeedDb } from "../db/commonFeed";
+import { commonsDb } from "../db/common";
+import { Timestamp } from "firebase-admin/firestore";
 
 export const onCommonFeedUpdated = functions
   .region(...env.functions.defaultRegion)
@@ -32,6 +35,19 @@ async function updateDependentUpdatedAts(
   const currFeedItem = update.after.data() as CommonFeedObject;
   if (currFeedItem.updatedAt === prevFeedItem.updatedAt) return;
 
+  const promises: Promise<any>[] = [];
+  promises.push(updateFeedItemAndInbox(commonId, feedItemId, currFeedItem));
+
+  const common = await commonsDb.get(commonId, true);
+  promises.push(updateParentProjectFeedItem(common, currFeedItem));
+  await Promise.all(promises);
+}
+
+async function updateFeedItemAndInbox(
+  commonId: string,
+  feedItemId: string,
+  currFeedItem: CommonFeedObject
+) {
   const commonMembers = await CommonMembersSubcollectionDb.getMany({
     commonId,
   });
@@ -61,4 +77,34 @@ async function updateDependentUpdatedAts(
       }
     })
   );
+}
+
+async function updateParentProjectFeedItem(
+  common: Common,
+  currFeedItem: CommonFeedObject
+) {
+  if (common.directParent?.commonId) {
+    const parentCommon = await commonsDb.get(
+      common.directParent.commonId,
+      true
+    );
+    const parentProjectFeedItem = await commonFeedDb.get(
+      common.id,
+      parentCommon.id,
+      true
+    );
+    await commonFeedDb.update(
+      {
+        updatedAt: Timestamp.fromMillis(
+          Math.max(
+            currFeedItem.updatedAt.toMillis(),
+            parentProjectFeedItem.updatedAt.toMillis()
+          )
+        ),
+      },
+      common.id,
+      parentCommon.id,
+      false
+    );
+  }
 }
