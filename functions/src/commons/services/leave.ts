@@ -84,7 +84,7 @@ export const leave = async (payload: LeaveCommonPayload) => {
     await cancelSubscription(sub, SUBSCRIPTION_STATUS.CanceledByUser);
   }
 
-  const subcommonIds = await getAllSubCommonIdsByCommonId(commonId);
+  const subcommonIds = await getAllSubCommonIdsByCommonId(commonId, [commonId]);
 
   if (subcommonIds?.length) {
     await unfollowByCommonIds(userId, subcommonIds);
