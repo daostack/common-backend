@@ -13,6 +13,7 @@ export interface ChatMessageNotificationData {
   senderName: string;
   createdAt: Timestamp;
   senderAvatar: Link;
+  title: string;
   chatMessage: ChatMessage;
   chatChannel: ChatChannel;
 }
@@ -30,6 +31,7 @@ export const chatMessageCreated: NotificationDefinition = {
       senderName: chatMessage.ownerName,
       createdAt: chatMessage.createdAt,
       senderAvatar: chatMessage.ownerAvatar,
+      title: chatMessage.text,
       chatChannel,
       chatMessage,
     };
@@ -38,15 +40,18 @@ export const chatMessageCreated: NotificationDefinition = {
     isDm,
     senderName,
     createdAt,
+    title,
     senderAvatar,
   }: ChatMessageNotificationData): Promise<{
     isDm: boolean;
     senderName: string;
     createdAt: Timestamp;
     senderAvatar: Link;
+    title: string;
   }> => ({
     isDm,
     senderName,
+    title,
     createdAt,
     senderAvatar,
   }),
