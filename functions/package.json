@@ -39,7 +39,7 @@
     "@sendgrid/mail": "^7.7.0",
     "axios": "^1.4.0",
     "cors": "^2.8.5",
-    "dayjs": "^1.11.8",
+    "dayjs": "^1.11.9",
     "express": "^4.17.1",
     "express-pino-logger": "^7.0.0",
     "firebase": "^9.22.2",
