@@ -6,6 +6,11 @@ import { isNil } from "lodash";
 export const processEventForEmail = async (event: IEvent) => {
   const definition = eventToEmailDefinitions[event.type];
 
+  if (isNil(definition)) {
+    logger.notice(`Not found definition for event type "${event.type}".`);
+    return;
+  }
+
   if (!definition?.data) {
     throw Error(
       `Not found data method for notification on event type "${event.type}".`
