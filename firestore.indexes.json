@@ -589,6 +589,24 @@
       ]
     },
     {
+      "collectionGroup": "commonFeedObjectUserUnique",
+      "queryScope": "COLLECTION_GROUP",
+      "fields": [
+        {
+          "fieldPath": "feedObjectId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "commonId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "userId",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "chatChannelUserUnique",
       "queryScope": "COLLECTION_GROUP",
       "fields": [
@@ -613,6 +631,20 @@
         {
           "fieldPath": "updatedAt",
           "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "feedItemFollows",
+      "queryScope": "COLLECTION_GROUP",
+      "fields": [
+        {
+          "fieldPath": "userId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "commonId",
+          "order": "ASCENDING"
         }
       ]
     }
@@ -682,6 +714,16 @@
         {
           "order": "ASCENDING",
           "queryScope": "COLLECTION_GROUP"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "inbox",
+      "fieldPath": "itemId",
+      "indexes": [
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION"
         }
       ]
     }

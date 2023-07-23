@@ -1,9 +1,7 @@
 import * as functions from "firebase-functions";
 
-import { commonApp, commonRouter, runTriggerMiddlewares } from "../util";
+import { commonApp, commonRouter } from "../util";
 import { RUNTIME_OPTIONS, env } from "../shared/configs";
-import { INotificationModel } from "../shared/interfaces";
-import { processNotification } from "./business";
 import { sendEmail, markSeen } from "./controllers";
 
 const notifications = commonRouter();
@@ -19,13 +17,3 @@ export const notificationsApp = functions
   .region(...env.functions.defaultRegion)
   .runWith({ ...RUNTIME_OPTIONS })
   .https.onRequest(commonApp(notifications, options));
-
-export const commonNotificationListener = functions
-  .region(...env.functions.defaultRegion)
-  .runWith({ ...RUNTIME_OPTIONS })
-  .firestore.document("/notification/{id}")
-  .onCreate((snap) =>
-    runTriggerMiddlewares(async () => {
-      return processNotification(snap.data() as INotificationModel);
-    })
-  );

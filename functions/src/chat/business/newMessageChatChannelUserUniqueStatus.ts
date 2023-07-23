@@ -43,6 +43,7 @@ export const updateNewMessageChatChannelUserUniqueStatus = async (
         return await chatChannelUserStatusDb.add({
           chatChannelId: chatMessage.chatChannelId,
           lastSeenChatMessageId: chatMessage.id,
+          seenAt: chatMessage.createdAt,
           notSeenCount: 0,
           userId,
           seenOnce: true,

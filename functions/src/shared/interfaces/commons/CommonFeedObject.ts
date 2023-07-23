@@ -6,6 +6,7 @@ import { DiscussionMessageOwnerType } from "../discussions";
 export enum FeedObjectTypes {
   Proposal = "Proposal",
   Discussion = "Discussion",
+  Project = "Project",
   PayIn = "PayIn",
   ProjectCreation = "ProjectCreation",
   JoinCommon = "JoinCommon",
