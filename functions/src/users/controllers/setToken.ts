@@ -25,9 +25,12 @@ export const setToken = async (
           userId: string().required(),
           token: string().required(),
           authCode: string().required(),
-          platform: string().oneOf(["mobile", "web"]).required(),
         })
-        .validate({ token: req?.body?.token, userId: req?.user.uid });
+        .validate({
+          token: req?.body?.token,
+          authCode: req?.body?.authCode,
+          userId: req?.user.uid,
+        });
 
       try {
         const oAuth2Client = new OAuth2Client(
