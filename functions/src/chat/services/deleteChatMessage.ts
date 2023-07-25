@@ -41,16 +41,18 @@ export const deleteChatMessage = async (chatMessageId: string) => {
         ownerName: currentLastMessage.ownerName,
         ownerAvatar: currentLastMessage.ownerAvatar,
       };
+      chatChannelUpdate.updatedAt = currentLastMessage.createdAt;
     } else {
       chatChannelUpdate.lastMessage =
         FieldValue.delete() as unknown as undefined;
     }
+    chatChannelUpdate.updatedAt = chatChannel.createdAt;
   }
 
   await chatChannelDb.update(
     chatChannelUpdate,
     chatMessage.chatChannelId,
-    true
+    false
   );
 
   await Promise.all(
