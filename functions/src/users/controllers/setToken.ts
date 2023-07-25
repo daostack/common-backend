@@ -1,9 +1,11 @@
 import { responseExecutor } from "../../util/responseExecutor";
 import { NextFunction, Request, Response } from "express";
-import { UnauthorizedError } from "../../util";
+import { CommonError, UnauthorizedError } from "../../util";
 import { object, string } from "yup";
-import { getAuth } from "firebase-admin/auth";
+import { config } from "firebase-functions";
 import { userDb } from "../db";
+import { isNil } from "lodash";
+import { OAuth2Client } from "google-auth-library";
 
 export const setToken = async (
   req: Request,
@@ -12,36 +14,40 @@ export const setToken = async (
 ) => {
   await responseExecutor(
     async () => {
+      const currentUser = await userDb.get(req.user.uid, true);
+
+      if (!isNil(currentUser?.refreshToken)) {
+        throw new CommonError("Use refresh");
+      }
+
       const validatedData = await object()
         .shape({
           userId: string().required(),
           token: string().required(),
+          authCode: string().required(),
           platform: string().oneOf(["mobile", "web"]).required(),
         })
         .validate({ token: req?.body?.token, userId: req?.user.uid });
 
       try {
-        const { uid } = await getAuth().verifyIdToken(
-          validatedData.token,
-          true
+        const oAuth2Client = new OAuth2Client(
+          config().google.clientid,
+          config().google.clientsecret
         );
 
-        if (validatedData.userId !== req.user?.uid || uid !== req.user?.uid) {
-          throw new UnauthorizedError();
+        await oAuth2Client.verifyIdToken({
+          idToken: validatedData.token,
+        });
+
+        const { tokens } = await oAuth2Client.getToken(validatedData.authCode);
+
+        if (isNil(tokens.refresh_token)) {
+          throw new CommonError("refresh_token not found");
         }
 
-        const update = {
-          token: {
-            ...(validatedData.platform === "mobile" && {
-              mobile: validatedData.token,
-            }),
-            ...(validatedData.platform === "web" && {
-              web: validatedData.token,
-            }),
-          },
-        };
-
-        await userDb.update(validatedData.userId, update);
+        await userDb.update(validatedData.userId, {
+          refreshToken: tokens.refresh_token,
+        });
       } catch (error) {
         logger.error(error);
         throw new UnauthorizedError();
