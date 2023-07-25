@@ -7,7 +7,7 @@ import { userDb } from "../db";
 import { isNil } from "lodash";
 import { OAuth2Client } from "google-auth-library";
 
-export const setToken = async (
+export const getRefreshToken = async (
   req: Request,
   res: Response,
   next: NextFunction
@@ -23,11 +23,9 @@ export const setToken = async (
       const validatedData = await object()
         .shape({
           userId: string().required(),
-          token: string().required(),
           authCode: string().required(),
         })
         .validate({
-          token: req?.body?.token,
           authCode: req?.body?.authCode,
           userId: req?.user.uid,
         });
@@ -38,10 +36,6 @@ export const setToken = async (
           config().google.clientsecret
         );
 
-        await oAuth2Client.verifyIdToken({
-          idToken: validatedData.token,
-        });
-
         const { tokens } = await oAuth2Client.getToken(validatedData.authCode);
 
         if (isNil(tokens.refresh_token)) {
@@ -51,6 +45,8 @@ export const setToken = async (
         await userDb.update(validatedData.userId, {
           refreshToken: tokens.refresh_token,
         });
+
+        return tokens.refresh_token;
       } catch (error) {
         logger.error(error);
         throw new UnauthorizedError();
