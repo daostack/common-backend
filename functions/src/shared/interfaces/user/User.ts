@@ -21,6 +21,6 @@ export interface User extends Omit<BaseEntity, "id"> {
 
   inboxCounter?: number;
 
-  fcmToken?: string;
+  fcmTokens?: string[];
   refreshToken?: string;
 }

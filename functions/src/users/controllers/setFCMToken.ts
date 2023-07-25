@@ -2,6 +2,7 @@ import { responseExecutor } from "../../util/responseExecutor";
 import { NextFunction, Request, Response } from "express";
 import { object, string } from "yup";
 import { userDb } from "../db";
+import { FieldValue } from "firebase-admin/firestore";
 
 export const setFCMToken = async (
   req: Request,
@@ -21,7 +22,9 @@ export const setFCMToken = async (
         });
 
       await userDb.update(validatedData.userId, {
-        fcmToken: validatedData.fcm,
+        fcmTokens: FieldValue.arrayUnion(
+          validatedData.fcm
+        ) as unknown as string[],
       });
     },
     {
