@@ -1,10 +1,17 @@
 import { isNil } from "lodash";
 import { EVENT_TYPES } from "../../shared/enums";
-import { IEvent } from "../../shared/interfaces";
+import {
+  CommonFeedObject,
+  FeedObjectTypes,
+  IEvent,
+} from "../../shared/interfaces";
 import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
 import { commonFeedDb } from "../db/commonFeed";
 import { inboxItemDb } from "../../users/db/inbox";
 import { db } from "../../settings";
+import { CommonMembersSubcollectionDb } from "../db/commonMembers";
+import { getHierarchicalCommonMembership } from "../../util/getHierarchicalCommonMembership";
+import { DbOperationType } from "../../util";
 import { createSystemMessagesOnFeedItemCreated } from "../business/createSystemMessagesOnFeedItemCreated";
 
 export const onNewFeedItemCreated = async (
@@ -18,6 +25,30 @@ export const onNewFeedItemCreated = async (
 
   const feedItem = await commonFeedDb.getByObjectId(feedItemId, commonId, true);
 
+  const promises: Promise<any>[] = [];
+  promises.push(
+      createFollows(feedItem, commonId, userId),
+      createSystemMessagesOnFeedItemCreated(commonId, feedItemId),
+  );
+  if (
+    feedItem.data.type === FeedObjectTypes.Discussion ||
+    feedItem.data.type === FeedObjectTypes.Proposal
+  ) {
+    promises.push(increaseStreamCount(commonId));
+  }
+  const results = await Promise.allSettled(promises);
+  for (const result of results) {
+    if (result.status === "rejected") {
+      throw result.reason;
+    }
+  }
+};
+
+async function createFollows(
+  feedItem: CommonFeedObject,
+  commonId: string,
+  userId: string
+) {
   const follow = await feedItemFollowsDb.add(
     {
       type: feedItem.data.type,
@@ -42,6 +73,45 @@ export const onNewFeedItemCreated = async (
       );
     });
   }
+}
 
-  await createSystemMessagesOnFeedItemCreated(commonId, feedItemId);
-};
+async function increaseStreamCount(commonId: string) {
+  const members = await CommonMembersSubcollectionDb.getMany(
+    { commonId },
+    true
+  );
+  await Promise.all(
+    members.map(async ({ userId }) => {
+      return db.runTransaction(async (transaction) => {
+        const dbConfig = {
+          type: DbOperationType.Transaction,
+          transaction,
+        } as const;
+        const memberships = await getHierarchicalCommonMembership(
+          userId,
+          commonId,
+          dbConfig
+        );
+        return Promise.all(
+          memberships.map(async (membership) => {
+            const currentAllUnreadCount =
+              membership.member.allStreamsUnreadCount || 0;
+
+            await CommonMembersSubcollectionDb.transactional.update({
+              transaction,
+              commonMemberId: membership.member.id,
+              commonId: membership.commonId,
+              update: {
+                allStreamsUnreadCount: currentAllUnreadCount + 1,
+                ...(membership.commonId === commonId && {
+                  streamsUnreadCount:
+                    (membership.member.streamsUnreadCount || 0) + 1,
+                }),
+              },
+            });
+          })
+        );
+      });
+    })
+  );
+}

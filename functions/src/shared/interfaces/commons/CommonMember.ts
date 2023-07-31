@@ -5,4 +5,6 @@ export interface CommonMember {
   rulesAccepted: boolean;
   joinedAt: Timestamp;
   circleIds: string[];
+  streamsUnreadCount: number;
+  allStreamsUnreadCount: number;
 }

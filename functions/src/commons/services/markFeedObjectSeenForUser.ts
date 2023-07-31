@@ -8,6 +8,10 @@ import dayjs from "dayjs";
 import { isNil } from "lodash";
 import { userDb } from "../../users/db";
 import { getInboxCounter } from "../../users/business/getInboxCounter";
+import { CommonMembersSubcollectionDb } from "../db/commonMembers";
+import { db } from "../../settings";
+import { DbOperationType } from "../../util";
+import { getHierarchicalCommonMembership } from "../../util/getHierarchicalCommonMembership";
 
 export const markFeedObjectSeenForUser = async ({
   feedObjectId,
@@ -123,4 +127,41 @@ export const markFeedObjectSeenForUser = async ({
   await userDb.update(userId, {
     inboxCounter: await getInboxCounter(userId),
   });
+
+  await decreaseStreamCount(commonId, userId);
 };
+
+async function decreaseStreamCount(commonId: string, userId: string) {
+  return db.runTransaction(async (transaction) => {
+    const dbConfig = {
+      type: DbOperationType.Transaction,
+      transaction,
+    } as const;
+    const memberships = await getHierarchicalCommonMembership(
+      userId,
+      commonId,
+      dbConfig
+    );
+    return Promise.all(
+      memberships.map(async (membership) => {
+        const currentAllUnreadCount =
+          membership.member.allStreamsUnreadCount || 0;
+
+        await CommonMembersSubcollectionDb.transactional.update({
+          transaction,
+          commonMemberId: membership.member.id,
+          commonId: membership.commonId,
+          update: {
+            allStreamsUnreadCount: Math.max(0, currentAllUnreadCount - 1),
+            ...(membership.commonId === commonId && {
+              streamsUnreadCount: Math.max(
+                0,
+                (membership.member.streamsUnreadCount || 0) - 1
+              ),
+            }),
+          },
+        });
+      })
+    );
+  });
+}

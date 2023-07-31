@@ -27,6 +27,8 @@ export const addCommonMember = async (
       circleIds,
       userId,
       rulesAccepted,
+      streamsUnreadCount: 0,
+      allStreamsUnreadCount: 0,
     },
   });
 
