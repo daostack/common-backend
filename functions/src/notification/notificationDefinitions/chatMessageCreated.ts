@@ -7,6 +7,8 @@ import { chatMessageDb } from "../../chat/db/chatMessage";
 import { chatChannelDb } from "../../chat/db/chatChannel";
 import { Timestamp } from "firebase-admin/firestore";
 import { Link } from "../../shared/schemas";
+import { richTextToPlainText } from "../../discussion/business/discussionMessage/utils/textExtractor";
+import { isArray } from "lodash";
 
 export interface ChatMessageNotificationData {
   isDm: boolean;
@@ -55,6 +57,24 @@ export const chatMessageCreated: NotificationDefinition = {
     createdAt,
     senderAvatar,
   }),
+  fcmNotification: ({
+    chatMessage,
+    senderName,
+  }: ChatMessageNotificationData) => {
+    let plainTextMessage: string;
+    try {
+      const parsedMessage = JSON.parse(chatMessage.text);
+      plainTextMessage = isArray(parsedMessage)
+        ? richTextToPlainText(parsedMessage)
+        : chatMessage.text;
+    } catch (e) {
+      plainTextMessage = chatMessage.text;
+    }
+    return {
+      title: senderName,
+      body: plainTextMessage,
+    };
+  },
   userFilter: async ({
     chatChannel,
     chatMessage,

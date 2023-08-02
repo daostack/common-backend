@@ -146,6 +146,13 @@ export const discussionMessageCreated: NotificationDefinition = {
     hasFile: !!discussionMessage.files?.length,
     path,
   }),
+  fcmNotification: async ({
+    commonData,
+    discussionMessageText,
+  }: DiscussionMessageNotificationData) => ({
+    title: commonData.name,
+    body: discussionMessageText,
+  }),
   userFilter: async ({
     discussionMessage,
   }: DiscussionMessageNotificationData) => {
