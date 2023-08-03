@@ -2,7 +2,7 @@
 // @ts-nocheck
 
 import { db } from "../settings";
-import { COLLECTIONS, SUBCOLLECTIONS } from "../shared/enums";
+import { COLLECTIONS, COMMON_STATE, SUBCOLLECTIONS } from "../shared/enums";
 import { v4 } from "uuid";
 import {
   Common,
@@ -18,7 +18,7 @@ const migration = async () => {
     commons.map(async (commonRef) => {
       const common = commonRef.data() as Common;
       const parentCommonId = common.directParent?.commonId;
-      if (!parentCommonId) return;
+      if (!parentCommonId || common.state === COMMON_STATE.INACTIVE) return;
 
       const { founderId, createdAt } = common;
 
