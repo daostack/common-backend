@@ -10,7 +10,6 @@ import { CommonFeedSubcollection } from "./CommonFeedSubcollection";
 export const deleteCommonFeedObject = async (
   id: string,
   commonId: string,
-  discussionId: string,
   objectType?: FeedObjectTypes
 ) => {
   if (!id) return undefined;
@@ -33,7 +32,7 @@ export const deleteCommonFeedObject = async (
       });
       await createEvent({
         type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED,
-        objectIds: [commonId, feedObject.id, discussionId],
+        objectIds: [commonId, feedObject.id],
       });
     })
   );

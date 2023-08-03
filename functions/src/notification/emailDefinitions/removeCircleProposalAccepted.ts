@@ -38,7 +38,13 @@ export const removeCircleProposalAccepted = {
         .get()
     ).docs.map((doc) => doc.data());
 
-    const feedItem = await commonFeedDb.get(proposal.id, common.id, false);
+    const feedItem = await commonFeedDb.get(
+      {
+        id: proposal.id,
+        commonId: common.id,
+      },
+      false
+    );
 
     return {
       proposer,

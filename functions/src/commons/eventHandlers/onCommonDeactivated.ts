@@ -1,6 +1,6 @@
 import { isNil } from "lodash";
 import { EVENT_TYPES } from "../../shared/enums";
-import { Common, IEvent } from "../../shared/interfaces";
+import { Common, FeedObjectTypes, IEvent } from "../../shared/interfaces";
 import { commonsDb } from "../db/common";
 import { commonFeedDb } from "../db/commonFeed";
 
@@ -23,12 +23,19 @@ async function deleteParentProjectFeedItem(common: Common) {
   if (!parentCommonId) return;
 
   const projectFeedItem = await commonFeedDb.get(
-    common.id,
-    parentCommonId,
+    {
+      id: common.id,
+      commonId: parentCommonId,
+      type: FeedObjectTypes.Project,
+    },
     false
   );
 
   if (!projectFeedItem) return;
 
-  await commonFeedDb.delete(projectFeedItem.id, parentCommonId, common.id, projectFeedItem.data.type);
+  await commonFeedDb.delete(
+    projectFeedItem.data.id,
+    parentCommonId,
+    projectFeedItem.data.type
+  );
 }

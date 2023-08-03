@@ -43,7 +43,13 @@ async function followGeneralDiscussion(commonId: string, userId: string) {
 
   if (generalDiscussion) {
     const feedItemId = generalDiscussion.id;
-    const feedItem = await commonFeedDb.get(feedItemId, commonId, true);
+    const feedItem = await commonFeedDb.get(
+      {
+        id: feedItemId,
+        commonId,
+      },
+      true
+    );
 
     const follow = await feedItemFollowsDb.add(
       {

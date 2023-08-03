@@ -39,7 +39,13 @@ export const paymentConfirmed = {
         .get()
     ).docs.map((doc) => doc.data());
 
-    const feedItem = await commonFeedDb.get(payment.id, common.id, false);
+    const feedItem = await commonFeedDb.get(
+      {
+        id: paymentId,
+        commonId: common.id,
+      },
+      false
+    );
 
     return {
       contributer,

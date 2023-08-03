@@ -63,8 +63,10 @@ export const discussionMessageCreated: NotificationDefinition = {
     let reciever = undefined;
 
     const feedItem = await commonFeedDb.get(
-      proposal?.id || discussion.id,
-      commonId,
+      {
+        id: proposal?.id || discussion.id,
+        commonId,
+      },
       false
     );
 
@@ -160,8 +162,10 @@ export const discussionMessageCreated: NotificationDefinition = {
     const discussion = await discussionDb.getDiscussion(discussionId, true);
 
     const commonFeedObject = await commonFeedDb.get(
-      discussion.id,
-      discussion.commonId,
+      {
+        id: discussion.id,
+        commonId: discussion.commonId,
+      },
       true
     );
 
