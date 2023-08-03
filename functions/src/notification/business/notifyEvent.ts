@@ -1,10 +1,10 @@
 import { isNil } from "lodash";
 import { IEvent } from "../../shared/interfaces";
-import { eventToEmailDefinitions } from "./eventToEmailDefinitions";
 import { processEventForNotification } from "./processEventForNotification";
+import { eventToNotificationDefinitions } from "./eventToNotificationDefinitions";
 
 export const notifyEvent = async (event: IEvent) => {
-  if (event.type in eventToEmailDefinitions) {
+  if (event.type in eventToNotificationDefinitions) {
     const { objectId } = event;
 
     if (!isNil(objectId)) {

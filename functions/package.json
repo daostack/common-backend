@@ -79,7 +79,7 @@
     "eslint-config-prettier": "^8.8.0",
     "eslint-import-resolver-typescript": "^3.5.5",
     "eslint-plugin-import": "^2.27.5",
-    "eslint-plugin-prettier": "^4.2.1",
+    "eslint-plugin-prettier": "5.0.0-alpha.2",
     "fire-import": "^1.1.11",
     "firebase-functions-test": "^3.1.0",
     "fishery": "^2.2.2",
