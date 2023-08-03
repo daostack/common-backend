@@ -132,6 +132,8 @@ const processEvent = async (event: IEvent): Promise<void> => {
       await commonEventHandlers.onFeedItemDeleted(event);
     } else if (isEventType(event, EVENT_TYPES.NEW_FEED_ITEM_CREATED)) {
       await commonEventHandlers.onNewFeedItemCreated(event);
+    } else if (isEventType(event, EVENT_TYPES.COMMON_DEACTIVATED)) {
+      await commonEventHandlers.onCommonDeactivated(event);
     } else if (
       isEventType(event, EVENT_TYPES.FUNDING_REQUEST_INVOICES_UPLOADED)
     ) {

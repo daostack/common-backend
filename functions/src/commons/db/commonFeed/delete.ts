@@ -1,4 +1,5 @@
 import { EVENT_TYPES } from "../../../shared/enums";
+import { FeedObjectTypes } from "../../../shared/interfaces";
 import { createEvent } from "../../../util/db";
 import { CommonFeedSubcollection } from "./CommonFeedSubcollection";
 
@@ -9,16 +10,19 @@ import { CommonFeedSubcollection } from "./CommonFeedSubcollection";
 export const deleteCommonFeedObject = async (
   id: string,
   commonId: string,
-  discussionId: string
+  discussionId: string,
+  objectType?: FeedObjectTypes
 ) => {
   if (!id) return undefined;
   if (!commonId) return undefined;
 
   logger.notice(`Deleting common feed object with ID: ${id}`);
 
-  const feedObjects = (
-    await CommonFeedSubcollection(commonId).where("data.id", "==", id).get()
-  ).docs;
+  let query = CommonFeedSubcollection(commonId).where("data.id", "==", id);
+  if (objectType) {
+    query = query.where("data.type", "==", objectType);
+  }
+  const feedObjects = (await query.get()).docs;
 
   await Promise.all(
     feedObjects.map(async (feedObject) => {
