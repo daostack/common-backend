@@ -88,8 +88,10 @@ async function updateParentProjectFeedItem(
       true
     );
     const parentProjectFeedItem = await commonFeedDb.get(
-      common.id,
-      parentCommon.id,
+      {
+        id: common.id,
+        commonId: parentCommon.id,
+      },
       true
     );
     await commonFeedDb.update(

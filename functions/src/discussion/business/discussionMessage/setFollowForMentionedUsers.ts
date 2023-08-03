@@ -19,8 +19,10 @@ export const setFollowForMentionedUsers = async (
   );
 
   const feedObject = await commonFeedDb.get(
-    discussion?.proposalId || discussion.id,
-    discussionMessage.commonId,
+    {
+      id: discussion?.proposalId || discussion.id,
+      commonId: discussionMessage.commonId,
+    },
     true
   );
 
