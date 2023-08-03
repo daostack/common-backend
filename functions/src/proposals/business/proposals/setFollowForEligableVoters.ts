@@ -14,8 +14,10 @@ export const setFollowForEligableVoters = async (proposal: Proposal) => {
   } = proposal;
 
   const proposalFeedObject = await commonFeedDb.get(
-    proposal.id,
-    commonId,
+    {
+      id: proposal.id,
+      commonId,
+    },
     true
   );
 

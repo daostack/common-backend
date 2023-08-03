@@ -1,4 +1,4 @@
-import { CommonFeedObject } from "../../../shared/interfaces";
+import { CommonFeedObject, FeedObjectTypes } from "../../../shared/interfaces";
 import { NotFoundError } from "../../../util/errors";
 import { CommonFeedSubcollection } from "./CommonFeedSubcollection";
 
@@ -6,27 +6,33 @@ import { CommonFeedSubcollection } from "./CommonFeedSubcollection";
  *
  * @param id the id of the object type - the `data.id` not the id of the feed object
  */
+type GetArgs = {
+  id: string;
+  commonId: string;
+  type?: FeedObjectTypes;
+};
 async function get(
-  id: string,
-  commonId: string,
+  args: GetArgs,
   throws: true
 ): Promise<CommonFeedObject | never>;
 async function get(
-  id: string,
-  commonId: string,
+  args: GetArgs,
   throws: false
 ): Promise<CommonFeedObject | undefined>;
-async function get(id: string, commonId: string, throws: boolean) {
+async function get(args: GetArgs, throws: boolean) {
+  const { id, commonId, type } = args;
   if (!id) return undefined;
   if (!commonId) return undefined;
 
-  const commonFeedObject =
-    (
-      await CommonFeedSubcollection(commonId)
-        .where("data.id", "==", id)
-        .where("isDeleted", "==", false)
-        .get()
-    ).docs || [];
+  let query = CommonFeedSubcollection(commonId)
+    .where("data.id", "==", id)
+    .where("isDeleted", "==", false);
+
+  if (type) {
+    query = query.where("data.type", "==", type);
+  }
+
+  const commonFeedObject = (await query.get()).docs || [];
 
   if (throws === true) {
     if (commonFeedObject[0])
