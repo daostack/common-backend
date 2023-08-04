@@ -18,7 +18,7 @@ export const getUsers = async (options: IGetUsersOptions): Promise<User[]> => {
   }
 
   if (options.ids) {
-    usersQuery = usersQuery.where("id", "in", options.ids);
+    usersQuery = usersQuery.where("uid", "in", options.ids);
   }
 
   if (options.sortByDesc) {

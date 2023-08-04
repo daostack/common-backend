@@ -1,0 +1,37 @@
+import { eventToNotificationDefinitions } from "./eventToNotificationDefinitions";
+import { IEvent } from "../../shared/interfaces";
+import { notificationDb } from "../db";
+import { userDb } from "../../users/db";
+import { messaging } from "../../settings";
+
+export const processEventForNotification = async (
+  objectId: string,
+  event: IEvent
+): Promise<void> => {
+  const notificationDefinition = eventToNotificationDefinitions[event.type];
+
+  if (notificationDefinition) {
+    const data = await notificationDefinition.data(objectId);
+    const notification = await notificationDefinition.fcmNotification(data);
+    const userFilter = await notificationDefinition.userFilter(data);
+
+    await notificationDb.add({
+      eventType: event.type,
+      userFilter,
+      seen: [],
+      data: { ...notification, id: objectId },
+    });
+
+    const users = await userDb.getMany({ ids: userFilter });
+    const fcmTokens = users.flatMap((user) => {
+      return user.fcmTokens || [];
+    });
+
+    if (fcmTokens.length > 0) {
+      await messaging.sendEachForMulticast({
+        tokens: fcmTokens,
+        notification,
+      });
+    }
+  }
+};

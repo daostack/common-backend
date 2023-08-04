@@ -24,5 +24,8 @@
     "base": "https://us-central1-common-staging-50741.cloudfunctions.net",
     "notifications": "/notifications/ping",
     "appDomain": "https://web-staging.common.io"
+  },
+  "functions": {
+    "defaultRegion": ["us-central1"]
   }
 }

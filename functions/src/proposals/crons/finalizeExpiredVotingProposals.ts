@@ -10,6 +10,7 @@ import { votesSubcollectionDb } from "../db/votes";
 import { calculateProposalVotes } from "../business/proposals/calculateVotes";
 import { canBeImmediatelyResolved } from "../business/proposals/canBeImmediatelyResolved";
 import { Timestamp } from "firebase-admin/firestore";
+import { env } from "../../shared/configs";
 
 export const finalizeExpiredVotingProposalsCb = async () => {
   const proposals = await genericWhere<Proposal>(ProposalsCollection, {
@@ -79,6 +80,7 @@ export const finalizeExpiredVotingProposalsCb = async () => {
   );
 };
 
-export const finalizeExpiredVotingProposals = functions.pubsub
-  .schedule("*/1 * * * *") // every 1 min
+export const finalizeExpiredVotingProposals = functions
+  .region(...env.functions.defaultRegion)
+  .pubsub.schedule("*/1 * * * *") // every 1 min
   .onRun(finalizeExpiredVotingProposalsCb);

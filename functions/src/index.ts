@@ -13,7 +13,7 @@ import { metadataApp } from "./metadata";
 import { discussionApp } from "./discussion";
 import { dailySubscriptionCron } from "./subscriptions/cron/daily";
 import { moderationApp } from "./moderation";
-import { notificationsApp, commonNotificationListener } from "./notification";
+import { notificationsApp } from "./notification";
 import { governanceApp } from "./governance";
 import { reportsApp } from "./reports";
 import { chatApp, chatTriggers } from "./chat";
@@ -35,7 +35,6 @@ export const chat = chatApp;
 
 // --- Triggers and Subscriptions
 exports.eventSub = commonEventListeners;
-exports.notificationSub = commonNotificationListener;
 exports.proposalCrons = proposalsCrons;
 exports.paymentsCrons = paymentsCrons;
 exports.proposalTriggers = proposalsTriggers;

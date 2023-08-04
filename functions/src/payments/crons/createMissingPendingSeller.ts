@@ -13,9 +13,11 @@ import {
 import { FundsAllocation, Proposal } from "../../shared/interfaces";
 import { ALLOCATE_FUNDS_TO } from "../../shared/schemas";
 import { CommonError } from "../../util/errors";
+import { env } from "../../shared/configs";
 
-export const createMissingPendingSeller = functions.pubsub
-  .schedule("*/15 * * * *") // every 15 minutes
+export const createMissingPendingSeller = functions
+  .region(...env.functions.defaultRegion)
+  .pubsub.schedule("*/15 * * * *") // every 15 minutes
   .onRun(async () => {
     const pendingSellerProposals = (await genericWhere<Proposal>(
       ProposalsCollection,

@@ -8,9 +8,11 @@ import { genericWhere } from "../util/db";
 import { COMMON_STATE } from "../shared/enums";
 import { CommonMembersSubcollection } from "../commons/db/commonMembers/CommonMembersSubcollection";
 import { num } from "../util/helpers";
+import { env } from "../shared/configs";
 
-export const commonScores = functions.pubsub
-  .schedule("29 */4 * * *") // every 4 hours at the 29th minute
+export const commonScores = functions
+  .region(...env.functions.defaultRegion)
+  .pubsub.schedule("29 */4 * * *") // every 4 hours at the 29th minute
   .onRun(async () => {
     const commons = await genericWhere<Common>(CommonsCollection, {
       state: COMMON_STATE.ACTIVE,

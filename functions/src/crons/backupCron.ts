@@ -4,8 +4,9 @@ import { env } from "../shared/configs";
 import { ENVIRONMENTS } from "../shared/enums";
 import { backupUtil } from "../util/backup";
 
-export const backup = functions.pubsub
-  .schedule("0 */3 * * *")
+export const backup = functions
+  .region(...env.functions.defaultRegion)
+  .pubsub.schedule("0 */3 * * *")
   .onRun(async () => {
     if (env.environment === ENVIRONMENTS.PRODUCTION) {
       logger.info("🚀 Beginning backup procedure");
