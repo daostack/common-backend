@@ -48,8 +48,7 @@ export const assignCircleProposalCreated = {
       : "";
 
     const feedItem = await commonFeedDb.get(
-      proposalData.id,
-      commonData.id,
+      { id: proposalData.id, commonId: commonData.id },
       false
     );
 

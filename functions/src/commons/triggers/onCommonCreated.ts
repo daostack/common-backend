@@ -40,8 +40,10 @@ async function createAndPinDiscussion(
   };
   const discussion = await createDiscussionService(discussionPayload);
   const commonFeedObject = await commonFeedDb.get(
-    discussion.id,
-    common.id,
+    {
+      id: discussion.id,
+      commonId: common.id,
+    },
     true
   );
 

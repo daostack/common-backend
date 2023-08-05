@@ -1,7 +1,7 @@
 import { isNil } from "lodash";
 import { notificationDb } from "../db";
 import { COLLECTIONS, EVENT_TYPES } from "../../shared/enums";
-import { eventToNotificationDefnitions } from "./eventToNotificationDefnitions";
+import { eventToNotificationDefinitions } from "./eventToNotificationDefinitions";
 import { db } from "../../settings";
 
 export const updateDiscussionMessageNotification = async (
@@ -9,7 +9,7 @@ export const updateDiscussionMessageNotification = async (
 ) => {
   if (!isNil(messageId)) {
     const notificationDefinition =
-      eventToNotificationDefnitions[EVENT_TYPES.MESSAGE_CREATED];
+      eventToNotificationDefinitions[EVENT_TYPES.MESSAGE_CREATED];
 
     if (isNil(notificationDefinition)) return;
 

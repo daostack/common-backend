@@ -7,7 +7,7 @@ import {
   COMMON_REGISTERED,
   COMMON_STATE,
 } from "../../../shared/enums";
-import { createEvent, genericWhere } from "../../../util/db";
+import { createEventTransactional, genericWhere } from "../../../util/db";
 import { proposalsDb } from "../../db/proposals";
 import { ProposalsCollection } from "../../db/proposals/ProposalsCollection";
 import { DeleteCommon } from "../../../shared/interfaces";
@@ -100,15 +100,27 @@ export const deleteCommon = async (proposalId: string) => {
         true
       );
 
+      await createEventTransactional(
+        {
+          userId: proposal.data.args.proposerId,
+          objectId: proposal.data.args.commonId,
+          type: EVENT_TYPES.COMMON_DEACTIVATED,
+        },
+        transaction
+      );
+
       await proposalsDb.transactional.update(transaction, proposal.id, {
         state: PROPOSAL_STATE.COMPLETED,
       });
 
-      await createEvent({
-        type: EVENT_TYPES.DELETE_COMMON_PROPOSAL_COMPLETED,
-        objectId: proposal.data.args.commonId,
-        userId: proposal.data.args.proposerId,
-      });
+      await createEventTransactional(
+        {
+          type: EVENT_TYPES.DELETE_COMMON_PROPOSAL_COMPLETED,
+          objectId: proposal.data.args.commonId,
+          userId: proposal.data.args.proposerId,
+        },
+        transaction
+      );
     });
   } catch (e) {
     logger.notice("Failed to delete common", { proposalId, error: e });

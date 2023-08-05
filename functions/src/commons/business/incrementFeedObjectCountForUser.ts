@@ -25,8 +25,10 @@ export const incrementFeedObjectCountForUsers = async (
   );
 
   const commonFeedObject = await commonFeedDb.get(
-    discussion?.proposalId || discussion.id,
-    discussion.commonId,
+    {
+      id: discussion?.proposalId || discussion.id,
+      commonId: discussion.commonId,
+    },
     true
   );
 
