@@ -3,7 +3,7 @@ import { EVENT_TYPES } from "../../shared/enums";
 import { discussionMessageCreated } from "../notificationDefinitions/discussionMessageCreated";
 import { chatMessageCreated } from "../notificationDefinitions/chatMessageCreated";
 
-export const eventToNotificationDefnitions: Partial<
+export const eventToNotificationDefinitions: Partial<
   Record<EVENT_TYPES, NotificationDefinition>
 > = {
   [EVENT_TYPES.MESSAGE_CREATED]: discussionMessageCreated,

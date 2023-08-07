@@ -42,8 +42,10 @@ export const requestToJoinCreated = {
     });
 
     const feedItem = await commonFeedDb.get(
-      proposalData.id,
-      proposalData.data.args.commonId,
+      {
+        id: proposalData.id,
+        commonId: proposalData.data.args.commonId,
+      },
       false
     );
 

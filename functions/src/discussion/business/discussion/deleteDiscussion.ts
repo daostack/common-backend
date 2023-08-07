@@ -61,8 +61,7 @@ export const deleteDiscussion = async (
   await Promise.all([
     commonFeedDb.delete(
       discussion.proposalId || discussion.id,
-      discussion.commonId,
-      discussion.id
+      discussion.commonId
     ),
     discussionDb.deleteDiscussion(discussion.id),
   ]);

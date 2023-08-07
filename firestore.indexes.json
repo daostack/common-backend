@@ -678,6 +678,28 @@
       ]
     },
     {
+      "collectionGroup": "feedItemFollows",
+      "fieldPath": "feedItemId",
+      "indexes": [
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION"
+        },
+        {
+          "order": "DESCENDING",
+          "queryScope": "COLLECTION"
+        },
+        {
+          "arrayConfig": "CONTAINS",
+          "queryScope": "COLLECTION"
+        },
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION_GROUP"
+        }
+      ]
+    },
+    {
       "collectionGroup": "commonFeedObjectUserUnique",
       "fieldPath": "userId",
       "indexes": [
