@@ -9,6 +9,7 @@ import { Timestamp } from "firebase-admin/firestore";
 import { Link } from "../../shared/schemas";
 import { richTextToPlainText } from "../../discussion/business/discussionMessage/utils/textExtractor";
 import { isArray } from "lodash";
+import { COLLECTIONS } from "../../shared/enums";
 
 export interface ChatMessageNotificationData {
   isDm: boolean;
@@ -57,9 +58,10 @@ export const chatMessageCreated: NotificationDefinition = {
     createdAt,
     senderAvatar,
   }),
-  fcmNotification: ({
+  fcmMessage: ({
     chatMessage,
     senderName,
+    chatChannel,
   }: ChatMessageNotificationData) => {
     let plainTextMessage: string;
     try {
@@ -71,8 +73,17 @@ export const chatMessageCreated: NotificationDefinition = {
       plainTextMessage = chatMessage.text;
     }
     return {
-      title: senderName,
-      body: plainTextMessage,
+      notification: {
+        title: senderName,
+        body: plainTextMessage,
+      },
+      apns: {
+        payload: {
+          aps: {
+            threadId: `${COLLECTIONS.ChatChannel}-${chatChannel.id}`,
+          },
+        },
+      },
     };
   },
   userFilter: async ({

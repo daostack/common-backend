@@ -1,8 +1,8 @@
-import { Notification } from "firebase-admin/messaging";
+import { BaseMessage } from "firebase-admin/messaging";
 
 export interface NotificationDefinition {
   data: (objectId: string) => Promise<any>;
   notification: (content: any) => Promise<any>;
-  fcmNotification: (content: any) => Promise<Notification> | Notification;
+  fcmMessage: (content: any) => Promise<BaseMessage> | BaseMessage;
   userFilter: (notificationData: any) => string[] | Promise<string[]>;
 }

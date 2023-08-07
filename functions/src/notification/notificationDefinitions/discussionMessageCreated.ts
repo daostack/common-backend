@@ -17,7 +17,7 @@ import {
 import { userDb } from "../../users/db";
 import { limitRecipients } from "../business/limitRecipients";
 import { db } from "../../settings";
-import { SUBCOLLECTIONS } from "../../shared/enums";
+import { COLLECTIONS, SUBCOLLECTIONS } from "../../shared/enums";
 import { Url } from "../../shared/schemas";
 import { Timestamp } from "firebase-admin/firestore";
 
@@ -148,12 +148,22 @@ export const discussionMessageCreated: NotificationDefinition = {
     hasFile: !!discussionMessage.files?.length,
     path,
   }),
-  fcmNotification: async ({
+  fcmMessage: async ({
     commonData,
     discussionMessageText,
+    discussion,
   }: DiscussionMessageNotificationData) => ({
-    title: commonData.name,
-    body: discussionMessageText,
+    notification: {
+      title: commonData.name,
+      body: discussionMessageText,
+    },
+    apns: {
+      payload: {
+        aps: {
+          threadId: `${COLLECTIONS.Discussion}-${discussion.id}`,
+        },
+      },
+    },
   }),
   userFilter: async ({
     discussionMessage,
@@ -177,18 +187,17 @@ export const discussionMessageCreated: NotificationDefinition = {
     ).docs.map((doc) => doc.data().userId);
 
     const discussionOwner = discussion?.ownerId;
-
-    return [
-      ...new Set([
-        ...discussionFollowers,
-        ...(await limitRecipients(
-          discussionOwner,
-          discussionId,
-          discussionMessage.ownerType === DiscussionMessageOwnerType.User
-            ? discussionMessage.ownerId
-            : undefined
-        )),
-      ]),
-    ];
+    const userSet = new Set([
+      ...discussionFollowers,
+      ...(await limitRecipients(
+        discussionOwner,
+        discussionId,
+        discussionMessage.ownerType === DiscussionMessageOwnerType.User
+          ? discussionMessage.ownerId
+          : undefined
+      )),
+    ]);
+    userSet.delete(discussionOwner);
+    return [...userSet];
   },
 };
