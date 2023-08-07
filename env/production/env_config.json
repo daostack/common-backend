@@ -26,5 +26,8 @@
   "secretManagerProject": "common-daostack",
   "backoffice": {
     "sheetUrl": "1Dvrg0nfzdLqHOlQTf_2JMhW2DMxDgq7yIA97PDUYeWU"
+  },
+  "functions": {
+    "defaultRegion": ["us-central1"]
   }
 }

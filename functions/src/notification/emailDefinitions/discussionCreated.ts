@@ -35,7 +35,13 @@ export const discussionCreated = {
       ? (await commonsDb.get(commonData?.directParent?.commonId, true)).name
       : "";
 
-    const feedItem = await commonFeedDb.get(discussion.id, commonId, false);
+    const feedItem = await commonFeedDb.get(
+      {
+        id: discussion.id,
+        commonId,
+      },
+      false
+    );
 
     return {
       discussion,

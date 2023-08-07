@@ -1,3 +1,4 @@
+import { Timestamp } from "firebase-admin/firestore";
 import { BaseEntity } from "../BaseEntity";
 
 export enum LastSeenEntity {
@@ -10,6 +11,7 @@ export interface CommonFeedObjectUserUnique extends BaseEntity {
     type: LastSeenEntity;
     id: string;
   };
+  lastSeenAt?: Timestamp;
   count: number;
   feedObjectId: string;
   commonId: string;
@@ -19,6 +21,6 @@ export interface CommonFeedObjectUserUnique extends BaseEntity {
 export type CommonFeedObjectUserUniqueUpdate = Partial<
   Pick<
     CommonFeedObjectUserUnique,
-    "lastSeen" | "updatedAt" | "count" | "seenOnce"
+    "lastSeen" | "lastSeenAt" | "updatedAt" | "count" | "seenOnce"
   >
 >;

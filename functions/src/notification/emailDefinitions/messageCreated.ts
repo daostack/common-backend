@@ -48,8 +48,10 @@ export const messageCreated = {
     let reciever = undefined;
 
     const feedItem = await commonFeedDb.get(
-      proposal?.id || discussion.id,
-      commonId,
+      {
+        id: proposal?.id || discussion.id,
+        commonId,
+      },
       false
     );
 

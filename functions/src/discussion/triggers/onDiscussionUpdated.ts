@@ -57,8 +57,10 @@ export const onDiscussionUpdated = functions
       !shouldDeleteLastMessage && !!messageContent;
 
     const feedItem = await commonFeedDb.get(
-      currDiscussion?.proposalId || currDiscussion.id,
-      currDiscussion.commonId,
+      {
+        id: currDiscussion?.proposalId || currDiscussion.id,
+        commonId: currDiscussion.commonId,
+      },
       false
     );
 
