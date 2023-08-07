@@ -12,14 +12,14 @@ export const processEventForNotification = async (
 
   if (notificationDefinition) {
     const data = await notificationDefinition.data(objectId);
-    const notification = await notificationDefinition.fcmNotification(data);
+    const message = await notificationDefinition.fcmMessage(data);
     const userFilter = await notificationDefinition.userFilter(data);
 
     await notificationDb.add({
       eventType: event.type,
       userFilter,
       seen: [],
-      data: { ...notification, id: objectId },
+      data: { ...message.notification, id: objectId },
     });
 
     const users = await userDb.getMany({ ids: userFilter });
@@ -30,7 +30,7 @@ export const processEventForNotification = async (
     if (fcmTokens.length > 0) {
       await messaging.sendEachForMulticast({
         tokens: fcmTokens,
-        notification,
+        ...message,
       });
     }
   }
