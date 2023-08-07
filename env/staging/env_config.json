@@ -21,7 +21,7 @@
   },
   "secretManagerProject": "common-staging-1d426",
   "endpoints": {
-    "base": "https://us-central1-common-staging-1d426.cloudfunctions.net",
+    "base": "https://europe-west1-common-staging-1d426.cloudfunctions.net",
     "notifications": "/notifications/ping",
     "appDomain": "https://web-staging.common.io"
   },
