@@ -1,8 +1,8 @@
 {
   "environment": "staging",
   "firebase": {
-    "databaseURL": "https://common-staging-50741.firebaseio.com",
-    "logsUrl": "https://console.firebase.google.com/u/1/project/common-staging-50741/functions/logs"
+    "databaseURL": "https://common-staging-1d426.firebaseio.com",
+    "logsUrl": "https://console.firebase.google.com/u/1/project/common-staging-1d426/functions/logs"
   },
   "metadata": {
     "app": {
@@ -19,13 +19,13 @@
   "payme": {
     "apiUrl": "https://sandbox.payme.io/api"
   },
-  "secretManagerProject": "common-staging-50741",
+  "secretManagerProject": "common-staging-1d426",
   "endpoints": {
-    "base": "https://us-central1-common-staging-50741.cloudfunctions.net",
+    "base": "https://us-central1-common-staging-1d426.cloudfunctions.net",
     "notifications": "/notifications/ping",
     "appDomain": "https://web-staging.common.io"
   },
   "functions": {
-    "defaultRegion": ["us-central1"]
+    "defaultRegion": ["europe-west1"]
   }
 }
