@@ -11,6 +11,7 @@ export enum SystemDiscussionMessageType {
   CommonMemberAdded = "common-member-added",
   CommonEdited = "common-edited",
   CommonCreated = "common-created",
+  FeedItemCreated = "feed-item-created",
 }
 
 export enum DiscussionMessageOwnerType {
@@ -21,7 +22,8 @@ export enum DiscussionMessageOwnerType {
 type SystemDiscussionMessage =
   | CommonCreatedSystemMessage
   | CommonMemberAddedSystemMessage
-  | CommonEditedSystemMessage;
+  | CommonEditedSystemMessage
+  | CommonFeedItemCreatedSystemMessage;
 
 type CommonCreatedSystemMessage = BaseSystemDiscussionMessage & {
   systemMessageType: SystemDiscussionMessageType.CommonCreated;
@@ -43,6 +45,15 @@ type CommonMemberAddedSystemMessage = BaseSystemDiscussionMessage & {
 
 type CommonEditedSystemMessage = BaseSystemDiscussionMessage & {
   systemMessageType: SystemDiscussionMessageType.CommonEdited;
+  systemMessageData: {
+    commonType: "space" | "common";
+    commonId: string;
+    userId: string;
+  };
+};
+
+type CommonFeedItemCreatedSystemMessage = BaseSystemDiscussionMessage & {
+  systemMessageType: SystemDiscussionMessageType.FeedItemCreated;
   systemMessageData: {
     commonType: "space" | "common";
     commonId: string;
