@@ -43,7 +43,16 @@ export const onDiscussionUpdated = functions
           messageContent = {
             userName: lastMessage.ownerName,
             content: lastMessage.text,
-            ownerType: lastMessage.ownerType,
+            messageId: lastMessage.id,
+            ...(lastMessage.ownerType === DiscussionMessageOwnerType.User
+              ? {
+                  ownerId: lastMessage.ownerId,
+                  ownerType: lastMessage.ownerType,
+                }
+              : {
+                  ownerType: lastMessage.ownerType,
+                  ownerId: lastMessage.systemMessageData.userId,
+                }),
           };
         } else {
           shouldDeleteLastMessage = true;

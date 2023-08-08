@@ -22,8 +22,18 @@ export interface CommonFeedObject extends BaseEntity, SoftDeleteEntity {
     lastMessage?: {
       userName: string;
       content: string;
-      ownerType: DiscussionMessageOwnerType;
-    };
+      messageId: string;
+    } & (
+      | {
+          ownerType: DiscussionMessageOwnerType.User;
+          ownerId: string;
+        }
+      | {
+          ownerType: DiscussionMessageOwnerType.System;
+          // The user who took the action
+          ownerId?: string;
+        }
+    );
     hasFiles?: boolean;
     hasImages?: boolean;
   };
