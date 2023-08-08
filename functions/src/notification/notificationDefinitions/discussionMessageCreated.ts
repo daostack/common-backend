@@ -15,7 +15,6 @@ import {
   User,
 } from "../../shared/interfaces";
 import { userDb } from "../../users/db";
-import { limitRecipients } from "../business/limitRecipients";
 import { db } from "../../settings";
 import { COLLECTIONS, SUBCOLLECTIONS } from "../../shared/enums";
 import { Url } from "../../shared/schemas";
@@ -187,17 +186,13 @@ export const discussionMessageCreated: NotificationDefinition = {
     ).docs.map((doc) => doc.data().userId);
 
     const discussionOwner = discussion?.ownerId;
-    const userSet = new Set([
-      ...discussionFollowers,
-      ...(await limitRecipients(
-        discussionOwner,
-        discussionId,
-        discussionMessage.ownerType === DiscussionMessageOwnerType.User
-          ? discussionMessage.ownerId
-          : undefined
-      )),
-    ]);
+    const userSet = new Set(discussionFollowers);
     userSet.delete(discussionOwner);
+
+    if (discussionMessage.ownerType === DiscussionMessageOwnerType.System) {
+      userSet.delete(discussionMessage.systemMessageData.userId);
+    }
+
     return [...userSet];
   },
 };
