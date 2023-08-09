@@ -25,7 +25,7 @@ const migration = async () => {
         const generalDiscussion = (
           await db
             .collection(COLLECTIONS.Discussion)
-            .where("predefinedType", "==", DISCUSSION_PREDEFINED_TYPES.GENERAL)
+            .where("predefinedType", "==", DISCUSSION_PREDEFINED_TYPES.HOME)
             .where("commonId", "==", common.id)
             .get()
         )?.docs[0]?.data();
@@ -43,9 +43,9 @@ const migration = async () => {
           files: [],
           images: [],
           circleVisibility: [],
-          title: "General",
+          title: "Home",
           message: "",
-          predefinedType: DISCUSSION_PREDEFINED_TYPES.GENERAL,
+          predefinedType: DISCUSSION_PREDEFINED_TYPES.HOME,
         };
         batch.set(
           db.collection(COLLECTIONS.Discussion).doc(discussionDoc.id),
