@@ -37,7 +37,7 @@ async function followGeneralDiscussion(commonId: string, userId: string) {
   const [generalDiscussion] = (
     await discussionCollection
       .where("commonId", "==", commonId)
-      .where("predefinedType", "==", DISCUSSION_PREDEFINED_TYPES.GENERAL)
+      .where("predefinedType", "==", DISCUSSION_PREDEFINED_TYPES.HOME)
       .get()
   ).docs;
 
