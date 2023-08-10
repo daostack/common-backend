@@ -65,7 +65,7 @@ export const createSystemMessagesOnFeedItemCreated = async (
 
   const generalDiscussion = await discussionCollection
     .where("commonId", "==", common.id)
-    .where("predefinedType", "==", DISCUSSION_PREDEFINED_TYPES.GENERAL)
+    .where("predefinedType", "==", DISCUSSION_PREDEFINED_TYPES.HOME)
     .get();
 
   if (!generalDiscussion.empty) {
