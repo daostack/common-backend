@@ -18,4 +18,7 @@ export const createCommonMemberFactory = ({
   rulesAccepted: true,
   streamsUnreadCount: 0,
   allStreamsUnreadCount: 0,
+  unreadCountByStream: {},
+  streamsUnreadCountByProjectStream: {},
+  unreadCountByProjectStream: {},
 });

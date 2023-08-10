@@ -7,4 +7,7 @@ export interface CommonMember {
   circleIds: string[];
   streamsUnreadCount: number;
   allStreamsUnreadCount: number;
+  unreadCountByStream: Record<string, number>;
+  streamsUnreadCountByProjectStream: Record<string, number>;
+  unreadCountByProjectStream: Record<string, number>;
 }

@@ -3,15 +3,13 @@ import { commonFeedDb } from "../db/commonFeed";
 import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique";
 import { Timestamp } from "firebase-admin/firestore";
 import { discussionMessageDb } from "../../discussion/db";
-import { LastSeenEntity } from "../../shared/interfaces";
+import { CommonFeedObject, LastSeenEntity } from "../../shared/interfaces";
 import dayjs from "dayjs";
 import { isNil } from "lodash";
 import { userDb } from "../../users/db";
 import { getInboxCounter } from "../../users/business/getInboxCounter";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
-import { db } from "../../settings";
-import { DbOperationType } from "../../util";
-import { getHierarchicalCommonMembership } from "../../util/getHierarchicalCommonMembership";
+import { incrementMemberStreamCounts } from "../business/incrementMemberStreamCounts";
 
 export const markFeedObjectSeenForUser = async ({
   feedObjectId,
@@ -20,7 +18,11 @@ export const markFeedObjectSeenForUser = async ({
   userId,
   type,
 }: MarkFeedObjectSeenForUser) => {
-  await commonFeedDb.getByObjectId(feedObjectId, commonId, true);
+  const commonFeedObject = await commonFeedDb.getByObjectId(
+    feedObjectId,
+    commonId,
+    true
+  );
 
   const feedObjectUserUnique = await commonFeedObjectUserUniqueDb.get(
     feedObjectId,
@@ -128,40 +130,35 @@ export const markFeedObjectSeenForUser = async ({
     inboxCounter: await getInboxCounter(userId),
   });
 
-  await decreaseStreamCount(commonId, userId);
+  await decreaseStreamCount(commonId, userId, commonFeedObject);
 };
 
-async function decreaseStreamCount(commonId: string, userId: string) {
-  return db.runTransaction(async (transaction) => {
-    const dbConfig = {
-      type: DbOperationType.Transaction,
-      transaction,
-    } as const;
-    const memberships = await getHierarchicalCommonMembership(
-      userId,
+async function decreaseStreamCount(
+  commonId: string,
+  userId: string,
+  commonFeedObject: CommonFeedObject
+) {
+  const member = await CommonMembersSubcollectionDb.get(
+    {
       commonId,
-      dbConfig
-    );
-    return Promise.all(
-      memberships.map(async (membership) => {
-        const currentAllUnreadCount =
-          membership.member.allStreamsUnreadCount || 0;
+      userId,
+    },
+    false
+  );
+  if (!member) {
+    return;
+  }
 
-        await CommonMembersSubcollectionDb.transactional.update({
-          transaction,
-          commonMemberId: membership.member.id,
-          commonId: membership.commonId,
-          update: {
-            allStreamsUnreadCount: Math.max(0, currentAllUnreadCount - 1),
-            ...(membership.commonId === commonId && {
-              streamsUnreadCount: Math.max(
-                0,
-                (membership.member.streamsUnreadCount || 0) - 1
-              ),
-            }),
-          },
-        });
-      })
-    );
+  const streamUnreadCount =
+    (member.unreadCountByStream || {})[commonFeedObject.id] || 0;
+  const streamIncrement = streamUnreadCount > 0 ? -1 : 0;
+  const messageUnreadCountIncrement = -1 * streamUnreadCount;
+
+  await incrementMemberStreamCounts({
+    commonId,
+    member,
+    streamIncrement,
+    messageUnreadCountIncrement,
+    commonFeedObject,
   });
 }

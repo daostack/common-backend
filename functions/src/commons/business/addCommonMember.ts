@@ -29,6 +29,9 @@ export const addCommonMember = async (
       rulesAccepted,
       streamsUnreadCount: 0,
       allStreamsUnreadCount: 0,
+      unreadCountByStream: {},
+      streamsUnreadCountByProjectStream: {},
+      unreadCountByProjectStream: {},
     },
   });
 

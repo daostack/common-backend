@@ -13,9 +13,14 @@ export async function getHierarchicalCommonMembership(
   commonId: string,
   dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
 ) {
-  const groupMemberships: { commonId: string; member: CommonMember }[] = [];
+  const groupMemberships: {
+    parentCommonId?: string;
+    childCommonId?: string;
+    commonId: string;
+    member: CommonMember;
+  }[] = [];
   let currentCommonId: string | undefined = commonId;
-
+  let previousCommonId: string | undefined = undefined;
   while (currentCommonId) {
     const [common, member]: [Common | undefined, CommonMember | undefined] =
       await Promise.all([
@@ -38,11 +43,14 @@ export async function getHierarchicalCommonMembership(
 
     if (member) {
       groupMemberships.push({
+        childCommonId: previousCommonId,
+        parentCommonId: common.directParent?.commonId,
         commonId: currentCommonId,
         member,
       });
     }
 
+    previousCommonId = currentCommonId;
     currentCommonId = common.directParent?.commonId;
   }
 
