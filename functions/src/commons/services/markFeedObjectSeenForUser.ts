@@ -10,6 +10,7 @@ import { userDb } from "../../users/db";
 import { getInboxCounter } from "../../users/business/getInboxCounter";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { incrementMemberStreamCounts } from "../business/incrementMemberStreamCounts";
+import { db } from "../../settings";
 
 export const markFeedObjectSeenForUser = async ({
   feedObjectId,
@@ -138,27 +139,33 @@ async function decreaseStreamCount(
   userId: string,
   commonFeedObject: CommonFeedObject
 ) {
-  const member = await CommonMembersSubcollectionDb.get(
-    {
-      commonId,
-      userId,
-    },
-    false
-  );
-  if (!member) {
-    return;
-  }
+  await db.runTransaction(async (transaction) => {
+    const member = await CommonMembersSubcollectionDb.transactional.get(
+      {
+        commonId,
+        userId,
+        transaction,
+      },
+      false
+    );
+    if (!member) {
+      return;
+    }
 
-  const streamUnreadCount =
-    (member.unreadCountByStream || {})[commonFeedObject.id] || 0;
-  const streamIncrement = streamUnreadCount > 0 ? -1 : 0;
-  const messageUnreadCountIncrement = -1 * streamUnreadCount;
+    const streamUnreadCount =
+      (member.unreadCountByStream || {})[commonFeedObject.id] || 0;
+    const streamIncrement = streamUnreadCount > 0 ? -1 : 0;
+    const messageUnreadCountIncrement = -1 * streamUnreadCount;
 
-  await incrementMemberStreamCounts({
-    commonId,
-    member,
-    streamIncrement,
-    messageUnreadCountIncrement,
-    commonFeedObject,
+    await incrementMemberStreamCounts(
+      {
+        commonId,
+        member,
+        streamIncrement,
+        messageUnreadCountIncrement,
+        commonFeedObjectId: commonFeedObject.id,
+      },
+      transaction
+    );
   });
 }

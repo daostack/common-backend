@@ -2,6 +2,9 @@ import { isNil } from "lodash";
 import { EVENT_TYPES } from "../../shared/enums";
 import { IEvent } from "../../shared/interfaces";
 import { commonsDb } from "../db/common";
+import { CommonMembersSubcollectionDb } from "../db/commonMembers";
+import { incrementMemberStreamCounts } from "../business/incrementMemberStreamCounts";
+import { db } from "../../settings";
 
 export const onFeedItemDeleted = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED }
@@ -11,7 +14,10 @@ export const onFeedItemDeleted = async (
   const [commonId, feedItemId] = objectIds;
   if (isNil(commonId) || isNil(feedItemId)) return;
 
-  await Promise.all([removePinnedFeedItem(commonId, feedItemId)]);
+  await Promise.all([
+    removePinnedFeedItem(commonId, feedItemId),
+    decrementStreamCounts(commonId, feedItemId),
+  ]);
 };
 
 async function removePinnedFeedItem(commonId: string, feedItemId: string) {
@@ -30,4 +36,37 @@ async function removePinnedFeedItem(commonId: string, feedItemId: string) {
       commonId
     );
   }
+}
+
+async function decrementStreamCounts(
+  commonId: string,
+  commonFeedObjectId: string
+) {
+  await db.runTransaction(async (transaction) => {
+    const commonMembers =
+      await CommonMembersSubcollectionDb.transactional.getMany({
+        commonId,
+        transaction,
+      });
+
+    await Promise.all(
+      commonMembers.map(async (member) => {
+        const streamUnreadCount =
+          (member.unreadCountByStream || {})[commonFeedObjectId] || 0;
+
+        const streamIncrement = streamUnreadCount === 1 ? -1 : 0;
+        const messageUnreadCountIncrement = -1 * streamUnreadCount;
+        await incrementMemberStreamCounts(
+          {
+            commonId,
+            member,
+            streamIncrement,
+            messageUnreadCountIncrement,
+            commonFeedObjectId,
+          },
+          transaction
+        );
+      })
+    );
+  });
 }

@@ -16,6 +16,7 @@ import {
   LastSeenEntity,
 } from "../../shared/interfaces";
 import { incrementMemberStreamCounts } from "./incrementMemberStreamCounts";
+import { db } from "../../settings";
 
 export const incrementFeedObjectCountForUsers = async (
   discussionMessageId: string
@@ -51,7 +52,7 @@ export const incrementFeedObjectCountForUsers = async (
           member,
         }),
         updateMemberStreamCountsOnNewMessage({
-          member,
+          userId: member.userId,
           commonId: discussion.commonId,
           discussionMessage,
           commonFeedObject,
@@ -176,37 +177,50 @@ type IncreaseMemberStreamCountsArgs = {
   commonId: string;
   discussionMessage: DiscussionMessage;
   commonFeedObject: CommonFeedObject;
-  member: CommonMember;
+  userId: string;
 };
 async function updateMemberStreamCountsOnNewMessage(
   args: IncreaseMemberStreamCountsArgs
 ) {
-  const { member, commonId, commonFeedObject, discussionMessage } = args;
+  const { userId, commonId, commonFeedObject, discussionMessage } = args;
 
   const isMessageOwner =
     discussionMessage.ownerType === DiscussionMessageOwnerType.User &&
-    member.userId === discussionMessage.ownerId;
+    userId === discussionMessage.ownerId;
 
-  const streamUnreadCount =
-    (member.unreadCountByStream || {})[commonFeedObject.id] || 0;
-  let streamIncrement = 0;
-  if (isMessageOwner) {
-    streamIncrement = streamUnreadCount > 0 ? -1 : 0;
-  } else {
-    streamIncrement = streamUnreadCount > 0 ? 0 : 1;
-  }
+  await db.runTransaction(async (transaction) => {
+    const member = await CommonMembersSubcollectionDb.transactional.get(
+      {
+        commonId,
+        userId,
+        transaction,
+      },
+      true
+    );
+    const streamUnreadCount =
+      (member.unreadCountByStream || {})[commonFeedObject.id] || 0;
+    let streamIncrement = 0;
+    if (isMessageOwner) {
+      streamIncrement = streamUnreadCount > 0 ? -1 : 0;
+    } else {
+      streamIncrement = streamUnreadCount > 0 ? 0 : 1;
+    }
 
-  let messageUnreadCountIncrement = 1;
-  if (isMessageOwner) {
-    messageUnreadCountIncrement =
-      streamUnreadCount > 0 ? -1 * streamUnreadCount : 0;
-  }
+    let messageUnreadCountIncrement = 1;
+    if (isMessageOwner) {
+      messageUnreadCountIncrement =
+        streamUnreadCount > 0 ? -1 * streamUnreadCount : 0;
+    }
 
-  await incrementMemberStreamCounts({
-    commonId,
-    member,
-    streamIncrement,
-    messageUnreadCountIncrement,
-    commonFeedObject,
+    await incrementMemberStreamCounts(
+      {
+        commonId,
+        member,
+        streamIncrement,
+        messageUnreadCountIncrement,
+        commonFeedObjectId: commonFeedObject.id,
+      },
+      transaction
+    );
   });
 }
