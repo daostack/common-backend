@@ -39,47 +39,43 @@ export const decrementStreamCountForUsersOnMessageDeleted = async (
       );
 
       const lastSeenId = feedObjectUserUnique?.lastSeen?.id;
-      if (!lastSeenId) {
-        return;
-      }
+      const currentLastSeenObject = lastSeenId
+        ? await discussionMessageDb.getDiscussionMessage(lastSeenId, false)
+        : undefined;
 
-      const currentLastSeenObject =
-        await discussionMessageDb.getDiscussionMessage(lastSeenId, false);
-
-      if (currentLastSeenObject) {
-        if (
-          dayjs(deletedDiscussionMessage.createdAt.toDate()).isAfter(
-            currentLastSeenObject.createdAt.toDate()
-          )
-        ) {
-          await db.runTransaction(async (transaction) => {
-            const memberInTransaction =
-              await CommonMembersSubcollectionDb.transactional.get(
-                {
-                  commonId,
-                  userId: member.userId,
-                  transaction,
-                },
-                true
-              );
-            const streamUnreadCount =
-              (memberInTransaction.unreadCountByStream || {})[
-                commonFeedObject.id
-              ] || 0;
-            const streamIncrement = streamUnreadCount === 1 ? -1 : 0;
-            const messageUnreadCountIncrement = -1;
-            await incrementMemberStreamCounts(
+      if (
+        !currentLastSeenObject ||
+        dayjs(deletedDiscussionMessage.createdAt.toDate()).isAfter(
+          currentLastSeenObject.createdAt.toDate()
+        )
+      ) {
+        await db.runTransaction(async (transaction) => {
+          const memberInTransaction =
+            await CommonMembersSubcollectionDb.transactional.get(
               {
                 commonId,
-                member: memberInTransaction,
-                streamIncrement,
-                messageUnreadCountIncrement,
-                commonFeedObjectId: commonFeedObject.id,
+                userId: member.userId,
+                transaction,
               },
-              transaction
+              true
             );
-          });
-        }
+          const streamUnreadCount =
+            (memberInTransaction.unreadCountByStream || {})[
+              commonFeedObject.id
+            ] || 0;
+          const streamIncrement = streamUnreadCount === 1 ? -1 : 0;
+          const messageUnreadCountIncrement = -1;
+          await incrementMemberStreamCounts(
+            {
+              commonId,
+              member: memberInTransaction,
+              streamIncrement,
+              messageUnreadCountIncrement,
+              commonFeedObjectId: commonFeedObject.id,
+            },
+            transaction
+          );
+        });
       }
     })
   );
