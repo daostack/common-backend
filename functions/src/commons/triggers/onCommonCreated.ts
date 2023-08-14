@@ -17,9 +17,9 @@ export const onCommonCreated = functions
     runTriggerMiddlewares(async () => {
       const common = snap.data() as Common;
       await createAndPinDiscussion(common, {
-        title: "General",
+        title: "Home",
         message: "",
-        predefinedType: DISCUSSION_PREDEFINED_TYPES.GENERAL,
+        predefinedType: DISCUSSION_PREDEFINED_TYPES.HOME,
       });
 
       await createSystemMessagesOnCommonCreated(common.id);

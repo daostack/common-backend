@@ -12,7 +12,7 @@ export const createSystemMessagesOnCommonCreated = async (commonId: string) => {
   const discussion = (
     await discussionCollection
       .where("commonId", "==", common.id)
-      .where("predefinedType", "==", DISCUSSION_PREDEFINED_TYPES.GENERAL)
+      .where("predefinedType", "==", DISCUSSION_PREDEFINED_TYPES.HOME)
       .get()
   ).docs[0].data();
 
@@ -66,7 +66,7 @@ export const createSystemMessagesOnCommonCreated = async (commonId: string) => {
     );
     const parentGeneralDiscussion = await discussionCollection
       .where("commonId", "==", parentCommon.id)
-      .where("predefinedType", "==", DISCUSSION_PREDEFINED_TYPES.GENERAL)
+      .where("predefinedType", "==", DISCUSSION_PREDEFINED_TYPES.HOME)
       .get();
 
     if (!parentGeneralDiscussion.empty) {

@@ -19,7 +19,7 @@ export const createSystemMessagesOnCommonAboutEdited = async (
   const discussion = (
     await discussionCollection
       .where("commonId", "==", common.id)
-      .where("predefinedType", "==", DISCUSSION_PREDEFINED_TYPES.GENERAL)
+      .where("predefinedType", "==", DISCUSSION_PREDEFINED_TYPES.HOME)
       .get()
   ).docs[0].data();
 
