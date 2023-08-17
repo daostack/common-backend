@@ -1,5 +1,5 @@
 import * as functions from "firebase-functions";
-import { RUNTIME_OPTIONS } from "../../shared/configs";
+import { RUNTIME_OPTIONS, env } from "../../shared/configs";
 import {
   Discussion,
   DiscussionMessage,
@@ -17,6 +17,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { db } from "../../settings";
 
 export const onDiscussionUpdated = functions
+  .region(...env.functions.defaultRegion)
   .runWith({ ...RUNTIME_OPTIONS })
   .firestore.document(`/${COLLECTIONS.Discussion}/{id}`)
   .onUpdate(async (update) => {
@@ -42,7 +43,16 @@ export const onDiscussionUpdated = functions
           messageContent = {
             userName: lastMessage.ownerName,
             content: lastMessage.text,
-            ownerType: lastMessage.ownerType,
+            messageId: lastMessage.id,
+            ...(lastMessage.ownerType === DiscussionMessageOwnerType.User
+              ? {
+                  ownerId: lastMessage.ownerId,
+                  ownerType: lastMessage.ownerType,
+                }
+              : {
+                  ownerType: lastMessage.ownerType,
+                  ownerId: lastMessage.systemMessageData.userId,
+                }),
           };
         } else {
           shouldDeleteLastMessage = true;

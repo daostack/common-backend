@@ -8,6 +8,7 @@ import { isNil } from "lodash";
 import { deleteMessageChatChannelUserUniqueStatus } from "../business/deleteMessageChatChannelUserUniqueStatus";
 import { getInboxCounter } from "../../users/business/getInboxCounter";
 import { userDb } from "../../users/db";
+import { inboxItemDb } from "../../users/db/inbox";
 
 export const deleteChatMessage = async (chatMessageId: string) => {
   const chatMessage = await chatMessageDb.get(chatMessageId, true);
@@ -40,16 +41,18 @@ export const deleteChatMessage = async (chatMessageId: string) => {
         ownerName: currentLastMessage.ownerName,
         ownerAvatar: currentLastMessage.ownerAvatar,
       };
+      chatChannelUpdate.updatedAt = currentLastMessage.createdAt;
     } else {
       chatChannelUpdate.lastMessage =
         FieldValue.delete() as unknown as undefined;
     }
+    chatChannelUpdate.updatedAt = chatChannel.createdAt;
   }
 
   await chatChannelDb.update(
     chatChannelUpdate,
     chatMessage.chatChannelId,
-    true
+    false
   );
 
   await Promise.all(
@@ -63,6 +66,13 @@ export const deleteChatMessage = async (chatMessageId: string) => {
 
       await userDb.update(participant, {
         inboxCounter: await getInboxCounter(participant),
+      });
+
+      await inboxItemDb.update({
+        itemId: chatMessage.chatChannelId,
+        userId: participant,
+        updatedAt:
+          chatChannelUpdate?.lastMessage?.createdAt ?? chatChannel?.createdAt,
       });
     })
   );

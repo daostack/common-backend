@@ -1,5 +1,5 @@
 import * as functions from "firebase-functions";
-import { RUNTIME_OPTIONS } from "../../shared/configs";
+import { RUNTIME_OPTIONS, env } from "../../shared/configs";
 import { COLLECTIONS } from "../../shared/enums";
 import { runTriggerMiddlewares } from "../../util";
 import { ChatChannel } from "../../shared/interfaces";
@@ -8,6 +8,7 @@ import { getInboxCounter } from "../../users/business/getInboxCounter";
 import { userDb } from "../../users/db";
 
 export const onChatChannelUpdated = functions
+  .region(...env.functions.defaultRegion)
   .runWith({ ...RUNTIME_OPTIONS })
   .firestore.document(`/${COLLECTIONS.ChatChannel}/{channelId}`)
   .onUpdate((update, context) =>

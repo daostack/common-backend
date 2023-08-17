@@ -25,6 +25,8 @@ export const markFeedObjectSeenForUser = async ({
     false
   );
 
+  const lastSeenAt = Timestamp.now();
+
   if (!feedObjectUserUnique) {
     return await commonFeedObjectUserUniqueDb.add(
       {
@@ -33,6 +35,7 @@ export const markFeedObjectSeenForUser = async ({
         userId,
         count: 0,
         seenOnce: true,
+        lastSeenAt,
         ...(!isNil(lastSeenId) && !isNil(type)
           ? { lastSeen: { id: lastSeenId, type } }
           : {}),
@@ -70,6 +73,7 @@ export const markFeedObjectSeenForUser = async ({
             id: lastSeenId,
             type,
           },
+          lastSeenAt,
           count: 0,
           seenOnce: true,
         },
@@ -83,6 +87,7 @@ export const markFeedObjectSeenForUser = async ({
       {
         count: 0,
         seenOnce: true,
+        lastSeenAt,
       },
       feedObjectId,
       userId,
@@ -95,7 +100,18 @@ export const markFeedObjectSeenForUser = async ({
           id: lastSeenId,
           type,
         },
+        lastSeenAt,
         count: 0,
+        seenOnce: true,
+      },
+      feedObjectId,
+      userId,
+      commonId
+    );
+  } else {
+    await commonFeedObjectUserUniqueDb.update(
+      {
+        lastSeenAt,
         seenOnce: true,
       },
       feedObjectId,

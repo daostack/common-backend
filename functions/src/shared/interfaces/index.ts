@@ -14,7 +14,7 @@ export * from "./IEmailTemplate";
 export * from "./Env";
 export * from "./IGetUsersOptions";
 export * from "./Moderation";
-export * from "./INotificationModel";
+export * from "./Notification";
 export * from "./ISendTemplatedEmailData";
 export * from "./IStub";
 export * from "./ITemplatedEmail";

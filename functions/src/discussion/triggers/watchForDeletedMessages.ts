@@ -1,5 +1,5 @@
 import * as functions from "firebase-functions";
-import { RUNTIME_OPTIONS } from "../../shared/configs";
+import { RUNTIME_OPTIONS, env } from "../../shared/configs";
 
 import { COLLECTIONS } from "../../shared/enums";
 
@@ -9,6 +9,7 @@ import { runTriggerMiddlewares } from "../../util";
 import { decrementFeedObjectCountForUsersOnDelete } from "../../commons/business/decrementFeedObjectCountForUsersOnDelete";
 
 export const watchForDeletedMessages = functions
+  .region(...env.functions.defaultRegion)
   .runWith({ ...RUNTIME_OPTIONS })
   .firestore.document(`/${COLLECTIONS.DiscussionMessage}/{id}`)
   .onDelete((snap) =>

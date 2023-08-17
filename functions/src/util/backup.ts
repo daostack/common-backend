@@ -16,8 +16,8 @@ export const backupUtil = async () => {
   const timestamp = dayjs().toISOString();
 
   const bucket =
-    projectId === "common-staging-50741"
-      ? `gs://common-staging-50741.appspot.com/backup/${timestamp}`
+    projectId === "common-staging-1d426"
+      ? `gs://common-staging-1d426.appspot.com/backup/${timestamp}`
       : projectId === "common-daostack" &&
         `gs://common-daostack.appspot.com/backup/${timestamp}`;
 

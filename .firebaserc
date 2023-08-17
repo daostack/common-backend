@@ -1,8 +1,8 @@
 {
   "projects": {
-    "default": "common-dev-dea4e",
-    "dev": "common-dev-dea4e",
-    "staging": "common-staging-50741",
+    "default": "common-dev-34b09",
+    "dev": "common-dev-34b09",
+    "staging": "common-staging-1d426",
     "production": "common-daostack"
   }
 }

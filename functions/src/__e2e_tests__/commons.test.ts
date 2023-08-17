@@ -65,7 +65,7 @@ describe("/commons/create endpoint", () => {
       expect(commonInDb.createdAt.toMillis()).toBeGreaterThan(testStartTime);
     });
 
-    it("General discussion is created and pinned", async () => {
+    it("Home discussion is created and pinned", async () => {
       const { common } = await getOrCreateTestData();
       const commonInDb = await getCommon(common.id);
       assert(commonInDb);
@@ -80,8 +80,8 @@ describe("/commons/create endpoint", () => {
       const generalDiscussion = await getDiscussion(generalFeedItem.data.id);
 
       assert(generalDiscussion);
-      expect(generalDiscussion.predefinedType).toBe(DISCUSSION_PREDEFINED_TYPES.GENERAL);
-      expect(generalDiscussion.title).toBe("General");
+      expect(generalDiscussion.predefinedType).toBe(DISCUSSION_PREDEFINED_TYPES.HOME);
+      expect(generalDiscussion.title).toBe("Home");
     });
   });
 

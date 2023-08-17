@@ -5,6 +5,7 @@ import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
 import { commonFeedDb } from "../db/commonFeed";
 import { inboxItemDb } from "../../users/db/inbox";
 import { db } from "../../settings";
+import { createSystemMessagesOnFeedItemCreated } from "../business/createSystemMessagesOnFeedItemCreated";
 
 export const onNewFeedItemCreated = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.NEW_FEED_ITEM_CREATED }
@@ -41,4 +42,6 @@ export const onNewFeedItemCreated = async (
       );
     });
   }
+
+  await createSystemMessagesOnFeedItemCreated(commonId, feedItemId);
 };
