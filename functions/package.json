@@ -46,7 +46,7 @@
     "firebase-admin": "^11.10.1",
     "firebase-functions": "^4.4.1",
     "google-auth-library": "^9.0.0",
-    "google-libphonenumber": "^3.2.32",
+    "google-libphonenumber": "^3.2.33",
     "json2csv": "^5.0.7",
     "jszip": "^3.10.1",
     "lodash": "^4.17.21",
