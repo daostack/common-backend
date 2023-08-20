@@ -1,7 +1,5 @@
 import { Request, Response, NextFunction } from "express";
-import * as editProposalArgsService from "../../services/proposals/editArgs";
-import { object, string } from "yup";
-import { PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums";
+import { string } from "yup";
 import { responseExecutor } from "../../../util";
 import { CommonError } from "../../../util/errors";
 import { proposalsDb } from "../../db/proposals";
@@ -9,8 +7,9 @@ import { governanceDb } from "../../../governance/db";
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers";
 import { getHighestCircle } from "../../../governance/business/getHighestCircle";
 import { commonFeedDb } from "../../../commons/db/commonFeed";
-import { db } from "../../../settings";
 import { CommonFeedObjectUserUniqueSubcollection } from "../../../commons/db/CommonFeedObjectUserUnique/CommonFeedObjectUserUniqueSubcollection";
+import { db } from "../../../settings";
+import { SUBCOLLECTIONS } from "../../../shared/enums";
 
 export const deleteProposal = async (
   req: Request,
@@ -66,7 +65,15 @@ export const deleteProposal = async (
           await CommonFeedObjectUserUniqueSubcollection(commonId)
             .where("feedObjectId", "==", commonFeedObject.id)
             .get()
-        ).docs.map(async (doc) => doc.ref.delete());
+        ).docs.map(async (doc) => {
+          (
+            await db
+              .collectionGroup(SUBCOLLECTIONS.Inbox)
+              .where("feedItemFollow", "==", doc.id)
+              .get()
+          ).docs.map(async (doc) => doc.ref.delete());
+          await doc.ref.delete();
+        });
       }
 
       return true;
