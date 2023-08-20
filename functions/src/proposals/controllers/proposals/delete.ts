@@ -1,0 +1,81 @@
+import { Request, Response, NextFunction } from "express";
+import * as editProposalArgsService from "../../services/proposals/editArgs";
+import { object, string } from "yup";
+import { PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums";
+import { responseExecutor } from "../../../util";
+import { CommonError } from "../../../util/errors";
+import { proposalsDb } from "../../db/proposals";
+import { governanceDb } from "../../../governance/db";
+import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers";
+import { getHighestCircle } from "../../../governance/business/getHighestCircle";
+import { commonFeedDb } from "../../../commons/db/commonFeed";
+import { db } from "../../../settings";
+import { CommonFeedObjectUserUniqueSubcollection } from "../../../commons/db/CommonFeedObjectUserUnique/CommonFeedObjectUserUniqueSubcollection";
+
+export const deleteProposal = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  await responseExecutor(
+    async () => {
+      const userId = req.user.uid;
+
+      const proposalId = string()
+        .uuid()
+        .required()
+        .validateSync(req.params.proposalId);
+
+      const proposal = await proposalsDb.get(proposalId, true);
+      const commonId = proposal.data.args.commonId;
+
+      if (proposal.deleted) {
+        return true;
+      }
+
+      const governance = await governanceDb.get({ commonId }, true);
+
+      const commonMember = await CommonMembersSubcollectionDb.get(
+        {
+          userId,
+          commonId,
+        },
+        true
+      );
+
+      const leader = getHighestCircle(governance.circles);
+
+      if (!commonMember.circleIds.includes(leader.id)) {
+        throw new CommonError("You are not allowed to delete this proposal");
+      }
+
+      await proposalsDb.update(proposalId, {
+        deleted: true,
+      });
+
+      const commonFeedObject = await commonFeedDb.getByObjectId(
+        proposalId,
+        commonId,
+        false
+      );
+
+      if (commonFeedObject) {
+        await commonFeedDb.delete(proposalId, proposal.data.args.commonId);
+
+        (
+          await CommonFeedObjectUserUniqueSubcollection(commonId)
+            .where("feedObjectId", "==", commonFeedObject.id)
+            .get()
+        ).docs.map(async (doc) => doc.ref.delete());
+      }
+
+      return true;
+    },
+    {
+      req,
+      res,
+      next,
+      successMessage: `Proposal deleted`,
+    }
+  );
+};
