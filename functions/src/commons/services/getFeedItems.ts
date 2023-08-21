@@ -98,8 +98,8 @@ export const getFeedItems = async ({
           if (item.circleVisibility.length === 0) {
             return item;
           } else if (
-            item.circleVisibility.some((circleId: string) =>
-              commonMember?.circleIds.includes(circleId)
+            item.circleVisibility.some(
+              (circleId: string) => commonMember?.circleIds.includes(circleId)
             )
           ) {
             return item;
