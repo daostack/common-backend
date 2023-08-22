@@ -2,6 +2,7 @@ import { responseExecutor } from "../../util/responseExecutor";
 import { NextFunction, Request, Response } from "express";
 import { sortBy } from "lodash";
 import { userDb } from "../../users/db";
+import { getUserDisplayName } from "../../util/user";
 
 export const getDmUsers = async (
   req: Request,
@@ -16,7 +17,7 @@ export const getDmUsers = async (
           uid: user.uid,
           firstName: user.firstName,
           lastName: user.lastName,
-          displayName: user.displayName,
+          displayName: getUserDisplayName(user),
           photoURL: user.photoURL,
         })
       );
