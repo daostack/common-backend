@@ -46,9 +46,13 @@ export const validatedAnCreateGovernance = async (
     UnstructuredRule[]
   >((prev, next) => [...prev, { ...next, id: v4() }], []);
 
-  const defaultVisibilityCircle =  formattedData.circles[circleIndexGuard(discussions.defaultVisibility)];
+  const defaultVisibilityCircle =
+    formattedData.circles[circleIndexGuard(discussions.defaultVisibility)];
   if (!defaultVisibilityCircle) {
-    throw new CommonError("Invalid defaultVisibilityCircle", discussions.defaultVisibility);
+    throw new CommonError(
+      "Invalid defaultVisibilityCircle",
+      discussions.defaultVisibility
+    );
   }
   const structuredGovernance: Omit<Governance, keyof BaseEntity> = {
     proposals: formattedData.proposals,
@@ -58,7 +62,7 @@ export const validatedAnCreateGovernance = async (
     commonId,
     discussions: {
       defaultVisibility: defaultVisibilityCircle.id,
-    }
+    },
   };
 
   return structuredGovernance;
@@ -307,9 +311,13 @@ export const validatedAnEditGovernance = async (
     }
   );
 
-  const defaultVisibilityCircle =  formattedCircles[circleIndexGuard(discussions.defaultVisibility)];
+  const defaultVisibilityCircle =
+    formattedCircles[circleIndexGuard(discussions.defaultVisibility)];
   if (!defaultVisibilityCircle) {
-    throw new CommonError("Invalid defaultVisibilityCircle", discussions.defaultVisibility);
+    throw new CommonError(
+      "Invalid defaultVisibilityCircle",
+      discussions.defaultVisibility
+    );
   }
 
   const structuredGovernance: Omit<Governance, keyof BaseEntity> = {
