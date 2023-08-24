@@ -20,10 +20,7 @@ const migration = async () => {
       .where("state", "==", COMMON_STATE.ACTIVE)
       .get()
   ).docs as QueryDocumentSnapshot<Common>[];
-  // const commonDocById = new Map(commonDocs.map((doc) => [doc.id, doc]));
-  const rootCommonDocs = commonDocs.filter(
-    (doc) => doc.id === "00737ebd-5af7-498d-9b2b-d4fb7801f823"
-  );
+  const rootCommonDocs = commonDocs.filter((doc) => !doc.data().directParent);
   const childrenByCommonId = new Map(
     commonDocs.map((doc) => [
       doc.id,
