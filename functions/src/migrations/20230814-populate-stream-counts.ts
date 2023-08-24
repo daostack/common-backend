@@ -101,11 +101,17 @@ const migration = async () => {
 
           const incrementArgs = streams.reduce(
             (acc, { feedObjectDoc, feedObjectUserUniqueDoc }) => {
-              const unreadCount = feedObjectUserUniqueDoc.data().count;
-              const streamIncrement = unreadCount > 0 ? 1 : 0;
+              const feedObjectUserUnique = feedObjectUserUniqueDoc.data();
+              const unreadCount = feedObjectUserUnique.count;
+              const streamUnreadIncrement = unreadCount > 0 ? 1 : 0;
+              const streamUnseenIncrement = feedObjectUserUnique.seenOnce
+                ? 0
+                : 1;
               return {
                 streamUnreadIncrement:
-                  acc.streamUnreadIncrement + streamIncrement,
+                  acc.streamUnreadIncrement + streamUnreadIncrement,
+                streamUnseenIncrement:
+                  acc.streamUnseenIncrement + streamUnseenIncrement,
                 messageUnreadCountIncrementForStreams: {
                   ...acc.messageUnreadCountIncrementForStreams,
                   [feedObjectDoc.id]: unreadCount,
@@ -118,6 +124,7 @@ const migration = async () => {
                 number
               >,
               streamUnreadIncrement: 0,
+              streamUnseenIncrement: 0,
             }
           );
 
