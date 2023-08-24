@@ -71,6 +71,7 @@ export const addCommonMemberTransactional = async (
       rulesAccepted,
       streamsUnreadCount: 0,
       allStreamsUnreadCount: 0,
+      streamsUnseenCount: 0,
       unreadCountByStream: {},
       streamsUnreadCountByProjectStream: {},
       unreadCountByProjectStream: {},
