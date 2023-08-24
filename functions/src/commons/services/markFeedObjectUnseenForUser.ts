@@ -3,7 +3,7 @@ import { commonFeedDb } from "../db/commonFeed";
 import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique";
 import { Timestamp } from "firebase-admin/firestore";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
-import { CommonError } from "../../util";
+import { CommonError, DbOperationType } from "../../util";
 import { db } from "../../settings";
 import {
   executeIncrementMemberStreamCountsTransaction,
@@ -48,7 +48,10 @@ export const markFeedObjectUnseenForUser = async ({
         member: commonMember,
         commonId,
       },
-      transaction
+      {
+        type: DbOperationType.Transaction,
+        transaction,
+      }
     );
 
     const unreadCount =

@@ -12,6 +12,7 @@ import {
   executeIncrementMemberStreamsCountsTransaction,
   getMembershipsWithProjectFeedObject,
 } from "../commons/business/incrementMemberStreamCounts";
+import { DbOperationType } from "../util";
 
 const migration = async () => {
   const commonDocs = (
@@ -58,7 +59,10 @@ const migration = async () => {
                       member,
                       commonId,
                     },
-                    transaction
+                    {
+                      type: DbOperationType.Transaction,
+                      transaction,
+                    }
                   );
 
                   return {
@@ -128,23 +132,22 @@ const migration = async () => {
             }
           );
 
-          // const totalUnreadCountIncrement = Object.values(
-          //   incrementArgs.messageUnreadCountIncrementForStreams
-          // ).reduce((acc, curr) => acc + curr, 0);
+          const totalUnreadCountIncrement = Object.values(
+            incrementArgs.messageUnreadCountIncrementForStreams
+          ).reduce((acc, curr) => acc + curr, 0);
 
-          // if (
-          //   totalUnreadCountIncrement <= 0 ||
-          //   incrementArgs.streamIncrement <= 0
-          // ) {
-          //   return;
-          // }
+          if (
+            totalUnreadCountIncrement <= 0 &&
+            incrementArgs.streamUnreadIncrement <= 0 &&
+            incrementArgs.streamUnseenIncrement <= 0
+          ) {
+            return;
+          }
 
-          console.log({
-            memberships,
-            commonId: common.id,
-            ...incrementArgs,
-          });
-          await executeIncrementMemberStreamsCountsTransaction(
+          console.log(
+            `Updating common member counters for common ${commonId} member ${member.id}`
+          );
+          executeIncrementMemberStreamsCountsTransaction(
             {
               memberships,
               commonId: common.id,

@@ -6,6 +6,7 @@ import { CommonMembersSubcollectionDb } from "../../commons/db/commonMembers";
 import { db } from "../../settings";
 import { EVENT_TYPES } from "../../shared/enums";
 import { DeleteCommon, IEvent } from "../../shared/interfaces";
+import { DbOperationType } from "../../util";
 import { proposalsDb } from "../db/proposals";
 
 export const onDeleteCommonProposalCompleted = async (
@@ -35,7 +36,10 @@ const decrementStreamCountForUsersOnCommonDelete = async (commonId: string) => {
             member,
             commonId,
           },
-          transaction
+          {
+            type: DbOperationType.Transaction,
+            transaction,
+          }
         );
 
         return {
