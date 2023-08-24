@@ -7,10 +7,7 @@ import { commonFeedDb } from "../db/commonFeed";
 import { inboxItemDb } from "../../users/db/inbox";
 import { createSystemMessagesOnCommonMemberAdded } from "../business/createSystemMessagesOnCommonMemberAdded";
 import { db } from "../../settings";
-import { governanceDb } from "../../governance/db";
-import { assignCircleActionArgs } from "../../shared/schemas";
-import { assignCircleToMemberAction } from "../../proposals/business";
-import { CommonMembersSubcollectionDb } from "../db/commonMembers";
+import { autoJoinChildrenCircles } from "../business/autoJoinChildrenCircles";
 
 export const onCommonMemberAdded = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.COMMON_MEMBER_ADDED }
@@ -76,27 +73,4 @@ async function followGeneralDiscussion(commonId: string, userId: string) {
       });
     }
   }
-}
-
-async function autoJoinChildrenCircles(commonId: string, userId: string) {
-  const governance = await governanceDb.get({ commonId }, true);
-  const commonMember = await CommonMembersSubcollectionDb.get(
-    { userId, commonId },
-    true
-  );
-  const circlesToAutoJoin = Object.values(governance.circles).filter(
-    (circle) => circle.autoJoin && !commonMember.circleIds.includes(circle.id)
-  );
-  await db.runTransaction(async (transaction) => {
-    await Promise.all(
-      circlesToAutoJoin.map(async (circle) => {
-        const validatedPayload = await assignCircleActionArgs.validate({
-          circleId: circle.id,
-          commonId,
-          userId,
-        });
-        await assignCircleToMemberAction(validatedPayload, transaction);
-      })
-    );
-  });
 }

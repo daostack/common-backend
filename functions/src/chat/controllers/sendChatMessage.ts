@@ -8,6 +8,7 @@ import { Link, link, file } from "../../shared/schemas";
 import { userDb } from "../../users/db";
 import { v4 } from "uuid";
 import { chatMessageDb } from "../db/chatMessage";
+import { getUserDisplayName } from "../../util/user";
 
 export const sendChatMessageValidationSchema = object({
   chatChannelId: string().uuid().required(),
@@ -68,7 +69,7 @@ export const sendChatMessage = async (
         ...req.body,
         chatChannelId,
         ownerId: user.uid,
-        ownerName: user.displayName,
+        ownerName: getUserDisplayName(user),
         ownerAvatar,
         id: req.body.id ?? v4(),
       });
