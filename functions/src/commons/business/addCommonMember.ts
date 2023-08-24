@@ -68,6 +68,11 @@ export const addCommonMemberTransactional = async (
       circleIds,
       userId,
       rulesAccepted,
+      streamsUnreadCount: 0,
+      allStreamsUnreadCount: 0,
+      unreadCountByStream: {},
+      streamsUnreadCountByProjectStream: {},
+      unreadCountByProjectStream: {},
     },
   });
 
