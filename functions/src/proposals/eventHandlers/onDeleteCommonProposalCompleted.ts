@@ -53,14 +53,18 @@ const decrementStreamCountForUsersOnCommonDelete = async (commonId: string) => {
           (acc, [streamId, unreadCount]) => {
             const streamIncrement = unreadCount > 0 ? -1 : 0;
             return {
-              streamIncrement: acc.streamIncrement + streamIncrement,
+              streamUnreadIncrement:
+                acc.streamUnreadIncrement + streamIncrement,
               messageUnreadCountIncrementForStreams: {
                 ...acc.messageUnreadCountIncrementForStreams,
                 [streamId]: -1 * unreadCount,
               },
             };
           },
-          { messageUnreadCountIncrementForStreams: {}, streamIncrement: 0 }
+          {
+            messageUnreadCountIncrementForStreams: {},
+            streamUnreadIncrement: 0,
+          }
         );
 
         await executeIncrementMemberStreamsCountsTransaction(

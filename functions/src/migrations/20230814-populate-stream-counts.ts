@@ -104,7 +104,8 @@ const migration = async () => {
               const unreadCount = feedObjectUserUniqueDoc.data().count;
               const streamIncrement = unreadCount > 0 ? 1 : 0;
               return {
-                streamIncrement: acc.streamIncrement + streamIncrement,
+                streamUnreadIncrement:
+                  acc.streamUnreadIncrement + streamIncrement,
                 messageUnreadCountIncrementForStreams: {
                   ...acc.messageUnreadCountIncrementForStreams,
                   [feedObjectDoc.id]: unreadCount,
@@ -116,7 +117,7 @@ const migration = async () => {
                 string,
                 number
               >,
-              streamIncrement: 0,
+              streamUnreadIncrement: 0,
             }
           );
 

@@ -69,7 +69,7 @@ export const decrementStreamCountForUsersOnMessageDeleted = async (
             {
               commonId,
               member: memberInTransaction,
-              streamIncrement,
+              streamUnreadIncrement: streamIncrement,
               messageUnreadCountIncrement,
               commonFeedObjectId: commonFeedObject.id,
             },

@@ -60,7 +60,7 @@ async function decrementStreamCounts(
           {
             commonId,
             member,
-            streamIncrement,
+            streamUnreadIncrement: streamIncrement,
             messageUnreadCountIncrement,
             commonFeedObjectId,
           },

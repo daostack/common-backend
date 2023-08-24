@@ -216,7 +216,7 @@ async function updateMemberStreamCountsOnNewMessage(
       {
         commonId,
         member,
-        streamIncrement,
+        streamUnreadIncrement: streamIncrement,
         messageUnreadCountIncrement,
         commonFeedObjectId: commonFeedObject.id,
       },
