@@ -13,6 +13,7 @@ import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 type incrementMemberStreamCountsArgs = {
   commonId: string;
   streamUnreadIncrement: number;
+  streamUnseenIncrement?: number;
   messageUnreadCountIncrement: number;
   commonFeedObjectId: string;
   member: CommonMember;
@@ -43,6 +44,7 @@ async function incrementMemberStreamCountsTransaction(
       commonFeedObjectId: args.commonFeedObjectId,
       commonId: args.commonId,
       streamUnreadIncrement: args.streamUnreadIncrement,
+      streamUnseenIncrement: args.streamUnseenIncrement,
       messageUnreadCountIncrement: args.messageUnreadCountIncrement,
       memberships,
     },
@@ -94,7 +96,7 @@ export async function getMembershipsWithProjectFeedObject(
   );
 }
 
-async function executeIncrementMemberStreamCountsTransaction(
+export async function executeIncrementMemberStreamCountsTransaction(
   args: {
     memberships: {
       projectFeedObject?: CommonFeedObject;
@@ -105,6 +107,7 @@ async function executeIncrementMemberStreamCountsTransaction(
     }[];
     commonId: string;
     streamUnreadIncrement: number;
+    streamUnseenIncrement?: number;
     messageUnreadCountIncrement: number;
     commonFeedObjectId: string;
   },
@@ -114,6 +117,7 @@ async function executeIncrementMemberStreamCountsTransaction(
     memberships,
     messageUnreadCountIncrement,
     streamUnreadIncrement,
+    streamUnseenIncrement,
     commonId,
     commonFeedObjectId,
   } = args;
@@ -128,6 +132,7 @@ async function executeIncrementMemberStreamCountsTransaction(
       const streamsUnreadCountByProjectStream =
         membership.member.streamsUnreadCountByProjectStream || {};
       const streamsUnreadCount = membership.member.streamsUnreadCount || 0;
+      const streamsUnseenCount = membership.member.streamsUnseenCount || 0;
       const unreadCountForStream = unreadCountByStream[commonFeedObjectId] || 0;
       const streamsUnreadCountForProjectStream = membership.projectFeedObject
         ?.id
@@ -138,7 +143,10 @@ async function executeIncrementMemberStreamCountsTransaction(
         ? unreadCountByProjectStream[membership.projectFeedObject.id] || 0
         : 0;
 
-      const streamIncrement = streamUnreadIncrement;
+      let streamIncrement = streamUnreadIncrement;
+      if (streamUnseenIncrement !== undefined) {
+        streamIncrement += streamUnseenIncrement;
+      }
       await CommonMembersSubcollectionDb.transactional.update({
         transaction,
         commonMemberId: membership.member.id,
@@ -149,6 +157,12 @@ async function executeIncrementMemberStreamCountsTransaction(
             currentAllUnreadCount + streamIncrement
           ),
           ...(membership.commonId === commonId && {
+            ...(streamUnseenIncrement !== undefined && {
+              streamsUnseenCount: Math.max(
+                0,
+                streamsUnseenCount + streamUnseenIncrement
+              ),
+            }),
             streamsUnreadCount: Math.max(
               0,
               streamsUnreadCount + streamIncrement
@@ -195,6 +209,7 @@ export async function executeIncrementMemberStreamsCountsTransaction(
     }[];
     commonId: string;
     streamUnreadIncrement: number;
+    streamUnseenIncrement?: number;
     messageUnreadCountIncrementForStreams: Record<string, number>;
   },
   transaction: Transaction
@@ -203,6 +218,7 @@ export async function executeIncrementMemberStreamsCountsTransaction(
     memberships,
     messageUnreadCountIncrementForStreams,
     streamUnreadIncrement,
+    streamUnseenIncrement,
     commonId,
   } = args;
 
@@ -216,6 +232,7 @@ export async function executeIncrementMemberStreamsCountsTransaction(
       const streamsUnreadCountByProjectStream =
         membership.member.streamsUnreadCountByProjectStream || {};
       const streamsUnreadCount = membership.member.streamsUnreadCount || 0;
+      const streamsUnseenCount = membership.member.streamsUnseenCount || 0;
       const streamsUnreadCountForProjectStream = membership.projectFeedObject
         ?.id
         ? streamsUnreadCountByProjectStream[membership.projectFeedObject.id] ||
@@ -229,7 +246,10 @@ export async function executeIncrementMemberStreamsCountsTransaction(
         messageUnreadCountIncrementForStreams
       ).reduce((acc, count) => acc + count, 0);
 
-      const streamIncrement = streamUnreadIncrement;
+      let streamIncrement = streamUnreadIncrement;
+      if (streamUnseenIncrement !== undefined) {
+        streamIncrement += streamUnseenIncrement;
+      }
       await CommonMembersSubcollectionDb.transactional.update({
         transaction,
         commonMemberId: membership.member.id,
@@ -240,6 +260,12 @@ export async function executeIncrementMemberStreamsCountsTransaction(
             currentAllUnreadCount + streamIncrement
           ),
           ...(membership.commonId === commonId && {
+            ...(streamUnseenIncrement !== undefined && {
+              streamsUnseenCount: Math.max(
+                0,
+                streamsUnseenCount + streamUnseenIncrement
+              ),
+            }),
             streamsUnreadCount: Math.max(
               0,
               streamsUnreadCount + streamIncrement

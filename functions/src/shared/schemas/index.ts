@@ -19,6 +19,7 @@ export * from "./immediateContribution";
 export * from "./leaveCommon";
 export * from "./link";
 export * from "./markFeedObjectSeenForUser";
+export * from "./markFeedObjectUnseenForUser";
 export * from "./price";
 export * from "./reportContent";
 export * from "./sellerFile";
