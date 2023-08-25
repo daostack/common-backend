@@ -9,6 +9,7 @@ import { runTriggerMiddlewares } from "../../util";
 import { commonFeedDb } from "../db/commonFeed";
 import { commonsDb } from "../db/common";
 import { Timestamp } from "firebase-admin/firestore";
+import { checkForPublicItems } from "../business/checkForPublicItems";
 
 export const onCommonFeedUpdated = functions
   .region(...env.functions.defaultRegion)
@@ -23,8 +24,38 @@ export const onCommonFeedUpdated = functions
         context.params.feedItemId,
         update
       );
+
+      await updateDependentCommonPublicTracker(context.params.commonId, update);
     })
   );
+
+async function updateDependentCommonPublicTracker(
+  commonId: string,
+  update: functions.Change<functions.firestore.QueryDocumentSnapshot>
+) {
+  const { circleVisibility: circleVisibilityBefore } =
+    update.before.data() as CommonFeedObject;
+  const { circleVisibility: circleVisibilityAfter } =
+    update.after.data() as CommonFeedObject;
+
+  const isVisibilitySame =
+    new Set(circleVisibilityBefore).size === circleVisibilityBefore.length &&
+    new Set(circleVisibilityAfter).size === circleVisibilityAfter.length &&
+    new Set([...circleVisibilityBefore, ...circleVisibilityAfter]).size ===
+      circleVisibilityBefore.length;
+
+  if (isVisibilitySame) return;
+
+  await commonsDb.update(
+    {
+      hasPublicItems:
+        circleVisibilityAfter.length === 0
+          ? true
+          : await checkForPublicItems(commonId),
+    },
+    commonId
+  );
+}
 
 async function updateDependentUpdatedAts(
   commonId: string,

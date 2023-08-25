@@ -51,6 +51,8 @@ commonsRouter.get("/:commonId/pinned-feed-items", getPinnedFeedItems);
 export const commonsApp = functions
   .region(...env.functions.defaultRegion)
   .runWith({ ...RUNTIME_OPTIONS })
-  .https.onRequest(commonApp(commonsRouter));
+  .https.onRequest(
+    commonApp(commonsRouter, { unauthenticatedRoutes: ["/:commonId/feed-items"] })
+  );
 
 export const commonsTriggers = triggers;

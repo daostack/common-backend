@@ -6,6 +6,7 @@ import { commonFeedDb } from "../db/commonFeed";
 import { inboxItemDb } from "../../users/db/inbox";
 import { db } from "../../settings";
 import { createSystemMessagesOnFeedItemCreated } from "../business/createSystemMessagesOnFeedItemCreated";
+import { commonsDb } from "../db/common";
 
 export const onNewFeedItemCreated = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.NEW_FEED_ITEM_CREATED }
@@ -41,6 +42,15 @@ export const onNewFeedItemCreated = async (
         { transaction }
       );
     });
+  }
+
+  if (feedItem.circleVisibility.length === 0) {
+    await commonsDb.update(
+      {
+        hasPublicItems: true,
+      },
+      commonId
+    );
   }
 
   await createSystemMessagesOnFeedItemCreated(commonId, feedItemId);

@@ -62,6 +62,7 @@ export const createSubcommon = async (payload: CreateSubCommonPayload) => {
       commonId,
       circleId,
     },
+    hasPublicItems: false,
   });
 
   const structuredGovernance = await validatedAnCreateGovernance(

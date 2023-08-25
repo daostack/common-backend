@@ -92,6 +92,8 @@ export interface Common extends BaseEntity {
   governanceDocumentUrl?: string;
 
   pinnedFeedItems?: PinnedFeedItem[];
+
+  hasPublicItems: boolean;
 }
 
 export type CommonUpdate = Partial<

@@ -23,7 +23,7 @@ export const getFeedItems = async (
         commonId: string().uuid().required(),
         startAfter: string().optional(),
         limit: number().optional(),
-        userId: string(),
+        userId: string().optional(),
         includeSubCommonsFeedItems: boolean().default(false),
       }).validate({
         userId: req.user.uid,
