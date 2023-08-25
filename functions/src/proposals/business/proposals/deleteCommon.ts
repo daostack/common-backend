@@ -116,7 +116,7 @@ export const deleteCommon = async (proposalId: string) => {
       await createEventTransactional(
         {
           type: EVENT_TYPES.DELETE_COMMON_PROPOSAL_COMPLETED,
-          objectId: proposal.data.args.commonId,
+          objectId: proposal.id,
           userId: proposal.data.args.proposerId,
         },
         transaction

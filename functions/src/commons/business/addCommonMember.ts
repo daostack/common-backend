@@ -28,6 +28,12 @@ export const addCommonMember = async (
       circleIds,
       userId,
       rulesAccepted,
+      streamsUnreadCount: 0,
+      allStreamsUnreadCount: 0,
+      streamsUnseenCount: 0,
+      unreadCountByStream: {},
+      streamsUnreadCountByProjectStream: {},
+      unreadCountByProjectStream: {},
     },
   });
 
@@ -63,6 +69,12 @@ export const addCommonMemberTransactional = async (
       circleIds,
       userId,
       rulesAccepted,
+      streamsUnreadCount: 0,
+      allStreamsUnreadCount: 0,
+      streamsUnseenCount: 0,
+      unreadCountByStream: {},
+      streamsUnreadCountByProjectStream: {},
+      unreadCountByProjectStream: {},
     },
   });
 
