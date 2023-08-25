@@ -14,6 +14,7 @@ import {
   immediateContribution,
   setSupportersFlow,
   markFeedObjectSeenForUser,
+  markFeedObjectUnseenForUser,
   acceptRules,
   getFeedItems,
   getPinnedFeedItems,
@@ -24,6 +25,11 @@ const commonsRouter = commonRouter();
 commonsRouter.post(
   "/mark-feed-object-seen-for-user",
   markFeedObjectSeenForUser
+);
+
+commonsRouter.post(
+  "/mark-feed-object-unseen-for-user",
+  markFeedObjectUnseenForUser
 );
 
 commonsRouter.post("/create", create);

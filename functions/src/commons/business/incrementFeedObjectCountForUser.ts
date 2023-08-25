@@ -91,6 +91,7 @@ async function increaseFeedObjectAndInboxCounts(
           type: LastSeenEntity.DiscussionMessage,
         },
         seenOnce: true,
+        seen: true,
       },
       commonFeedObject.id,
       member.userId,
@@ -129,6 +130,7 @@ async function increaseFeedObjectAndInboxCounts(
         feedObjectId: commonFeedObject.id,
         userId: member.userId,
         count: 0,
+        seen: false,
       },
       discussion.commonId
     );

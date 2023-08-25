@@ -5,7 +5,10 @@ export interface CommonMember {
   rulesAccepted: boolean;
   joinedAt: Timestamp;
   circleIds: string[];
+  // Streams with unread messages or marked as unseen
   streamsUnreadCount: number;
+  // Streams marked as unseen
+  streamsUnseenCount: number;
   allStreamsUnreadCount: number;
   unreadCountByStream: Record<string, number>;
   streamsUnreadCountByProjectStream: Record<string, number>;
