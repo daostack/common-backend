@@ -24,7 +24,7 @@ import { getCommonLink } from "../../util/getCommonLink";
 import { isValidEmail } from "../utils/getUserEmails";
 
 export const commonMemberAdded = {
-  data: async (commonId: string, userId: string) => {
+  data: async (commonId: string, userId?: string) => {
     const proposalData = (
       await db
         .collection(COLLECTIONS.Proposals)
