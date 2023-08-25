@@ -69,6 +69,12 @@ export const processEvent = async (event: IEvent): Promise<void> => {
       isEventType(event, EVENT_TYPES.PAYME_SELLER_VALIDATION_APPROVED)
     ) {
       await paymentsEventHandlers.onPaymeSellerValidationApproved(event);
+    } else if (isEventType(event, EVENT_TYPES.USER_LEFT_CIRCLE)) {
+      await proposalsEventHandlers.onUserLeftCircle(event);
+    } else if (
+      isEventType(event, EVENT_TYPES.DELETE_COMMON_PROPOSAL_COMPLETED)
+    ) {
+      await proposalsEventHandlers.onDeleteCommonProposalCompleted(event);
     }
   } catch (error) {
     logger.error("Error processing event", error);

@@ -40,7 +40,7 @@ interface UpdateCommonMemberTransactional {
   update: RecursivePartial<Omit<CommonMember, "joinedAt">>;
 }
 
-export const updateCommonMemberTransactional = async ({
+export const updateCommonMemberTransactional = ({
   transaction,
   commonMemberId,
   commonId,

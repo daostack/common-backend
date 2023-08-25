@@ -1,5 +1,6 @@
 import { CommonMembersSubcollection } from "./CommonMembersSubcollection";
 import { ArgumentError, CommonError } from "../../../util/errors";
+import { Transaction } from "firebase-admin/firestore";
 
 interface DeleteCommonMemberQuery {
   commonId: string;
@@ -26,4 +27,18 @@ export const deleteCommonMember = async ({
     });
 
   return commonMember.ref.delete();
+};
+
+export const deleteCommonMemberTransactional = async ({
+  transaction,
+  memberId,
+  commonId,
+}: {
+  transaction: Transaction;
+  memberId: string;
+  commonId: string;
+}) => {
+  if (!memberId) throw new ArgumentError("Delete common member", { memberId });
+
+  return transaction.delete(CommonMembersSubcollection(commonId).doc(memberId));
 };

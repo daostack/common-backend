@@ -16,11 +16,12 @@ export interface CommonFeedObjectUserUnique extends BaseEntity {
   feedObjectId: string;
   commonId: string;
   seenOnce?: boolean;
+  seen: boolean;
 }
 
 export type CommonFeedObjectUserUniqueUpdate = Partial<
   Pick<
     CommonFeedObjectUserUnique,
-    "lastSeen" | "lastSeenAt" | "updatedAt" | "count" | "seenOnce"
+    "lastSeen" | "lastSeenAt" | "updatedAt" | "count" | "seenOnce" | "seen"
   >
 >;

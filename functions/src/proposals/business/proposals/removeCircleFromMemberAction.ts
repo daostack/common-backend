@@ -1,15 +1,13 @@
 import { db } from "../../../settings";
-import { createEventTransactional, genericWhere } from "../../../util/db";
+import { createEventTransactional } from "../../../util/db";
 import { EVENT_TYPES, PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums";
 import { resetVoteForUserOnProposals } from "./resetVoteForUserOnProposals";
 import { commonsDb } from "../../../commons/db/common";
-import { CommonsCollection } from "../../../commons/db/common/CommonsCollection";
 import { governanceDb } from "../../../governance/db";
 import {
   RemoveCircle,
   Proposal,
   Vote,
-  Common,
   CirclesMap,
 } from "../../../shared/interfaces";
 import { CommonError } from "../../../util/errors";
@@ -20,7 +18,6 @@ import { validateGov } from "../../../commons/business/validateGov";
 import { CommonMembersSubcollection } from "../../../commons/db/commonMembers/CommonMembersSubcollection";
 import { RemoveCircleActionArgs } from "../../../shared/schemas";
 import { Transaction } from "firebase-admin/firestore";
-import { commonsServices } from "../../../commons/services";
 
 export const removeCircleFromMemberAction = async (
   args: RemoveCircleActionArgs,
@@ -92,13 +89,14 @@ export const removeCircleFromMemberAction = async (
     { merge: true }
   );
 
-  const subCommon = await genericWhere<Common>(CommonsCollection, {
-    directParent: { circleId },
-  });
-
-  if (subCommon.length) {
-    await commonsServices.leave({ userId, commonId: subCommon[0].id });
-  }
+  await createEventTransactional(
+    {
+      type: EVENT_TYPES.USER_LEFT_CIRCLE,
+      objectIds: [commonId, commonMember.id, circleId],
+      userId,
+    },
+    transaction
+  );
 };
 
 export const executeRemoveCircleFromMemberProposal = async (
