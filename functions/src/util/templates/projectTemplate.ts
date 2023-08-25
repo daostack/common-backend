@@ -5,7 +5,7 @@ export const getProjectTemplate = (): GovernanceTemplate => {
   return {
     circles: [
       {
-        name: "Followers",
+        name: "Follower",
         allowedActions: {
           CONTRIBUTE: true,
           RECEIVE_FUNDS: true,
@@ -15,6 +15,7 @@ export const getProjectTemplate = (): GovernanceTemplate => {
           REPORT_PROPOSAL: true,
           REPORT_MESSAGE: true,
           REPORT_DISCUSSION: true,
+          LEAVE_CIRCLE: true,
         },
         allowedProposals: {
           ASSIGN_CIRCLE: [1],
@@ -25,7 +26,7 @@ export const getProjectTemplate = (): GovernanceTemplate => {
         },
       },
       {
-        name: "Team",
+        name: "Contributor",
         allowedActions: {
           CONTRIBUTE: true,
           RECEIVE_FUNDS: true,
@@ -38,6 +39,7 @@ export const getProjectTemplate = (): GovernanceTemplate => {
           REPORT_DISCUSSION: true,
           HIDE_OR_UNHIDE_MESSAGE: true,
           RECEIVE_REPORT_MESSAGE_NOTIFICATION: true,
+          LEAVE_CIRCLE: true,
         },
         allowedProposals: {
           ASSIGN_CIRCLE: [1, 2],
@@ -78,7 +80,7 @@ export const getProjectTemplate = (): GovernanceTemplate => {
         },
       },
       {
-        name: "Leaders",
+        name: "Admin",
         allowedActions: {
           CONTRIBUTE: true,
           RECEIVE_FUNDS: true,
@@ -102,6 +104,7 @@ export const getProjectTemplate = (): GovernanceTemplate => {
           CREATE_PROJECT: true,
           PIN_OR_UNPIN_FEED_ITEMS: true,
           INVITE_TO_CIRCLE: true,
+          LEAVE_CIRCLE: true,
         },
         allowedProposals: {
           ASSIGN_CIRCLE: [1, 2],
@@ -167,6 +170,7 @@ export const getProjectTemplate = (): GovernanceTemplate => {
       INVITE_TO_CIRCLE: true,
       PIN_OR_UNPIN_FEED_ITEMS: true,
       CREATE_SUBCOMMON: true,
+      LEAVE_CIRCLE: true,
     },
     proposals: {
       FUNDS_ALLOCATION: {
@@ -212,8 +216,6 @@ export const getProjectTemplate = (): GovernanceTemplate => {
         limitations: {},
       },
     },
-    discussions: {
-      defaultVisibility: 0,
-    },
+    discussions: {},
   };
 };

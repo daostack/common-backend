@@ -29,7 +29,11 @@ export const createProjectCreatedCommonFeedObject = async (
 
     if (circle.circle.type === CIRCLE_TYPES.project) {
       await createProjectCreationFeedItem(common, directParent.commonId);
-      await createProjectFeedItem(common, directParent.commonId);
+      await createProjectFeedItem(
+        common,
+        directParent.commonId,
+        directParent.circleId
+      );
     }
   }
 };
@@ -60,7 +64,11 @@ async function createProjectCreationFeedItem(
   });
 }
 
-async function createProjectFeedItem(common: Common, parentCommonId: string) {
+async function createProjectFeedItem(
+  common: Common,
+  parentCommonId: string,
+  parentCircleId: string
+) {
   const { founderId, createdAt, id } = common;
   const feedItem = await commonFeedDb.add(
     {
@@ -71,7 +79,7 @@ async function createProjectFeedItem(common: Common, parentCommonId: string) {
         id,
         discussionId: null,
       },
-      circleVisibility: [],
+      circleVisibility: [parentCircleId],
     },
     parentCommonId
   );

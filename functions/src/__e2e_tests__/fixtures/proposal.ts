@@ -126,6 +126,7 @@ export const proposalFactory = Factory.define<
           allowedActions: {},
           allowedProposals: {},
           hierarchy: null,
+          autoJoin: false,
         },
       },
     };
