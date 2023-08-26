@@ -8,6 +8,8 @@ import { inboxItemDb } from "../../users/db/inbox";
 import { createSystemMessagesOnCommonMemberAdded } from "../business/createSystemMessagesOnCommonMemberAdded";
 import { db } from "../../settings";
 import { autoJoinChildrenCircles } from "../business/autoJoinChildrenCircles";
+import { commonsDb } from "../db/common";
+import { governanceDb } from "../../governance/db";
 
 export const onCommonMemberAdded = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.COMMON_MEMBER_ADDED }
@@ -16,10 +18,24 @@ export const onCommonMemberAdded = async (
 
   if (isNil(commonId) || isNil(userId)) return;
 
+  const common = await commonsDb.get(commonId, true);
+  const commonCircle = !isNil(common?.directParent?.circleId)
+    ? Object.values(
+        (
+          await governanceDb.get(
+            { commonId: common?.directParent?.commonId },
+            true
+          )
+        ).circles
+      ).find((circle) => circle.id === common?.directParent?.circleId)
+    : null;
+
   const results = await Promise.allSettled([
     followGeneralDiscussion(commonId, userId),
-    createSystemMessagesOnCommonMemberAdded(commonId, userId),
     autoJoinChildrenCircles(commonId, userId),
+    ...(!commonCircle?.autoJoin
+      ? [createSystemMessagesOnCommonMemberAdded(commonId, userId)]
+      : []),
   ]);
 
   const errors = results.filter((result) => result.status === "rejected");
