@@ -5,6 +5,7 @@ import { NextFunction, Request, Response } from "express";
 import { CommonMembersSubcollectionDb } from "../../commons/db/commonMembers";
 import { sortBy, uniqBy } from "lodash";
 import { userDb } from "../../users/db";
+import { getUserDisplayName } from "../../util/user";
 import { isDefined } from "../../util/isDefined";
 
 export const getDmUsers = async (
@@ -37,7 +38,7 @@ export const getDmUsers = async (
           uid: user.uid,
           firstName: user.firstName,
           lastName: user.lastName,
-          displayName: user.displayName,
+          displayName: getUserDisplayName(user),
           photoURL: user.photoURL,
         })
       );
