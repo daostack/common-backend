@@ -13,6 +13,6 @@ jobs:
           openai_api_key: ${{ secrets.openai_api_key }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
           github_pr_id: ${{ github.event.number }}
-          openai_engine: "gpt-3.5-turbo" #optional
+          openai_engine: "gpt-4" #optional
           openai_temperature: 0.2 #optional
           openai_max_tokens: 2048 #optional
