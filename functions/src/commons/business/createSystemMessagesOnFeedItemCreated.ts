@@ -15,7 +15,7 @@ import { governanceDb } from "../../governance/db";
 
 export const createSystemMessagesOnFeedItemCreated = async (
   commonId: string,
-  feedItemId: string
+  feedItemId: string,
 ) => {
   const feedItem = await commonFeedDb.getByObjectId(feedItemId, commonId, true);
 
@@ -30,13 +30,13 @@ export const createSystemMessagesOnFeedItemCreated = async (
   const common = await commonsDb.get(commonId, true);
   const governance = await governanceDb.get(
     { commonId: common.id, governanceId: common.governanceId as string },
-    true
+    true,
   );
 
   if (
     feedItem.circleVisibility.length > 0 &&
     !feedItem.circleVisibility.find(
-      (circle) => circle === governance.circles[0]?.id
+      (circle) => circle === governance.circles[0]?.id,
     )
   ) {
     return;
@@ -65,7 +65,7 @@ export const createSystemMessagesOnFeedItemCreated = async (
 
   const generalDiscussion = await discussionCollection
     .where("commonId", "==", common.id)
-    .where("predefinedType", "==", DISCUSSION_PREDEFINED_TYPES.GENERAL)
+    .where("predefinedType", "==", DISCUSSION_PREDEFINED_TYPES.HOME)
     .get();
 
   if (!generalDiscussion.empty) {
