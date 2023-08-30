@@ -6,7 +6,6 @@ const migration = async () => {
   const commons = (await db.collection(COLLECTIONS.Commons).get()).docs.map(
     (doc) => doc.data() as Common,
   );
-
   const batch = db.batch();
 
   await Promise.all(
