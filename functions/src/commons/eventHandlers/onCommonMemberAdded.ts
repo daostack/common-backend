@@ -12,23 +12,23 @@ import { commonsDb } from "../db/common";
 import { governanceDb } from "../../governance/db";
 
 export const onCommonMemberAdded = async (
-  event: Omit<IEvent, "type"> & { type: EVENT_TYPES.COMMON_MEMBER_ADDED }
+  event: Omit<IEvent, "type"> & { type: EVENT_TYPES.COMMON_MEMBER_ADDED },
 ) => {
   const { userId, objectId: commonId } = event;
 
   if (isNil(commonId) || isNil(userId)) return;
 
   const common = await commonsDb.get(commonId, true);
-  const commonCircle = !isNil(common?.directParent?.circleId)
+  const commonCircle = common?.directParent
     ? Object.values(
         (
           await governanceDb.get(
-            { commonId: common?.directParent?.commonId },
-            true
+            { commonId: common.directParent.commonId },
+            true,
           )
-        ).circles
-      ).find((circle) => circle.id === common?.directParent?.circleId)
-    : null;
+        ).circles,
+      ).find((circle) => circle.id === common.directParent?.circleId)
+    : undefined;
 
   const results = await Promise.allSettled([
     followGeneralDiscussion(commonId, userId),
@@ -41,7 +41,7 @@ export const onCommonMemberAdded = async (
   const errors = results.filter((result) => result.status === "rejected");
   if (errors.length > 0) {
     console.error(
-      `Error onCommonMemberAdded: ${JSON.stringify(errors, null, 2)}`
+      `Error onCommonMemberAdded: ${JSON.stringify(errors, null, 2)}`,
     );
   }
 };
@@ -61,7 +61,7 @@ async function followGeneralDiscussion(commonId: string, userId: string) {
         id: feedItemId,
         commonId,
       },
-      true
+      true,
     );
 
     const follow = await feedItemFollowsDb.add(
@@ -72,7 +72,7 @@ async function followGeneralDiscussion(commonId: string, userId: string) {
         pushSubscribed: true,
         commonId,
       },
-      userId
+      userId,
     );
 
     if (follow) {
@@ -84,7 +84,7 @@ async function followGeneralDiscussion(commonId: string, userId: string) {
             userId,
             updatedAt: feedItem.updatedAt,
           },
-          { transaction }
+          { transaction },
         );
       });
     }
