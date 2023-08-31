@@ -3,6 +3,6 @@
     "default": "common-dev-34b09",
     "dev": "common-dev-34b09",
     "staging": "common-staging-1d426",
-    "production": "common-daostack"
+    "production": "common-production-67641"
   }
 }
