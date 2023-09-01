@@ -3,11 +3,14 @@ import { commonFeedDb } from "../db/commonFeed";
 import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique";
 import { Timestamp } from "firebase-admin/firestore";
 import { discussionMessageDb } from "../../discussion/db";
-import { LastSeenEntity } from "../../shared/interfaces";
+import { CommonFeedObject, LastSeenEntity } from "../../shared/interfaces";
 import dayjs from "dayjs";
 import { isNil } from "lodash";
 import { userDb } from "../../users/db";
 import { getInboxCounter } from "../../users/business/getInboxCounter";
+import { CommonMembersSubcollectionDb } from "../db/commonMembers";
+import { incrementMemberStreamCounts } from "../business/incrementMemberStreamCounts";
+import { db } from "../../settings";
 
 export const markFeedObjectSeenForUser = async ({
   feedObjectId,
@@ -16,7 +19,11 @@ export const markFeedObjectSeenForUser = async ({
   userId,
   type,
 }: MarkFeedObjectSeenForUser) => {
-  await commonFeedDb.getByObjectId(feedObjectId, commonId, true);
+  const commonFeedObject = await commonFeedDb.getByObjectId(
+    feedObjectId,
+    commonId,
+    true
+  );
 
   const feedObjectUserUnique = await commonFeedObjectUserUniqueDb.get(
     feedObjectId,
@@ -35,6 +42,7 @@ export const markFeedObjectSeenForUser = async ({
         userId,
         count: 0,
         seenOnce: true,
+        seen: true,
         lastSeenAt,
         ...(!isNil(lastSeenId) && !isNil(type)
           ? { lastSeen: { id: lastSeenId, type } }
@@ -76,6 +84,7 @@ export const markFeedObjectSeenForUser = async ({
           lastSeenAt,
           count: 0,
           seenOnce: true,
+          seen: true,
         },
         feedObjectId,
         userId,
@@ -88,6 +97,7 @@ export const markFeedObjectSeenForUser = async ({
         count: 0,
         seenOnce: true,
         lastSeenAt,
+        seen: true,
       },
       feedObjectId,
       userId,
@@ -103,6 +113,7 @@ export const markFeedObjectSeenForUser = async ({
         lastSeenAt,
         count: 0,
         seenOnce: true,
+        seen: true,
       },
       feedObjectId,
       userId,
@@ -113,6 +124,7 @@ export const markFeedObjectSeenForUser = async ({
       {
         lastSeenAt,
         seenOnce: true,
+        seen: true,
       },
       feedObjectId,
       userId,
@@ -123,4 +135,42 @@ export const markFeedObjectSeenForUser = async ({
   await userDb.update(userId, {
     inboxCounter: await getInboxCounter(userId),
   });
+
+  await decreaseStreamCount(commonId, userId, commonFeedObject);
 };
+
+async function decreaseStreamCount(
+  commonId: string,
+  userId: string,
+  commonFeedObject: CommonFeedObject
+) {
+  await db.runTransaction(async (transaction) => {
+    const member = await CommonMembersSubcollectionDb.transactional.get(
+      {
+        commonId,
+        userId,
+        transaction,
+      },
+      false
+    );
+    if (!member) {
+      return;
+    }
+
+    const streamUnreadCount =
+      (member.unreadCountByStream || {})[commonFeedObject.id] || 0;
+    const streamIncrement = streamUnreadCount > 0 ? -1 : 0;
+    const messageUnreadCountIncrement = -1 * streamUnreadCount;
+
+    await incrementMemberStreamCounts(
+      {
+        commonId,
+        member,
+        streamUnreadIncrement: streamIncrement,
+        messageUnreadCountIncrement,
+        commonFeedObjectId: commonFeedObject.id,
+      },
+      transaction
+    );
+  });
+}

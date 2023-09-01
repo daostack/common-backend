@@ -1,6 +1,6 @@
 import { isNil } from "lodash";
 import { EVENT_TYPES } from "../../shared/enums";
-import { IEvent } from "../../shared/interfaces";
+import { CommonFeedObject, IEvent } from "../../shared/interfaces";
 import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
 import { commonFeedDb } from "../db/commonFeed";
 import { inboxItemDb } from "../../users/db/inbox";
@@ -18,6 +18,25 @@ export const onNewFeedItemCreated = async (
 
   const feedItem = await commonFeedDb.getByObjectId(feedItemId, commonId, true);
 
+  const promises: Promise<any>[] = [];
+  promises.push(
+    createFollows(feedItem, commonId, userId),
+    createSystemMessagesOnFeedItemCreated(commonId, feedItemId)
+  );
+
+  const results = await Promise.allSettled(promises);
+  for (const result of results) {
+    if (result.status === "rejected") {
+      throw result.reason;
+    }
+  }
+};
+
+async function createFollows(
+  feedItem: CommonFeedObject,
+  commonId: string,
+  userId: string
+) {
   const follow = await feedItemFollowsDb.add(
     {
       type: feedItem.data.type,
@@ -42,6 +61,4 @@ export const onNewFeedItemCreated = async (
       );
     });
   }
-
-  await createSystemMessagesOnFeedItemCreated(commonId, feedItemId);
-};
+}

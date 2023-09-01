@@ -8,7 +8,13 @@ import { RecursivePartial } from "../../../shared/utils";
 type UpdatableProposalFields = RecursivePartial<
   Pick<
     Proposal,
-    "data" | "votes" | "state" | "data" | "approvalDate" | "updatedAt"
+    | "data"
+    | "votes"
+    | "state"
+    | "data"
+    | "approvalDate"
+    | "updatedAt"
+    | "deleted"
   >
 >;
 

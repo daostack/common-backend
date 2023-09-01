@@ -15,7 +15,7 @@ import { governanceDb } from "../../governance/db";
 
 export const createSystemMessagesOnFeedItemCreated = async (
   commonId: string,
-  feedItemId: string
+  feedItemId: string,
 ) => {
   const feedItem = await commonFeedDb.getByObjectId(feedItemId, commonId, true);
 
@@ -30,15 +30,20 @@ export const createSystemMessagesOnFeedItemCreated = async (
   const common = await commonsDb.get(commonId, true);
   const governance = await governanceDb.get(
     { commonId: common.id, governanceId: common.governanceId as string },
-    true
+    true,
   );
 
   if (
     feedItem.circleVisibility.length > 0 &&
     !feedItem.circleVisibility.find(
-      (circle) => circle === governance.circles[0]?.id
+      (circle) => circle === governance.circles[0]?.id,
     )
   ) {
+    return;
+  }
+
+  // Don't create feed item created messages for project creation
+  if (feedItem.data.type === FeedObjectTypes.Project) {
     return;
   }
 
@@ -54,11 +59,6 @@ export const createSystemMessagesOnFeedItemCreated = async (
     title = proposal.data.args.title;
   }
 
-  if (feedItem.data.type === FeedObjectTypes.Project) {
-    const project = await commonsDb.get(feedItem.data.id, true);
-    title = project.name;
-  }
-
   if (!title) {
     throw new Error(`Title not found for feed item ${feedItem.id}`);
   }
@@ -70,8 +70,6 @@ export const createSystemMessagesOnFeedItemCreated = async (
 
   if (!generalDiscussion.empty) {
     const discussion = generalDiscussion.docs[0].data();
-
-    const commonType = common?.directParent?.commonId ? "space" : "common";
 
     const user = await userDb.get(feedItem.userId, true);
 
@@ -109,7 +107,9 @@ export const createSystemMessagesOnFeedItemCreated = async (
       systemMessageData: {
         commonId,
         userId: user.uid,
-        commonType,
+        feedItemId: feedItem.id,
+        feedItemType: feedItem.data.type,
+        feedItemDataId: feedItem.data.id,
       },
       id: v4(),
     });

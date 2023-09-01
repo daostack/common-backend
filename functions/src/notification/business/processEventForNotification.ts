@@ -11,7 +11,7 @@ export const processEventForNotification = async (
   const notificationDefinition = eventToNotificationDefinitions[event.type];
 
   if (notificationDefinition) {
-    const data = await notificationDefinition.data(objectId);
+    const data = await notificationDefinition.data(objectId, event.userId);
     const message = await notificationDefinition.fcmMessage(data);
     const userFilter = await notificationDefinition.userFilter(data);
 

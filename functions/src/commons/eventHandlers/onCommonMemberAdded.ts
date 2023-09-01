@@ -7,28 +7,41 @@ import { commonFeedDb } from "../db/commonFeed";
 import { inboxItemDb } from "../../users/db/inbox";
 import { createSystemMessagesOnCommonMemberAdded } from "../business/createSystemMessagesOnCommonMemberAdded";
 import { db } from "../../settings";
+import { autoJoinChildrenCircles } from "../business/autoJoinChildrenCircles";
+import { commonsDb } from "../db/common";
 import { governanceDb } from "../../governance/db";
-import { assignCircleActionArgs } from "../../shared/schemas";
-import { assignCircleToMemberAction } from "../../proposals/business";
-import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 
 export const onCommonMemberAdded = async (
-  event: Omit<IEvent, "type"> & { type: EVENT_TYPES.COMMON_MEMBER_ADDED }
+  event: Omit<IEvent, "type"> & { type: EVENT_TYPES.COMMON_MEMBER_ADDED },
 ) => {
   const { userId, objectId: commonId } = event;
 
   if (isNil(commonId) || isNil(userId)) return;
 
+  const common = await commonsDb.get(commonId, true);
+  const commonCircle = common?.directParent
+    ? Object.values(
+        (
+          await governanceDb.get(
+            { commonId: common.directParent.commonId },
+            true,
+          )
+        ).circles,
+      ).find((circle) => circle.id === common.directParent?.circleId)
+    : undefined;
+
   const results = await Promise.allSettled([
     followGeneralDiscussion(commonId, userId),
-    createSystemMessagesOnCommonMemberAdded(commonId, userId),
     autoJoinChildrenCircles(commonId, userId),
+    ...(!commonCircle?.autoJoin
+      ? [createSystemMessagesOnCommonMemberAdded(commonId, userId)]
+      : []),
   ]);
 
   const errors = results.filter((result) => result.status === "rejected");
   if (errors.length > 0) {
     console.error(
-      `Error onCommonMemberAdded: ${JSON.stringify(errors, null, 2)}`
+      `Error onCommonMemberAdded: ${JSON.stringify(errors, null, 2)}`,
     );
   }
 };
@@ -48,7 +61,7 @@ async function followGeneralDiscussion(commonId: string, userId: string) {
         id: feedItemId,
         commonId,
       },
-      true
+      true,
     );
 
     const follow = await feedItemFollowsDb.add(
@@ -59,7 +72,7 @@ async function followGeneralDiscussion(commonId: string, userId: string) {
         pushSubscribed: true,
         commonId,
       },
-      userId
+      userId,
     );
 
     if (follow) {
@@ -71,32 +84,9 @@ async function followGeneralDiscussion(commonId: string, userId: string) {
             userId,
             updatedAt: feedItem.updatedAt,
           },
-          { transaction }
+          { transaction },
         );
       });
     }
   }
-}
-
-async function autoJoinChildrenCircles(commonId: string, userId: string) {
-  const governance = await governanceDb.get({ commonId }, true);
-  const commonMember = await CommonMembersSubcollectionDb.get(
-    { userId, commonId },
-    true
-  );
-  const circlesToAutoJoin = Object.values(governance.circles).filter(
-    (circle) => circle.autoJoin && !commonMember.circleIds.includes(circle.id)
-  );
-  await db.runTransaction(async (transaction) => {
-    await Promise.all(
-      circlesToAutoJoin.map(async (circle) => {
-        const validatedPayload = await assignCircleActionArgs.validate({
-          circleId: circle.id,
-          commonId,
-          userId,
-        });
-        await assignCircleToMemberAction(validatedPayload, transaction);
-      })
-    );
-  });
 }

@@ -85,4 +85,6 @@ export interface BaseProposal extends BaseEntity {
   resolutionType: ProposalResolutionType;
 
   moderation: Moderation;
+
+  deleted?: boolean;
 }

@@ -53,6 +53,8 @@ export const processEvent = async (event: IEvent): Promise<void> => {
       await commonEventHandlers.onFeedItemDeleted(event);
     } else if (isEventType(event, EVENT_TYPES.NEW_FEED_ITEM_CREATED)) {
       await commonEventHandlers.onNewFeedItemCreated(event);
+    } else if (isEventType(event, EVENT_TYPES.COMMON_CREATED)) {
+      await commonEventHandlers.onCommonCreated(event);
     } else if (isEventType(event, EVENT_TYPES.COMMON_DEACTIVATED)) {
       await commonEventHandlers.onCommonDeactivated(event);
     } else if (
@@ -67,6 +69,12 @@ export const processEvent = async (event: IEvent): Promise<void> => {
       isEventType(event, EVENT_TYPES.PAYME_SELLER_VALIDATION_APPROVED)
     ) {
       await paymentsEventHandlers.onPaymeSellerValidationApproved(event);
+    } else if (isEventType(event, EVENT_TYPES.USER_LEFT_CIRCLE)) {
+      await proposalsEventHandlers.onUserLeftCircle(event);
+    } else if (
+      isEventType(event, EVENT_TYPES.DELETE_COMMON_PROPOSAL_COMPLETED)
+    ) {
+      await proposalsEventHandlers.onDeleteCommonProposalCompleted(event);
     }
   } catch (error) {
     logger.error("Error processing event", error);

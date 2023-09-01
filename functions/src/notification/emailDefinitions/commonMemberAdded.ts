@@ -3,10 +3,15 @@ import { CommonMembersSubcollection } from "../../commons/db/commonMembers/Commo
 import { getHighestCircle } from "../../governance/business/getHighestCircle";
 import { governanceDb } from "../../governance/db";
 import { paymentDb } from "../../payments/db/payments";
-import { proposalsDb } from "../../proposals/db/proposals";
 import { getUserFullName } from "../../reports/utils/getUserFullName";
+import { db } from "../../settings";
 import { env } from "../../shared/configs";
-import { EMAIL_TEMPLATE_IDS, PAYMENT_STATUSES } from "../../shared/enums";
+import {
+  COLLECTIONS,
+  EMAIL_TEMPLATE_IDS,
+  PAYMENT_STATUSES,
+  PROPOSALS,
+} from "../../shared/enums";
 import {
   User,
   IDynamicTemplateArgs,
@@ -19,11 +24,16 @@ import { getCommonLink } from "../../util/getCommonLink";
 import { isValidEmail } from "../utils/getUserEmails";
 
 export const commonMemberAdded = {
-  data: async (proposalId: string) => {
-    const proposalData = (await proposalsDb.get(
-      proposalId,
-      true
-    )) as MemberAdmittance;
+  data: async (commonId: string, userId?: string) => {
+    const proposalData = (
+      await db
+        .collection(COLLECTIONS.Proposals)
+        .where("type", "==", PROPOSALS.MEMBER_ADMITTANCE)
+        .where("data.args.commonId", "==", commonId)
+        .where("data.args.proposerId", "==", userId)
+        .get()
+    ).docs[0]?.data() as MemberAdmittance;
+
     const common = await commonsDb.get(proposalData.data.args.commonId, true);
     const proposer = await userDb.get(proposalData.data.args.proposerId, true);
 

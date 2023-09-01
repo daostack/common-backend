@@ -44,7 +44,7 @@ export const createCircleActionArgs = object({
         })
         .required(),
 
-      autoJoin: boolean().optional(),
+      autoJoin: boolean().optional().default(true),
     })
     .required(),
 

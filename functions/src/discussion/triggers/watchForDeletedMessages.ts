@@ -7,6 +7,7 @@ import { DiscussionMessage } from "../../shared/interfaces";
 import { countDiscussionMessages } from "../business/discussionMessage/countDiscussionMessages";
 import { runTriggerMiddlewares } from "../../util";
 import { decrementFeedObjectCountForUsersOnDelete } from "../../commons/business/decrementFeedObjectCountForUsersOnDelete";
+import { decrementStreamCountForUsersOnMessageDeleted } from "../../commons/business/decrementStreamCountForUsersOnMessageDeleted";
 
 export const watchForDeletedMessages = functions
   .region(...env.functions.defaultRegion)
@@ -18,6 +19,7 @@ export const watchForDeletedMessages = functions
       await Promise.all([
         countDiscussionMessages(discussionMessage, -1),
         decrementFeedObjectCountForUsersOnDelete(discussionMessage),
+        decrementStreamCountForUsersOnMessageDeleted(discussionMessage),
       ]);
     })
   );
