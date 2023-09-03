@@ -1,9 +1,11 @@
 import type { WriteBatch, Transaction } from "firebase-admin/firestore";
+import { TransactionManager } from "../transactionManager";
 
 export enum DbOperationType {
   NonAtomic = "non-atomic",
   Transaction = "transaction",
   Batch = "batch",
+  TransactionManager = "transaction-manager",
 }
 export type NonAtomicOperationConfig = {
   type: DbOperationType.NonAtomic;
@@ -19,7 +21,13 @@ export type BatchOperationConfig = {
   batch: WriteBatch;
 };
 
+export type TransactionManagerOperationConfig = {
+  type: DbOperationType.TransactionManager;
+  manager: TransactionManager;
+};
+
 export type DbOperationConfig =
   | NonAtomicOperationConfig
   | TransactionOperationConfig
-  | BatchOperationConfig;
+  | BatchOperationConfig
+  | TransactionManagerOperationConfig;
