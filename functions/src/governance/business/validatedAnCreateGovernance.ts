@@ -39,7 +39,8 @@ export const validatedAnCreateGovernance = async (
     stripUnknown: false,
   });
 
-  const { proposals, actions, circles, discussions } = validatedGovernanceDraft;
+  const { proposals, actions, circles, discussions, autoFollow } =
+    validatedGovernanceDraft;
 
   const formattedData = formatGovernanceTemplate(actions, proposals, circles);
 
@@ -70,6 +71,7 @@ export const validatedAnCreateGovernance = async (
         defaultVisibility: defaultVisibilityCircle.id,
       }),
     },
+    autoFollow,
   };
 
   return structuredGovernance;
@@ -105,7 +107,8 @@ export const validatedAnEditGovernance = async (
     }
   );
 
-  const { proposals, actions, circles, discussions } = validatedGovernanceDraft;
+  const { proposals, actions, circles, discussions, autoFollow } =
+    validatedGovernanceDraft;
 
   const governanceActions = Object.keys(actions);
   const governanceProposals = Object.keys(proposals);
@@ -340,6 +343,7 @@ export const validatedAnEditGovernance = async (
         defaultVisibility: defaultVisibilityCircle.id,
       }),
     },
+    autoFollow,
   };
 
   return structuredGovernance;

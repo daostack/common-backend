@@ -10,6 +10,7 @@ import { autoJoinChildrenCircles } from "../business/autoJoinChildrenCircles";
 import { commonsDb } from "../db/common";
 import { governanceDb } from "../../governance/db";
 import { DbOperationType, runManagerTransaction } from "../../util";
+import { follow } from "../services/follow";
 
 export const onCommonMemberAdded = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.COMMON_MEMBER_ADDED }
@@ -18,7 +19,10 @@ export const onCommonMemberAdded = async (
 
   if (isNil(commonId) || isNil(userId)) return;
 
-  const common = await commonsDb.get(commonId, true);
+  const [common, governance] = await Promise.all([
+    commonsDb.get(commonId, true),
+    governanceDb.get({ commonId }, true),
+  ]);
   const commonCircle = common?.directParent
     ? Object.values(
         (
@@ -36,6 +40,7 @@ export const onCommonMemberAdded = async (
     ...(!commonCircle?.autoJoin
       ? [createSystemMessagesOnCommonMemberAdded(commonId, userId)]
       : []),
+    ...(governance.autoFollow ? [follow({ commonId, userId })] : []),
   ]);
 
   const errors = results.filter((result) => result.status === "rejected");

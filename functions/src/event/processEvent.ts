@@ -57,6 +57,8 @@ export const processEvent = async (event: IEvent): Promise<void> => {
       await commonEventHandlers.onCommonCreated(event);
     } else if (isEventType(event, EVENT_TYPES.COMMON_DEACTIVATED)) {
       await commonEventHandlers.onCommonDeactivated(event);
+    } else if (isEventType(event, EVENT_TYPES.USER_FOLLOWED_COMMON)) {
+      await commonEventHandlers.onCommonFollowed(event);
     } else if (
       isEventType(event, EVENT_TYPES.FUNDING_REQUEST_INVOICES_UPLOADED)
     ) {

@@ -11,6 +11,7 @@ export interface Governance extends BaseEntity {
   discussions: {
     defaultVisibility?: string;
   };
+  autoFollow: boolean;
   unstructuredRules: UnstructuredRule[];
   readonly commonId: string;
 }

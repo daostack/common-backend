@@ -5,7 +5,12 @@ import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
 import { commonFeedDb } from "../db/commonFeed";
 import { inboxItemDb } from "../../users/db/inbox";
 import { createSystemMessagesOnFeedItemCreated } from "../business/createSystemMessagesOnFeedItemCreated";
-import { DbOperationType, runManagerTransaction } from "../../util";
+import {
+  DbOperationType,
+  runManagerTransaction,
+  whereOperation,
+} from "../../util";
+import { CommonMembersSubcollection } from "../db/commonMembers/CommonMembersSubcollection";
 
 export const onNewFeedItemCreated = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.NEW_FEED_ITEM_CREATED }
@@ -35,32 +40,44 @@ export const onNewFeedItemCreated = async (
 async function createFollows(
   feedItem: CommonFeedObject,
   commonId: string,
-  userId: string
+  ownerId: string
 ) {
   await runManagerTransaction(async (manager) => {
     const dbConfig = {
       manager,
       type: DbOperationType.TransactionManager,
     } as const;
-    const follow = await feedItemFollowsDb.add(
-      {
-        type: feedItem.data.type,
-        feedItemId: feedItem.id,
-        emailSubscribed: true,
-        pushSubscribed: true,
-        commonId,
-      },
-      userId,
-      dbConfig
-    );
-    await inboxItemDb.add(
-      {
-        type: "FeedItemFollow",
-        itemId: follow.id,
-        userId,
-        updatedAt: feedItem.updatedAt,
-      },
-      dbConfig
+    const followerDocs = await whereOperation(
+      dbConfig,
+      CommonMembersSubcollection(commonId).where("isFollowing", "==", true)
+    ).then((snapshot) => snapshot.docs);
+
+    const userIds = new Set(followerDocs.map((doc) => doc.data().userId));
+    userIds.add(ownerId);
+
+    await Promise.all(
+      [...userIds].map(async (userId) => {
+        const follow = await feedItemFollowsDb.add(
+          {
+            type: feedItem.data.type,
+            feedItemId: feedItem.id,
+            emailSubscribed: true,
+            pushSubscribed: true,
+            commonId,
+          },
+          userId,
+          dbConfig
+        );
+        await inboxItemDb.add(
+          {
+            type: "FeedItemFollow",
+            itemId: follow.id,
+            userId,
+            updatedAt: feedItem.updatedAt,
+          },
+          dbConfig
+        );
+      })
     );
   });
 }
