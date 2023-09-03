@@ -6,13 +6,13 @@ import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
 import { commonFeedDb } from "../db/commonFeed";
 import { inboxItemDb } from "../../users/db/inbox";
 import { createSystemMessagesOnCommonMemberAdded } from "../business/createSystemMessagesOnCommonMemberAdded";
-import { db } from "../../settings";
 import { autoJoinChildrenCircles } from "../business/autoJoinChildrenCircles";
 import { commonsDb } from "../db/common";
 import { governanceDb } from "../../governance/db";
+import { DbOperationType, runManagerTransaction } from "../../util";
 
 export const onCommonMemberAdded = async (
-  event: Omit<IEvent, "type"> & { type: EVENT_TYPES.COMMON_MEMBER_ADDED },
+  event: Omit<IEvent, "type"> & { type: EVENT_TYPES.COMMON_MEMBER_ADDED }
 ) => {
   const { userId, objectId: commonId } = event;
 
@@ -24,9 +24,9 @@ export const onCommonMemberAdded = async (
         (
           await governanceDb.get(
             { commonId: common.directParent.commonId },
-            true,
+            true
           )
-        ).circles,
+        ).circles
       ).find((circle) => circle.id === common.directParent?.circleId)
     : undefined;
 
@@ -41,7 +41,7 @@ export const onCommonMemberAdded = async (
   const errors = results.filter((result) => result.status === "rejected");
   if (errors.length > 0) {
     console.error(
-      `Error onCommonMemberAdded: ${JSON.stringify(errors, null, 2)}`,
+      `Error onCommonMemberAdded: ${JSON.stringify(errors, null, 2)}`
     );
   }
 };
@@ -61,32 +61,34 @@ async function followGeneralDiscussion(commonId: string, userId: string) {
         id: feedItemId,
         commonId,
       },
-      true,
+      true
     );
 
-    const follow = await feedItemFollowsDb.add(
-      {
-        type: feedItem.data.type,
-        feedItemId: feedItem.id,
-        emailSubscribed: true,
-        pushSubscribed: true,
-        commonId,
-      },
-      userId,
-    );
-
-    if (follow) {
-      await db.runTransaction(async (transaction) => {
-        await inboxItemDb.transactional.add(
-          {
-            type: "FeedItemFollow",
-            itemId: follow.id,
-            userId,
-            updatedAt: feedItem.updatedAt,
-          },
-          { transaction },
-        );
-      });
-    }
+    await runManagerTransaction(async (manager) => {
+      const dbConfig = {
+        manager,
+        type: DbOperationType.TransactionManager,
+      } as const;
+      const follow = await feedItemFollowsDb.add(
+        {
+          type: feedItem.data.type,
+          feedItemId: feedItem.id,
+          emailSubscribed: true,
+          pushSubscribed: true,
+          commonId,
+        },
+        userId,
+        dbConfig
+      );
+      await inboxItemDb.add(
+        {
+          type: "FeedItemFollow",
+          itemId: follow.id,
+          userId,
+          updatedAt: feedItem.updatedAt,
+        },
+        dbConfig
+      );
+    });
   }
 }

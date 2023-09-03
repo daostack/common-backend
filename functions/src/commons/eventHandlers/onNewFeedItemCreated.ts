@@ -4,8 +4,8 @@ import { CommonFeedObject, IEvent } from "../../shared/interfaces";
 import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
 import { commonFeedDb } from "../db/commonFeed";
 import { inboxItemDb } from "../../users/db/inbox";
-import { db } from "../../settings";
 import { createSystemMessagesOnFeedItemCreated } from "../business/createSystemMessagesOnFeedItemCreated";
+import { DbOperationType, runManagerTransaction } from "../../util";
 
 export const onNewFeedItemCreated = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.NEW_FEED_ITEM_CREATED }
@@ -37,28 +37,30 @@ async function createFollows(
   commonId: string,
   userId: string
 ) {
-  const follow = await feedItemFollowsDb.add(
-    {
-      type: feedItem.data.type,
-      feedItemId: feedItem.id,
-      emailSubscribed: true,
-      pushSubscribed: true,
-      commonId,
-    },
-    userId
-  );
-
-  if (follow) {
-    await db.runTransaction(async (transaction) => {
-      await inboxItemDb.transactional.add(
-        {
-          type: "FeedItemFollow",
-          itemId: follow.id,
-          userId,
-          updatedAt: feedItem.updatedAt,
-        },
-        { transaction }
-      );
-    });
-  }
+  await runManagerTransaction(async (manager) => {
+    const dbConfig = {
+      manager,
+      type: DbOperationType.TransactionManager,
+    } as const;
+    const follow = await feedItemFollowsDb.add(
+      {
+        type: feedItem.data.type,
+        feedItemId: feedItem.id,
+        emailSubscribed: true,
+        pushSubscribed: true,
+        commonId,
+      },
+      userId,
+      dbConfig
+    );
+    await inboxItemDb.add(
+      {
+        type: "FeedItemFollow",
+        itemId: follow.id,
+        userId,
+        updatedAt: feedItem.updatedAt,
+      },
+      dbConfig
+    );
+  });
 }

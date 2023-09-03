@@ -6,7 +6,7 @@ import { feedItemFollowsDb } from "../../../users/db/feedItemFollows";
 import { discussionDb } from "../../db";
 import { getInboxCounter } from "../../../users/business/getInboxCounter";
 import { userDb } from "../../../users/db";
-import { db } from "../../../settings";
+import { DbOperationType, runManagerTransaction } from "../../../util";
 
 export const setFollowForMentionedUsers = async (
   discussionMessage: DiscussionMessage
@@ -30,35 +30,37 @@ export const setFollowForMentionedUsers = async (
     mentions.map(async (userId) => {
       try {
         await isCommonMember(discussionMessage.commonId, userId, true);
+        await runManagerTransaction(async (manager) => {
+          const dbConfig = {
+            manager,
+            type: DbOperationType.TransactionManager,
+          } as const;
+          const follow = await feedItemFollowsDb.add(
+            {
+              type: feedObject.data.type,
+              feedItemId: feedObject.id,
+              emailSubscribed: true,
+              pushSubscribed: true,
+              commonId: discussionMessage.commonId,
+            },
+            userId,
+            dbConfig
+          );
 
-        const follow = await feedItemFollowsDb.add(
-          {
-            type: feedObject.data.type,
-            feedItemId: feedObject.id,
-            emailSubscribed: true,
-            pushSubscribed: true,
-            commonId: discussionMessage.commonId,
-          },
-          userId
-        );
+          await inboxItemDb.add(
+            {
+              type: "FeedItemFollow",
+              itemId: follow.id,
+              userId,
+              updatedAt: feedObject.updatedAt,
+            },
+            dbConfig
+          );
+        });
 
-        if (follow) {
-          await db.runTransaction(async (transaction) => {
-            await inboxItemDb.transactional.add(
-              {
-                type: "FeedItemFollow",
-                itemId: follow.id,
-                userId,
-                updatedAt: feedObject.updatedAt,
-              },
-              { transaction }
-            );
-          });
-
-          await userDb.update(userId, {
-            inboxCounter: await getInboxCounter(userId),
-          });
-        }
+        await userDb.update(userId, {
+          inboxCounter: await getInboxCounter(userId),
+        });
       } catch (err) {
         logger.error("user mentioned is not a common member", err);
       }
