@@ -31,3 +31,7 @@ export type DbOperationConfig =
   | TransactionOperationConfig
   | BatchOperationConfig
   | TransactionManagerOperationConfig;
+
+export type AnyTransactionOperationConfig =
+  | TransactionOperationConfig
+  | TransactionManagerOperationConfig;

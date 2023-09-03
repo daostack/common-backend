@@ -7,10 +7,8 @@ import {
 } from "./FeedItemFollowsSubcollection";
 import {
   AlreadyExistsError,
-  NonAtomicOperationConfig,
+  AnyTransactionOperationConfig,
   NotFoundError,
-  TransactionManagerOperationConfig,
-  TransactionOperationConfig,
   getOperation,
   setOperation,
 } from "../../../util";
@@ -22,10 +20,7 @@ export const add = async (
     keyof BaseEntity | "userId" | "count" | "lastSeen" | "lastActivity"
   >,
   userId: string,
-  dbConfig:
-    | TransactionManagerOperationConfig
-    | TransactionOperationConfig
-    | NonAtomicOperationConfig
+  dbConfig: AnyTransactionOperationConfig
 ) => {
   const uniqueKey = feedItemFollowData.feedItemId;
 

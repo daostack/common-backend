@@ -7,8 +7,8 @@ import {
 import { Timestamp } from "firebase-admin/firestore";
 import {
   AlreadyExistsError,
-  TransactionManagerOperationConfig,
-  TransactionOperationConfig,
+  AnyTransactionOperationConfig,
+  ArgumentError,
   getOperation,
   setOperation,
 } from "../../../util";
@@ -22,10 +22,10 @@ type AddInboxParams = {
 
 export const add = async (
   { itemId, userId, type, updatedAt }: AddInboxParams,
-  dbConfig: TransactionManagerOperationConfig | TransactionOperationConfig
+  dbConfig: AnyTransactionOperationConfig
 ) => {
   if (!itemId) {
-    throw new Error("itemId is required");
+    throw new ArgumentError("itemId", itemId);
   }
   const uniqueKey = `${type}_${itemId}`;
 
