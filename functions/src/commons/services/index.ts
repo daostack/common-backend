@@ -11,6 +11,7 @@ import { getFeedItems } from "./getFeedItems";
 import { getPinnedFeedItems } from "./getPinnedFeedItems";
 import { markFeedObjectUnseenForUser } from "./markFeedObjectUnseenForUser";
 import { follow } from "./follow";
+import { unfollow } from "./unfollow";
 
 export const commonsServices = {
   create,
@@ -26,4 +27,5 @@ export const commonsServices = {
   getPinnedFeedItems,
   markFeedObjectUnseenForUser,
   follow,
+  unfollow,
 };

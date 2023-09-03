@@ -9,6 +9,7 @@ export enum EVENT_TYPES {
   COMMON_GOVERNANCE_UPDATED = "commonGovernanceUpdated",
   COMMON_DEACTIVATED = "commonDeactivated",
   USER_FOLLOWED_COMMON = "userFollowedCommon",
+  USER_UNFOLLOWED_COMMON = "userUnfollowedCommon",
   USER_LEFT_COMMON = "userLeftCommon",
   USER_LEFT_CIRCLE = "userLeftCircle",
 

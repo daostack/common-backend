@@ -6,6 +6,7 @@ export { deactivate } from "./deactivate";
 export { immediateContribution } from "./immediateContribution";
 export { leave } from "./leave";
 export { follow } from "./follow";
+export { unfollow } from "./unfollow";
 export { setSupportersFlow } from "./setSupportersFlow";
 export { markFeedObjectSeenForUser } from "./markFeedObjectSeenForUser";
 export { markFeedObjectUnseenForUser } from "./markFeedObjectUnseenForUser";
