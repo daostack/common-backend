@@ -245,5 +245,6 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
       },
     },
     discussions: {},
+    autoFollow: false,
   };
 };
