@@ -31,6 +31,7 @@ export const deleteFeedItemFollowDocument = async (
       getUniqueIndexId(feedItemFollow.feedItemId)
     )
   );
+  return feedItemFollowDoc;
 };
 
 export const deleteFeedItemFollow = async (
@@ -49,16 +50,17 @@ export const deleteFeedItemFollow = async (
 
   logger.notice(`Deleting feed item follow with feed object ID: ${feedItemId}`);
 
-  const feedObject = await whereOperation(
+  const follow = await whereOperation(
     dbConfig,
     collectionRef.where("feedItemId", "==", feedItemId).limit(1)
   ).then((snapshot) => snapshot.docs[0]);
 
-  if (!feedObject || !feedObject.exists) {
+  if (!follow || !follow.exists) {
     throw notFound();
   }
 
-  await deleteFeedItemFollowDocument(feedObject, dbConfig);
+  await deleteFeedItemFollowDocument(follow, dbConfig);
+  return follow;
 };
 
 export const deleteFeedItemFollowByObjectId = async (
@@ -73,11 +75,12 @@ export const deleteFeedItemFollowByObjectId = async (
 
   logger.notice(`Deleting feed item follow with object ID: ${id}`);
 
-  const feedObject = await getOperation(dbConfig, collectionRef.doc(id));
+  const follow = await getOperation(dbConfig, collectionRef.doc(id));
 
-  if (!feedObject.exists) {
+  if (!follow.exists) {
     throw notFound();
   }
 
-  await deleteFeedItemFollowDocument(feedObject, dbConfig);
+  await deleteFeedItemFollowDocument(follow, dbConfig);
+  return follow;
 };

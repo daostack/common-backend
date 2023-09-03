@@ -80,8 +80,12 @@ export const followFeedItem = async (
         type: DbOperationType.TransactionManager,
       } as const;
 
-      await inboxItemDb.delete(userId, feedItemId, dbConfig);
-      await feedItemFollowsDb.delete(feedItemId, userId, dbConfig);
+      const deletedFollow = await feedItemFollowsDb.delete(
+        feedItemId,
+        userId,
+        dbConfig
+      );
+      await inboxItemDb.delete(userId, deletedFollow.id, dbConfig);
     });
     await userDb.update(userId, {
       inboxCounter: await getInboxCounter(userId),
