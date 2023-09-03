@@ -20,6 +20,7 @@ import {
   getPinnedFeedItems,
   follow,
   unfollow,
+  mute,
 } from "./controllers";
 
 const commonsRouter = commonRouter();
@@ -45,6 +46,8 @@ commonsRouter.post("/update", update);
 commonsRouter.post("/follow", follow);
 
 commonsRouter.post("/unfollow", unfollow);
+
+commonsRouter.post("/mute", mute);
 
 commonsRouter.get("/search", search);
 

@@ -38,3 +38,4 @@ export * from "./pinOrUnpinFeedItem";
 export * from "./namedLink";
 export * from "./followCommon";
 export * from "./unfollowCommon";
+export * from "./muteCommon";
