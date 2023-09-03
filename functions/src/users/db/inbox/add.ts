@@ -27,7 +27,7 @@ export const add = async (
   if (!itemId) {
     throw new Error("itemId is required");
   }
-  const uniqueKey = `${itemId}_${type}`;
+  const uniqueKey = `${type}_${itemId}`;
 
   const existingInboxItemIndex = await getOperation(
     dbConfig,
