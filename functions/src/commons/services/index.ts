@@ -10,6 +10,7 @@ import { acceptRules } from "./acceptRules";
 import { getFeedItems } from "./getFeedItems";
 import { getPinnedFeedItems } from "./getPinnedFeedItems";
 import { markFeedObjectUnseenForUser } from "./markFeedObjectUnseenForUser";
+import { follow } from "./follow";
 
 export const commonsServices = {
   create,
@@ -24,4 +25,5 @@ export const commonsServices = {
   getFeedItems,
   getPinnedFeedItems,
   markFeedObjectUnseenForUser,
+  follow,
 };

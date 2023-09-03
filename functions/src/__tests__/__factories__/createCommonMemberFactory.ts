@@ -16,6 +16,7 @@ export const createCommonMemberFactory = ({
   circleIds,
   joinedAt: Timestamp.now(),
   rulesAccepted: true,
+  isFollowing: false,
   streamsUnreadCount: 0,
   streamsUnseenCount: 0,
   allStreamsUnreadCount: 0,
