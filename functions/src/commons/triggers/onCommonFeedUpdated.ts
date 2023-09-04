@@ -5,7 +5,11 @@ import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
 import { Common, CommonFeedObject } from "../../shared/interfaces";
 import { inboxItemDb } from "../../users/db/inbox";
-import { runTriggerMiddlewares } from "../../util";
+import {
+  DbOperationType,
+  runManagerTransaction,
+  runTriggerMiddlewares,
+} from "../../util";
 import { commonFeedDb } from "../db/commonFeed";
 import { commonsDb } from "../db/common";
 import { Timestamp } from "firebase-admin/firestore";
@@ -83,31 +87,45 @@ async function updateFeedItemAndInbox(
     commonId,
   });
 
-  await Promise.all(
-    commonMembers.map(async (member) => {
-      const feedItemFollow = await feedItemFollowsDb.get(
-        feedItemId,
-        member.userId,
-        false
-      );
-      if (feedItemFollow) {
+  await runManagerTransaction(async (manager) => {
+    const dbConfig = {
+      manager,
+      type: DbOperationType.TransactionManager,
+    } as const;
+
+    await Promise.all(
+      commonMembers.map(async (member) => {
+        const feedItemFollow = await feedItemFollowsDb.get(
+          feedItemId,
+          member.userId,
+          false,
+          dbConfig
+        );
+        if (!feedItemFollow) {
+          return;
+        }
         await Promise.all([
           feedItemFollowsDb.update(
             {
               lastActivity: currFeedItem.updatedAt,
             },
             feedItemId,
-            member.userId
+            member.userId,
+            true,
+            dbConfig
           ),
-          inboxItemDb.update({
-            itemId: feedItemFollow.id,
-            userId: member.userId,
-            updatedAt: currFeedItem.updatedAt,
-          }),
+          inboxItemDb.update(
+            {
+              itemId: feedItemFollow.id,
+              userId: member.userId,
+              updatedAt: currFeedItem.updatedAt,
+            },
+            dbConfig
+          ),
         ]);
-      }
-    })
-  );
+      })
+    );
+  });
 }
 
 async function updateParentProjectFeedItem(

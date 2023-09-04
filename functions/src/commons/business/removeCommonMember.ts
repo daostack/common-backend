@@ -1,5 +1,10 @@
 import { Common } from "../../shared/interfaces";
-import { CommonError, DbOperationType, createEventTransactional, db } from "../../util";
+import {
+  CommonError,
+  DbOperationType,
+  createEventTransactional,
+  db,
+} from "../../util";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { commonsDb } from "../db/common";
 import { EVENT_TYPES } from "../../shared/enums";

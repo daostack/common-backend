@@ -1,8 +1,17 @@
 import { v4 } from "uuid";
 import { InboxItem } from "../../../shared/interfaces";
-import { InboxItemsSubcollection } from "./InboxCollection";
-import { Timestamp, Transaction } from "firebase-admin/firestore";
-import { genericWhere } from "../../../util";
+import {
+  InboxItemsIndexSubcollection,
+  InboxItemsSubcollection,
+} from "./InboxCollection";
+import { Timestamp } from "firebase-admin/firestore";
+import {
+  AlreadyExistsError,
+  AnyTransactionOperationConfig,
+  ArgumentError,
+  getOperation,
+  setOperation,
+} from "../../../util";
 
 type AddInboxParams = {
   itemId: string;
@@ -11,57 +20,43 @@ type AddInboxParams = {
   updatedAt: Timestamp;
 };
 
-export const add = async ({
-  itemId,
-  userId,
-  type,
-  updatedAt,
-}: AddInboxParams) => {
-  if (!userId || !itemId || !type) return;
-
-  const existingInboxItem = await InboxItemsSubcollection(userId)
-    .where("itemId", "==", itemId)
-    .where("type", "==", type)
-    .get();
-
-  if (!existingInboxItem.empty) return existingInboxItem.docs[0].data();
-
-  const inboxItem: InboxItem = {
-    itemId,
-    type,
-    updatedAt,
-  };
-
-  await InboxItemsSubcollection(userId).doc(v4()).set(inboxItem);
-
-  return inboxItem;
-};
-
-export const addTransactional = async (
-  params: AddInboxParams,
-  { transaction }: { transaction: Transaction }
+export const add = async (
+  { itemId, userId, type, updatedAt }: AddInboxParams,
+  dbConfig: AnyTransactionOperationConfig
 ) => {
-  const { itemId, userId, type, updatedAt } = params;
-  if (!userId || !itemId || !type) return;
+  if (!itemId) {
+    throw new ArgumentError("itemId", itemId);
+  }
+  const uniqueKey = `${type}_${itemId}`;
 
-  const existingInboxItem = await genericWhere<InboxItem>(
-    InboxItemsSubcollection(userId),
-    {
-      itemId,
-      type,
-    },
-    { transaction }
-  );
+  const existingInboxItemIndex = await getOperation(
+    dbConfig,
+    InboxItemsIndexSubcollection(userId).doc(uniqueKey)
+  ).then((snapshot) => snapshot.data());
 
-  if (existingInboxItem.length > 0) return existingInboxItem[0];
+  if (existingInboxItemIndex) {
+    throw new AlreadyExistsError("InboxItem");
+  }
 
+  const docId = v4();
   const inboxItem: InboxItem = {
     itemId,
     type,
     updatedAt,
   };
 
-  transaction.set(InboxItemsSubcollection(userId).doc(v4()), inboxItem);
+  await setOperation(
+    dbConfig,
+    InboxItemsIndexSubcollection(userId).doc(uniqueKey),
+    {
+      id: docId,
+    }
+  );
+  await setOperation(
+    dbConfig,
+    InboxItemsSubcollection(userId).doc(docId),
+    inboxItem
+  );
 
   return inboxItem;
 };

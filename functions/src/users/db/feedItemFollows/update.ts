@@ -2,14 +2,26 @@ import { Timestamp } from "firebase-admin/firestore";
 import { FeedItemFollow } from "../../../shared/interfaces";
 import { RecursivePartial } from "../../../shared/utils";
 import { FeedItemFollowsSubcollection } from "./FeedItemFollowsSubcollection";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  NotFoundError,
+  setOperation,
+  whereOperation,
+} from "../../../util";
+import { merge } from "lodash";
 
 export const update = async (
   feedItemFollowUpdate: RecursivePartial<FeedItemFollow>,
-  feedItemFollowUpdateId: string,
+  feedItemId: string,
   userId: string,
-  setUpdatedAt = true
-) => {
-  if (!userId) return undefined;
+  setUpdatedAt: boolean,
+  dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
+): Promise<FeedItemFollow> => {
+  const collectionRef = FeedItemFollowsSubcollection(userId);
+  const notFound = () => {
+    return new NotFoundError(`feedItemId: ${feedItemId}`, collectionRef.path);
+  };
 
   const updatingFeedItemFollowEntity = {
     ...feedItemFollowUpdate,
@@ -18,15 +30,22 @@ export const update = async (
   if (setUpdatedAt) {
     updatingFeedItemFollowEntity.updatedAt = Timestamp.now();
   }
-  await Promise.all(
-    (
-      await FeedItemFollowsSubcollection(userId)
-        .where("feedItemId", "==", feedItemFollowUpdateId)
-        .get()
-    ).docs.map(async (object) =>
-      object.ref.set(updatingFeedItemFollowEntity, { merge: true })
-    )
+
+  const feedItemFollow = await whereOperation(
+    dbConfig,
+    collectionRef.where("feedItemId", "==", feedItemId).limit(1)
+  ).then((snapshot) => snapshot.docs[0]);
+
+  if (!feedItemFollow) {
+    throw notFound();
+  }
+
+  await setOperation(
+    dbConfig,
+    feedItemFollow.ref,
+    updatingFeedItemFollowEntity,
+    { merge: true }
   );
 
-  return updatingFeedItemFollowEntity;
+  return merge(feedItemFollow.data(), updatingFeedItemFollowEntity);
 };

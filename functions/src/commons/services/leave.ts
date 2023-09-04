@@ -1,4 +1,9 @@
-import { createEvent, genericWhere } from "../../util";
+import {
+  DbOperationType,
+  createEvent,
+  genericWhere,
+  runManagerTransaction,
+} from "../../util";
 import {
   EVENT_TYPES,
   SUBSCRIPTION_STATUS,
@@ -87,7 +92,13 @@ export const leave = async (payload: LeaveCommonPayload) => {
   const subcommonIds = await getAllSubCommonIdsByCommonId(commonId, [commonId]);
 
   if (subcommonIds?.length) {
-    await unfollowByCommonIds(userId, subcommonIds);
+    await runManagerTransaction(async (manager) => {
+      const dbConfig = {
+        manager,
+        type: DbOperationType.TransactionManager,
+      } as const;
+      await unfollowByCommonIds(userId, subcommonIds, dbConfig);
+    });
   }
 
   // remove member from common

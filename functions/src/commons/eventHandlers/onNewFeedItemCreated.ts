@@ -4,8 +4,13 @@ import { CommonFeedObject, IEvent } from "../../shared/interfaces";
 import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
 import { commonFeedDb } from "../db/commonFeed";
 import { inboxItemDb } from "../../users/db/inbox";
-import { db } from "../../settings";
 import { createSystemMessagesOnFeedItemCreated } from "../business/createSystemMessagesOnFeedItemCreated";
+import {
+  DbOperationType,
+  runManagerTransaction,
+  whereOperation,
+} from "../../util";
+import { CommonMembersSubcollection } from "../db/commonMembers/CommonMembersSubcollection";
 import { commonsDb } from "../db/common";
 
 export const onNewFeedItemCreated = async (
@@ -36,41 +41,54 @@ export const onNewFeedItemCreated = async (
 async function createFollows(
   feedItem: CommonFeedObject,
   commonId: string,
-  userId: string
+  ownerId: string
 ) {
-  const follow = await feedItemFollowsDb.add(
-    {
-      type: feedItem.data.type,
-      feedItemId: feedItem.id,
-      emailSubscribed: true,
-      pushSubscribed: true,
-      commonId,
-    },
-    userId
-  );
+  await runManagerTransaction(async (manager) => {
+    const dbConfig = {
+      manager,
+      type: DbOperationType.TransactionManager,
+    } as const;
+    const followerDocs = await whereOperation(
+      dbConfig,
+      CommonMembersSubcollection(commonId).where("isFollowing", "==", true)
+    ).then((snapshot) => snapshot.docs);
 
-  if (follow) {
-    await db.runTransaction(async (transaction) => {
-      await inboxItemDb.transactional.add(
-        {
-          type: "FeedItemFollow",
-          itemId: follow.id,
+    const userIds = new Set(followerDocs.map((doc) => doc.data().userId));
+    userIds.add(ownerId);
+
+    await Promise.all(
+      [...userIds].map(async (userId) => {
+        const follow = await feedItemFollowsDb.add(
+          {
+            type: feedItem.data.type,
+            feedItemId: feedItem.id,
+            emailSubscribed: true,
+            pushSubscribed: true,
+            commonId,
+          },
           userId,
-          updatedAt: feedItem.updatedAt,
-        },
-        { transaction }
-      );
-    });
-  }
+          dbConfig
+        );
 
-  if (feedItem.circleVisibility.length === 0) {
-    await commonsDb.update(
-      {
-        hasPublicItems: true,
-      },
-      commonId
+        if (feedItem.circleVisibility.length === 0) {
+          await commonsDb.update(
+            {
+              hasPublicItems: true,
+            },
+            commonId
+          );
+        }
+
+        await inboxItemDb.add(
+          {
+            type: "FeedItemFollow",
+            itemId: follow.id,
+            userId,
+            updatedAt: feedItem.updatedAt,
+          },
+          dbConfig
+        );
+      })
     );
-  }
-
-  await createSystemMessagesOnFeedItemCreated(commonId, feedItem.id);
+  });
 }

@@ -15,6 +15,7 @@ import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
 import { inboxItemDb } from "../../users/db/inbox";
 import { FieldValue } from "firebase-admin/firestore";
 import { db } from "../../settings";
+import { DbOperationType, runManagerTransaction } from "../../util";
 
 export const onDiscussionUpdated = functions
   .region(...env.functions.defaultRegion)
@@ -113,30 +114,33 @@ export const onDiscussionUpdated = functions
         lastMessage.ownerType === DiscussionMessageOwnerType.User
       ) {
         const ownerId = lastMessage.ownerId;
-        const follow = await feedItemFollowsDb.add(
-          {
-            type: feedItem.data.type,
-            feedItemId: feedItem.id,
-            emailSubscribed: true,
-            pushSubscribed: true,
-            commonId: currDiscussion.commonId,
-          },
-          lastMessage.ownerId
-        );
+        await runManagerTransaction(async (manager) => {
+          const dbConfig = {
+            manager,
+            type: DbOperationType.TransactionManager,
+          } as const;
+          const follow = await feedItemFollowsDb.add(
+            {
+              type: feedItem.data.type,
+              feedItemId: feedItem.id,
+              emailSubscribed: true,
+              pushSubscribed: true,
+              commonId: currDiscussion.commonId,
+            },
+            ownerId,
+            dbConfig
+          );
 
-        if (follow) {
-          await db.runTransaction(async (transaction) => {
-            await inboxItemDb.transactional.add(
-              {
-                type: "FeedItemFollow",
-                itemId: follow.id,
-                userId: ownerId,
-                updatedAt: feedItem.updatedAt,
-              },
-              { transaction }
-            );
-          });
-        }
+          await inboxItemDb.add(
+            {
+              type: "FeedItemFollow",
+              itemId: follow.id,
+              userId: ownerId,
+              updatedAt: feedItem.updatedAt,
+            },
+            dbConfig
+          );
+        });
       }
     }
   });

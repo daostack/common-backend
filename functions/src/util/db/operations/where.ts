@@ -11,6 +11,8 @@ export async function whereOperation<T extends DocumentData>(
     return config.transaction.get(query);
   } else if (config.type === DbOperationType.Batch) {
     return query.get();
+  } else if (config.type === DbOperationType.TransactionManager) {
+    return config.manager.query(query);
   } else {
     throw new Error("Operation type not supported");
   }

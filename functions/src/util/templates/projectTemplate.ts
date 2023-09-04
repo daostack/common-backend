@@ -217,5 +217,6 @@ export const getProjectTemplate = (): GovernanceTemplate => {
       },
     },
     discussions: {},
+    autoFollow: false,
   };
 };

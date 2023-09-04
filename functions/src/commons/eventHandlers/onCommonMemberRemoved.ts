@@ -6,6 +6,11 @@ import { FeedItemFollowsSubcollection } from "../../users/db/feedItemFollows/Fee
 import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique";
 import { CommonFeedObjectUserUniqueSubcollection } from "../db/CommonFeedObjectUserUnique/CommonFeedObjectUserUniqueSubcollection";
 import { inboxItemDb } from "../../users/db/inbox";
+import {
+  DbOperationType,
+  runManagerTransaction,
+  whereOperation,
+} from "../../util";
 
 export const onCommonMemberRemoved = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.COMMON_MEMBER_REMOVED }
@@ -14,30 +19,26 @@ export const onCommonMemberRemoved = async (
 
   if (isNil(commonId) || isNil(userId)) return;
 
-  const followingFeedItems = (
-    await FeedItemFollowsSubcollection(commonId)
-      .where("userId", "==", userId)
-      .get()
-  ).docs;
+  await runManagerTransaction(async (manager) => {
+    const dbConfig = {
+      manager,
+      type: DbOperationType.TransactionManager,
+    } as const;
 
-  if (followingFeedItems.length) {
-    const promises = followingFeedItems.map(async (followingFeedItem) => {
-      try {
-        const deletedFollowId = await feedItemFollowsDb.delete(
-          followingFeedItem.id,
-          userId
-        );
+    const followingFeedItems = await whereOperation(
+      dbConfig,
+      FeedItemFollowsSubcollection(commonId).where("userId", "==", userId)
+    ).then((snapshot) => snapshot.docs);
 
-        if (deletedFollowId) await inboxItemDb.delete(userId, deletedFollowId);
-
-        return;
-      } catch (err) {
-        logger.error("An error occurred while deleting followingFeedItem", err);
-      }
-    });
-
-    await Promise.all(promises);
-  }
+    await Promise.all(
+      followingFeedItems.map(async (followingFeedItem) => {
+        await Promise.all([
+          feedItemFollowsDb.deleteByDocument(followingFeedItem, dbConfig),
+          inboxItemDb.delete(userId, followingFeedItem.id, dbConfig),
+        ]);
+      })
+    );
+  });
 
   const feedItemsUserUnique = (
     await CommonFeedObjectUserUniqueSubcollection(commonId)
