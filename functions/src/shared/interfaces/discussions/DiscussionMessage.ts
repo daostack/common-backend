@@ -4,6 +4,7 @@ import { BaseEntity } from "../BaseEntity";
 
 import { Moderation } from "../Moderation";
 import { DiscussionMessageTag } from "./DiscussionMessageTag";
+import { FeedObjectTypes } from "../commons";
 
 export type DiscussionMessage = UserDiscussionMessage | SystemDiscussionMessage;
 
@@ -55,7 +56,9 @@ type CommonEditedSystemMessage = BaseSystemDiscussionMessage & {
 type CommonFeedItemCreatedSystemMessage = BaseSystemDiscussionMessage & {
   systemMessageType: SystemDiscussionMessageType.FeedItemCreated;
   systemMessageData: {
-    commonType: "space" | "common";
+    feedItemId: string;
+    feedItemType: FeedObjectTypes;
+    feedItemDataId: string;
     commonId: string;
     userId: string;
   };

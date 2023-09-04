@@ -4,9 +4,8 @@ import { Common } from "../shared/interfaces";
 
 const migration = async () => {
   const commons = (await db.collection(COLLECTIONS.Commons).get()).docs.map(
-    (doc) => doc.data() as Common
+    (doc) => doc.data() as Common,
   );
-
   const batch = db.batch();
 
   await Promise.all(
@@ -27,7 +26,7 @@ const migration = async () => {
       batch.update(db.collection(COLLECTIONS.Commons).doc(common.id), {
         hasPublicItems,
       });
-    })
+    }),
   );
 
   await batch.commit();

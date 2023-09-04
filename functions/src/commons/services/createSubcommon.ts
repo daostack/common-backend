@@ -16,6 +16,7 @@ import { governanceService } from "../../governance/services";
 import { findGovCircleWithIndex } from "../../util/helpers";
 import { governanceDb } from "../../governance/db";
 import { getProjectTemplate } from "../../util/templates";
+import { getRootCommonForCommon } from "../business/getRootCommonForCommon";
 
 export const createSubcommon = async (payload: CreateSubCommonPayload) => {
   const {
@@ -32,6 +33,8 @@ export const createSubcommon = async (payload: CreateSubCommonPayload) => {
     video,
     tags,
   } = payload;
+
+  const rootCommonId = (await getRootCommonForCommon(commonId))?.id;
 
   const common = await commonsDb.add({
     name,
@@ -63,6 +66,7 @@ export const createSubcommon = async (payload: CreateSubCommonPayload) => {
       circleId,
     },
     hasPublicItems: false,
+    rootCommonId,
   });
 
   const structuredGovernance = await validatedAnCreateGovernance(
