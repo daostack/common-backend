@@ -26,7 +26,7 @@ export const getFeedItems = async (
         userId: string().optional(),
         includeSubCommonsFeedItems: boolean().default(false),
       }).validate({
-        userId: req.user.uid,
+        userId: req?.user?.uid,
         commonId: req.params?.commonId,
         startAfter: req.query?.startAfter,
         limit: req.query?.limit,
