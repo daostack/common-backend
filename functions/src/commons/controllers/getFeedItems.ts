@@ -9,7 +9,7 @@ import { isNil } from "lodash";
 export const getFeedItems = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   await responseExecutor(
     async () => {
@@ -18,12 +18,14 @@ export const getFeedItems = async (
         startAfter,
         limit,
         userId,
+        feedItemId,
         includeSubCommonsFeedItems,
       } = await object({
         commonId: string().uuid().required(),
         startAfter: string().optional(),
         limit: number().optional(),
         userId: string().optional(),
+        feedItemId: string().optional(),
         includeSubCommonsFeedItems: boolean().default(false),
       }).validate({
         userId: req?.user?.uid,
@@ -31,6 +33,7 @@ export const getFeedItems = async (
         startAfter: req.query?.startAfter,
         limit: req.query?.limit,
         includeSubCommonsFeedItems: req.query?.includeSubCommonsFeedItems,
+        feedItemId: req.query?.feedItemId,
       });
 
       let startAfterTimestamp;
@@ -54,6 +57,7 @@ export const getFeedItems = async (
         limit,
         userId,
         includeSubCommonsFeedItems,
+        feedItemId,
       });
     },
     {
@@ -61,6 +65,6 @@ export const getFeedItems = async (
       res,
       next,
       successMessage: "Ok",
-    }
+    },
   );
 };
