@@ -27,12 +27,12 @@ const commonsRouter = commonRouter();
 
 commonsRouter.post(
   "/mark-feed-object-seen-for-user",
-  markFeedObjectSeenForUser
+  markFeedObjectSeenForUser,
 );
 
 commonsRouter.post(
   "/mark-feed-object-unseen-for-user",
-  markFeedObjectUnseenForUser
+  markFeedObjectUnseenForUser,
 );
 
 commonsRouter.post("/create", create);
