@@ -116,7 +116,7 @@ export const updatePaymentStatus = async (req: Request, res: Response) => {
     return res
       .status(301)
       .redirect(
-        "https://storage.googleapis.com/common-daostack.appspot.com/public_img/payment_loader.html"
+        "https://storage.googleapis.com/common-production-67641.appspot.com/public_img/payment_loader.html"
       );
   } catch (e) {
     logger.error("An error occured updatePaymentStatus", { e, req });
