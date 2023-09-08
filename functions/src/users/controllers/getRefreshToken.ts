@@ -14,12 +14,6 @@ export const getRefreshToken = async (
 ) => {
   await responseExecutor(
     async () => {
-      const currentUser = await userDb.get(req.user.uid, true);
-
-      if (!isNil(currentUser?.refreshToken)) {
-        throw new CommonError("Use refresh");
-      }
-
       const validatedData = await object()
         .shape({
           userId: string().required(),
@@ -46,7 +40,7 @@ export const getRefreshToken = async (
           refreshToken: tokens.refresh_token,
         });
 
-        return tokens.refresh_token;
+        return { refreshToken: tokens.refresh_token };
       } catch (error) {
         logger.error(error);
         throw new UnauthorizedError();
