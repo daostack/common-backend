@@ -6,6 +6,7 @@ import { userDb } from "../../users/db";
 import { CommonError } from "../../util/errors";
 import { CreateChatChannelValidated } from "../controllers/createChatChannel";
 import { chatChannelDb } from "../db/chatChannel";
+import { DbOperationType, runManagerTransaction } from "../../util";
 
 export const createChatChannel = async ({
   userId,
@@ -43,29 +44,39 @@ export const createChatChannel = async ({
     })
   );
 
-  const chatChannel = await chatChannelDb.add({
-    name,
-    description,
-    participants,
-    createdBy: userId,
-    messageCount: 0,
-  });
+  const chatChannel = await runManagerTransaction(async (manager) => {
+    const dbConfig = {
+      manager,
+      type: DbOperationType.TransactionManager,
+    } as const;
 
-  await Promise.all(
-    [...new Set([...participants, userId])].map(async (participant) => {
-      await db.runTransaction(async (transaction) => {
-        await inboxItemDb.transactional.add(
+    const chatChannel = await chatChannelDb.add(
+      {
+        name,
+        description,
+        participants,
+        createdBy: userId,
+        messageCount: 0,
+      },
+      dbConfig
+    );
+
+    await Promise.all(
+      [...new Set([...participants, userId])].map(async (participant) => {
+        await inboxItemDb.add(
           {
             type: "ChatChannel",
             itemId: chatChannel.id,
             userId: participant,
             updatedAt: chatChannel.updatedAt,
           },
-          { transaction }
+          dbConfig
         );
-      });
-    })
-  );
+      })
+    );
+
+    return chatChannel;
+  });
 
   return chatChannel;
 };

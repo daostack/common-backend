@@ -18,6 +18,9 @@ import {
   acceptRules,
   getFeedItems,
   getPinnedFeedItems,
+  follow,
+  unfollow,
+  mute,
 } from "./controllers";
 
 const commonsRouter = commonRouter();
@@ -39,6 +42,12 @@ commonsRouter.get("/:commonId/feed-items", getFeedItems);
 commonsRouter.post("/subcommon/create", createSubcommon);
 
 commonsRouter.post("/update", update);
+
+commonsRouter.post("/follow", follow);
+
+commonsRouter.post("/unfollow", unfollow);
+
+commonsRouter.post("/mute", mute);
 
 commonsRouter.get("/search", search);
 

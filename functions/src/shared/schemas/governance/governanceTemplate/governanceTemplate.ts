@@ -1,4 +1,4 @@
-import { object, InferType, array, string } from "yup";
+import { object, InferType, array, string, boolean } from "yup";
 import { actions } from "./actions";
 import { circle, circles } from "./circles";
 import { proposals } from "./proposals";
@@ -13,6 +13,8 @@ export const governanceTemplate = object({
   proposals: proposals.required(),
 
   discussions: discussions.required(),
+
+  autoFollow: boolean().default(false),
 }).noUnknown(true);
 
 export interface GovernanceTemplate
@@ -27,6 +29,7 @@ export const editGovernanceTemplate = object({
   actions: actions.required(),
   proposals: proposals.required(),
   discussions: discussions.required(),
+  autoFollow: boolean().required(),
 }).noUnknown(true);
 
 export interface EditGovernanceTemplate

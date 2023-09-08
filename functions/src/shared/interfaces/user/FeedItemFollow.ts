@@ -13,3 +13,7 @@ export interface FeedItemFollow extends BaseEntity {
   count: number;
   lastActivity: Timestamp;
 }
+
+export interface FeedItemFollowIndex {
+  id: string;
+}

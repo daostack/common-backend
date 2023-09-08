@@ -18,8 +18,8 @@ export const backupUtil = async () => {
   const bucket =
     projectId === "common-staging-1d426"
       ? `gs://common-staging-1d426.appspot.com/backup/${timestamp}`
-      : projectId === "common-daostack" &&
-        `gs://common-daostack.appspot.com/backup/${timestamp}`;
+      : projectId === "common-production-67641" &&
+        `gs://common-production-67641.appspot.com/backup/${timestamp}`;
 
   if (!bucket) {
     throw new CommonError(

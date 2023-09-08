@@ -5,3 +5,7 @@ export interface InboxItem {
   updatedAt: Timestamp;
   type: "FeedItemFollow" | "ChatChannel";
 }
+
+export interface InboxItemIndex {
+  id: string;
+}

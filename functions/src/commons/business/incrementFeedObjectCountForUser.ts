@@ -105,7 +105,8 @@ async function increaseFeedObjectAndInboxCounts(
           lastSeen: Timestamp.now(),
         },
         commonFeedObject.id,
-        member.userId
+        member.userId,
+        true
       );
     }
 

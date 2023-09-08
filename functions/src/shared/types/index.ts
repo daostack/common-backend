@@ -19,3 +19,6 @@ export * from "./SharedOmit";
 export * from "./ShowContentPayload";
 export * from "./UpdateDiscussionMessagePayload";
 export * from "./UpdateUserPayload";
+export * from "./FollowPayload";
+export * from "./UnfollowPayload";
+export * from "./MutePayload";
