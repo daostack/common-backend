@@ -1,7 +1,7 @@
 {
   "environment": "production",
   "firebase": {
-    "databaseURL": "https://common-daostack.firebaseio.com"
+    "databaseURL": "https://common-production-67641.firebaseio.com"
   },
   "metadata": {
     "app": {
@@ -19,15 +19,15 @@
     "apiUrl": "https://live.payme.io/api"
   },
   "endpoints": {
-    "base": "https://us-central1-common-daostack.cloudfunctions.net",
+    "base": "https://europe-west1-common-production-67641.cloudfunctions.net",
     "notifications": "/notifications/ping",
     "appDomain": "https://common.io"
   },
-  "secretManagerProject": "common-daostack",
+  "secretManagerProject": "common-production-67641",
   "backoffice": {
     "sheetUrl": "1Dvrg0nfzdLqHOlQTf_2JMhW2DMxDgq7yIA97PDUYeWU"
   },
   "functions": {
-    "defaultRegion": ["us-central1"]
+    "defaultRegion": ["europe-west1"]
   }
 }
