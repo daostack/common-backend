@@ -13,7 +13,7 @@ import {
   AssignCircle,
   Circle,
 } from "../../../shared/interfaces";
-import { createEventTransactional } from "../../../util/db";
+import { DbOperationType, createEventTransactional } from "../../../util/db";
 import {
   findGovCircleWithIndex,
   setCircleByBinaryIndex,
@@ -48,10 +48,12 @@ export const createCircleAction = async (
     type,
   } = args;
 
-  const governance = await governanceDb.transactional.get(
-    { commonId, transaction },
-    true
-  );
+  const dbConfig = {
+    type: DbOperationType.Transaction,
+    transaction,
+  } as const;
+
+  const governance = await governanceDb.get({ commonId }, true, dbConfig);
 
   const allCircleNames = Object.values(governance.circles).map((circle) =>
     circle.name.toLowerCase()

@@ -1,5 +1,5 @@
 import { create } from "./create";
-import { get, getGovernanceTransactional } from "./get";
+import { get } from "./get";
 import {
   updateGovernance,
   updateGovernanceTransactional,
@@ -12,7 +12,6 @@ export const governanceDb = {
   update: updateGovernance,
   updateExisting: updateExistingGovernance,
   transactional: {
-    get: getGovernanceTransactional,
     update: updateGovernanceTransactional,
   },
 };

@@ -1,5 +1,9 @@
 import { db } from "../../../settings";
-import { createEventTransactional, genericWhere } from "../../../util";
+import {
+  DbOperationType,
+  createEventTransactional,
+  genericWhere,
+} from "../../../util";
 import { EVENT_TYPES, PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums";
 import { resetVoteForUserOnProposals } from "./resetVoteForUserOnProposals";
 import { commonsDb } from "../../../commons/db/common";
@@ -29,6 +33,11 @@ export const assignCircleToMemberAction = async (
 ) => {
   const { circleId, commonId, userId } = args;
 
+  const dbConfig = {
+    type: DbOperationType.Transaction,
+    transaction,
+  } as const;
+
   const common = validateGov(
     await commonsDb.transactional.get(
       { transaction, commonId: commonId },
@@ -42,9 +51,10 @@ export const assignCircleToMemberAction = async (
     true
   );
 
-  const governance = await governanceDb.transactional.get(
-    { governanceId: common?.governanceId, transaction },
-    true
+  const governance = await governanceDb.get(
+    { governanceId: common?.governanceId },
+    true,
+    dbConfig
   );
 
   findGovCircleWithIndex(governance.circles, circleId);
