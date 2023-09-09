@@ -6,6 +6,7 @@ import {
   PROPOSAL_STATE,
   COMMON_REGISTERED,
   COMMON_STATE,
+  SUBCOLLECTIONS,
 } from "../../../shared/enums";
 import { createEventTransactional, genericWhere } from "../../../util/db";
 import { proposalsDb } from "../../db/proposals";
@@ -89,6 +90,37 @@ export const deleteCommon = async (proposalId: string) => {
           );
         }
       }
+
+      const feedItemFollows = (
+        await db
+          .collectionGroup(SUBCOLLECTIONS.FeedItemFollows)
+          .where("commonId", "==", proposal.data.args.commonId)
+          .get()
+      ).docs.map((doc) => doc.ref);
+
+      const feedObjectUserUnique = (
+        await db
+          .collectionGroup(SUBCOLLECTIONS.FeedItemFollows)
+          .where("commonId", "==", proposal.data.args.commonId)
+          .get()
+      ).docs.map((doc) => doc.ref);
+
+      const inboxItems = (
+        await db
+          .collectionGroup(SUBCOLLECTIONS.Inbox)
+          .where(
+            "itemId",
+            "in",
+            feedObjectUserUnique.map((u) => u.id)
+          )
+          .get()
+      ).docs.map((doc) => doc.ref);
+
+      await Promise.all([
+        ...feedItemFollows.map((ref) => ref.delete()),
+        ...feedObjectUserUnique.map((ref) => ref.delete()),
+        ...inboxItems.map((ref) => ref.delete()),
+      ]);
 
       await commonsDb.transactional.update(
         transaction,
