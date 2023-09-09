@@ -8,6 +8,7 @@ import {
   updateRules,
   update,
   addCommonMembersToProject,
+  updateCircleName,
 } from "./controllers";
 
 export const governanceRouter = commonRouter();
@@ -19,6 +20,8 @@ governanceRouter.post("/updateRules", updateRules);
 governanceRouter.post("/update", update);
 
 governanceRouter.post("/addCommonMembersToProject", addCommonMembersToProject);
+
+governanceRouter.put("/circle-name", updateCircleName);
 
 export const governanceApp = functions
   .region(...env.functions.defaultRegion)
