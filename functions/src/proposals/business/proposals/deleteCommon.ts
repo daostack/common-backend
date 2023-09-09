@@ -86,16 +86,14 @@ export const deleteCommon = async (proposalId: string) => {
           ? parentGovernance.circles[circleIndexGuard(parentCircleIndex)]
           : undefined;
         if (parentCircleIndex && parentCircle) {
-          await governanceDb.transactional.update(
-            transaction,
+          await governanceDb.update(
             parentGovernance.id,
             {
-              circles: {
-                [parentCircleIndex]: {
-                  name: `${parentCircle.name} | (Deleted ${v4()})`,
-                },
-              },
-            }
+              [`circles.${parentCircleIndex}.name`]: `${
+                parentCircle.name
+              } | (Deleted ${v4()})`,
+            },
+            dbConfig
           );
         }
       }

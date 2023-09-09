@@ -347,23 +347,21 @@ export const createCircleAction = async (
     );
   }
 
-  const newProposals = {
-    ...(assignCircleNewCircleProposal && {
-      [PROPOSALS.ASSIGN_CIRCLE]: {
-        [newCircle.id]: assignCircleNewCircleProposal,
-      },
-    }),
-    ...(removeCircleNewCircleProposal && {
-      [PROPOSALS.REMOVE_CIRCLE]: {
-        [newCircle.id]: removeCircleNewCircleProposal,
-      },
-    }),
-  } as RecursivePartial<Proposals>;
-
-  await governanceDb.transactional.update(transaction, governance.id, {
-    circles: modifiedCircles,
-    proposals: newProposals,
-  });
+  await governanceDb.update(
+    governance.id,
+    {
+      circles: modifiedCircles,
+      ...(assignCircleNewCircleProposal && {
+        [`proposals.${PROPOSALS.ASSIGN_CIRCLE}.${newCircle.id}`]:
+          assignCircleNewCircleProposal,
+      }),
+      ...(removeCircleNewCircleProposal && {
+        [`proposals.${PROPOSALS.REMOVE_CIRCLE}.${newCircle.id}`]:
+          removeCircleNewCircleProposal,
+      }),
+    },
+    dbConfig
+  );
 
   return newCircle;
 };
