@@ -35,16 +35,19 @@ async function get(
 
   let governance: Governance | undefined;
 
-  if (governanceId)
-    governance = await getOperation(
+  if (governanceId) {
+    const docSnap = await getOperation(
       dbConfig,
       GovernanceCollection.doc(governanceId)
-    ).then((doc) => doc.data());
-  else
-    governance = await whereOperation(
+    );
+    governance = docSnap.data();
+  } else {
+    const querySnapshot = await whereOperation(
       dbConfig,
       GovernanceCollection.where("commonId", "==", commonId)
-    ).then((snap) => snap.docs[0]?.data());
+    );
+    governance = querySnapshot.docs[0]?.data();
+  }
 
   if (throws === true) {
     if (governance) return governance as Governance;
