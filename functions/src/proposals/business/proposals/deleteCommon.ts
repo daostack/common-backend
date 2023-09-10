@@ -7,7 +7,11 @@ import {
   COMMON_REGISTERED,
   COMMON_STATE,
 } from "../../../shared/enums";
-import { createEventTransactional, genericWhere } from "../../../util/db";
+import {
+  DbOperationType,
+  createEventTransactional,
+  genericWhere,
+} from "../../../util/db";
 import { proposalsDb } from "../../db/proposals";
 import { ProposalsCollection } from "../../db/proposals/ProposalsCollection";
 import { DeleteCommon } from "../../../shared/interfaces";
@@ -26,6 +30,11 @@ export const deleteCommon = async (proposalId: string) => {
         proposalId,
         true
       )) as DeleteCommon;
+
+      const dbConfig = {
+        type: DbOperationType.Transaction,
+        transaction,
+      } as const;
 
       const common = await commonsDb.transactional.get(
         { transaction, commonId: proposal.data.args.commonId },
@@ -58,9 +67,10 @@ export const deleteCommon = async (proposalId: string) => {
         });
 
       if (common.directParent) {
-        const parentGovernance = await governanceDb.transactional.get(
-          { commonId: common.directParent.commonId, transaction },
-          true
+        const parentGovernance = await governanceDb.get(
+          { commonId: common.directParent.commonId },
+          true,
+          dbConfig
         );
         let parentCircleIndex: string | undefined;
         for (const [index, circle] of Object.entries(
@@ -76,16 +86,14 @@ export const deleteCommon = async (proposalId: string) => {
           ? parentGovernance.circles[circleIndexGuard(parentCircleIndex)]
           : undefined;
         if (parentCircleIndex && parentCircle) {
-          await governanceDb.transactional.update(
-            transaction,
+          await governanceDb.update(
             parentGovernance.id,
             {
-              circles: {
-                [parentCircleIndex]: {
-                  name: `${parentCircle.name} | (Deleted ${v4()})`,
-                },
-              },
-            }
+              [`circles.${parentCircleIndex}.name`]: `${
+                parentCircle.name
+              } | (Deleted ${v4()})`,
+            },
+            dbConfig
           );
         }
       }

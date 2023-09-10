@@ -5,7 +5,7 @@ import { governanceDb } from "../../../governance/db";
 import { db } from "../../../settings";
 import { EVENT_TYPES } from "../../../shared/enums";
 import { UpdateVote } from "../../../shared/schemas";
-import { createEvent } from "../../../util/db";
+import { DbOperationType, createEvent } from "../../../util/db";
 import { CommonError } from "../../../util/errors";
 import { proposalsDb } from "../../db/proposals";
 import { votesSubcollectionDb } from "../../db/votes";
@@ -16,6 +16,10 @@ export const updateVote = async ({
   voterId,
 }: UpdateVote) => {
   return await db.runTransaction(async (transaction) => {
+    const dbConfig = {
+      type: DbOperationType.Transaction,
+      transaction,
+    } as const;
     const vote = await votesSubcollectionDb.transactional.get(
       {
         transaction,
@@ -40,9 +44,10 @@ export const updateVote = async ({
       true
     );
 
-    const governance = await governanceDb.transactional.get(
-      { transaction, commonId: proposal.data.args.commonId },
-      true
+    const governance = await governanceDb.get(
+      { commonId: proposal.data.args.commonId },
+      true,
+      dbConfig
     );
 
     const circlesData = generateCirclesDataForCommonMember(
