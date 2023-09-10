@@ -18,13 +18,17 @@ export const removeCommonMember = async (
   userId: string
 ): Promise<void> => {
   await db.runTransaction(async (transaction) => {
-    const member = await CommonMembersSubcollectionDb.transactional.get(
+    const dbConfig = {
+      transaction,
+      type: DbOperationType.Transaction,
+    } as const;
+    const member = await CommonMembersSubcollectionDb.get(
       {
         commonId: common.id,
         userId,
-        transaction,
       },
-      false
+      false,
+      dbConfig
     );
 
     if (!member) {

@@ -5,6 +5,7 @@ import { commonsDb } from "../db/common";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { incrementMemberStreamCounts } from "../business/incrementMemberStreamCounts";
 import { db } from "../../settings";
+import { DbOperationType } from "../../util";
 
 export const onFeedItemDeleted = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED }
@@ -43,11 +44,18 @@ async function decrementStreamCounts(
   commonFeedObjectId: string
 ) {
   await db.runTransaction(async (transaction) => {
-    const commonMembers =
-      await CommonMembersSubcollectionDb.transactional.getMany({
+    const dbConfig = {
+      transaction,
+      type: DbOperationType.Transaction,
+    } as const;
+
+    const commonMembers = await CommonMembersSubcollectionDb.getMany(
+      {
         commonId,
-        transaction,
-      });
+      },
+      true,
+      dbConfig
+    );
 
     await Promise.all(
       commonMembers.map(async (member) => {

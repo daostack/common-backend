@@ -23,11 +23,17 @@ export const onDeleteCommonProposalCompleted = async (
 
 const decrementStreamCountForUsersOnCommonDelete = async (commonId: string) => {
   await db.runTransaction(async (transaction) => {
-    const commonMembers =
-      await CommonMembersSubcollectionDb.transactional.getMany({
+    const dbConfig = {
+      type: DbOperationType.Transaction,
+      transaction,
+    } as const;
+    const commonMembers = await CommonMembersSubcollectionDb.getMany(
+      {
         commonId,
-        transaction,
-      });
+      },
+      true,
+      dbConfig
+    );
 
     const membersWithMemberships = await Promise.all(
       commonMembers.map(async (member) => {

@@ -36,12 +36,17 @@ export const markFeedObjectUnseenForUser = async ({
   }
 
   await db.runTransaction(async (transaction) => {
+    const dbConfig = {
+      transaction,
+      type: DbOperationType.Transaction,
+    } as const;
     if (!feedObjectUserUnique) {
       return;
     }
-    const commonMember = await CommonMembersSubcollectionDb.transactional.get(
-      { transaction, commonId, userId },
-      true
+    const commonMember = await CommonMembersSubcollectionDb.get(
+      { commonId, userId },
+      true,
+      dbConfig
     );
     const memberships = await getMembershipsWithProjectFeedObject(
       {

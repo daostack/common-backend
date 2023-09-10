@@ -6,6 +6,7 @@ import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { DiscussionMessage } from "../../shared/interfaces";
 import { incrementMemberStreamCounts } from "./incrementMemberStreamCounts";
 import { db } from "../../settings";
+import { DbOperationType } from "../../util";
 
 export const decrementStreamCountForUsersOnMessageDeleted = async (
   deletedDiscussionMessage: DiscussionMessage
@@ -50,15 +51,18 @@ export const decrementStreamCountForUsersOnMessageDeleted = async (
         )
       ) {
         await db.runTransaction(async (transaction) => {
-          const memberInTransaction =
-            await CommonMembersSubcollectionDb.transactional.get(
-              {
-                commonId,
-                userId: member.userId,
-                transaction,
-              },
-              true
-            );
+          const dbConfig = {
+            transaction,
+            type: DbOperationType.Transaction,
+          } as const;
+          const memberInTransaction = await CommonMembersSubcollectionDb.get(
+            {
+              commonId,
+              userId: member.userId,
+            },
+            true,
+            dbConfig
+          );
           const streamUnreadCount =
             (memberInTransaction.unreadCountByStream || {})[
               commonFeedObject.id

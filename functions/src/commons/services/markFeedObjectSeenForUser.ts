@@ -11,6 +11,7 @@ import { getInboxCounter } from "../../users/business/getInboxCounter";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { incrementMemberStreamCounts } from "../business/incrementMemberStreamCounts";
 import { db } from "../../settings";
+import { DbOperationType } from "../../util";
 
 export const markFeedObjectSeenForUser = async ({
   feedObjectId,
@@ -145,13 +146,17 @@ async function decreaseStreamCount(
   commonFeedObject: CommonFeedObject
 ) {
   await db.runTransaction(async (transaction) => {
-    const member = await CommonMembersSubcollectionDb.transactional.get(
+    const dbConfig = {
+      transaction,
+      type: DbOperationType.Transaction,
+    } as const;
+    const member = await CommonMembersSubcollectionDb.get(
       {
         commonId,
         userId,
-        transaction,
       },
-      false
+      false,
+      dbConfig
     );
     if (!member) {
       return;

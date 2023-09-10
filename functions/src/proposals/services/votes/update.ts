@@ -35,13 +35,13 @@ export const updateVote = async ({
       true
     );
 
-    const commonMember = await CommonMembersSubcollectionDb.transactional.get(
+    const commonMember = await CommonMembersSubcollectionDb.get(
       {
-        transaction,
         userId: voterId,
         commonId: proposal.data.args.commonId,
       },
-      true
+      true,
+      dbConfig
     );
 
     const governance = await governanceDb.get(

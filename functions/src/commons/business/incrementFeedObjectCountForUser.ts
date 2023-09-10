@@ -17,6 +17,7 @@ import {
 } from "../../shared/interfaces";
 import { incrementMemberStreamCounts } from "./incrementMemberStreamCounts";
 import { db } from "../../settings";
+import { DbOperationType } from "../../util";
 
 export const incrementFeedObjectCountForUsers = async (
   discussionMessageId: string
@@ -192,13 +193,17 @@ async function updateMemberStreamCountsOnNewMessage(
     userId === discussionMessage.ownerId;
 
   await db.runTransaction(async (transaction) => {
-    const member = await CommonMembersSubcollectionDb.transactional.get(
+    const dbConfig = {
+      transaction,
+      type: DbOperationType.Transaction,
+    } as const;
+    const member = await CommonMembersSubcollectionDb.get(
       {
         commonId,
         userId,
-        transaction,
       },
-      true
+      true,
+      dbConfig
     );
     const streamUnreadCount =
       (member.unreadCountByStream || {})[commonFeedObject.id] || 0;
