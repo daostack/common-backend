@@ -7,11 +7,7 @@ import {
   COMMON_REGISTERED,
   COMMON_STATE,
 } from "../../../shared/enums";
-import {
-  DbOperationType,
-  createEventTransactional,
-  genericWhere,
-} from "../../../util/db";
+import { DbOperationType, createEvent, genericWhere } from "../../../util/db";
 import { proposalsDb } from "../../db/proposals";
 import { ProposalsCollection } from "../../db/proposals/ProposalsCollection";
 import { DeleteCommon } from "../../../shared/interfaces";
@@ -109,26 +105,26 @@ export const deleteCommon = async (proposalId: string) => {
         dbConfig
       );
 
-      await createEventTransactional(
+      await createEvent(
         {
           userId: proposal.data.args.proposerId,
           objectId: proposal.data.args.commonId,
           type: EVENT_TYPES.COMMON_DEACTIVATED,
         },
-        transaction
+        dbConfig
       );
 
       await proposalsDb.transactional.update(transaction, proposal.id, {
         state: PROPOSAL_STATE.COMPLETED,
       });
 
-      await createEventTransactional(
+      await createEvent(
         {
           type: EVENT_TYPES.DELETE_COMMON_PROPOSAL_COMPLETED,
           objectId: proposal.id,
           userId: proposal.data.args.proposerId,
         },
-        transaction
+        dbConfig
       );
     });
   } catch (e) {

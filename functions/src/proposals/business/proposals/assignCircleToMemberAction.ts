@@ -1,9 +1,5 @@
 import { db } from "../../../settings";
-import {
-  DbOperationType,
-  createEventTransactional,
-  genericWhere,
-} from "../../../util";
+import { DbOperationType, createEvent, genericWhere } from "../../../util";
 import { EVENT_TYPES, PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums";
 import { resetVoteForUserOnProposals } from "./resetVoteForUserOnProposals";
 import { commonsDb } from "../../../commons/db/common";
@@ -74,13 +70,13 @@ export const assignCircleToMemberAction = async (
     if (proposalsVotedOn.length) {
       await Promise.all(
         proposalsVotedOn.map(async ({ countdownProposal, vote }) => {
-          await createEventTransactional(
+          await createEvent(
             {
               type: EVENT_TYPES.PROCESS_VOTE,
               objectIds: [vote.id, countdownProposal.id],
               userId: vote.voterId,
             },
-            transaction
+            dbConfig
           );
         })
       );
@@ -121,6 +117,11 @@ export const executeAssignCircleToMemberProposal = async (
 
   try {
     await db.runTransaction(async (transaction) => {
+      const dbConfig = {
+        type: DbOperationType.Transaction,
+        transaction,
+      } as const;
+
       const proposal = (await proposalsDb.transactional.get(
         transaction,
         proposalId,
@@ -147,13 +148,13 @@ export const executeAssignCircleToMemberProposal = async (
         state: PROPOSAL_STATE.COMPLETED,
       });
 
-      await createEventTransactional(
+      await createEvent(
         {
           type: EVENT_TYPES.ASSIGN_CIRCLE_PROPOSAL_COMPLETED,
           objectId: args.commonId,
           userId: proposal.data.args.proposerId,
         },
-        transaction
+        dbConfig
       );
     });
   } catch (e) {

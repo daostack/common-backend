@@ -13,7 +13,7 @@ import {
   AssignCircle,
   Circle,
 } from "../../../shared/interfaces";
-import { DbOperationType, createEventTransactional } from "../../../util/db";
+import { DbOperationType, createEvent } from "../../../util/db";
 import {
   findGovCircleWithIndex,
   setCircleByBinaryIndex,
@@ -371,6 +371,11 @@ export const executeCreateCircleProposal = async (proposalId: string) => {
 
   try {
     await db.runTransaction(async (transaction) => {
+      const dbConfig = {
+        type: DbOperationType.Transaction,
+        transaction,
+      } as const;
+
       const proposal = (await proposalsDb.transactional.get(
         transaction,
         proposalId,
@@ -387,13 +392,13 @@ export const executeCreateCircleProposal = async (proposalId: string) => {
         state: PROPOSAL_STATE.COMPLETED,
       });
 
-      await createEventTransactional(
+      await createEvent(
         {
           type: EVENT_TYPES.CREATE_CIRCLE_PROPOSAL_COMPLETED,
           objectId: args.commonId,
           userId: proposal.data.args.proposerId,
         },
-        transaction
+        dbConfig
       );
     });
   } catch (e) {
