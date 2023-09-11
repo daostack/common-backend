@@ -67,13 +67,14 @@ export const markFeedObjectUnseenForUser = async ({
       );
     }
 
-    commonFeedObjectUserUniqueDb.transactional.update(
-      transaction,
+    await commonFeedObjectUserUniqueDb.update(
       commonId,
       feedObjectUserUnique.id,
       {
         seen: false,
-      }
+      },
+      true,
+      dbConfig
     );
 
     await executeIncrementMemberStreamCountsTransaction(

@@ -83,21 +83,29 @@ async function increaseFeedObjectAndInboxCounts(
     discussionMessage.ownerType === DiscussionMessageOwnerType.User &&
     member.userId === discussionMessage.ownerId;
 
+  const feedObjectUserUnique = await commonFeedObjectUserUniqueDb.get(
+    commonFeedObject.id,
+    member.userId,
+    discussion.commonId,
+    false
+  );
+
   if (isMessageOwner) {
-    await commonFeedObjectUserUniqueDb.update(
-      {
-        count: 0,
-        lastSeen: {
-          id: discussionMessage.id,
-          type: LastSeenEntity.DiscussionMessage,
-        },
-        seenOnce: true,
-        seen: true,
-      },
-      commonFeedObject.id,
-      member.userId,
-      discussion.commonId
-    );
+    if (feedObjectUserUnique) {
+      await commonFeedObjectUserUniqueDb.update(
+        discussion.commonId,
+        feedObjectUserUnique.id,
+        {
+          count: 0,
+          lastSeen: {
+            id: discussionMessage.id,
+            type: LastSeenEntity.DiscussionMessage,
+          },
+          seenOnce: true,
+          seen: true,
+        }
+      );
+    }
 
     if (feedItemFollow) {
       await feedItemFollowsDb.update(
@@ -117,13 +125,6 @@ async function increaseFeedObjectAndInboxCounts(
 
     return;
   }
-
-  const feedObjectUserUnique = await commonFeedObjectUserUniqueDb.get(
-    commonFeedObject.id,
-    member.userId,
-    discussion.commonId,
-    false
-  );
 
   if (!feedObjectUserUnique) {
     await commonFeedObjectUserUniqueDb.add(
@@ -162,12 +163,11 @@ async function increaseFeedObjectAndInboxCounts(
       )
     ) {
       await commonFeedObjectUserUniqueDb.update(
+        discussion.commonId,
+        feedObjectUserUnique.id,
         {
           count: feedObjectUserUnique.count + 1,
-        },
-        commonFeedObject.id,
-        member.userId,
-        discussion.commonId
+        }
       );
 
       await userDb.update(member.userId, {
