@@ -36,9 +36,10 @@ export const deleteCommon = async (proposalId: string) => {
         transaction,
       } as const;
 
-      const common = await commonsDb.transactional.get(
-        { transaction, commonId: proposal.data.args.commonId },
-        true
+      const common = await commonsDb.get(
+        proposal.data.args.commonId,
+        true,
+        dbConfig
       );
 
       if (common.balance.amount > 1)
@@ -98,14 +99,14 @@ export const deleteCommon = async (proposalId: string) => {
         }
       }
 
-      await commonsDb.transactional.update(
-        transaction,
+      await commonsDb.update(
         {
           register: COMMON_REGISTERED.NA,
           state: COMMON_STATE.INACTIVE,
         },
         common.id,
-        true
+        true,
+        dbConfig
       );
 
       await createEventTransactional(

@@ -39,10 +39,7 @@ export const assignCircleToMemberAction = async (
   } as const;
 
   const common = validateGov(
-    await commonsDb.transactional.get(
-      { transaction, commonId: commonId },
-      true
-    ),
+    await commonsDb.get(commonId, true, dbConfig),
     true
   );
 

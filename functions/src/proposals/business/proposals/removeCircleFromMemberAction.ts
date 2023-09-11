@@ -26,18 +26,15 @@ export const removeCircleFromMemberAction = async (
 ) => {
   const { circleId, commonId, userId } = args;
 
-  const common = validateGov(
-    await commonsDb.transactional.get(
-      { transaction, commonId: commonId },
-      true
-    ),
-    true
-  );
-
   const dbConfig = {
     type: DbOperationType.Transaction,
     transaction,
   } as const;
+
+  const common = validateGov(
+    await commonsDb.get(commonId, true, dbConfig),
+    true
+  );
 
   const commonMember = await CommonMembersSubcollectionDb.get(
     { commonId, userId },

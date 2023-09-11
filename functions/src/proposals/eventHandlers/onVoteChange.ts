@@ -46,9 +46,10 @@ export const onVoteChange = async (
           { transaction, proposalId, voteId },
           true
         );
-        const common = await commonsDb.transactional.get(
-          { transaction, commonId: proposal.data.args.commonId },
-          true
+        const common = await commonsDb.get(
+          proposal.data.args.commonId,
+          true,
+          dbConfig
         );
         const governance = await governanceDb.get(
           { commonId: proposal.data.args.commonId },
