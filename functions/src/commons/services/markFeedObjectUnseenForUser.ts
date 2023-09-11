@@ -85,7 +85,7 @@ export const markFeedObjectUnseenForUser = async ({
         messageUnreadCountIncrement: 0,
         commonFeedObjectId: commonFeedObject.id,
       },
-      transaction
+      dbConfig
     );
   });
 };

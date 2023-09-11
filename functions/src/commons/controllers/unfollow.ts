@@ -27,7 +27,10 @@ export const unfollow = async (
         return;
       }
 
-      return await commonsServices.unfollow(validated);
+      return await commonsServices.unfollow({
+        commonId,
+        commonMember,
+      });
     },
     {
       req,

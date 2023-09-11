@@ -175,7 +175,7 @@ async function decreaseStreamCount(
         messageUnreadCountIncrement,
         commonFeedObjectId: commonFeedObject.id,
       },
-      transaction
+      dbConfig
     );
   });
 }

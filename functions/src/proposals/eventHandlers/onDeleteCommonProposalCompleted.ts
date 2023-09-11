@@ -83,7 +83,7 @@ const decrementStreamCountForUsersOnCommonDelete = async (commonId: string) => {
             commonId,
             ...incrementArgs,
           },
-          transaction
+          dbConfig
         );
       })
     );

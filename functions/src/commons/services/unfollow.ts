@@ -1,21 +1,30 @@
-import { createEvent } from "../../util";
+import { DbOperationConfig, DbOperationType, createEvent } from "../../util";
 import { EVENT_TYPES } from "../../shared/enums";
-import { UnfollowPayload } from "../../shared/types";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
+import { CommonMember } from "../../shared/interfaces";
 
-export const unfollow = async (payload: UnfollowPayload) => {
-  const { userId, commonId } = payload;
+export const unfollow = async (
+  payload: {
+    commonId: string;
+    commonMember: CommonMember;
+  },
+  dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
+) => {
+  const { commonMember, commonId } = payload;
 
-  await CommonMembersSubcollectionDb.update({
-    userId,
-    commonId,
-    update: {
-      isFollowing: false,
+  await CommonMembersSubcollectionDb.update(
+    {
+      commonMemberId: commonMember.id,
+      commonId,
+      update: {
+        isFollowing: false,
+      },
     },
-  });
+    dbConfig
+  );
 
   await createEvent({
-    userId,
+    userId: commonMember.userId,
     objectId: commonId,
     type: EVENT_TYPES.USER_UNFOLLOWED_COMMON,
   });

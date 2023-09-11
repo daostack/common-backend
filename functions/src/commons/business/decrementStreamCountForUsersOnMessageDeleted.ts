@@ -77,7 +77,7 @@ export const decrementStreamCountForUsersOnMessageDeleted = async (
               messageUnreadCountIncrement,
               commonFeedObjectId: commonFeedObject.id,
             },
-            transaction
+            dbConfig
           );
         });
       }

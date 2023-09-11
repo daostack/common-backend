@@ -72,7 +72,7 @@ async function decrementStreamCounts(
             messageUnreadCountIncrement,
             commonFeedObjectId,
           },
-          transaction
+          dbConfig
         );
       })
     );

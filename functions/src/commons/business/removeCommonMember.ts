@@ -75,7 +75,7 @@ export const removeCommonMember = async (
         commonId: common.id,
         ...incrementArgs,
       },
-      transaction
+      dbConfig
     );
 
     logger.info("Removing common member", {

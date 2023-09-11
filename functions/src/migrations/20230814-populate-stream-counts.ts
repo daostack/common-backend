@@ -158,7 +158,7 @@ const migration = async () => {
               commonId: common.id,
               ...incrementArgs,
             },
-            transaction
+            dbConfig
           );
         })
       );

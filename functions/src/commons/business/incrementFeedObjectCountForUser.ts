@@ -228,7 +228,7 @@ async function updateMemberStreamCountsOnNewMessage(
         messageUnreadCountIncrement,
         commonFeedObjectId: commonFeedObject.id,
       },
-      transaction
+      dbConfig
     );
   });
 }
