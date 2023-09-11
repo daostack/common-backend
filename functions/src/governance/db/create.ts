@@ -1,11 +1,12 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { GovernanceCollection } from "./GovernanceCollection";
 import { BaseEntity, Governance } from "../../shared/interfaces";
-import { CommonError } from "../../util/errors";
 import { v4 } from "uuid";
+import { DbOperationConfig, DbOperationType, setOperation } from "../../util";
 
 export const create = async (
-  governance: Omit<Governance, keyof BaseEntity>
+  governance: Omit<Governance, keyof BaseEntity>,
+  dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
 ): Promise<Governance> => {
   const id = v4();
 
@@ -16,11 +17,9 @@ export const create = async (
     ...governance,
   };
 
-  try {
-    await GovernanceCollection.doc(id).set(governanceDoc, { merge: false });
-  } catch (e) {
-    throw new CommonError("Could not create governance", e);
-  }
+  await setOperation(dbConfig, GovernanceCollection.doc(id), governanceDoc, {
+    merge: false,
+  });
 
   return { ...governanceDoc, id };
 };

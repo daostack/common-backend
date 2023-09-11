@@ -22,7 +22,10 @@ export const update = async (
       const isAdmin = (roles || []).some((role) => role === USER_ROLES.ADMIN);
       if (!isAdmin) throw new UnauthorizedError();
 
-      const commonId = await string().uuid().required().validate(req.body?.id);
+      const commonId = await string()
+        .uuid()
+        .required()
+        .validate(req.body?.id);
       const currentGovernance = await governanceDb.get({ commonId }, true);
 
       const templateRules = currentGovernance.unstructuredRules || [];

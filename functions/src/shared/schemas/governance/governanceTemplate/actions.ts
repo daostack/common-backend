@@ -26,6 +26,10 @@ export const actions = object({
   [ACTIONS.INVITE_TO_CIRCLE]: boolean().isTrue(),
   [ACTIONS.LEAVE_CIRCLE]: boolean().isTrue(),
   [ACTIONS.PIN_OR_UNPIN_FEED_ITEMS]: boolean().isTrue(),
+  [ACTIONS.MOVE_TO_HERE]: boolean().isTrue(),
+  [ACTIONS.LINK_TO_HERE]: boolean().isTrue(),
+  [ACTIONS.MOVE_FROM_HERE]: boolean().isTrue(),
+  [ACTIONS.LINK_FROM_HERE]: boolean().isTrue(),
 }).noUnknown(true);
 
 export type Actions = InferType<typeof actions>;

@@ -5,7 +5,7 @@ import {
   Vote,
   CirclesMap,
 } from "../../../shared/interfaces";
-import { genericWhere } from "../../../util/db";
+import { DbOperationType, genericWhere } from "../../../util/db";
 import { proposalsDb } from "../../db/proposals";
 import { ProposalsCollection } from "../../db/proposals/ProposalsCollection";
 import { votesSubcollectionDb } from "../../db/votes";
@@ -42,6 +42,11 @@ export const resetVoteForUserOnProposals = async ({
   const proposalsVotedOn =
     (await Promise.all(
       countDownProposals.map(async (countdownProposal) => {
+        const dbConfig = {
+          type: DbOperationType.Transaction,
+          transaction,
+        } as const;
+
         if (countdownProposal.id === proposalId) return;
 
         const vote = await votesSubcollectionDb.transactional.get(
@@ -53,9 +58,10 @@ export const resetVoteForUserOnProposals = async ({
           false
         );
 
-        const governance = await governanceDb.transactional.get(
-          { transaction, commonId: countdownProposal.data.args.commonId },
-          true
+        const governance = await governanceDb.get(
+          { commonId: countdownProposal.data.args.commonId },
+          true,
+          dbConfig
         );
 
         const circlesData = generateCirclesDataForCommonMember(
