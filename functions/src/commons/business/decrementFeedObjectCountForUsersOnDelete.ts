@@ -52,12 +52,11 @@ export const decrementFeedObjectCountForUsersOnDelete = async (
             )
           ) {
             await commonFeedObjectUserUniqueDb.update(
+              discussion.commonId,
+              feedObjectUserUnique.id,
               {
                 count: Math.max(feedObjectUserUnique.count - 1, 0),
-              },
-              commonFeedObject.id,
-              member.userId,
-              discussion.commonId
+              }
             );
 
             return;
