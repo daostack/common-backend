@@ -1,11 +1,9 @@
-import { Transaction } from "firebase-admin/firestore";
-import { db } from "../../settings";
 import {
   CommonFeedObject,
   CommonMember,
   FeedObjectTypes,
 } from "../../shared/interfaces";
-import { DbOperationConfig, DbOperationType, whereOperation } from "../../util";
+import { DbOperationConfig, whereOperation } from "../../util";
 import { getHierarchicalCommonMembership } from "../../util/getHierarchicalCommonMembership";
 import { CommonFeedSubcollection } from "../db/commonFeed/CommonFeedSubcollection";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
@@ -18,31 +16,17 @@ type incrementMemberStreamCountsArgs = {
   commonFeedObjectId: string;
   member: CommonMember;
 };
+
 export async function incrementMemberStreamCounts(
   args: incrementMemberStreamCountsArgs,
-  transaction?: Transaction
-) {
-  if (transaction) {
-    return incrementMemberStreamCountsTransaction(args, transaction);
-  }
-  return db.runTransaction((transaction) =>
-    incrementMemberStreamCountsTransaction(args, transaction)
-  );
-}
-
-async function incrementMemberStreamCountsTransaction(
-  args: incrementMemberStreamCountsArgs,
-  transaction: Transaction
+  dbConfig: DbOperationConfig
 ) {
   const { member, commonId } = args;
   const memberships = await getMembershipsWithProjectFeedObject(
     { member, commonId },
-    {
-      type: DbOperationType.Transaction,
-      transaction,
-    }
+    dbConfig
   );
-  executeIncrementMemberStreamCountsTransaction(
+  await executeIncrementMemberStreamCountsTransaction(
     {
       commonFeedObjectId: args.commonFeedObjectId,
       commonId: args.commonId,
@@ -51,7 +35,7 @@ async function incrementMemberStreamCountsTransaction(
       messageUnreadCountIncrement: args.messageUnreadCountIncrement,
       memberships,
     },
-    transaction
+    dbConfig
   );
 }
 
@@ -94,7 +78,7 @@ export async function getMembershipsWithProjectFeedObject(
   );
 }
 
-export function executeIncrementMemberStreamCountsTransaction(
+export async function executeIncrementMemberStreamCountsTransaction(
   args: {
     memberships: {
       projectFeedObject?: CommonFeedObject;
@@ -109,7 +93,7 @@ export function executeIncrementMemberStreamCountsTransaction(
     messageUnreadCountIncrement: number;
     commonFeedObjectId: string;
   },
-  transaction: Transaction
+  dbConfig: DbOperationConfig
 ) {
   const {
     memberships,
@@ -120,75 +104,85 @@ export function executeIncrementMemberStreamCountsTransaction(
     commonFeedObjectId,
   } = args;
 
-  memberships.forEach(async (membership) => {
-    const currentAllUnreadCount = membership.member.allStreamsUnreadCount || 0;
-    const unreadCountByStream = membership.member.unreadCountByStream || {};
-    const unreadCountByProjectStream =
-      membership.member.unreadCountByProjectStream || {};
-    const streamsUnreadCountByProjectStream =
-      membership.member.streamsUnreadCountByProjectStream || {};
-    const streamsUnreadCount = membership.member.streamsUnreadCount || 0;
-    const streamsUnseenCount = membership.member.streamsUnseenCount || 0;
-    const unreadCountForStream = unreadCountByStream[commonFeedObjectId] || 0;
-    const streamsUnreadCountForProjectStream = membership.projectFeedObject?.id
-      ? streamsUnreadCountByProjectStream[membership.projectFeedObject.id] || 0
-      : 0;
-    const unreadCountForProjectStream = membership.projectFeedObject?.id
-      ? unreadCountByProjectStream[membership.projectFeedObject.id] || 0
-      : 0;
+  await Promise.all(
+    memberships.map(async (membership) => {
+      const currentAllUnreadCount =
+        membership.member.allStreamsUnreadCount || 0;
+      const unreadCountByStream = membership.member.unreadCountByStream || {};
+      const unreadCountByProjectStream =
+        membership.member.unreadCountByProjectStream || {};
+      const streamsUnreadCountByProjectStream =
+        membership.member.streamsUnreadCountByProjectStream || {};
+      const streamsUnreadCount = membership.member.streamsUnreadCount || 0;
+      const streamsUnseenCount = membership.member.streamsUnseenCount || 0;
+      const unreadCountForStream = unreadCountByStream[commonFeedObjectId] || 0;
+      const streamsUnreadCountForProjectStream = membership.projectFeedObject
+        ?.id
+        ? streamsUnreadCountByProjectStream[membership.projectFeedObject.id] ||
+          0
+        : 0;
+      const unreadCountForProjectStream = membership.projectFeedObject?.id
+        ? unreadCountByProjectStream[membership.projectFeedObject.id] || 0
+        : 0;
 
-    let streamIncrement = streamUnreadIncrement;
-    if (streamUnseenIncrement !== undefined) {
-      streamIncrement += streamUnseenIncrement;
-    }
-    CommonMembersSubcollectionDb.transactional.update({
-      transaction,
-      commonMemberId: membership.member.id,
-      commonId: membership.commonId,
-      update: {
-        allStreamsUnreadCount: Math.max(
-          0,
-          currentAllUnreadCount + streamIncrement
-        ),
-        ...(membership.commonId === commonId && {
-          ...(streamUnseenIncrement !== undefined && {
-            streamsUnseenCount: Math.max(
+      let streamIncrement = streamUnreadIncrement;
+      if (streamUnseenIncrement !== undefined) {
+        streamIncrement += streamUnseenIncrement;
+      }
+      await CommonMembersSubcollectionDb.update(
+        {
+          commonMemberId: membership.member.id,
+          commonId: membership.commonId,
+          update: {
+            allStreamsUnreadCount: Math.max(
               0,
-              streamsUnseenCount + streamUnseenIncrement
+              currentAllUnreadCount + streamIncrement
             ),
-          }),
-          streamsUnreadCount: Math.max(0, streamsUnreadCount + streamIncrement),
-          unreadCountByStream: {
-            ...unreadCountByStream,
-            [commonFeedObjectId]: Math.max(
-              0,
-              unreadCountForStream + messageUnreadCountIncrement
-            ),
+            ...(membership.commonId === commonId && {
+              ...(streamUnseenIncrement !== undefined && {
+                streamsUnseenCount: Math.max(
+                  0,
+                  streamsUnseenCount + streamUnseenIncrement
+                ),
+              }),
+              streamsUnreadCount: Math.max(
+                0,
+                streamsUnreadCount + streamIncrement
+              ),
+              unreadCountByStream: {
+                ...unreadCountByStream,
+                [commonFeedObjectId]: Math.max(
+                  0,
+                  unreadCountForStream + messageUnreadCountIncrement
+                ),
+              },
+            }),
+            ...(membership.commonId !== commonId &&
+              membership.projectFeedObject?.id && {
+                unreadCountByProjectStream: {
+                  ...unreadCountByProjectStream,
+                  [membership.projectFeedObject.id]: Math.max(
+                    0,
+                    unreadCountForProjectStream + messageUnreadCountIncrement
+                  ),
+                },
+                streamsUnreadCountByProjectStream: {
+                  ...streamsUnreadCountByProjectStream,
+                  [membership.projectFeedObject.id]: Math.max(
+                    0,
+                    streamsUnreadCountForProjectStream + streamIncrement
+                  ),
+                },
+              }),
           },
-        }),
-        ...(membership.commonId !== commonId &&
-          membership.projectFeedObject?.id && {
-            unreadCountByProjectStream: {
-              ...unreadCountByProjectStream,
-              [membership.projectFeedObject.id]: Math.max(
-                0,
-                unreadCountForProjectStream + messageUnreadCountIncrement
-              ),
-            },
-            streamsUnreadCountByProjectStream: {
-              ...streamsUnreadCountByProjectStream,
-              [membership.projectFeedObject.id]: Math.max(
-                0,
-                streamsUnreadCountForProjectStream + streamIncrement
-              ),
-            },
-          }),
-      },
-    });
-  });
+        },
+        dbConfig
+      );
+    })
+  );
 }
 
-export function executeIncrementMemberStreamsCountsTransaction(
+export async function executeIncrementMemberStreamsCountsTransaction(
   args: {
     memberships: {
       projectFeedObject?: CommonFeedObject;
@@ -202,7 +196,7 @@ export function executeIncrementMemberStreamsCountsTransaction(
     streamUnseenIncrement?: number;
     messageUnreadCountIncrementForStreams: Record<string, number>;
   },
-  transaction: Transaction
+  dbConfig: DbOperationConfig
 ) {
   const {
     memberships,
@@ -212,79 +206,89 @@ export function executeIncrementMemberStreamsCountsTransaction(
     commonId,
   } = args;
 
-  memberships.forEach(async (membership) => {
-    const currentAllUnreadCount = membership.member.allStreamsUnreadCount || 0;
-    const unreadCountByStream = membership.member.unreadCountByStream || {};
-    const unreadCountByProjectStream =
-      membership.member.unreadCountByProjectStream || {};
-    const streamsUnreadCountByProjectStream =
-      membership.member.streamsUnreadCountByProjectStream || {};
-    const streamsUnreadCount = membership.member.streamsUnreadCount || 0;
-    const streamsUnseenCount = membership.member.streamsUnseenCount || 0;
-    const streamsUnreadCountForProjectStream = membership.projectFeedObject?.id
-      ? streamsUnreadCountByProjectStream[membership.projectFeedObject.id] || 0
-      : 0;
-    const unreadCountForProjectStream = membership.projectFeedObject?.id
-      ? unreadCountByProjectStream[membership.projectFeedObject.id] || 0
-      : 0;
+  await Promise.all(
+    memberships.map(async (membership) => {
+      const currentAllUnreadCount =
+        membership.member.allStreamsUnreadCount || 0;
+      const unreadCountByStream = membership.member.unreadCountByStream || {};
+      const unreadCountByProjectStream =
+        membership.member.unreadCountByProjectStream || {};
+      const streamsUnreadCountByProjectStream =
+        membership.member.streamsUnreadCountByProjectStream || {};
+      const streamsUnreadCount = membership.member.streamsUnreadCount || 0;
+      const streamsUnseenCount = membership.member.streamsUnseenCount || 0;
+      const streamsUnreadCountForProjectStream = membership.projectFeedObject
+        ?.id
+        ? streamsUnreadCountByProjectStream[membership.projectFeedObject.id] ||
+          0
+        : 0;
+      const unreadCountForProjectStream = membership.projectFeedObject?.id
+        ? unreadCountByProjectStream[membership.projectFeedObject.id] || 0
+        : 0;
 
-    const totalMessagesUnreadIncrement = Object.values(
-      messageUnreadCountIncrementForStreams
-    ).reduce((acc, count) => acc + count, 0);
+      const totalMessagesUnreadIncrement = Object.values(
+        messageUnreadCountIncrementForStreams
+      ).reduce((acc, count) => acc + count, 0);
 
-    let streamIncrement = streamUnreadIncrement;
-    if (streamUnseenIncrement !== undefined) {
-      streamIncrement += streamUnseenIncrement;
-    }
-    CommonMembersSubcollectionDb.transactional.update({
-      transaction,
-      commonMemberId: membership.member.id,
-      commonId: membership.commonId,
-      update: {
-        allStreamsUnreadCount: Math.max(
-          0,
-          currentAllUnreadCount + streamIncrement
-        ),
-        ...(membership.commonId === commonId && {
-          ...(streamUnseenIncrement !== undefined && {
-            streamsUnseenCount: Math.max(
+      let streamIncrement = streamUnreadIncrement;
+      if (streamUnseenIncrement !== undefined) {
+        streamIncrement += streamUnseenIncrement;
+      }
+      await CommonMembersSubcollectionDb.update(
+        {
+          commonMemberId: membership.member.id,
+          commonId: membership.commonId,
+          update: {
+            allStreamsUnreadCount: Math.max(
               0,
-              streamsUnseenCount + streamUnseenIncrement
+              currentAllUnreadCount + streamIncrement
             ),
-          }),
-          streamsUnreadCount: Math.max(0, streamsUnreadCount + streamIncrement),
-          unreadCountByStream: {
-            ...unreadCountByStream,
-            ...Object.entries(messageUnreadCountIncrementForStreams).reduce(
-              (acc, [streamId, increment]) => ({
-                ...acc,
-                [streamId]: Math.max(
+            ...(membership.commonId === commonId && {
+              ...(streamUnseenIncrement !== undefined && {
+                streamsUnseenCount: Math.max(
                   0,
-                  (unreadCountByStream[streamId] || 0) + increment
+                  streamsUnseenCount + streamUnseenIncrement
                 ),
               }),
-              {} as Record<string, number>
-            ),
+              streamsUnreadCount: Math.max(
+                0,
+                streamsUnreadCount + streamIncrement
+              ),
+              unreadCountByStream: {
+                ...unreadCountByStream,
+                ...Object.entries(messageUnreadCountIncrementForStreams).reduce(
+                  (acc, [streamId, increment]) => ({
+                    ...acc,
+                    [streamId]: Math.max(
+                      0,
+                      (unreadCountByStream[streamId] || 0) + increment
+                    ),
+                  }),
+                  {} as Record<string, number>
+                ),
+              },
+            }),
+            ...(membership.commonId !== commonId &&
+              membership.projectFeedObject?.id && {
+                unreadCountByProjectStream: {
+                  ...unreadCountByProjectStream,
+                  [membership.projectFeedObject.id]: Math.max(
+                    0,
+                    unreadCountForProjectStream + totalMessagesUnreadIncrement
+                  ),
+                },
+                streamsUnreadCountByProjectStream: {
+                  ...streamsUnreadCountByProjectStream,
+                  [membership.projectFeedObject.id]: Math.max(
+                    0,
+                    streamsUnreadCountForProjectStream + streamIncrement
+                  ),
+                },
+              }),
           },
-        }),
-        ...(membership.commonId !== commonId &&
-          membership.projectFeedObject?.id && {
-            unreadCountByProjectStream: {
-              ...unreadCountByProjectStream,
-              [membership.projectFeedObject.id]: Math.max(
-                0,
-                unreadCountForProjectStream + totalMessagesUnreadIncrement
-              ),
-            },
-            streamsUnreadCountByProjectStream: {
-              ...streamsUnreadCountByProjectStream,
-              [membership.projectFeedObject.id]: Math.max(
-                0,
-                streamsUnreadCountForProjectStream + streamIncrement
-              ),
-            },
-          }),
-      },
-    });
-  });
+        },
+        dbConfig
+      );
+    })
+  );
 }

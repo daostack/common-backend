@@ -46,9 +46,10 @@ export const assignCircleToMemberAction = async (
     true
   );
 
-  const commonMember = await CommonMembersSubcollectionDb.transactional.get(
-    { transaction, commonId, userId },
-    true
+  const commonMember = await CommonMembersSubcollectionDb.get(
+    { commonId, userId },
+    true,
+    dbConfig
   );
 
   const governance = await governanceDb.get(
