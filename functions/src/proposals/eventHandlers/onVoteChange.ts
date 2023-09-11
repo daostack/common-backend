@@ -11,6 +11,7 @@ import { votesSubcollectionDb } from "../db/votes";
 import { generateCirclesDataForCommonMember } from "../../commons/business/generateCirclesDataForCommonMember";
 import { governanceDb } from "../../governance/db";
 import { commonFeedDb } from "../../commons/db/commonFeed";
+import { DbOperationType } from "../../util";
 
 /**
  * A vote that is not included in the proposal votes calculation was added.
@@ -24,6 +25,11 @@ export const onVoteChange = async (
 
     try {
       await db.runTransaction(async (transaction) => {
+        const dbConfig = {
+          type: DbOperationType.Transaction,
+          transaction,
+        } as const;
+
         const proposal = await proposalsDb.transactional.get(
           transaction,
           proposalId,
@@ -44,9 +50,10 @@ export const onVoteChange = async (
           { transaction, commonId: proposal.data.args.commonId },
           true
         );
-        const governance = await governanceDb.transactional.get(
-          { transaction, commonId: proposal.data.args.commonId },
-          true
+        const governance = await governanceDb.get(
+          { commonId: proposal.data.args.commonId },
+          true,
+          dbConfig
         );
 
         const commonMember = await CommonMembersSubcollectionDb.get(

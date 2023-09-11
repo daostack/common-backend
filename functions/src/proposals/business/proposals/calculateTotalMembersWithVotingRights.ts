@@ -9,6 +9,7 @@ import {
   Weight,
   RemoveCircle,
 } from "../../../shared/interfaces";
+import { DbOperationType } from "../../../util";
 import { CommonError } from "../../../util/errors";
 import { findGovCircleWithIndex } from "../../../util/helpers";
 import { OmittedConstantProposalKeys } from "../../db/proposals/add";
@@ -19,10 +20,11 @@ export const calculateTotalMembersWithVotingRights = async (
   commonMembers?: CommonMember[]
 ) => {
   return await db.runTransaction(async (transaction) => {
-    const governance = await governanceDb.transactional.get(
-      { commonId, transaction },
-      true
-    );
+    const dbConfig = {
+      type: DbOperationType.Transaction,
+      transaction,
+    } as const;
+    const governance = await governanceDb.get({ commonId }, true, dbConfig);
 
     const { proposals } = governance;
 
