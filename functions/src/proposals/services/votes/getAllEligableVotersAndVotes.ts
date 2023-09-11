@@ -33,11 +33,13 @@ export const getAllEligableVotersForProposal = async (proposal: Proposal) => {
 
       const { proposals } = governance;
 
-      const commonMembersRef =
-        await CommonMembersSubcollectionDb.transactional.getMany({
+      const commonMembersRef = await CommonMembersSubcollectionDb.getMany(
+        {
           commonId: proposal.data.args.commonId,
-          transaction,
-        });
+        },
+        true,
+        dbConfig
+      );
 
       let proposalWeights: Weight[];
 

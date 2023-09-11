@@ -39,9 +39,10 @@ export const removeCircleFromMemberAction = async (
     transaction,
   } as const;
 
-  const commonMember = await CommonMembersSubcollectionDb.transactional.get(
-    { transaction, commonId, userId },
-    true
+  const commonMember = await CommonMembersSubcollectionDb.get(
+    { commonId, userId },
+    true,
+    dbConfig
   );
 
   if (commonMember.circleIds.length === 1)

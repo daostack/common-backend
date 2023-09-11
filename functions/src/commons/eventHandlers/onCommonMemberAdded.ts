@@ -11,6 +11,7 @@ import { commonsDb } from "../db/common";
 import { governanceDb } from "../../governance/db";
 import { DbOperationType, runManagerTransaction } from "../../util";
 import { follow } from "../services/follow";
+import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 
 export const onCommonMemberAdded = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.COMMON_MEMBER_ADDED }
@@ -19,9 +20,10 @@ export const onCommonMemberAdded = async (
 
   if (isNil(commonId) || isNil(userId)) return;
 
-  const [common, governance] = await Promise.all([
+  const [common, governance, commonMember] = await Promise.all([
     commonsDb.get(commonId, true),
     governanceDb.get({ commonId }, true),
+    CommonMembersSubcollectionDb.get({ commonId, userId }, true),
   ]);
   const commonCircle = common?.directParent
     ? Object.values(
@@ -40,7 +42,7 @@ export const onCommonMemberAdded = async (
     ...(!commonCircle?.autoJoin
       ? [createSystemMessagesOnCommonMemberAdded(commonId, userId)]
       : []),
-    ...(governance.autoFollow ? [follow({ commonId, userId })] : []),
+    ...(governance.autoFollow ? [follow({ commonId, commonMember })] : []),
   ]);
 
   const errors = results.filter((result) => result.status === "rejected");
