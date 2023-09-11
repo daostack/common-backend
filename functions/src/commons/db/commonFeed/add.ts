@@ -6,6 +6,11 @@ import {
   SoftDeleteEntity,
 } from "../../../shared/interfaces";
 import { CommonFeedSubcollection } from "./CommonFeedSubcollection";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  setOperation,
+} from "../../../util";
 
 export const add = async (
   commonFeedObject: Omit<
@@ -13,7 +18,8 @@ export const add = async (
     | keyof Omit<BaseEntity, "createdAt">
     | keyof Omit<SoftDeleteEntity, "deletedAt">
   >,
-  commonId: string
+  commonId: string,
+  dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
 ) => {
   if (!commonId) return undefined;
 
@@ -27,7 +33,11 @@ export const add = async (
     id,
   };
 
-  await CommonFeedSubcollection(commonId).doc(id).set(commonFeedObjectDoc);
+  await setOperation(
+    dbConfig,
+    CommonFeedSubcollection(commonId).doc(id),
+    commonFeedObjectDoc
+  );
 
   return commonFeedObjectDoc;
 };
