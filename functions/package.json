@@ -56,7 +56,7 @@
     "serializerr": "^1.0.3",
     "type-fest": "^3.12.0",
     "uuid": "^9.0.0",
-    "ws": "^8.13.0",
+    "ws": "^8.14.1",
     "yup": "^1.2.0"
   },
   "devDependencies": {
