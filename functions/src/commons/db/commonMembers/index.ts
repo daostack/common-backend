@@ -1,6 +1,6 @@
 import { get, getMany } from "./get";
 import { update } from "./update";
-import { deleteCommonMember, deleteCommonMemberTransactional } from "./delete";
+import { deleteCommonMember } from "./delete";
 import { add } from "./add";
 
 export const CommonMembersSubcollectionDb = {
@@ -9,7 +9,4 @@ export const CommonMembersSubcollectionDb = {
   getMany,
   update,
   delete: deleteCommonMember,
-  transactional: {
-    delete: deleteCommonMemberTransactional,
-  },
 };

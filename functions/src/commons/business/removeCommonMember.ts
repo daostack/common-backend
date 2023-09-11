@@ -83,11 +83,13 @@ export const removeCommonMember = async (
       member: userId,
     });
 
-    await CommonMembersSubcollectionDb.transactional.delete({
-      transaction,
-      memberId: member.id,
-      commonId: common.id,
-    });
+    await CommonMembersSubcollectionDb.delete(
+      {
+        memberId: member.id,
+        commonId: common.id,
+      },
+      dbConfig
+    );
 
     const memberCount = common.memberCount > 1 ? common.memberCount - 1 : 0;
 
