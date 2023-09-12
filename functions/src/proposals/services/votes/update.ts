@@ -29,11 +29,7 @@ export const updateVote = async ({
       true
     );
 
-    const proposal = await proposalsDb.transactional.get(
-      transaction,
-      proposalId,
-      true
-    );
+    const proposal = await proposalsDb.get(proposalId, true, dbConfig);
 
     const commonMember = await CommonMembersSubcollectionDb.get(
       {

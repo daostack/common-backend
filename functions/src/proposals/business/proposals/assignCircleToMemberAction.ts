@@ -122,10 +122,10 @@ export const executeAssignCircleToMemberProposal = async (
         transaction,
       } as const;
 
-      const proposal = (await proposalsDb.transactional.get(
-        transaction,
+      const proposal = (await proposalsDb.get(
         proposalId,
-        true
+        true,
+        dbConfig
       )) as AssignCircle;
 
       const {

@@ -30,11 +30,7 @@ export const onVoteChange = async (
           transaction,
         } as const;
 
-        const proposal = await proposalsDb.transactional.get(
-          transaction,
-          proposalId,
-          true
-        );
+        const proposal = await proposalsDb.get(proposalId, true, dbConfig);
 
         if (proposal.state !== PROPOSAL_STATE.VOTING)
           throw new CommonError(

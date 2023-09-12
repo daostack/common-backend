@@ -21,16 +21,15 @@ export const deleteCommon = async (proposalId: string) => {
 
   try {
     await db.runTransaction(async (transaction) => {
-      const proposal = (await proposalsDb.transactional.get(
-        transaction,
-        proposalId,
-        true
-      )) as DeleteCommon;
-
       const dbConfig = {
         type: DbOperationType.Transaction,
         transaction,
       } as const;
+      const proposal = (await proposalsDb.get(
+        proposalId,
+        true,
+        dbConfig
+      )) as DeleteCommon;
 
       const common = await commonsDb.get(
         proposal.data.args.commonId,

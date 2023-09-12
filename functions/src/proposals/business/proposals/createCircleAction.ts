@@ -376,10 +376,10 @@ export const executeCreateCircleProposal = async (proposalId: string) => {
         transaction,
       } as const;
 
-      const proposal = (await proposalsDb.transactional.get(
-        transaction,
+      const proposal = (await proposalsDb.get(
         proposalId,
-        true
+        true,
+        dbConfig
       )) as CreateCircle;
 
       const {
