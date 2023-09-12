@@ -6,19 +6,18 @@ import { discussions } from "./discussions";
 
 // Used only to validate governance creation arguments
 export const governanceTemplate = object({
-  circles: circles.required(),
+    circles: circles.required(),
 
-  actions: actions.required(),
+    actions: actions.required(),
 
-  proposals: proposals.required(),
+    proposals: proposals.required(),
 
   discussions: discussions.required(),
 
   autoFollow: boolean().default(false),
 }).noUnknown(true);
 
-export interface GovernanceTemplate
-  extends InferType<typeof governanceTemplate> {}
+export interface GovernanceTemplate extends InferType<typeof governanceTemplate> {}
 
 export const editGovernanceTemplate = object({
   circles: array()
@@ -32,5 +31,4 @@ export const editGovernanceTemplate = object({
   autoFollow: boolean().required(),
 }).noUnknown(true);
 
-export interface EditGovernanceTemplate
-  extends InferType<typeof editGovernanceTemplate> {}
+export interface EditGovernanceTemplate extends InferType<typeof editGovernanceTemplate> {}

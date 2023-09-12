@@ -252,7 +252,9 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
         limitations: {},
       },
     },
-    discussions: {},
+    discussions: {
+      defaultVisibility: 0,
+    },
     autoFollow: false,
   };
 };
