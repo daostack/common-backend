@@ -51,6 +51,8 @@ export async function updateOperation<T extends DocumentData>(
     return config.transaction.update(ref, data, precondition);
   } else if (config.type === DbOperationType.Batch) {
     return config.batch.update(ref, data, precondition);
+  } else if (config.type === DbOperationType.TransactionManager) {
+    return config.manager.update(ref, data, precondition);
   } else {
     throw new Error("Operation type not supported");
   }

@@ -1,35 +1,46 @@
 import { v4 } from "uuid";
 import { Timestamp } from "firebase-admin/firestore";
 import { BaseEntity, FeedItemFollow } from "../../../shared/interfaces";
-import { FeedItemFollowsSubcollection } from "./FeedItemFollowsSubcollection";
-import { commonFeedDb } from "../../../commons/db/commonFeed";
+import {
+  FeedItemFollowsIndexSubcollection,
+  FeedItemFollowsSubcollection,
+} from "./FeedItemFollowsSubcollection";
+import {
+  AlreadyExistsError,
+  AnyTransactionOperationConfig,
+  NotFoundError,
+  getOperation,
+  setOperation,
+} from "../../../util";
+import { CommonFeedSubcollection } from "../../../commons/db/commonFeed/CommonFeedSubcollection";
 
 export const add = async (
   feedItemFollowData: Omit<
     FeedItemFollow,
     keyof BaseEntity | "userId" | "count" | "lastSeen" | "lastActivity"
   >,
-  userId: string
+  userId: string,
+  dbConfig: AnyTransactionOperationConfig
 ) => {
-  if (!userId) return undefined;
+  const uniqueKey = feedItemFollowData.feedItemId;
 
-  const feedItemFollowDocs =
-    (
-      await FeedItemFollowsSubcollection(userId)
-        .where("feedItemId", "==", feedItemFollowData.feedItemId)
-        .get()
-    ).docs || [];
+  const feedItemFollowIndex = await getOperation(
+    dbConfig,
+    FeedItemFollowsIndexSubcollection(userId).doc(uniqueKey)
+  ).then((snapshot) => snapshot.data());
 
-  if (feedItemFollowDocs.length > 0) {
-    const feedItemFollow: FeedItemFollow = feedItemFollowDocs[0].data();
-    return feedItemFollow;
+  if (feedItemFollowIndex) {
+    throw new AlreadyExistsError("FeedItemFollow");
   }
 
-  const feedItem = await commonFeedDb.getByObjectId(
-    feedItemFollowData.feedItemId,
-    feedItemFollowData.commonId,
-    true
-  );
+  const feedItem = await getOperation(
+    dbConfig,
+    CommonFeedSubcollection(feedItemFollowData.commonId).doc(
+      feedItemFollowData.feedItemId
+    )
+  ).then((snapshot) => snapshot.data());
+  if (!feedItem)
+    throw new NotFoundError(feedItemFollowData.feedItemId, "CommonFeedObject");
 
   const id = v4();
   const feedItemFollow: FeedItemFollow = {
@@ -43,7 +54,19 @@ export const add = async (
     lastActivity: feedItem.updatedAt,
   };
 
-  await FeedItemFollowsSubcollection(userId).doc(id).set(feedItemFollow);
+  await setOperation(
+    dbConfig,
+    FeedItemFollowsIndexSubcollection(userId).doc(uniqueKey),
+    {
+      id: feedItemFollow.id,
+    }
+  );
+
+  await setOperation(
+    dbConfig,
+    FeedItemFollowsSubcollection(userId).doc(id),
+    feedItemFollow
+  );
 
   return feedItemFollow;
 };

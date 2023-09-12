@@ -1,22 +1,42 @@
 import { InboxItem } from "../../../shared/interfaces";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  NotFoundError,
+  updateOperation,
+  whereOperation,
+} from "../../../util";
 import { InboxItemsSubcollection } from "./InboxCollection";
 
-export const update = async ({
-  itemId,
-  userId,
-  updatedAt,
-}: Pick<InboxItem, "itemId" | "updatedAt"> & { userId: string }) => {
-  if (!userId || !itemId || !updatedAt) return undefined;
+export const update = async (
+  {
+    itemId,
+    userId,
+    updatedAt,
+  }: Pick<InboxItem, "itemId" | "updatedAt"> & { userId: string },
+  dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
+): Promise<InboxItem> => {
+  const collectionRef = InboxItemsSubcollection(userId);
+  const notFound = () => {
+    return new NotFoundError(`itemId: ${itemId}`, collectionRef.path);
+  };
 
-  const inboxItemUpdate = { itemId, updatedAt };
+  if (!itemId) {
+    throw notFound();
+  }
 
-  await Promise.all(
-    (
-      await InboxItemsSubcollection(userId).where("itemId", "==", itemId).get()
-    ).docs.map(async (object) =>
-      object.ref.set(inboxItemUpdate, { merge: true })
-    )
-  );
+  const inboxDoc = await whereOperation(
+    dbConfig,
+    collectionRef.where("itemId", "==", itemId).limit(1)
+  ).then((snapshot) => snapshot.docs[0]);
+  if (!inboxDoc) {
+    throw notFound();
+  }
 
-  return inboxItemUpdate;
+  const update = {
+    updatedAt,
+  };
+  await updateOperation(dbConfig, inboxDoc.ref, update);
+
+  return { ...inboxDoc.data(), ...update };
 };

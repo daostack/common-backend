@@ -16,6 +16,7 @@ import {
   Governance,
   BaseEntity,
   UnstructuredRule,
+  Circle,
 } from "../../shared/interfaces";
 import { proposalValidationAndFormat } from "./proposalValidationAndFormat";
 import { array, InferType, string, object } from "yup";
@@ -38,7 +39,8 @@ export const validatedAnCreateGovernance = async (
     stripUnknown: false,
   });
 
-  const { proposals, actions, circles, discussions } = validatedGovernanceDraft;
+  const { proposals, actions, circles, discussions, autoFollow } =
+    validatedGovernanceDraft;
 
   const formattedData = formatGovernanceTemplate(actions, proposals, circles);
 
@@ -46,10 +48,18 @@ export const validatedAnCreateGovernance = async (
     UnstructuredRule[]
   >((prev, next) => [...prev, { ...next, id: v4() }], []);
 
-  const defaultVisibilityCircle =  formattedData.circles[circleIndexGuard(discussions.defaultVisibility)];
-  if (!defaultVisibilityCircle) {
-    throw new CommonError("Invalid defaultVisibilityCircle", discussions.defaultVisibility);
+  let defaultVisibilityCircle: Circle | undefined;
+  if (discussions.defaultVisibility !== undefined) {
+    defaultVisibilityCircle =
+      formattedData.circles[circleIndexGuard(discussions.defaultVisibility)];
+    if (!defaultVisibilityCircle) {
+      throw new CommonError(
+        "Invalid defaultVisibilityCircle",
+        discussions.defaultVisibility
+      );
+    }
   }
+
   const structuredGovernance: Omit<Governance, keyof BaseEntity> = {
     proposals: formattedData.proposals,
     circles: formattedData.circles,
@@ -57,8 +67,11 @@ export const validatedAnCreateGovernance = async (
     actions,
     commonId,
     discussions: {
-      defaultVisibility: defaultVisibilityCircle.id,
-    }
+      ...(!!defaultVisibilityCircle && {
+        defaultVisibility: defaultVisibilityCircle.id,
+      }),
+    },
+    autoFollow,
   };
 
   return structuredGovernance;
@@ -94,7 +107,8 @@ export const validatedAnEditGovernance = async (
     }
   );
 
-  const { proposals, actions, circles, discussions } = validatedGovernanceDraft;
+  const { proposals, actions, circles, discussions, autoFollow } =
+    validatedGovernanceDraft;
 
   const governanceActions = Object.keys(actions);
   const governanceProposals = Object.keys(proposals);
@@ -307,11 +321,17 @@ export const validatedAnEditGovernance = async (
     }
   );
 
-  const defaultVisibilityCircle =  formattedCircles[circleIndexGuard(discussions.defaultVisibility)];
-  if (!defaultVisibilityCircle) {
-    throw new CommonError("Invalid defaultVisibilityCircle", discussions.defaultVisibility);
+  let defaultVisibilityCircle: Circle | undefined;
+  if (discussions.defaultVisibility !== undefined) {
+    defaultVisibilityCircle =
+      formattedCircles[circleIndexGuard(discussions.defaultVisibility)];
+    if (!defaultVisibilityCircle) {
+      throw new CommonError(
+        "Invalid defaultVisibilityCircle",
+        discussions.defaultVisibility
+      );
+    }
   }
-
   const structuredGovernance: Omit<Governance, keyof BaseEntity> = {
     proposals: formattedProposals,
     circles: formattedCircles,
@@ -319,8 +339,11 @@ export const validatedAnEditGovernance = async (
     actions,
     commonId,
     discussions: {
-      defaultVisibility: defaultVisibilityCircle.id,
+      ...(!!defaultVisibilityCircle && {
+        defaultVisibility: defaultVisibilityCircle.id,
+      }),
     },
+    autoFollow,
   };
 
   return structuredGovernance;

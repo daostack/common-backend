@@ -1,4 +1,4 @@
-import { Timestamp } from "firebase-admin/firestore";
+import { Timestamp, Transaction } from "firebase-admin/firestore";
 import { CommonFeedObjectUserUniqueUpdate } from "../../../shared/interfaces";
 import { CommonFeedObjectUserUniqueSubcollection } from "./CommonFeedObjectUserUniqueSubcollection";
 
@@ -29,6 +29,33 @@ export const update = async (
           object.ref.set(updatingCommonEntity, { merge: true })
         )
       );
+
+  return updatingCommonEntity;
+};
+
+export const transactionalUpdate = (
+  transaction: Transaction,
+  commonId: string,
+  id: string,
+  commonFeedObjectUserUniqueUpdate: CommonFeedObjectUserUniqueUpdate,
+  setUpdatedAt = true
+) => {
+  if (!commonId) return undefined;
+
+  const updatingCommonEntity: {
+    updatedAt?: Timestamp;
+  } & CommonFeedObjectUserUniqueUpdate = {
+    ...commonFeedObjectUserUniqueUpdate,
+  };
+
+  if (setUpdatedAt) {
+    updatingCommonEntity.updatedAt = Timestamp.now();
+  }
+
+  transaction.update(
+    CommonFeedObjectUserUniqueSubcollection(commonId).doc(id),
+    updatingCommonEntity
+  );
 
   return updatingCommonEntity;
 };

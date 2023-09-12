@@ -27,6 +27,7 @@ export type Common = {
     minFeeMonthly: { currency: "ILS" | "USD"; amount: number } | null;
     paymentMustGoThrough?: boolean;
   };
+  rootCommonId?: string;
 };
 export type CreatedCommon = Common & {
   id: string;
@@ -60,5 +61,5 @@ export const commonFactory = Factory.define<Common, { owner: CreatedFirebaseUser
         paymentMustGoThrough: false,
       },
     };
-  }
+  },
 );

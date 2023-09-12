@@ -7,6 +7,7 @@ import {
 } from "./controllers/votes";
 import { create as createProposal } from "./controllers/proposals";
 import { retract as retractProposal } from "./controllers/proposals/retract";
+import { deleteProposal } from "./controllers/proposals/delete";
 import { getAllEligibleVotersForProposal } from "./controllers/votes/getAllEligibleVotersForProposal";
 import { completeInvitation } from "./controllers/completeInvitation";
 import { commonApp, commonRouter } from "../util";
@@ -21,6 +22,7 @@ const proposalsRouter = commonRouter();
 proposalsRouter.post("/vote", createVote);
 proposalsRouter.patch("/vote", updateVote);
 
+proposalsRouter.delete("/:proposalId", deleteProposal);
 proposalsRouter.post("/create", createProposal);
 proposalsRouter.patch("/edit-args", editProposalArgs);
 proposalsRouter.post("/retract", retractProposal);

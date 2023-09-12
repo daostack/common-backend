@@ -9,10 +9,12 @@ import { db } from "../../settings";
 import { COLLECTIONS, SUBCOLLECTIONS } from "../../shared/enums";
 import { PinnedFeedItem } from "../../shared/schemas";
 import { isDefined } from "../../util/isDefined";
+import { commonFeedDb } from "../db/commonFeed";
 
 export const getFeedItems = async ({
   commonId,
   startAfter,
+  feedItemId,
   limit = 10,
   userId = "",
   includeSubCommonsFeedItems,
@@ -21,6 +23,7 @@ export const getFeedItems = async ({
   startAfter?: Timestamp;
   limit?: number;
   userId?: string;
+  feedItemId?: string;
   includeSubCommonsFeedItems: boolean;
 }): Promise<{
   data: {
@@ -32,7 +35,7 @@ export const getFeedItems = async ({
 }> => {
   if (includeSubCommonsFeedItems && isNil(userId)) {
     throw new CommonError(
-      "User must authenticate when including sub commons feed items"
+      "User must authenticate when including sub commons feed items",
     );
   }
 
@@ -48,15 +51,23 @@ export const getFeedItems = async ({
     ).docs.map((doc) => doc.id);
   }
 
+  const desiredFeedItem = feedItemId
+    ? await commonFeedDb.getByObjectId(feedItemId, commonId, true)
+    : undefined;
+
   query = includeSubCommonsFeedItems
     ? db.collectionGroup(SUBCOLLECTIONS.CommonFeed).where(
         FieldPath.documentId(),
         "in",
         [...directSubcommonsIds, commonId].map(
-          (id) => `${COLLECTIONS.Commons}/${id}/${SUBCOLLECTIONS.CommonFeed}`
-        )
+          (id) => `${COLLECTIONS.Commons}/${id}/${SUBCOLLECTIONS.CommonFeed}`,
+        ),
       )
     : CommonFeedSubcollection(commonId);
+
+  if (desiredFeedItem) {
+    query = query.where("updatedAt", ">=", desiredFeedItem.updatedAt);
+  }
 
   query = query.where("isDeleted", "==", false).orderBy("updatedAt", "desc");
 
@@ -64,7 +75,11 @@ export const getFeedItems = async ({
     query = query.startAfter(startAfter);
   }
 
-  const feedItems = (await query.limit(limit).get()).docs.map((item) => {
+  if (!desiredFeedItem && limit !== undefined) {
+    query = query.limit(limit);
+  }
+
+  const feedItems = (await query.get()).docs.map((item) => {
     const commonId = item.ref.parent.parent?.id as string;
     const data = item.data() as CommonFeedObject;
     return { ...data, commonId };
@@ -84,12 +99,12 @@ export const getFeedItems = async ({
         }
         const commonMember = await CommonMembersSubcollectionDb.get(
           { commonId: item.commonId, userId },
-          false
+          false,
         );
 
         if (
           commonFeedItems.some(
-            (pinnedItem) => pinnedItem.feedObjectId === item.id
+            (pinnedItem) => pinnedItem.feedObjectId === item.id,
           )
         )
           return undefined;
@@ -98,8 +113,8 @@ export const getFeedItems = async ({
           if (item.circleVisibility.length === 0) {
             return item;
           } else if (
-            item.circleVisibility.some((circleId: string) =>
-              commonMember?.circleIds.includes(circleId)
+            item.circleVisibility.some(
+              (circleId: string) => commonMember?.circleIds.includes(circleId),
             )
           ) {
             return item;
@@ -109,7 +124,7 @@ export const getFeedItems = async ({
             return item;
           }
         }
-      })
+      }),
     )
   ).filter(isDefined);
 
@@ -123,5 +138,10 @@ export const getFeedItems = async ({
     firstDocTimestamp,
     lastDocTimestamp,
     hasMore: feedItems.length === limit,
+    ...(desiredFeedItem && {
+      hasFeedItem: filteredFeedItems.some(
+        (item) => item.id === desiredFeedItem.id,
+      ),
+    }),
   };
 };

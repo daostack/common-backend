@@ -1,30 +1,105 @@
 import { Common } from "../../shared/interfaces";
-import { createEvent } from "../../util";
+import {
+  CommonError,
+  DbOperationType,
+  createEventTransactional,
+  db,
+} from "../../util";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { commonsDb } from "../db/common";
-import { isCommonMember } from "./isCommonMember";
 import { EVENT_TYPES } from "../../shared/enums";
+import {
+  executeIncrementMemberStreamsCountsTransaction,
+  getMembershipsWithProjectFeedObject,
+} from "./incrementMemberStreamCounts";
 
 export const removeCommonMember = async (
   common: Common,
   userId: string
 ): Promise<void> => {
-  await isCommonMember(common.id, userId, true);
+  await db.runTransaction(async (transaction) => {
+    const member = await CommonMembersSubcollectionDb.transactional.get(
+      {
+        commonId: common.id,
+        userId,
+        transaction,
+      },
+      false
+    );
 
-  logger.info("Removing common member", {
-    common,
-    member: userId,
-  });
+    if (!member) {
+      throw new CommonError(
+        `User (${userId}) is not part of common (${common})`
+      );
+    }
 
-  await CommonMembersSubcollectionDb.delete({ userId, commonId: common.id });
+    const memberships = await getMembershipsWithProjectFeedObject(
+      {
+        member,
+        commonId: common.id,
+      },
+      {
+        type: DbOperationType.Transaction,
+        transaction,
+      }
+    );
 
-  const memberCount = common.memberCount > 1 ? common.memberCount - 1 : 0;
+    const incrementArgs = Object.entries(
+      member.unreadCountByStream || {}
+    ).reduce(
+      (acc, [streamId, unreadCount]) => {
+        const streamIncrement = unreadCount > 0 ? -1 : 0;
+        return {
+          streamUnreadIncrement: acc.streamUnreadIncrement + streamIncrement,
+          messageUnreadCountIncrementForStreams: {
+            ...acc.messageUnreadCountIncrementForStreams,
+            [streamId]: -1 * unreadCount,
+          },
+        };
+      },
+      { messageUnreadCountIncrementForStreams: {}, streamUnreadIncrement: 0 }
+    );
 
-  await commonsDb.update({ memberCount }, common.id);
+    logger.info("Removing common member counters", {
+      common,
+      member: userId,
+    });
 
-  await createEvent({
-    userId: userId,
-    objectId: common.id,
-    type: EVENT_TYPES.COMMON_MEMBER_REMOVED,
+    await executeIncrementMemberStreamsCountsTransaction(
+      {
+        memberships,
+        commonId: common.id,
+        ...incrementArgs,
+      },
+      transaction
+    );
+
+    logger.info("Removing common member", {
+      common,
+      member: userId,
+    });
+
+    await CommonMembersSubcollectionDb.transactional.delete({
+      transaction,
+      memberId: member.id,
+      commonId: common.id,
+    });
+
+    const memberCount = common.memberCount > 1 ? common.memberCount - 1 : 0;
+
+    await commonsDb.transactional.update(
+      transaction,
+      { memberCount },
+      common.id
+    );
+
+    await createEventTransactional(
+      {
+        userId: userId,
+        objectId: common.id,
+        type: EVENT_TYPES.COMMON_MEMBER_REMOVED,
+      },
+      transaction
+    );
   });
 };

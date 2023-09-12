@@ -15,7 +15,7 @@ export const deleteCommonFeedObject = async (
   if (!id) return undefined;
   if (!commonId) return undefined;
 
-  logger.notice(`Deleting common feed object with ID: ${id}`);
+  logger.notice(`Deleting common feed object`, { id, commonId, objectType });
 
   let query = CommonFeedSubcollection(commonId).where("data.id", "==", id);
   if (objectType) {

@@ -6,11 +6,11 @@ import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
 import { commonFeedDb } from "../db/commonFeed";
 import { inboxItemDb } from "../../users/db/inbox";
 import { createSystemMessagesOnCommonMemberAdded } from "../business/createSystemMessagesOnCommonMemberAdded";
-import { db } from "../../settings";
+import { autoJoinChildrenCircles } from "../business/autoJoinChildrenCircles";
+import { commonsDb } from "../db/common";
 import { governanceDb } from "../../governance/db";
-import { assignCircleActionArgs } from "../../shared/schemas";
-import { assignCircleToMemberAction } from "../../proposals/business";
-import { CommonMembersSubcollectionDb } from "../db/commonMembers";
+import { DbOperationType, runManagerTransaction } from "../../util";
+import { follow } from "../services/follow";
 
 export const onCommonMemberAdded = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.COMMON_MEMBER_ADDED }
@@ -19,10 +19,28 @@ export const onCommonMemberAdded = async (
 
   if (isNil(commonId) || isNil(userId)) return;
 
+  const [common, governance] = await Promise.all([
+    commonsDb.get(commonId, true),
+    governanceDb.get({ commonId }, true),
+  ]);
+  const commonCircle = common?.directParent
+    ? Object.values(
+        (
+          await governanceDb.get(
+            { commonId: common.directParent.commonId },
+            true
+          )
+        ).circles
+      ).find((circle) => circle.id === common.directParent?.circleId)
+    : undefined;
+
   const results = await Promise.allSettled([
     followGeneralDiscussion(commonId, userId),
-    createSystemMessagesOnCommonMemberAdded(commonId, userId),
     autoJoinChildrenCircles(commonId, userId),
+    ...(!commonCircle?.autoJoin
+      ? [createSystemMessagesOnCommonMemberAdded(commonId, userId)]
+      : []),
+    ...(governance.autoFollow ? [follow({ commonId, userId })] : []),
   ]);
 
   const errors = results.filter((result) => result.status === "rejected");
@@ -51,52 +69,31 @@ async function followGeneralDiscussion(commonId: string, userId: string) {
       true
     );
 
-    const follow = await feedItemFollowsDb.add(
-      {
-        type: feedItem.data.type,
-        feedItemId: feedItem.id,
-        emailSubscribed: true,
-        pushSubscribed: true,
-        commonId,
-      },
-      userId
-    );
-
-    if (follow) {
-      await db.runTransaction(async (transaction) => {
-        await inboxItemDb.transactional.add(
-          {
-            type: "FeedItemFollow",
-            itemId: follow.id,
-            userId,
-            updatedAt: feedItem.updatedAt,
-          },
-          { transaction }
-        );
-      });
-    }
-  }
-}
-
-async function autoJoinChildrenCircles(commonId: string, userId: string) {
-  const governance = await governanceDb.get({ commonId }, true);
-  const commonMember = await CommonMembersSubcollectionDb.get(
-    { userId, commonId },
-    true
-  );
-  const circlesToAutoJoin = Object.values(governance.circles).filter(
-    (circle) => circle.autoJoin && !commonMember.circleIds.includes(circle.id)
-  );
-  await db.runTransaction(async (transaction) => {
-    await Promise.all(
-      circlesToAutoJoin.map(async (circle) => {
-        const validatedPayload = await assignCircleActionArgs.validate({
-          circleId: circle.id,
+    await runManagerTransaction(async (manager) => {
+      const dbConfig = {
+        manager,
+        type: DbOperationType.TransactionManager,
+      } as const;
+      const follow = await feedItemFollowsDb.add(
+        {
+          type: feedItem.data.type,
+          feedItemId: feedItem.id,
+          emailSubscribed: true,
+          pushSubscribed: true,
           commonId,
+        },
+        userId,
+        dbConfig
+      );
+      await inboxItemDb.add(
+        {
+          type: "FeedItemFollow",
+          itemId: follow.id,
           userId,
-        });
-        await assignCircleToMemberAction(validatedPayload, transaction);
-      })
-    );
-  });
+          updatedAt: feedItem.updatedAt,
+        },
+        dbConfig
+      );
+    });
+  }
 }

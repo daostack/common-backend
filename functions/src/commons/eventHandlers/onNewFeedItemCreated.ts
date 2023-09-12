@@ -1,11 +1,16 @@
 import { isNil } from "lodash";
 import { EVENT_TYPES } from "../../shared/enums";
-import { IEvent } from "../../shared/interfaces";
+import { CommonFeedObject, IEvent } from "../../shared/interfaces";
 import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
 import { commonFeedDb } from "../db/commonFeed";
 import { inboxItemDb } from "../../users/db/inbox";
-import { db } from "../../settings";
 import { createSystemMessagesOnFeedItemCreated } from "../business/createSystemMessagesOnFeedItemCreated";
+import {
+  DbOperationType,
+  runManagerTransaction,
+  whereOperation,
+} from "../../util";
+import { CommonMembersSubcollection } from "../db/commonMembers/CommonMembersSubcollection";
 
 export const onNewFeedItemCreated = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.NEW_FEED_ITEM_CREATED }
@@ -18,30 +23,61 @@ export const onNewFeedItemCreated = async (
 
   const feedItem = await commonFeedDb.getByObjectId(feedItemId, commonId, true);
 
-  const follow = await feedItemFollowsDb.add(
-    {
-      type: feedItem.data.type,
-      feedItemId: feedItem.id,
-      emailSubscribed: true,
-      pushSubscribed: true,
-      commonId,
-    },
-    userId
+  const promises: Promise<any>[] = [];
+  promises.push(
+    createFollows(feedItem, commonId, userId),
+    createSystemMessagesOnFeedItemCreated(commonId, feedItemId)
   );
 
-  if (follow) {
-    await db.runTransaction(async (transaction) => {
-      await inboxItemDb.transactional.add(
-        {
-          type: "FeedItemFollow",
-          itemId: follow.id,
-          userId,
-          updatedAt: feedItem.updatedAt,
-        },
-        { transaction }
-      );
-    });
+  const results = await Promise.allSettled(promises);
+  for (const result of results) {
+    if (result.status === "rejected") {
+      throw result.reason;
+    }
   }
-
-  await createSystemMessagesOnFeedItemCreated(commonId, feedItemId);
 };
+
+async function createFollows(
+  feedItem: CommonFeedObject,
+  commonId: string,
+  ownerId: string
+) {
+  await runManagerTransaction(async (manager) => {
+    const dbConfig = {
+      manager,
+      type: DbOperationType.TransactionManager,
+    } as const;
+    const followerDocs = await whereOperation(
+      dbConfig,
+      CommonMembersSubcollection(commonId).where("isFollowing", "==", true)
+    ).then((snapshot) => snapshot.docs);
+
+    const userIds = new Set(followerDocs.map((doc) => doc.data().userId));
+    userIds.add(ownerId);
+
+    await Promise.all(
+      [...userIds].map(async (userId) => {
+        const follow = await feedItemFollowsDb.add(
+          {
+            type: feedItem.data.type,
+            feedItemId: feedItem.id,
+            emailSubscribed: true,
+            pushSubscribed: true,
+            commonId,
+          },
+          userId,
+          dbConfig
+        );
+        await inboxItemDb.add(
+          {
+            type: "FeedItemFollow",
+            itemId: follow.id,
+            userId,
+            updatedAt: feedItem.updatedAt,
+          },
+          dbConfig
+        );
+      })
+    );
+  });
+}

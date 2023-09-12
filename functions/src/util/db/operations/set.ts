@@ -55,6 +55,8 @@ export async function setOperation<T extends DocumentData>(
     return options
       ? config.transaction.set(ref, data, options)
       : config.transaction.set(ref, data);
+  } else if (config.type === DbOperationType.TransactionManager) {
+    return config.manager.set(ref, data, options);
   } else {
     throw new Error("Operation type not supported");
   }

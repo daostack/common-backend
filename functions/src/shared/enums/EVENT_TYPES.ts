@@ -8,7 +8,10 @@ export enum EVENT_TYPES {
   COMMON_UPDATED = "commonUpdated",
   COMMON_GOVERNANCE_UPDATED = "commonGovernanceUpdated",
   COMMON_DEACTIVATED = "commonDeactivated",
+  USER_FOLLOWED_COMMON = "userFollowedCommon",
+  USER_UNFOLLOWED_COMMON = "userUnfollowedCommon",
   USER_LEFT_COMMON = "userLeftCommon",
+  USER_LEFT_CIRCLE = "userLeftCircle",
 
   // Request to join related events
   REQUEST_TO_JOIN_CREATED = "requestToJoinCreated",

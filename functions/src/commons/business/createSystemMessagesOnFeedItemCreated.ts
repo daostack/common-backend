@@ -42,6 +42,11 @@ export const createSystemMessagesOnFeedItemCreated = async (
     return;
   }
 
+  // Don't create feed item created messages for project creation
+  if (feedItem.data.type === FeedObjectTypes.Project) {
+    return;
+  }
+
   let title;
 
   if (feedItem.data.type === FeedObjectTypes.Discussion) {
@@ -52,11 +57,6 @@ export const createSystemMessagesOnFeedItemCreated = async (
   if (feedItem.data.type === FeedObjectTypes.Proposal) {
     const proposal = await proposalsDb.get(feedItem.data.id, true);
     title = proposal.data.args.title;
-  }
-
-  if (feedItem.data.type === FeedObjectTypes.Project) {
-    const project = await commonsDb.get(feedItem.data.id, true);
-    title = project.name;
   }
 
   if (!title) {
@@ -70,8 +70,6 @@ export const createSystemMessagesOnFeedItemCreated = async (
 
   if (!generalDiscussion.empty) {
     const discussion = generalDiscussion.docs[0].data();
-
-    const commonType = common?.directParent?.commonId ? "space" : "common";
 
     const user = await userDb.get(feedItem.userId, true);
 
@@ -109,7 +107,9 @@ export const createSystemMessagesOnFeedItemCreated = async (
       systemMessageData: {
         commonId,
         userId: user.uid,
-        commonType,
+        feedItemId: feedItem.id,
+        feedItemType: feedItem.data.type,
+        feedItemDataId: feedItem.data.id,
       },
       id: v4(),
     });

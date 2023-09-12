@@ -16,6 +16,8 @@ export async function deleteOperation<T extends DocumentData>(
     return config.transaction.delete(ref, precondition);
   } else if (config.type === DbOperationType.Batch) {
     return config.batch.delete(ref, precondition);
+  } else if (config.type === DbOperationType.TransactionManager) {
+    return config.manager.delete(ref, precondition);
   } else {
     throw new Error("Operation type not supported");
   }
