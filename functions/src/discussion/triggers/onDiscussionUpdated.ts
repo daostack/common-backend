@@ -85,11 +85,9 @@ export const onDiscussionUpdated = functions
         await commonFeedDb.update(
           {
             circleVisibility: currDiscussion?.circleVisibility || [],
-            data: {
-              lastMessage: messageContent,
-              hasImages: !!lastMessage?.images?.length,
-              hasFiles: !!lastMessage?.files?.length,
-            },
+            "data.lastMessage": messageContent,
+            "data.hasImages": !!lastMessage?.images?.length,
+            "data.hasFiles": !!lastMessage?.files?.length,
             updatedAt: currDiscussion.lastMessage,
           },
           feedItem.data.id,

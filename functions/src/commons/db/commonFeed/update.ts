@@ -8,7 +8,6 @@ import {
   updateOperation,
   whereOperation,
 } from "../../../util";
-import flat from "flat";
 
 /**
  *
@@ -46,7 +45,7 @@ export const update = async (
     );
   }
 
-  await updateOperation(dbConfig, feedObject.ref, flat(updatingCommonEntity));
+  await updateOperation(dbConfig, feedObject.ref, updatingCommonEntity);
 
   return updatingCommonEntity;
 };

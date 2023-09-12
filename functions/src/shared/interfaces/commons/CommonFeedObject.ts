@@ -1,4 +1,4 @@
-import { RecursivePartial } from "../../utils";
+import { UpdateData } from "firebase-admin/firestore";
 import { BaseEntity } from "../BaseEntity";
 import { SoftDeleteEntity } from "../SoftDeleteEntity";
 import { DiscussionMessageOwnerType } from "../discussions";
@@ -40,4 +40,4 @@ export interface CommonFeedObject extends BaseEntity, SoftDeleteEntity {
   circleVisibility: string[];
 }
 
-export type CommonFeedObjectUpdate = RecursivePartial<CommonFeedObject>;
+export type CommonFeedObjectUpdate = UpdateData<CommonFeedObject>;
