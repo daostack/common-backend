@@ -7,7 +7,7 @@ type UpdateDiscussionPayload = Partial<
   Pick<
     Discussion,
     | "lastMessage"
-    | "circleVisibility"
+    | "circleVisibilityByCommon"
     | "hiddenMessageCount"
     | "title"
     | "message"
