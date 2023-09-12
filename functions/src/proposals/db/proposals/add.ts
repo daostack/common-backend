@@ -7,6 +7,11 @@ import { ProposalsCollection } from "./ProposalsCollection";
 import { PROPOSAL_STATE, MODERATION_FLAGS } from "../../../shared/enums";
 import { calculateTotalMembersWithVotingRights } from "../../business/proposals/calculateTotalMembersWithVotingRights";
 import { discussionDb } from "../../../discussion/db";
+import {
+  DbOperationType,
+  NonAtomicOperationConfig,
+  setOperation,
+} from "../../../util";
 
 export type OmittedConstantProposalKeys = Omit<
   Proposal,
@@ -19,13 +24,18 @@ export type OmittedConstantProposalKeys = Omit<
   | "discussionId"
 >;
 
-export const addProposal = async (proposal: OmittedConstantProposalKeys) => {
+export const addProposal = async (
+  proposal: OmittedConstantProposalKeys,
+  dbConfig: NonAtomicOperationConfig = { type: DbOperationType.NonAtomic }
+) => {
   const id = v4();
 
   const totalMembersWithVotingRight =
     await calculateTotalMembersWithVotingRights(
       proposal,
-      proposal.data.args.commonId
+      proposal.data.args.commonId,
+      undefined,
+      dbConfig
     );
 
   const discussion = await discussionDb.addDiscussion({
@@ -71,7 +81,7 @@ export const addProposal = async (proposal: OmittedConstantProposalKeys) => {
     ...proposal,
   } as Proposal;
 
-  await ProposalsCollection.doc(id).set(proposalDoc);
+  await setOperation(dbConfig, ProposalsCollection.doc(id), proposalDoc);
 
   return proposalDoc;
 };

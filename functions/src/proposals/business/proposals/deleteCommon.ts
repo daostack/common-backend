@@ -113,9 +113,13 @@ export const deleteCommon = async (proposalId: string) => {
         dbConfig
       );
 
-      await proposalsDb.transactional.update(transaction, proposal.id, {
-        state: PROPOSAL_STATE.COMPLETED,
-      });
+      await proposalsDb.update(
+        proposal.id,
+        {
+          state: PROPOSAL_STATE.COMPLETED,
+        },
+        dbConfig
+      );
 
       await createEvent(
         {

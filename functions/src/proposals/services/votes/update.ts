@@ -73,21 +73,20 @@ export const updateVote = async ({
 
     if (!vote.outcome) return;
 
-    await proposalsDb.transactional.update(transaction, proposal.id, {
-      votes: {
-        circles: {
-          [circlesMap.bin]: {
-            [vote.outcome]:
-              prevCircleOutcomeCount > 0 ? prevCircleOutcomeCount - 1 : 0,
-          },
-        },
-        total: proposal.votes.total - 1 > 0 ? proposal.votes.total - 1 : 0,
-        [vote.outcome]:
+    await proposalsDb.update(
+      proposal.id,
+      {
+        [`votes.circles.${circlesMap.bin}.${vote.outcome}`]:
+          prevCircleOutcomeCount > 0 ? prevCircleOutcomeCount - 1 : 0,
+        "votes.total":
+          proposal.votes.total - 1 > 0 ? proposal.votes.total - 1 : 0,
+        [`votes.${vote.outcome}`]:
           proposal.votes[vote.outcome] - 1 > 0
             ? proposal.votes[vote.outcome] - 1
             : 0,
       },
-    });
+      dbConfig
+    );
 
     await createEvent({
       type: EVENT_TYPES.PROCESS_VOTE,

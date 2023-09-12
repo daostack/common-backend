@@ -388,9 +388,13 @@ export const executeCreateCircleProposal = async (proposalId: string) => {
 
       await createCircleAction(args, transaction);
 
-      await proposalsDb.transactional.update(transaction, proposal.id, {
-        state: PROPOSAL_STATE.COMPLETED,
-      });
+      await proposalsDb.update(
+        proposal.id,
+        {
+          state: PROPOSAL_STATE.COMPLETED,
+        },
+        dbConfig
+      );
 
       await createEvent(
         {

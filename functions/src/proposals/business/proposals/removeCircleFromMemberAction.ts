@@ -137,9 +137,13 @@ export const executeRemoveCircleFromMemberProposal = async (
 
       await removeCircleFromMemberAction(args, transaction, proposalId);
 
-      await proposalsDb.transactional.update(transaction, proposal.id, {
-        state: PROPOSAL_STATE.COMPLETED,
-      });
+      await proposalsDb.update(
+        proposal.id,
+        {
+          state: PROPOSAL_STATE.COMPLETED,
+        },
+        dbConfig
+      );
 
       await createEvent(
         {

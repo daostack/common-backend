@@ -17,7 +17,7 @@ export interface VoteTracker {
   };
 }
 
-export interface CalculatedVotes {
+export type CalculatedVotes = {
   circles: VoteTracker;
 
   weightedApproved: number;
@@ -37,7 +37,7 @@ export interface CalculatedVotes {
   totalMembersWithVotingRight: number;
 
   notVoted: number;
-}
+};
 
 export interface GlobalDefinition {
   votingDuration: number; // time in hours

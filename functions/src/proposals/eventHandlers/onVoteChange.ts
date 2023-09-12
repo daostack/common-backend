@@ -77,20 +77,20 @@ export const onVoteChange = async (
             "All potential voters voted, setting voting duration to end now",
             { proposal }
           );
-          return await proposalsDb.transactional.update(
-            transaction,
+          return await proposalsDb.update(
             proposal.id,
             {
-              data: { votingExpiresOn: Timestamp.now() },
+              "data.votingExpiresOn": Timestamp.now(),
               votes,
-            }
+            },
+            dbConfig
           );
         }
 
-        const proposalUpdate = await proposalsDb.transactional.update(
-          transaction,
+        const proposalUpdate = await proposalsDb.update(
           proposal.id,
-          { votes }
+          { votes },
+          dbConfig
         );
 
         try {

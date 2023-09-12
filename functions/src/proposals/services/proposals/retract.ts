@@ -59,6 +59,6 @@ export const retract = async (proposal: Proposal) => {
 
   return await proposalsDb.update(proposal.id, {
     state: PROPOSAL_STATE.RETRACTED,
-    votes: { notVoted: notVotedMembers.size },
+    "votes.notVoted": notVotedMembers.size,
   });
 };
