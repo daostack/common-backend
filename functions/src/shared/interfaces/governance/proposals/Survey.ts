@@ -7,7 +7,9 @@ export interface Survey extends BaseProposal {
   data: {
     votingExpiresOn: Timestamp | null;
     discussionExpiresOn: Timestamp | null;
-    args: SurveyArgs;
+    args: Omit<SurveyArgs, "circleVisibility"> & {
+      circleVisibilityByCommon: Record<string, string[]>;
+    };
   };
   type: PROPOSALS.SURVEY;
 }

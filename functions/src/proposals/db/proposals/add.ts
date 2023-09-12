@@ -25,6 +25,11 @@ export const addProposal = async (proposal: OmittedConstantProposalKeys) => {
   const totalMembersWithVotingRight =
     await calculateTotalMembersWithVotingRights(proposal, commonId);
 
+  const circleVisibility =
+    proposal.data.args.circleVisibilityByCommon?.[commonId];
+  if (!circleVisibility) {
+    throw new Error("Circle visibility not defined");
+  }
   const discussion = await discussionDb.addDiscussion({
     title: proposal.data.args.title,
     message: proposal.data.args.description,
@@ -33,7 +38,7 @@ export const addProposal = async (proposal: OmittedConstantProposalKeys) => {
     files: proposal.data.args.files,
     images: proposal.data.args.images,
     circleVisibilityByCommon: {
-      [commonId]: proposal.data.args.circleVisibility,
+      [commonId]: circleVisibility,
     },
     proposalId: id,
   });

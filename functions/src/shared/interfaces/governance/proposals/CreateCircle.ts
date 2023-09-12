@@ -7,7 +7,9 @@ export interface CreateCircle extends BaseProposal {
   data: {
     votingExpiresOn: Timestamp | null;
     discussionExpiresOn: Timestamp | null;
-    args: CreateCircleArgs;
+    args: Omit<CreateCircleArgs, "circleVisibility"> & {
+      circleVisibilityByCommon: Record<string, string[]>;
+    };
   };
   type: PROPOSALS.CREATE_CIRCLE;
 }
