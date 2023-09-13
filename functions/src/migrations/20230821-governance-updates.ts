@@ -11,7 +11,7 @@ const migration = async () => {
       const circlesUpdate = {
         ...(governance.circles[0] && {
           0: {
-            name: "Follower",
+            name: "Member",
             allowedActions: {
               LEAVE_CIRCLE: true,
             },
