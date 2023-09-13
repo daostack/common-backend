@@ -61,7 +61,9 @@ export const createCircleAction = async (payload: CreateCircleArgs) => {
           circleDefinition,
           existingCircleChanges,
           includeInProposals,
-          circleVisibility,
+          circleVisibilityByCommon: {
+            [commonId]: circleVisibility,
+          },
         },
       },
       local,

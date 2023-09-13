@@ -7,8 +7,15 @@ import { EVENT_TYPES } from "../../../shared/enums";
 export const createDiscussionCommonFeedObject = async (
   discussionId: string
 ) => {
-  const { ownerId, createdAt, id, commonId, circleVisibility, images, files } =
-    await discussionDb.getDiscussion(discussionId, true);
+  const {
+    ownerId,
+    createdAt,
+    id,
+    commonId,
+    circleVisibilityByCommon,
+    images,
+    files,
+  } = await discussionDb.getDiscussion(discussionId, true);
 
   const feedItem = await commonFeedDb.add(
     {
@@ -21,7 +28,7 @@ export const createDiscussionCommonFeedObject = async (
         hasFiles: !!files?.length,
         hasImages: !!images?.length,
       },
-      circleVisibility: circleVisibility || [],
+      circleVisibility: circleVisibilityByCommon?.[commonId] || [],
     },
     commonId
   );

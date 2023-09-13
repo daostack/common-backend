@@ -72,7 +72,9 @@ export const deleteCommon = async (payload: DeleteCommonArgs) => {
           images,
           files,
           links,
-          circleVisibility,
+          circleVisibilityByCommon: {
+            [commonId]: circleVisibility,
+          },
         },
       },
       local,

@@ -64,7 +64,10 @@ export const updateVisibility = async (
         });
       }
 
-      return await updateVisibilityService(validated);
+      return await updateVisibilityService({
+        ...validated,
+        commonId: discussion.commonId,
+      });
     },
     {
       req,

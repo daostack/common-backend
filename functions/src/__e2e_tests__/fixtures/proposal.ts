@@ -98,7 +98,7 @@ export const proposalFactory = Factory.define<
     commonId: common.id,
     description: faker.lorem.paragraph(),
     title: faker.lorem.text(),
-    circleVisibility: [],
+    circleVisibilityByCommon: {},
     images: [],
     links: [],
     files: [],
