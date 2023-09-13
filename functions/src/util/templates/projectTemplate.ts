@@ -5,7 +5,7 @@ export const getProjectTemplate = (): GovernanceTemplate => {
   return {
     circles: [
       {
-        name: "Follower",
+        name: "Member",
         allowedActions: {
           CONTRIBUTE: true,
           RECEIVE_FUNDS: true,
