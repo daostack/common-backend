@@ -185,12 +185,12 @@ export const discussionMessageCreated: NotificationDefinition = {
         .get()
     ).docs.map((doc) => doc.data().userId);
 
-    const discussionOwner = discussion?.ownerId;
     const userSet = new Set(discussionFollowers);
-    userSet.delete(discussionOwner);
 
     if (discussionMessage.ownerType === DiscussionMessageOwnerType.System) {
       userSet.delete(discussionMessage.systemMessageData.userId);
+    } else {
+      userSet.delete(discussionMessage.ownerId);
     }
 
     return [...userSet];
