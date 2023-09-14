@@ -2,6 +2,7 @@ import { isNil } from "lodash";
 import { EVENT_TYPES } from "../../shared/enums";
 import { IEvent } from "../../shared/interfaces";
 import { commonsDb } from "../db/common";
+import { checkForPublicItems } from "../business/checkForPublicItems";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { incrementMemberStreamCounts } from "../business/incrementMemberStreamCounts";
 import { db } from "../../settings";
@@ -19,6 +20,13 @@ export const onFeedItemDeleted = async (
     removePinnedFeedItem(commonId, feedItemId),
     decrementStreamCounts(commonId, feedItemId),
   ]);
+
+  await commonsDb.update(
+    {
+      hasPublicItems: await checkForPublicItems(commonId),
+    },
+    commonId
+  );
 };
 
 async function removePinnedFeedItem(commonId: string, feedItemId: string) {

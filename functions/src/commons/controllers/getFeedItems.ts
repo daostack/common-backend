@@ -24,11 +24,11 @@ export const getFeedItems = async (
         commonId: string().uuid().required(),
         startAfter: string().optional(),
         limit: number().optional(),
+        userId: string().optional(),
         feedItemId: string().optional(),
-        userId: string(),
         includeSubCommonsFeedItems: boolean().default(false),
       }).validate({
-        userId: req.user.uid,
+        userId: req?.user?.uid,
         commonId: req.params?.commonId,
         startAfter: req.query?.startAfter,
         limit: req.query?.limit,

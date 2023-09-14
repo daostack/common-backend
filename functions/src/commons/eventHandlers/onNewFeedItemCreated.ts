@@ -11,6 +11,7 @@ import {
   whereOperation,
 } from "../../util";
 import { CommonMembersSubcollection } from "../db/commonMembers/CommonMembersSubcollection";
+import { commonsDb } from "../db/common";
 
 export const onNewFeedItemCreated = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.NEW_FEED_ITEM_CREATED }
@@ -68,6 +69,16 @@ async function createFollows(
           userId,
           dbConfig
         );
+
+        if (feedItem.circleVisibility.length === 0) {
+          await commonsDb.update(
+            {
+              hasPublicItems: true,
+            },
+            commonId
+          );
+        }
+
         await inboxItemDb.add(
           {
             type: "FeedItemFollow",
