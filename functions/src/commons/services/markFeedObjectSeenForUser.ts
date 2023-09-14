@@ -77,6 +77,8 @@ export const markFeedObjectSeenForUser = async ({
       )
     ) {
       await commonFeedObjectUserUniqueDb.update(
+        commonId,
+        feedObjectUserUnique.id,
         {
           lastSeen: {
             id: lastSeenId,
@@ -86,26 +88,24 @@ export const markFeedObjectSeenForUser = async ({
           count: 0,
           seenOnce: true,
           seen: true,
-        },
-        feedObjectId,
-        userId,
-        commonId
+        }
       );
     }
   } else if (isNil(feedObjectUserUnique?.lastSeen)) {
     await commonFeedObjectUserUniqueDb.update(
+      commonId,
+      feedObjectUserUnique.id,
       {
         count: 0,
         seenOnce: true,
         lastSeenAt,
         seen: true,
-      },
-      feedObjectId,
-      userId,
-      commonId
+      }
     );
   } else if (!isNil(lastSeenId) && !isNil(type)) {
     await commonFeedObjectUserUniqueDb.update(
+      commonId,
+      feedObjectUserUnique.id,
       {
         lastSeen: {
           id: lastSeenId,
@@ -115,21 +115,17 @@ export const markFeedObjectSeenForUser = async ({
         count: 0,
         seenOnce: true,
         seen: true,
-      },
-      feedObjectId,
-      userId,
-      commonId
+      }
     );
   } else {
     await commonFeedObjectUserUniqueDb.update(
+      commonId,
+      feedObjectUserUnique.id,
       {
         lastSeenAt,
         seenOnce: true,
         seen: true,
-      },
-      feedObjectId,
-      userId,
-      commonId
+      }
     );
   }
 
