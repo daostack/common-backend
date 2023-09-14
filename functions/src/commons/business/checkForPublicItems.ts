@@ -1,6 +1,5 @@
 import { db } from "../../settings";
 import { SUBCOLLECTIONS } from "../../shared/enums";
-import { commonsDb } from "../db/common";
 
 export const checkForPublicItems = async (
   commonId: string
