@@ -19,6 +19,8 @@ export const processEvent = async (event: IEvent): Promise<void> => {
       await proposalsEventHandlers.onRecalculateTotalVotingPower(event);
     } else if (isEventType(event, EVENT_TYPES.DISCUSSION_DELETED)) {
       await discussionEventHandlers.onDiscussionDeleted(event);
+    } else if (isEventType(event, EVENT_TYPES.DISCUSSION_CREATED)) {
+      await discussionEventHandlers.onDiscussionCreated(event);
     } else if (isEventType(event, EVENT_TYPES.REQUEST_TO_JOIN_ACCEPTED)) {
       await proposalsEventHandlers.onRequestToJoinAccepted(event);
     } else if (
