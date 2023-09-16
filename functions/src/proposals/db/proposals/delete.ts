@@ -3,8 +3,10 @@ import { ProposalsCollection } from "./ProposalsCollection";
 import {
   DbOperationConfig,
   DbOperationType,
-  deleteOperation,
+  createEvent,
+  updateOperation,
 } from "../../../util";
+import { EVENT_TYPES } from "../../../shared/enums";
 
 /**
  * Deletes proposal. Use carefully. If you want to cleanly delete the
@@ -20,7 +22,22 @@ export const deleteProposal = async (
 ) => {
   if (!proposalId) throw new ArgumentError("proposalId");
 
-  logger.notice(`Deleting proposal with ID: ${proposalId}`);
+  logger.notice(`Soft deleting proposal with ID: ${proposalId}`);
 
-  return await deleteOperation(dbConfig, ProposalsCollection.doc(proposalId));
+  await updateOperation(dbConfig, ProposalsCollection.doc(proposalId), {
+    deleted: true,
+  });
+
+  /**
+   * IMPORTANT: The event handler for this event assumes that the proposal
+   * is soft deleted. If you want to hard delete the proposal, you need to
+   * change the event handler as well.
+   */
+  await createEvent(
+    {
+      type: EVENT_TYPES.PROPOSAL_DELETED,
+      objectId: proposalId,
+    },
+    dbConfig
+  );
 };

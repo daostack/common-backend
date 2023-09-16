@@ -48,9 +48,7 @@ export const deleteProposal = async (
         throw new CommonError("You are not allowed to delete this proposal");
       }
 
-      await proposalsDb.update(proposalId, {
-        deleted: true,
-      });
+      await proposalsDb.delete(proposalId);
 
       const commonFeedObject = await commonFeedDb.getByObjectId(
         proposalId,

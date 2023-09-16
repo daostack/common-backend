@@ -7,11 +7,7 @@ import * as discussionTriggers from "./discussion/triggers";
 
 import { paymentsAppConfig, paymentsCrons } from "./payments";
 import { usersAppConfig } from "./users";
-import {
-  proposalsCrons,
-  proposalsTriggers,
-  proposalsAppConfig,
-} from "./proposals";
+import { proposalsCrons, proposalsAppConfig } from "./proposals";
 import { subscriptionsAppConfig } from "./subscriptions";
 import { metadataAppConfig } from "./metadata";
 import { discussionAppConfig } from "./discussion";
@@ -53,7 +49,6 @@ exports.api = onRequest(
 exports.eventSub = commonEventListeners;
 exports.proposalCrons = proposalsCrons;
 exports.paymentsCrons = paymentsCrons;
-exports.proposalTriggers = proposalsTriggers;
 exports.commonsTriggers = commonsTriggers;
 exports.chatTriggers = chatTriggers;
 exports.discussionTriggers = discussionTriggers;

@@ -81,6 +81,18 @@ export const processEvent = async (event: IEvent): Promise<void> => {
       isEventType(event, EVENT_TYPES.DELETE_COMMON_PROPOSAL_COMPLETED)
     ) {
       await proposalsEventHandlers.onDeleteCommonProposalCompleted(event);
+    } else if (isEventType(event, EVENT_TYPES.PROPOSAL_DELETED)) {
+      await proposalsEventHandlers.onProposalDeleted(event);
+    } else if (
+      isEventType(event, EVENT_TYPES.ASSIGN_CIRCLE_PROPOSAL_CREATED) ||
+      isEventType(event, EVENT_TYPES.DELETE_COMMON_PROPOSAL_CREATED) ||
+      isEventType(event, EVENT_TYPES.CREATE_CIRCLE_PROPOSAL_CREATED) ||
+      isEventType(event, EVENT_TYPES.FUNDING_REQUEST_CREATED) ||
+      isEventType(event, EVENT_TYPES.REQUEST_TO_JOIN_CREATED) ||
+      isEventType(event, EVENT_TYPES.SURVEY_CREATED) ||
+      isEventType(event, EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_CREATED)
+    ) {
+      await proposalsEventHandlers.onProposalCreated(event);
     }
   } catch (error) {
     logger.error("Error processing event", error);
