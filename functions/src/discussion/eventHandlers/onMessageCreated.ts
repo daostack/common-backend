@@ -1,7 +1,7 @@
 import { EVENT_TYPES } from "../../shared/enums";
 import { IEvent } from "../../shared/interfaces";
 import { countDiscussionMessages } from "../business/discussionMessage/countDiscussionMessages";
-import { setFollowForMentionedUsers } from "../business/discussionMessage/setFollowForMentionedUsers";
+import { setFollowForMessageUsers } from "../business/discussionMessage/setFollowForMessageUsers";
 import { incrementFeedObjectCountForUsers } from "../../commons/business/incrementFeedObjectCountForUser";
 import { discussionMessageDb } from "../db";
 
@@ -17,5 +17,5 @@ export const onMessageCreated = async (
 
   await countDiscussionMessages(discussionMessage, +1);
   await incrementFeedObjectCountForUsers(discussionMessage.id);
-  await setFollowForMentionedUsers(discussionMessage);
+  await setFollowForMessageUsers(discussionMessage);
 };
