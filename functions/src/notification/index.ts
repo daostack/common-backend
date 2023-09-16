@@ -1,8 +1,6 @@
-import * as functions from "firebase-functions";
-
-import { commonApp, commonRouter } from "../util";
-import { RUNTIME_OPTIONS, env } from "../shared/configs";
+import { commonRouter } from "../util";
 import { sendEmail, markSeen } from "./controllers";
+import { ExpressAppConfig } from "../shared/interfaces";
 
 const notifications = commonRouter();
 
@@ -10,10 +8,7 @@ notifications.post("/send-email", sendEmail);
 
 notifications.post("/seen", markSeen);
 
-const options = {
+export const notificationsAppConfig: ExpressAppConfig = {
   unauthenticatedRoutes: ["/send-email"],
+  router: notifications,
 };
-export const notificationsApp = functions
-  .region(...env.functions.defaultRegion)
-  .runWith({ ...RUNTIME_OPTIONS })
-  .https.onRequest(commonApp(notifications, options));
