@@ -21,6 +21,8 @@ export const processEvent = async (event: IEvent): Promise<void> => {
       await discussionEventHandlers.onDiscussionDeleted(event);
     } else if (isEventType(event, EVENT_TYPES.DISCUSSION_CREATED)) {
       await discussionEventHandlers.onDiscussionCreated(event);
+    } else if (isEventType(event, EVENT_TYPES.MESSAGE_CREATED)) {
+      await discussionEventHandlers.onMessageCreated(event);
     } else if (isEventType(event, EVENT_TYPES.REQUEST_TO_JOIN_ACCEPTED)) {
       await proposalsEventHandlers.onRequestToJoinAccepted(event);
     } else if (

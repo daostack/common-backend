@@ -6,26 +6,18 @@ import {
   DiscussionMessage,
   DiscussionMessageOwnerType,
 } from "../../shared/interfaces";
-import { countDiscussionMessages } from "../business/discussionMessage/countDiscussionMessages";
-import { setFollowForMentionedUsers } from "../business/discussionMessage/setFollowForMentionedUsers";
-import { incrementFeedObjectCountForUsers } from "../../commons/business/incrementFeedObjectCountForUser";
 import { runTriggerMiddlewares } from "../../util";
-import { discussionDb } from "../db";
+import { v5 } from "uuid";
 
 export const watchForNewMessages = functions
   .region(...env.functions.defaultRegion)
   .runWith({ ...RUNTIME_OPTIONS })
   .firestore.document(`/${COLLECTIONS.DiscussionMessage}/{id}`)
-  .onCreate((snap) =>
+  .onCreate((snap, ctx) =>
     runTriggerMiddlewares(async () => {
       const discussionMessage = snap.data() as DiscussionMessage;
-      await discussionDb.updateDiscussion(discussionMessage.discussionId, {
-        lastMessage: discussionMessage.createdAt,
-      });
-      await countDiscussionMessages(discussionMessage, +1);
-      await incrementFeedObjectCountForUsers(discussionMessage.id);
-      await setFollowForMentionedUsers(discussionMessage);
       await createEvent({
+        id: v5(ctx.eventId, "DISCUSSION_MESSAGE_CREATED"),
         userId:
           discussionMessage.ownerType === DiscussionMessageOwnerType.User
             ? discussionMessage.ownerId
