@@ -3,7 +3,7 @@ import { generateCirclesDataForCommonMember } from "../../../commons/business/ge
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers";
 import { governanceDb } from "../../../governance/db";
 import { db } from "../../../settings";
-import { EVENT_TYPES } from "../../../shared/enums";
+import { EVENT_TYPES, VOTE_OUTCOME } from "../../../shared/enums";
 import { UpdateVote } from "../../../shared/schemas";
 import { DbOperationType, createEvent } from "../../../util/db";
 import { CommonError } from "../../../util/errors";
@@ -76,11 +76,18 @@ export const updateVote = async ({
     await proposalsDb.update(
       proposal.id,
       {
-        [`votes.circles.${circlesMap.bin}.${vote.outcome}`]:
-          prevCircleOutcomeCount > 0 ? prevCircleOutcomeCount - 1 : 0,
+        "votes.circles": {
+          ...proposal.votes.circles,
+          [circlesMap.bin]: {
+            ...proposal.votes.circles?.[circlesMap.bin],
+            [vote.outcome]:
+              prevCircleOutcomeCount > 0 ? prevCircleOutcomeCount - 1 : 0,
+          },
+        },
         "votes.total":
           proposal.votes.total - 1 > 0 ? proposal.votes.total - 1 : 0,
-        [`votes.${vote.outcome}`]:
+        // TS Hack to use a variable as a key
+        [`votes.${vote.outcome}` as `votes.${VOTE_OUTCOME.APPROVED}`]:
           proposal.votes[vote.outcome] - 1 > 0
             ? proposal.votes[vote.outcome] - 1
             : 0,

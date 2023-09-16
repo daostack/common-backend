@@ -1,4 +1,4 @@
-import { PROPOSAL_STATE } from "../../../shared/enums";
+import { PROPOSAL_STATE, VOTE_OUTCOME } from "../../../shared/enums";
 import {
   Proposal,
   CommonMember,
@@ -96,13 +96,20 @@ export const resetVoteForUserOnProposals = async ({
       await proposalsDb.update(
         countdownProposal.id,
         {
-          [`votes.circles.${circles.bin}.${vote.outcome}`]:
-            prevCircleOutcomeCount > 0 ? prevCircleOutcomeCount - 1 : 0,
+          "votes.circles": {
+            ...countdownProposal.votes.circles,
+            [circles.bin]: {
+              ...countdownProposal.votes.circles?.[circles.bin],
+              [vote.outcome]:
+                prevCircleOutcomeCount > 0 ? prevCircleOutcomeCount - 1 : 0,
+            },
+          },
           "votes.total":
             countdownProposal.votes.total - 1 > 0
               ? countdownProposal.votes.total - 1
               : 0,
-          [`votes.${vote.outcome}`]:
+          // TS Hack to use a variable as a key
+          [`votes.${vote.outcome}` as `votes.${VOTE_OUTCOME.APPROVED}`]:
             countdownProposal.votes[vote.outcome] - 1 > 0
               ? countdownProposal.votes[vote.outcome] - 1
               : 0,
