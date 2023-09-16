@@ -164,7 +164,7 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
 
     await proposalsDb.update(proposal.id, {
       state: PROPOSAL_STATE.COMPLETED,
-      data: { paymentId },
+      "data.paymentId": paymentId,
     });
 
     const fromSupportersFlow = (

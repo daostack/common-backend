@@ -148,12 +148,8 @@ export const withdrawFundsFromSellerToBankCb = async () => {
           );
           (await proposalsDb.update(proposalId, {
             state: PROPOSAL_STATE.COMPLETED,
-            data: {
-              tracker: {
-                status: FUNDING_ALLOCATION_STATUS.COMPLETED,
-                withdrawnAt: Timestamp.now(),
-              },
-            },
+            "data.tracker.status": FUNDING_ALLOCATION_STATUS.COMPLETED,
+            "data.tracker.withdrawnAt": Timestamp.now(),
           })) as FundsAllocation;
 
           await createEvent({
@@ -172,11 +168,8 @@ export const withdrawFundsFromSellerToBankCb = async () => {
             "Seller not validated"
           ) {
             (await proposalsDb.update(proposalId, {
-              data: {
-                tracker: {
-                  status: FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL,
-                },
-              },
+              "data.tracker.status":
+                FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL,
             })) as FundsAllocation;
           }
 
@@ -204,11 +197,8 @@ export const withdrawFundsFromSellerToBankCb = async () => {
         { proposal }
       );
       (await proposalsDb.update(proposalId, {
-        data: {
-          tracker: {
-            status: FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL,
-          },
-        },
+        "data.tracker.status":
+          FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL,
       })) as FundsAllocation;
     }
   }

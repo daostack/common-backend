@@ -1,29 +1,15 @@
 import { v4 } from "uuid";
-import { Timestamp, Transaction } from "firebase-admin/firestore";
+import { Timestamp } from "firebase-admin/firestore";
 
-import { db } from "../index";
+import { DbOperationConfig, DbOperationType, db, setOperation } from "../index";
 import { COLLECTIONS } from "../../shared/enums";
 import { IEvent, BaseEntity } from "../../shared/interfaces";
 
 export const eventCollection = db.collection(COLLECTIONS.Events);
 
-export const createEvent = async (doc: Omit<IEvent, keyof BaseEntity>) => {
-  const eventDoc: IEvent = {
-    ...doc,
-    id: v4(),
-
-    createdAt: Timestamp.fromDate(new Date()),
-    updatedAt: Timestamp.fromDate(new Date()),
-  };
-
-  await eventCollection.doc(eventDoc.id).set(eventDoc);
-
-  return eventDoc;
-};
-
-export const createEventTransactional = async (
+export const createEvent = async (
   doc: Omit<IEvent, keyof BaseEntity>,
-  transaction: Transaction
+  dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
 ) => {
   const eventDoc: IEvent = {
     ...doc,
@@ -33,5 +19,7 @@ export const createEventTransactional = async (
     updatedAt: Timestamp.fromDate(new Date()),
   };
 
-  return transaction.set(eventCollection.doc(eventDoc.id), eventDoc);
+  await setOperation(dbConfig, eventCollection.doc(eventDoc.id), eventDoc);
+
+  return eventDoc;
 };

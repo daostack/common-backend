@@ -30,11 +30,7 @@ export const onVoteChange = async (
           transaction,
         } as const;
 
-        const proposal = await proposalsDb.transactional.get(
-          transaction,
-          proposalId,
-          true
-        );
+        const proposal = await proposalsDb.get(proposalId, true, dbConfig);
 
         if (proposal.state !== PROPOSAL_STATE.VOTING)
           throw new CommonError(
@@ -46,9 +42,10 @@ export const onVoteChange = async (
           { transaction, proposalId, voteId },
           true
         );
-        const common = await commonsDb.transactional.get(
-          { transaction, commonId: proposal.data.args.commonId },
-          true
+        const common = await commonsDb.get(
+          proposal.data.args.commonId,
+          true,
+          dbConfig
         );
         const governance = await governanceDb.get(
           { commonId: proposal.data.args.commonId },
@@ -80,20 +77,20 @@ export const onVoteChange = async (
             "All potential voters voted, setting voting duration to end now",
             { proposal }
           );
-          return await proposalsDb.transactional.update(
-            transaction,
+          return await proposalsDb.update(
             proposal.id,
             {
-              data: { votingExpiresOn: Timestamp.now() },
+              "data.votingExpiresOn": Timestamp.now(),
               votes,
-            }
+            },
+            dbConfig
           );
         }
 
-        const proposalUpdate = await proposalsDb.transactional.update(
-          transaction,
+        const proposalUpdate = await proposalsDb.update(
           proposal.id,
-          { votes }
+          { votes },
+          dbConfig
         );
 
         try {

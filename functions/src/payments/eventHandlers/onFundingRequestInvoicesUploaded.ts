@@ -10,11 +10,7 @@ export const onFundingRequestInvoicesUploaded = async (
 ) => {
   if (event.objectId) {
     const proposal = await proposalsDb.update(event.objectId, {
-      data: {
-        tracker: {
-          status: FUNDING_ALLOCATION_STATUS.PENDING_INVOICE_APPROVAL,
-        },
-      },
+      "data.tracker.status": FUNDING_ALLOCATION_STATUS.PENDING_INVOICE_APPROVAL,
     });
     logger.notice({
       proposalId: event.objectId,

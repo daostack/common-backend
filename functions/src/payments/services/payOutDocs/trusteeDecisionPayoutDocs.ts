@@ -18,12 +18,8 @@ export const trusteeDecisionPayoutDocs = async ({
 }: ITrusteeDecision) => {
   if (approved) {
     const proposal = await proposalsDb.update(proposalId, {
-      data: {
-        tracker: {
-          status: FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL,
-          trusteeApprovedAt: Timestamp.now(),
-        },
-      },
+      "data.tracker.status": FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL,
+      "data.tracker.trusteeApprovedAt": Timestamp.now(),
     });
 
     await createEvent({

@@ -6,16 +6,10 @@ export const deletePayoutDocs = async (
   rejectionReason: string | null
 ) => {
   return await proposalsDb.update(proposalId, {
-    data: {
-      tracker: {
-        status: FUNDING_ALLOCATION_STATUS.PENDING_INVOICE_UPLOAD,
-      },
-      legal: {
-        payoutDocs: [],
-        payoutDocsUserComment: null,
-        totalInvoicesAmount: null,
-        payoutDocsRejectionReason: rejectionReason,
-      },
-    },
+    "data.tracker.status": FUNDING_ALLOCATION_STATUS.PENDING_INVOICE_UPLOAD,
+    "data.legal.payoutDocs": [],
+    "data.legal.payoutDocsUserComment": null,
+    "data.legal.totalInvoicesAmount": null,
+    "data.legal.payoutDocsRejectionReason": rejectionReason,
   });
 };

@@ -1,9 +1,5 @@
 import { db } from "../../../settings";
-import {
-  DbOperationType,
-  createEventTransactional,
-  genericWhere,
-} from "../../../util";
+import { DbOperationType, createEvent, genericWhere } from "../../../util";
 import { EVENT_TYPES, PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums";
 import { resetVoteForUserOnProposals } from "./resetVoteForUserOnProposals";
 import { commonsDb } from "../../../commons/db/common";
@@ -39,10 +35,7 @@ export const assignCircleToMemberAction = async (
   } as const;
 
   const common = validateGov(
-    await commonsDb.transactional.get(
-      { transaction, commonId: commonId },
-      true
-    ),
+    await commonsDb.get(commonId, true, dbConfig),
     true
   );
 
@@ -77,13 +70,13 @@ export const assignCircleToMemberAction = async (
     if (proposalsVotedOn.length) {
       await Promise.all(
         proposalsVotedOn.map(async ({ countdownProposal, vote }) => {
-          await createEventTransactional(
+          await createEvent(
             {
               type: EVENT_TYPES.PROCESS_VOTE,
               objectIds: [vote.id, countdownProposal.id],
               userId: vote.voterId,
             },
-            transaction
+            dbConfig
           );
         })
       );
@@ -124,10 +117,15 @@ export const executeAssignCircleToMemberProposal = async (
 
   try {
     await db.runTransaction(async (transaction) => {
-      const proposal = (await proposalsDb.transactional.get(
+      const dbConfig = {
+        type: DbOperationType.Transaction,
         transaction,
+      } as const;
+
+      const proposal = (await proposalsDb.get(
         proposalId,
-        true
+        true,
+        dbConfig
       )) as AssignCircle;
 
       const {
@@ -146,17 +144,21 @@ export const executeAssignCircleToMemberProposal = async (
 
       await assignCircleToMemberAction(args, transaction, proposalId);
 
-      await proposalsDb.transactional.update(transaction, proposal.id, {
-        state: PROPOSAL_STATE.COMPLETED,
-      });
+      await proposalsDb.update(
+        proposal.id,
+        {
+          state: PROPOSAL_STATE.COMPLETED,
+        },
+        dbConfig
+      );
 
-      await createEventTransactional(
+      await createEvent(
         {
           type: EVENT_TYPES.ASSIGN_CIRCLE_PROPOSAL_COMPLETED,
           objectId: args.commonId,
           userId: proposal.data.args.proposerId,
         },
-        transaction
+        dbConfig
       );
     });
   } catch (e) {
