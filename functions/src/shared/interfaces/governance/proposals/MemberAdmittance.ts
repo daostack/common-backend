@@ -7,7 +7,9 @@ export interface MemberAdmittance extends BaseProposal {
   data: {
     votingExpiresOn: Timestamp | null;
     discussionExpiresOn: Timestamp | null;
-    args: MemberAdmittanceArgs;
+    args: Omit<MemberAdmittanceArgs, "circleVisibility"> & {
+      circleVisibilityByCommon: Record<string, string[]>;
+    };
     paymentId?: string;
   };
   type: PROPOSALS.MEMBER_ADMITTANCE;

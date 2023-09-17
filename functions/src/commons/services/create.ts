@@ -61,6 +61,7 @@ export const create = async (payload: CreateCommonPayload) => {
       score: 0,
 
       directParent: null,
+      hasPublicItems: false
     });
 
     const govTemplate = getGovernanceMVPTemplate();

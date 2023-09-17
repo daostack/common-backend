@@ -7,7 +7,9 @@ export interface AssignCircle extends BaseProposal {
   data: {
     votingExpiresOn: Timestamp | null;
     discussionExpiresOn: Timestamp | null;
-    args: AssignCircleArgs;
+    args: Omit<AssignCircleArgs, "circleVisibility"> & {
+      circleVisibilityByCommon: Record<string, string[]>;
+    };
   };
   type: PROPOSALS.ASSIGN_CIRCLE;
 }

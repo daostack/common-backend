@@ -71,7 +71,7 @@ export interface Discussion extends BaseEntity, SoftDeleteEntity {
    * If array is empty, everyone in common can view.
    * If discussion is attached to a proposal, this field is null.
    */
-  circleVisibility: string[] | null;
+  circleVisibilityByCommon: Record<string, string[]> | null;
 
   hiddenMessageCount?: FieldValue;
 

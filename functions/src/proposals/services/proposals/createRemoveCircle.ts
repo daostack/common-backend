@@ -88,7 +88,9 @@ export const createRemoveCircle = async (payload: RemoveCircleArgs) => {
           files,
           links,
           circleId,
-          circleVisibility,
+          circleVisibilityByCommon: {
+            [commonId]: circleVisibility,
+          },
         },
       },
       type: PROPOSALS.REMOVE_CIRCLE,

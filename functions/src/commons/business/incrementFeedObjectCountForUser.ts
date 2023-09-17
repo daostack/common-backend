@@ -17,6 +17,7 @@ import {
 } from "../../shared/interfaces";
 import { incrementMemberStreamCounts } from "./incrementMemberStreamCounts";
 import { db } from "../../settings";
+import { DbOperationType } from "../../util";
 
 export const incrementFeedObjectCountForUsers = async (
   discussionMessageId: string
@@ -82,21 +83,29 @@ async function increaseFeedObjectAndInboxCounts(
     discussionMessage.ownerType === DiscussionMessageOwnerType.User &&
     member.userId === discussionMessage.ownerId;
 
+  const feedObjectUserUnique = await commonFeedObjectUserUniqueDb.get(
+    commonFeedObject.id,
+    member.userId,
+    discussion.commonId,
+    false
+  );
+
   if (isMessageOwner) {
-    await commonFeedObjectUserUniqueDb.update(
-      {
-        count: 0,
-        lastSeen: {
-          id: discussionMessage.id,
-          type: LastSeenEntity.DiscussionMessage,
-        },
-        seenOnce: true,
-        seen: true,
-      },
-      commonFeedObject.id,
-      member.userId,
-      discussion.commonId
-    );
+    if (feedObjectUserUnique) {
+      await commonFeedObjectUserUniqueDb.update(
+        discussion.commonId,
+        feedObjectUserUnique.id,
+        {
+          count: 0,
+          lastSeen: {
+            id: discussionMessage.id,
+            type: LastSeenEntity.DiscussionMessage,
+          },
+          seenOnce: true,
+          seen: true,
+        }
+      );
+    }
 
     if (feedItemFollow) {
       await feedItemFollowsDb.update(
@@ -116,13 +125,6 @@ async function increaseFeedObjectAndInboxCounts(
 
     return;
   }
-
-  const feedObjectUserUnique = await commonFeedObjectUserUniqueDb.get(
-    commonFeedObject.id,
-    member.userId,
-    discussion.commonId,
-    false
-  );
 
   if (!feedObjectUserUnique) {
     await commonFeedObjectUserUniqueDb.add(
@@ -161,12 +163,11 @@ async function increaseFeedObjectAndInboxCounts(
       )
     ) {
       await commonFeedObjectUserUniqueDb.update(
+        discussion.commonId,
+        feedObjectUserUnique.id,
         {
           count: feedObjectUserUnique.count + 1,
-        },
-        commonFeedObject.id,
-        member.userId,
-        discussion.commonId
+        }
       );
 
       await userDb.update(member.userId, {
@@ -192,13 +193,17 @@ async function updateMemberStreamCountsOnNewMessage(
     userId === discussionMessage.ownerId;
 
   await db.runTransaction(async (transaction) => {
-    const member = await CommonMembersSubcollectionDb.transactional.get(
+    const dbConfig = {
+      transaction,
+      type: DbOperationType.Transaction,
+    } as const;
+    const member = await CommonMembersSubcollectionDb.get(
       {
         commonId,
         userId,
-        transaction,
       },
-      true
+      true,
+      dbConfig
     );
     const streamUnreadCount =
       (member.unreadCountByStream || {})[commonFeedObject.id] || 0;
@@ -223,7 +228,7 @@ async function updateMemberStreamCountsOnNewMessage(
         messageUnreadCountIncrement,
         commonFeedObjectId: commonFeedObject.id,
       },
-      transaction
+      dbConfig
     );
   });
 }

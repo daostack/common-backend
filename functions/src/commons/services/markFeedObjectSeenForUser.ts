@@ -11,6 +11,7 @@ import { getInboxCounter } from "../../users/business/getInboxCounter";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { incrementMemberStreamCounts } from "../business/incrementMemberStreamCounts";
 import { db } from "../../settings";
+import { DbOperationType } from "../../util";
 
 export const markFeedObjectSeenForUser = async ({
   feedObjectId,
@@ -76,6 +77,8 @@ export const markFeedObjectSeenForUser = async ({
       )
     ) {
       await commonFeedObjectUserUniqueDb.update(
+        commonId,
+        feedObjectUserUnique.id,
         {
           lastSeen: {
             id: lastSeenId,
@@ -85,26 +88,24 @@ export const markFeedObjectSeenForUser = async ({
           count: 0,
           seenOnce: true,
           seen: true,
-        },
-        feedObjectId,
-        userId,
-        commonId
+        }
       );
     }
   } else if (isNil(feedObjectUserUnique?.lastSeen)) {
     await commonFeedObjectUserUniqueDb.update(
+      commonId,
+      feedObjectUserUnique.id,
       {
         count: 0,
         seenOnce: true,
         lastSeenAt,
         seen: true,
-      },
-      feedObjectId,
-      userId,
-      commonId
+      }
     );
   } else if (!isNil(lastSeenId) && !isNil(type)) {
     await commonFeedObjectUserUniqueDb.update(
+      commonId,
+      feedObjectUserUnique.id,
       {
         lastSeen: {
           id: lastSeenId,
@@ -114,21 +115,17 @@ export const markFeedObjectSeenForUser = async ({
         count: 0,
         seenOnce: true,
         seen: true,
-      },
-      feedObjectId,
-      userId,
-      commonId
+      }
     );
   } else {
     await commonFeedObjectUserUniqueDb.update(
+      commonId,
+      feedObjectUserUnique.id,
       {
         lastSeenAt,
         seenOnce: true,
         seen: true,
-      },
-      feedObjectId,
-      userId,
-      commonId
+      }
     );
   }
 
@@ -145,13 +142,17 @@ async function decreaseStreamCount(
   commonFeedObject: CommonFeedObject
 ) {
   await db.runTransaction(async (transaction) => {
-    const member = await CommonMembersSubcollectionDb.transactional.get(
+    const dbConfig = {
+      transaction,
+      type: DbOperationType.Transaction,
+    } as const;
+    const member = await CommonMembersSubcollectionDb.get(
       {
         commonId,
         userId,
-        transaction,
       },
-      false
+      false,
+      dbConfig
     );
     if (!member) {
       return;
@@ -170,7 +171,7 @@ async function decreaseStreamCount(
         messageUnreadCountIncrement,
         commonFeedObjectId: commonFeedObject.id,
       },
-      transaction
+      dbConfig
     );
   });
 }

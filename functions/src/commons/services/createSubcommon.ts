@@ -65,6 +65,7 @@ export const createSubcommon = async (payload: CreateSubCommonPayload) => {
       commonId,
       circleId,
     },
+    hasPublicItems: false,
     rootCommonId,
   });
 

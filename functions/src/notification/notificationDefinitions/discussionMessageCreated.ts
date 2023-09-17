@@ -17,8 +17,6 @@ import {
 import { userDb } from "../../users/db";
 import { db } from "../../settings";
 import { COLLECTIONS, SUBCOLLECTIONS } from "../../shared/enums";
-import { Url } from "../../shared/schemas";
-import { Timestamp } from "firebase-admin/firestore";
 
 export interface DiscussionMessageNotificationData {
   sender?: User;
@@ -124,29 +122,24 @@ export const discussionMessageCreated: NotificationDefinition = {
     commonData,
     path,
     discussionMessage,
-  }: DiscussionMessageNotificationData): Promise<{
-    senderName: string;
-    title: string;
-    body: string;
-    createdAt: Timestamp;
-    avatar: Url;
-    mentions: string[];
-    isReply: boolean;
-    hasImage: boolean;
-    hasFile: boolean;
-    path: string;
-  }> => ({
-    senderName: !isNil(sender) ? getUserFullName(sender) : "",
-    title: commonData.name,
-    body: discussionMessage.text,
-    createdAt: discussionMessage.createdAt,
-    avatar: sender?.photoURL,
-    mentions: discussionMessage.mentions,
-    isReply: !isNil(discussionMessage.parentId),
-    hasImage: !!discussionMessage.images?.length,
-    hasFile: !!discussionMessage.files?.length,
-    path,
-  }),
+    discussion,
+  }: DiscussionMessageNotificationData) => {
+    const senderName = !isNil(sender) ? getUserFullName(sender) : "";
+    return {
+      senderName,
+      title: commonData.name,
+      body: `${
+        senderName ? `${senderName} @ ${discussion.title}` : discussion.title
+      }: ${discussionMessage.text}`,
+      createdAt: discussionMessage.createdAt,
+      avatar: sender?.photoURL,
+      mentions: discussionMessage.mentions,
+      isReply: !isNil(discussionMessage.parentId),
+      hasImage: !!discussionMessage.images?.length,
+      hasFile: !!discussionMessage.files?.length,
+      path,
+    };
+  },
   fcmMessage: async ({
     commonData,
     discussionMessageText,
@@ -185,12 +178,12 @@ export const discussionMessageCreated: NotificationDefinition = {
         .get()
     ).docs.map((doc) => doc.data().userId);
 
-    const discussionOwner = discussion?.ownerId;
     const userSet = new Set(discussionFollowers);
-    userSet.delete(discussionOwner);
 
     if (discussionMessage.ownerType === DiscussionMessageOwnerType.System) {
       userSet.delete(discussionMessage.systemMessageData.userId);
+    } else {
+      userSet.delete(discussionMessage.ownerId);
     }
 
     return [...userSet];

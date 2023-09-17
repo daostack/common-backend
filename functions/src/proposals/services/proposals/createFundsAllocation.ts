@@ -152,7 +152,9 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
           files,
           links,
           to,
-          circleVisibility,
+          circleVisibilityByCommon: {
+            [commonId]: circleVisibility,
+          },
           ...(subcommonId &&
             to === ALLOCATE_FUNDS_TO.subcommon && { subcommonId }),
           ...(otherMemberId &&

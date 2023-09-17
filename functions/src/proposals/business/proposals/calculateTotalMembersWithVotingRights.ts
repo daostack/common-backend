@@ -30,10 +30,13 @@ export const calculateTotalMembersWithVotingRights = async (
 
     const commonMembersRef =
       commonMembers ||
-      (await CommonMembersSubcollectionDb.transactional.getMany({
-        commonId,
-        transaction,
-      }));
+      (await CommonMembersSubcollectionDb.getMany(
+        {
+          commonId,
+        },
+        true,
+        dbConfig
+      ));
 
     let proposalWeights: Weight[];
 

@@ -49,7 +49,9 @@ export const createSurvey = async (payload: SurveyArgs) => {
           images,
           files,
           links,
-          circleVisibility,
+          circleVisibilityByCommon: {
+            [commonId]: circleVisibility,
+          },
         },
       },
       local,

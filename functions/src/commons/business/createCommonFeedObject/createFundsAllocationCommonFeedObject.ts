@@ -27,7 +27,7 @@ export const createFundsAllocationCommonFeedObject = async (
         id,
         discussionId,
       },
-      circleVisibility: discussion.circleVisibility || [],
+      circleVisibility: discussion.circleVisibilityByCommon?.[commonId] || [],
     },
     commonId
   );

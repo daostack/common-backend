@@ -5,7 +5,7 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
   return {
     circles: [
       {
-        name: "Follower",
+        name: "Member",
         allowedActions: {
           CONTRIBUTE: true,
           RECEIVE_FUNDS: true,
@@ -252,7 +252,9 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
         limitations: {},
       },
     },
-    discussions: {},
+    discussions: {
+      defaultVisibility: 0,
+    },
     autoFollow: false,
   };
 };
