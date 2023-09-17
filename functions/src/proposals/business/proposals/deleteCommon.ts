@@ -117,9 +117,32 @@ export const deleteCommon = async (proposalId: string) => {
       ).docs.map((doc) => doc.ref);
 
       await Promise.all([
-        ...feedItemFollows.map((ref) => ref.delete()),
+        ...feedItemFollows.map(async (ref) => {
+          const feedItemFollowsIndexes = (
+            await db
+              .collectionGroup(SUBCOLLECTIONS.FeedItemFollowsIndex)
+              .where("id", "==", ref.id)
+              .get()
+          ).docs;
+
+          await Promise.all(
+            feedItemFollowsIndexes.map((doc) => doc.ref.delete())
+          );
+
+          ref.delete();
+        }),
+        ...inboxItems.map(async (ref) => {
+          const inboxIndex = (
+            await db
+              .collectionGroup(SUBCOLLECTIONS.InboxIndex)
+              .where("id", "==", ref.id)
+              .get()
+          ).docs;
+
+          await Promise.all(inboxIndex.map((doc) => doc.ref.delete()));
+          ref.delete();
+        }),
         ...feedObjectUserUnique.map((ref) => ref.delete()),
-        ...inboxItems.map((ref) => ref.delete()),
       ]);
 
       await commonsDb.transactional.update(
