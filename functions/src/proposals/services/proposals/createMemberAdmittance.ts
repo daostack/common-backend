@@ -131,7 +131,9 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
           links,
           feeMonthly,
           feeOneTime,
-          circleVisibility,
+          circleVisibilityByCommon: {
+            [commonId]: circleVisibility,
+          },
         },
       },
       local: {

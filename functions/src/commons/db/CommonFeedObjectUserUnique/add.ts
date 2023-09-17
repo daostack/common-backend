@@ -5,22 +5,31 @@ import {
   CommonFeedObjectUserUnique,
 } from "../../../shared/interfaces";
 import { CommonFeedObjectUserUniqueSubcollection } from "./CommonFeedObjectUserUniqueSubcollection";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  setOperation,
+  whereOperation,
+} from "../../../util";
 
 export const add = async (
   commonFeedObjectUserUnique: Omit<
     CommonFeedObjectUserUnique,
     "commonId" | keyof Omit<BaseEntity, "createdAt">
   >,
-  commonId: string
+  commonId: string,
+  dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
 ) => {
   if (!commonId) return undefined;
 
   const existingObjects =
     (
-      await CommonFeedObjectUserUniqueSubcollection(commonId)
-        .where("feedObjectId", "==", commonFeedObjectUserUnique.feedObjectId)
-        .where("userId", "==", commonFeedObjectUserUnique.userId)
-        .get()
+      await whereOperation(
+        dbConfig,
+        CommonFeedObjectUserUniqueSubcollection(commonId)
+          .where("feedObjectId", "==", commonFeedObjectUserUnique.feedObjectId)
+          .where("userId", "==", commonFeedObjectUserUnique.userId)
+      )
     ).docs || [];
   if (existingObjects[0]) return existingObjects[0].data();
 
@@ -34,9 +43,11 @@ export const add = async (
     commonId,
   };
 
-  await CommonFeedObjectUserUniqueSubcollection(commonId)
-    .doc(id)
-    .set(commonFeedObjectUserUniqueDoc);
+  await setOperation(
+    dbConfig,
+    CommonFeedObjectUserUniqueSubcollection(commonId).doc(id),
+    commonFeedObjectUserUniqueDoc
+  );
 
   return commonFeedObjectUserUniqueDoc;
 };

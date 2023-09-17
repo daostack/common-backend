@@ -7,7 +7,9 @@ export interface DeleteCommon extends BaseProposal {
   data: {
     votingExpiresOn: Timestamp | null;
     discussionExpiresOn: Timestamp | null;
-    args: DeleteCommonArgs;
+    args: Omit<DeleteCommonArgs, "circleVisibility"> & {
+      circleVisibilityByCommon: Record<string, string[]>;
+    };
   };
   type: PROPOSALS.DELETE_COMMON;
 }

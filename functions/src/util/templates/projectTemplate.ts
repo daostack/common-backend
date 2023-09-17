@@ -5,7 +5,7 @@ export const getProjectTemplate = (): GovernanceTemplate => {
   return {
     circles: [
       {
-        name: "Follower",
+        name: "Member",
         allowedActions: {
           CONTRIBUTE: true,
           RECEIVE_FUNDS: true,
@@ -105,6 +105,10 @@ export const getProjectTemplate = (): GovernanceTemplate => {
           PIN_OR_UNPIN_FEED_ITEMS: true,
           INVITE_TO_CIRCLE: true,
           LEAVE_CIRCLE: true,
+          MOVE_TO_HERE: true,
+          LINK_TO_HERE: true,
+          MOVE_FROM_HERE: true,
+          LINK_FROM_HERE: true,
         },
         allowedProposals: {
           ASSIGN_CIRCLE: [1, 2],
@@ -171,6 +175,10 @@ export const getProjectTemplate = (): GovernanceTemplate => {
       PIN_OR_UNPIN_FEED_ITEMS: true,
       CREATE_SUBCOMMON: true,
       LEAVE_CIRCLE: true,
+      MOVE_TO_HERE: true,
+      LINK_TO_HERE: true,
+      MOVE_FROM_HERE: true,
+      LINK_FROM_HERE: true,
     },
     proposals: {
       FUNDS_ALLOCATION: {
@@ -216,7 +224,9 @@ export const getProjectTemplate = (): GovernanceTemplate => {
         limitations: {},
       },
     },
-    discussions: {},
+    discussions: {
+      defaultVisibility: 0,
+    },
     autoFollow: false,
   };
 };

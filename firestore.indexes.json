@@ -629,6 +629,28 @@
           "order": "ASCENDING"
         }
       ]
+    },
+    {
+      "collectionGroup": "commonFeed",
+      "queryScope": "COLLECTION_GROUP",
+      "fields": [
+        {
+          "fieldPath": "isDeleted",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "commonId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "circleVisibility",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "id",
+          "order": "ASCENDING"
+        }
+      ]
     }
   ],
   "fieldOverrides": [
@@ -676,7 +698,7 @@
           "queryScope": "COLLECTION_GROUP"
         }
       ]
-    },
+    }, 
     {
       "collectionGroup": "feedItemFollows",
       "fieldPath": "feedItemId",

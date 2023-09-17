@@ -27,7 +27,10 @@ export const follow = async (
         return;
       }
 
-      return await commonsServices.follow(validated);
+      return await commonsServices.follow({
+        commonId,
+        commonMember,
+      });
     },
     {
       req,

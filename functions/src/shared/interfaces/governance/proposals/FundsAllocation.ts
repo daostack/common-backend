@@ -8,7 +8,9 @@ export interface FundsAllocation extends BaseProposal {
   data: {
     votingExpiresOn: Timestamp | null;
     discussionExpiresOn: Timestamp | null;
-    args: FundsAllocationArgs;
+    args: Omit<FundsAllocationArgs, "circleVisibility"> & {
+      circleVisibilityByCommon: Record<string, string[]>;
+    };
     legal: {
       payoutDocs: DocInfo[];
 

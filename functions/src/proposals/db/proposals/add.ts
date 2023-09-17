@@ -21,21 +21,25 @@ export type OmittedConstantProposalKeys = Omit<
 
 export const addProposal = async (proposal: OmittedConstantProposalKeys) => {
   const id = v4();
-
+  const commonId = proposal.data.args.commonId;
   const totalMembersWithVotingRight =
-    await calculateTotalMembersWithVotingRights(
-      proposal,
-      proposal.data.args.commonId
-    );
+    await calculateTotalMembersWithVotingRights(proposal, commonId);
 
+  const circleVisibility =
+    proposal.data.args.circleVisibilityByCommon?.[commonId];
+  if (!circleVisibility) {
+    throw new Error("Circle visibility not defined");
+  }
   const discussion = await discussionDb.addDiscussion({
     title: proposal.data.args.title,
     message: proposal.data.args.description,
     ownerId: proposal.data.args.proposerId,
-    commonId: proposal.data.args.commonId,
+    commonId,
     files: proposal.data.args.files,
     images: proposal.data.args.images,
-    circleVisibility: proposal.data.args.circleVisibility,
+    circleVisibilityByCommon: {
+      [commonId]: circleVisibility,
+    },
     proposalId: id,
   });
 

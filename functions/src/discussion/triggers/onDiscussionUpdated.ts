@@ -68,7 +68,7 @@ export const onDiscussionUpdated = functions
 
     const feedItem = await commonFeedDb.get(
       {
-        id: currDiscussion?.proposalId || currDiscussion.id,
+        id: currDiscussion.proposalId || currDiscussion.id,
         commonId: currDiscussion.commonId,
       },
       false
@@ -84,7 +84,10 @@ export const onDiscussionUpdated = functions
       if (shouldUpdateLastMessage && messageContent) {
         await commonFeedDb.update(
           {
-            circleVisibility: currDiscussion?.circleVisibility || [],
+            circleVisibility:
+              currDiscussion?.circleVisibilityByCommon?.[
+                currDiscussion.commonId
+              ] || [],
             data: {
               lastMessage: messageContent,
               hasImages: !!lastMessage?.images?.length,

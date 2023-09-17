@@ -1,4 +1,9 @@
 import { CommonFeedObjectUserUnique } from "../../../shared/interfaces";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  whereOperation,
+} from "../../../util";
 import { NotFoundError } from "../../../util/errors";
 import { CommonFeedObjectUserUniqueSubcollection } from "./CommonFeedObjectUserUniqueSubcollection";
 
@@ -10,29 +15,31 @@ async function get(
   id: string,
   userId: string,
   commonId: string,
-  throws: true
+  throws: true,
+  dbConfig?: DbOperationConfig
 ): Promise<CommonFeedObjectUserUnique | never>;
 async function get(
   id: string,
   userId: string,
   commonId: string,
-  throws: false
+  throws: false,
+  dbConfig?: DbOperationConfig
 ): Promise<CommonFeedObjectUserUnique | undefined>;
 async function get(
   id: string,
   userId: string,
   commonId: string,
-  throws: boolean
+  throws: boolean,
+  dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
 ) {
-  if (!id) return undefined;
-  if (!commonId) return undefined;
-
   const uniqueFeedObjects =
     (
-      await CommonFeedObjectUserUniqueSubcollection(commonId)
-        .where("feedObjectId", "==", id)
-        .where("userId", "==", userId)
-        .get()
+      await whereOperation(
+        dbConfig,
+        CommonFeedObjectUserUniqueSubcollection(commonId)
+          .where("feedObjectId", "==", id)
+          .where("userId", "==", userId)
+      )
     ).docs || [];
 
   if (throws === true) {

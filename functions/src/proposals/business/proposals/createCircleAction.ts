@@ -13,7 +13,7 @@ import {
   AssignCircle,
   Circle,
 } from "../../../shared/interfaces";
-import { createEventTransactional } from "../../../util/db";
+import { DbOperationType, createEventTransactional } from "../../../util/db";
 import {
   findGovCircleWithIndex,
   setCircleByBinaryIndex,
@@ -48,10 +48,12 @@ export const createCircleAction = async (
     type,
   } = args;
 
-  const governance = await governanceDb.transactional.get(
-    { commonId, transaction },
-    true
-  );
+  const dbConfig = {
+    type: DbOperationType.Transaction,
+    transaction,
+  } as const;
+
+  const governance = await governanceDb.get({ commonId }, true, dbConfig);
 
   const allCircleNames = Object.values(governance.circles).map((circle) =>
     circle.name.toLowerCase()
@@ -345,23 +347,21 @@ export const createCircleAction = async (
     );
   }
 
-  const newProposals = {
-    ...(assignCircleNewCircleProposal && {
-      [PROPOSALS.ASSIGN_CIRCLE]: {
-        [newCircle.id]: assignCircleNewCircleProposal,
-      },
-    }),
-    ...(removeCircleNewCircleProposal && {
-      [PROPOSALS.REMOVE_CIRCLE]: {
-        [newCircle.id]: removeCircleNewCircleProposal,
-      },
-    }),
-  } as RecursivePartial<Proposals>;
-
-  await governanceDb.transactional.update(transaction, governance.id, {
-    circles: modifiedCircles,
-    proposals: newProposals,
-  });
+  await governanceDb.update(
+    governance.id,
+    {
+      circles: modifiedCircles,
+      ...(assignCircleNewCircleProposal && {
+        [`proposals.${PROPOSALS.ASSIGN_CIRCLE}.${newCircle.id}`]:
+          assignCircleNewCircleProposal,
+      }),
+      ...(removeCircleNewCircleProposal && {
+        [`proposals.${PROPOSALS.REMOVE_CIRCLE}.${newCircle.id}`]:
+          removeCircleNewCircleProposal,
+      }),
+    },
+    dbConfig
+  );
 
   return newCircle;
 };

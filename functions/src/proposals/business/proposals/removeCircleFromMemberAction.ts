@@ -1,5 +1,5 @@
 import { db } from "../../../settings";
-import { createEventTransactional } from "../../../util/db";
+import { DbOperationType, createEventTransactional } from "../../../util/db";
 import { EVENT_TYPES, PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums";
 import { resetVoteForUserOnProposals } from "./resetVoteForUserOnProposals";
 import { commonsDb } from "../../../commons/db/common";
@@ -34,17 +34,24 @@ export const removeCircleFromMemberAction = async (
     true
   );
 
-  const commonMember = await CommonMembersSubcollectionDb.transactional.get(
-    { transaction, commonId, userId },
-    true
+  const dbConfig = {
+    type: DbOperationType.Transaction,
+    transaction,
+  } as const;
+
+  const commonMember = await CommonMembersSubcollectionDb.get(
+    { commonId, userId },
+    true,
+    dbConfig
   );
 
   if (commonMember.circleIds.length === 1)
     throw "Unable to leave last circle, leave common instead.";
 
-  const governance = await governanceDb.transactional.get(
-    { governanceId: common?.governanceId, transaction },
-    true
+  const governance = await governanceDb.get(
+    { governanceId: common?.governanceId },
+    true,
+    dbConfig
   );
 
   findGovCircleWithIndex(governance.circles, circleId);

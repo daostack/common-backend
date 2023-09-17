@@ -8,7 +8,7 @@ export const update = async (
   governanceId: string,
   userId: string
 ) => {
-  const updatedGovernance = await governanceDb.updateExisting(
+  const updatedGovernance = await governanceDb.update(
     governanceId,
     change
   );
