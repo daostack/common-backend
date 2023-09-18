@@ -16,6 +16,8 @@ export async function processEventWithLease(eventRef: DocumentReference) {
 
     if (data.lease && Timestamp.now() < data.lease.expiresAt) {
       throw new Error("Lease already taken, try later.");
+    } else if (data.lease?.status === "success") {
+      throw new Error("Lease already completed");
     }
 
     transaction.update(eventRef, {
@@ -24,5 +26,25 @@ export async function processEventWithLease(eventRef: DocumentReference) {
     });
 
     return data;
+  });
+}
+
+export async function completeEventLease(eventRef: DocumentReference) {
+  return db.runTransaction(async (transaction) => {
+    const eventDoc = await transaction.get(eventRef);
+
+    if (!eventDoc.exists) {
+      throw new Error("Event does not exist");
+    }
+
+    const data = eventDoc.data() as IEvent;
+
+    if (!data.lease) {
+      throw new Error("Event does not have a lease");
+    }
+
+    transaction.update(eventRef, {
+      "lease.status": "success",
+    });
   });
 }

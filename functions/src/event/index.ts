@@ -4,7 +4,10 @@ import { processEvent } from "./processEvent";
 import { processEventForEmail } from "../notification/business";
 import { onDocumentCreated } from "firebase-functions/v2/firestore";
 import { processEventForNotification } from "../notification/business/processEventForNotification";
-import { processEventWithLease } from "./utils/processWithLease";
+import {
+  completeEventLease,
+  processEventWithLease,
+} from "./utils/processWithLease";
 
 export const eventSub = onDocumentCreated(
   `${COLLECTIONS.Events}/{eventId}`,
@@ -51,5 +54,6 @@ export const eventSub = onDocumentCreated(
       }
 
       await Promise.allSettled(promises);
+      await completeEventLease(eventRef);
     })
 );
