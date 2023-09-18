@@ -3,7 +3,7 @@ import { generateCirclesDataForCommonMember } from "../../../commons/business/ge
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers";
 import { governanceDb } from "../../../governance/db";
 import { db } from "../../../settings";
-import { EVENT_TYPES } from "../../../shared/enums";
+import { EVENT_TYPES, VOTE_OUTCOME } from "../../../shared/enums";
 import { UpdateVote } from "../../../shared/schemas";
 import { DbOperationType, createEvent } from "../../../util/db";
 import { CommonError } from "../../../util/errors";
@@ -29,11 +29,7 @@ export const updateVote = async ({
       true
     );
 
-    const proposal = await proposalsDb.transactional.get(
-      transaction,
-      proposalId,
-      true
-    );
+    const proposal = await proposalsDb.get(proposalId, true, dbConfig);
 
     const commonMember = await CommonMembersSubcollectionDb.get(
       {
@@ -77,21 +73,27 @@ export const updateVote = async ({
 
     if (!vote.outcome) return;
 
-    await proposalsDb.transactional.update(transaction, proposal.id, {
-      votes: {
-        circles: {
+    await proposalsDb.update(
+      proposal.id,
+      {
+        "votes.circles": {
+          ...proposal.votes.circles,
           [circlesMap.bin]: {
+            ...proposal.votes.circles?.[circlesMap.bin],
             [vote.outcome]:
               prevCircleOutcomeCount > 0 ? prevCircleOutcomeCount - 1 : 0,
           },
         },
-        total: proposal.votes.total - 1 > 0 ? proposal.votes.total - 1 : 0,
-        [vote.outcome]:
+        "votes.total":
+          proposal.votes.total - 1 > 0 ? proposal.votes.total - 1 : 0,
+        // TS Hack to use a variable as a key
+        [`votes.${vote.outcome}` as `votes.${VOTE_OUTCOME.APPROVED}`]:
           proposal.votes[vote.outcome] - 1 > 0
             ? proposal.votes[vote.outcome] - 1
             : 0,
       },
-    });
+      dbConfig
+    );
 
     await createEvent({
       type: EVENT_TYPES.PROCESS_VOTE,

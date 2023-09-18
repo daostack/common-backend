@@ -55,11 +55,7 @@ export const beginProposalFunding = async (proposalId: string) => {
     });
 
     return await proposalsDb.update(proposal.id, {
-      data: {
-        tracker: {
-          status: FUNDING_ALLOCATION_STATUS.COMPLETED,
-        },
-      },
+      "data.tracker.status": FUNDING_ALLOCATION_STATUS.COMPLETED,
       state: PROPOSAL_STATE.COMPLETED,
     });
   }
@@ -70,11 +66,7 @@ export const beginProposalFunding = async (proposalId: string) => {
   });
 
   const updatedProposal = await proposalsDb.update(proposal.id, {
-    data: {
-      tracker: {
-        status: FUNDING_ALLOCATION_STATUS.PENDING_INVOICE_UPLOAD,
-      },
-    },
+    "data.tracker.status": FUNDING_ALLOCATION_STATUS.PENDING_INVOICE_UPLOAD,
   });
 
   logger.notice({

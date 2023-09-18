@@ -1,17 +1,31 @@
 import { CommonsCollection } from "./CommonsCollection";
 import { ArgumentError, NotFoundError } from "../../../util/errors";
-import { Transaction } from "firebase-admin/firestore";
 import { Common } from "../../../shared/interfaces";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  getOperation,
+  whereOperation,
+} from "../../../util";
 
-async function get(commonId: string, throws: true): Promise<Common | never>;
 async function get(
   commonId: string,
-  throws: false
+  throws: true,
+  dbConfig?: DbOperationConfig
+): Promise<Common | never>;
+async function get(
+  commonId: string,
+  throws: false,
+  dbConfig?: DbOperationConfig
 ): Promise<Common | undefined>;
-async function get(commonId: string, throws: boolean) {
+async function get(
+  commonId: string,
+  throws: boolean,
+  dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
+) {
   if (!commonId) throw new ArgumentError("commonId", commonId);
 
-  const common = await CommonsCollection.doc(commonId).get();
+  const common = await getOperation(dbConfig, CommonsCollection.doc(commonId));
 
   if (throws === true) {
     if (common.exists) return common.data() as Common;
@@ -24,29 +38,33 @@ async function get(commonId: string, throws: boolean) {
 async function getSubcommonByCircleId(
   parentCommonId: string,
   circleId: string,
-  throws: true
+  throws: true,
+  dbConfig?: DbOperationConfig
 ): Promise<Common | never>;
 async function getSubcommonByCircleId(
   parentCommonId: string,
   circleId: string,
-  throws: false
+  throws: false,
+  dbConfig?: DbOperationConfig
 ): Promise<Common | undefined>;
 async function getSubcommonByCircleId(
   parentCommonId: string,
   circleId: string,
-  throws: boolean
+  throws: boolean,
+  dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
 ) {
   if (!parentCommonId)
     throw new ArgumentError("parentCommonId", parentCommonId);
   if (!circleId) throw new ArgumentError("circleId", circleId);
 
-  const common = await CommonsCollection.where(
-    "directParent.commonId",
-    "==",
-    parentCommonId
-  )
-    .where("directParent.circleId", "==", circleId)
-    .get();
+  const common = await whereOperation(
+    dbConfig,
+    CommonsCollection.where(
+      "directParent.commonId",
+      "==",
+      parentCommonId
+    ).where("directParent.circleId", "==", circleId)
+  );
 
   if (throws === true) {
     if (common.docs) return common.docs[0].data() as Common;
@@ -56,35 +74,4 @@ async function getSubcommonByCircleId(
   return common.docs[0]?.data();
 }
 
-interface GetCommonTransactional {
-  transaction: Transaction;
-  commonId: string;
-}
-
-async function getCommonTransactional(
-  payload: GetCommonTransactional,
-  throws: true
-): Promise<Common | never>;
-async function getCommonTransactional(
-  payload: GetCommonTransactional,
-  throws: false
-): Promise<Common | undefined>;
-async function getCommonTransactional(
-  payload: GetCommonTransactional,
-  throws: boolean
-) {
-  const { transaction, commonId } = payload;
-
-  if (!commonId) throw new ArgumentError("commonId", commonId);
-
-  const common = await transaction.get(CommonsCollection.doc(commonId));
-
-  if (throws === true) {
-    if (common.exists) return common.data() as Common;
-    else throw new NotFoundError(commonId, "common");
-  }
-
-  return common?.data();
-}
-
-export { get, getCommonTransactional, getSubcommonByCircleId };
+export { get, getSubcommonByCircleId };

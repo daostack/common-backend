@@ -1,10 +1,5 @@
 import { Common } from "../../shared/interfaces";
-import {
-  CommonError,
-  DbOperationType,
-  createEventTransactional,
-  db,
-} from "../../util";
+import { CommonError, DbOperationType, createEvent, db } from "../../util";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { commonsDb } from "../db/common";
 import { EVENT_TYPES } from "../../shared/enums";
@@ -93,19 +88,15 @@ export const removeCommonMember = async (
 
     const memberCount = common.memberCount > 1 ? common.memberCount - 1 : 0;
 
-    await commonsDb.transactional.update(
-      transaction,
-      { memberCount },
-      common.id
-    );
+    await commonsDb.update({ memberCount }, common.id, true, dbConfig);
 
-    await createEventTransactional(
+    await createEvent(
       {
         userId: userId,
         objectId: common.id,
         type: EVENT_TYPES.COMMON_MEMBER_REMOVED,
       },
-      transaction
+      dbConfig
     );
   });
 };

@@ -17,8 +17,9 @@ export const editProposalArgs = async (
   args: EditArgsPayload
 ) => {
   return await proposalsDb.update(proposal.id, {
-    data: {
-      args,
-    },
+    "data.args.description": args.description,
+    "data.args.images": args.images,
+    "data.args.links": args.links,
+    "data.args.files": args.files,
   });
 };

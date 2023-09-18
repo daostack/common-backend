@@ -1,4 +1,10 @@
 import { CommonFeedObject, FeedObjectTypes } from "../../../shared/interfaces";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  getOperation,
+  whereOperation,
+} from "../../../util";
 import { NotFoundError } from "../../../util/errors";
 import { CommonFeedSubcollection } from "./CommonFeedSubcollection";
 
@@ -13,13 +19,19 @@ type GetArgs = {
 };
 async function get(
   args: GetArgs,
-  throws: true
+  throws: true,
+  dbConfig?: DbOperationConfig
 ): Promise<CommonFeedObject | never>;
 async function get(
   args: GetArgs,
-  throws: false
+  throws: false,
+  dbConfig?: DbOperationConfig
 ): Promise<CommonFeedObject | undefined>;
-async function get(args: GetArgs, throws: boolean) {
+async function get(
+  args: GetArgs,
+  throws: boolean,
+  dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
+) {
   const { id, commonId, type } = args;
   if (!id) return undefined;
   if (!commonId) return undefined;
@@ -32,7 +44,7 @@ async function get(args: GetArgs, throws: boolean) {
     query = query.where("data.type", "==", type);
   }
 
-  const commonFeedObject = (await query.get()).docs || [];
+  const commonFeedObject = (await whereOperation(dbConfig, query)).docs || [];
 
   if (throws === true) {
     if (commonFeedObject[0])
@@ -50,20 +62,28 @@ async function get(args: GetArgs, throws: boolean) {
 async function getByObjectId(
   id: string,
   commonId: string,
-  throws: true
+  throws: true,
+  dbConfig?: DbOperationConfig
 ): Promise<CommonFeedObject | never>;
 async function getByObjectId(
   id: string,
   commonId: string,
-  throws: false
+  throws: false,
+  dbConfig?: DbOperationConfig
 ): Promise<CommonFeedObject | undefined>;
-async function getByObjectId(id: string, commonId: string, throws: boolean) {
+async function getByObjectId(
+  id: string,
+  commonId: string,
+  throws: boolean,
+  dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
+) {
   if (!id) return undefined;
   if (!commonId) return undefined;
 
-  const commonFeedObjectSnap = await CommonFeedSubcollection(commonId)
-    .doc(id)
-    .get();
+  const commonFeedObjectSnap = await getOperation(
+    dbConfig,
+    CommonFeedSubcollection(commonId).doc(id)
+  );
 
   const commonFeedObject = commonFeedObjectSnap.data();
 
@@ -78,24 +98,28 @@ async function getByObjectId(id: string, commonId: string, throws: boolean) {
 async function unsafe_getByObjectId(
   id: string,
   commonId: string,
-  throws: true
+  throws: true,
+  dbConfig?: DbOperationConfig
 ): Promise<CommonFeedObject | never>;
 async function unsafe_getByObjectId(
   id: string,
   commonId: string,
-  throws: false
+  throws: false,
+  dbConfig?: DbOperationConfig
 ): Promise<CommonFeedObject | undefined>;
 async function unsafe_getByObjectId(
   id: string,
   commonId: string,
-  throws: boolean
+  throws: boolean,
+  dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
 ) {
   if (!id) return undefined;
   if (!commonId) return undefined;
 
-  const commonFeedObjectSnap = await CommonFeedSubcollection(commonId)
-    .doc(id)
-    .get();
+  const commonFeedObjectSnap = await getOperation(
+    dbConfig,
+    CommonFeedSubcollection(commonId).doc(id)
+  );
 
   if (!commonFeedObjectSnap.exists) {
     if (throws === true) throw new NotFoundError(id, "CommonFeedObject");

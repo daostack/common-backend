@@ -92,11 +92,7 @@ export const onFundingRequestTrusteeApproved = async (
       data: { fundsAllocationProposal },
     });
     await proposalsDb.update(event.objectId, {
-      data: {
-        tracker: {
-          status: FUNDING_ALLOCATION_STATUS.PENDING_BANK_WITHDRAWAL,
-        },
-      },
+      "data.tracker.status": FUNDING_ALLOCATION_STATUS.PENDING_BANK_WITHDRAWAL,
     });
   }
 };

@@ -1,9 +1,5 @@
 import { ItemType } from "../../shared/types";
-import {
-  Proposal,
-  Discussion,
-  DiscussionMessage,
-} from "../../shared/interfaces";
+import { Discussion, DiscussionMessage } from "../../shared/interfaces";
 import { discussionDb, discussionMessageDb } from "../../discussion/db";
 import { proposalsDb } from "../../proposals/db/proposals";
 import { createEvent } from "../../util/db";
@@ -55,7 +51,7 @@ export const updateEntity = async (
       break;
     case MODERATION_TYPES.proposals:
       eventType = EVENT_TYPES.PROPOSAL_REPORTED;
-      await proposalsDb.update(itemId, item as Proposal);
+      await proposalsDb.update(itemId, item);
       break;
     default:
       break;

@@ -1,8 +1,3 @@
-import * as functions from "firebase-functions";
-
-import { commonApp, commonRouter } from "../util";
-import { RUNTIME_OPTIONS, env } from "../shared/configs";
-
 import {
   createUser,
   updateUser,
@@ -13,6 +8,8 @@ import {
   getRefreshToken,
 } from "./controllers";
 import { refreshGoogleAccessToken } from "./controllers/refreshGoogleAccessToken";
+import { ExpressAppConfig } from "../shared/interfaces";
+import { commonRouter } from "../util";
 
 const usersRouter = commonRouter();
 
@@ -25,11 +22,7 @@ usersRouter.put("/update", updateUser);
 usersRouter.put("/delete", markAsDeleted);
 usersRouter.get("/inbox", getInbox);
 
-export const usersApp = functions
-  .region(...env.functions.defaultRegion)
-  .runWith({ ...RUNTIME_OPTIONS })
-  .https.onRequest(
-    commonApp(usersRouter, {
-      unauthenticatedRoutes: ["/create", "/auth/google/refresh"],
-    })
-  );
+export const usersAppConfig: ExpressAppConfig = {
+  unauthenticatedRoutes: ["/create", "/auth/google/refresh"],
+  router: usersRouter,
+};

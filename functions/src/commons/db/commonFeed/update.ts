@@ -1,6 +1,13 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { CommonFeedObjectUpdate } from "../../../shared/interfaces";
 import { CommonFeedSubcollection } from "./CommonFeedSubcollection";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  NotFoundError,
+  updateOperation,
+  whereOperation,
+} from "../../../util";
 
 /**
  *
@@ -10,7 +17,8 @@ export const update = async (
   commonFeedObjectUpdate: CommonFeedObjectUpdate,
   commonFeedObjectUpdateId: string,
   commonId: string,
-  setUpdatedAt = true
+  setUpdatedAt = true,
+  dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
 ) => {
   if (!commonId) return undefined;
 
@@ -21,16 +29,23 @@ export const update = async (
   if (setUpdatedAt) {
     updatingCommonEntity.updatedAt = Timestamp.now();
   }
-  await Promise.all(
-    (
-      await CommonFeedSubcollection(commonId)
+
+  const feedObject = (
+    await whereOperation(
+      dbConfig,
+      CommonFeedSubcollection(commonId)
         .where("data.id", "==", commonFeedObjectUpdateId)
         .where("isDeleted", "==", false)
-        .get()
-    ).docs.map(async (object) =>
-      object.ref.set(updatingCommonEntity, { merge: true })
     )
-  );
+  ).docs[0];
+
+  if (!feedObject) {
+    throw new NotFoundError(
+      `Common feed object with id ${commonFeedObjectUpdateId} not found`
+    );
+  }
+
+  await updateOperation(dbConfig, feedObject.ref, updatingCommonEntity);
 
   return updatingCommonEntity;
 };

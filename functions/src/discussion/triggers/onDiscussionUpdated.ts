@@ -88,11 +88,9 @@ export const onDiscussionUpdated = functions
               currDiscussion?.circleVisibilityByCommon?.[
                 currDiscussion.commonId
               ] || [],
-            data: {
-              lastMessage: messageContent,
-              hasImages: !!lastMessage?.images?.length,
-              hasFiles: !!lastMessage?.files?.length,
-            },
+            "data.lastMessage": messageContent,
+            "data.hasImages": !!lastMessage?.images?.length,
+            "data.hasFiles": !!lastMessage?.files?.length,
             updatedAt: currDiscussion.lastMessage,
           },
           feedItem.data.id,
