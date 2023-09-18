@@ -28,12 +28,5 @@ if (
 }
 
 export const metadataAppConfig: ExpressAppConfig = {
-  unauthenticatedRoutes: [
-    "/app",
-    "/headers",
-    "/addJoinedAt",
-    "/helper",
-    "/add-common-users",
-  ],
   router: metadataRouter,
 };

@@ -1,4 +1,4 @@
-import { commonRouter } from "../util";
+import { authenticate, commonRouter } from "../util";
 
 import {
   sendChatMessage,
@@ -16,6 +16,9 @@ import { onChatChannelUpdated } from "./triggers/onChatChannelUpdated";
 import { ExpressAppConfig } from "../shared/interfaces";
 
 const chatRouter = commonRouter();
+
+// Authenticated routes
+chatRouter.use(authenticate);
 
 chatRouter.get("/users", getDmUsers);
 
