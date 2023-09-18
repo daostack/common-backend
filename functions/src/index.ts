@@ -17,14 +17,12 @@ import { notificationsAppConfig } from "./notification";
 import { governanceAppConfig } from "./governance";
 import { reportsAppConfig } from "./reports";
 import { chatAppConfig, chatTriggers } from "./chat";
-import { commonEventListeners } from "./event";
 import { commonApp } from "./util";
 import { RUNTIME_OPTIONS, env } from "./shared/configs";
 import { setGlobalOptions } from "firebase-functions/v2/options";
 
 setGlobalOptions({
   region: env.functions.defaultRegion[0],
-  minInstances: RUNTIME_OPTIONS.minInstances,
   timeoutSeconds: RUNTIME_OPTIONS.timeoutSeconds,
 });
 
@@ -45,13 +43,14 @@ exports.api = onRequest(
   ])
 );
 
-// --- Triggers and Subscriptions
-exports.eventSub = commonEventListeners;
-exports.proposalCrons = proposalsCrons;
+// Triggers
 exports.paymentsCrons = paymentsCrons;
 exports.commonsTriggers = commonsTriggers;
-exports.chatTriggers = chatTriggers;
 exports.discussionTriggers = discussionTriggers;
-exports.dailySubscriptionsCron = dailySubscriptionCron;
+exports.chatTriggers = chatTriggers;
+export { eventSub } from "./event";
 
+// Cron Jobs
+exports.proposalCrons = proposalsCrons;
+exports.dailySubscriptionsCron = dailySubscriptionCron;
 exports.cronJobs = cron;
