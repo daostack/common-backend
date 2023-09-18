@@ -7,11 +7,7 @@ import {
   COMMON_REGISTERED,
   COMMON_STATE,
 } from "../../../shared/enums";
-import {
-  DbOperationType,
-  createEventTransactional,
-  genericWhere,
-} from "../../../util/db";
+import { DbOperationType, createEvent, genericWhere } from "../../../util/db";
 import { proposalsDb } from "../../db/proposals";
 import { ProposalsCollection } from "../../db/proposals/ProposalsCollection";
 import { DeleteCommon } from "../../../shared/interfaces";
@@ -25,20 +21,20 @@ export const deleteCommon = async (proposalId: string) => {
 
   try {
     await db.runTransaction(async (transaction) => {
-      const proposal = (await proposalsDb.transactional.get(
-        transaction,
-        proposalId,
-        true
-      )) as DeleteCommon;
-
       const dbConfig = {
         type: DbOperationType.Transaction,
         transaction,
       } as const;
+      const proposal = (await proposalsDb.get(
+        proposalId,
+        true,
+        dbConfig
+      )) as DeleteCommon;
 
-      const common = await commonsDb.transactional.get(
-        { transaction, commonId: proposal.data.args.commonId },
-        true
+      const common = await commonsDb.get(
+        proposal.data.args.commonId,
+        true,
+        dbConfig
       );
 
       if (common.balance.amount > 1)
@@ -98,36 +94,40 @@ export const deleteCommon = async (proposalId: string) => {
         }
       }
 
-      await commonsDb.transactional.update(
-        transaction,
+      await commonsDb.update(
         {
           register: COMMON_REGISTERED.NA,
           state: COMMON_STATE.INACTIVE,
         },
         common.id,
-        true
+        true,
+        dbConfig
       );
 
-      await createEventTransactional(
+      await createEvent(
         {
           userId: proposal.data.args.proposerId,
           objectId: proposal.data.args.commonId,
           type: EVENT_TYPES.COMMON_DEACTIVATED,
         },
-        transaction
+        dbConfig
       );
 
-      await proposalsDb.transactional.update(transaction, proposal.id, {
-        state: PROPOSAL_STATE.COMPLETED,
-      });
+      await proposalsDb.update(
+        proposal.id,
+        {
+          state: PROPOSAL_STATE.COMPLETED,
+        },
+        dbConfig
+      );
 
-      await createEventTransactional(
+      await createEvent(
         {
           type: EVENT_TYPES.DELETE_COMMON_PROPOSAL_COMPLETED,
           objectId: proposal.id,
           userId: proposal.data.args.proposerId,
         },
-        transaction
+        dbConfig
       );
     });
   } catch (e) {

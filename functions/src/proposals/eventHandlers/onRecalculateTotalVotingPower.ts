@@ -2,7 +2,7 @@ import { CommonMembersSubcollectionDb } from "../../commons/db/commonMembers";
 import { db } from "../../settings";
 import { EVENT_TYPES, PROPOSAL_STATE } from "../../shared/enums";
 import { IEvent, Proposal } from "../../shared/interfaces";
-import { genericWhere } from "../../util/db";
+import { DbOperationType, genericWhere } from "../../util/db";
 import { calculateTotalMembersWithVotingRights } from "../business/proposals/calculateTotalMembersWithVotingRights";
 import { proposalsDb } from "../db/proposals";
 import { ProposalsCollection } from "../db/proposals/ProposalsCollection";
@@ -40,9 +40,17 @@ export const onRecalculateTotalVotingPower = async (
         commonMembers
       );
       return await db.runTransaction(async (transaction) => {
-        await proposalsDb.transactional.update(transaction, proposal.id, {
-          votes: { totalMembersWithVotingRight: newTotal },
-        });
+        const dbConfig = {
+          type: DbOperationType.Transaction,
+          transaction,
+        } as const;
+        await proposalsDb.update(
+          proposal.id,
+          {
+            "votes.totalMembersWithVotingRight": newTotal,
+          },
+          dbConfig
+        );
       });
     })
   );

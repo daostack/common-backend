@@ -5,6 +5,7 @@ import { Common } from "../../../shared/interfaces";
 import { db } from "../../../settings";
 import { Price } from "../../../shared/schemas";
 import { CURRENCIES } from "../../../shared/enums";
+import { DbOperationType } from "../../../util";
 
 interface RemoveReserveAddBalance {
   commonId: string;
@@ -22,9 +23,14 @@ export const removeReserveAddBalance = async (
     throw new ArgumentError("amount", { payload });
 
   await db.runTransaction(async (transaction) => {
-    const { balance, reservedBalance } = await commonsDb.transactional.get(
-      { transaction, commonId },
-      true
+    const dbConfig = {
+      transaction,
+      type: DbOperationType.Transaction,
+    } as const;
+    const { balance, reservedBalance } = await commonsDb.get(
+      commonId,
+      true,
+      dbConfig
     );
 
     if (reservedBalance.amount - amount.amount < 0)

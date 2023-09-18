@@ -1,7 +1,10 @@
-import { WriteResult } from "firebase-admin/firestore";
-
 import { ArgumentError } from "../../../util/errors";
 import { ProposalsCollection } from "./ProposalsCollection";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  deleteOperation,
+} from "../../../util";
 
 /**
  * Deletes proposal. Use carefully. If you want to cleanly delete the
@@ -12,11 +15,12 @@ import { ProposalsCollection } from "./ProposalsCollection";
  * @throws { ArgumentError } - If the proposal ID is not provided
  */
 export const deleteProposal = async (
-  proposalId: string
-): Promise<WriteResult> => {
+  proposalId: string,
+  dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
+) => {
   if (!proposalId) throw new ArgumentError("proposalId");
 
   logger.notice(`Deleting proposal with ID: ${proposalId}`);
 
-  return await ProposalsCollection.doc(proposalId).delete();
+  return await deleteOperation(dbConfig, ProposalsCollection.doc(proposalId));
 };
