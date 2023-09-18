@@ -34,7 +34,7 @@ exports.api = onRequest(
     { path: "/payments", ...paymentsAppConfig },
     { path: "/proposals", ...proposalsAppConfig },
     { path: "/subscriptions", ...subscriptionsAppConfig },
-    { path: "/discussion", ...discussionAppConfig },
+    { path: "/discussions", ...discussionAppConfig },
     { path: "/moderation", ...moderationAppConfig },
     { path: "/notifications", ...notificationsAppConfig },
     { path: "/governance", ...governanceAppConfig },
