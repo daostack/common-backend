@@ -33,7 +33,6 @@ if (admin.apps.length === 0) {
 
 const secretClient = new SecretManagerServiceClient();
 
-
 const getSecretFn = async (secretName: string) => {
   const secret = `projects/${env.secretManagerProject}/secrets/${secretName}/versions/latest`;
   const [secretResult] = await secretClient.accessSecretVersion({
