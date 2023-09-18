@@ -9,6 +9,8 @@ import { createEvent, runTriggerMiddlewares } from "../../util";
 import { decrementFeedObjectCountForUsersOnDelete } from "../../commons/business/decrementFeedObjectCountForUsersOnDelete";
 import { decrementStreamCountForUsersOnMessageDeleted } from "../../commons/business/decrementStreamCountForUsersOnMessageDeleted";
 import { v5 } from "uuid";
+import { processEventWithLease } from "../../event/utils/processWithLease";
+import { db } from "../../settings";
 
 export const watchForDeletedMessages = functions
   .region(...env.functions.defaultRegion)
@@ -17,11 +19,14 @@ export const watchForDeletedMessages = functions
   .onDelete((snap, ctx) =>
     runTriggerMiddlewares(async () => {
       const discussionMessage = snap.data() as DiscussionMessage;
-      await createEvent({
+      const event = await createEvent({
         id: v5(ctx.eventId, "DISCUSSION_MESSAGE_DELETED"),
         type: EVENT_TYPES.DISCUSSION_MESSAGE_DELETED,
         objectId: snap.id,
       });
+      await processEventWithLease(
+        db.collection(COLLECTIONS.Events).doc(event.id)
+      );
       await Promise.all([
         countDiscussionMessages(discussionMessage, -1),
         decrementFeedObjectCountForUsersOnDelete(discussionMessage),
