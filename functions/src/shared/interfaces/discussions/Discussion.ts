@@ -28,6 +28,11 @@ export interface Discussion extends BaseEntity, SoftDeleteEntity {
   commonId: string;
 
   /**
+   * List of common IDs that are have linked this discussion
+   */
+  linkedCommonIds: string[];
+
+  /**
    * When was the last message sent in this discussion
    */
   lastMessage: Timestamp;

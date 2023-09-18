@@ -1,22 +1,20 @@
-import { discussionDb } from "../../../discussion/db";
-import { FeedObjectTypes } from "../../../shared/interfaces";
+import { Discussion, FeedObjectTypes } from "../../../shared/interfaces";
 import { commonFeedDb } from "../../db/commonFeed";
-import { createEvent } from "../../../util/db";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  createEvent,
+} from "../../../util/db";
 import { EVENT_TYPES } from "../../../shared/enums";
 
 export const createDiscussionCommonFeedObject = async (
-  discussionId: string
+  discussion: Discussion,
+  overrideCommonId?: string,
+  dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
 ) => {
-  const {
-    ownerId,
-    createdAt,
-    id,
-    commonId,
-    circleVisibilityByCommon,
-    images,
-    files,
-  } = await discussionDb.getDiscussion(discussionId, true);
-
+  const { ownerId, createdAt, id, circleVisibilityByCommon, images, files } =
+    discussion;
+  const commonId = overrideCommonId ?? discussion.commonId;
   const feedItem = await commonFeedDb.add(
     {
       userId: ownerId,
@@ -30,12 +28,16 @@ export const createDiscussionCommonFeedObject = async (
       },
       circleVisibility: circleVisibilityByCommon?.[commonId] || [],
     },
-    commonId
+    commonId,
+    dbConfig
   );
 
-  await createEvent({
-    type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
-    userId: ownerId,
-    objectIds: [commonId, feedItem?.id || ""],
-  });
+  await createEvent(
+    {
+      type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
+      userId: ownerId,
+      objectIds: [commonId, feedItem?.id || ""],
+    },
+    dbConfig
+  );
 };

@@ -1,3 +1,4 @@
+import { discussionDb } from "../../../discussion/db";
 import { EVENT_TYPES } from "../../../shared/enums";
 import { createAssignCircleCommonFeedObject } from "./createAssignCircleCommonFeedObject";
 import { createCreateCircleCommonFeedObject } from "./createCreateCircleCommonFeedObject";
@@ -44,8 +45,10 @@ export const createCommonFeedObject = async (
   if (type === EVENT_TYPES.PAYMENT_CONFIRMED)
     return await createPayInCommonFeedObject(objectId);
 
-  if (type === EVENT_TYPES.DISCUSSION_CREATED)
-    return await createDiscussionCommonFeedObject(objectId);
+  if (type === EVENT_TYPES.DISCUSSION_CREATED) {
+    const discussion = await discussionDb.getDiscussion(objectId, true);
+    return await createDiscussionCommonFeedObject(discussion);
+  }
 
   throw {
     error: "Unimplemented type",

@@ -26,7 +26,7 @@ export const addDiscussion = async (
     lastMessage: Timestamp.fromDate(new Date()),
     messageCount: 0,
     followers: [],
-
+    linkedCommonIds: [],
     ...discussion,
   };
 

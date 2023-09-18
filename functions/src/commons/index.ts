@@ -19,6 +19,7 @@ import {
   follow,
   unfollow,
   mute,
+  linkStream,
 } from "./controllers";
 import { ExpressAppConfig } from "../shared/interfaces";
 
@@ -39,6 +40,8 @@ commonsRouter.post("/create", create);
 commonsRouter.get("/:commonId/feed-items", getFeedItems);
 
 commonsRouter.post("/subcommon/create", createSubcommon);
+
+commonsRouter.post("/link-stream", linkStream);
 
 commonsRouter.post("/update", update);
 

@@ -15,7 +15,11 @@ import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
 import { inboxItemDb } from "../../users/db/inbox";
 import { FieldValue } from "firebase-admin/firestore";
 import { db } from "../../settings";
-import { DbOperationType, runManagerTransaction } from "../../util";
+import {
+  DbOperationType,
+  runManagerTransaction,
+  updateOperation,
+} from "../../util";
 
 export const onDiscussionUpdated = functions
   .region(...env.functions.defaultRegion)
@@ -66,82 +70,97 @@ export const onDiscussionUpdated = functions
     const shouldUpdateLastMessage =
       !shouldDeleteLastMessage && !!messageContent;
 
-    const feedItem = await commonFeedDb.get(
-      {
-        id: currDiscussion.proposalId || currDiscussion.id,
-        commonId: currDiscussion.commonId,
-      },
-      false
-    );
+    const commonIds = [
+      ...new Set([currDiscussion.commonId, ...currDiscussion.linkedCommonIds]),
+    ];
 
-    if (feedItem) {
-      if (currDiscussion?.proposalId) {
-        await proposalsDb.update(currDiscussion.proposalId, {
-          updatedAt: currDiscussion.updatedAt,
-        });
-      }
-
-      if (shouldUpdateLastMessage && messageContent) {
-        await commonFeedDb.update(
-          {
-            circleVisibility:
-              currDiscussion?.circleVisibilityByCommon?.[
-                currDiscussion.commonId
-              ] || [],
-            "data.lastMessage": messageContent,
-            "data.hasImages": !!lastMessage?.images?.length,
-            "data.hasFiles": !!lastMessage?.files?.length,
-            updatedAt: currDiscussion.lastMessage,
-          },
-          feedItem.data.id,
-          currDiscussion.commonId,
-          false
-        );
-      } else if (shouldDeleteLastMessage) {
-        await db
-          .collection(COLLECTIONS.Commons)
-          .doc(currDiscussion.commonId)
-          .collection(SUBCOLLECTIONS.CommonFeed)
-          .doc(feedItem.id)
-          .update({
-            "data.lastMessage": FieldValue.delete(),
-            updatedAt: currDiscussion.lastMessage,
-          });
-      }
-
-      if (
-        lastMessage &&
-        feedItem &&
-        lastMessage.ownerType === DiscussionMessageOwnerType.User
-      ) {
-        const ownerId = lastMessage.ownerId;
-        await runManagerTransaction(async (manager) => {
-          const dbConfig = {
-            manager,
-            type: DbOperationType.TransactionManager,
-          } as const;
-          const follow = await feedItemFollowsDb.add(
+    await runManagerTransaction(async (manager) => {
+      const dbConfig = {
+        manager,
+        type: DbOperationType.TransactionManager,
+      } as const;
+      await Promise.all(
+        commonIds.map(async (commonId) => {
+          const feedItem = await commonFeedDb.get(
             {
-              type: feedItem.data.type,
-              feedItemId: feedItem.id,
-              emailSubscribed: true,
-              pushSubscribed: true,
-              commonId: currDiscussion.commonId,
+              id: currDiscussion.proposalId || currDiscussion.id,
+              commonId,
             },
-            ownerId,
+            false,
             dbConfig
           );
 
-          await inboxItemDb.add(
-            {
-              type: "FeedItemFollow",
-              itemId: follow.id,
-              userId: ownerId,
-              updatedAt: feedItem.updatedAt,
-            },
-            dbConfig
-          );
-        });
-      }
-    }
+          if (feedItem) {
+            if (currDiscussion?.proposalId) {
+              await proposalsDb.update(
+                currDiscussion.proposalId,
+                {
+                  updatedAt: currDiscussion.updatedAt,
+                },
+                dbConfig
+              );
+            }
+
+            if (shouldUpdateLastMessage && messageContent) {
+              await commonFeedDb.update(
+                {
+                  circleVisibility:
+                    currDiscussion?.circleVisibilityByCommon?.[commonId] || [],
+                  "data.lastMessage": messageContent,
+                  "data.hasImages": !!lastMessage?.images?.length,
+                  "data.hasFiles": !!lastMessage?.files?.length,
+                  updatedAt: currDiscussion.lastMessage,
+                },
+                feedItem.data.id,
+                commonId,
+                false,
+                dbConfig
+              );
+            } else if (shouldDeleteLastMessage) {
+              await updateOperation(
+                dbConfig,
+                db
+                  .collection(COLLECTIONS.Commons)
+                  .doc(commonId)
+                  .collection(SUBCOLLECTIONS.CommonFeed)
+                  .doc(feedItem.id),
+                {
+                  "data.lastMessage": FieldValue.delete(),
+                  updatedAt: currDiscussion.lastMessage,
+                }
+              );
+            }
+
+            if (
+              lastMessage &&
+              feedItem &&
+              lastMessage.ownerType === DiscussionMessageOwnerType.User
+            ) {
+              const ownerId = lastMessage.ownerId;
+              const follow = await feedItemFollowsDb.add(
+                {
+                  type: feedItem.data.type,
+                  feedItemId: feedItem.id,
+                  emailSubscribed: true,
+                  pushSubscribed: true,
+                  commonId,
+                },
+                ownerId,
+                dbConfig
+              );
+
+              await inboxItemDb.add(
+                {
+                  type: "FeedItemFollow",
+                  itemId: follow.id,
+                  userId: ownerId,
+                  updatedAt: feedItem.updatedAt,
+                },
+                dbConfig
+              );
+            }
+          }
+        })
+      );
+    });
   });
