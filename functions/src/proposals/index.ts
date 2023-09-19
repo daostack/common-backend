@@ -9,7 +9,6 @@ import { getAllEligibleVotersForProposal } from "./controllers/votes/getAllEligi
 import { completeInvitation } from "./controllers/completeInvitation";
 import { authenticate, commonRouter } from "../util";
 
-import * as triggers from "./triggers";
 import * as crons from "./crons";
 import { action } from "./controllers/proposals/action";
 import { editProposalArgs } from "./controllers/proposals/edit";
@@ -41,5 +40,4 @@ export const proposalsAppConfig: ExpressAppConfig = {
   router: proposalsRouter,
 };
 
-export const proposalsTriggers = triggers;
 export const proposalsCrons = crons;
