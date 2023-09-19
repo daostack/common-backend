@@ -8,13 +8,12 @@ import { IEvent, BaseEntity } from "../../shared/interfaces";
 export const eventCollection = db.collection(COLLECTIONS.Events);
 
 export const createEvent = async (
-  doc: Omit<IEvent, keyof BaseEntity>,
+  doc: Omit<IEvent, keyof BaseEntity> & { id?: string },
   dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
 ) => {
   const eventDoc: IEvent = {
     ...doc,
-    id: v4(),
-
+    id: doc.id || v4(),
     createdAt: Timestamp.fromDate(new Date()),
     updatedAt: Timestamp.fromDate(new Date()),
   };

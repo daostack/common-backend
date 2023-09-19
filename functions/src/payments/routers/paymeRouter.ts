@@ -1,20 +1,20 @@
-import { commonRouter } from "../../util";
+import { authenticate, commonRouter } from "../../util";
 import { paymeListener } from "../controllers/payme/payOut/paymeListener";
 
 import { createBuyerTokenPage } from "../controllers/payme/payIn/createBuyerTokenPage";
 import { updateBuyerTokenStatus } from "../controllers/payme/payIn/updateBuyerTokenStatus";
 import { updatePaymentStatus } from "../controllers/payme/payIn/updatePaymentStatus";
 
-const paymePayInRouter = commonRouter();
-
-paymePayInRouter.get("/update-buyer-token-status", updateBuyerTokenStatus);
-
-paymePayInRouter.get("/update-payment-status", updatePaymentStatus);
-
-paymePayInRouter.post("/create-buyer-token-page", createBuyerTokenPage);
-
 export const paymeRouter = commonRouter();
 
-paymeRouter.post("/listener", paymeListener);
+const paymePayInRouter = commonRouter();
+// Unauthenticated payin routes
+paymePayInRouter.get("/update-buyer-token-status", updateBuyerTokenStatus);
+paymePayInRouter.get("/update-payment-status", updatePaymentStatus);
+
+// Authenticated payin routes
+paymePayInRouter.use(authenticate);
+paymePayInRouter.post("/create-buyer-token-page", createBuyerTokenPage);
 
 paymeRouter.use("/payin", paymePayInRouter);
+paymeRouter.post("/listener", paymeListener);

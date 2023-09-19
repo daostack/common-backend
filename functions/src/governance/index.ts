@@ -1,4 +1,4 @@
-import { commonRouter } from "../util";
+import { authenticate, commonRouter } from "../util";
 
 import {
   create,
@@ -10,6 +10,10 @@ import {
 import { ExpressAppConfig } from "../shared/interfaces";
 
 export const governanceRouter = commonRouter();
+
+// Authenticated routes
+
+governanceRouter.use(authenticate);
 
 governanceRouter.post("/create", create);
 

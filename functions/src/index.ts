@@ -7,11 +7,7 @@ import * as discussionTriggers from "./discussion/triggers";
 
 import { paymentsAppConfig, paymentsCrons } from "./payments";
 import { usersAppConfig } from "./users";
-import {
-  proposalsCrons,
-  proposalsTriggers,
-  proposalsAppConfig,
-} from "./proposals";
+import { proposalsCrons, proposalsAppConfig } from "./proposals";
 import { subscriptionsAppConfig } from "./subscriptions";
 import { metadataAppConfig } from "./metadata";
 import { discussionAppConfig } from "./discussion";
@@ -21,14 +17,12 @@ import { notificationsAppConfig } from "./notification";
 import { governanceAppConfig } from "./governance";
 import { reportsAppConfig } from "./reports";
 import { chatAppConfig, chatTriggers } from "./chat";
-import { commonEventListeners } from "./event";
 import { commonApp } from "./util";
 import { RUNTIME_OPTIONS, env } from "./shared/configs";
 import { setGlobalOptions } from "firebase-functions/v2/options";
 
 setGlobalOptions({
   region: env.functions.defaultRegion[0],
-  minInstances: RUNTIME_OPTIONS.minInstances,
   timeoutSeconds: RUNTIME_OPTIONS.timeoutSeconds,
 });
 
@@ -40,7 +34,7 @@ exports.api = onRequest(
     { path: "/payments", ...paymentsAppConfig },
     { path: "/proposals", ...proposalsAppConfig },
     { path: "/subscriptions", ...subscriptionsAppConfig },
-    { path: "/discussion", ...discussionAppConfig },
+    { path: "/discussions", ...discussionAppConfig },
     { path: "/moderation", ...moderationAppConfig },
     { path: "/notifications", ...notificationsAppConfig },
     { path: "/governance", ...governanceAppConfig },
@@ -49,14 +43,14 @@ exports.api = onRequest(
   ])
 );
 
-// --- Triggers and Subscriptions
-exports.eventSub = commonEventListeners;
-exports.proposalCrons = proposalsCrons;
+// Triggers
 exports.paymentsCrons = paymentsCrons;
-exports.proposalTriggers = proposalsTriggers;
 exports.commonsTriggers = commonsTriggers;
-exports.chatTriggers = chatTriggers;
 exports.discussionTriggers = discussionTriggers;
-exports.dailySubscriptionsCron = dailySubscriptionCron;
+exports.chatTriggers = chatTriggers;
+export { eventSub } from "./event";
 
+// Cron Jobs
+exports.proposalCrons = proposalsCrons;
+exports.dailySubscriptionsCron = dailySubscriptionCron;
 exports.cronJobs = cron;

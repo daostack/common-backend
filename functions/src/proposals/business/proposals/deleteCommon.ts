@@ -6,15 +6,30 @@ import {
   PROPOSAL_STATE,
   COMMON_REGISTERED,
   COMMON_STATE,
+  SUBCOLLECTIONS,
 } from "../../../shared/enums";
-import { DbOperationType, createEvent, genericWhere } from "../../../util/db";
+import {
+  DbOperationType,
+  createEvent,
+  deleteOperation,
+  genericWhere,
+  whereOperation,
+} from "../../../util/db";
 import { proposalsDb } from "../../db/proposals";
 import { ProposalsCollection } from "../../db/proposals/ProposalsCollection";
-import { DeleteCommon } from "../../../shared/interfaces";
+import {
+  DeleteCommon,
+  FeedItemFollow,
+  InboxItem,
+} from "../../../shared/interfaces";
 import { commonsDb } from "../../../commons/db/common";
 import { CommonError } from "../../../util/errors";
 import { governanceDb } from "../../../governance/db";
 import { circleIndexGuard } from "../../../util";
+import { feedItemFollowsDb } from "../../../users/db/feedItemFollows";
+import { QueryDocumentSnapshot } from "firebase-admin/firestore";
+import { CommonFeedObjectUserUniqueSubcollection } from "../../../commons/db/CommonFeedObjectUserUnique/CommonFeedObjectUserUniqueSubcollection";
+import { inboxItemDb } from "../../../users/db/inbox";
 
 export const deleteCommon = async (proposalId: string) => {
   logger.notice("trying to delete common", { proposalId });
@@ -36,6 +51,33 @@ export const deleteCommon = async (proposalId: string) => {
         true,
         dbConfig
       );
+
+      const feedItemFollows = (
+        await whereOperation(
+          dbConfig,
+          db
+            .collectionGroup(SUBCOLLECTIONS.FeedItemFollows)
+            .where("commonId", "==", proposal.data.args.commonId)
+        )
+      ).docs as QueryDocumentSnapshot<FeedItemFollow>[];
+
+      const feedObjectUserUnique = (
+        await whereOperation(
+          dbConfig,
+          CommonFeedObjectUserUniqueSubcollection(proposal.data.args.commonId)
+        )
+      ).docs;
+
+      const inboxItems = (
+        await db
+          .collectionGroup(SUBCOLLECTIONS.Inbox)
+          .where(
+            "itemId",
+            "in",
+            feedItemFollows.map((follow) => follow.id)
+          )
+          .get()
+      ).docs as QueryDocumentSnapshot<InboxItem>[];
 
       if (common.balance.amount > 1)
         throw new CommonError("Cannot delete common with positive balance", {
@@ -93,6 +135,16 @@ export const deleteCommon = async (proposalId: string) => {
           );
         }
       }
+
+      await Promise.all([
+        ...feedItemFollows.map((doc) =>
+          feedItemFollowsDb.deleteByDocument(doc, dbConfig)
+        ),
+        ...inboxItems.map((doc) => inboxItemDb.deleteByDocument(doc, dbConfig)),
+        ...feedObjectUserUnique.map((doc) =>
+          deleteOperation(dbConfig, doc.ref)
+        ),
+      ]);
 
       await commonsDb.update(
         {

@@ -7,6 +7,5 @@ import { discussionMessageCollection } from "./index";
  */
 export const deleteDiscussionMessage = async (id: string) => {
   await discussionMessageCollection.doc(id).delete();
-
   return true;
 };

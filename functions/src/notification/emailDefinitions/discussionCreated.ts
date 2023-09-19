@@ -73,6 +73,11 @@ export const discussionCreated = {
   }): Promise<IDynamicTemplateArgs[]> => {
     const emailsToSend: IDynamicTemplateArgs[] = [];
 
+    // If this discussion is a proposal, don't send emails
+    if (discussion.proposalId) {
+      return emailsToSend;
+    }
+
     const usedAddresses = new Set<string>();
 
     if (creator.email && !usedAddresses.has(creator.email)) {

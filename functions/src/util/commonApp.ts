@@ -2,11 +2,9 @@ import cors from "cors";
 import express from "express";
 
 import {
-  authenticate,
   errorHandling,
   ipMiddleware,
   requestLoggingMiddleware,
-  routeBasedMiddleware,
   sessions,
   expressCoverageMiddleware,
 } from "./middleware";
@@ -43,18 +41,6 @@ export const commonApp = (
   if (process.env.V8_COVERAGE) {
     app.use(expressCoverageMiddleware);
   }
-
-  const authExcludedRoutes = (routers || [])?.flatMap(
-    ({ path, unauthenticatedRoutes }) =>
-      (unauthenticatedRoutes || []).map((route) => `${path}${route}`)
-  );
-
-  logger.info(`Auth excluded routes`, authExcludedRoutes);
-  app.use(
-    routeBasedMiddleware(authenticate, {
-      exclude: authExcludedRoutes,
-    })
-  );
 
   for (const router of routers || []) {
     app.use(router.path, router.router);
