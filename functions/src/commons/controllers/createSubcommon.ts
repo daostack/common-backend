@@ -5,7 +5,7 @@ import { NextFunction, Request, Response } from "express";
 import { commonsDb } from "../db/common";
 import { CommonsCollection } from "../db/common/CommonsCollection";
 import { Common } from "../../shared/interfaces";
-import { CommonError } from "../../util/errors";
+import { CommonError, UnauthorizedError } from "../../util/errors";
 import { governanceDb } from "../../governance/db";
 import { validateGov } from "../business/validateGov";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
@@ -19,6 +19,7 @@ export const createSubcommon = async (
 ) => {
   await responseExecutor(
     async () => {
+      if (!req.user) throw new UnauthorizedError();
       const payload = {
         ...req.body,
         userId: req.user.uid,

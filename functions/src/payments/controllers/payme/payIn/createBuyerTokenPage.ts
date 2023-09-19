@@ -1,6 +1,6 @@
 import { baseUrl } from "../../../../settings";
 import { responseExecutor } from "../../../../util";
-import { ArgumentError } from "../../../../util/errors";
+import { ArgumentError, UnauthorizedError } from "../../../../util/errors";
 import { getSellerStoreKey } from "../../../providers/payme/utils";
 import { paymePayInService } from "../../../services/payme/payIn";
 import { ICreatePaymentPage } from "../../../../shared/interfaces";
@@ -16,6 +16,7 @@ export const createBuyerTokenPage = async (
 ) =>
   await responseExecutor(
     async () => {
+      if (!req.user) throw new UnauthorizedError();
       const { cardId } = req.body;
 
       if (!cardId || typeof cardId !== "string")

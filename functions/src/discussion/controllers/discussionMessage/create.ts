@@ -4,7 +4,7 @@ import { createDiscussionMessageDataValidationScheme } from "../../../shared/sch
 import { createDiscussionMessageService } from "../../services";
 import { discussionDb } from "../../db";
 import { isNil } from "lodash";
-import { CommonError } from "../../../util/errors";
+import { CommonError, UnauthorizedError } from "../../../util/errors";
 
 export const successMessage = "Discussion Message created successfully";
 
@@ -15,6 +15,7 @@ export const createDiscussionMessage = async (
 ) =>
   await responseExecutor(
     async () => {
+      if (!req.user) throw new UnauthorizedError();
       const validated =
         await createDiscussionMessageDataValidationScheme.validate({
           ...req.body,

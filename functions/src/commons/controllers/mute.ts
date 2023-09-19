@@ -1,5 +1,6 @@
 import {
   DbOperationType,
+  UnauthorizedError,
   responseExecutor,
   runManagerTransaction,
 } from "../../util";
@@ -11,6 +12,7 @@ import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 export const mute = async (req: Request, res: Response, next: NextFunction) => {
   await responseExecutor(
     async () => {
+      if (!req.user) throw new UnauthorizedError();
       const validated = await muteCommonValidationScheme.validate({
         ...req.body,
         userId: req.user.uid,

@@ -1,5 +1,6 @@
 import {
   DbOperationType,
+  UnauthorizedError,
   responseExecutor,
   runManagerTransaction,
 } from "../../util";
@@ -14,6 +15,7 @@ export const linkStream = async (
 ) => {
   await responseExecutor(
     async () => {
+      if (!req.user) throw new UnauthorizedError();
       const validated = await linkStreamValidationScheme.validate({
         ...req.body,
         userId: req.user.uid,

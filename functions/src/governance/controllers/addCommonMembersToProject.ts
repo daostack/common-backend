@@ -7,7 +7,7 @@ import { findGovCircleWithIndex } from "../../util/helpers";
 import { CIRCLE_TYPES } from "../../shared/interfaces";
 import { isCommonMember } from "../../commons/business";
 import { db } from "../../settings";
-import { CommonError } from "../../util/errors";
+import { CommonError, UnauthorizedError } from "../../util/errors";
 import { assignCircleToMemberAction } from "../../proposals/business";
 
 export const addCommonMembersToProject = async (
@@ -17,6 +17,7 @@ export const addCommonMembersToProject = async (
 ) =>
   await responseExecutor(
     async () => {
+      if (!req.user) throw new UnauthorizedError();
       const { parentCommonId, projectCircleId, userId, commonMembersIds } =
         await object({
           parentCommonId: string().required(),

@@ -26,6 +26,8 @@ export const updateChatMessage = async (
 ) => {
   await responseExecutor(
     async () => {
+      const user = req.user;
+      if (!user) throw new UnauthorizedError();
       const chatMessageId = await string()
         .uuid()
         .required()
@@ -40,7 +42,7 @@ export const updateChatMessage = async (
 
       if (
         !chatChannel.participants.find(
-          (participant) => participant === req.user.uid
+          (participant) => participant === user.uid
         )
       ) {
         throw new UnauthorizedError(

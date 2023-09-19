@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 
 import { responseExecutor } from "../../../util";
-import { ArgumentError, CommonError } from "../../../util/errors";
+import { ArgumentError, CommonError, UnauthorizedError } from "../../../util/errors";
 import { governanceDb } from "../../../governance/db";
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers";
 import { hasPermission } from "../../../users/business";
@@ -37,6 +37,7 @@ export const action = async (
   try {
     await responseExecutor(
       async () => {
+        if (!req.user) throw new UnauthorizedError();
         const { args, type } = req.body;
 
         if (!Object.values(ACTIONS).includes(type))

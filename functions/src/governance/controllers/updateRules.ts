@@ -7,7 +7,7 @@ import { hasPermission } from "../../users/business";
 import { array, string, object } from "yup";
 import { unstructuredRule } from "../../shared/schemas";
 import { governanceDb } from "../db";
-import { CommonError } from "../../util/errors";
+import { CommonError, UnauthorizedError } from "../../util/errors";
 import { UnstructuredRule } from "../../shared/interfaces";
 import { v4 } from "uuid";
 
@@ -18,6 +18,7 @@ export const updateRules = async (
 ) => {
   await responseExecutor(
     async () => {
+      if (!req.user) throw new UnauthorizedError();
       const validatePayload = await object({
         changes: array()
           .of(

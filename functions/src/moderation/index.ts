@@ -1,4 +1,4 @@
-import { authenticate, commonRouter } from "../util";
+import { UnauthorizedError, authenticate, commonRouter } from "../util";
 import { responseExecutor } from "../util/responseExecutor";
 import { reportContent } from "./business/reportContent";
 import { showContent } from "./business/showContent";
@@ -38,6 +38,7 @@ router.post(
   async (req: Request, res: Response, next: NextFunction) => {
     await responseExecutor(
       async () => {
+        if (!req.user) throw new UnauthorizedError();
         return await hideContent(
           {
             ...req.body,
@@ -60,6 +61,7 @@ router.post(
   async (req: Request, res: Response, next: NextFunction) => {
     await responseExecutor(
       async () => {
+        if (!req.user) throw new UnauthorizedError();
         return await showContent(
           {
             ...req.body,

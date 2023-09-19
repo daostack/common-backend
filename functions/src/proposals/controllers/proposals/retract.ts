@@ -4,7 +4,7 @@ import { isCommonMember } from "../../../commons/business";
 import { PROPOSAL_STATE } from "../../../shared/enums";
 
 import { responseExecutor } from "../../../util";
-import { CommonError } from "../../../util/errors";
+import { CommonError, UnauthorizedError } from "../../../util/errors";
 import { proposalsDb } from "../../db/proposals";
 
 import { retract as retractService } from "../../services/proposals/retract";
@@ -16,6 +16,8 @@ export const retract = async (
 ) => {
   await responseExecutor(
     async () => {
+      if (!req.user) throw new UnauthorizedError();
+
       const { proposalId, commonId, userId } = await object({
         proposalId: string().uuid().required(),
         commonId: string().uuid().required(),

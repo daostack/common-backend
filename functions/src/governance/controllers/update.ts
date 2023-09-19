@@ -15,9 +15,8 @@ export const update = async (
 ) => {
   await responseExecutor(
     async () => {
-      const {
-        user: { uid: userId },
-      } = req;
+      if (!req.user) throw new UnauthorizedError();
+      const userId = req.user.uid;
       const { roles } = await userDb.get(userId, true);
       const isAdmin = (roles || []).some((role) => role === USER_ROLES.ADMIN);
       if (!isAdmin) throw new UnauthorizedError();

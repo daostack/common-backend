@@ -1,4 +1,4 @@
-import { responseExecutor } from "../../util";
+import { UnauthorizedError, responseExecutor } from "../../util";
 import { commonsServices } from "../services";
 import { NextFunction, Request, Response } from "express";
 import { string } from "yup";
@@ -11,6 +11,7 @@ export const acceptRules = async (
 ) => {
   await responseExecutor(
     async () => {
+      if (!req.user) throw new UnauthorizedError();
       const commonId = await string()
         .uuid()
         .required()

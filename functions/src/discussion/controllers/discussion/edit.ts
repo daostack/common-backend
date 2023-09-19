@@ -1,4 +1,4 @@
-import { responseExecutor } from "../../../util";
+import { UnauthorizedError, responseExecutor } from "../../../util";
 import { NextFunction, Request, Response } from "express";
 import { discussionDb } from "../../db";
 import { object, string } from "yup";
@@ -16,9 +16,8 @@ export const editDiscussionController = async (
 ) =>
   await responseExecutor(
     async () => {
-      const {
-        user: { uid: userId },
-      } = req;
+      if (!req.user) throw new UnauthorizedError();
+      const userId = req.user.uid;
 
       const { id, ...updateDoc } = await editDiscussionDataScheme.validate(
         req.body
