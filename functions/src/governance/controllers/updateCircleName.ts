@@ -5,7 +5,7 @@ import {
 } from "../../util";
 import { governanceService } from "../services";
 import { NextFunction, Request, Response } from "express";
-import { object, string } from "yup";
+import { array, object, string } from "yup";
 import { governanceDb } from "../db";
 import { validatedAnEditGovernance } from "../business/validatedAnCreateGovernance";
 import { isCommonMember } from "../../commons/business";
@@ -20,16 +20,21 @@ export const updateCircleName = async (
     async () => {
       const { user, body } = req;
 
-      const { commonId, circleId, userId, newName } = object({
+      const { commonId, changes, userId } = object({
         commonId: string().required(),
-        circleId: string().required(),
         userId: string().required(),
-        newName: string().required(),
+        changes: array()
+          .of(
+            object({
+              circleId: string().required(),
+              newName: string().required(),
+            })
+          )
+          .required(),
       }).validateSync({
         commonId: body?.commonId,
-        circleId: body?.circleId,
         userId: user?.uid,
-        newName: body?.newName,
+        changes: body?.changes,
       });
 
       await isCommonMember(commonId, userId, true);
@@ -38,18 +43,19 @@ export const updateCircleName = async (
 
       const templateRules = currentGovernance.unstructuredRules || [];
 
-      const { circleIndex } = findGovCircleWithIndex(
-        currentGovernance.circles,
-        circleId
-      );
-
-      if (!isNil(currentGovernance?.circles?.[circleIndex])) {
-        currentGovernance.circles[circleIndex]!.name = newName;
-      } else {
-        throw new CommonError("Circle not found", {
-          circleId,
-          commonId,
-        });
+      for (const change of changes) {
+        const { circleIndex } = findGovCircleWithIndex(
+          currentGovernance.circles,
+          change.circleId
+        );
+        if (!isNil(currentGovernance?.circles?.[circleIndex])) {
+          currentGovernance.circles[circleIndex]!.name = change.newName;
+        } else {
+          throw new CommonError("Circle not found", {
+            circleId: change.circleId,
+            commonId,
+          });
+        }
       }
 
       const { actions, circles, proposals } = await validatedAnEditGovernance(
