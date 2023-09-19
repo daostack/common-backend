@@ -33,7 +33,7 @@ export const addProposal = async (
   const totalMembersWithVotingRight =
     await calculateTotalMembersWithVotingRights(
       proposal,
-      proposal.data.args.commonId,
+      commonId,
       undefined,
       dbConfig
     );

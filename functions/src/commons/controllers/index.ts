@@ -14,3 +14,4 @@ export { markFeedObjectUnseenForUser } from "./markFeedObjectUnseenForUser";
 export { acceptRules } from "./acceptRules";
 export { getFeedItems } from "./getFeedItems";
 export { getPinnedFeedItems } from "./getPinnedFeedItems";
+export { linkStream } from "./linkStream";

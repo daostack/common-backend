@@ -9,13 +9,14 @@ import { BaseEntity } from "../../BaseEntity";
 import { Moderation } from "../../Moderation";
 import { CirclesMap } from "../Circles";
 
-export interface VoteTracker {
-  [key: number]: {
+export type VoteTracker = Record<
+  number,
+  {
     [VOTE_OUTCOME.APPROVED]: number;
     [VOTE_OUTCOME.ABSTAINED]: number;
     [VOTE_OUTCOME.REJECTED]: number;
-  };
-}
+  }
+>;
 
 export type CalculatedVotes = {
   circles: VoteTracker;
@@ -28,11 +29,11 @@ export type CalculatedVotes = {
 
   total: number;
 
-  abstained: number;
+  [VOTE_OUTCOME.ABSTAINED]: number;
 
-  rejected: number;
+  [VOTE_OUTCOME.REJECTED]: number;
 
-  approved: number;
+  [VOTE_OUTCOME.APPROVED]: number;
 
   totalMembersWithVotingRight: number;
 

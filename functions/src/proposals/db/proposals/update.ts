@@ -8,7 +8,7 @@ import {
   updateOperation,
 } from "../../../util";
 
-type UpdatableProposalFields = UpdateData<
+export type UpdatableProposalFields = UpdateData<
   Pick<
     Proposal,
     | "data"

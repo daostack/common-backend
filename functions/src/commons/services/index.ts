@@ -13,6 +13,7 @@ import { markFeedObjectUnseenForUser } from "./markFeedObjectUnseenForUser";
 import { follow } from "./follow";
 import { unfollow } from "./unfollow";
 import { mute } from "./mute";
+import { linkStream } from "./linkStream";
 
 export const commonsServices = {
   create,
@@ -30,4 +31,5 @@ export const commonsServices = {
   follow,
   unfollow,
   mute,
+  linkStream,
 };

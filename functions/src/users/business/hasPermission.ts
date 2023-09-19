@@ -34,7 +34,7 @@ export const hasPermission = (
         key,
       });
 
-    return allowed;
+    return !!allowed;
   }
 
   if (Object.values(ACTIONS).includes(key as ACTIONS)) {
@@ -46,7 +46,7 @@ export const hasPermission = (
         key,
       });
 
-    return allowed;
+    return !!allowed;
   }
 
   return false;
