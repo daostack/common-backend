@@ -100,6 +100,8 @@ export enum EVENT_TYPES {
 
   //deletion
   DISCUSSION_DELETED = "discussionDeleted",
+  DISCUSSION_MESSAGE_DELETED = "discussionMessageDeleted",
+  PROPOSAL_DELETED = "proposalDeleted",
   COMMON_FEED_ITEM_DELETED = "commonFeedItemFeleted",
 
   USER_COMPLETED_SUPPORTERS_FLOW = "userCompletedSupportersFlow",

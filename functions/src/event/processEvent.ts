@@ -19,6 +19,10 @@ export const processEvent = async (event: IEvent): Promise<void> => {
       await proposalsEventHandlers.onRecalculateTotalVotingPower(event);
     } else if (isEventType(event, EVENT_TYPES.DISCUSSION_DELETED)) {
       await discussionEventHandlers.onDiscussionDeleted(event);
+    } else if (isEventType(event, EVENT_TYPES.DISCUSSION_CREATED)) {
+      await discussionEventHandlers.onDiscussionCreated(event);
+    } else if (isEventType(event, EVENT_TYPES.MESSAGE_CREATED)) {
+      await discussionEventHandlers.onMessageCreated(event);
     } else if (isEventType(event, EVENT_TYPES.REQUEST_TO_JOIN_ACCEPTED)) {
       await proposalsEventHandlers.onRequestToJoinAccepted(event);
     } else if (
@@ -77,6 +81,18 @@ export const processEvent = async (event: IEvent): Promise<void> => {
       isEventType(event, EVENT_TYPES.DELETE_COMMON_PROPOSAL_COMPLETED)
     ) {
       await proposalsEventHandlers.onDeleteCommonProposalCompleted(event);
+    } else if (isEventType(event, EVENT_TYPES.PROPOSAL_DELETED)) {
+      await proposalsEventHandlers.onProposalDeleted(event);
+    } else if (
+      isEventType(event, EVENT_TYPES.ASSIGN_CIRCLE_PROPOSAL_CREATED) ||
+      isEventType(event, EVENT_TYPES.DELETE_COMMON_PROPOSAL_CREATED) ||
+      isEventType(event, EVENT_TYPES.CREATE_CIRCLE_PROPOSAL_CREATED) ||
+      isEventType(event, EVENT_TYPES.FUNDING_REQUEST_CREATED) ||
+      isEventType(event, EVENT_TYPES.REQUEST_TO_JOIN_CREATED) ||
+      isEventType(event, EVENT_TYPES.SURVEY_CREATED) ||
+      isEventType(event, EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_CREATED)
+    ) {
+      await proposalsEventHandlers.onProposalCreated(event);
     }
   } catch (error) {
     logger.error("Error processing event", error);

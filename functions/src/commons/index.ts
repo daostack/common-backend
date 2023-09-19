@@ -1,6 +1,4 @@
-import * as functions from "firebase-functions";
-import { RUNTIME_OPTIONS, env } from "../shared/configs";
-import { commonApp, commonRouter } from "../util";
+import { authenticate, commonRouter } from "../util";
 
 import triggers from "./triggers";
 
@@ -22,22 +20,28 @@ import {
   unfollow,
   mute,
 } from "./controllers";
+import { ExpressAppConfig } from "../shared/interfaces";
 
 const commonsRouter = commonRouter();
 
+// Unauthenticated routes
+commonsRouter.get("/:commonId/pinned-feed-items", getPinnedFeedItems);
+commonsRouter.get("/:commonId/feed-items", getFeedItems);
+
+// Authenticated routes
+commonsRouter.use(authenticate);
+
 commonsRouter.post(
   "/mark-feed-object-seen-for-user",
-  markFeedObjectSeenForUser,
+  markFeedObjectSeenForUser
 );
 
 commonsRouter.post(
   "/mark-feed-object-unseen-for-user",
-  markFeedObjectUnseenForUser,
+  markFeedObjectUnseenForUser
 );
 
 commonsRouter.post("/create", create);
-
-commonsRouter.get("/:commonId/feed-items", getFeedItems);
 
 commonsRouter.post("/subcommon/create", createSubcommon);
 
@@ -61,13 +65,8 @@ commonsRouter.post("/set-supporters-flow", setSupportersFlow);
 
 commonsRouter.post("/accept-rules", acceptRules);
 
-commonsRouter.get("/:commonId/pinned-feed-items", getPinnedFeedItems);
-
-export const commonsApp = functions
-  .region(...env.functions.defaultRegion)
-  .runWith({ ...RUNTIME_OPTIONS })
-  .https.onRequest(
-    commonApp(commonsRouter, { unauthenticatedRoutes: ["/:commonId/feed-items"] })
-  );
+export const commonsAppConfig: ExpressAppConfig = {
+  router: commonsRouter,
+};
 
 export const commonsTriggers = triggers;

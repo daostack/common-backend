@@ -1,10 +1,9 @@
-import * as functions from "firebase-functions";
-
-import { env, RUNTIME_OPTIONS } from "../shared/configs";
-import { commonApp, commonRouter } from "../util";
+import { env } from "../shared/configs";
+import { commonRouter } from "../util";
 import { ENVIRONMENTS } from "../shared/enums";
 import { helper } from "./helper";
 import { addCommonUsers } from "./addCommonUsers";
+import { ExpressAppConfig } from "../shared/interfaces";
 
 const metadataRouter = commonRouter();
 
@@ -28,17 +27,6 @@ if (
   metadataRouter.post("/add-common-users", addCommonUsers);
 }
 
-export const metadataApp = functions
-  .region(...env.functions.defaultRegion)
-  .runWith({ ...RUNTIME_OPTIONS })
-  .https.onRequest(
-    commonApp(metadataRouter, {
-      unauthenticatedRoutes: [
-        "/app",
-        "/headers",
-        "/addJoinedAt",
-        "/helper",
-        "/add-common-users",
-      ],
-    })
-  );
+export const metadataAppConfig: ExpressAppConfig = {
+  router: metadataRouter,
+};

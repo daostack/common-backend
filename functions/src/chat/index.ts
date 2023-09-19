@@ -1,6 +1,4 @@
-import * as functions from "firebase-functions";
-import { RUNTIME_OPTIONS, env } from "../shared/configs";
-import { commonApp, commonRouter } from "../util";
+import { authenticate, commonRouter } from "../util";
 
 import {
   sendChatMessage,
@@ -15,8 +13,12 @@ import {
   markChatChannelSeen,
 } from "./controllers";
 import { onChatChannelUpdated } from "./triggers/onChatChannelUpdated";
+import { ExpressAppConfig } from "../shared/interfaces";
 
 const chatRouter = commonRouter();
+
+// Authenticated routes
+chatRouter.use(authenticate);
 
 chatRouter.get("/users", getDmUsers);
 
@@ -38,10 +40,9 @@ chatRouter.post("/channel/:channelId/seen", markChatChannelSeen);
 
 chatRouter.delete("/message/:messageId", deleteChatMessage);
 
-export const chatApp = functions
-  .region(...env.functions.defaultRegion)
-  .runWith({ ...RUNTIME_OPTIONS })
-  .https.onRequest(commonApp(chatRouter));
+export const chatAppConfig: ExpressAppConfig = {
+  router: chatRouter,
+};
 
 export const chatTriggers = {
   onChatChannelUpdated,

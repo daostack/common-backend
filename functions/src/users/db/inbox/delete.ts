@@ -1,3 +1,4 @@
+import { DocumentSnapshot } from "firebase-admin/firestore";
 import {
   AnyTransactionOperationConfig,
   NotFoundError,
@@ -9,6 +10,26 @@ import {
   InboxItemsSubcollection,
 } from "./InboxCollection";
 import { getUniqueIndexId } from "./constraints";
+import { InboxItem } from "../../../shared/interfaces";
+
+export const deleteInboxDocument = async (
+  inboxDoc: DocumentSnapshot<InboxItem>,
+  dbConfig: AnyTransactionOperationConfig
+) => {
+  const inbox = inboxDoc.data();
+  if (!inbox) {
+    throw new NotFoundError(inboxDoc.id, inboxDoc.ref.parent.path);
+  }
+  await deleteOperation(dbConfig, inboxDoc.ref);
+  const userId = inboxDoc.ref.parent.id;
+  await deleteOperation(
+    dbConfig,
+    InboxItemsIndexSubcollection(userId).doc(
+      getUniqueIndexId(inbox.type, inbox.itemId)
+    )
+  );
+  return inboxDoc;
+};
 
 export const deleteInboxItem = async (
   userId: string,
@@ -34,12 +55,5 @@ export const deleteInboxItem = async (
     throw notFound();
   }
 
-  const inboxItem = inboxDoc.data();
-  await deleteOperation(dbConfig, inboxDoc.ref);
-  await deleteOperation(
-    dbConfig,
-    InboxItemsIndexSubcollection(userId).doc(
-      getUniqueIndexId(inboxItem.type, inboxItem.itemId)
-    )
-  );
+  await deleteInboxDocument(inboxDoc, dbConfig);
 };

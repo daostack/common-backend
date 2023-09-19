@@ -1,7 +1,4 @@
-import * as functions from "firebase-functions";
-
-import { commonApp, commonRouter } from "../util";
-import { RUNTIME_OPTIONS, env } from "../shared/configs";
+import { authenticate, commonRouter } from "../util";
 
 import {
   create,
@@ -10,8 +7,13 @@ import {
   addCommonMembersToProject,
   updateCircleName,
 } from "./controllers";
+import { ExpressAppConfig } from "../shared/interfaces";
 
 export const governanceRouter = commonRouter();
+
+// Authenticated routes
+
+governanceRouter.use(authenticate);
 
 governanceRouter.post("/create", create);
 
@@ -23,7 +25,6 @@ governanceRouter.post("/addCommonMembersToProject", addCommonMembersToProject);
 
 governanceRouter.put("/circle-name", updateCircleName);
 
-export const governanceApp = functions
-  .region(...env.functions.defaultRegion)
-  .runWith({ ...RUNTIME_OPTIONS })
-  .https.onRequest(commonApp(governanceRouter));
+export const governanceAppConfig: ExpressAppConfig = {
+  router: governanceRouter,
+};

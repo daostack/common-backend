@@ -121,8 +121,9 @@ export const discussionMessageCreated: NotificationDefinition = {
     sender,
     commonData,
     path,
-    discussionMessage,
+    discussionMessageText,
     discussion,
+    discussionMessage,
   }: DiscussionMessageNotificationData) => {
     const senderName = !isNil(sender) ? getUserFullName(sender) : "";
     return {
@@ -130,7 +131,7 @@ export const discussionMessageCreated: NotificationDefinition = {
       title: commonData.name,
       body: `${
         senderName ? `${senderName} @ ${discussion.title}` : discussion.title
-      }: ${discussionMessage.text}`,
+      }: ${discussionMessageText}`,
       createdAt: discussionMessage.createdAt,
       avatar: sender?.photoURL,
       mentions: discussionMessage.mentions,
@@ -143,20 +144,27 @@ export const discussionMessageCreated: NotificationDefinition = {
   fcmMessage: async ({
     commonData,
     discussionMessageText,
+    sender,
     discussion,
-  }: DiscussionMessageNotificationData) => ({
-    notification: {
-      title: commonData.name,
-      body: discussionMessageText,
-    },
-    apns: {
-      payload: {
-        aps: {
-          threadId: `${COLLECTIONS.Discussion}-${discussion.id}`,
+  }: DiscussionMessageNotificationData) => {
+    const senderName = !isNil(sender) ? getUserFullName(sender) : "";
+
+    return {
+      notification: {
+        title: commonData.name,
+        body: `${
+          senderName ? `${senderName} @ ${discussion.title}` : discussion.title
+        }: ${discussionMessageText}`,
+      },
+      apns: {
+        payload: {
+          aps: {
+            threadId: `${COLLECTIONS.Discussion}-${discussion.id}`,
+          },
         },
       },
-    },
-  }),
+    };
+  },
   userFilter: async ({
     discussionMessage,
   }: DiscussionMessageNotificationData) => {
