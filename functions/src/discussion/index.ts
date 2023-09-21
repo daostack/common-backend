@@ -1,4 +1,4 @@
-import { commonRouter } from "../util";
+import { authenticate, commonRouter } from "../util";
 
 import {
   createDiscussion,
@@ -11,6 +11,9 @@ import {
 import { editDiscussionController } from "./controllers/discussion/edit";
 
 const discussions = commonRouter();
+
+// Authenticated routes
+discussions.use(authenticate);
 
 discussions.post("/create", createDiscussion);
 
