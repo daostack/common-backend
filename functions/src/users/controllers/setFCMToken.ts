@@ -17,8 +17,8 @@ export const setFCMToken = async (
           fcm: string().required(),
         })
         .validate({
-          fcm: req?.body?.token,
-          userId: req?.user.uid,
+          fcm: req.body?.token,
+          userId: req.user?.uid,
         });
 
       await userDb.update(validatedData.userId, {

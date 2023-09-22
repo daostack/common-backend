@@ -4,6 +4,7 @@ import { NextFunction, Request, Response } from "express";
 import { object, string, boolean } from "yup";
 import { commonFeedDb } from "../../commons/db/commonFeed";
 import { isCommonMember } from "../../commons/business";
+import { UnauthorizedError } from "../../util";
 
 export const followFeedItemRequest = object({
   userId: string().required(),
@@ -21,6 +22,8 @@ export const followFeedItem = async (
 ) => {
   await responseExecutor(
     async () => {
+      if (!req.user) throw new UnauthorizedError();
+
       const { body } = req;
 
       const validated = await followFeedItemRequest.validate({

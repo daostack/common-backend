@@ -21,7 +21,7 @@ export const getRefreshToken = async (
         })
         .validate({
           authCode: req?.body?.authCode,
-          userId: req?.user.uid,
+          userId: req.user?.uid,
         });
 
       try {

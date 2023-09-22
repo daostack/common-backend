@@ -1,4 +1,4 @@
-import { responseExecutor } from "../../../util";
+import { UnauthorizedError, responseExecutor } from "../../../util";
 import { NextFunction, Request, Response } from "express";
 import { proposalsDb } from "../../db/proposals";
 import { string } from "yup";
@@ -12,6 +12,8 @@ export const getAllEligibleVotersForProposal = async (
 ) => {
   await responseExecutor(
     async () => {
+      if (!req.user) throw new UnauthorizedError();
+
       const proposalId = await string()
         .uuid()
         .defined()

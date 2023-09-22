@@ -4,7 +4,7 @@ import { boolean, object, string } from "yup";
 import { isCommonMember } from "../../commons/business";
 import { INVITATION_STATUS, INVITATION_TYPES } from "../../shared/interfaces";
 import { responseExecutor } from "../../util";
-import { CommonError } from "../../util/errors";
+import { CommonError, UnauthorizedError } from "../../util/errors";
 import { invitationsDb } from "../db/invitations";
 import { completeInvitationService } from "../services/completeInvitationService";
 
@@ -15,6 +15,7 @@ export const completeInvitation = async (
 ) => {
   await responseExecutor(
     async () => {
+      if (!req.user) throw new UnauthorizedError();
       const { invitationId, userId, accept } = await object({
         invitationId: string().uuid().required(),
         userId: string().required(),

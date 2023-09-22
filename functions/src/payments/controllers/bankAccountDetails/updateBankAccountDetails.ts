@@ -1,5 +1,9 @@
 import { responseExecutor } from "../../../util";
-import { NotFoundError, CommonError } from "../../../util/errors";
+import {
+  NotFoundError,
+  CommonError,
+  UnauthorizedError,
+} from "../../../util/errors";
 import { bankAccountDetailsValidationSchema } from "../../../shared/schemas";
 import { BankAccountDetailsDb } from "../../db/bankAccountDetails";
 import { bankAccountDetailsService } from "../../services/bankAccountDetails/index";
@@ -14,9 +18,8 @@ export const updateBankAccountDetails = async (
 ) =>
   await responseExecutor(
     async () => {
-      const {
-        user: { uid: userId },
-      } = req;
+      if (!req.user) throw new UnauthorizedError();
+      const userId = req.user.uid;
 
       const data = await BankAccountDetailsDb.get(userId);
 

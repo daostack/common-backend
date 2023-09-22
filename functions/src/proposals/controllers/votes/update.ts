@@ -1,4 +1,4 @@
-import { responseExecutor } from "../../../util";
+import { UnauthorizedError, responseExecutor } from "../../../util";
 import { updateVoteValidationScheme } from "../../../shared/schemas";
 import { updateVote } from "../../services/votes/update";
 import { Request, Response, NextFunction } from "express";
@@ -11,6 +11,8 @@ export const update = async (
 ) => {
   await responseExecutor(
     async () => {
+      if (!req.user) throw new UnauthorizedError();
+
       const payload = {
         voterId: req.user.uid,
         proposalId: req.body.proposalId,

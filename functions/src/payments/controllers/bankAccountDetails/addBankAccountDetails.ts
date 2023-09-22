@@ -1,5 +1,5 @@
 import { responseExecutor } from "../../../util";
-import { AlreadyExistsError } from "../../../util/errors";
+import { AlreadyExistsError, UnauthorizedError } from "../../../util/errors";
 import { bankAccountDetailsValidationSchema } from "../../../shared/schemas";
 import { bankAccountDetailsService } from "../../services/bankAccountDetails";
 import { BankAccountDetailsDb } from "../../db/bankAccountDetails";
@@ -12,9 +12,8 @@ export const addBankAccountDetails = async (
 ) =>
   await responseExecutor(
     async () => {
-      const {
-        user: { uid: userId },
-      } = req;
+      if (!req.user) throw new UnauthorizedError();
+      const userId = req.user.uid;
 
       const existingBankAccountDetails = await BankAccountDetailsDb.get(userId);
 

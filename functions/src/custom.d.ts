@@ -5,7 +5,7 @@ import { User } from "./shared/interfaces";
 declare global {
   declare namespace Express {
     export interface Request {
-      user: User;
+      user?: User;
 
       /**
        * Unique ID for each request made

@@ -7,10 +7,15 @@ import {
   requestLoggingMiddleware,
   sessions,
   expressCoverageMiddleware,
+  userMiddleware,
 } from "./middleware";
 import { ExpressAppConfig } from "../shared/interfaces";
 
-export const commonRouter = express.Router;
+export const commonRouter = () => {
+  const router = express.Router();
+  router.use(userMiddleware);
+  return router;
+};
 
 export const commonApp = (
   routers?: ({

@@ -4,7 +4,7 @@ import { CommonError, UnauthorizedError } from "../errors";
 import { ENVIRONMENTS, ERROR_CODES, STATUS_CODES } from "../../shared/enums";
 import { userDb } from "../../users/db";
 
-export const authenticate: RequestHandler = async (req, _res, next) => {
+export const userMiddleware: RequestHandler = async (req, _res, next) => {
   try {
     if (!req.headers.authorization) throw new UnauthorizedError();
 
@@ -25,7 +25,7 @@ export const authenticate: RequestHandler = async (req, _res, next) => {
           });
       }
 
-      req.user = await userDb.get(userId, true);
+      req.user = await userDb.get(userId, false);
 
       return next();
     } catch (error) {
@@ -40,6 +40,15 @@ export const authenticate: RequestHandler = async (req, _res, next) => {
         errorString: JSON.stringify(error),
       });
     }
+  } catch (e) {
+    return next(e);
+  }
+};
+
+export const authenticate: RequestHandler = async (req, _res, next) => {
+  try {
+    if (!req.user) throw new UnauthorizedError();
+    return next();
   } catch (e) {
     return next(e);
   }

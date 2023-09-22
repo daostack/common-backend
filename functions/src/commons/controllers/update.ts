@@ -1,4 +1,4 @@
-import { responseExecutor } from "../../util";
+import { UnauthorizedError, responseExecutor } from "../../util";
 import { commonUpdateDataValidationScheme } from "../../shared/schemas";
 import { commonsServices } from "../services";
 import { NextFunction, Request, Response } from "express";
@@ -14,6 +14,7 @@ export const update = async (
 ) => {
   await responseExecutor(
     async () => {
+      if (!req.user) throw new UnauthorizedError();
       const commonId = req.body.commonId;
       const validatedPayload = await commonUpdateDataValidationScheme.validate({
         ...req.body,
