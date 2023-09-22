@@ -8,7 +8,7 @@ import {
   updateOperation,
 } from "../../util";
 
-type UpdatableExistingGovernanceFields = Partial<
+export type UpdatableExistingGovernanceFields = Partial<
   Omit<Governance, "commonId" | "createdAt" | "id">
 >;
 export const updateExistingGovernance = async (

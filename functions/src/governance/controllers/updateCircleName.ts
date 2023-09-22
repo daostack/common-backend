@@ -3,13 +3,13 @@ import {
   findGovCircleWithIndex,
   responseExecutor,
 } from "../../util";
-import { governanceService } from "../services";
 import { NextFunction, Request, Response } from "express";
 import { array, object, string } from "yup";
 import { governanceDb } from "../db";
-import { validatedAnEditGovernance } from "../business/validatedAnCreateGovernance";
 import { isCommonMember } from "../../commons/business";
 import { isNil } from "lodash";
+import { UpdatableExistingGovernanceFields } from "../db/update";
+import { Circle } from "../../shared/interfaces";
 
 export const updateCircleName = async (
   req: Request,
@@ -41,34 +41,32 @@ export const updateCircleName = async (
 
       const currentGovernance = await governanceDb.get({ commonId }, true);
 
-      const templateRules = currentGovernance.unstructuredRules || [];
+      const governanceUpdate: UpdatableExistingGovernanceFields = {
+        circles: {},
+      };
 
       for (const change of changes) {
         const { circleIndex } = findGovCircleWithIndex(
           currentGovernance.circles,
           change.circleId
         );
-        if (!isNil(currentGovernance?.circles?.[circleIndex])) {
-          currentGovernance.circles[circleIndex]!.name = change.newName;
-        } else {
+
+        if (isNil(currentGovernance?.circles?.[circleIndex])) {
           throw new CommonError("Circle not found", {
             circleId: change.circleId,
             commonId,
           });
+        } else {
+          if (governanceUpdate.circles) {
+            governanceUpdate.circles[circleIndex] = {
+              ...currentGovernance.circles[circleIndex],
+              name: change.newName,
+            } as Circle;
+          }
         }
       }
 
-      const { actions, circles, proposals } = await validatedAnEditGovernance(
-        commonId,
-        req.body?.governance,
-        templateRules
-      );
-
-      return governanceService.update(
-        { actions, circles, proposals },
-        currentGovernance.id,
-        userId
-      );
+      return await governanceDb.update(currentGovernance.id, governanceUpdate);
     },
     {
       req,
