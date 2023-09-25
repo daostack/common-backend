@@ -68,7 +68,7 @@
     "@types/json2csv": "^5.0.3",
     "@types/lodash": "^4.14.197",
     "@types/mocha": "^10.0.1",
-    "@types/node": "^20.2.3",
+    "@types/node": "^20.6.5",
     "@types/sinon": "^10.0.15",
     "@types/uuid": "^9.0.1",
     "@types/ws": "^8.5.5",
