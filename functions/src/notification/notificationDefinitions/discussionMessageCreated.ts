@@ -11,12 +11,18 @@ import {
   Discussion,
   DiscussionMessage,
   DiscussionMessageOwnerType,
+  FeedObjectTypes,
   NotificationDefinition,
+  SystemDiscussionMessageType,
   User,
 } from "../../shared/interfaces";
 import { userDb } from "../../users/db";
 import { db } from "../../settings";
-import { COLLECTIONS, SUBCOLLECTIONS } from "../../shared/enums";
+import {
+  COLLECTIONS,
+  DISCUSSION_PREDEFINED_TYPES,
+  SUBCOLLECTIONS,
+} from "../../shared/enums";
 
 export interface DiscussionMessageNotificationData {
   sender?: User;
@@ -168,16 +174,53 @@ export const discussionMessageCreated: NotificationDefinition = {
   userFilter: async ({
     discussionMessage,
   }: DiscussionMessageNotificationData) => {
+    // Space creation message should be notified by the message in the parent common
+    if (
+      discussionMessage.ownerType === DiscussionMessageOwnerType.System &&
+      discussionMessage.systemMessageType ===
+        SystemDiscussionMessageType.CommonCreated &&
+      discussionMessage.systemMessageData.commonId ===
+        discussionMessage.commonId &&
+      discussionMessage.systemMessageData.commonType === "space"
+    ) {
+      return [];
+    }
+
     const discussionId = discussionMessage.discussionId;
     const discussion = await discussionDb.getDiscussion(discussionId, true);
 
-    const commonFeedObject = await commonFeedDb.get(
-      {
-        id: discussion.id,
-        commonId: discussion.commonId,
-      },
-      true
-    );
+    const [common, commonFeedObject] = await Promise.all([
+      commonsDb.get(discussionMessage.commonId, true),
+      commonFeedDb.get(
+        {
+          id: discussion.id,
+          commonId: discussion.commonId,
+        },
+        true
+      ),
+    ]);
+
+    if (
+      discussionMessage.ownerType === DiscussionMessageOwnerType.System &&
+      discussionMessage.systemMessageType ===
+        SystemDiscussionMessageType.FeedItemCreated &&
+      discussionMessage.systemMessageData.commonId ===
+        discussionMessage.commonId &&
+      common.directParent &&
+      discussion.predefinedType === DISCUSSION_PREDEFINED_TYPES.HOME &&
+      discussionMessage.systemMessageData.feedItemType ==
+        FeedObjectTypes.Discussion
+    ) {
+      const createdDiscussion = await discussionDb.getDiscussion(
+        discussionMessage.systemMessageData.feedItemDataId,
+        true
+      );
+      if (
+        createdDiscussion.predefinedType === DISCUSSION_PREDEFINED_TYPES.HOME
+      ) {
+        return [];
+      }
+    }
 
     const discussionFollowers = (
       await db

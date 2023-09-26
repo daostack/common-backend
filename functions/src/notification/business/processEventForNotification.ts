@@ -18,6 +18,10 @@ export const processEventForNotification = async (
   const message = await notificationDefinition.fcmMessage(data);
   const userFilter = await notificationDefinition.userFilter(data);
 
+  if (userFilter.length === 0) {
+    return false;
+  }
+
   await notificationDb.add({
     eventType: event.type,
     userFilter,
