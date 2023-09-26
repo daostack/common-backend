@@ -128,10 +128,10 @@ export const discussionMessageCreated: NotificationDefinition = {
     const senderName = !isNil(sender) ? getUserFullName(sender) : "";
     return {
       senderName,
-      title: commonData.name,
-      body: `${
-        senderName ? `${senderName} @ ${discussion.title}` : discussion.title
-      }: ${discussionMessageText}`,
+      title: `${commonData.name} \\ ${discussion.title}`,
+      body: senderName
+        ? `${senderName}: ${discussionMessageText}`
+        : discussionMessageText,
       createdAt: discussionMessage.createdAt,
       avatar: sender?.photoURL,
       mentions: discussionMessage.mentions,
@@ -151,10 +151,10 @@ export const discussionMessageCreated: NotificationDefinition = {
 
     return {
       notification: {
-        title: commonData.name,
-        body: `${
-          senderName ? `${senderName} @ ${discussion.title}` : discussion.title
-        }: ${discussionMessageText}`,
+        title: `${commonData.name} \\ ${discussion.title}`,
+        body: senderName
+          ? `${senderName}: ${discussionMessageText}`
+          : discussionMessageText,
       },
       apns: {
         payload: {
