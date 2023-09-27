@@ -6,7 +6,9 @@ import { userDb } from "../../users/db";
 
 export const userMiddleware: RequestHandler = async (req, _res, next) => {
   try {
-    if (!req.headers.authorization) throw new UnauthorizedError();
+    if (!req.headers.authorization) {
+      return next();
+    }
 
     let userId: string;
 
