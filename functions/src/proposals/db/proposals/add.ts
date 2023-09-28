@@ -1,7 +1,11 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { v4 } from "uuid";
 
-import { Proposal, BaseEntity } from "../../../shared/interfaces";
+import {
+  Proposal,
+  BaseEntity,
+  SoftDeleteEntity,
+} from "../../../shared/interfaces";
 
 import { ProposalsCollection } from "./ProposalsCollection";
 import { PROPOSAL_STATE, MODERATION_FLAGS } from "../../../shared/enums";
@@ -16,6 +20,7 @@ import {
 export type OmittedConstantProposalKeys = Omit<
   Proposal,
   | keyof BaseEntity
+  | keyof SoftDeleteEntity
   | "votes"
   | "state"
   | "approvalDate"
@@ -62,6 +67,7 @@ export const addProposal = async (
     updatedAt: Timestamp.now(),
     approvalDate: null,
     discussionId: discussion.id,
+    isDeleted: false,
     votes: {
       circles: {},
       weightedApproved: 0,

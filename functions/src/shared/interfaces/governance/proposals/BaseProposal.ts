@@ -8,6 +8,7 @@ import {
 import { BaseEntity } from "../../BaseEntity";
 import { Moderation } from "../../Moderation";
 import { CirclesMap } from "../Circles";
+import { SoftDeleteEntity } from "../../SoftDeleteEntity";
 
 export type VoteTracker = Record<
   number,
@@ -61,7 +62,7 @@ export enum ProposalResolutionType {
   WAIT_FOR_EXPIRATION = "WAIT_FOR_EXPIRATION",
 }
 
-export interface BaseProposal extends BaseEntity {
+export interface BaseProposal extends BaseEntity, SoftDeleteEntity {
   global: GlobalDefinition;
 
   local: Record<string, unknown>;
@@ -86,6 +87,4 @@ export interface BaseProposal extends BaseEntity {
   resolutionType: ProposalResolutionType;
 
   moderation: Moderation;
-
-  deleted?: boolean;
 }

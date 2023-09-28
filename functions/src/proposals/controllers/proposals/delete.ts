@@ -29,7 +29,7 @@ export const deleteProposal = async (
       const proposal = await proposalsDb.get(proposalId, true);
       const commonId = proposal.data.args.commonId;
 
-      if (proposal.deleted) {
+      if (proposal.isDeleted) {
         return true;
       }
 
@@ -51,9 +51,8 @@ export const deleteProposal = async (
 
       await proposalsDb.delete(proposalId);
 
-      const commonFeedObject = await commonFeedDb.getByObjectId(
-        proposalId,
-        commonId,
+      const commonFeedObject = await commonFeedDb.get(
+        { commonId, id: proposalId },
         false
       );
 

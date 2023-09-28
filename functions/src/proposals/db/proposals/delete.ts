@@ -7,6 +7,7 @@ import {
   updateOperation,
 } from "../../../util";
 import { EVENT_TYPES } from "../../../shared/enums";
+import { Timestamp } from "firebase-admin/firestore";
 
 /**
  * Deletes proposal. Use carefully. If you want to cleanly delete the
@@ -25,7 +26,8 @@ export const deleteProposal = async (
   logger.notice(`Soft deleting proposal with ID: ${proposalId}`);
 
   await updateOperation(dbConfig, ProposalsCollection.doc(proposalId), {
-    deleted: true,
+    isDeleted: true,
+    deletedAt: Timestamp.now(),
   });
 
   /**

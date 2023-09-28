@@ -11,13 +11,7 @@ import {
 export type UpdatableProposalFields = UpdateData<
   Pick<
     Proposal,
-    | "data"
-    | "votes"
-    | "state"
-    | "approvalDate"
-    | "updatedAt"
-    | "deleted"
-    | "moderation"
+    "data" | "votes" | "state" | "approvalDate" | "updatedAt" | "moderation"
   >
 >;
 
