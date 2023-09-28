@@ -24,6 +24,11 @@ export const commonApp = (
 ): express.Application => {
   const app = express();
 
+  app.use(
+    cors({
+      origin: true,
+    })
+  );
   app.use(sessions);
   app.use(ipMiddleware);
 
@@ -36,12 +41,6 @@ export const commonApp = (
   );
 
   app.use(requestLoggingMiddleware);
-
-  app.use(
-    cors({
-      origin: true,
-    })
-  );
 
   if (process.env.V8_COVERAGE) {
     app.use(expressCoverageMiddleware);
