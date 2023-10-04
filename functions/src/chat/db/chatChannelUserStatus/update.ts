@@ -7,6 +7,7 @@ import { SUBCOLLECTIONS } from "../../../shared/enums";
 export type ChatChannelUpdate = Partial<
   Pick<
     ChatChannelUserStatus,
+    | "seen"
     | "seenOnce"
     | "seenAt"
     | "updatedAt"

@@ -11,6 +11,7 @@ import {
   getDmUsers,
   deleteChatMessage,
   markChatChannelSeen,
+  markChatChannelUnseen,
 } from "./controllers";
 import { onChatChannelUpdated } from "./triggers/onChatChannelUpdated";
 import { ExpressAppConfig } from "../shared/interfaces";
@@ -37,6 +38,8 @@ chatRouter.get("/channel/:channelId/messages", getChatChannelMessages);
 chatRouter.post("/message/:messageId/seen", markChatMessageSeen);
 
 chatRouter.post("/channel/:channelId/seen", markChatChannelSeen);
+
+chatRouter.post("/channel/:channelId/unseen", markChatChannelUnseen);
 
 chatRouter.delete("/message/:messageId", deleteChatMessage);
 
