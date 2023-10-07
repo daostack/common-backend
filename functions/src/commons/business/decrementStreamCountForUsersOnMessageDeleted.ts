@@ -67,7 +67,7 @@ export const decrementStreamCountForUsersOnMessageDeleted = async (
             (memberInTransaction.unreadCountByStream || {})[
               commonFeedObject.id
             ] || 0;
-          const streamIncrement = streamUnreadCount === 1 ? -1 : 0;
+          const streamIncrement = streamUnreadCount >= 1 ? -1 : 0;
           const messageUnreadCountIncrement = -1;
           await incrementMemberStreamCounts(
             {

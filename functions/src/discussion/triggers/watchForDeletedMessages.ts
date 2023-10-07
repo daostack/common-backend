@@ -23,7 +23,7 @@ export const watchForDeletedMessages = functions
     runTriggerMiddlewares(async () => {
       const discussionMessage = snap.data() as DiscussionMessage;
       const event = await createEvent({
-        id: v5(ctx.eventId, "DISCUSSION_MESSAGE_DELETED"),
+        id: v5("DISCUSSION_MESSAGE_DELETED", ctx.eventId),
         type: EVENT_TYPES.DISCUSSION_MESSAGE_DELETED,
         objectId: snap.id,
       });
