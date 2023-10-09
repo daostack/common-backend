@@ -157,5 +157,17 @@ async function updateParentProjectFeedItem(
       parentCommon.id,
       false
     );
+    await commonsDb.update(
+      {
+        lastActivity: Timestamp.fromMillis(
+          Math.max(
+            currFeedItem.updatedAt.toMillis(),
+            parentProjectFeedItem.updatedAt.toMillis()
+          )
+        ),
+      },
+      common.id,
+      true
+    );
   }
 }
