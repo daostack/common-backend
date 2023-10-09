@@ -3,7 +3,7 @@ import * as editProposalArgsService from "../../services/proposals/editArgs";
 import { object, string } from "yup";
 import { PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums";
 import { responseExecutor } from "../../../util";
-import { CommonError } from "../../../util/errors";
+import { CommonError, UnauthorizedError } from "../../../util/errors";
 import { proposalsDb } from "../../db/proposals";
 
 export const editProposalArgs = async (
@@ -13,6 +13,7 @@ export const editProposalArgs = async (
 ) => {
   await responseExecutor(
     async () => {
+      if (!req.user) throw new UnauthorizedError();
       const { proposalId, args } = await object({
         proposalId: string().uuid().required(),
         args: editProposalArgsService.editArgsPayload.required(),

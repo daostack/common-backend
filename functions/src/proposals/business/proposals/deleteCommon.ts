@@ -6,31 +6,78 @@ import {
   PROPOSAL_STATE,
   COMMON_REGISTERED,
   COMMON_STATE,
+  SUBCOLLECTIONS,
 } from "../../../shared/enums";
-import { createEventTransactional, genericWhere } from "../../../util/db";
+import {
+  DbOperationType,
+  createEvent,
+  deleteOperation,
+  genericWhere,
+  whereOperation,
+} from "../../../util/db";
 import { proposalsDb } from "../../db/proposals";
 import { ProposalsCollection } from "../../db/proposals/ProposalsCollection";
-import { DeleteCommon } from "../../../shared/interfaces";
+import {
+  DeleteCommon,
+  FeedItemFollow,
+  InboxItem,
+} from "../../../shared/interfaces";
 import { commonsDb } from "../../../commons/db/common";
 import { CommonError } from "../../../util/errors";
 import { governanceDb } from "../../../governance/db";
 import { circleIndexGuard } from "../../../util";
+import { feedItemFollowsDb } from "../../../users/db/feedItemFollows";
+import { QueryDocumentSnapshot } from "firebase-admin/firestore";
+import { CommonFeedObjectUserUniqueSubcollection } from "../../../commons/db/CommonFeedObjectUserUnique/CommonFeedObjectUserUniqueSubcollection";
+import { inboxItemDb } from "../../../users/db/inbox";
 
 export const deleteCommon = async (proposalId: string) => {
   logger.notice("trying to delete common", { proposalId });
 
   try {
     await db.runTransaction(async (transaction) => {
-      const proposal = (await proposalsDb.transactional.get(
+      const dbConfig = {
+        type: DbOperationType.Transaction,
         transaction,
+      } as const;
+      const proposal = (await proposalsDb.get(
         proposalId,
-        true
+        true,
+        dbConfig
       )) as DeleteCommon;
 
-      const common = await commonsDb.transactional.get(
-        { transaction, commonId: proposal.data.args.commonId },
-        true
+      const common = await commonsDb.get(
+        proposal.data.args.commonId,
+        true,
+        dbConfig
       );
+
+      const feedItemFollows = (
+        await whereOperation(
+          dbConfig,
+          db
+            .collectionGroup(SUBCOLLECTIONS.FeedItemFollows)
+            .where("commonId", "==", proposal.data.args.commonId)
+        )
+      ).docs as QueryDocumentSnapshot<FeedItemFollow>[];
+
+      const feedObjectUserUnique = (
+        await whereOperation(
+          dbConfig,
+          CommonFeedObjectUserUniqueSubcollection(proposal.data.args.commonId)
+        )
+      ).docs;
+
+      const inboxItems = (
+        await db
+          .collectionGroup(SUBCOLLECTIONS.Inbox)
+          .where(
+            "itemId",
+            "in",
+            feedItemFollows.map((follow) => follow.id)
+          )
+          .get()
+      ).docs as QueryDocumentSnapshot<InboxItem>[];
 
       if (common.balance.amount > 1)
         throw new CommonError("Cannot delete common with positive balance", {
@@ -58,9 +105,10 @@ export const deleteCommon = async (proposalId: string) => {
         });
 
       if (common.directParent) {
-        const parentGovernance = await governanceDb.transactional.get(
-          { commonId: common.directParent.commonId, transaction },
-          true
+        const parentGovernance = await governanceDb.get(
+          { commonId: common.directParent.commonId },
+          true,
+          dbConfig
         );
         let parentCircleIndex: string | undefined;
         for (const [index, circle] of Object.entries(
@@ -76,50 +124,62 @@ export const deleteCommon = async (proposalId: string) => {
           ? parentGovernance.circles[circleIndexGuard(parentCircleIndex)]
           : undefined;
         if (parentCircleIndex && parentCircle) {
-          await governanceDb.transactional.update(
-            transaction,
+          await governanceDb.update(
             parentGovernance.id,
             {
-              circles: {
-                [parentCircleIndex]: {
-                  name: `${parentCircle.name} | (Deleted ${v4()})`,
-                },
-              },
-            }
+              [`circles.${parentCircleIndex}.name`]: `${
+                parentCircle.name
+              } | (Deleted ${v4()})`,
+            },
+            dbConfig
           );
         }
       }
 
-      await commonsDb.transactional.update(
-        transaction,
+      await Promise.all([
+        ...feedItemFollows.map((doc) =>
+          feedItemFollowsDb.deleteByDocument(doc, dbConfig)
+        ),
+        ...inboxItems.map((doc) => inboxItemDb.deleteByDocument(doc, dbConfig)),
+        ...feedObjectUserUnique.map((doc) =>
+          deleteOperation(dbConfig, doc.ref)
+        ),
+      ]);
+
+      await commonsDb.update(
         {
           register: COMMON_REGISTERED.NA,
           state: COMMON_STATE.INACTIVE,
         },
         common.id,
-        true
+        true,
+        dbConfig
       );
 
-      await createEventTransactional(
+      await createEvent(
         {
           userId: proposal.data.args.proposerId,
           objectId: proposal.data.args.commonId,
           type: EVENT_TYPES.COMMON_DEACTIVATED,
         },
-        transaction
+        dbConfig
       );
 
-      await proposalsDb.transactional.update(transaction, proposal.id, {
-        state: PROPOSAL_STATE.COMPLETED,
-      });
+      await proposalsDb.update(
+        proposal.id,
+        {
+          state: PROPOSAL_STATE.COMPLETED,
+        },
+        dbConfig
+      );
 
-      await createEventTransactional(
+      await createEvent(
         {
           type: EVENT_TYPES.DELETE_COMMON_PROPOSAL_COMPLETED,
           objectId: proposal.id,
           userId: proposal.data.args.proposerId,
         },
-        transaction
+        dbConfig
       );
     });
   } catch (e) {

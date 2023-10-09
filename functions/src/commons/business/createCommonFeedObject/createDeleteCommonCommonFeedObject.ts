@@ -29,7 +29,7 @@ export const createDeleteCommonCommonFeedObject = async (
         hasFiles: !!files?.length,
         hasImages: !!images?.length,
       },
-      circleVisibility: discussion.circleVisibility || [],
+      circleVisibility: discussion.circleVisibilityByCommon?.[commonId] || [],
     },
     commonId
   );

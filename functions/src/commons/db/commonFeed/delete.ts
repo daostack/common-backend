@@ -1,6 +1,13 @@
 import { EVENT_TYPES } from "../../../shared/enums";
 import { FeedObjectTypes } from "../../../shared/interfaces";
-import { createEvent } from "../../../util/db";
+import { NotFoundError } from "../../../util";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  createEvent,
+  updateOperation,
+  whereOperation,
+} from "../../../util/db";
 import { CommonFeedSubcollection } from "./CommonFeedSubcollection";
 
 /**
@@ -10,7 +17,8 @@ import { CommonFeedSubcollection } from "./CommonFeedSubcollection";
 export const deleteCommonFeedObject = async (
   id: string,
   commonId: string,
-  objectType?: FeedObjectTypes
+  objectType?: FeedObjectTypes,
+  dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
 ) => {
   if (!id) return undefined;
   if (!commonId) return undefined;
@@ -21,19 +29,27 @@ export const deleteCommonFeedObject = async (
   if (objectType) {
     query = query.where("data.type", "==", objectType);
   }
-  const feedObjects = (await query.get()).docs;
+  const feedObject = (await whereOperation(dbConfig, query)).docs[0];
 
-  await Promise.all(
-    feedObjects.map(async (feedObject) => {
-      await feedObject.ref.update({
-        isDeleted: true,
-        deletedAt: new Date(),
-        updatedAt: new Date(),
-      });
-      await createEvent({
-        type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED,
-        objectIds: [commonId, feedObject.id],
-      });
-    })
+  if (!feedObject) {
+    throw new NotFoundError(
+      `Common feed object with id ${id}${
+        objectType ? `and object type ${objectType}` : ""
+      } not found`
+    );
+  }
+
+  await updateOperation(dbConfig, feedObject.ref, {
+    isDeleted: true,
+    deletedAt: new Date(),
+    updatedAt: new Date(),
+  });
+
+  await createEvent(
+    {
+      type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED,
+      objectIds: [commonId, feedObject.id],
+    },
+    dbConfig
   );
 };

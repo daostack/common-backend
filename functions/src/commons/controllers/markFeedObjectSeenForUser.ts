@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { markFeedObjectSeenForUser as markFeedObjectSeenForUserSchema } from "../../shared/schemas";
-import { responseExecutor } from "../../util";
+import { UnauthorizedError, responseExecutor } from "../../util";
 import { commonsServices } from "../services";
 import { getInboxCounter } from "../../users/business/getInboxCounter";
 import { userDb } from "../../users/db";
@@ -12,6 +12,7 @@ export const markFeedObjectSeenForUser = async (
 ) => {
   await responseExecutor(
     async () => {
+      if (!req.user) throw new UnauthorizedError();
       const payload = {
         ...req.body,
         userId: req.user.uid,

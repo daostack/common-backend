@@ -44,34 +44,39 @@ const migration = async () => {
     }
     const commonId = common.id;
     await db.runTransaction(async (transaction) => {
+      const dbConfig = {
+        transaction,
+        type: DbOperationType.Transaction,
+      } as const;
       const [membersMemberships, feedObjects, feedObjectsUserUnique] =
         await Promise.all([
-          CommonMembersSubcollectionDb.transactional
-            .getMany({
+          CommonMembersSubcollectionDb.getMany(
+            {
               commonId,
-              transaction,
-            })
-            .then((members) => {
-              return Promise.all(
-                members.map(async (member) => {
-                  const memberships = await getMembershipsWithProjectFeedObject(
-                    {
-                      member,
-                      commonId,
-                    },
-                    {
-                      type: DbOperationType.Transaction,
-                      transaction,
-                    }
-                  );
-
-                  return {
+            },
+            true,
+            dbConfig
+          ).then((members) => {
+            return Promise.all(
+              members.map(async (member) => {
+                const memberships = await getMembershipsWithProjectFeedObject(
+                  {
                     member,
-                    memberships,
-                  };
-                })
-              );
-            }),
+                    commonId,
+                  },
+                  {
+                    type: DbOperationType.Transaction,
+                    transaction,
+                  }
+                );
+
+                return {
+                  member,
+                  memberships,
+                };
+              })
+            );
+          }),
           transaction.get(
             CommonFeedSubcollection(common.id).where("isDeleted", "==", false)
           ),
@@ -153,7 +158,7 @@ const migration = async () => {
               commonId: common.id,
               ...incrementArgs,
             },
-            transaction
+            dbConfig
           );
         })
       );

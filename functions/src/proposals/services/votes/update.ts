@@ -3,9 +3,9 @@ import { generateCirclesDataForCommonMember } from "../../../commons/business/ge
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers";
 import { governanceDb } from "../../../governance/db";
 import { db } from "../../../settings";
-import { EVENT_TYPES } from "../../../shared/enums";
+import { EVENT_TYPES, VOTE_OUTCOME } from "../../../shared/enums";
 import { UpdateVote } from "../../../shared/schemas";
-import { createEvent } from "../../../util/db";
+import { DbOperationType, createEvent } from "../../../util/db";
 import { CommonError } from "../../../util/errors";
 import { proposalsDb } from "../../db/proposals";
 import { votesSubcollectionDb } from "../../db/votes";
@@ -16,6 +16,10 @@ export const updateVote = async ({
   voterId,
 }: UpdateVote) => {
   return await db.runTransaction(async (transaction) => {
+    const dbConfig = {
+      type: DbOperationType.Transaction,
+      transaction,
+    } as const;
     const vote = await votesSubcollectionDb.transactional.get(
       {
         transaction,
@@ -25,24 +29,21 @@ export const updateVote = async ({
       true
     );
 
-    const proposal = await proposalsDb.transactional.get(
-      transaction,
-      proposalId,
-      true
-    );
+    const proposal = await proposalsDb.get(proposalId, true, dbConfig);
 
-    const commonMember = await CommonMembersSubcollectionDb.transactional.get(
+    const commonMember = await CommonMembersSubcollectionDb.get(
       {
-        transaction,
         userId: voterId,
         commonId: proposal.data.args.commonId,
       },
-      true
+      true,
+      dbConfig
     );
 
-    const governance = await governanceDb.transactional.get(
-      { transaction, commonId: proposal.data.args.commonId },
-      true
+    const governance = await governanceDb.get(
+      { commonId: proposal.data.args.commonId },
+      true,
+      dbConfig
     );
 
     const circlesData = generateCirclesDataForCommonMember(
@@ -72,21 +73,27 @@ export const updateVote = async ({
 
     if (!vote.outcome) return;
 
-    await proposalsDb.transactional.update(transaction, proposal.id, {
-      votes: {
-        circles: {
+    await proposalsDb.update(
+      proposal.id,
+      {
+        "votes.circles": {
+          ...proposal.votes.circles,
           [circlesMap.bin]: {
+            ...proposal.votes.circles?.[circlesMap.bin],
             [vote.outcome]:
               prevCircleOutcomeCount > 0 ? prevCircleOutcomeCount - 1 : 0,
           },
         },
-        total: proposal.votes.total - 1 > 0 ? proposal.votes.total - 1 : 0,
-        [vote.outcome]:
+        "votes.total":
+          proposal.votes.total - 1 > 0 ? proposal.votes.total - 1 : 0,
+        // TS Hack to use a variable as a key
+        [`votes.${vote.outcome}` as `votes.${VOTE_OUTCOME.APPROVED}`]:
           proposal.votes[vote.outcome] - 1 > 0
             ? proposal.votes[vote.outcome] - 1
             : 0,
       },
-    });
+      dbConfig
+    );
 
     await createEvent({
       type: EVENT_TYPES.PROCESS_VOTE,

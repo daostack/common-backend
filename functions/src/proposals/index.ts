@@ -1,6 +1,3 @@
-import * as functions from "firebase-functions";
-
-import { RUNTIME_OPTIONS, env } from "../shared/configs";
 import {
   create as createVote,
   update as updateVote,
@@ -10,14 +7,17 @@ import { retract as retractProposal } from "./controllers/proposals/retract";
 import { deleteProposal } from "./controllers/proposals/delete";
 import { getAllEligibleVotersForProposal } from "./controllers/votes/getAllEligibleVotersForProposal";
 import { completeInvitation } from "./controllers/completeInvitation";
-import { commonApp, commonRouter } from "../util";
+import { authenticate, commonRouter } from "../util";
 
-import * as triggers from "./triggers";
 import * as crons from "./crons";
 import { action } from "./controllers/proposals/action";
 import { editProposalArgs } from "./controllers/proposals/edit";
+import { ExpressAppConfig } from "../shared/interfaces";
 
 const proposalsRouter = commonRouter();
+
+// Authenticated routes
+proposalsRouter.use(authenticate);
 
 proposalsRouter.post("/vote", createVote);
 proposalsRouter.patch("/vote", updateVote);
@@ -36,10 +36,8 @@ proposalsRouter.get(
   getAllEligibleVotersForProposal
 );
 
-export const proposalsApp = functions
-  .region(...env.functions.defaultRegion)
-  .runWith({ ...RUNTIME_OPTIONS })
-  .https.onRequest(commonApp(proposalsRouter));
+export const proposalsAppConfig: ExpressAppConfig = {
+  router: proposalsRouter,
+};
 
-export const proposalsTriggers = triggers;
 export const proposalsCrons = crons;

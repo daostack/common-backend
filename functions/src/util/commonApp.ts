@@ -2,27 +2,33 @@ import cors from "cors";
 import express from "express";
 
 import {
-  authenticate,
   errorHandling,
   ipMiddleware,
   requestLoggingMiddleware,
-  routeBasedMiddleware,
   sessions,
   expressCoverageMiddleware,
+  userMiddleware,
 } from "./middleware";
+import { ExpressAppConfig } from "../shared/interfaces";
 
-export const commonRouter = express.Router;
-
-interface ICommonAppOptions {
-  unauthenticatedRoutes: string[];
-}
+export const commonRouter = () => {
+  const router = express.Router();
+  router.use(userMiddleware);
+  return router;
+};
 
 export const commonApp = (
-  router?: express.Router,
-  options?: ICommonAppOptions
+  routers?: ({
+    path: string;
+  } & ExpressAppConfig)[]
 ): express.Application => {
   const app = express();
 
+  app.use(
+    cors({
+      origin: true,
+    })
+  );
   app.use(sessions);
   app.use(ipMiddleware);
 
@@ -36,24 +42,12 @@ export const commonApp = (
 
   app.use(requestLoggingMiddleware);
 
-  app.use(
-    cors({
-      origin: true,
-    })
-  );
-
   if (process.env.V8_COVERAGE) {
     app.use(expressCoverageMiddleware);
   }
 
-  app.use(
-    routeBasedMiddleware(authenticate, {
-      exclude: options?.unauthenticatedRoutes || [],
-    })
-  );
-
-  if (router) {
-    app.use(router);
+  for (const router of routers || []) {
+    app.use(router.path, router.router);
   }
 
   // Add simple health check

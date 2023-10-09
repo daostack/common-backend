@@ -112,6 +112,10 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           CREATE_PROJECT: true,
           PIN_OR_UNPIN_FEED_ITEMS: true,
           INVITE_TO_CIRCLE: true,
+          MOVE_TO_HERE: true,
+          LINK_TO_HERE: true,
+          MOVE_FROM_HERE: true,
+          LINK_FROM_HERE: true,
         },
         allowedProposals: {
           ASSIGN_CIRCLE: [1, 2],
@@ -178,6 +182,10 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
       CREATE_SUBCOMMON: true,
       LEAVE_CIRCLE: true,
       PIN_OR_UNPIN_FEED_ITEMS: true,
+      MOVE_TO_HERE: true,
+      LINK_TO_HERE: true,
+      MOVE_FROM_HERE: true,
+      LINK_FROM_HERE: true,
     },
     proposals: {
       MEMBER_ADMITTANCE: {

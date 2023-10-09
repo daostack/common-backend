@@ -7,7 +7,9 @@ export interface RemoveCircle extends BaseProposal {
   data: {
     votingExpiresOn: Timestamp | null;
     discussionExpiresOn: Timestamp | null;
-    args: RemoveCircleArgs;
+    args: Omit<RemoveCircleArgs, "circleVisibility"> & {
+      circleVisibilityByCommon: Record<string, string[]>;
+    };
   };
   type: PROPOSALS.REMOVE_CIRCLE;
 }

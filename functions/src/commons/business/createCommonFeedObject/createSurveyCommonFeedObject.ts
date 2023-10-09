@@ -26,7 +26,7 @@ export const createSurveyCommonFeedObject = async (proposalId: string) => {
         hasFiles: !!files?.length,
         hasImages: !!images?.length,
       },
-      circleVisibility: discussion.circleVisibility || [],
+      circleVisibility: discussion.circleVisibilityByCommon?.[commonId] || [],
     },
     commonId
   );

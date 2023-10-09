@@ -11,14 +11,18 @@ import {
   Discussion,
   DiscussionMessage,
   DiscussionMessageOwnerType,
+  FeedObjectTypes,
   NotificationDefinition,
+  SystemDiscussionMessageType,
   User,
 } from "../../shared/interfaces";
 import { userDb } from "../../users/db";
 import { db } from "../../settings";
-import { COLLECTIONS, SUBCOLLECTIONS } from "../../shared/enums";
-import { Url } from "../../shared/schemas";
-import { Timestamp } from "firebase-admin/firestore";
+import {
+  COLLECTIONS,
+  DISCUSSION_PREDEFINED_TYPES,
+  SUBCOLLECTIONS,
+} from "../../shared/enums";
 
 export interface DiscussionMessageNotificationData {
   sender?: User;
@@ -123,60 +127,100 @@ export const discussionMessageCreated: NotificationDefinition = {
     sender,
     commonData,
     path,
+    discussionMessageText,
+    discussion,
     discussionMessage,
-  }: DiscussionMessageNotificationData): Promise<{
-    senderName: string;
-    title: string;
-    body: string;
-    createdAt: Timestamp;
-    avatar: Url;
-    mentions: string[];
-    isReply: boolean;
-    hasImage: boolean;
-    hasFile: boolean;
-    path: string;
-  }> => ({
-    senderName: !isNil(sender) ? getUserFullName(sender) : "",
-    title: commonData.name,
-    body: discussionMessage.text,
-    createdAt: discussionMessage.createdAt,
-    avatar: sender?.photoURL,
-    mentions: discussionMessage.mentions,
-    isReply: !isNil(discussionMessage.parentId),
-    hasImage: !!discussionMessage.images?.length,
-    hasFile: !!discussionMessage.files?.length,
-    path,
-  }),
+  }: DiscussionMessageNotificationData) => {
+    const senderName = !isNil(sender) ? getUserFullName(sender) : "";
+    return {
+      senderName,
+      title: `${commonData.name} \\ ${discussion.title}`,
+      body: senderName
+        ? `${senderName}: ${discussionMessageText}`
+        : discussionMessageText,
+      createdAt: discussionMessage.createdAt,
+      avatar: sender?.photoURL,
+      mentions: discussionMessage.mentions,
+      isReply: !isNil(discussionMessage.parentId),
+      hasImage: !!discussionMessage.images?.length,
+      hasFile: !!discussionMessage.files?.length,
+      path,
+    };
+  },
   fcmMessage: async ({
     commonData,
     discussionMessageText,
+    sender,
     discussion,
-  }: DiscussionMessageNotificationData) => ({
-    notification: {
-      title: commonData.name,
-      body: discussionMessageText,
-    },
-    apns: {
-      payload: {
-        aps: {
-          threadId: `${COLLECTIONS.Discussion}-${discussion.id}`,
+  }: DiscussionMessageNotificationData) => {
+    const senderName = !isNil(sender) ? getUserFullName(sender) : "";
+
+    return {
+      notification: {
+        title: `${commonData.name} \\ ${discussion.title}`,
+        body: senderName
+          ? `${senderName}: ${discussionMessageText}`
+          : discussionMessageText,
+      },
+      apns: {
+        payload: {
+          aps: {
+            threadId: `${COLLECTIONS.Discussion}-${discussion.id}`,
+          },
         },
       },
-    },
-  }),
+    };
+  },
   userFilter: async ({
     discussionMessage,
   }: DiscussionMessageNotificationData) => {
+    // Space creation message should be notified by the message in the parent common
+    if (
+      discussionMessage.ownerType === DiscussionMessageOwnerType.System &&
+      discussionMessage.systemMessageType ===
+        SystemDiscussionMessageType.CommonCreated &&
+      discussionMessage.systemMessageData.commonId ===
+        discussionMessage.commonId &&
+      discussionMessage.systemMessageData.commonType === "space"
+    ) {
+      return [];
+    }
+
     const discussionId = discussionMessage.discussionId;
     const discussion = await discussionDb.getDiscussion(discussionId, true);
 
-    const commonFeedObject = await commonFeedDb.get(
-      {
-        id: discussion.id,
-        commonId: discussion.commonId,
-      },
-      true
-    );
+    const [common, commonFeedObject] = await Promise.all([
+      commonsDb.get(discussionMessage.commonId, true),
+      commonFeedDb.get(
+        {
+          id: discussion.id,
+          commonId: discussion.commonId,
+        },
+        true
+      ),
+    ]);
+
+    if (
+      discussionMessage.ownerType === DiscussionMessageOwnerType.System &&
+      discussionMessage.systemMessageType ===
+        SystemDiscussionMessageType.FeedItemCreated &&
+      discussionMessage.systemMessageData.commonId ===
+        discussionMessage.commonId &&
+      common.directParent &&
+      discussion.predefinedType === DISCUSSION_PREDEFINED_TYPES.HOME &&
+      discussionMessage.systemMessageData.feedItemType ==
+        FeedObjectTypes.Discussion
+    ) {
+      const createdDiscussion = await discussionDb.getDiscussion(
+        discussionMessage.systemMessageData.feedItemDataId,
+        true
+      );
+      if (
+        createdDiscussion.predefinedType === DISCUSSION_PREDEFINED_TYPES.HOME
+      ) {
+        return [];
+      }
+    }
 
     const discussionFollowers = (
       await db

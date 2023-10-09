@@ -88,7 +88,9 @@ export const createAssignCircle = async (payload: AssignCircleArgs) => {
           files,
           links,
           circleId,
-          circleVisibility,
+          circleVisibilityByCommon: {
+            [commonId]: circleVisibility,
+          },
         },
       },
       type: PROPOSALS.ASSIGN_CIRCLE,

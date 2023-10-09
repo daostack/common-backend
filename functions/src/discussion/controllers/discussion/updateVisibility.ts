@@ -3,7 +3,7 @@ import { responseExecutor } from "../../../util";
 import { updateDiscussionVisibilityValidationScheme } from "../../../shared/schemas";
 import { updateVisibilityService } from "../../services";
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers";
-import { CommonError } from "../../../util/errors";
+import { CommonError, UnauthorizedError } from "../../../util/errors";
 import { governanceDb } from "../../../governance/db";
 import { findGovCircleWithIndex } from "../../../util/helpers";
 import { discussionDb } from "../../db";
@@ -16,6 +16,7 @@ export const updateVisibility = async (
 ) =>
   await responseExecutor(
     async () => {
+      if (!req.user) throw new UnauthorizedError();
       const validated =
         await updateDiscussionVisibilityValidationScheme.validate({
           ...req.body,
@@ -64,7 +65,10 @@ export const updateVisibility = async (
         });
       }
 
-      return await updateVisibilityService(validated);
+      return await updateVisibilityService({
+        ...validated,
+        commonId: discussion.commonId,
+      });
     },
     {
       req,

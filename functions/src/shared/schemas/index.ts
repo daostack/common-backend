@@ -39,3 +39,4 @@ export * from "./namedLink";
 export * from "./followCommon";
 export * from "./unfollowCommon";
 export * from "./muteCommon";
+export * from "./linkStream";

@@ -1,5 +1,9 @@
 import { responseExecutor } from "../../../util/responseExecutor";
-import { ArgumentError, CommonError } from "../../../util/errors";
+import {
+  ArgumentError,
+  CommonError,
+  UnauthorizedError,
+} from "../../../util/errors";
 import { payOutDocsService } from "../../services/payOutDocs";
 import { userDb } from "../../../users/db";
 import { USER_ROLES } from "../../../shared/enums";
@@ -12,6 +16,7 @@ export const trusteeDecisionPayoutDocs = async (
 ) => {
   await responseExecutor(
     async () => {
+      if (!req.user) throw new UnauthorizedError();
       const { approved, proposalId } = req.body;
 
       const {

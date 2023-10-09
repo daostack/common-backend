@@ -6,6 +6,7 @@ import { getChatChannelMessages } from "./getChatChannelMessages";
 import { markChatMessageSeen } from "./markChatMessageSeen";
 import { deleteChatMessage } from "./deleteChatMessage";
 import { markChatChannelSeen } from "./markChatChannelSeen";
+import { markChatChannelUnseen } from "./markChatChannelUnseen";
 
 export const chatService = {
   sendChatMessage,
@@ -16,4 +17,5 @@ export const chatService = {
   markChatMessageSeen,
   deleteChatMessage,
   markChatChannelSeen,
+  markChatChannelUnseen,
 };

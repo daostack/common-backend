@@ -6,5 +6,6 @@ export type OmittedDiscussionCreationProperties =
   | "lastMessage"
   | "messageCount"
   | "followers"
+  | "linkedCommonIds"
   | "moderation"
   | "isDeleted";

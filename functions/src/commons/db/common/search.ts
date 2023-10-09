@@ -1,6 +1,11 @@
 import { CommonError } from "../../../util/errors";
 import { Common, SearchCommonsOptions } from "../../../shared/interfaces";
 import { CommonsCollection } from "./CommonsCollection";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  whereOperation,
+} from "../../../util";
 
 /**
  * Returns array of all commons matching the criteria
@@ -8,7 +13,8 @@ import { CommonsCollection } from "./CommonsCollection";
  * @param options - List of params that all of the returned common must match
  */
 export const search = async (
-  options: SearchCommonsOptions
+  options: SearchCommonsOptions,
+  dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
 ): Promise<Common[]> => {
   let commonsQuery = CommonsCollection.where("metadata.searchable", "==", true);
 
@@ -47,7 +53,9 @@ export const search = async (
 
   limit = Number(limit);
 
-  let all = (await commonsQuery.get()).docs.map((x) => x.data());
+  let all = (await whereOperation(dbConfig, commonsQuery)).docs.map((x) =>
+    x.data()
+  );
 
   all = all.slice(skip, skip + limit);
 

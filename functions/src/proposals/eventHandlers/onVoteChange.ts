@@ -11,6 +11,7 @@ import { votesSubcollectionDb } from "../db/votes";
 import { generateCirclesDataForCommonMember } from "../../commons/business/generateCirclesDataForCommonMember";
 import { governanceDb } from "../../governance/db";
 import { commonFeedDb } from "../../commons/db/commonFeed";
+import { DbOperationType } from "../../util";
 
 /**
  * A vote that is not included in the proposal votes calculation was added.
@@ -24,11 +25,12 @@ export const onVoteChange = async (
 
     try {
       await db.runTransaction(async (transaction) => {
-        const proposal = await proposalsDb.transactional.get(
+        const dbConfig = {
+          type: DbOperationType.Transaction,
           transaction,
-          proposalId,
-          true
-        );
+        } as const;
+
+        const proposal = await proposalsDb.get(proposalId, true, dbConfig);
 
         if (proposal.state !== PROPOSAL_STATE.VOTING)
           throw new CommonError(
@@ -40,13 +42,15 @@ export const onVoteChange = async (
           { transaction, proposalId, voteId },
           true
         );
-        const common = await commonsDb.transactional.get(
-          { transaction, commonId: proposal.data.args.commonId },
-          true
+        const common = await commonsDb.get(
+          proposal.data.args.commonId,
+          true,
+          dbConfig
         );
-        const governance = await governanceDb.transactional.get(
-          { transaction, commonId: proposal.data.args.commonId },
-          true
+        const governance = await governanceDb.get(
+          { commonId: proposal.data.args.commonId },
+          true,
+          dbConfig
         );
 
         const commonMember = await CommonMembersSubcollectionDb.get(
@@ -73,20 +77,20 @@ export const onVoteChange = async (
             "All potential voters voted, setting voting duration to end now",
             { proposal }
           );
-          return await proposalsDb.transactional.update(
-            transaction,
+          return await proposalsDb.update(
             proposal.id,
             {
-              data: { votingExpiresOn: Timestamp.now() },
+              "data.votingExpiresOn": Timestamp.now(),
               votes,
-            }
+            },
+            dbConfig
           );
         }
 
-        const proposalUpdate = await proposalsDb.transactional.update(
-          transaction,
+        const proposalUpdate = await proposalsDb.update(
           proposal.id,
-          { votes }
+          { votes },
+          dbConfig
         );
 
         try {
@@ -95,6 +99,14 @@ export const onVoteChange = async (
             proposal.id,
             proposal.data.args.commonId,
             false
+          );
+
+          await commonsDb.update(
+            {
+              lastActivity: proposalUpdate.updatedAt,
+            },
+            proposal.data.args.commonId,
+            true
           );
         } catch (e) {
           logger.notice("could not update common feed object on vote update", {

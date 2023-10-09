@@ -1,5 +1,5 @@
 import { db } from "../../../settings";
-import { createEventTransactional } from "../../../util/db";
+import { DbOperationType, createEvent } from "../../../util/db";
 import { EVENT_TYPES, PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums";
 import { resetVoteForUserOnProposals } from "./resetVoteForUserOnProposals";
 import { commonsDb } from "../../../commons/db/common";
@@ -26,25 +26,29 @@ export const removeCircleFromMemberAction = async (
 ) => {
   const { circleId, commonId, userId } = args;
 
+  const dbConfig = {
+    type: DbOperationType.Transaction,
+    transaction,
+  } as const;
+
   const common = validateGov(
-    await commonsDb.transactional.get(
-      { transaction, commonId: commonId },
-      true
-    ),
+    await commonsDb.get(commonId, true, dbConfig),
     true
   );
 
-  const commonMember = await CommonMembersSubcollectionDb.transactional.get(
-    { transaction, commonId, userId },
-    true
+  const commonMember = await CommonMembersSubcollectionDb.get(
+    { commonId, userId },
+    true,
+    dbConfig
   );
 
   if (commonMember.circleIds.length === 1)
     throw "Unable to leave last circle, leave common instead.";
 
-  const governance = await governanceDb.transactional.get(
-    { governanceId: common?.governanceId, transaction },
-    true
+  const governance = await governanceDb.get(
+    { governanceId: common?.governanceId },
+    true,
+    dbConfig
   );
 
   findGovCircleWithIndex(governance.circles, circleId);
@@ -66,13 +70,13 @@ export const removeCircleFromMemberAction = async (
     if (proposalsVotedOn.length) {
       await Promise.all(
         proposalsVotedOn.map(async ({ countdownProposal, vote }) => {
-          await createEventTransactional(
+          await createEvent(
             {
               type: EVENT_TYPES.PROCESS_VOTE,
               objectIds: [vote.id, countdownProposal.id],
               userId: vote.voterId,
             },
-            transaction
+            dbConfig
           );
         })
       );
@@ -89,13 +93,13 @@ export const removeCircleFromMemberAction = async (
     { merge: true }
   );
 
-  await createEventTransactional(
+  await createEvent(
     {
       type: EVENT_TYPES.USER_LEFT_CIRCLE,
       objectIds: [commonId, commonMember.id, circleId],
       userId,
     },
-    transaction
+    dbConfig
   );
 };
 
@@ -106,10 +110,15 @@ export const executeRemoveCircleFromMemberProposal = async (
 
   try {
     await db.runTransaction(async (transaction) => {
-      const proposal = (await proposalsDb.transactional.get(
+      const dbConfig = {
+        type: DbOperationType.Transaction,
         transaction,
+      } as const;
+
+      const proposal = (await proposalsDb.get(
         proposalId,
-        true
+        true,
+        dbConfig
       )) as RemoveCircle;
 
       const {
@@ -128,17 +137,21 @@ export const executeRemoveCircleFromMemberProposal = async (
 
       await removeCircleFromMemberAction(args, transaction, proposalId);
 
-      await proposalsDb.transactional.update(transaction, proposal.id, {
-        state: PROPOSAL_STATE.COMPLETED,
-      });
+      await proposalsDb.update(
+        proposal.id,
+        {
+          state: PROPOSAL_STATE.COMPLETED,
+        },
+        dbConfig
+      );
 
-      await createEventTransactional(
+      await createEvent(
         {
           type: EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_COMPLETED,
           objectId: proposal.data.args.commonId,
           userId: proposal.data.args.proposerId,
         },
-        transaction
+        dbConfig
       );
     });
   } catch (e) {

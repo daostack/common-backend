@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { string } from "yup";
 import { responseExecutor } from "../../../util";
-import { CommonError } from "../../../util/errors";
+import { CommonError, UnauthorizedError } from "../../../util/errors";
 import { proposalsDb } from "../../db/proposals";
 import { governanceDb } from "../../../governance/db";
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers";
@@ -18,6 +18,7 @@ export const deleteProposal = async (
 ) => {
   await responseExecutor(
     async () => {
+      if (!req.user) throw new UnauthorizedError();
       const userId = req.user.uid;
 
       const proposalId = string()
@@ -28,7 +29,7 @@ export const deleteProposal = async (
       const proposal = await proposalsDb.get(proposalId, true);
       const commonId = proposal.data.args.commonId;
 
-      if (proposal.deleted) {
+      if (proposal.isDeleted) {
         return true;
       }
 
@@ -48,13 +49,10 @@ export const deleteProposal = async (
         throw new CommonError("You are not allowed to delete this proposal");
       }
 
-      await proposalsDb.update(proposalId, {
-        deleted: true,
-      });
+      await proposalsDb.delete(proposalId);
 
-      const commonFeedObject = await commonFeedDb.getByObjectId(
-        proposalId,
-        commonId,
+      const commonFeedObject = await commonFeedDb.get(
+        { commonId, id: proposalId },
         false
       );
 

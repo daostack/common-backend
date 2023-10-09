@@ -4,7 +4,7 @@ import { COLLECTIONS } from "../../shared/enums";
 import { responseExecutor } from "../../util/responseExecutor";
 import { markSeen as markSeenDb } from "../business/markSeen";
 import { Notification } from "../../shared/interfaces";
-import { CommonError } from "../../util/errors";
+import { CommonError, UnauthorizedError } from "../../util/errors";
 import { NextFunction, Request, Response } from "express";
 
 export const markSeen = async (
@@ -14,6 +14,7 @@ export const markSeen = async (
 ) => {
   await responseExecutor(
     async () => {
+      if (!req.user) throw new UnauthorizedError();
       if (!req.body?.id) {
         throw new CommonError("Must specify id", {
           userId: req.user.uid,

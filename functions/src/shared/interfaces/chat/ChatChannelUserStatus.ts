@@ -6,6 +6,7 @@ export interface ChatChannelUserStatus extends BaseEntity {
   userId: string;
   lastSeenChatMessageId?: string;
   notSeenCount: number | FieldValue;
+  seen: boolean;
   seenOnce?: boolean;
   seenAt?: Timestamp;
 }

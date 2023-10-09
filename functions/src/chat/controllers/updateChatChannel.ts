@@ -23,6 +23,8 @@ export const updateChatChannel = async (
 ) => {
   await responseExecutor(
     async () => {
+      const user = req.user;
+      if (!user) throw new UnauthorizedError();
       const chatChannelId = await string()
         .uuid()
         .required()
@@ -30,7 +32,7 @@ export const updateChatChannel = async (
 
       const chatChannel = await chatChannelDb.get(chatChannelId, true);
 
-      if (chatChannel.createdBy !== req.user.uid) {
+      if (chatChannel.createdBy !== user.uid) {
         throw new UnauthorizedError(
           req,
           "You are not the owner of this chat channel"

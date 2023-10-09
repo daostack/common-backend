@@ -1,4 +1,4 @@
-import { CommonError } from "../../util/errors";
+import { CommonError, UnauthorizedError } from "../../util/errors";
 import { responseExecutor } from "../../util/responseExecutor";
 import { cancelSubscription } from "../business";
 import { subscriptionDb } from "../db";
@@ -13,6 +13,8 @@ export const cancel = async (
 ) => {
   await responseExecutor(
     async () => {
+      if (!req.user) throw new UnauthorizedError();
+
       const subscriptionId = await string()
         .required()
         .validate(req.body.subscriptionId);

@@ -47,6 +47,7 @@ export const updateNewMessageChatChannelUserUniqueStatus = async (
           notSeenCount: 0,
           userId,
           seenOnce: true,
+          seen: true,
         });
       } else {
         return await chatChannelUserStatusDb.add({
@@ -54,6 +55,7 @@ export const updateNewMessageChatChannelUserUniqueStatus = async (
           notSeenCount: 1,
           seenOnce: false,
           userId,
+          seen: false,
         });
       }
     }

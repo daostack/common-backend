@@ -54,9 +54,7 @@ export const finalizeExpiredVotingProposalsCb = async () => {
             ...(canBeResolved &&
               (votingExpiresOnMs === undefined ||
                 now.toMillis() < votingExpiresOnMs) && {
-                data: {
-                  votingExpiresOn: now,
-                },
+                "data.votingExpiresOn": now,
               }),
           });
 

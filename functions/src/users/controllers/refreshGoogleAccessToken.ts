@@ -1,8 +1,9 @@
 import { string } from "yup";
 import { responseExecutor } from "../../util/responseExecutor";
 import { NextFunction, Request, Response } from "express";
-import { config } from "firebase-functions";
 import axios from "axios";
+import { getSecret } from "../../settings";
+import { UnauthorizedError } from "../../util";
 
 export const refreshGoogleAccessToken = async (
   req: Request,
@@ -11,17 +12,26 @@ export const refreshGoogleAccessToken = async (
 ) => {
   await responseExecutor(
     async () => {
+      const googleClientId = await getSecret("GOOGLE_SIGNIN_CLIENT_ID");
+      const googleClientSecret = await getSecret("GOOGLE_SIGNIN_CLIENT_SECRET");
       const refreshToken = await string().validate(req.body.refreshToken);
-      const refreshResponse = await axios.post(
-        "https://www.googleapis.com/oauth2/v4/token",
-        {
-          client_id: config().google.clientid,
-          client_secret: config().google.clientsecret,
-          refresh_token: refreshToken,
-          grant_type: "refresh_token",
-        }
-      );
-      return { status: 200, accessToken: refreshResponse.data.access_token };
+      let accessToken: string;
+      try {
+        const refreshResponse = await axios.post(
+          "https://www.googleapis.com/oauth2/v4/token",
+          {
+            client_id: googleClientId,
+            client_secret: googleClientSecret,
+            refresh_token: refreshToken,
+            grant_type: "refresh_token",
+          }
+        );
+        accessToken = refreshResponse.data.access_token;
+      } catch (error) {
+        logger.error(error);
+        throw new UnauthorizedError();
+      }
+      return { status: 200, accessToken };
     },
     {
       req,

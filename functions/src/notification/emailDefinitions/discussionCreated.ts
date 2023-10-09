@@ -25,8 +25,11 @@ export const discussionCreated = {
     const path = `Discussions/${commonId}/${discussionId}`;
 
     const commonMembersByVisibility: CommonMember[] = discussion
-      .circleVisibility?.length
-      ? await getCommonMembersByCircles(discussion.circleVisibility, commonId)
+      .circleVisibilityByCommon?.[commonId]?.length
+      ? await getCommonMembersByCircles(
+          discussion.circleVisibilityByCommon[commonId],
+          commonId
+        )
       : await CommonMembersSubcollectionDb.getMany({ commonId });
 
     const commonData = await commonsDb.get(commonId, true);
@@ -69,6 +72,11 @@ export const discussionCreated = {
     feedItem: CommonFeedObject;
   }): Promise<IDynamicTemplateArgs[]> => {
     const emailsToSend: IDynamicTemplateArgs[] = [];
+
+    // If this discussion is a proposal, don't send emails
+    if (discussion.proposalId) {
+      return emailsToSend;
+    }
 
     const usedAddresses = new Set<string>();
 

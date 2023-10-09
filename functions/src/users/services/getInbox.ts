@@ -51,7 +51,13 @@ export const getInbox = async (
 
         if (isNil(feedItemFollow)) return;
 
-        const common = await commonsDb.get(feedItemFollow.commonId, true);
+        const common = await commonsDb.get(feedItemFollow.commonId, false);
+        if (!common) {
+          logger.warn(
+            `Common ${feedItemFollow.commonId} not found for feedItemFollow ${feedItemFollow.id} for user ${feedItemFollow.userId}`
+          );
+          return undefined;
+        }
 
         let parentCommonName;
 

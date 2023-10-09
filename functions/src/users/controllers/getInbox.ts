@@ -3,7 +3,7 @@ import { responseExecutor } from "../../util/responseExecutor";
 import { usersService } from "../services";
 import { NextFunction, Request, Response } from "express";
 import { Timestamp } from "firebase-admin/firestore";
-import { ArgumentError } from "../../util/errors";
+import { ArgumentError, UnauthorizedError } from "../../util/errors";
 
 export const getInbox = async (
   req: Request,
@@ -12,10 +12,13 @@ export const getInbox = async (
 ) => {
   await responseExecutor(
     async () => {
+      if (!req.user) throw new UnauthorizedError();
       const startAfter = await string()
         .optional()
         .validate(req.query?.startAfter);
-      const limit = await number().optional().validate(req.query?.limit);
+      const limit = await number()
+        .optional()
+        .validate(req.query?.limit);
 
       let startAfterTimestamp;
 

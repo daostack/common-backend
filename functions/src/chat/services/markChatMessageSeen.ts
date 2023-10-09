@@ -31,6 +31,7 @@ export const markChatMessageSeen = async (
     chatChannelId: chatMessage.chatChannelId,
     lastSeenChatMessageId: chatMessage.id,
     userId,
+    seen: true,
     seenOnce: true,
     seenAt: Timestamp.now(),
     notSeenCount: 0,

@@ -1,6 +1,7 @@
 interface RichTextChild {
   type?: string;
   text?: string;
+  emoji?: string;
   children?: RichTextChild[];
   displayName?: string;
 }
@@ -19,6 +20,8 @@ const extractText = (children: RichTextChild[]): string => {
       }
     } else if (child.type === "mention") {
       result += "@" + child.displayName + " ";
+    } else if (child.type === "emoji") {
+      result += child.emoji;
     } else if (child.text !== undefined) {
       result += child.text;
     }

@@ -29,12 +29,8 @@ export const fundingRequestInvoicesNotUploaded = {
     } = (await proposalsDb.get(objectId, true)) as FundsAllocation;
 
     const proposal = (await proposalsDb.update(objectId, {
-      data: {
-        tracker: {
-          invoicesNotUploadedNotificationsCounter:
-            invoicesNotUploadedNotificationsCounter + 1,
-        },
-      },
+      "data.tracker.invoicesNotUploadedNotificationsCounter":
+        invoicesNotUploadedNotificationsCounter + 1,
     })) as FundsAllocation;
 
     logger.notice({
@@ -53,11 +49,8 @@ export const fundingRequestInvoicesNotUploaded = {
         data: { proposal },
       });
       (await proposalsDb.update(objectId, {
-        data: {
-          tracker: {
-            status: FUNDING_ALLOCATION_STATUS.EXPIRED_INVOICES_NOT_UPLOADED,
-          },
-        },
+        "data.tracker.status":
+          FUNDING_ALLOCATION_STATUS.EXPIRED_INVOICES_NOT_UPLOADED,
       })) as FundsAllocation;
 
       await removeReserveAddBalance({

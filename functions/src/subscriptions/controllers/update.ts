@@ -1,4 +1,4 @@
-import { CommonError } from "../../util/errors";
+import { CommonError, UnauthorizedError } from "../../util/errors";
 import { responseExecutor } from "../../util";
 import { updateSubscriptionBusiness } from "../business";
 import { subscriptionDb } from "../db";
@@ -12,6 +12,8 @@ export const update = async (
 ) => {
   await responseExecutor(
     async () => {
+      if (!req.user) throw new UnauthorizedError();
+
       const validatedData = await updateSubscriptionValidationSchema.validate(
         req.body
       );
