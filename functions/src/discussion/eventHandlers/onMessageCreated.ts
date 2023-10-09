@@ -3,7 +3,7 @@ import { IEvent } from "../../shared/interfaces";
 import { countDiscussionMessages } from "../business/discussionMessage/countDiscussionMessages";
 import { setFollowForMessageUsers } from "../business/discussionMessage/setFollowForMessageUsers";
 import { incrementFeedObjectCountForUsers } from "../../commons/business/incrementFeedObjectCountForUser";
-import { discussionMessageDb } from "../db";
+import { discussionDb, discussionMessageDb } from "../db";
 
 export const onMessageCreated = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.MESSAGE_CREATED }
@@ -14,7 +14,9 @@ export const onMessageCreated = async (
     false
   );
   if (!discussionMessage) return;
-
+  await discussionDb.updateDiscussion(discussionMessage.discussionId, {
+    lastMessage: discussionMessage.createdAt,
+  });
   await countDiscussionMessages(discussionMessage, +1);
   await incrementFeedObjectCountForUsers(discussionMessage.id);
   await setFollowForMessageUsers(discussionMessage);
