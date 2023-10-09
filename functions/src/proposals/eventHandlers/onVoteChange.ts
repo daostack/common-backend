@@ -100,6 +100,14 @@ export const onVoteChange = async (
             proposal.data.args.commonId,
             false
           );
+
+          await commonsDb.update(
+            {
+              lastActivity: proposalUpdate.updatedAt,
+            },
+            proposal.data.args.commonId,
+            true
+          );
         } catch (e) {
           logger.notice("could not update common feed object on vote update", {
             proposal,

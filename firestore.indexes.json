@@ -617,6 +617,16 @@
       ]
     },
     {
+      "collectionGroup": "daos",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "lastActivity",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "feedItemFollows",
       "queryScope": "COLLECTION_GROUP",
       "fields": [
