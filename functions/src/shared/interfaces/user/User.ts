@@ -23,4 +23,20 @@ export interface User extends Omit<BaseEntity, "id"> {
 
   fcmTokens?: string[];
   refreshToken?: string;
+
+  pushNotificationPreference?: UserPushNotificationPreference;
+  emailNotificationPreference?: UserEmailNotificationPreference;
+}
+
+export enum UserPushNotificationPreference {
+  All = "all",
+  None = "none",
+  Important = "important",
+}
+
+export enum UserEmailNotificationPreference {
+  All = "all",
+  None = "none",
+  Important = "important",
+  AllInbox = "allInbox",
 }
