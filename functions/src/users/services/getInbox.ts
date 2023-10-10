@@ -28,9 +28,16 @@ export const getInbox = async (
   let inboxQuery = InboxItemsSubcollection(userId).orderBy("updatedAt", "desc");
 
   const inbox: InboxItem[] = [];
-  let lastInboxQueryResults: InboxItem[] = [];
+  let lastInboxQueryResults: InboxItem[] | undefined;
   let currentStartAfter = startAfter;
-  while (inbox.length < limit || lastInboxQueryResults.length === 0) {
+  let breakAttempts = 0;
+  while (
+    inbox.length < limit &&
+    (lastInboxQueryResults === undefined ||
+      lastInboxQueryResults.length === limit) &&
+    breakAttempts < 100
+  ) {
+    breakAttempts++;
     if (currentStartAfter) {
       inboxQuery = inboxQuery.startAfter(currentStartAfter);
     }

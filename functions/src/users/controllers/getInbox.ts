@@ -1,4 +1,4 @@
-import { string, number, object, boolean } from "yup";
+import { string, number } from "yup";
 import { responseExecutor } from "../../util/responseExecutor";
 import { usersService } from "../services";
 import { NextFunction, Request, Response } from "express";
