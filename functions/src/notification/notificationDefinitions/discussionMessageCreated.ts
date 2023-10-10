@@ -13,8 +13,10 @@ import {
   DiscussionMessageOwnerType,
   FeedObjectTypes,
   NotificationDefinition,
+  NotificationUserFilter,
   SystemDiscussionMessageType,
   User,
+  UserPushNotificationPreference,
 } from "../../shared/interfaces";
 import { userDb } from "../../users/db";
 import { db } from "../../settings";
@@ -174,6 +176,7 @@ export const discussionMessageCreated: NotificationDefinition = {
   userFilter: async ({
     discussionMessage,
   }: DiscussionMessageNotificationData) => {
+    const result: NotificationUserFilter = { push: [] };
     // Space creation message should be notified by the message in the parent common
     if (
       discussionMessage.ownerType === DiscussionMessageOwnerType.System &&
@@ -183,22 +186,28 @@ export const discussionMessageCreated: NotificationDefinition = {
         discussionMessage.commonId &&
       discussionMessage.systemMessageData.commonType === "space"
     ) {
-      return [];
+      return result;
     }
 
     const discussionId = discussionMessage.discussionId;
-    const discussion = await discussionDb.getDiscussion(discussionId, true);
-
-    const [common, commonFeedObject] = await Promise.all([
-      commonsDb.get(discussionMessage.commonId, true),
-      commonFeedDb.get(
-        {
-          id: discussion.id,
-          commonId: discussion.commonId,
-        },
-        true
-      ),
-    ]);
+    const [discussion, common, commonFeedObject, parentDiscussionMessage] =
+      await Promise.all([
+        discussionDb.getDiscussion(discussionId, true),
+        commonsDb.get(discussionMessage.commonId, true),
+        commonFeedDb.get(
+          {
+            id: discussionId,
+            commonId: discussionMessage.commonId,
+          },
+          true
+        ),
+        discussionMessage.parentId
+          ? discussionMessageDb.getDiscussionMessage(
+              discussionMessage.parentId,
+              true
+            )
+          : Promise.resolve(undefined),
+      ]);
 
     if (
       discussionMessage.ownerType === DiscussionMessageOwnerType.System &&
@@ -218,7 +227,7 @@ export const discussionMessageCreated: NotificationDefinition = {
       if (
         createdDiscussion.predefinedType === DISCUSSION_PREDEFINED_TYPES.HOME
       ) {
-        return [];
+        return result;
       }
     }
 
@@ -227,7 +236,11 @@ export const discussionMessageCreated: NotificationDefinition = {
         .collectionGroup(SUBCOLLECTIONS.FeedItemFollows)
         .where("feedItemId", "==", commonFeedObject.id)
         .get()
-    ).docs.map((doc) => doc.data().userId);
+    ).docs.flatMap((doc) => {
+      const userId = doc.data().userId;
+      if (typeof userId !== "string") return [];
+      return userId;
+    });
 
     const userSet = new Set(discussionFollowers);
 
@@ -237,6 +250,50 @@ export const discussionMessageCreated: NotificationDefinition = {
       userSet.delete(discussionMessage.ownerId);
     }
 
-    return [...userSet];
+    const users = await userDb.getMany({ ids: [...userSet] });
+    await Promise.all(
+      users.map(async (user) => {
+        if (
+          user.pushNotificationPreference ===
+          UserPushNotificationPreference.None
+        ) {
+          return;
+        }
+        if (
+          !user.pushNotificationPreference ||
+          user.pushNotificationPreference === UserPushNotificationPreference.All
+        ) {
+          result.push.push(user.uid);
+          return;
+        }
+
+        const isUserMentioned = discussionMessage.mentions?.includes(user.uid);
+        if (isUserMentioned) {
+          if (
+            user.pushNotificationPreference ===
+            UserPushNotificationPreference.Important
+          ) {
+            result.push.push(user.uid);
+          }
+          return;
+        }
+
+        const isUserReply =
+          parentDiscussionMessage?.ownerType ===
+            DiscussionMessageOwnerType.User &&
+          parentDiscussionMessage.ownerId === user.uid;
+        if (isUserReply) {
+          if (
+            user.pushNotificationPreference ===
+            UserPushNotificationPreference.Important
+          ) {
+            result.push.push(user.uid);
+          }
+          return;
+        }
+      })
+    );
+
+    return result;
   },
 };
