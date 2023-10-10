@@ -8,25 +8,50 @@ import { chatChannelDb } from "../../chat/db/chatChannel";
 import { feedItemFollowsDb } from "../db/feedItemFollows";
 import { isNil } from "lodash";
 import { getInboxCounter } from "../business/getInboxCounter";
+import { InboxItem } from "../../shared/interfaces";
+import { isInboxItemUnread } from "../business/isInboxItemUnread";
 
 export const getInbox = async (
   userId: string,
   {
     startAfter,
     limit = 10,
-  }: { startAfter: Timestamp | undefined; limit: number | undefined }
+    filters,
+  }: {
+    startAfter: Timestamp | undefined;
+    limit: number | undefined;
+    filters?: { unread?: boolean };
+  }
 ) => {
   await userDb.get(userId, true);
 
   let inboxQuery = InboxItemsSubcollection(userId).orderBy("updatedAt", "desc");
 
-  if (startAfter) {
-    inboxQuery = inboxQuery.startAfter(startAfter);
+  const inbox: InboxItem[] = [];
+  let lastInboxQueryResults: InboxItem[] = [];
+  let currentStartAfter = startAfter;
+  while (inbox.length < limit || lastInboxQueryResults.length === 0) {
+    if (currentStartAfter) {
+      inboxQuery = inboxQuery.startAfter(currentStartAfter);
+    }
+    lastInboxQueryResults = (await inboxQuery.limit(limit).get()).docs.map(
+      (item) => item.data()
+    );
+    currentStartAfter =
+      lastInboxQueryResults[lastInboxQueryResults.length - 1]?.updatedAt;
+    if (filters?.unread) {
+      const filteredResults = (
+        await Promise.all(
+          lastInboxQueryResults.map(async (item) => {
+            const isUnread = await isInboxItemUnread(item, userId);
+            return isUnread ? item : undefined;
+          })
+        )
+      ).filter(isDefined);
+      lastInboxQueryResults = filteredResults;
+    }
+    inbox.push(...lastInboxQueryResults.slice(0, limit - inbox.length));
   }
-
-  const inbox = (await inboxQuery.limit(limit).get()).docs.map((item) =>
-    item.data()
-  );
 
   const feedItemFollows = inbox.filter(
     (item) => item.type === "FeedItemFollow"

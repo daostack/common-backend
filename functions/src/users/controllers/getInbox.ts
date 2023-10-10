@@ -1,4 +1,4 @@
-import { string, number } from "yup";
+import { string, number, object, boolean } from "yup";
 import { responseExecutor } from "../../util/responseExecutor";
 import { usersService } from "../services";
 import { NextFunction, Request, Response } from "express";
@@ -19,6 +19,7 @@ export const getInbox = async (
       const limit = await number()
         .optional()
         .validate(req.query?.limit);
+      const unreadFilter = req.query?.unread === "true";
 
       let startAfterTimestamp;
 
@@ -34,6 +35,7 @@ export const getInbox = async (
       const data = await usersService.getInbox(req.user.uid, {
         startAfter: startAfterTimestamp,
         limit,
+        filters: { unread: unreadFilter },
       });
 
       return { data, status: 200 };
