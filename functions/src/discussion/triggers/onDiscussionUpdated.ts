@@ -13,6 +13,7 @@ import { proposalsDb } from "../../proposals/db/proposals";
 import { discussionMessageCollection } from "../db/discussionMessage";
 import { FieldValue } from "firebase-admin/firestore";
 import { isEqual } from "lodash";
+import { commonsDb } from "../../commons/db/common";
 
 /**
  * This function is triggered when a discussion is updated.
@@ -91,6 +92,14 @@ async function updateDependentFeedItem(
       feedItem.data.id,
       currDiscussion.commonId,
       false
+    );
+
+    await commonsDb.update(
+      {
+        lastActivity: update.updatedAt,
+      },
+      currDiscussion.commonId,
+      true
     );
   }
 }

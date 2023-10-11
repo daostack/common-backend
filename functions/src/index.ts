@@ -27,6 +27,7 @@ setGlobalOptions({
 });
 
 exports.api = onRequest(
+  { cors: true },
   commonApp([
     { path: "/users", ...usersAppConfig },
     { path: "/commons", ...commonsAppConfig },

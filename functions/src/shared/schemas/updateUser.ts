@@ -13,5 +13,7 @@ export const updateUserValidationSchema = object({
     lastName: string().optional(),
 
     displayName: string().optional(),
+    intro: string().optional(),
+    country: string().optional(),
   }),
 });
