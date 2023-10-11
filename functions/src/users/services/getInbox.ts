@@ -3,6 +3,7 @@ import { commonsDb } from "../../commons/db/common";
 import { userDb } from "../db";
 import { commonFeedDb } from "../../commons/db/commonFeed";
 import { isDefined } from "../../util/isDefined";
+import * as opentelemetry from "@opentelemetry/api";
 import { InboxItemsSubcollection } from "../db/inbox/InboxCollection";
 import { chatChannelDb } from "../../chat/db/chatChannel";
 import { feedItemFollowsDb } from "../db/feedItemFollows";
@@ -128,7 +129,12 @@ export const getInbox = async (
   const firstDocTimestamp = inbox[0]?.updatedAt || null;
   const lastDocTimestamp = inbox[inbox.length - 1]?.updatedAt || null;
 
-  const inboxCounter = await getInboxCounter(userId);
+  let inboxCounter = 0;
+  const tracer = opentelemetry.trace.getTracer("getInboxCounter");
+  await tracer.startActiveSpan("getInboxCounter", async (span) => {
+    inboxCounter = await getInboxCounter(userId);
+    span.end();
+  });
 
   return {
     inboxWithMetadata,

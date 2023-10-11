@@ -1,4 +1,3 @@
-import cors from "cors";
 import express from "express";
 
 import {
@@ -23,17 +22,8 @@ export const commonApp = (
   } & ExpressAppConfig)[]
 ): express.Application => {
   const app = express();
-
-  app.use(
-    cors({
-      origin: true,
-    })
-  );
   app.use(sessions);
   app.use(ipMiddleware);
-
-  app.use(express.json());
-
   app.use(
     express.urlencoded({
       extended: true,
