@@ -1,4 +1,4 @@
-import * as functions from "firebase-functions";
+import { onSchedule } from "firebase-functions/v2/scheduler";
 import { getSellers } from "../../payments/providers/payme/payOut/getSellers";
 import { sellerDb } from "../../payments/db/sellers/index";
 import { ISeller } from "../../shared/interfaces";
@@ -7,7 +7,6 @@ import { Timestamp } from "firebase-admin/firestore";
 import { BankAccountDetailsDb } from "../../payments/db/bankAccountDetails";
 import { createEvent } from "../../util/db";
 import { num } from "../../util/helpers";
-import { env } from "../../shared/configs";
 
 export const checkPendingSellerStatus = async () => {
   const sellers = await sellerDb.getMany({ status: SELLER_STATUSES.PENDING });
@@ -86,7 +85,7 @@ export const checkPendingSellerStatus = async () => {
   }
 };
 
-export const checkPendingSellerStatusCron = functions
-  .region(...env.functions.defaultRegion)
-  .pubsub.schedule("15 1 * * *") // every day at 01:15
-  .onRun(checkPendingSellerStatus);
+export const checkPendingSellerStatusCron = onSchedule(
+  "15 1 * * *",
+  checkPendingSellerStatus
+);

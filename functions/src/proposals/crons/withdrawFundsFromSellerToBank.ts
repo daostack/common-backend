@@ -1,4 +1,4 @@
-import * as functions from "firebase-functions";
+import { onSchedule } from "firebase-functions/v2/scheduler";
 import { Timestamp } from "firebase-admin/firestore";
 
 import { proposalsDb } from "../db/proposals";
@@ -23,7 +23,6 @@ import { CommonError, PaymentError } from "../../util/errors";
 import { removeReserve } from "../../commons/business/balance/removeReserve";
 import { addBalance } from "../../commons/business/balance/addBalance";
 import { ALLOCATE_FUNDS_TO } from "../../shared/schemas";
-import { env } from "../../shared/configs";
 
 export const withdrawFundsFromSellerToBankCb = async () => {
   const pendingBankWithdrawalProposals = (await genericWhere<Proposal>(
@@ -204,7 +203,7 @@ export const withdrawFundsFromSellerToBankCb = async () => {
   }
 };
 
-export const withdrawFundsFromSellerToBank = functions
-  .region(...env.functions.defaultRegion)
-  .pubsub.schedule("*/15 * * * *") // every 15 minutes
-  .onRun(withdrawFundsFromSellerToBankCb);
+export const withdrawFundsFromSellerToBank = onSchedule(
+  "*/15 * * * *", // every 15 minutes
+  withdrawFundsFromSellerToBankCb
+);

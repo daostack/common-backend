@@ -40,4 +40,4 @@ export const proposalsAppConfig: ExpressAppConfig = {
   router: proposalsRouter,
 };
 
-export const proposalsCrons = crons;
+export const proposalCrons = crons;

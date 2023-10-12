@@ -1,4 +1,4 @@
-import * as functions from "firebase-functions";
+import { onSchedule } from "firebase-functions/v2/scheduler";
 import { ProposalsCollection } from "../../proposals/db/proposals/ProposalsCollection";
 import { createSeller } from "../business/payme/payOut/createSeller";
 import { createSellerDraft } from "../business/payme/payOut/createSellerDraft";
@@ -13,12 +13,10 @@ import {
 import { FundsAllocation, Proposal } from "../../shared/interfaces";
 import { ALLOCATE_FUNDS_TO } from "../../shared/schemas";
 import { CommonError } from "../../util/errors";
-import { env } from "../../shared/configs";
 
-export const createMissingPendingSeller = functions
-  .region(...env.functions.defaultRegion)
-  .pubsub.schedule("*/15 * * * *") // every 15 minutes
-  .onRun(async () => {
+export const createMissingPendingSeller = onSchedule(
+  "*/15 * * * *", // every 15 minutes
+  async () => {
     const pendingSellerProposals = (await genericWhere<Proposal>(
       ProposalsCollection,
       {
@@ -66,4 +64,5 @@ export const createMissingPendingSeller = functions
         }
       }
     }
-  });
+  }
+);

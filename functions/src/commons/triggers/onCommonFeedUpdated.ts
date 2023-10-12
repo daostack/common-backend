@@ -1,5 +1,3 @@
-import * as functions from "firebase-functions";
-import { RUNTIME_OPTIONS, env } from "../../shared/configs";
 import { COLLECTIONS, SUBCOLLECTIONS } from "../../shared/enums";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
@@ -12,30 +10,32 @@ import {
 } from "../../util";
 import { commonFeedDb } from "../db/commonFeed";
 import { commonsDb } from "../db/common";
-import { Timestamp } from "firebase-admin/firestore";
+import { QueryDocumentSnapshot, Timestamp } from "firebase-admin/firestore";
 import { checkForPublicItems } from "../business/checkForPublicItems";
+import { Change, onDocumentUpdated } from "firebase-functions/v2/firestore";
 
-export const onCommonFeedUpdated = functions
-  .region(...env.functions.defaultRegion)
-  .runWith({ ...RUNTIME_OPTIONS })
-  .firestore.document(
-    `/${COLLECTIONS.Commons}/{commonId}/${SUBCOLLECTIONS.CommonFeed}/{feedItemId}`
-  )
-  .onUpdate((update, context) =>
+export const onCommonFeedUpdated = onDocumentUpdated(
+  {
+    document: `/${COLLECTIONS.Commons}/{commonId}/${SUBCOLLECTIONS.CommonFeed}/{feedItemId}`,
+  },
+  (event) =>
     runTriggerMiddlewares(async () => {
+      if (!event.data) return;
       await updateDependentUpdatedAts(
-        context.params.commonId,
-        context.params.feedItemId,
-        update
+        event.params.commonId,
+        event.params.feedItemId,
+        event.data
       );
-
-      await updateDependentCommonPublicTracker(context.params.commonId, update);
+      await updateDependentCommonPublicTracker(
+        event.params.commonId,
+        event.data
+      );
     })
-  );
+);
 
 async function updateDependentCommonPublicTracker(
   commonId: string,
-  update: functions.Change<functions.firestore.QueryDocumentSnapshot>
+  update: Change<QueryDocumentSnapshot>
 ) {
   const { circleVisibility: circleVisibilityBefore } =
     update.before.data() as CommonFeedObject;
@@ -64,7 +64,7 @@ async function updateDependentCommonPublicTracker(
 async function updateDependentUpdatedAts(
   commonId: string,
   feedItemId: string,
-  update: functions.Change<functions.firestore.QueryDocumentSnapshot>
+  update: Change<QueryDocumentSnapshot>
 ) {
   const prevFeedItem = update.before.data() as CommonFeedObject;
   const currFeedItem = update.after.data() as CommonFeedObject;

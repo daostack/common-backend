@@ -1,5 +1,5 @@
 import { discussionMessageCollection } from "./index";
-import { QueryDocumentSnapshot } from "firebase-functions/v1/firestore";
+import { QueryDocumentSnapshot } from "firebase-functions/v2/firestore";
 
 export const getDiscussionMessagsSnapshot = async (
   discussionId: string,

@@ -1,5 +1,4 @@
-import * as functions from "firebase-functions";
-import { RUNTIME_OPTIONS, env } from "../../shared/configs";
+import { onDocumentUpdated } from "firebase-functions/v2/firestore";
 import {
   Discussion,
   DiscussionMessage,
@@ -19,13 +18,14 @@ import { commonsDb } from "../../commons/db/common";
  * This function is triggered when a discussion is updated.
  * It updates the dependent documents in an idempotent way.
  */
-export const onDiscussionUpdated = functions
-  .region(...env.functions.defaultRegion)
-  .runWith({ ...RUNTIME_OPTIONS })
-  .firestore.document(`/${COLLECTIONS.Discussion}/{id}`)
-  .onUpdate(async (update) => {
-    const currDiscussion = update.after.data() as Discussion;
-    const prevDiscussion = update.before.data() as Discussion;
+export const onDiscussionUpdated = onDocumentUpdated(
+  {
+    document: `/${COLLECTIONS.Discussion}/{id}`,
+  },
+  async (event) => {
+    if (!event.data) return;
+    const currDiscussion = event.data.after.data() as Discussion;
+    const prevDiscussion = event.data.before.data() as Discussion;
 
     const promises: Promise<any>[] = [updateDependentProposal(currDiscussion)];
 
@@ -44,7 +44,8 @@ export const onDiscussionUpdated = functions
     }
 
     await Promise.all(promises);
-  });
+  }
+);
 
 async function updateDependentProposal(discussion: Discussion) {
   if (discussion.proposalId) {
