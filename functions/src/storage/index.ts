@@ -1,0 +1,1 @@
+export { resizeImageOnUpload } from "./onImageUploadResize";

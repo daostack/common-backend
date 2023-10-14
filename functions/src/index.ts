@@ -17,6 +17,7 @@ import { notificationsAppConfig } from "./notification";
 import { governanceAppConfig } from "./governance";
 import { reportsAppConfig } from "./reports";
 import { chatAppConfig, chatTriggers } from "./chat";
+import { resizeImageOnUpload } from "./storage";
 import { commonApp } from "./util";
 import { env } from "./shared/configs";
 import { setGlobalOptions } from "firebase-functions/v2/options";
@@ -46,7 +47,13 @@ export const api = onRequest(
 
 // Triggers
 export { eventSub } from "./event";
-export { paymentsCrons, commonsTriggers, discussionTriggers, chatTriggers };
+export {
+  paymentsCrons,
+  commonsTriggers,
+  discussionTriggers,
+  chatTriggers,
+  resizeImageOnUpload,
+};
 
 // Cron Jobs
 export { cronJobs, proposalCrons, dailySubscriptionsCron };
