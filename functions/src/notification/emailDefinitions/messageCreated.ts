@@ -143,7 +143,10 @@ export const messageCreated = {
       usedAddresses.add(reciever.email);
 
       emailsToSend.push({
-        dest: reciever.email,
+        dest: {
+          type: "users",
+          users: [reciever],
+        },
         templateId: EMAIL_TEMPLATE_IDS.REPLY_ON_MY_MESSAGE,
         dynamicTemplateData: {
           userName: getUserFullName(reciever),
@@ -165,7 +168,10 @@ export const messageCreated = {
       usedAddresses.add(discussionOwner.email);
 
       emailsToSend.push({
-        dest: discussionOwner.email,
+        dest: {
+          type: "users",
+          users: [discussionOwner],
+        },
         templateId:
           EMAIL_TEMPLATE_IDS.ACTIVITY_REPORT_NEW_MESSAGE_IN_YOUR_DISCUSSION_EN,
         dynamicTemplateData: {

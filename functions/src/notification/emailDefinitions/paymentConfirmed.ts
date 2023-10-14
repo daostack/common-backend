@@ -91,7 +91,10 @@ export const paymentConfirmed = {
             usedAddresses.add(user.email);
 
             emailsToSend.push({
-              dest: user.email,
+              dest: {
+                type: "users",
+                users: [user],
+              },
               templateId: EMAIL_TEMPLATE_IDS.USER_CONTRIBUTED_LEADERS_EN,
               dynamicTemplateData: {
                 userName: getUserFullName(user),
@@ -109,8 +112,17 @@ export const paymentConfirmed = {
     );
 
     emailsToSend.push({
-      dest: contributer.email || env.mail.sender,
-      bcc: [env.mail.sender],
+      ...(contributer.email
+        ? {
+            dest: { type: "users", users: [contributer] },
+            bcc: {
+              type: "emails",
+              emails: [env.mail.sender],
+            },
+          }
+        : {
+            dest: { type: "emails", emails: [env.mail.sender] },
+          }),
       templateId: EMAIL_TEMPLATE_IDS.USER_CONTRIBUTED,
       dynamicTemplateData: {
         userName: getUserFullName(contributer),

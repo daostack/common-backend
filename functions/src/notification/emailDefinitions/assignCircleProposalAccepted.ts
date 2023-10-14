@@ -87,8 +87,14 @@ export const assignCircleProposalAccepted = {
       usedAddresses.add(proposer.email);
 
       emailsToSend.push({
-        dest: proposer.email,
-        bcc: [env.mail.sender],
+        dest: {
+          type: "users",
+          users: [proposer],
+        },
+        bcc: {
+          type: "emails",
+          emails: [env.mail.sender],
+        },
         templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_USER,
         dynamicTemplateData: {
           proposerName: getUserFullName(proposer),
@@ -114,7 +120,10 @@ export const assignCircleProposalAccepted = {
             usedAddresses.add(user.email);
 
             emailsToSend.push({
-              dest: user.email,
+              dest: {
+                type: "users",
+                users: [user],
+              },
               templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_LEADERS_EN,
               dynamicTemplateData: {
                 userName: getUserFullName(user),

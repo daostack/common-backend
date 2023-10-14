@@ -103,8 +103,14 @@ export const userCompletedSupportersFlow = {
             usedAddresses.add(user.email);
 
             emailsToSend.push({
-              dest: user.email,
-              bcc: [env.mail.sender],
+              dest: {
+                type: "users",
+                users: [user],
+              },
+              bcc: {
+                type: "emails",
+                emails: [env.mail.sender],
+              },
               templateId:
                 EMAIL_TEMPLATE_IDS.USER_COMPLETED_SUPPORTERS_FLOW_LEADERS_EN,
               dynamicTemplateData: {
@@ -126,8 +132,14 @@ export const userCompletedSupportersFlow = {
 
     if (proposer.email)
       emailsToSend.push({
-        dest: proposer.email,
-        bcc: [env.mail.sender],
+        dest: {
+          type: "users",
+          users: [proposer],
+        },
+        bcc: {
+          type: "emails",
+          emails: [env.mail.sender],
+        },
         templateId: EMAIL_TEMPLATE_IDS.USER_COMPLETED_SUPPORTERS_FLOW,
         dynamicTemplateData: {
           userName: getUserFullName(proposer),
@@ -139,7 +151,10 @@ export const userCompletedSupportersFlow = {
       });
 
     emailsToSend.push({
-      dest: env.mail.sender,
+      dest: {
+        type: "emails",
+        emails: [env.mail.sender],
+      },
       templateId: EMAIL_TEMPLATE_IDS.USER_COMPLETED_SUPPORTERS_FLOW_ADMIN,
       dynamicTemplateData: {
         userName: getUserFullName(proposer),
