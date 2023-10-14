@@ -2,9 +2,20 @@ import sendgrid from "@sendgrid/mail";
 import { logger } from "../../util/logger";
 import { env } from "../../shared/configs";
 import { getSecret } from "../../settings";
-import { IDynamicTemplateArgs } from "../../shared/interfaces";
+import {
+  EmailTemplateDestination,
+  IDynamicTemplateArgs,
+  UserEmailNotificationPreference,
+} from "../../shared/interfaces";
 import { getEnumKeyByEnumValue } from "../../util/getEnumKeyByEnumValue";
-import { EMAIL_TEMPLATE_IDS, ENVIRONMENTS } from "../../shared/enums";
+import {
+  EMAIL_TEMPLATE_IDS,
+  ENVIRONMENTS,
+  adminTemplates,
+  importantInboxTemplates,
+  inboxTemplates,
+  paymentTemplates,
+} from "../../shared/enums";
 
 const globalDefaultStubs = {
   supportChatLink: `${env.endpoints.appDomain}/help`,
@@ -35,12 +46,7 @@ export const sendMailDynamicTemplate = async (
 
   await setApiKey();
 
-  const {
-    dest,
-    bcc = [],
-    dynamicTemplateData,
-    templateId,
-  } = dynamicTemplateArgs;
+  const { dest, bcc, dynamicTemplateData, templateId } = dynamicTemplateArgs;
 
   if (!dest) {
     logger.info("Couldnt send email to user without email defined", {
@@ -67,11 +73,18 @@ export const sendMailDynamicTemplate = async (
 
   logger.notice(`Sending ${templateName} (${templateId}) to ${dest}`);
 
+  const toEmails = getAllowedDestinationEmails(dest, templateId);
+  const bccEmails = bcc ? getAllowedDestinationEmails(bcc, templateId) : [];
+
+  if (toEmails.length === 0 && bccEmails.length === 0) {
+    return;
+  }
+
   try {
     await sendgrid.send({
-      to: dest,
+      to: toEmails,
       from,
-      bcc: bcc.filter((emailAddress) => emailAddress !== dest),
+      bcc: bccEmails,
       templateId,
       dynamicTemplateData: {
         ...dynamicTemplateData,
@@ -93,3 +106,45 @@ export const sendMailDynamicTemplate = async (
     logger.error("An error occured sending email", e);
   }
 };
+
+function getAllowedDestinationEmails(
+  dest: EmailTemplateDestination,
+  templatedId: EMAIL_TEMPLATE_IDS
+) {
+  if (dest.type === "emails") {
+    return dest.emails;
+  }
+
+  const emails: string[] = [];
+
+  for (const user of dest.users) {
+    if (!user.email) {
+      continue;
+    }
+
+    // Check if the user has disabled email notifications or if the email template is not allowed based on their preference
+    if (
+      user.emailNotificationPreference ===
+        UserEmailNotificationPreference.None ||
+      (user.emailNotificationPreference ===
+        UserEmailNotificationPreference.AllInbox &&
+        !inboxTemplates.includes(templatedId)) ||
+      (user.emailNotificationPreference ===
+        UserEmailNotificationPreference.Important &&
+        !importantInboxTemplates.includes(templatedId))
+    ) {
+      // If the email template is not a payment or admin template, skip to the next user
+      if (
+        !paymentTemplates.includes(templatedId) &&
+        !adminTemplates.includes(templatedId)
+      ) {
+        continue;
+      }
+    }
+
+    // If the user has not disabled email notifications or the email template is allowed based on their preference, add their email to the list
+    emails.push(user.email);
+  }
+
+  return emails;
+}

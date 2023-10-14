@@ -2,8 +2,10 @@ import { sendMailDynamicTemplate } from "../../notification/utils/mailer";
 import { EMAIL_TEMPLATE_IDS } from "../../shared/enums";
 
 sendMailDynamicTemplate({
-  dest: "ariel@daostack.io",
-  bcc: [],
+  dest: {
+    type: "emails",
+    emails: ["ariel@daostack.io"],
+  },
   templateId: EMAIL_TEMPLATE_IDS.PROPOSAL_ACCEPTED_USER,
   dynamicTemplateData: {
     proposerName: "sir",

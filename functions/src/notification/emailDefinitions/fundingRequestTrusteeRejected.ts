@@ -55,9 +55,16 @@ export const fundingRequestTrusteeRejected = {
     const emailsToSend: IDynamicTemplateArgs[] = [];
 
     emailsToSend.push({
-      dest: proposerData.email || env.mail.sender,
       from: env.mail.payoutEmail,
-      bcc: [...bccRecepients, env.mail.sender],
+      dest: proposerData.email
+        ? { type: "users", users: [proposerData] }
+        : { type: "emails", emails: [env.mail.sender] },
+      bcc: {
+        type: "emails",
+        emails: proposerData.email
+          ? [...bccRecepients, env.mail.sender]
+          : bccRecepients,
+      },
       templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_INVOICES_REJECTED_USER_EN,
       dynamicTemplateData: {
         proposalId: proposalData.id,
@@ -71,7 +78,10 @@ export const fundingRequestTrusteeRejected = {
     });
 
     emailsToSend.push({
-      dest: env.mail.adminMail,
+      dest: {
+        type: "emails",
+        emails: [env.mail.adminMail],
+      },
       templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_INVOICES_REJECTED_ADMIN_EN,
       dynamicTemplateData: {
         proposalId: proposalData.id,

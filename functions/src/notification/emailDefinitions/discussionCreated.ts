@@ -84,8 +84,11 @@ export const discussionCreated = {
       usedAddresses.add(creator.email);
 
       emailsToSend.push({
-        dest: creator.email,
-        bcc: [env.mail.sender],
+        dest: { type: "users", users: [creator] },
+        bcc: {
+          type: "emails",
+          emails: [env.mail.sender],
+        },
         templateId: EMAIL_TEMPLATE_IDS.NEW_DISCUSSION_CREATOR_EN,
         dynamicTemplateData: {
           userName: getUserFullName(creator),
@@ -111,8 +114,11 @@ export const discussionCreated = {
             usedAddresses.add(user.email);
 
             emailsToSend.push({
-              dest: user.email,
-              bcc: [env.mail.sender],
+              dest: { type: "users", users: [user] },
+              bcc: {
+                type: "emails",
+                emails: [env.mail.sender],
+              },
               templateId: EMAIL_TEMPLATE_IDS.NEW_DISCUSSION_CREATED,
               dynamicTemplateData: {
                 userName: getUserFullName(user),

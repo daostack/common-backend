@@ -75,9 +75,18 @@ export const proposerFundingRequestTransferCompleted = {
     const emailsToSend: IDynamicTemplateArgs[] = [];
 
     emailsToSend.push({
-      dest: proposalFundsRecipient.email || env.mail.sender,
       from: env.mail.payoutEmail,
-      bcc: [env.mail.sender],
+      ...(proposalFundsRecipient.email
+        ? {
+            dest: { type: "users", users: [proposalFundsRecipient] },
+            bcc: {
+              type: "emails",
+              emails: [env.mail.sender],
+            },
+          }
+        : {
+            dest: { type: "emails", emails: [env.mail.sender] },
+          }),
       templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_TRANSFER_COMPLETED_USER_EN,
       dynamicTemplateData: {
         userName: getUserFullName(proposalFundsRecipient),
@@ -88,9 +97,14 @@ export const proposerFundingRequestTransferCompleted = {
     });
 
     emailsToSend.push({
-      dest: commonOwnerData.email || env.mail.sender,
       from: env.mail.payoutEmail,
-      bcc: [...bccRecepientsHighestCircle],
+      bcc: {
+        type: "emails",
+        emails: bccRecepientsHighestCircle,
+      },
+      dest: commonOwnerData
+        ? { type: "users", users: [commonOwnerData] }
+        : { type: "emails", emails: [env.mail.sender] },
       templateId:
         EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_TRANSFER_COMPLETED_COMMON_OWNER_EN,
       dynamicTemplateData: {
@@ -102,7 +116,10 @@ export const proposerFundingRequestTransferCompleted = {
     });
 
     emailsToSend.push({
-      dest: env.mail.adminMail,
+      dest: {
+        type: "emails",
+        emails: [env.mail.adminMail],
+      },
       templateId:
         EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_TRANSFER_COMPLETED_ADMIN_EN,
       dynamicTemplateData: {

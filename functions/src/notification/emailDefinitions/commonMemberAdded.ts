@@ -111,7 +111,10 @@ export const commonMemberAdded = {
 
             if (didPaymentFail) {
               emailsToSend.push({
-                dest: user.email,
+                dest: {
+                  type: "users",
+                  users: [user],
+                },
                 templateId:
                   EMAIL_TEMPLATE_IDS.JOINED_COMMON_BUT_PAYMENT_FAILED_LEADERS_EN,
                 dynamicTemplateData: {
@@ -126,7 +129,10 @@ export const commonMemberAdded = {
               });
             } else {
               emailsToSend.push({
-                dest: user.email,
+                dest: {
+                  type: "users",
+                  users: [user],
+                },
                 templateId: EMAIL_TEMPLATE_IDS.COMMON_MEMBER_ADDED_LEADERS_EN,
                 dynamicTemplateData: {
                   userName: getUserFullName(user),
@@ -149,8 +155,14 @@ export const commonMemberAdded = {
     if (proposer?.email) {
       if (didPaymentFail) {
         emailsToSend.push({
-          dest: proposer.email,
-          bcc: [env.mail.sender],
+          dest: {
+            type: "users",
+            users: [proposer],
+          },
+          bcc: {
+            type: "emails",
+            emails: [env.mail.sender],
+          },
           templateId:
             EMAIL_TEMPLATE_IDS.JOINED_COMMON_BUT_PAYMENT_FAILED_USER_EN,
           dynamicTemplateData: {
@@ -162,8 +174,14 @@ export const commonMemberAdded = {
         });
       } else {
         emailsToSend.push({
-          dest: proposer.email,
-          bcc: [env.mail.sender],
+          dest: {
+            type: "users",
+            users: [proposer],
+          },
+          bcc: {
+            type: "emails",
+            emails: [env.mail.sender],
+          },
           templateId: EMAIL_TEMPLATE_IDS.COMMON_MEMBER_ADDED_USER_EN,
           dynamicTemplateData: {
             userName: getUserFullName(proposer),

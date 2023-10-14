@@ -15,7 +15,10 @@ export const paymeSellerValidationWarning = {
 
     if (user.email)
       emailsToSend.push({
-        dest: user.email,
+        dest: {
+          type: "users",
+          users: [user],
+        },
         templateId: EMAIL_TEMPLATE_IDS.PAYME_SELLER_VALIDATION_WARNING_USER_EN,
         dynamicTemplateData: {
           firstName: user.firstName,

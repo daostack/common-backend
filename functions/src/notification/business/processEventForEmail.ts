@@ -27,8 +27,7 @@ export const processEventForEmail = async (event: IEvent) => {
     const emailTemplate = await definition.email(emailData);
     await Promise.all(
       emailTemplate.map(async (currEmailTemplate) => {
-        const template = currEmailTemplate;
-        await sendMailDynamicTemplate(template);
+        await sendMailDynamicTemplate(currEmailTemplate);
       })
     );
     return true;
