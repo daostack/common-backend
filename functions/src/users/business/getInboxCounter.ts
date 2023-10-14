@@ -5,7 +5,10 @@ import { db } from "../../settings";
 import { SUBCOLLECTIONS } from "../../shared/enums";
 import { commonFeedDb } from "../../commons/db/commonFeed";
 import { QueryDocumentSnapshot } from "firebase-admin/firestore";
-import { CommonFeedObjectUserUnique } from "../../shared/interfaces";
+import {
+  CommonFeedObjectUserUnique,
+  FeedObjectTypes,
+} from "../../shared/interfaces";
 import { feedItemFollowsDb } from "../db/feedItemFollows";
 import { getDefaultTracer } from "../../shared/utils";
 
@@ -81,7 +84,10 @@ async function getUnreadFeedObjectUserObjects(userId: string) {
       if (
         feedObjectDoc &&
         !feedObjectDoc.isDeleted &&
-        (feedObjectUserData.count > 0 || !feedObjectUserData.seen)
+        (feedObjectUserData.count > 0 || !feedObjectUserData.seen) &&
+        [FeedObjectTypes.Discussion, FeedObjectTypes.Proposal].includes(
+          feedObjectDoc.data.type
+        )
       ) {
         unreadFeedObjectUserObjects.push(feedObjectUserData);
       }
