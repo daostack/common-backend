@@ -117,9 +117,16 @@ export const fundingRequestInvoicesNotUploaded = {
     const emailsToSend: IDynamicTemplateArgs[] = [];
 
     emailsToSend.push({
-      dest: proposalFundsRecipient.email || env.mail.sender,
       from: env.mail.payoutEmail,
-      bcc: [...bccRecepients, env.mail.sender],
+      dest: proposalFundsRecipient.email
+        ? { type: "users", users: [proposalFundsRecipient] }
+        : { type: "emails", emails: [env.mail.sender] },
+      bcc: {
+        type: "emails",
+        emails: proposalFundsRecipient.email
+          ? [...bccRecepients, env.mail.sender]
+          : bccRecepients,
+      },
       templateId:
         EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_INVOICES_NOT_UPLOADED_REMINDER_USER_ADMIN_EN,
       dynamicTemplateData: {

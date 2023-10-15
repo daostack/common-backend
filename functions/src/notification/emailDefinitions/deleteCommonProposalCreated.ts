@@ -96,8 +96,17 @@ export const deleteCommonProposalCreated = {
       usedAddresses.add(proposer.email);
 
       emailsToSend.push({
-        dest: proposer.email || env.mail.sender,
-        bcc: [env.mail.sender],
+        ...(proposer.email
+          ? {
+              dest: { type: "users", users: [proposer] },
+              bcc: {
+                type: "emails",
+                emails: [env.mail.sender],
+              },
+            }
+          : {
+              dest: { type: "emails", emails: [env.mail.sender] },
+            }),
         templateId: EMAIL_TEMPLATE_IDS.NEW_PROPOSAL_PROPOSER_EN,
         dynamicTemplateData: {
           userName: getUserFullName(proposer),
@@ -124,7 +133,10 @@ export const deleteCommonProposalCreated = {
             usedAddresses.add(user.email);
 
             emailsToSend.push({
-              dest: user.email,
+              dest: {
+                type: "users",
+                users: [user],
+              },
               templateId: EMAIL_TEMPLATE_IDS.NEW_PROPOSAL_EN,
               dynamicTemplateData: {
                 userName: getUserFullName(user),

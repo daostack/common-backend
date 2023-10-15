@@ -1,4 +1,4 @@
-import * as functions from "firebase-functions";
+import { onSchedule } from "firebase-functions/v2/scheduler";
 import { PROPOSAL_STATE } from "../../shared/enums";
 import { Proposal } from "../../shared/interfaces";
 import { proposalsDb } from "../db/proposals";
@@ -8,7 +8,6 @@ import { isExpired } from "../business";
 import { db } from "../../settings";
 import dayjs from "dayjs";
 import { Timestamp } from "firebase-admin/firestore";
-import { env } from "../../shared/configs";
 
 export const moveDiscussionProposalsToVotingCb = async () => {
   const proposals = await genericWhere<Proposal>(ProposalsCollection, {
@@ -41,7 +40,7 @@ export const moveDiscussionProposalsToVotingCb = async () => {
   );
 };
 
-export const moveDiscussionProposalsToVoting = functions
-  .region(...env.functions.defaultRegion)
-  .pubsub.schedule("*/5 * * * *") // every 5 min
-  .onRun(moveDiscussionProposalsToVotingCb);
+export const moveDiscussionProposalsToVoting = onSchedule(
+  "*/5 * * * *", // every 5 min
+  moveDiscussionProposalsToVotingCb
+);

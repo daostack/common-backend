@@ -1,28 +1,33 @@
-import * as functions from "firebase-functions";
-import { RUNTIME_OPTIONS, env } from "../../shared/configs";
 import { COLLECTIONS } from "../../shared/enums";
 import { runTriggerMiddlewares } from "../../util";
 import { ChatChannel } from "../../shared/interfaces";
 import { inboxItemDb } from "../../users/db/inbox";
 import { getInboxCounter } from "../../users/business/getInboxCounter";
 import { userDb } from "../../users/db";
+import {
+  Change,
+  QueryDocumentSnapshot,
+  onDocumentUpdated,
+} from "firebase-functions/v2/firestore";
 
-export const onChatChannelUpdated = functions
-  .region(...env.functions.defaultRegion)
-  .runWith({ ...RUNTIME_OPTIONS })
-  .firestore.document(`/${COLLECTIONS.ChatChannel}/{channelId}`)
-  .onUpdate((update, context) =>
+export const onChatChannelUpdated = onDocumentUpdated(
+  {
+    document: `/${COLLECTIONS.ChatChannel}/{channelId}`,
+  },
+  (event) =>
     runTriggerMiddlewares(async () => {
-      await updateDependentUpdatedAts(context.params.channelId, update);
+      if (!event.data) return;
+      await updateDependentUpdatedAts(event.params.channelId, event.data);
     })
-  );
+);
 
 async function updateDependentUpdatedAts(
   chatChannelId: string,
-  update: functions.Change<functions.firestore.QueryDocumentSnapshot>
+  update: Change<QueryDocumentSnapshot>
 ) {
-  const channel = update.after.data() as ChatChannel;
-  const prevChannel = update.before.data() as ChatChannel;
+  const channel = update.after.data() as ChatChannel | undefined;
+  const prevChannel = update.before.data() as ChatChannel | undefined;
+  if (!channel || !prevChannel) return;
   if (channel.updatedAt.isEqual(prevChannel.updatedAt)) return;
 
   await Promise.all(

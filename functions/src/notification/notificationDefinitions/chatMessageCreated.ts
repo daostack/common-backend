@@ -2,6 +2,8 @@ import {
   ChatChannel,
   ChatMessage,
   NotificationDefinition,
+  NotificationUserFilter,
+  UserPushNotificationPreference,
 } from "../../shared/interfaces";
 import { chatMessageDb } from "../../chat/db/chatMessage";
 import { chatChannelDb } from "../../chat/db/chatChannel";
@@ -10,6 +12,7 @@ import { Link } from "../../shared/schemas";
 import { richTextToPlainText } from "../../discussion/business/discussionMessage/utils/textExtractor";
 import { isArray } from "lodash";
 import { COLLECTIONS } from "../../shared/enums";
+import { userDb } from "../../users/db";
 
 export interface ChatMessageNotificationData {
   isDm: boolean;
@@ -90,10 +93,35 @@ export const chatMessageCreated: NotificationDefinition = {
     chatChannel,
     chatMessage,
   }: ChatMessageNotificationData) => {
+    const result: NotificationUserFilter = { push: [] };
     const participantsWithoutOwner = new Set(chatChannel.participants);
 
     participantsWithoutOwner.delete(chatMessage.ownerId);
 
-    return [...participantsWithoutOwner];
+    const users = await userDb.getMany({ ids: [...participantsWithoutOwner] });
+    await Promise.all(
+      users.map(async (user) => {
+        if (
+          user.pushNotificationPreference ===
+          UserPushNotificationPreference.None
+        ) {
+          return;
+        }
+        if (
+          !user.pushNotificationPreference ||
+          user.pushNotificationPreference ===
+            UserPushNotificationPreference.All ||
+          user.pushNotificationPreference ===
+            UserPushNotificationPreference.Important
+        ) {
+          result.push.push(user.uid);
+          return;
+        }
+
+        return;
+      })
+    );
+
+    return result;
   },
 };

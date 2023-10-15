@@ -57,8 +57,15 @@ export const subscriptionCanceledByUser = {
     const emailsToSend: IDynamicTemplateArgs[] = [];
 
     emailsToSend.push({
-      dest: user.email || env.mail.sender,
-      bcc: [...bccRecepients, env.mail.sender],
+      dest: user.email
+        ? { type: "users", users: [user] }
+        : { type: "emails", emails: [env.mail.sender] },
+      bcc: {
+        type: "emails",
+        emails: user.email
+          ? [...bccRecepients, env.mail.sender]
+          : bccRecepients,
+      },
       templateId: EMAIL_TEMPLATE_IDS.SUBSCRIPTION_CANCELED_USER_EN,
       dynamicTemplateData: {
         firstName: user.firstName,

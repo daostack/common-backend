@@ -8,52 +8,65 @@ import {
   completeEventLease,
   processEventWithLease,
 } from "./utils/processWithLease";
+import { getDefaultTracer } from "../shared/utils";
 
 export const eventSub = onDocumentCreated(
-  `${COLLECTIONS.Events}/{eventId}`,
+  { memory: "512MiB", document: `${COLLECTIONS.Events}/{eventId}` },
   (event) =>
     runTriggerMiddlewares(async () => {
-      if (!event.data) {
-        throw new Error("Event snapshot is missing");
-      }
-      const eventRef = event.data.ref;
-      const data = await processEventWithLease(eventRef);
-      const notificationStatus = data.notificationStatus || {};
-      await processEvent(data);
+      const tracer = getDefaultTracer();
+      await tracer.startActiveSpan("OnEventCreated", async (span) => {
+        try {
+          if (!event.data) {
+            throw new Error("Event snapshot is missing");
+          }
+          const eventRef = event.data.ref;
+          const data = await processEventWithLease(eventRef);
 
-      const promises: Promise<void>[] = [];
-      if (!data.notificationStatus?.email) {
-        promises.push(
-          processEventForEmail(data)
-            .then(async (emailSent) => {
-              notificationStatus.email = {
-                result: emailSent ? "success" : "missing",
-              };
-            })
-            .catch(async () => {
-              notificationStatus.email = {
-                result: "error",
-              };
-            })
-        );
-      }
-      if (!data.notificationStatus?.push) {
-        promises.push(
-          processEventForNotification(data)
-            .then(async (pushSent) => {
-              notificationStatus.push = {
-                result: pushSent ? "success" : "missing",
-              };
-            })
-            .catch(async () => {
-              notificationStatus.push = {
-                result: "error",
-              };
-            })
-        );
-      }
+          span.updateName(`OnEventCreated/${data.type}`);
+          span.setAttribute("event.type", data.type);
+          span.setAttribute("event.id", data.id);
 
-      await Promise.allSettled(promises);
-      await completeEventLease(eventRef);
+          const notificationStatus = data.notificationStatus || {};
+          await processEvent(data);
+
+          const promises: Promise<void>[] = [];
+          if (!data.notificationStatus?.email) {
+            promises.push(
+              processEventForEmail(data)
+                .then(async (emailSent) => {
+                  notificationStatus.email = {
+                    result: emailSent ? "success" : "missing",
+                  };
+                })
+                .catch(async () => {
+                  notificationStatus.email = {
+                    result: "error",
+                  };
+                })
+            );
+          }
+          if (!data.notificationStatus?.push) {
+            promises.push(
+              processEventForNotification(data)
+                .then(async (pushSent) => {
+                  notificationStatus.push = {
+                    result: pushSent ? "success" : "missing",
+                  };
+                })
+                .catch(async () => {
+                  notificationStatus.push = {
+                    result: "error",
+                  };
+                })
+            );
+          }
+
+          await Promise.allSettled(promises);
+          await completeEventLease(eventRef);
+        } finally {
+          span.end();
+        }
+      });
     })
 );

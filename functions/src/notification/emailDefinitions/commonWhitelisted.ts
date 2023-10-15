@@ -25,7 +25,10 @@ export const commonWhitelisted = {
 
     if (userData.email)
       emailsToSend.push({
-        dest: userData.email,
+        dest: {
+          type: "users",
+          users: [userData],
+        },
         templateId: EMAIL_TEMPLATE_IDS.COMMON_FEATURED_USER_EN,
         dynamicTemplateData: {
           commonName: commonData.name,
