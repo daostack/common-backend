@@ -76,6 +76,8 @@ export enum EVENT_TYPES {
   // Card related events
   CARD_CREATED = "cardCreated",
 
+  COMMON_FEED_ITEM_LINKED = "commonFeedItemLinked",
+
   // Messaging related events
   DISCUSSION_CREATED = "discussionCreated",
   MESSAGE_CREATED = "messageCreated",
@@ -100,6 +102,8 @@ export enum EVENT_TYPES {
 
   //deletion
   DISCUSSION_DELETED = "discussionDeleted",
+  DISCUSSION_MESSAGE_DELETED = "discussionMessageDeleted",
+  PROPOSAL_DELETED = "proposalDeleted",
   COMMON_FEED_ITEM_DELETED = "commonFeedItemFeleted",
 
   USER_COMPLETED_SUPPORTERS_FLOW = "userCompletedSupportersFlow",

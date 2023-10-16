@@ -1,6 +1,7 @@
 import { BaseEntity } from "../BaseEntity";
 import { COMMON_STATE, COMMON_REGISTERED } from "../../enums";
 import { Link, Price, PinnedFeedItem } from "../../schemas";
+import { Timestamp, UpdateData } from "firebase-admin/firestore";
 
 /**
  * contains a "members" subcollection
@@ -93,9 +94,13 @@ export interface Common extends BaseEntity {
 
   pinnedFeedItems?: PinnedFeedItem[];
 
+  hasPublicItems: boolean;
+
   rootCommonId?: string;
+
+  lastActivity?: Timestamp;
 }
 
-export type CommonUpdate = Partial<
+export type CommonUpdate = UpdateData<
   Omit<Common, keyof BaseEntity | "founderId">
 >;

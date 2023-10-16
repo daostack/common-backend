@@ -25,8 +25,11 @@ export const discussionCreated = {
     const path = `Discussions/${commonId}/${discussionId}`;
 
     const commonMembersByVisibility: CommonMember[] = discussion
-      .circleVisibility?.length
-      ? await getCommonMembersByCircles(discussion.circleVisibility, commonId)
+      .circleVisibilityByCommon?.[commonId]?.length
+      ? await getCommonMembersByCircles(
+          discussion.circleVisibilityByCommon[commonId],
+          commonId
+        )
       : await CommonMembersSubcollectionDb.getMany({ commonId });
 
     const commonData = await commonsDb.get(commonId, true);
@@ -70,14 +73,22 @@ export const discussionCreated = {
   }): Promise<IDynamicTemplateArgs[]> => {
     const emailsToSend: IDynamicTemplateArgs[] = [];
 
+    // If this discussion is a proposal, don't send emails
+    if (discussion.proposalId) {
+      return emailsToSend;
+    }
+
     const usedAddresses = new Set<string>();
 
     if (creator.email && !usedAddresses.has(creator.email)) {
       usedAddresses.add(creator.email);
 
       emailsToSend.push({
-        dest: creator.email,
-        bcc: [env.mail.sender],
+        dest: { type: "users", users: [creator] },
+        bcc: {
+          type: "emails",
+          emails: [env.mail.sender],
+        },
         templateId: EMAIL_TEMPLATE_IDS.NEW_DISCUSSION_CREATOR_EN,
         dynamicTemplateData: {
           userName: getUserFullName(creator),
@@ -103,8 +114,11 @@ export const discussionCreated = {
             usedAddresses.add(user.email);
 
             emailsToSend.push({
-              dest: user.email,
-              bcc: [env.mail.sender],
+              dest: { type: "users", users: [user] },
+              bcc: {
+                type: "emails",
+                emails: [env.mail.sender],
+              },
               templateId: EMAIL_TEMPLATE_IDS.NEW_DISCUSSION_CREATED,
               dynamicTemplateData: {
                 userName: getUserFullName(user),

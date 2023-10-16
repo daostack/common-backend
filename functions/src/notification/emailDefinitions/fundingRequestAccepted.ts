@@ -96,9 +96,14 @@ export const fundingRequestAccepted = {
 
     if (proposalData.data.args?.amount?.amount > 0) {
       emailsToSend.push({
-        dest: proposalFundsRecipient.email || env.mail.payoutEmail,
         from,
-        bcc: [...bccRecepients, env.mail.adminMail],
+        dest: proposalFundsRecipient.email
+          ? { type: "users", users: [proposalFundsRecipient] }
+          : { type: "emails", emails: [env.mail.payoutEmail] },
+        bcc: {
+          type: "emails",
+          emails: [...bccRecepients, env.mail.adminMail],
+        },
         templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_ACCEPTED_USER_EN,
         dynamicTemplateData: {
           testFlag: testFlag(),
@@ -118,9 +123,14 @@ export const fundingRequestAccepted = {
       });
     } else {
       emailsToSend.push({
-        dest: proposalOwnerData.email || env.mail.sender,
+        dest: proposalOwnerData.email
+          ? { type: "users", users: [proposalOwnerData] }
+          : { type: "emails", emails: [env.mail.sender] },
+        bcc: {
+          type: "emails",
+          emails: bccRecepients,
+        },
         from,
-        bcc: [...bccRecepients],
         templateId:
           EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_ACCEPTED_ZERO_AMOUNT_USER_EN,
         dynamicTemplateData: {
@@ -135,7 +145,10 @@ export const fundingRequestAccepted = {
     }
 
     emailsToSend.push({
-      dest: env.mail.adminMail,
+      dest: {
+        type: "emails",
+        emails: [env.mail.adminMail],
+      },
       templateId: EMAIL_TEMPLATE_IDS.FUNDING_REQUEST_ACCEPTED_ADMIN_EN,
       dynamicTemplateData: {
         testFlag: testFlag(),

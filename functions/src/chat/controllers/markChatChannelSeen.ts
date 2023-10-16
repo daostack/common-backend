@@ -12,6 +12,9 @@ export const markChatChannelSeen = async (
 ) => {
   await responseExecutor(
     async () => {
+      const user = req.user;
+      if (!user) throw new UnauthorizedError();
+
       const chatChannelId = await string()
         .uuid()
         .required()
@@ -21,7 +24,7 @@ export const markChatChannelSeen = async (
 
       if (
         !chatChannel.participants.find(
-          (participant) => participant === req.user.uid
+          (participant) => participant === user.uid
         )
       ) {
         throw new UnauthorizedError(
@@ -30,7 +33,7 @@ export const markChatChannelSeen = async (
         );
       }
 
-      return await chatService.markChatChannelSeen(chatChannelId, req.user.uid);
+      return await chatService.markChatChannelSeen(chatChannelId, user.uid);
     },
     {
       req,

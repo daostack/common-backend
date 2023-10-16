@@ -9,7 +9,7 @@ import {
 } from "../../commons/business/checkLeaveCommonErrors";
 import { db } from "../../settings";
 import { SUBCOLLECTIONS } from "../../shared/enums";
-import { CommonError } from "../../util/errors";
+import { CommonError, UnauthorizedError } from "../../util/errors";
 
 export const markAsDeleted = async (
   req: Request,
@@ -18,6 +18,7 @@ export const markAsDeleted = async (
 ) => {
   await responseExecutor(
     async () => {
+      if (!req.user) throw new UnauthorizedError();
       const user = await userDb.get(req.user.uid, true);
 
       const commonsUserMemberAt = (

@@ -8,7 +8,7 @@ export const processEventForEmail = async (event: IEvent) => {
 
   if (isNil(definition)) {
     logger.notice(`Not found definition for event type "${event.type}".`);
-    return;
+    return false;
   }
 
   if (!definition?.data) {
@@ -27,9 +27,11 @@ export const processEventForEmail = async (event: IEvent) => {
     const emailTemplate = await definition.email(emailData);
     await Promise.all(
       emailTemplate.map(async (currEmailTemplate) => {
-        const template = currEmailTemplate;
-        await sendMailDynamicTemplate(template);
+        await sendMailDynamicTemplate(currEmailTemplate);
       })
     );
+    return true;
   }
+
+  return false;
 };

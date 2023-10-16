@@ -2,8 +2,14 @@ import { v4 } from "uuid";
 import { Timestamp } from "firebase-admin/firestore";
 
 import { discussionMessageCollection } from "./index";
-import { DiscussionMessage, BaseEntity } from "../../../shared/interfaces";
+import {
+  DiscussionMessage,
+  BaseEntity,
+  DiscussionMessageOwnerType,
+} from "../../../shared/interfaces";
 import type { Except } from "type-fest";
+import { createEvent } from "../../../util";
+import { EVENT_TYPES } from "../../../shared/enums";
 
 // eslint-disable-next-line @typescript-eslint/ban-types
 export const addDiscussionMessage = async (
@@ -19,6 +25,15 @@ export const addDiscussionMessage = async (
   };
 
   await discussionMessageCollection.doc(id).set(discussionMessageDoc);
+
+  await createEvent({
+    userId:
+      discussionMessage.ownerType === DiscussionMessageOwnerType.User
+        ? discussionMessage.ownerId
+        : undefined,
+    objectId: id,
+    type: EVENT_TYPES.MESSAGE_CREATED,
+  });
 
   return discussionMessageDoc;
 };

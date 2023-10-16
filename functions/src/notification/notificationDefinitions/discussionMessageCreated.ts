@@ -11,14 +11,20 @@ import {
   Discussion,
   DiscussionMessage,
   DiscussionMessageOwnerType,
+  FeedObjectTypes,
   NotificationDefinition,
+  NotificationUserFilter,
+  SystemDiscussionMessageType,
   User,
+  UserPushNotificationPreference,
 } from "../../shared/interfaces";
 import { userDb } from "../../users/db";
 import { db } from "../../settings";
-import { COLLECTIONS, SUBCOLLECTIONS } from "../../shared/enums";
-import { Url } from "../../shared/schemas";
-import { Timestamp } from "firebase-admin/firestore";
+import {
+  COLLECTIONS,
+  DISCUSSION_PREDEFINED_TYPES,
+  SUBCOLLECTIONS,
+} from "../../shared/enums";
 
 export interface DiscussionMessageNotificationData {
   sender?: User;
@@ -123,67 +129,118 @@ export const discussionMessageCreated: NotificationDefinition = {
     sender,
     commonData,
     path,
+    discussionMessageText,
+    discussion,
     discussionMessage,
-  }: DiscussionMessageNotificationData): Promise<{
-    senderName: string;
-    title: string;
-    body: string;
-    createdAt: Timestamp;
-    avatar: Url;
-    mentions: string[];
-    isReply: boolean;
-    hasImage: boolean;
-    hasFile: boolean;
-    path: string;
-  }> => ({
-    senderName: !isNil(sender) ? getUserFullName(sender) : "",
-    title: commonData.name,
-    body: discussionMessage.text,
-    createdAt: discussionMessage.createdAt,
-    avatar: sender?.photoURL,
-    mentions: discussionMessage.mentions,
-    isReply: !isNil(discussionMessage.parentId),
-    hasImage: !!discussionMessage.images?.length,
-    hasFile: !!discussionMessage.files?.length,
-    path,
-  }),
+  }: DiscussionMessageNotificationData) => {
+    const senderName = !isNil(sender) ? getUserFullName(sender) : "";
+    return {
+      senderName,
+      title: `${commonData.name} \\ ${discussion.title}`,
+      body: senderName
+        ? `${senderName}: ${discussionMessageText}`
+        : discussionMessageText,
+      createdAt: discussionMessage.createdAt,
+      avatar: sender?.photoURL,
+      mentions: discussionMessage.mentions,
+      isReply: !isNil(discussionMessage.parentId),
+      hasImage: !!discussionMessage.images?.length,
+      hasFile: !!discussionMessage.files?.length,
+      path,
+    };
+  },
   fcmMessage: async ({
     commonData,
     discussionMessageText,
+    sender,
     discussion,
-  }: DiscussionMessageNotificationData) => ({
-    notification: {
-      title: commonData.name,
-      body: discussionMessageText,
-    },
-    apns: {
-      payload: {
-        aps: {
-          threadId: `${COLLECTIONS.Discussion}-${discussion.id}`,
+  }: DiscussionMessageNotificationData) => {
+    const senderName = !isNil(sender) ? getUserFullName(sender) : "";
+
+    return {
+      notification: {
+        title: `${commonData.name} \\ ${discussion.title}`,
+        body: senderName
+          ? `${senderName}: ${discussionMessageText}`
+          : discussionMessageText,
+      },
+      apns: {
+        payload: {
+          aps: {
+            threadId: `${COLLECTIONS.Discussion}-${discussion.id}`,
+          },
         },
       },
-    },
-  }),
+    };
+  },
   userFilter: async ({
     discussionMessage,
   }: DiscussionMessageNotificationData) => {
-    const discussionId = discussionMessage.discussionId;
-    const discussion = await discussionDb.getDiscussion(discussionId, true);
+    const result: NotificationUserFilter = { push: [] };
+    // Space creation message should be notified by the message in the parent common
+    if (
+      discussionMessage.ownerType === DiscussionMessageOwnerType.System &&
+      discussionMessage.systemMessageType ===
+        SystemDiscussionMessageType.CommonCreated &&
+      discussionMessage.systemMessageData.commonId ===
+        discussionMessage.commonId &&
+      discussionMessage.systemMessageData.commonType === "space"
+    ) {
+      return result;
+    }
 
-    const commonFeedObject = await commonFeedDb.get(
-      {
-        id: discussion.id,
-        commonId: discussion.commonId,
-      },
-      true
-    );
+    const discussionId = discussionMessage.discussionId;
+    const [discussion, common, commonFeedObject, parentDiscussionMessage] =
+      await Promise.all([
+        discussionDb.getDiscussion(discussionId, true),
+        commonsDb.get(discussionMessage.commonId, true),
+        commonFeedDb.get(
+          {
+            id: discussionId,
+            commonId: discussionMessage.commonId,
+          },
+          true
+        ),
+        discussionMessage.parentId
+          ? discussionMessageDb.getDiscussionMessage(
+              discussionMessage.parentId,
+              true
+            )
+          : Promise.resolve(undefined),
+      ]);
+
+    if (
+      discussionMessage.ownerType === DiscussionMessageOwnerType.System &&
+      discussionMessage.systemMessageType ===
+        SystemDiscussionMessageType.FeedItemCreated &&
+      discussionMessage.systemMessageData.commonId ===
+        discussionMessage.commonId &&
+      common.directParent &&
+      discussion.predefinedType === DISCUSSION_PREDEFINED_TYPES.HOME &&
+      discussionMessage.systemMessageData.feedItemType ==
+        FeedObjectTypes.Discussion
+    ) {
+      const createdDiscussion = await discussionDb.getDiscussion(
+        discussionMessage.systemMessageData.feedItemDataId,
+        true
+      );
+      if (
+        createdDiscussion.predefinedType === DISCUSSION_PREDEFINED_TYPES.HOME
+      ) {
+        return result;
+      }
+    }
 
     const discussionFollowers = (
       await db
         .collectionGroup(SUBCOLLECTIONS.FeedItemFollows)
         .where("feedItemId", "==", commonFeedObject.id)
         .get()
-    ).docs.map((doc) => doc.data().userId);
+    ).docs.flatMap((doc) => {
+      const userId = doc.data().userId;
+      if (typeof userId !== "string") return [];
+      return userId;
+    });
 
     const userSet = new Set(discussionFollowers);
 
@@ -193,6 +250,50 @@ export const discussionMessageCreated: NotificationDefinition = {
       userSet.delete(discussionMessage.ownerId);
     }
 
-    return [...userSet];
+    const users = await userDb.getMany({ ids: [...userSet] });
+    await Promise.all(
+      users.map(async (user) => {
+        if (
+          user.pushNotificationPreference ===
+          UserPushNotificationPreference.None
+        ) {
+          return;
+        }
+        if (
+          !user.pushNotificationPreference ||
+          user.pushNotificationPreference === UserPushNotificationPreference.All
+        ) {
+          result.push.push(user.uid);
+          return;
+        }
+
+        const isUserMentioned = discussionMessage.mentions?.includes(user.uid);
+        if (isUserMentioned) {
+          if (
+            user.pushNotificationPreference ===
+            UserPushNotificationPreference.Important
+          ) {
+            result.push.push(user.uid);
+          }
+          return;
+        }
+
+        const isUserReply =
+          parentDiscussionMessage?.ownerType ===
+            DiscussionMessageOwnerType.User &&
+          parentDiscussionMessage.ownerId === user.uid;
+        if (isUserReply) {
+          if (
+            user.pushNotificationPreference ===
+            UserPushNotificationPreference.Important
+          ) {
+            result.push.push(user.uid);
+          }
+          return;
+        }
+      })
+    );
+
+    return result;
   },
 };

@@ -1,5 +1,5 @@
 import { responseExecutor } from "../../../util";
-import { NotFoundError } from "../../../util/errors";
+import { NotFoundError, UnauthorizedError } from "../../../util/errors";
 import { bankAccountDetailsService } from "../../services/bankAccountDetails";
 import { BankAccountDetailsDb } from "../../db/bankAccountDetails";
 import { NextFunction, Request, Response } from "express";
@@ -11,9 +11,8 @@ export const deleteBankAccountDetails = async (
 ) =>
   await responseExecutor(
     async () => {
-      const {
-        user: { uid: userId },
-      } = req;
+      if (!req.user) throw new UnauthorizedError();
+      const userId = req.user.uid;
 
       const data = await BankAccountDetailsDb.get(userId);
 

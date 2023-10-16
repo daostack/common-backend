@@ -1,5 +1,4 @@
-import * as functions from "firebase-functions";
-import { env } from "../../shared/configs";
+import { onSchedule } from "firebase-functions/v2/scheduler";
 import { getSellers } from "../providers/payme/payOut/getSellers";
 import { transferFunds } from "../providers/payme/payOut/transferFunds";
 import {
@@ -9,10 +8,9 @@ import {
 import { ITransferFundsRequest } from "../../shared/interfaces";
 import { CURRENCIES } from "../../shared/enums";
 
-export const transferFromDaostackToTrusteeWallet = functions
-  .region(...env.functions.defaultRegion)
-  .pubsub.schedule("0 0 * * *") // every day at 00:00
-  .onRun(async () => {
+export const transferFromDaostackToTrusteeWallet = onSchedule(
+  "0 0 * * *", // every day at 00:00
+  async () => {
     const [DAOstack] = (
       await getSellers({ seller_payme_id: [await getSellerStoreKey()] })
     ).items;
@@ -40,4 +38,5 @@ export const transferFromDaostackToTrusteeWallet = functions
     } else {
       logger.notice("No funds to transfer from DAOstack to trustee wallet");
     }
-  });
+  }
+);

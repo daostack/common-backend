@@ -28,16 +28,12 @@ export const addPayoutDocs = async (payload: AddPayoutDocs) => {
     );
 
   const updatedDoc = await proposalsDb.update(payload.proposalId, {
-    data: {
-      legal: {
-        payoutDocs: payload.payoutDocs,
-        payoutDocsUserComment: payload.payoutDocsComment,
-        payoutDocsRejectionReason: null,
-        totalInvoicesAmount: {
-          amount: totalInvoicesAmount,
-          currency: CURRENCIES.ILS,
-        },
-      },
+    "data.legal.payoutDocs": payload.payoutDocs,
+    "data.legal.payoutDocsUserComment": payload.payoutDocsComment,
+    "data.legal.payoutDocsRejectionReason": null,
+    "data.legal.totalInvoicesAmount": {
+      amount: totalInvoicesAmount,
+      currency: CURRENCIES.ILS,
     },
   });
 

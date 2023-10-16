@@ -21,7 +21,7 @@ export const createChatChannel = async (
 ) => {
   await responseExecutor(
     async () => {
-      const userId = req.user.uid;
+      const userId = req.user?.uid;
       const { name, description, participants } = req.body;
 
       if (participants.length === 0)

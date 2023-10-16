@@ -1,4 +1,4 @@
-import { responseExecutor } from "../../util";
+import { UnauthorizedError, responseExecutor } from "../../util";
 import { immediateContributionValidationSchema } from "../../shared/schemas";
 import { commonsServices } from "../services";
 import { NextFunction, Request, Response } from "express";
@@ -10,6 +10,7 @@ export const immediateContribution = async (
 ) => {
   await responseExecutor(
     async () => {
+      if (!req.user) throw new UnauthorizedError();
       const validated = await immediateContributionValidationSchema.validate({
         ...req.body,
         userId: req.user.uid,

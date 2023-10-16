@@ -18,6 +18,7 @@ export const markChatChannelSeen = async (
       {
         seenOnce: true,
         seenAt: Timestamp.now(),
+        seen: true,
         notSeenCount: 0,
         updatedAt: Timestamp.now(),
       },
@@ -37,6 +38,7 @@ export const markChatChannelSeen = async (
     chatChannelId: chatChannelId,
     userId,
     seenOnce: true,
+    seen: true,
     seenAt: Timestamp.now(),
     notSeenCount: 0,
   });

@@ -9,6 +9,7 @@ import {
   RemoveCircle,
   Proposal,
 } from "../../../shared/interfaces";
+import { DbOperationType } from "../../../util";
 import { CommonError } from "../../../util/errors";
 import { findGovCircleWithIndex } from "../../../util/helpers";
 import { isDefined } from "../../../util/isDefined";
@@ -20,18 +21,25 @@ export const getAllEligableVotersForProposal = async (proposal: Proposal) => {
     proposal.state === PROPOSAL_STATE.VOTING
   ) {
     return await db.runTransaction(async (transaction) => {
-      const governance = await governanceDb.transactional.get(
-        { commonId: proposal.data.args.commonId, transaction },
-        true
+      const dbConfig = {
+        type: DbOperationType.Transaction,
+        transaction,
+      } as const;
+      const governance = await governanceDb.get(
+        { commonId: proposal.data.args.commonId },
+        true,
+        dbConfig
       );
 
       const { proposals } = governance;
 
-      const commonMembersRef =
-        await CommonMembersSubcollectionDb.transactional.getMany({
+      const commonMembersRef = await CommonMembersSubcollectionDb.getMany(
+        {
           commonId: proposal.data.args.commonId,
-          transaction,
-        });
+        },
+        true,
+        dbConfig
+      );
 
       let proposalWeights: Weight[];
 

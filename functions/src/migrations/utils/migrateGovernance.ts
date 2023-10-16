@@ -6,6 +6,7 @@ import { CommonMembersSubcollectionDb } from "../../commons/db/commonMembers";
 import { db } from "../../settings";
 import { COLLECTIONS } from "../../shared/enums";
 import { getGovernanceMVPTemplate } from "../../util/templates";
+import { DbOperationType } from "../../util";
 
 const migration = async (commonId: string) => {
   const common = await commonsDb.get(commonId, true);
@@ -28,15 +29,19 @@ const migration = async (commonId: string) => {
 
   await governanceService.create(newGov);
 
+  const dbConfig = { type: DbOperationType.NonAtomic } as const;
   await Promise.all(
     (
       await CommonMembersSubcollectionDb.getMany({ commonId: common.id }, true)
     ).map(async (member) => {
-      return await CommonMembersSubcollectionDb.update({
-        userId: member.userId,
-        commonId: common.id,
-        update: { circleIds },
-      });
+      return await CommonMembersSubcollectionDb.update(
+        {
+          commonMemberId: member.id,
+          commonId: common.id,
+          update: { circleIds },
+        },
+        dbConfig
+      );
     })
   );
 

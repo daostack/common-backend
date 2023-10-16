@@ -28,6 +28,11 @@ export interface Discussion extends BaseEntity, SoftDeleteEntity {
   commonId: string;
 
   /**
+   * List of common IDs that are have linked this discussion
+   */
+  linkedCommonIds: string[];
+
+  /**
    * When was the last message sent in this discussion
    */
   lastMessage: Timestamp;
@@ -71,7 +76,7 @@ export interface Discussion extends BaseEntity, SoftDeleteEntity {
    * If array is empty, everyone in common can view.
    * If discussion is attached to a proposal, this field is null.
    */
-  circleVisibility: string[] | null;
+  circleVisibilityByCommon: Record<string, string[]> | null;
 
   hiddenMessageCount?: FieldValue;
 

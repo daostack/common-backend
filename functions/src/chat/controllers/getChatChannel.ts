@@ -11,6 +11,8 @@ export const getChatChannel = async (
 ) => {
   await responseExecutor(
     async () => {
+      if (!req.user) throw new UnauthorizedError();
+
       const userId = req.user.uid;
 
       const channelId = await string()

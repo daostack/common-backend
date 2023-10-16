@@ -1,4 +1,4 @@
-import * as functions from "firebase-functions";
+import { onSchedule } from "firebase-functions/v2/scheduler";
 import { ProposalsCollection } from "../db/proposals/ProposalsCollection";
 import {
   FUNDING_ALLOCATION_STATUS,
@@ -8,12 +8,10 @@ import {
 } from "../../shared/enums";
 import { createEvent } from "../../util/db";
 import { FundsAllocation } from "../../shared/interfaces";
-import { env } from "../../shared/configs";
 
-export const checkInvoicesUploading = functions
-  .region(...env.functions.defaultRegion)
-  .pubsub.schedule("0 15 * * 0") //once a week on Sundays, 15:00 (4 runs/email total)
-  .onRun(async () => {
+export const checkInvoicesUploading = onSchedule(
+  "0 15 * * 0", //once a week on Sundays, 15:00 (4 runs/email total)
+  async () => {
     logger.info(
       "[checkInvoicesUploading cron] Checking if any approved funding proposals without uploaded invoices exists (to notify a proposers)..."
     );
@@ -47,4 +45,5 @@ export const checkInvoicesUploading = functions
       ),
       type: EVENT_TYPES.FUNDING_REQUEST_INVOICES_NOT_UPLOADED,
     });
-  });
+  }
+);

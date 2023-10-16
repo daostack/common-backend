@@ -1,7 +1,7 @@
 import { responseExecutor } from "../../util";
 import { commonsServices } from "../services";
 import { NextFunction, Request, Response } from "express";
-import { CommonError } from "../../util/errors";
+import { CommonError, UnauthorizedError } from "../../util/errors";
 
 export const setSupportersFlow = async (
   req: Request,
@@ -10,6 +10,7 @@ export const setSupportersFlow = async (
 ) => {
   await responseExecutor(
     async () => {
+      if (!req.user) throw new UnauthorizedError();
       const authCode = "8c73smz";
 
       if (req.headers.authcode !== authCode)

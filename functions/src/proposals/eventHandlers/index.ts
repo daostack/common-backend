@@ -8,3 +8,5 @@ export { onRecalculateTotalVotingPower } from "./onRecalculateTotalVotingPower";
 export { onVoteChange } from "./onVoteChange";
 export { onUserLeftCircle } from "./onUserLeftCircle";
 export { onDeleteCommonProposalCompleted } from "./onDeleteCommonProposalCompleted";
+export { onProposalDeleted } from "./onProposalDeleted";
+export { onProposalCreated } from "./onProposalCreated";

@@ -63,11 +63,8 @@ export const onPaymeSellerValidationApproved = async (
   await Promise.all(
     fundingProposals.map(async (proposal) => {
       await proposalsDb.update(proposal.id, {
-        data: {
-          tracker: {
-            status: FUNDING_ALLOCATION_STATUS.PENDING_BANK_WITHDRAWAL,
-          },
-        },
+        "data.tracker.status":
+          FUNDING_ALLOCATION_STATUS.PENDING_BANK_WITHDRAWAL,
       });
     })
   );

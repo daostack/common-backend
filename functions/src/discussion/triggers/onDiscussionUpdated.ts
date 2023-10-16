@@ -1,146 +1,138 @@
-import * as functions from "firebase-functions";
-import { RUNTIME_OPTIONS, env } from "../../shared/configs";
+import { onDocumentUpdated } from "firebase-functions/v2/firestore";
 import {
   Discussion,
   DiscussionMessage,
   CommonFeedObject,
   DiscussionMessageOwnerType,
+  CommonFeedObjectUpdate,
 } from "../../shared/interfaces";
-
-import { COLLECTIONS, SUBCOLLECTIONS } from "../../shared/enums";
+import { COLLECTIONS } from "../../shared/enums";
 import { commonFeedDb } from "../../commons/db/commonFeed";
 import { proposalsDb } from "../../proposals/db/proposals";
 import { discussionMessageCollection } from "../db/discussionMessage";
-import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
-import { inboxItemDb } from "../../users/db/inbox";
 import { FieldValue } from "firebase-admin/firestore";
-import { db } from "../../settings";
-import { DbOperationType, runManagerTransaction } from "../../util";
+import { isEqual } from "lodash";
+import { commonsDb } from "../../commons/db/common";
 
-export const onDiscussionUpdated = functions
-  .region(...env.functions.defaultRegion)
-  .runWith({ ...RUNTIME_OPTIONS })
-  .firestore.document(`/${COLLECTIONS.Discussion}/{id}`)
-  .onUpdate(async (update) => {
-    const currDiscussion = update.after.data() as Discussion;
-    const prevDiscussion = update.before.data() as Discussion;
+/**
+ * This function is triggered when a discussion is updated.
+ * It updates the dependent documents in an idempotent way.
+ */
+export const onDiscussionUpdated = onDocumentUpdated(
+  {
+    document: `/${COLLECTIONS.Discussion}/{id}`,
+  },
+  async (event) => {
+    if (!event.data) return;
+    const currDiscussion = event.data.after.data() as Discussion;
+    const prevDiscussion = event.data.before.data() as Discussion;
 
-    let messageContent: CommonFeedObject["data"]["lastMessage"] = undefined;
-    let lastMessage: DiscussionMessage | undefined = undefined;
-    let shouldDeleteLastMessage = false;
-    try {
-      if (
-        prevDiscussion.lastMessage?.toMillis() !==
-        currDiscussion.lastMessage?.toMillis()
-      ) {
-        lastMessage = (
-          await discussionMessageCollection
-            .where("discussionId", "==", currDiscussion.id)
-            .orderBy("createdAt", "desc")
-            .limit(1)
-            .get()
-        ).docs[0]?.data() as DiscussionMessage | undefined;
-        if (lastMessage) {
-          messageContent = {
-            userName: lastMessage.ownerName,
-            content: lastMessage.text,
-            messageId: lastMessage.id,
-            ...(lastMessage.ownerType === DiscussionMessageOwnerType.User
-              ? {
-                  ownerId: lastMessage.ownerId,
-                  ownerType: lastMessage.ownerType,
-                }
-              : {
-                  ownerType: lastMessage.ownerType,
-                  ownerId: lastMessage.systemMessageData.userId,
-                }),
-          };
-        } else {
-          shouldDeleteLastMessage = true;
-        }
-      }
-    } catch (err) {
-      logger.error("onDiscussionUpdated: couldnt get last message", err);
-    }
-
-    const shouldUpdateLastMessage =
-      !shouldDeleteLastMessage && !!messageContent;
+    const promises: Promise<any>[] = [updateDependentProposal(currDiscussion)];
 
     const feedItem = await commonFeedDb.get(
       {
-        id: currDiscussion?.proposalId || currDiscussion.id,
+        id: currDiscussion.proposalId || currDiscussion.id,
         commonId: currDiscussion.commonId,
       },
       false
     );
 
     if (feedItem) {
-      if (currDiscussion?.proposalId) {
-        await proposalsDb.update(currDiscussion.proposalId, {
-          updatedAt: currDiscussion.updatedAt,
-        });
-      }
-
-      if (shouldUpdateLastMessage && messageContent) {
-        await commonFeedDb.update(
-          {
-            circleVisibility: currDiscussion?.circleVisibility || [],
-            data: {
-              lastMessage: messageContent,
-              hasImages: !!lastMessage?.images?.length,
-              hasFiles: !!lastMessage?.files?.length,
-            },
-            updatedAt: currDiscussion.lastMessage,
-          },
-          feedItem.data.id,
-          currDiscussion.commonId,
-          false
-        );
-      } else if (shouldDeleteLastMessage) {
-        await db
-          .collection(COLLECTIONS.Commons)
-          .doc(currDiscussion.commonId)
-          .collection(SUBCOLLECTIONS.CommonFeed)
-          .doc(feedItem.id)
-          .update({
-            "data.lastMessage": FieldValue.delete(),
-            updatedAt: currDiscussion.lastMessage,
-          });
-      }
-
-      if (
-        lastMessage &&
-        feedItem &&
-        lastMessage.ownerType === DiscussionMessageOwnerType.User
-      ) {
-        const ownerId = lastMessage.ownerId;
-        await runManagerTransaction(async (manager) => {
-          const dbConfig = {
-            manager,
-            type: DbOperationType.TransactionManager,
-          } as const;
-          const follow = await feedItemFollowsDb.add(
-            {
-              type: feedItem.data.type,
-              feedItemId: feedItem.id,
-              emailSubscribed: true,
-              pushSubscribed: true,
-              commonId: currDiscussion.commonId,
-            },
-            ownerId,
-            dbConfig
-          );
-
-          await inboxItemDb.add(
-            {
-              type: "FeedItemFollow",
-              itemId: follow.id,
-              userId: ownerId,
-              updatedAt: feedItem.updatedAt,
-            },
-            dbConfig
-          );
-        });
-      }
+      promises.push(
+        updateDependentFeedItem(feedItem, prevDiscussion, currDiscussion)
+      );
     }
-  });
+
+    await Promise.all(promises);
+  }
+);
+
+async function updateDependentProposal(discussion: Discussion) {
+  if (discussion.proposalId) {
+    await proposalsDb.update(discussion.proposalId, {
+      updatedAt: discussion.updatedAt,
+    });
+  }
+}
+
+async function updateDependentFeedItem(
+  feedItem: CommonFeedObject,
+  prevDiscussion: Discussion,
+  currDiscussion: Discussion
+) {
+  const update: CommonFeedObjectUpdate = {};
+
+  // Check if the circle visibility of the discussion has changed
+  if (
+    !isEqual(
+      currDiscussion.circleVisibilityByCommon?.[currDiscussion.commonId],
+      feedItem.circleVisibility
+    )
+  ) {
+    update.circleVisibility =
+      currDiscussion.circleVisibilityByCommon?.[currDiscussion.commonId] || [];
+  }
+
+  // Check if the last message has changed
+  if (
+    prevDiscussion.lastMessage?.toMillis() !==
+    currDiscussion.lastMessage?.toMillis()
+  ) {
+    const lastMessage = await getLastMessage(currDiscussion);
+    update["updatedAt"] = currDiscussion.lastMessage;
+    update["data.hasImages"] = !!lastMessage?.images?.length;
+    update["data.hasFiles"] = !!lastMessage?.files?.length;
+    update["data.lastMessage"] = lastMessage
+      ? messageToFeedItemMessage(lastMessage)
+      : FieldValue.delete();
+  }
+
+  if (Object.keys(update).length) {
+    await commonFeedDb.update(
+      update,
+      feedItem.data.id,
+      currDiscussion.commonId,
+      false
+    );
+
+    await commonsDb.update(
+      {
+        lastActivity: update.updatedAt,
+      },
+      currDiscussion.commonId,
+      true
+    );
+  }
+}
+
+async function getLastMessage(
+  discussion: Discussion
+): Promise<DiscussionMessage | undefined> {
+  const lastMessage = (
+    await discussionMessageCollection
+      .where("discussionId", "==", discussion.id)
+      .orderBy("createdAt", "desc")
+      .limit(1)
+      .get()
+  ).docs[0]?.data();
+  return lastMessage;
+}
+
+function messageToFeedItemMessage(
+  message: DiscussionMessage
+): CommonFeedObject["data"]["lastMessage"] {
+  return {
+    userName: message.ownerName,
+    content: message.text,
+    messageId: message.id,
+    ...(message.ownerType === DiscussionMessageOwnerType.User
+      ? {
+          ownerId: message.ownerId,
+          ownerType: message.ownerType,
+        }
+      : {
+          ownerType: message.ownerType,
+          ownerId: message.systemMessageData.userId,
+        }),
+  };
+}

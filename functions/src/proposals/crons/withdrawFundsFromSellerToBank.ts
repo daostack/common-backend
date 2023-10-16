@@ -1,4 +1,4 @@
-import * as functions from "firebase-functions";
+import { onSchedule } from "firebase-functions/v2/scheduler";
 import { Timestamp } from "firebase-admin/firestore";
 
 import { proposalsDb } from "../db/proposals";
@@ -23,7 +23,6 @@ import { CommonError, PaymentError } from "../../util/errors";
 import { removeReserve } from "../../commons/business/balance/removeReserve";
 import { addBalance } from "../../commons/business/balance/addBalance";
 import { ALLOCATE_FUNDS_TO } from "../../shared/schemas";
-import { env } from "../../shared/configs";
 
 export const withdrawFundsFromSellerToBankCb = async () => {
   const pendingBankWithdrawalProposals = (await genericWhere<Proposal>(
@@ -148,12 +147,8 @@ export const withdrawFundsFromSellerToBankCb = async () => {
           );
           (await proposalsDb.update(proposalId, {
             state: PROPOSAL_STATE.COMPLETED,
-            data: {
-              tracker: {
-                status: FUNDING_ALLOCATION_STATUS.COMPLETED,
-                withdrawnAt: Timestamp.now(),
-              },
-            },
+            "data.tracker.status": FUNDING_ALLOCATION_STATUS.COMPLETED,
+            "data.tracker.withdrawnAt": Timestamp.now(),
           })) as FundsAllocation;
 
           await createEvent({
@@ -172,11 +167,8 @@ export const withdrawFundsFromSellerToBankCb = async () => {
             "Seller not validated"
           ) {
             (await proposalsDb.update(proposalId, {
-              data: {
-                tracker: {
-                  status: FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL,
-                },
-              },
+              "data.tracker.status":
+                FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL,
             })) as FundsAllocation;
           }
 
@@ -204,17 +196,14 @@ export const withdrawFundsFromSellerToBankCb = async () => {
         { proposal }
       );
       (await proposalsDb.update(proposalId, {
-        data: {
-          tracker: {
-            status: FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL,
-          },
-        },
+        "data.tracker.status":
+          FUNDING_ALLOCATION_STATUS.PENDING_SELLER_APPROVAL,
       })) as FundsAllocation;
     }
   }
 };
 
-export const withdrawFundsFromSellerToBank = functions
-  .region(...env.functions.defaultRegion)
-  .pubsub.schedule("*/15 * * * *") // every 15 minutes
-  .onRun(withdrawFundsFromSellerToBankCb);
+export const withdrawFundsFromSellerToBank = onSchedule(
+  "*/15 * * * *", // every 15 minutes
+  withdrawFundsFromSellerToBankCb
+);

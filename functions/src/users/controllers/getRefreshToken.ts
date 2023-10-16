@@ -2,10 +2,10 @@ import { responseExecutor } from "../../util/responseExecutor";
 import { NextFunction, Request, Response } from "express";
 import { CommonError, UnauthorizedError } from "../../util";
 import { object, string } from "yup";
-import { config } from "firebase-functions";
 import { userDb } from "../db";
 import { isNil } from "lodash";
 import { OAuth2Client } from "google-auth-library";
+import { getSecret } from "../../settings";
 
 export const getRefreshToken = async (
   req: Request,
@@ -21,15 +21,17 @@ export const getRefreshToken = async (
         })
         .validate({
           authCode: req?.body?.authCode,
-          userId: req?.user.uid,
+          userId: req.user?.uid,
         });
+
+      const googleClientId = await getSecret("GOOGLE_SIGNIN_CLIENT_ID");
+      const googleClientSecret = await getSecret("GOOGLE_SIGNIN_CLIENT_SECRET");
 
       try {
         const oAuth2Client = new OAuth2Client(
-          config().google.clientid,
-          config().google.clientsecret
+          googleClientId,
+          googleClientSecret
         );
-
         const { tokens } = await oAuth2Client.getToken(validatedData.authCode);
 
         if (isNil(tokens.refresh_token)) {

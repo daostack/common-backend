@@ -1,10 +1,5 @@
 import { Common } from "../../shared/interfaces";
-import {
-  CommonError,
-  DbOperationType,
-  createEventTransactional,
-  db,
-} from "../../util";
+import { CommonError, DbOperationType, createEvent, db } from "../../util";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { commonsDb } from "../db/common";
 import { EVENT_TYPES } from "../../shared/enums";
@@ -18,13 +13,17 @@ export const removeCommonMember = async (
   userId: string
 ): Promise<void> => {
   await db.runTransaction(async (transaction) => {
-    const member = await CommonMembersSubcollectionDb.transactional.get(
+    const dbConfig = {
+      transaction,
+      type: DbOperationType.Transaction,
+    } as const;
+    const member = await CommonMembersSubcollectionDb.get(
       {
         commonId: common.id,
         userId,
-        transaction,
       },
-      false
+      false,
+      dbConfig
     );
 
     if (!member) {
@@ -71,7 +70,7 @@ export const removeCommonMember = async (
         commonId: common.id,
         ...incrementArgs,
       },
-      transaction
+      dbConfig
     );
 
     logger.info("Removing common member", {
@@ -79,27 +78,25 @@ export const removeCommonMember = async (
       member: userId,
     });
 
-    await CommonMembersSubcollectionDb.transactional.delete({
-      transaction,
-      memberId: member.id,
-      commonId: common.id,
-    });
+    await CommonMembersSubcollectionDb.delete(
+      {
+        memberId: member.id,
+        commonId: common.id,
+      },
+      dbConfig
+    );
 
     const memberCount = common.memberCount > 1 ? common.memberCount - 1 : 0;
 
-    await commonsDb.transactional.update(
-      transaction,
-      { memberCount },
-      common.id
-    );
+    await commonsDb.update({ memberCount }, common.id, true, dbConfig);
 
-    await createEventTransactional(
+    await createEvent(
       {
         userId: userId,
         objectId: common.id,
         type: EVENT_TYPES.COMMON_MEMBER_REMOVED,
       },
-      transaction
+      dbConfig
     );
   });
 };

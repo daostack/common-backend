@@ -8,16 +8,18 @@ import {
 import { BaseEntity } from "../../BaseEntity";
 import { Moderation } from "../../Moderation";
 import { CirclesMap } from "../Circles";
+import { SoftDeleteEntity } from "../../SoftDeleteEntity";
 
-export interface VoteTracker {
-  [key: number]: {
+export type VoteTracker = Record<
+  number,
+  {
     [VOTE_OUTCOME.APPROVED]: number;
     [VOTE_OUTCOME.ABSTAINED]: number;
     [VOTE_OUTCOME.REJECTED]: number;
-  };
-}
+  }
+>;
 
-export interface CalculatedVotes {
+export type CalculatedVotes = {
   circles: VoteTracker;
 
   weightedApproved: number;
@@ -28,16 +30,16 @@ export interface CalculatedVotes {
 
   total: number;
 
-  abstained: number;
+  [VOTE_OUTCOME.ABSTAINED]: number;
 
-  rejected: number;
+  [VOTE_OUTCOME.REJECTED]: number;
 
-  approved: number;
+  [VOTE_OUTCOME.APPROVED]: number;
 
   totalMembersWithVotingRight: number;
 
   notVoted: number;
-}
+};
 
 export interface GlobalDefinition {
   votingDuration: number; // time in hours
@@ -60,7 +62,7 @@ export enum ProposalResolutionType {
   WAIT_FOR_EXPIRATION = "WAIT_FOR_EXPIRATION",
 }
 
-export interface BaseProposal extends BaseEntity {
+export interface BaseProposal extends BaseEntity, SoftDeleteEntity {
   global: GlobalDefinition;
 
   local: Record<string, unknown>;
@@ -85,6 +87,4 @@ export interface BaseProposal extends BaseEntity {
   resolutionType: ProposalResolutionType;
 
   moderation: Moderation;
-
-  deleted?: boolean;
 }

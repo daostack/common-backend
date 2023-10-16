@@ -3,7 +3,7 @@ import { createVoteValidationScheme } from "../../../shared/schemas";
 import { createVote } from "../../services/votes/create";
 import { NextFunction, Request, Response } from "express";
 import { validateVote } from "../../business/votes/validateVote";
-import { CommonError } from "../../../util/errors";
+import { CommonError, UnauthorizedError } from "../../../util/errors";
 import { votesSubcollectionDb } from "../../db/votes";
 import { proposalsDb } from "../../db/proposals";
 
@@ -14,6 +14,8 @@ export const create = async (
 ) => {
   await responseExecutor(
     async () => {
+      if (!req.user) throw new UnauthorizedError();
+
       const payload = {
         voterId: req.user.uid,
         proposalId: req.body.proposalId,

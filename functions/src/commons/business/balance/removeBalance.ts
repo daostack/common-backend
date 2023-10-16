@@ -5,6 +5,7 @@ import { Common } from "../../../shared/interfaces";
 import { db } from "../../../settings";
 import { Price } from "../../../shared/schemas";
 import { CURRENCIES } from "../../../shared/enums";
+import { DbOperationType } from "../../../util";
 
 interface RemoveBalance {
   commonId: string;
@@ -20,10 +21,11 @@ export const removeBalance = async (payload: RemoveBalance) => {
     throw new ArgumentError("amount", { payload });
 
   await db.runTransaction(async (transaction) => {
-    const { balance } = await commonsDb.transactional.get(
-      { transaction, commonId },
-      true
-    );
+    const dbConfig = {
+      transaction,
+      type: DbOperationType.Transaction,
+    } as const;
+    const { balance } = await commonsDb.get(commonId, true, dbConfig);
 
     const update: Pick<Common, "balance"> = {
       balance: {

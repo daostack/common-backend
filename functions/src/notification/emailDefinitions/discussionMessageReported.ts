@@ -45,7 +45,10 @@ export const discussionMessageReported = {
     bccRecepients: string[];
   }): Promise<IDynamicTemplateArgs[]> => [
     {
-      dest: env.mail.adminMail,
+      dest: {
+        type: "emails",
+        emails: [env.mail.adminMail],
+      },
       templateId: EMAIL_TEMPLATE_IDS.CONTENT_REPORTED_ADMIN_EN,
       dynamicTemplateData: {
         commonName: commonData.name,

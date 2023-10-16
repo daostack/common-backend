@@ -1,5 +1,3 @@
-import * as functions from "firebase-functions";
-import { RUNTIME_OPTIONS, env } from "../../shared/configs";
 import { COLLECTIONS, SUBCOLLECTIONS } from "../../shared/enums";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
@@ -12,28 +10,61 @@ import {
 } from "../../util";
 import { commonFeedDb } from "../db/commonFeed";
 import { commonsDb } from "../db/common";
-import { Timestamp } from "firebase-admin/firestore";
+import { QueryDocumentSnapshot, Timestamp } from "firebase-admin/firestore";
+import { checkForPublicItems } from "../business/checkForPublicItems";
+import { Change, onDocumentUpdated } from "firebase-functions/v2/firestore";
 
-export const onCommonFeedUpdated = functions
-  .region(...env.functions.defaultRegion)
-  .runWith({ ...RUNTIME_OPTIONS })
-  .firestore.document(
-    `/${COLLECTIONS.Commons}/{commonId}/${SUBCOLLECTIONS.CommonFeed}/{feedItemId}`
-  )
-  .onUpdate((update, context) =>
+export const onCommonFeedUpdated = onDocumentUpdated(
+  {
+    document: `/${COLLECTIONS.Commons}/{commonId}/${SUBCOLLECTIONS.CommonFeed}/{feedItemId}`,
+  },
+  (event) =>
     runTriggerMiddlewares(async () => {
+      if (!event.data) return;
       await updateDependentUpdatedAts(
-        context.params.commonId,
-        context.params.feedItemId,
-        update
+        event.params.commonId,
+        event.params.feedItemId,
+        event.data
+      );
+      await updateDependentCommonPublicTracker(
+        event.params.commonId,
+        event.data
       );
     })
+);
+
+async function updateDependentCommonPublicTracker(
+  commonId: string,
+  update: Change<QueryDocumentSnapshot>
+) {
+  const { circleVisibility: circleVisibilityBefore } =
+    update.before.data() as CommonFeedObject;
+  const { circleVisibility: circleVisibilityAfter } =
+    update.after.data() as CommonFeedObject;
+
+  const isVisibilitySame =
+    new Set(circleVisibilityBefore).size === circleVisibilityBefore.length &&
+    new Set(circleVisibilityAfter).size === circleVisibilityAfter.length &&
+    new Set([...circleVisibilityBefore, ...circleVisibilityAfter]).size ===
+      circleVisibilityBefore.length;
+
+  if (isVisibilitySame) return;
+
+  await commonsDb.update(
+    {
+      hasPublicItems:
+        circleVisibilityAfter.length === 0
+          ? true
+          : await checkForPublicItems(commonId),
+    },
+    commonId
   );
+}
 
 async function updateDependentUpdatedAts(
   commonId: string,
   feedItemId: string,
-  update: functions.Change<functions.firestore.QueryDocumentSnapshot>
+  update: Change<QueryDocumentSnapshot>
 ) {
   const prevFeedItem = update.before.data() as CommonFeedObject;
   const currFeedItem = update.after.data() as CommonFeedObject;
@@ -125,6 +156,18 @@ async function updateParentProjectFeedItem(
       common.id,
       parentCommon.id,
       false
+    );
+    await commonsDb.update(
+      {
+        lastActivity: Timestamp.fromMillis(
+          Math.max(
+            currFeedItem.updatedAt.toMillis(),
+            parentProjectFeedItem.updatedAt.toMillis()
+          )
+        ),
+      },
+      common.id,
+      true
     );
   }
 }

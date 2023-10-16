@@ -1,7 +1,4 @@
-import * as functions from "firebase-functions";
-import { RUNTIME_OPTIONS, env } from "../shared/configs";
-
-import { commonApp, commonRouter } from "../util";
+import { authenticate, commonRouter } from "../util";
 
 import {
   createDiscussion,
@@ -14,6 +11,9 @@ import {
 import { editDiscussionController } from "./controllers/discussion/edit";
 
 const discussions = commonRouter();
+
+// Authenticated routes
+discussions.use(authenticate);
 
 discussions.post("/create", createDiscussion);
 
@@ -29,7 +29,6 @@ discussions.patch("/message", updateDiscussionMessage);
 
 discussions.delete("/message", deleteDiscussionMessage);
 
-export const discussionApp = functions
-  .region(...env.functions.defaultRegion)
-  .runWith({ ...RUNTIME_OPTIONS })
-  .https.onRequest(commonApp(discussions));
+export const discussionAppConfig = {
+  router: discussions,
+};

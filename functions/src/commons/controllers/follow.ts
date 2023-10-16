@@ -1,4 +1,4 @@
-import { responseExecutor } from "../../util";
+import { UnauthorizedError, responseExecutor } from "../../util";
 import { followCommonValidationScheme } from "../../shared/schemas";
 import { commonsServices } from "../services";
 import { NextFunction, Request, Response } from "express";
@@ -11,6 +11,7 @@ export const follow = async (
 ) => {
   await responseExecutor(
     async () => {
+      if (!req.user) throw new UnauthorizedError();
       const validated = await followCommonValidationScheme.validate({
         ...req.body,
         userId: req.user.uid,
@@ -27,7 +28,10 @@ export const follow = async (
         return;
       }
 
-      return await commonsServices.follow(validated);
+      return await commonsServices.follow({
+        commonId,
+        commonMember,
+      });
     },
     {
       req,

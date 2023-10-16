@@ -18,7 +18,10 @@ export const sendEmail = async (
       const { senderEmail, senderName, type, text } = validatedEmail;
 
       const emailTemplate: IDynamicTemplateArgs = {
-        dest: env.mail.office,
+        dest: {
+          type: "emails",
+          emails: [env.mail.office],
+        },
         from: senderEmail,
         dynamicTemplateData: {
           userName: senderName,

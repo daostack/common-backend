@@ -1,64 +1,27 @@
-import { Timestamp, Transaction, UpdateData } from "firebase-admin/firestore";
+import { Timestamp, UpdateData } from "firebase-admin/firestore";
 
 import { Governance } from "../../shared/interfaces";
-import { get } from "./get";
 import { GovernanceCollection } from "./GovernanceCollection";
-import { RecursivePartial } from "../../shared/utils";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  updateOperation,
+} from "../../util";
 
-type UpdatableGovernanceFields = RecursivePartial<
-  Omit<Governance, "commonId" | "createdAt" | "id">
->;
-export const updateGovernance = async (
-  governanceId: string,
-  governanceUpdate: UpdatableGovernanceFields
-) => {
-  await get({ governanceId }, true);
-
-  const governanceDoc = { ...governanceUpdate, updatedAt: Timestamp.now() };
-
-  await GovernanceCollection.doc(governanceId).set(
-    governanceDoc as Governance,
-    { merge: true }
-  );
-
-  return governanceDoc;
-};
-
-type UpdatableExistingGovernanceFields = Partial<
+export type UpdatableExistingGovernanceFields = Partial<
   Omit<Governance, "commonId" | "createdAt" | "id">
 >;
 export const updateExistingGovernance = async (
   governanceId: string,
-  governanceUpdate: UpdatableExistingGovernanceFields
+  governanceUpdate: UpdatableExistingGovernanceFields,
+  dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
 ) => {
-  await get({ governanceId }, true);
-
   const governanceDoc = { ...governanceUpdate, updatedAt: Timestamp.now() };
 
-  await GovernanceCollection.doc(governanceId).update(
-    governanceDoc as UpdateData<Governance>
-  );
-
-  return governanceDoc;
-};
-
-/**
- * Updates the governance in the scope of transaction
- */
-export const updateGovernanceTransactional = async (
-  transaction: Transaction,
-  governanceId: string,
-  governanceUpdate: UpdatableGovernanceFields
-) => {
-  const governanceDoc = {
-    ...governanceUpdate,
-    updatedAt: Timestamp.now(),
-  };
-
-  transaction.set<Governance>(
+  await updateOperation(
+    dbConfig,
     GovernanceCollection.doc(governanceId),
-    governanceDoc as Governance,
-    { merge: true }
+    governanceDoc as UpdateData<Governance>
   );
 
   return governanceDoc;

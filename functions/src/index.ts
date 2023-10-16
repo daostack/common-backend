@@ -1,46 +1,52 @@
 import "./util/logger";
 import "./util/coverage";
-
-import * as cron from "./crons";
-import { commonsTriggers, commonsApp } from "./commons";
+import { onRequest } from "firebase-functions/v2/https";
+import * as cronJobs from "./crons";
+import { commonsTriggers, commonsAppConfig } from "./commons";
 import * as discussionTriggers from "./discussion/triggers";
 
-import { paymentsApp, paymentsCrons } from "./payments";
-import { usersApp } from "./users";
-import { proposalsCrons, proposalsTriggers, proposalsApp } from "./proposals";
-import { subscriptionsApp } from "./subscriptions";
-import { metadataApp } from "./metadata";
-import { discussionApp } from "./discussion";
-import { dailySubscriptionCron } from "./subscriptions/cron/daily";
-import { moderationApp } from "./moderation";
-import { notificationsApp } from "./notification";
-import { governanceApp } from "./governance";
-import { reportsApp } from "./reports";
-import { chatApp, chatTriggers } from "./chat";
-import { commonEventListeners } from "./event";
+import { paymentsAppConfig, paymentsCrons } from "./payments";
+import { usersAppConfig } from "./users";
+import { proposalCrons, proposalsAppConfig } from "./proposals";
+import { subscriptionsAppConfig } from "./subscriptions";
+import { metadataAppConfig } from "./metadata";
+import { discussionAppConfig } from "./discussion";
+import { dailySubscriptionsCron } from "./subscriptions/cron/daily";
+import { moderationAppConfig } from "./moderation";
+import { notificationsAppConfig } from "./notification";
+import { governanceAppConfig } from "./governance";
+import { reportsAppConfig } from "./reports";
+import { chatAppConfig, chatTriggers } from "./chat";
+import { commonApp } from "./util";
+import { env } from "./shared/configs";
+import { setGlobalOptions } from "firebase-functions/v2/options";
 
-// --- Express apps
-export const users = usersApp;
-export const commons = commonsApp;
-export const metadata = metadataApp;
-export const payments = paymentsApp;
-export const proposals = proposalsApp;
-export const subscriptions = subscriptionsApp;
-export const discussions = discussionApp;
-export const moderation = moderationApp;
-export const notifications = notificationsApp;
-export const governance = governanceApp;
-export const reports = reportsApp;
-export const chat = chatApp;
+setGlobalOptions({
+  region: env.functions.defaultRegion[0],
+  timeoutSeconds: 540,
+});
 
-// --- Triggers and Subscriptions
-exports.eventSub = commonEventListeners;
-exports.proposalCrons = proposalsCrons;
-exports.paymentsCrons = paymentsCrons;
-exports.proposalTriggers = proposalsTriggers;
-exports.commonsTriggers = commonsTriggers;
-exports.chatTriggers = chatTriggers;
-exports.discussionTriggers = discussionTriggers;
-exports.dailySubscriptionsCron = dailySubscriptionCron;
+export const api = onRequest(
+  { cors: true },
+  commonApp([
+    { path: "/users", ...usersAppConfig },
+    { path: "/commons", ...commonsAppConfig },
+    { path: "/metadata", ...metadataAppConfig },
+    { path: "/payments", ...paymentsAppConfig },
+    { path: "/proposals", ...proposalsAppConfig },
+    { path: "/subscriptions", ...subscriptionsAppConfig },
+    { path: "/discussions", ...discussionAppConfig },
+    { path: "/moderation", ...moderationAppConfig },
+    { path: "/notifications", ...notificationsAppConfig },
+    { path: "/governance", ...governanceAppConfig },
+    { path: "/reports", ...reportsAppConfig },
+    { path: "/chat", ...chatAppConfig },
+  ])
+);
 
-exports.cronJobs = cron;
+// Triggers
+export { eventSub } from "./event";
+export { paymentsCrons, commonsTriggers, discussionTriggers, chatTriggers };
+
+// Cron Jobs
+export { cronJobs, proposalCrons, dailySubscriptionsCron };

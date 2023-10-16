@@ -40,6 +40,8 @@ export const sendChatMessage = async (
 ) => {
   await responseExecutor(
     async () => {
+      const user = req.user;
+      if (!user) throw new UnauthorizedError();
       const chatChannelId = await string()
         .uuid()
         .required()
@@ -49,7 +51,7 @@ export const sendChatMessage = async (
 
       if (
         !chatChannel.participants.find(
-          (participant) => participant === req.user.uid
+          (participant) => participant === user.uid
         )
       ) {
         throw new UnauthorizedError(
@@ -57,8 +59,6 @@ export const sendChatMessage = async (
           "You are not a participant of this chat channel"
         );
       }
-
-      const user = await userDb.get(req.user.uid, true);
 
       const ownerAvatar: SendChatMessageValidated["ownerAvatar"] = {
         title: "avatar",

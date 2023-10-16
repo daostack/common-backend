@@ -12,6 +12,9 @@ export const deleteChatMessage = async (
 ) => {
   await responseExecutor(
     async () => {
+      const user = req.user;
+      if (!user) throw new UnauthorizedError();
+
       const chatMessageId = await string()
         .uuid()
         .required()
@@ -19,7 +22,7 @@ export const deleteChatMessage = async (
 
       const chatMessage = await chatMessageDb.get(chatMessageId, true);
 
-      if (chatMessage.ownerId !== req.user.uid) {
+      if (chatMessage.ownerId !== user.uid) {
         throw new UnauthorizedError(
           req,
           "You are not the owner of this chat message"

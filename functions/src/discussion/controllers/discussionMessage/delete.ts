@@ -1,7 +1,11 @@
 import { responseExecutor } from "../../../util";
 import { Request, Response, NextFunction } from "express";
 import { discussionDb, discussionMessageDb } from "../../db";
-import { ArgumentError, CommonError } from "../../../util/errors";
+import {
+  ArgumentError,
+  CommonError,
+  UnauthorizedError,
+} from "../../../util/errors";
 import { deleteDiscussionMessageService } from "../../services";
 import { DiscussionMessageOwnerType } from "../../../shared/interfaces";
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers";
@@ -18,6 +22,7 @@ export const deleteDiscussionMessage = async (
 ) =>
   await responseExecutor(
     async () => {
+      if (!req.user) throw new UnauthorizedError();
       if (!req.body.id) throw new ArgumentError("id");
 
       const discussionMessage = await discussionMessageDb.getDiscussionMessage(

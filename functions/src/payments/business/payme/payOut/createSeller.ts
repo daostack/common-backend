@@ -44,8 +44,6 @@ export const createSeller = async (userId: string) => {
     seller_social_id_issued: bankAccountDetails.socialIdIssueDate,
   };
 
-  logger.notice(sellerRequest);
-
   logger.notice("Trying to create a seller (PayMe)", sellerRequest);
 
   const validatedSellerRequest =
@@ -59,7 +57,7 @@ export const createSeller = async (userId: string) => {
     const error = e as any;
 
     logger.error("Could not create a seller (PayMe)", { error });
-    res = error.data.response;
+    res = error.data.err.response;
   }
 
   const sellerUpdate: Partial<ISeller> = { id: seller.id };
@@ -68,7 +66,7 @@ export const createSeller = async (userId: string) => {
     sellerUpdate.lastError = "";
     sellerUpdate.paymeSellerId = res.seller_payme_id;
   } else {
-    sellerUpdate.lastError = res.status_error_details;
+    sellerUpdate.lastError = res?.data?.status_error_details;
     sellerUpdate.status = SELLER_STATUSES.REJECTED;
   }
 

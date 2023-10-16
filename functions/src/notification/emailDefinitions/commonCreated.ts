@@ -27,7 +27,10 @@ export const commonCreated = {
 
     if (userData.email)
       emailsToSend.push({
-        dest: userData.email,
+        dest: {
+          type: "users",
+          users: [userData],
+        },
         templateId: EMAIL_TEMPLATE_IDS.COMMON_CREATED_USER_EN,
         dynamicTemplateData: {
           userName: getUserFullName(userData),
@@ -38,7 +41,10 @@ export const commonCreated = {
       });
 
     emailsToSend.push({
-      dest: env.mail.adminMail,
+      dest: {
+        type: "emails",
+        emails: [env.mail.adminMail],
+      },
       templateId: EMAIL_TEMPLATE_IDS.COMMON_CREATED_ADMIN_EN,
       dynamicTemplateData: {
         userId: userData.uid,

@@ -14,6 +14,9 @@ export const getChatChannelMessages = async (
 ) => {
   await responseExecutor(
     async () => {
+      const user = req.user;
+      if (!user) throw new UnauthorizedError();
+
       const channelId = await string()
         .uuid()
         .required()
@@ -23,7 +26,7 @@ export const getChatChannelMessages = async (
 
       if (
         !chatChannel.participants.find(
-          (participant) => participant === req.user.uid
+          (participant) => participant === user.uid
         )
       ) {
         throw new UnauthorizedError(
@@ -35,7 +38,9 @@ export const getChatChannelMessages = async (
       const startAfter = await string()
         .optional()
         .validate(req.query?.startAfter);
-      const limit = await number().optional().validate(req.query?.limit);
+      const limit = await number()
+        .optional()
+        .validate(req.query?.limit);
 
       if (!isNil(limit) && (limit > 100 || limit < 1)) {
         throw new ArgumentError("limit");

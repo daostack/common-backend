@@ -24,3 +24,4 @@ export * from "./InboxItem";
 export * from "./AuditLog";
 export * from "./SoftDeleteEntity";
 export * from "./chat";
+export * from "./App";

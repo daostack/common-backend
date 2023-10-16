@@ -1,11 +1,11 @@
-import { PROPOSAL_STATE } from "../../../shared/enums";
+import { PROPOSAL_STATE, VOTE_OUTCOME } from "../../../shared/enums";
 import {
   Proposal,
   CommonMember,
   Vote,
   CirclesMap,
 } from "../../../shared/interfaces";
-import { genericWhere } from "../../../util/db";
+import { DbOperationType, genericWhere } from "../../../util/db";
 import { proposalsDb } from "../../db/proposals";
 import { ProposalsCollection } from "../../db/proposals/ProposalsCollection";
 import { votesSubcollectionDb } from "../../db/votes";
@@ -26,6 +26,11 @@ export const resetVoteForUserOnProposals = async ({
   commonMember,
   transaction,
 }: ResetVotes) => {
+  const dbConfig = {
+    type: DbOperationType.Transaction,
+    transaction,
+  } as const;
+
   const countDownProposals = await genericWhere<Proposal>(
     ProposalsCollection,
     {
@@ -53,9 +58,10 @@ export const resetVoteForUserOnProposals = async ({
           false
         );
 
-        const governance = await governanceDb.transactional.get(
-          { transaction, commonId: countdownProposal.data.args.commonId },
-          true
+        const governance = await governanceDb.get(
+          { commonId: countdownProposal.data.args.commonId },
+          true,
+          dbConfig
         );
 
         const circlesData = generateCirclesDataForCommonMember(
@@ -87,27 +93,28 @@ export const resetVoteForUserOnProposals = async ({
       const prevCircleOutcomeCount =
         countdownProposal.votes.circles?.[circles.bin]?.[vote.outcome];
 
-      await proposalsDb.transactional.update(
-        transaction,
+      await proposalsDb.update(
         countdownProposal.id,
         {
-          votes: {
-            circles: {
-              [circles.bin]: {
-                [vote.outcome]:
-                  prevCircleOutcomeCount > 0 ? prevCircleOutcomeCount - 1 : 0,
-              },
+          "votes.circles": {
+            ...countdownProposal.votes.circles,
+            [circles.bin]: {
+              ...countdownProposal.votes.circles?.[circles.bin],
+              [vote.outcome]:
+                prevCircleOutcomeCount > 0 ? prevCircleOutcomeCount - 1 : 0,
             },
-            total:
-              countdownProposal.votes.total - 1 > 0
-                ? countdownProposal.votes.total - 1
-                : 0,
-            [vote.outcome]:
-              countdownProposal.votes[vote.outcome] - 1 > 0
-                ? countdownProposal.votes[vote.outcome] - 1
-                : 0,
           },
-        }
+          "votes.total":
+            countdownProposal.votes.total - 1 > 0
+              ? countdownProposal.votes.total - 1
+              : 0,
+          // TS Hack to use a variable as a key
+          [`votes.${vote.outcome}` as `votes.${VOTE_OUTCOME.APPROVED}`]:
+            countdownProposal.votes[vote.outcome] - 1 > 0
+              ? countdownProposal.votes[vote.outcome] - 1
+              : 0,
+        },
+        dbConfig
       );
     })
   );
