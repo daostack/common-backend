@@ -25,10 +25,12 @@ export const onCommonMemberRemoved = async (
       type: DbOperationType.TransactionManager,
     } as const;
 
-    const followingFeedItems = await whereOperation(
-      dbConfig,
-      FeedItemFollowsSubcollection(commonId).where("userId", "==", userId)
-    ).then((snapshot) => snapshot.docs);
+    const followingFeedItems = (
+      await whereOperation(
+        dbConfig,
+        FeedItemFollowsSubcollection(commonId).where("userId", "==", userId)
+      )
+    ).docs;
 
     await Promise.all(
       followingFeedItems.map(async (followingFeedItem) => {
@@ -38,30 +40,28 @@ export const onCommonMemberRemoved = async (
         ]);
       })
     );
-  });
 
-  const feedItemsUserUnique = (
-    await CommonFeedObjectUserUniqueSubcollection(commonId)
-      .where("userId", "==", userId)
-      .get()
-  ).docs;
+    const feedItemsUserUnique = (
+      await whereOperation(
+        dbConfig,
+        CommonFeedObjectUserUniqueSubcollection(commonId).where(
+          "userId",
+          "==",
+          userId
+        )
+      )
+    ).docs;
 
-  if (feedItemsUserUnique.length) {
-    const promises = feedItemsUserUnique.map(async (feedItemUserUnique) => {
-      try {
+    if (feedItemsUserUnique.length) {
+      const promises = feedItemsUserUnique.map(async (feedItemUserUnique) => {
         return commonFeedObjectUserUniqueDb.delete(
           feedItemUserUnique.id,
           userId,
-          commonId
+          commonId,
+          dbConfig
         );
-      } catch (err) {
-        logger.error(
-          "An error occurred while deleting feedItemUserUnique",
-          err
-        );
-      }
-    });
-
-    await Promise.all(promises);
-  }
+      });
+      await Promise.all(promises);
+    }
+  });
 };
