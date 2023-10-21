@@ -25,3 +25,7 @@ export type CommonFeedObjectUserUniqueUpdate = Partial<
     "lastSeen" | "lastSeenAt" | "updatedAt" | "count" | "seenOnce" | "seen"
   >
 >;
+
+export interface CommonFeedObjectUserUniqueIndex {
+  id: string;
+}

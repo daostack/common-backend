@@ -4,12 +4,16 @@ import {
   BaseEntity,
   CommonFeedObjectUserUnique,
 } from "../../../shared/interfaces";
-import { CommonFeedObjectUserUniqueSubcollection } from "./CommonFeedObjectUserUniqueSubcollection";
 import {
-  DbOperationConfig,
-  DbOperationType,
+  CommonFeedObjectUserUniqueSubcollection,
+  CommonFeedObjectUserUniqueIndexSubcollection,
+} from "./CommonFeedObjectUserUniqueSubcollection";
+import {
+  AlreadyExistsError,
+  AnyTransactionOperationConfig,
+  ArgumentError,
+  getOperation,
   setOperation,
-  whereOperation,
 } from "../../../util";
 
 export const add = async (
@@ -18,34 +22,41 @@ export const add = async (
     "commonId" | keyof Omit<BaseEntity, "createdAt">
   >,
   commonId: string,
-  dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
+  dbConfig: AnyTransactionOperationConfig
 ) => {
-  if (!commonId) return undefined;
+  if (!commonFeedObjectUserUnique.userId) {
+    throw new ArgumentError("userId", commonFeedObjectUserUnique.userId);
+  }
+  const uniqueKey = `${commonFeedObjectUserUnique.feedObjectId}_${commonFeedObjectUserUnique.userId}`;
 
-  const existingObjects =
-    (
-      await whereOperation(
-        dbConfig,
-        CommonFeedObjectUserUniqueSubcollection(commonId)
-          .where("feedObjectId", "==", commonFeedObjectUserUnique.feedObjectId)
-          .where("userId", "==", commonFeedObjectUserUnique.userId)
-      )
-    ).docs || [];
-  if (existingObjects[0]) return existingObjects[0].data();
+  const existingIndex = await getOperation(
+    dbConfig,
+    CommonFeedObjectUserUniqueIndexSubcollection(commonId).doc(uniqueKey)
+  ).then((snapshot) => snapshot.data());
 
-  const id = v4();
+  if (existingIndex) {
+    throw new AlreadyExistsError("CommonFeedObjectUserUnique");
+  }
 
+  const docId = v4();
   const commonFeedObjectUserUniqueDoc: CommonFeedObjectUserUnique = {
     ...commonFeedObjectUserUnique,
     createdAt: Timestamp.now(),
     updatedAt: Timestamp.now(),
-    id,
+    id: docId,
     commonId,
   };
 
   await setOperation(
     dbConfig,
-    CommonFeedObjectUserUniqueSubcollection(commonId).doc(id),
+    CommonFeedObjectUserUniqueIndexSubcollection(commonId).doc(uniqueKey),
+    {
+      id: docId,
+    }
+  );
+  await setOperation(
+    dbConfig,
+    CommonFeedObjectUserUniqueSubcollection(commonId).doc(docId),
     commonFeedObjectUserUniqueDoc
   );
 
