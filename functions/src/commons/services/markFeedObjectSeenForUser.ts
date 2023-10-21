@@ -10,27 +10,31 @@ import { userDb } from "../../users/db";
 import { getInboxCounter } from "../../users/business/getInboxCounter";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { incrementMemberStreamCounts } from "../business/incrementMemberStreamCounts";
-import { db } from "../../settings";
-import { DbOperationType } from "../../util";
+import { TransactionManagerOperationConfig } from "../../util";
 
-export const markFeedObjectSeenForUser = async ({
-  feedObjectId,
-  commonId,
-  lastSeenId,
-  userId,
-  type,
-}: MarkFeedObjectSeenForUser) => {
+export const markFeedObjectSeenForUser = async (
+  {
+    feedObjectId,
+    commonId,
+    lastSeenId,
+    userId,
+    type,
+  }: MarkFeedObjectSeenForUser,
+  dbConfig: TransactionManagerOperationConfig
+) => {
   const commonFeedObject = await commonFeedDb.getByObjectId(
     feedObjectId,
     commonId,
-    true
+    true,
+    dbConfig
   );
 
   const feedObjectUserUnique = await commonFeedObjectUserUniqueDb.get(
     feedObjectId,
     userId,
     commonId,
-    false
+    false,
+    dbConfig
   );
 
   const lastSeenAt = Timestamp.now();
@@ -49,7 +53,8 @@ export const markFeedObjectSeenForUser = async ({
           ? { lastSeen: { id: lastSeenId, type } }
           : {}),
       },
-      commonId
+      commonId,
+      dbConfig
     );
   }
 
@@ -61,13 +66,15 @@ export const markFeedObjectSeenForUser = async ({
     const currentLastSeenObject = feedObjectUserUnique?.lastSeen?.id
       ? await discussionMessageDb.getDiscussionMessage(
           feedObjectUserUnique?.lastSeen?.id,
-          false
+          false,
+          dbConfig
         )
       : null;
 
     const nextLastSeenObject = await discussionMessageDb.getDiscussionMessage(
       lastSeenId,
-      true
+      true,
+      dbConfig
     );
 
     if (
@@ -88,7 +95,9 @@ export const markFeedObjectSeenForUser = async ({
           count: 0,
           seenOnce: true,
           seen: true,
-        }
+        },
+        true,
+        dbConfig
       );
     }
   } else if (isNil(feedObjectUserUnique?.lastSeen)) {
@@ -100,7 +109,9 @@ export const markFeedObjectSeenForUser = async ({
         seenOnce: true,
         lastSeenAt,
         seen: true,
-      }
+      },
+      true,
+      dbConfig
     );
   } else if (!isNil(lastSeenId) && !isNil(type)) {
     await commonFeedObjectUserUniqueDb.update(
@@ -115,7 +126,9 @@ export const markFeedObjectSeenForUser = async ({
         count: 0,
         seenOnce: true,
         seen: true,
-      }
+      },
+      true,
+      dbConfig
     );
   } else {
     await commonFeedObjectUserUniqueDb.update(
@@ -125,53 +138,54 @@ export const markFeedObjectSeenForUser = async ({
         lastSeenAt,
         seenOnce: true,
         seen: true,
-      }
+      },
+      true,
+      dbConfig
     );
   }
 
-  await userDb.update(userId, {
-    inboxCounter: await getInboxCounter(userId),
-  });
+  await userDb.update(
+    userId,
+    {
+      inboxCounter: await getInboxCounter(userId),
+    },
+    dbConfig
+  );
 
-  await decreaseStreamCount(commonId, userId, commonFeedObject);
+  await decreaseStreamCount(commonId, userId, commonFeedObject, dbConfig);
 };
 
 async function decreaseStreamCount(
   commonId: string,
   userId: string,
-  commonFeedObject: CommonFeedObject
+  commonFeedObject: CommonFeedObject,
+  dbConfig: TransactionManagerOperationConfig
 ) {
-  await db.runTransaction(async (transaction) => {
-    const dbConfig = {
-      transaction,
-      type: DbOperationType.Transaction,
-    } as const;
-    const member = await CommonMembersSubcollectionDb.get(
-      {
-        commonId,
-        userId,
-      },
-      false,
-      dbConfig
-    );
-    if (!member) {
-      return;
-    }
+  const member = await CommonMembersSubcollectionDb.get(
+    {
+      commonId,
+      userId,
+    },
+    false,
+    dbConfig
+  );
+  if (!member) {
+    return;
+  }
 
-    const streamUnreadCount =
-      (member.unreadCountByStream || {})[commonFeedObject.id] || 0;
-    const streamIncrement = streamUnreadCount > 0 ? -1 : 0;
-    const messageUnreadCountIncrement = -1 * streamUnreadCount;
+  const streamUnreadCount =
+    (member.unreadCountByStream || {})[commonFeedObject.id] || 0;
+  const streamIncrement = streamUnreadCount > 0 ? -1 : 0;
+  const messageUnreadCountIncrement = -1 * streamUnreadCount;
 
-    await incrementMemberStreamCounts(
-      {
-        commonId,
-        member,
-        streamUnreadIncrement: streamIncrement,
-        messageUnreadCountIncrement,
-        commonFeedObjectId: commonFeedObject.id,
-      },
-      dbConfig
-    );
-  });
+  await incrementMemberStreamCounts(
+    {
+      commonId,
+      member,
+      streamUnreadIncrement: streamIncrement,
+      messageUnreadCountIncrement,
+      commonFeedObjectId: commonFeedObject.id,
+    },
+    dbConfig
+  );
 }
