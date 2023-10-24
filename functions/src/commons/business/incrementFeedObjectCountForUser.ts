@@ -153,6 +153,7 @@ async function increaseFeedObjectAndInboxCounts(
         userId: member.userId,
         count: 0,
         seen: false,
+        seenOnce: false,
       },
       discussion.commonId,
       dbConfig

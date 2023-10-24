@@ -1,10 +1,10 @@
-import { Timestamp } from "firebase-admin/firestore";
+import { Timestamp, UpdateData } from "firebase-admin/firestore";
 import { isNil } from "lodash";
 import { ChatChannelUserStatus } from "../../../shared/interfaces";
 import { db } from "../../../settings";
 import { SUBCOLLECTIONS } from "../../../shared/enums";
 
-export type ChatChannelUpdate = Partial<
+export type ChatChannelUpdate = UpdateData<
   Pick<
     ChatChannelUserStatus,
     | "seen"
