@@ -83,12 +83,11 @@ export const assignCircleToMemberAction = async (
     }
   }
 
-  transaction.set(
+  transaction.update(
     CommonMembersSubcollection(commonId).doc(commonMember.id),
     {
       circleIds: [...new Set([...commonMember.circleIds, circleId])],
-    },
-    { merge: true }
+    }
   );
 
   const subCommon = await genericWhere<Common>(CommonsCollection, {
