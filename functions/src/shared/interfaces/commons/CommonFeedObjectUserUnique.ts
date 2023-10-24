@@ -15,7 +15,7 @@ export interface CommonFeedObjectUserUnique extends BaseEntity {
   count: number;
   feedObjectId: string;
   commonId: string;
-  seenOnce?: boolean;
+  seenOnce: boolean;
   seen: boolean;
 }
 
