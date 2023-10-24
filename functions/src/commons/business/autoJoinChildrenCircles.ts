@@ -16,22 +16,20 @@ export async function autoJoinChildrenCircles(
   const circlesToAutoJoin = Object.values(governance.circles).filter(
     (circle) => circle.autoJoin && !commonMember.circleIds.includes(circle.id)
   );
-  await Promise.all(
-    circlesToAutoJoin.map(async (circle) => {
-      const validatedPayload = await assignCircleActionArgs.validate({
-        circleId: circle.id,
-        commonId,
-        userId,
+  for (const circle of circlesToAutoJoin) {
+    const validatedPayload = await assignCircleActionArgs.validate({
+      circleId: circle.id,
+      commonId,
+      userId,
+    });
+    try {
+      await db.runTransaction(async (transaction) => {
+        await assignCircleToMemberAction(validatedPayload, transaction);
       });
-      try {
-        await db.runTransaction(async (transaction) => {
-          await assignCircleToMemberAction(validatedPayload, transaction);
-        });
-      } catch (err: any) {
-        if (!err?.message?.includes?.("Already a common member")) {
-          throw err;
-        }
+    } catch (err: any) {
+      if (!err?.message?.includes?.("Already a common member")) {
+        throw err;
       }
-    })
-  );
+    }
+  }
 }
