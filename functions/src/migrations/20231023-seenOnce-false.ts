@@ -14,10 +14,12 @@ const migration = async () => {
       await Promise.all(
         chatUserStatusDocs.map(async (chatUserStatusDoc) => {
           const chatUserStatus = chatUserStatusDoc.data();
-          console.log("Updating seen");
-          await chatUserStatusDoc.ref.update({
-            seenOnce: !!chatUserStatus.seenOnce,
-          });
+          if (chatUserStatus.seenOnce == undefined) {
+            console.log("Updating seen");
+            await chatUserStatusDoc.ref.update({
+              seenOnce: !!chatUserStatus.seenOnce,
+            });
+          }
         })
       );
     })
@@ -37,7 +39,7 @@ const migration = async () => {
         commonUserStatusDocs.map(async (commonUserStatusDoc) => {
           const commonUserStatus =
             commonUserStatusDoc.data() as CommonFeedObjectUserUnique;
-          if (commonUserStatus.seen == undefined) {
+          if (commonUserStatus.seenOnce == undefined) {
             console.log("Updating seen");
             await commonUserStatusDoc.ref.update({
               seenOnce: !!commonUserStatus.seenOnce,
