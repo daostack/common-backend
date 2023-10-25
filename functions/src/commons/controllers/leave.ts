@@ -27,14 +27,24 @@ export const leave = async (
         const parentCommonId = common.directParent.commonId;
         const circleId = common.directParent.circleId;
         return await db.runTransaction(async (transaction) => {
-          return await removeCircleFromMemberAction(
-            {
-              circleId,
-              commonId: parentCommonId,
-              userId,
-            },
-            transaction
-          );
+          try {
+            return await removeCircleFromMemberAction(
+              {
+                circleId,
+                commonId: parentCommonId,
+                userId,
+              },
+              transaction
+            );
+          } catch (err) {
+            if (
+              typeof err === "string" &&
+              err.includes("leave common instead")
+            ) {
+              return await commonsServices.leave(validated);
+            }
+            throw err;
+          }
         });
       }
 

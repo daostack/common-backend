@@ -170,23 +170,22 @@ async function increaseFeedObjectAndInboxCounts(
     return;
   }
 
-  if (
-    feedObjectUserUnique?.lastSeen?.id &&
-    feedObjectUserUnique?.lastSeen?.id !== discussionMessage.id
-  ) {
-    const currentLastSeenObject =
-      await discussionMessageDb.getDiscussionMessage(
-        feedObjectUserUnique?.lastSeen?.id,
-        false,
-        dbConfig
-      );
+  const lastSeenId = feedObjectUserUnique?.lastSeen?.id;
+  if (lastSeenId && lastSeenId !== discussionMessage.id) {
+    let lastSeenAt = feedObjectUserUnique?.lastSeenAt;
+    if (lastSeenId) {
+      const currentLastSeenObject =
+        await discussionMessageDb.getDiscussionMessage(lastSeenId, false);
+      if (!lastSeenAt) {
+        lastSeenAt = currentLastSeenObject?.createdAt;
+      }
+    }
+
     const nextLastSeenObject = discussionMessage;
 
     if (
-      currentLastSeenObject &&
-      dayjs(nextLastSeenObject.createdAt.toDate()).isAfter(
-        currentLastSeenObject.createdAt.toDate()
-      )
+      lastSeenAt &&
+      dayjs(nextLastSeenObject.createdAt.toDate()).isAfter(lastSeenAt.toDate())
     ) {
       await commonFeedObjectUserUniqueDb.update(
         discussion.commonId,

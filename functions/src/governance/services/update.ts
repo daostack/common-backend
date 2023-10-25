@@ -8,10 +8,7 @@ export const update = async (
   governanceId: string,
   userId: string
 ) => {
-  const updatedGovernance = await governanceDb.update(
-    governanceId,
-    change
-  );
+  const updatedGovernance = await governanceDb.update(governanceId, change);
   await createEvent({
     type: EVENT_TYPES.COMMON_GOVERNANCE_UPDATED,
     objectId: governanceId,

@@ -63,13 +63,18 @@ export const markFeedObjectSeenForUser = async (
       throw "Not implemented";
     }
 
-    const currentLastSeenObject = feedObjectUserUnique?.lastSeen?.id
-      ? await discussionMessageDb.getDiscussionMessage(
-          feedObjectUserUnique?.lastSeen?.id,
-          false,
-          dbConfig
-        )
-      : null;
+    const currentLastSeenId = feedObjectUserUnique?.lastSeen?.id;
+    let currentLastSeenAt = feedObjectUserUnique?.lastSeenAt;
+    if (currentLastSeenId) {
+      const currentLastSeenObject =
+        await discussionMessageDb.getDiscussionMessage(
+          currentLastSeenId,
+          false
+        );
+      if (!currentLastSeenAt) {
+        currentLastSeenAt = currentLastSeenObject?.createdAt;
+      }
+    }
 
     const nextLastSeenObject = await discussionMessageDb.getDiscussionMessage(
       lastSeenId,
@@ -78,9 +83,9 @@ export const markFeedObjectSeenForUser = async (
     );
 
     if (
-      !currentLastSeenObject ||
+      !currentLastSeenAt ||
       dayjs(nextLastSeenObject.createdAt.toDate()).isAfter(
-        currentLastSeenObject.createdAt.toDate()
+        currentLastSeenAt.toDate()
       )
     ) {
       await commonFeedObjectUserUniqueDb.update(
