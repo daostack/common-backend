@@ -88,10 +88,10 @@ async function updateDependentFeedItem(
   }
 
   if (Object.keys(update).length) {
-    await commonFeedDb.update(
+    await commonFeedDb.updateByObjectId(
       update,
-      feedItem.data.id,
       currDiscussion.commonId,
+      feedItem.id,
       false
     );
 

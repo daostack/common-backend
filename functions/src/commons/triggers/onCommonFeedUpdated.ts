@@ -1,7 +1,11 @@
 import { COLLECTIONS, SUBCOLLECTIONS } from "../../shared/enums";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
-import { Common, CommonFeedObject } from "../../shared/interfaces";
+import {
+  Common,
+  CommonFeedObject,
+  FeedObjectTypes,
+} from "../../shared/interfaces";
 import { inboxItemDb } from "../../users/db/inbox";
 import {
   DbOperationType,
@@ -21,15 +25,21 @@ export const onCommonFeedUpdated = onDocumentUpdated(
   (event) =>
     runTriggerMiddlewares(async () => {
       if (!event.data) return;
-      await updateDependentUpdatedAts(
-        event.params.commonId,
-        event.params.feedItemId,
-        event.data
-      );
-      await updateDependentCommonPublicTracker(
-        event.params.commonId,
-        event.data
-      );
+      try {
+        await updateDependentUpdatedAts(
+          event.params.commonId,
+          event.params.feedItemId,
+          event.data
+        );
+        await updateDependentCommonPublicTracker(
+          event.params.commonId,
+          event.data
+        );
+      } catch (error) {
+        logger.error("Error onCommonFeedUpdated trigger", {
+          error,
+        });
+      }
     })
 );
 
@@ -132,19 +142,33 @@ async function updateParentProjectFeedItem(
   common: Common,
   currFeedItem: CommonFeedObject
 ) {
+  logger.info("Updating parent project feed item", {
+    directParent: common.directParent,
+  });
   if (common.directParent?.commonId) {
     const parentCommon = await commonsDb.get(
       common.directParent.commonId,
-      true
+      false
     );
+    if (!parentCommon) return;
+    logger.info("Updating parent project feed item", {
+      id: common.id,
+      commonId: parentCommon.id,
+      type: FeedObjectTypes.Project,
+    });
     const parentProjectFeedItem = await commonFeedDb.get(
       {
         id: common.id,
         commonId: parentCommon.id,
+        type: FeedObjectTypes.Project,
       },
-      true
+      false
     );
-    await commonFeedDb.update(
+    if (!parentProjectFeedItem) return;
+    logger.info("Found parent project feed item", {
+      parentProjectFeedItem,
+    });
+    await commonFeedDb.updateByObjectId(
       {
         updatedAt: Timestamp.fromMillis(
           Math.max(
@@ -153,8 +177,8 @@ async function updateParentProjectFeedItem(
           )
         ),
       },
-      common.id,
       parentCommon.id,
+      parentProjectFeedItem.id,
       false
     );
     await commonsDb.update(
