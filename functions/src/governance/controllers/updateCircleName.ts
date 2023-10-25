@@ -8,8 +8,6 @@ import { array, object, string } from "yup";
 import { governanceDb } from "../db";
 import { isCommonMember } from "../../commons/business";
 import { isNil } from "lodash";
-import { UpdatableExistingGovernanceFields } from "../db/update";
-import { Circle } from "../../shared/interfaces";
 
 export const updateCircleName = async (
   req: Request,
@@ -41,9 +39,7 @@ export const updateCircleName = async (
 
       const currentGovernance = await governanceDb.get({ commonId }, true);
 
-      const governanceUpdate: UpdatableExistingGovernanceFields = {
-        circles: {},
-      };
+      const governanceUpdate: Record<string, unknown> = {};
 
       for (const change of changes) {
         const { circleIndex } = findGovCircleWithIndex(
@@ -57,12 +53,7 @@ export const updateCircleName = async (
             commonId,
           });
         } else {
-          if (governanceUpdate.circles) {
-            governanceUpdate.circles[circleIndex] = {
-              ...currentGovernance.circles[circleIndex],
-              name: change.newName,
-            } as Circle;
-          }
+          governanceUpdate[`circles.${circleIndex}.name`] = change.newName;
         }
       }
 
