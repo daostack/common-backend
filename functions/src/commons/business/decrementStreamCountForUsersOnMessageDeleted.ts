@@ -39,15 +39,20 @@ export const decrementStreamCountForUsersOnMessageDeleted = async (
         false
       );
 
+      let lastSeenAt = feedObjectUserUnique?.lastSeenAt;
       const lastSeenId = feedObjectUserUnique?.lastSeen?.id;
-      const currentLastSeenObject = lastSeenId
-        ? await discussionMessageDb.getDiscussionMessage(lastSeenId, false)
-        : undefined;
+      if (lastSeenId) {
+        const currentLastSeenObject =
+          await discussionMessageDb.getDiscussionMessage(lastSeenId, false);
+        if (!lastSeenAt) {
+          lastSeenAt = currentLastSeenObject?.createdAt;
+        }
+      }
 
       if (
-        !currentLastSeenObject ||
+        !lastSeenAt ||
         dayjs(deletedDiscussionMessage.createdAt.toDate()).isAfter(
-          currentLastSeenObject.createdAt.toDate()
+          lastSeenAt.toDate()
         )
       ) {
         await db.runTransaction(async (transaction) => {
