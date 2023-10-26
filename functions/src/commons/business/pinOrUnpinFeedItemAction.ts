@@ -44,7 +44,7 @@ export const pinOrUnpinFeedItemAction = async ({
   const pinnedFeedItems = common?.pinnedFeedItems || [];
 
   if (pinOrUnpin === PIN_FEED_ITEM) {
-    if (pinnedFeedItems.length < 3) {
+    if (pinnedFeedItems.length < PINNED_LIMIT) {
       if (pinnedFeedItems.find((item) => item.feedObjectId === feedObject.id))
         throw new CommonError(`Feed item ${feedObject.id} already pinned`);
       pinnedFeedItems.push({ pinnedAt: Timestamp.now(), feedObjectId });
