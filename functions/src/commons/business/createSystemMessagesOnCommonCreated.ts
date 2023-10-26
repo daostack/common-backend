@@ -74,13 +74,13 @@ export const createSystemMessagesOnCommonCreated = async (commonId: string) => {
         {
           type: "paragraph",
           children: [
+            { text: `The ${common.name} space was created by ` },
             {
               type: "mention",
               displayName: userName,
               userId: user.uid,
               children: [{ text: "" }],
             },
-            { text: ` created the space ${common.name}` },
           ],
         },
       ];
