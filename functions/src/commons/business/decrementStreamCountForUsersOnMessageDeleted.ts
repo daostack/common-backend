@@ -44,7 +44,7 @@ export const decrementStreamCountForUsersOnMessageDeleted = async (
       if (lastSeenId) {
         const currentLastSeenObject =
           await discussionMessageDb.getDiscussionMessage(lastSeenId, false);
-        if (!lastSeenAt) {
+        if (currentLastSeenObject?.createdAt) {
           lastSeenAt = currentLastSeenObject?.createdAt;
         }
       }

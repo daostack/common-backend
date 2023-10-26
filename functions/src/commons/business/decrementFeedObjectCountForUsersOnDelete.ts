@@ -43,7 +43,7 @@ export const decrementFeedObjectCountForUsersOnDelete = async (
       if (lastSeenId) {
         const currentLastSeenObject =
           await discussionMessageDb.getDiscussionMessage(lastSeenId, false);
-        if (!lastSeenAt) {
+        if (currentLastSeenObject?.createdAt) {
           lastSeenAt = currentLastSeenObject?.createdAt;
         }
       }
