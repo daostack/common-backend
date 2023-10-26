@@ -69,6 +69,22 @@ const migration = async () => {
               {}
             ),
           }),
+          ...(governance.proposals.DELETE_COMMON && {
+            DELETE_COMMON: {
+              global: {
+                minApproveUnit: "percent",
+                maxRejectUnit: "percent",
+              },
+            },
+          }),
+          ...(governance.proposals.CREATE_CIRCLE && {
+            CREATE_CIRCLE: {
+              global: {
+                minApproveUnit: "percent",
+                maxRejectUnit: "percent",
+              },
+            },
+          }),
         },
       },
       { merge: true }
