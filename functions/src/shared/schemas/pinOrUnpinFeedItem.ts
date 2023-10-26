@@ -1,7 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { string, object, InferType } from "yup";
 
-export const PINNED_LIMIT = 3;
+export const PINNED_LIMIT = 7;
 
 export const PIN_FEED_ITEM = "PIN_FEED_ITEM";
 export const UNPIN_FEED_ITEM = "UNPIN_FEED_ITEM";

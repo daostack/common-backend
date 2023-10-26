@@ -71,7 +71,7 @@ export const markFeedObjectSeenForUser = async (
           currentLastSeenId,
           false
         );
-      if (!currentLastSeenAt) {
+      if (currentLastSeenObject?.createdAt) {
         currentLastSeenAt = currentLastSeenObject?.createdAt;
       }
     }
@@ -82,11 +82,13 @@ export const markFeedObjectSeenForUser = async (
       dbConfig
     );
 
+    const nextLastSeenAt = dayjs(nextLastSeenObject.createdAt.toDate());
+
     if (
       !currentLastSeenAt ||
-      dayjs(nextLastSeenObject.createdAt.toDate()).isAfter(
-        currentLastSeenAt.toDate()
-      )
+      nextLastSeenAt.isAfter(currentLastSeenAt.toDate()) ||
+      (lastSeenId !== currentLastSeenId &&
+        nextLastSeenAt.isSameOrBefore(currentLastSeenAt.toDate()))
     ) {
       await commonFeedObjectUserUniqueDb.update(
         commonId,
