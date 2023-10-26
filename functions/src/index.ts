@@ -1,5 +1,7 @@
 import "./util/logger";
 import "./util/coverage";
+import "./globalConfig";
+
 import { onRequest } from "firebase-functions/v2/https";
 import * as cronJobs from "./crons";
 import { commonsTriggers, commonsAppConfig } from "./commons";
@@ -18,14 +20,6 @@ import { governanceAppConfig } from "./governance";
 import { reportsAppConfig } from "./reports";
 import { chatAppConfig, chatTriggers } from "./chat";
 import { commonApp } from "./util";
-import { env } from "./shared/configs";
-import { setGlobalOptions } from "firebase-functions/v2/options";
-
-setGlobalOptions({
-  region: env.functions.defaultRegion[0],
-  timeoutSeconds: 540,
-});
-
 export const api = onRequest(
   { cors: true },
   commonApp([

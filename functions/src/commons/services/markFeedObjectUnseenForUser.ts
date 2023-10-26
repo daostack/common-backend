@@ -3,8 +3,11 @@ import { commonFeedDb } from "../db/commonFeed";
 import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique";
 import { Timestamp } from "firebase-admin/firestore";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
-import { CommonError, DbOperationType } from "../../util";
-import { db } from "../../settings";
+import {
+  CommonError,
+  DbOperationType,
+  runManagerTransaction,
+} from "../../util";
 import {
   executeIncrementMemberStreamCountsTransaction,
   getMembershipsWithProjectFeedObject,
@@ -15,31 +18,39 @@ export const markFeedObjectUnseenForUser = async ({
   commonId,
   userId,
 }: MarkFeedObjectSeenForUser) => {
-  // eslint-disable-next-line prefer-const
-  let [commonFeedObject, feedObjectUserUnique] = await Promise.all([
-    commonFeedDb.getByObjectId(feedObjectId, commonId, true),
-    commonFeedObjectUserUniqueDb.get(feedObjectId, userId, commonId, false),
-  ]);
+  await runManagerTransaction(async (manager) => {
+    const dbConfig = {
+      manager,
+      type: DbOperationType.TransactionManager,
+    } as const;
 
-  if (!feedObjectUserUnique) {
-    feedObjectUserUnique = await commonFeedObjectUserUniqueDb.add(
-      {
-        createdAt: Timestamp.now(),
+    // eslint-disable-next-line prefer-const
+    let [commonFeedObject, feedObjectUserUnique] = await Promise.all([
+      commonFeedDb.getByObjectId(feedObjectId, commonId, true, dbConfig),
+      commonFeedObjectUserUniqueDb.get(
         feedObjectId,
         userId,
-        count: 0,
-        seenOnce: false,
-        seen: false,
-      },
-      commonId
-    );
-  }
+        commonId,
+        false,
+        dbConfig
+      ),
+    ]);
 
-  await db.runTransaction(async (transaction) => {
-    const dbConfig = {
-      transaction,
-      type: DbOperationType.Transaction,
-    } as const;
+    if (!feedObjectUserUnique) {
+      feedObjectUserUnique = await commonFeedObjectUserUniqueDb.add(
+        {
+          createdAt: Timestamp.now(),
+          feedObjectId,
+          userId,
+          count: 0,
+          seenOnce: false,
+          seen: false,
+        },
+        commonId,
+        dbConfig
+      );
+    }
+
     if (!feedObjectUserUnique) {
       return;
     }
@@ -53,10 +64,7 @@ export const markFeedObjectUnseenForUser = async ({
         member: commonMember,
         commonId,
       },
-      {
-        type: DbOperationType.Transaction,
-        transaction,
-      }
+      dbConfig
     );
 
     const unreadCount =

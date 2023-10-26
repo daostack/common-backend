@@ -4,6 +4,7 @@ import { countDiscussionMessages } from "../business/discussionMessage/countDisc
 import { setFollowForMessageUsers } from "../business/discussionMessage/setFollowForMessageUsers";
 import { incrementFeedObjectCountForUsers } from "../../commons/business/incrementFeedObjectCountForUser";
 import { discussionDb, discussionMessageDb } from "../db";
+import { DbOperationType, runManagerTransaction } from "../../util";
 
 export const onMessageCreated = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.MESSAGE_CREATED }
@@ -18,6 +19,13 @@ export const onMessageCreated = async (
     lastMessage: discussionMessage.createdAt,
   });
   await countDiscussionMessages(discussionMessage, +1);
-  await incrementFeedObjectCountForUsers(discussionMessage.id);
   await setFollowForMessageUsers(discussionMessage);
+
+  await runManagerTransaction(async (manager) => {
+    const dbConfig = {
+      manager,
+      type: DbOperationType.TransactionManager,
+    } as const;
+    await incrementFeedObjectCountForUsers(discussionMessage.id, dbConfig);
+  });
 };

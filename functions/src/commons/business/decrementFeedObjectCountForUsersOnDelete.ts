@@ -29,10 +29,6 @@ export const decrementFeedObjectCountForUsersOnDelete = async (
 
   await Promise.all(
     commonMembers.map(async (member) => {
-      await userDb.update(member.userId, {
-        inboxCounter: await getInboxCounter(member.userId),
-      });
-
       const feedObjectUserUnique = await commonFeedObjectUserUniqueDb.get(
         commonFeedObject.id,
         member.userId,
@@ -40,28 +36,34 @@ export const decrementFeedObjectCountForUsersOnDelete = async (
         false
       );
 
-      const lastSeenId = feedObjectUserUnique?.lastSeen?.id;
+      if (!feedObjectUserUnique) return;
+
+      let lastSeenAt = feedObjectUserUnique.lastSeenAt;
+      const lastSeenId = feedObjectUserUnique.lastSeen?.id;
       if (lastSeenId) {
         const currentLastSeenObject =
           await discussionMessageDb.getDiscussionMessage(lastSeenId, false);
-
-        if (currentLastSeenObject) {
-          if (
-            dayjs(deletedDiscussionMessage.createdAt.toDate()).isAfter(
-              currentLastSeenObject.createdAt.toDate()
-            )
-          ) {
-            await commonFeedObjectUserUniqueDb.update(
-              discussion.commonId,
-              feedObjectUserUnique.id,
-              {
-                count: Math.max(feedObjectUserUnique.count - 1, 0),
-              }
-            );
-
-            return;
-          }
+        if (currentLastSeenObject?.createdAt) {
+          lastSeenAt = currentLastSeenObject?.createdAt;
         }
+      }
+
+      if (
+        lastSeenAt &&
+        dayjs(deletedDiscussionMessage.createdAt.toDate()).isAfter(
+          lastSeenAt.toDate()
+        )
+      ) {
+        await commonFeedObjectUserUniqueDb.update(
+          discussion.commonId,
+          feedObjectUserUnique.id,
+          {
+            count: Math.max(feedObjectUserUnique.count - 1, 0),
+          }
+        );
+        await userDb.update(member.userId, {
+          inboxCounter: await getInboxCounter(member.userId),
+        });
       }
     })
   );

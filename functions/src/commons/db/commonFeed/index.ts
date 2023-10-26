@@ -1,6 +1,6 @@
 import { add } from "./add";
 import { getByObjectId, get, unsafe_getByObjectId } from "./get";
-import { update } from "./update";
+import { update, updateByObjectId } from "./update";
 import { deleteCommonFeedObject } from "./delete";
 
 export const commonFeedDb = {
@@ -9,5 +9,6 @@ export const commonFeedDb = {
   getByObjectId,
   unsafe_getByObjectId,
   update,
+  updateByObjectId,
   delete: deleteCommonFeedObject,
 };

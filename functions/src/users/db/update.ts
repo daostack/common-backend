@@ -2,21 +2,24 @@ import { Timestamp } from "firebase-admin/firestore";
 
 import { User } from "../../shared/interfaces";
 import { UserCollection } from "./UserCollection";
-import { CommonError } from "../../util/errors";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  updateOperation,
+} from "../../util";
 
-export const updateUser = async (userId: string, changes: Partial<User>) => {
+export const updateUser = async (
+  userId: string,
+  changes: Partial<User>,
+  dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
+) => {
   const userDoc = {
     uid: userId,
     updatedAt: Timestamp.now(),
-
     ...changes,
   };
 
-  try {
-    await UserCollection.doc(userDoc.uid).update(userDoc);
-  } catch (err) {
-    throw new CommonError("Could not update a user's data", { err });
-  }
+  await updateOperation(dbConfig, UserCollection.doc(userDoc.uid), userDoc);
 
   return userDoc;
 };

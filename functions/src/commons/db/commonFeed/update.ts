@@ -49,3 +49,29 @@ export const update = async (
 
   return updatingCommonEntity;
 };
+
+export const updateByObjectId = async (
+  commonFeedObjectUpdate: CommonFeedObjectUpdate,
+  commonId: string,
+  feedObjectId: string,
+  setUpdatedAt = true,
+  dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
+) => {
+  if (!commonId) return undefined;
+
+  const updatingCommonEntity = {
+    ...commonFeedObjectUpdate,
+  };
+
+  if (setUpdatedAt) {
+    updatingCommonEntity.updatedAt = Timestamp.now();
+  }
+
+  await updateOperation(
+    dbConfig,
+    CommonFeedSubcollection(commonId).doc(feedObjectId),
+    updatingCommonEntity
+  );
+
+  return updatingCommonEntity;
+};
