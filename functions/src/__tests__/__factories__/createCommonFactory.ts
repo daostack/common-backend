@@ -48,6 +48,7 @@ export const createCommonFactory = ({
     createdAt: Timestamp.now(),
     updatedAt: Timestamp.now(),
     directParent: null,
-    hasPublicItems: false
+    hasPublicItems: false,
+    spaceType: "regular",
   };
 };

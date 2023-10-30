@@ -13,6 +13,7 @@ export const createSubCommon = createCommonDataValidationScheme
     "video",
     "gallery",
     "tags",
+    "spaceType",
   ])
   .concat(
     object({

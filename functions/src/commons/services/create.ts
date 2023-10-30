@@ -30,6 +30,7 @@ export const create = async (payload: CreateCommonPayload) => {
     gallery,
     video,
     tags,
+    spaceType,
   } = payload;
 
   if (!useTemplate) {
@@ -46,7 +47,7 @@ export const create = async (payload: CreateCommonPayload) => {
       gallery,
       video,
       tags,
-
+      spaceType,
       raised: { amount: 0, currency: CURRENCIES.ILS },
       balance: { amount: 0, currency: CURRENCIES.ILS },
       reservedBalance: { amount: 0, currency: CURRENCIES.ILS },
