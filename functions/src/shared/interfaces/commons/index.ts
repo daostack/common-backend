@@ -4,3 +4,4 @@ export * from "./CommonFeedObjectUserUnique";
 export * from "./CommonMember";
 export * from "./GetCommonsOptions";
 export * from "./SearchCommonsOptions";
+export * from "./CommonNotionIntegration";

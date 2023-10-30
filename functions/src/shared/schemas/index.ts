@@ -40,3 +40,4 @@ export * from "./followCommon";
 export * from "./unfollowCommon";
 export * from "./muteCommon";
 export * from "./linkStream";
+export * from "./setupNotionIntegration";
