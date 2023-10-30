@@ -20,8 +20,10 @@ import { governanceAppConfig } from "./governance";
 import { reportsAppConfig } from "./reports";
 import { chatAppConfig, chatTriggers } from "./chat";
 import { commonApp } from "./util";
+import { env } from "./shared/configs";
+
 export const api = onRequest(
-  { cors: true },
+  { cors: true, memory: env.functions.api?.memory ?? "512MiB" },
   commonApp([
     { path: "/users", ...usersAppConfig },
     { path: "/commons", ...commonsAppConfig },

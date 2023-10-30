@@ -1,3 +1,4 @@
+import { MemoryOption } from "firebase-functions/v2/options";
 import { ENVIRONMENTS } from "../enums";
 
 export interface Env {
@@ -33,6 +34,9 @@ export interface Env {
 
   functions: {
     defaultRegion: string[];
+    api?: {
+      memory?: MemoryOption;
+    };
   };
 
   secretManagerProject: string;
