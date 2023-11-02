@@ -98,6 +98,8 @@ async function increaseFeedObjectAndInboxCounts(
     discussionMessage.ownerType === DiscussionMessageOwnerType.User &&
     member.userId === discussionMessage.ownerId;
 
+  const isUserMentioned = discussionMessage.mentions?.includes(member.userId);
+
   const feedObjectUserUnique = await commonFeedObjectUserUniqueDb.get(
     commonFeedObject.id,
     member.userId,
@@ -119,6 +121,7 @@ async function increaseFeedObjectAndInboxCounts(
           },
           seenOnce: true,
           seen: true,
+          hasUnseenMention: false,
         },
         true,
         dbConfig
@@ -154,6 +157,7 @@ async function increaseFeedObjectAndInboxCounts(
         count: 0,
         seen: false,
         seenOnce: false,
+        hasUnseenMention: isUserMentioned,
       },
       discussion.commonId,
       dbConfig
@@ -192,6 +196,8 @@ async function increaseFeedObjectAndInboxCounts(
         feedObjectUserUnique.id,
         {
           count: feedObjectUserUnique.count + 1,
+          hasUnseenMention:
+            feedObjectUserUnique.hasUnseenMention || isUserMentioned,
         },
         true,
         dbConfig
