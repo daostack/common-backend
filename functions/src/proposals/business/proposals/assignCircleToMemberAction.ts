@@ -21,6 +21,7 @@ import { validateGov } from "../../../commons/business/validateGov";
 import { CommonMembersSubcollection } from "../../../commons/db/commonMembers/CommonMembersSubcollection";
 import { AssignCircleActionArgs } from "../../../shared/schemas";
 import { Transaction } from "firebase-admin/firestore";
+import { generateCirclesDataForCommonMember } from "../../../commons/business/generateCirclesDataForCommonMember";
 
 export const assignCircleToMemberAction = async (
   args: AssignCircleActionArgs,
@@ -83,10 +84,14 @@ export const assignCircleToMemberAction = async (
     }
   }
 
+  const { circles } = generateCirclesDataForCommonMember(governance.circles, [
+    ...new Set([...commonMember.circleIds, circleId]),
+  ]);
+
   transaction.update(
     CommonMembersSubcollection(commonId).doc(commonMember.id),
     {
-      circleIds: [...new Set([...commonMember.circleIds, circleId])],
+      circleIds: Object.values(circles.map),
     }
   );
 
