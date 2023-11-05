@@ -102,6 +102,7 @@ export const assignCircleToMemberAction = async (
     if (subCommonGovernance && subCommonGovernance.circles[0])
       await addCommonMember(
         subCommon[0],
+        subCommonGovernance,
         userId,
         [subCommonGovernance.circles[0].id],
         true

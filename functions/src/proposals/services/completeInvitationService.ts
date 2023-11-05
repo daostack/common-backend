@@ -11,6 +11,7 @@ import {
 import { assignCircleToMemberAction } from "../business";
 import { invitationsDb } from "../db/invitations";
 import { InvitationTypes } from "../db/invitations/invitationsCollection";
+import { governanceDb } from "../../governance/db";
 
 export const completeInvitationService = async (
   invitation: InvitationTypes,
@@ -58,10 +59,14 @@ export const completeInvitationService = async (
       try {
         const commonInvitation = invitation as CommonInvitation;
 
-        const common = await commonsDb.get(commonInvitation.commonId, true);
+        const [common, governance] = await Promise.all([
+          commonsDb.get(commonInvitation.commonId, true),
+          governanceDb.get({ commonId: commonInvitation.commonId }, true),
+        ]);
 
         await addCommonMember(
           common,
+          governance,
           invitation.inviteeId,
           commonInvitation.circleIds,
           true

@@ -186,6 +186,7 @@ export const addCommonMemberByProposalId = async (proposalId: string) => {
 
     await addCommonMember(
       common,
+      governance,
       proposal.data.args.proposerId,
       [proposal.local.defaultCircle],
       !fromSupportersFlow.length

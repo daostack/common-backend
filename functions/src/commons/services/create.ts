@@ -61,7 +61,7 @@ export const create = async (payload: CreateCommonPayload) => {
       score: 0,
 
       directParent: null,
-      hasPublicItems: false
+      hasPublicItems: false,
     });
 
     const govTemplate = getGovernanceMVPTemplate();
@@ -93,7 +93,7 @@ export const create = async (payload: CreateCommonPayload) => {
       (circle) => circle.id
     );
 
-    await addCommonMember(common, userId, circleIds, true);
+    await addCommonMember(common, governance, userId, circleIds, true);
 
     await createEvent({
       userId,

@@ -68,7 +68,7 @@ describe("addCommonMember", async () => {
       .returns((async () => false)());
 
     try {
-      await addCommonMember(common, user.uid, circles, true);
+      await addCommonMember(common, governance, user.uid, circles, true);
     } catch (e) {
       expect(e)
         .to.be.an("error")
@@ -81,7 +81,7 @@ describe("addCommonMember", async () => {
       .withArgs(common.id, user.uid)
       .returns((async () => false)());
 
-    await addCommonMember(common, user.uid, circles, true);
+    await addCommonMember(common, governance, user.uid, circles, true);
 
     expect(
       addSpy.getCall(0).calledWith(
@@ -101,7 +101,7 @@ describe("addCommonMember", async () => {
       .withArgs(common.id, user.uid)
       .returns((async () => false)());
 
-    await addCommonMember(common, user.uid, circles, true);
+    await addCommonMember(common, governance, user.uid, circles, true);
 
     expect(updateSpy.calledWith(1, common.id)).to.be.true;
   });
@@ -111,7 +111,7 @@ describe("addCommonMember", async () => {
       .withArgs(common.id, user.uid)
       .returns((async () => false)());
 
-    await addCommonMember(common, user.uid, circles, true);
+    await addCommonMember(common, governance, user.uid, circles, true);
 
     expect(
       eventSpy.calledWith(user.uid, common.id, EVENT_TYPES.COMMON_MEMBER_ADDED)

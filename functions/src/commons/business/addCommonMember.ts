@@ -1,12 +1,14 @@
 import { EVENT_TYPES } from "../../shared/enums";
-import { Common } from "../../shared/interfaces";
+import { Common, Governance } from "../../shared/interfaces";
 import { commonsDb } from "../db/common";
 import { ArgumentError, CommonError, createEvent } from "../../util";
 import { isCommonMember } from "./";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
+import { generateCirclesDataForCommonMember } from "./generateCirclesDataForCommonMember";
 
 export const addCommonMember = async (
   common: Common,
+  governance: Governance,
   userId: string,
   circleIds: string[],
   rulesAccepted: boolean
@@ -21,10 +23,15 @@ export const addCommonMember = async (
       circleIds,
     });
 
+  const { circles } = generateCirclesDataForCommonMember(
+    governance.circles,
+    circleIds
+  );
+
   await CommonMembersSubcollectionDb.add({
     commonId: common.id,
     commonMember: {
-      circleIds,
+      circleIds: Object.values(circles.map),
       userId,
       rulesAccepted,
       isFollowing: false,
