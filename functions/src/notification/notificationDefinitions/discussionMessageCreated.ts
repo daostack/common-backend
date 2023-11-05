@@ -153,11 +153,18 @@ export const discussionMessageCreated: NotificationDefinition = {
     commonData,
     discussionMessageText,
     sender,
+    feedItem,
     discussion,
   }: DiscussionMessageNotificationData) => {
     const senderName = !isNil(sender) ? getUserFullName(sender) : "";
 
     return {
+      data: {
+        commonId: commonData.id,
+        ...(feedItem && {
+          feedItemId: feedItem?.id,
+        }),
+      },
       notification: {
         title: `${commonData.name} \\ ${discussion.title}`,
         body: senderName
