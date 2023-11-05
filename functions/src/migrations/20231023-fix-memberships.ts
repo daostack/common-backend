@@ -1,6 +1,7 @@
 import { addCommonMember } from "../commons/business";
 import { commonsDb } from "../commons/db/common";
 import { CommonMembersSubcollectionDb } from "../commons/db/commonMembers";
+import { governanceDb } from "../governance/db";
 import { db } from "../settings";
 import { SUBCOLLECTIONS } from "../shared/enums";
 import { Common, CommonMember } from "../shared/interfaces";
@@ -56,8 +57,18 @@ const migration = async () => {
           );
           if (!commonMember) {
             const common = await commonsDb.get(commonId, true);
+            const governance = await governanceDb.get(
+              { governanceId: common.governanceId! },
+              true
+            );
             console.log(`adding ${userId} to ${commonId}`);
-            await addCommonMember(common, userId, [...circleIds], true);
+            await addCommonMember(
+              common,
+              governance,
+              userId,
+              [...circleIds],
+              true
+            );
           } else {
             console.log(`adding circles to ${userId} in ${commonId}`);
             await CommonMembersSubcollectionDb.update(

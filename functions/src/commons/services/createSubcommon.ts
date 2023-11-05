@@ -100,7 +100,7 @@ export const createSubcommon = async (payload: CreateSubCommonPayload) => {
 
   await Promise.all(
     commonMembersToAdd.map(async (uid) => {
-      await addCommonMember(common, uid, circleIds, true);
+      await addCommonMember(common, governance, uid, circleIds, true);
     })
   );
 

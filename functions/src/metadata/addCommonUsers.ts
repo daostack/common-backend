@@ -38,7 +38,7 @@ export const addCommonUsers = async (
 
   await Promise.all(
     members.map(async (member) => {
-      await addCommonMember(common, member.uid, circleIds, true);
+      await addCommonMember(common, governance, member.uid, circleIds, true);
     })
   );
 
