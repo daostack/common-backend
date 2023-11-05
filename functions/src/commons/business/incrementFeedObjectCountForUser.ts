@@ -175,42 +175,44 @@ async function increaseFeedObjectAndInboxCounts(
   }
 
   const lastSeenId = feedObjectUserUnique?.lastSeen?.id;
-  if (lastSeenId && lastSeenId !== discussionMessage.id) {
-    let lastSeenAt = feedObjectUserUnique?.lastSeenAt;
-    if (lastSeenId) {
-      const currentLastSeenObject =
-        await discussionMessageDb.getDiscussionMessage(lastSeenId, false);
-      if (currentLastSeenObject?.createdAt) {
-        lastSeenAt = currentLastSeenObject?.createdAt;
-      }
+  if (lastSeenId === discussionMessage.id) {
+    return;
+  }
+
+  let lastSeenAt = feedObjectUserUnique?.lastSeenAt;
+  if (lastSeenId) {
+    const currentLastSeenObject =
+      await discussionMessageDb.getDiscussionMessage(lastSeenId, false);
+    if (currentLastSeenObject?.createdAt) {
+      lastSeenAt = currentLastSeenObject?.createdAt;
     }
+  }
 
-    const nextLastSeenObject = discussionMessage;
+  const nextLastSeenObject = discussionMessage;
 
-    if (
-      lastSeenAt &&
-      dayjs(nextLastSeenObject.createdAt.toDate()).isAfter(lastSeenAt.toDate())
-    ) {
-      await commonFeedObjectUserUniqueDb.update(
-        discussion.commonId,
-        feedObjectUserUnique.id,
-        {
-          count: feedObjectUserUnique.count + 1,
-          hasUnseenMention:
-            feedObjectUserUnique.hasUnseenMention || isUserMentioned,
-        },
-        true,
-        dbConfig
-      );
+  if (
+    lastSeenAt &&
+    dayjs(nextLastSeenObject.createdAt.toDate()).isAfter(lastSeenAt.toDate())
+  ) {
+    await commonFeedObjectUserUniqueDb.update(
+      discussion.commonId,
+      feedObjectUserUnique.id,
+      {
+        count: feedObjectUserUnique.count + 1,
+        hasUnseenMention:
+          feedObjectUserUnique.hasUnseenMention || isUserMentioned,
+      },
+      true,
+      dbConfig
+    );
 
-      await userDb.update(
-        member.userId,
-        {
-          inboxCounter: await getInboxCounter(member.userId),
-        },
-        dbConfig
-      );
-    }
+    await userDb.update(
+      member.userId,
+      {
+        inboxCounter: await getInboxCounter(member.userId),
+      },
+      dbConfig
+    );
   }
 }
 
