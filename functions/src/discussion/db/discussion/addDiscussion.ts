@@ -7,6 +7,7 @@ import {
   OmittedDiscussionCreationProperties,
 } from "../../../shared/types";
 import { discussionCollection } from "./discussionCollection";
+import { DbOperationConfig, setOperation } from "../../../util";
 
 /**
  * Add the id to the passed discussion object and
@@ -16,7 +17,8 @@ import { discussionCollection } from "./discussionCollection";
  */
 
 export const addDiscussion = async (
-  discussion: SharedOmit<Discussion, OmittedDiscussionCreationProperties>
+  discussion: SharedOmit<Discussion, OmittedDiscussionCreationProperties>,
+  dbConfig?: DbOperationConfig
 ): Promise<Discussion> => {
   const discussionDoc: Discussion = {
     id: v4(),
@@ -30,7 +32,11 @@ export const addDiscussion = async (
     ...discussion,
   };
 
-  await discussionCollection.doc(discussionDoc.id).set(discussionDoc);
+  await setOperation(
+    dbConfig,
+    discussionCollection.doc(discussionDoc.id),
+    discussionDoc
+  );
 
   return discussionDoc;
 };

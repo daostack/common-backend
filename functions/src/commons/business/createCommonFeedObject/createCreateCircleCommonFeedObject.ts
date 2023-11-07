@@ -2,11 +2,12 @@ import { discussionDb } from "../../../discussion/db";
 import { proposalsDb } from "../../../proposals/db/proposals";
 import { EVENT_TYPES } from "../../../shared/enums";
 import { FeedObjectTypes } from "../../../shared/interfaces";
-import { createEvent } from "../../../util/db";
+import { DbOperationConfig, createEvent } from "../../../util/db";
 import { commonFeedDb } from "../../db/commonFeed";
 
 export const createCreateCircleCommonFeedObject = async (
-  proposalId: string
+  proposalId: string,
+  dbConfig?: DbOperationConfig
 ) => {
   const {
     data: {
@@ -15,8 +16,12 @@ export const createCreateCircleCommonFeedObject = async (
     id,
     createdAt,
     discussionId,
-  } = await proposalsDb.get(proposalId, true);
-  const discussion = await discussionDb.getDiscussion(discussionId, true);
+  } = await proposalsDb.get(proposalId, true, dbConfig);
+  const discussion = await discussionDb.getDiscussion(
+    discussionId,
+    true,
+    dbConfig
+  );
 
   const feedItem = await commonFeedDb.add(
     {
@@ -31,12 +36,16 @@ export const createCreateCircleCommonFeedObject = async (
       },
       circleVisibility: discussion.circleVisibilityByCommon?.[commonId] || [],
     },
-    commonId
+    commonId,
+    dbConfig
   );
 
-  await createEvent({
-    type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
-    userId: proposerId,
-    objectIds: [commonId, feedItem?.id || ""],
-  });
+  await createEvent(
+    {
+      type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
+      userId: proposerId,
+      objectIds: [commonId, feedItem?.id || ""],
+    },
+    dbConfig
+  );
 };

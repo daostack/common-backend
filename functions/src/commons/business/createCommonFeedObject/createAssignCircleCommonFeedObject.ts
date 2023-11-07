@@ -7,13 +7,14 @@ import {
   CIRCLE_TYPES,
   AssignCircle,
 } from "../../../shared/interfaces";
-import { createEvent } from "../../../util/db";
+import { DbOperationConfig, createEvent } from "../../../util/db";
 import { findGovCircleWithIndex } from "../../../util/helpers";
 import { commonsDb } from "../../db/common";
 import { commonFeedDb } from "../../db/commonFeed";
 
 export const createAssignCircleCommonFeedObject = async (
-  proposalId: string
+  proposalId: string,
+  dbConfig?: DbOperationConfig
 ) => {
   const {
     data: {
@@ -23,8 +24,10 @@ export const createAssignCircleCommonFeedObject = async (
     createdAt,
     discussionId,
   } = (await proposalsDb.get(proposalId, true)) as AssignCircle;
-  const governance = await governanceDb.get({ commonId }, true);
-  const discussion = await discussionDb.getDiscussion(discussionId, true);
+  const [governance, discussion] = await Promise.all([
+    governanceDb.get({ commonId }, true, dbConfig),
+    discussionDb.getDiscussion(discussionId, true, dbConfig),
+  ]);
   const circle = findGovCircleWithIndex(governance.circles, circleId);
 
   try {
@@ -32,7 +35,8 @@ export const createAssignCircleCommonFeedObject = async (
       const projectCommon = await commonsDb.getSubcommonByCircleId(
         commonId,
         circleId,
-        true
+        true,
+        dbConfig
       );
 
       const joinCommonFeedItem = await commonFeedDb.add(
@@ -48,14 +52,18 @@ export const createAssignCircleCommonFeedObject = async (
           },
           circleVisibility: [],
         },
-        projectCommon.id
+        projectCommon.id,
+        dbConfig
       );
 
-      await createEvent({
-        type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
-        userId: proposerId,
-        objectIds: [commonId, joinCommonFeedItem?.id || ""],
-      });
+      await createEvent(
+        {
+          type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
+          userId: proposerId,
+          objectIds: [commonId, joinCommonFeedItem?.id || ""],
+        },
+        dbConfig
+      );
 
       await commonFeedDb.add(
         {
@@ -71,7 +79,8 @@ export const createAssignCircleCommonFeedObject = async (
           circleVisibility:
             discussion.circleVisibilityByCommon?.[commonId] || [],
         },
-        commonId
+        commonId,
+        dbConfig
       );
     } else {
       const joinCommonFeedItem = await commonFeedDb.add(
@@ -88,14 +97,18 @@ export const createAssignCircleCommonFeedObject = async (
           circleVisibility:
             discussion.circleVisibilityByCommon?.[commonId] || [],
         },
-        commonId
+        commonId,
+        dbConfig
       );
 
-      await createEvent({
-        type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
-        userId: proposerId,
-        objectIds: [commonId, joinCommonFeedItem?.id || ""],
-      });
+      await createEvent(
+        {
+          type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
+          userId: proposerId,
+          objectIds: [commonId, joinCommonFeedItem?.id || ""],
+        },
+        dbConfig
+      );
     }
   } catch (e) {
     logger.error("A project circle without common was found", {

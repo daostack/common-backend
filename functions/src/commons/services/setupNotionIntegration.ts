@@ -2,23 +2,17 @@
 import { AnyTransactionOperationConfig, CommonError } from "../../util";
 import { SetupNotionIntegrationPayload } from "../../shared/schemas";
 import { commonNotionIntegrationDb } from "../db/commonNotionIntegration";
-import { Client } from "@notionhq/client";
-import { validateDatabaseProperties } from "../business/notion/validateDatabaseProperties";
-import { GetDatabaseResponse } from "@notionhq/client/build/src/api-endpoints";
+import { Client, isFullDatabase } from "@notionhq/client";
+import { validateDatabaseProperties } from "../../notion/business/validateDatabaseProperties";
+import type { GetDatabaseResponse } from "@notionhq/client/build/src/api-endpoints";
 import { commonsDb } from "../db/common";
+import { richTextToPlainText } from "../../notion/utils/notionRichText";
 
 export const setupNotionIntegration = async (
   payload: SetupNotionIntegrationPayload,
   dbConfig: AnyTransactionOperationConfig
 ) => {
   const { integrationSecret, databaseId, commonId } = payload;
-
-  const common = await commonsDb.get(commonId, true, dbConfig);
-  if (common.spaceType !== "database") {
-    throw new CommonError("Invalid space type", {
-      spaceType: common.spaceType,
-    });
-  }
 
   const integration = await commonNotionIntegrationDb.get(
     commonId,
@@ -58,7 +52,26 @@ export const setupNotionIntegration = async (
     {
       integrationSecret,
       databaseId,
+      lastSuccessfulSyncAt: null,
     },
+    dbConfig
+  );
+
+  let title = "";
+  if (isFullDatabase(database)) {
+    title = richTextToPlainText(database.title);
+  }
+
+  await commonsDb.update(
+    {
+      spaceType: "database",
+      notion: {
+        databaseId,
+        title,
+      },
+    },
+    commonId,
+    undefined,
     dbConfig
   );
 };

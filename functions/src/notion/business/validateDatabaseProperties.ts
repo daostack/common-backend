@@ -1,5 +1,28 @@
 /* eslint-disable import/no-internal-modules */
-import type { DatabaseObjectResponse } from "@notionhq/client/build/src/api-endpoints";
+import type {
+  PageObjectResponse,
+  DatabaseObjectResponse,
+} from "@notionhq/client/build/src/api-endpoints";
+import { mixed, object } from "yup";
+
+type TitleProperty = Extract<
+  PageObjectResponse["properties"][string],
+  { type: "title" }
+>;
+
+type RichTextProperty = Extract<
+  PageObjectResponse["properties"][string],
+  { type: "rich_text" }
+>;
+
+export const pagePropertiesSchema = object({
+  Title: mixed<TitleProperty>()
+    .test((value) => value?.type === "title")
+    .required(),
+  Description: mixed<RichTextProperty>()
+    .test((value) => value?.type === "rich_text")
+    .required(),
+});
 
 export function validateDatabaseProperties(
   properties: DatabaseObjectResponse["properties"]

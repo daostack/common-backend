@@ -29,11 +29,15 @@ export const watchForDeletedMessages = onDocumentDeleted(
       });
       const eventRef = db.collection(COLLECTIONS.Events).doc(deleteEvent.id);
       await processEventWithLease(eventRef);
-      await Promise.all([
-        countDiscussionMessages(discussionMessage, -1),
-        decrementFeedObjectCountForUsersOnDelete(discussionMessage),
-        decrementStreamCountForUsersOnMessageDeleted(discussionMessage),
-      ]);
-      await completeEventLease(eventRef);
+      try {
+        await Promise.all([
+          countDiscussionMessages(discussionMessage, -1),
+          decrementFeedObjectCountForUsersOnDelete(discussionMessage),
+          decrementStreamCountForUsersOnMessageDeleted(discussionMessage),
+        ]);
+        await completeEventLease(eventRef, "success");
+      } catch (error) {
+        await completeEventLease(eventRef, "error");
+      }
     })
 );

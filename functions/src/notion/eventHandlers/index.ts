@@ -1,0 +1,1 @@
+export { onNotionPageCreated } from "./onNotionPageCreated";

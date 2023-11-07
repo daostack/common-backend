@@ -122,6 +122,9 @@ export enum EVENT_TYPES {
 
   NEW_FEED_ITEM_CREATED = "newFeedItemCreated",
 
+  NOTION_PAGE_CREATED = "notionPageCreated",
+  NOTION_PAGE_UPDATED = "notionPageUpdated",
+
   CHAT_MESSAGE_CREATED = "chatMessageCreated",
 
   USER_FOLLOWED_FEED_ITEM = "userFollowedFeedItem",

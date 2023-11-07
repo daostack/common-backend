@@ -2,10 +2,11 @@ import { discussionDb } from "../../db";
 import { CreateDiscussionPayload } from "../../../shared/interfaces";
 import { createCommonFeedObject } from "../../../commons/business/createCommonFeedObject";
 import { EVENT_TYPES } from "../../../shared/enums";
-import { createEvent } from "../../../util/db";
+import { DbOperationConfig, createEvent } from "../../../util/db";
 
 export const createDiscussionService = async (
-  payload: CreateDiscussionPayload
+  payload: CreateDiscussionPayload,
+  dbConfig?: DbOperationConfig
 ) => {
   const discussionPayload = {
     title: payload.title,
@@ -19,18 +20,29 @@ export const createDiscussionService = async (
     },
     predefinedType: payload.predefinedType,
     proposalId: null,
+    notion: payload.notion,
   };
 
-  const discussion = await discussionDb.addDiscussion(discussionPayload);
+  const discussion = await discussionDb.addDiscussion(
+    discussionPayload,
+    dbConfig
+  );
 
-  await createEvent({
-    userId: discussion.ownerId,
-    objectId: discussion.id,
-    type: EVENT_TYPES.DISCUSSION_CREATED,
-  });
+  await createEvent(
+    {
+      userId: discussion.ownerId,
+      objectId: discussion.id,
+      type: EVENT_TYPES.DISCUSSION_CREATED,
+    },
+    dbConfig
+  );
 
   if (!discussion?.proposalId) {
-    await createCommonFeedObject(EVENT_TYPES.DISCUSSION_CREATED, discussion.id);
+    await createCommonFeedObject(
+      EVENT_TYPES.DISCUSSION_CREATED,
+      discussion.id,
+      dbConfig
+    );
   }
 
   return discussion;

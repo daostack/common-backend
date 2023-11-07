@@ -81,4 +81,8 @@ export interface Discussion extends BaseEntity, SoftDeleteEntity {
   hiddenMessageCount?: FieldValue;
 
   predefinedType?: DISCUSSION_PREDEFINED_TYPES;
+
+  notion?: {
+    pageId: string;
+  };
 }

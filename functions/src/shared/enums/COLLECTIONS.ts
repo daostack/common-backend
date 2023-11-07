@@ -25,12 +25,14 @@ export enum COLLECTIONS {
   Invitations = "invitations",
   PaymentLinks = "paymentLinks",
   ChatChannel = "chatChannel",
+  Pages = "Pages",
 }
 
 export enum SUBCOLLECTIONS {
   Members = "members",
   Votes = "votes",
   CommonFeed = "commonFeed",
+  Pages = "pages",
   CommonFeedObjectUserUnique = "commonFeedObjectUserUnique",
   CommonFeedObjectUserUniqueIndex = "commonFeedObjectUserUnique_idx",
   FeedItemFollows = "feedItemFollows",

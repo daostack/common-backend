@@ -25,3 +25,4 @@ export * from "./AuditLog";
 export * from "./SoftDeleteEntity";
 export * from "./chat";
 export * from "./App";
+export * from "./notion";
