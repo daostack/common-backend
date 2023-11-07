@@ -4,18 +4,13 @@ import {
   Timestamp,
 } from "firebase-admin/firestore";
 import { db } from "../../settings";
-import {
-  BaseEntity,
-  CommonNotionIntegration,
-  NotionPage,
-} from "../../shared/interfaces";
+import { CommonNotionIntegration } from "../../shared/interfaces";
 import { CommonNotionIntegrationCollection } from "../../commons/db/commonNotionIntegration";
 import { Client, isFullPage, iteratePaginatedAPI } from "@notionhq/client";
 import { notionPageDb } from "../db";
 import { DbOperationConfig, DbOperationType, createEvent } from "../../util";
 import { EVENT_TYPES } from "../../shared/enums";
-import { richTextToPlainText } from "../utils/notionRichText";
-import { pagePropertiesSchema } from "./validateDatabaseProperties";
+import { getPageFromResponse } from "../utils/notionPage";
 
 const LEASE_TIME = 1000 * 60 * 2; // 2 minutes
 
@@ -101,42 +96,7 @@ export async function syncNotionDb(commonId: string) {
         } as const;
         const pageId = result.id;
         const pageInDb = await pageDb.get(pageId, false, dbConfig);
-        if (!result.properties.Title) return;
-
-        const validProperties = await pagePropertiesSchema.validate(
-          result.properties
-        );
-        const title = richTextToPlainText(validProperties.Title.title);
-        const description = richTextToPlainText(
-          validProperties.Description.rich_text
-        );
-        const pageData: Omit<NotionPage, keyof BaseEntity> = {
-          lastEditedTime: Timestamp.fromDate(new Date(result.last_edited_time)),
-          createdTime: Timestamp.fromDate(new Date(result.created_time)),
-          archived: result.archived,
-          title,
-          description,
-          parent: {
-            type: result.parent.type,
-            databaseId:
-              result.parent.type === "database_id"
-                ? result.parent.database_id
-                : undefined,
-            pageId:
-              result.parent.type === "page_id"
-                ? result.parent.page_id
-                : undefined,
-            workspace:
-              result.parent.type === "workspace"
-                ? result.parent.workspace
-                : undefined,
-            blockId:
-              result.parent.type === "block_id"
-                ? result.parent.block_id
-                : undefined,
-          },
-          url: result.url,
-        };
+        const pageData = await getPageFromResponse(result);
         if (pageInDb) {
           await pageDb.update(result.id, pageData, dbConfig);
           await createEvent(
