@@ -22,7 +22,7 @@ export const onDiscussionCreated = async (
 
   const dbConfig = { type: DbOperationType.NonAtomic } as const;
   const integration = await commonNotionIntegrationDb.get(
-    discussion.commonId,
+    { id: discussion.commonId },
     false,
     dbConfig
   );
@@ -40,7 +40,9 @@ export const onDiscussionCreated = async (
     if (Array.isArray(parsedMessage)) {
       description = commonRichTextToPlainText(parsedMessage);
     }
-  } catch {}
+  } catch {
+    // do nothing
+  }
   const pageResponse = await notion.pages.create({
     parent: {
       type: "database_id",
@@ -106,9 +108,8 @@ export const onDiscussionCreated = async (
     throw new Error("Notion page creation failed");
   }
   const pageData = await getPageFromResponse(pageResponse);
-  const pageDb = notionPageDb(discussion.commonId);
-  await pageDb.add(
-    pageId,
+  await notionPageDb.add(
+    { commonId: discussion.commonId, id: pageId },
     {
       ...pageData,
       link: {

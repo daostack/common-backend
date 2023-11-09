@@ -18,10 +18,14 @@ export const CommonNotionIntegrationCollection = db
     },
   });
 
+const refGetter = (args: { id: string }) => {
+  return CommonNotionIntegrationCollection.doc(args.id);
+};
+
 const baseAdd = DbFactory.add(CommonNotionIntegrationCollection);
 
 export const commonNotionIntegrationDb = {
-  get: DbFactory.get(CommonNotionIntegrationCollection),
+  get: DbFactory.get(refGetter),
   add(
     commonId: string,
     data: Omit<CommonNotionIntegration, keyof BaseEntity>,
@@ -35,6 +39,6 @@ export const commonNotionIntegrationDb = {
     };
     return baseAdd(commonId, doc, dbConfig);
   },
-  update: DbFactory.update(CommonNotionIntegrationCollection),
-  delete: DbFactory.del(CommonNotionIntegrationCollection),
+  update: DbFactory.update(refGetter),
+  delete: DbFactory.del(refGetter),
 };

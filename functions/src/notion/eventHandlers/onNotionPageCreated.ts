@@ -32,7 +32,7 @@ export const onNotionPageCreated = async (
     } as const;
     const [common, page] = await Promise.all([
       commonsDb.get(commonId, true, dbConfig),
-      notionPageDb(commonId).get(pageId, true, dbConfig),
+      notionPageDb.get({ commonId, id: pageId }, true, dbConfig),
     ]);
     await createDiscussion({ common, page }, dbConfig);
   });
@@ -63,8 +63,8 @@ async function createDiscussion(
     },
   };
   const discussion = await createDiscussionService(discussionPayload, dbConfig);
-  await notionPageDb(common.id).update(
-    page.id,
+  await notionPageDb.update(
+    { id: page.id, commonId: common.id },
     { link: { type: "discussion", discussionId: discussion.id } },
     dbConfig
   );

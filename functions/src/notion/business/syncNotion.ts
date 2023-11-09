@@ -67,7 +67,6 @@ async function completeSyncLease(
 }
 
 export async function syncNotionDb(commonId: string) {
-  const pageDb = notionPageDb(commonId);
   const integrationRef = CommonNotionIntegrationCollection.doc(commonId);
   const integration = await processSyncWithLease(integrationRef);
   try {
@@ -95,10 +94,18 @@ export async function syncNotionDb(commonId: string) {
           type: DbOperationType.Transaction,
         } as const;
         const pageId = result.id;
-        const pageInDb = await pageDb.get(pageId, false, dbConfig);
+        const pageInDb = await notionPageDb.get(
+          { commonId, id: pageId },
+          false,
+          dbConfig
+        );
         const pageData = await getPageFromResponse(result);
         if (pageInDb) {
-          await pageDb.update(result.id, pageData, dbConfig);
+          await notionPageDb.update(
+            { commonId, id: pageId },
+            pageData,
+            dbConfig
+          );
           await createEvent(
             {
               type: EVENT_TYPES.NOTION_PAGE_UPDATED,
@@ -107,7 +114,7 @@ export async function syncNotionDb(commonId: string) {
             dbConfig
           );
         } else {
-          await pageDb.add(pageId, pageData, dbConfig);
+          await notionPageDb.add({ commonId, id: pageId }, pageData, dbConfig);
           await createEvent(
             {
               type: EVENT_TYPES.NOTION_PAGE_CREATED,

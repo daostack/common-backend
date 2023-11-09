@@ -15,7 +15,7 @@ export const setupNotionIntegration = async (
   const { integrationSecret, databaseId, commonId } = payload;
 
   const integration = await commonNotionIntegrationDb.get(
-    commonId,
+    { id: commonId },
     false,
     dbConfig
   );

@@ -1,9 +1,10 @@
 import {
   CollectionReference,
   DocumentData,
+  DocumentReference,
   UpdateData,
 } from "firebase-admin/firestore";
-import { ArgumentError, NotFoundError } from "../errors";
+import { NotFoundError } from "../errors";
 import {
   DbOperationConfig,
   deleteOperation,
@@ -12,31 +13,32 @@ import {
   updateOperation,
 } from "./operations";
 
-export function get<TData extends DocumentData>(
-  collection: CollectionReference<TData>
+export function get<TData extends DocumentData, TGetterArgs>(
+  refGetter: (
+    args: TGetterArgs
+  ) => Promise<DocumentReference<TData>> | DocumentReference<TData>
 ) {
   async function get(
-    documentId: string,
+    args: TGetterArgs,
     throws: true,
     dbConfig: DbOperationConfig
   ): Promise<TData | never>;
   async function get(
-    documentId: string,
+    args: TGetterArgs,
     throws: false,
     dbConfig: DbOperationConfig
   ): Promise<TData | undefined>;
   async function get(
-    documentId: string,
+    args: TGetterArgs,
     throws: boolean,
     dbConfig: DbOperationConfig
   ) {
-    if (!documentId) throw new ArgumentError("id", documentId);
-
-    const doc = await getOperation(dbConfig, collection.doc(documentId));
+    const ref = await refGetter(args);
+    const doc = await getOperation(dbConfig, ref);
 
     if (throws === true) {
       if (doc.exists) return doc.data();
-      else throw new NotFoundError(documentId, collection.path);
+      else throw new NotFoundError(ref.id, ref.parent.path);
     }
 
     return doc?.data();
@@ -49,33 +51,36 @@ export function add<TData extends DocumentData>(
   collection: CollectionReference<TData>
 ) {
   async function add(id: string, data: TData, dbConfig: DbOperationConfig) {
-    await setOperation(dbConfig, collection.doc(id), data);
+    const ref = collection.doc(id);
+    await setOperation(dbConfig, ref, data);
     return data;
   }
 
   return add;
 }
 
-export function update<TData extends DocumentData>(
-  collection: CollectionReference<TData>
+export function update<TData extends DocumentData, TGetterArgs>(
+  refGetter: (args: TGetterArgs) => DocumentReference<TData>
 ) {
   async function update(
-    id: string,
+    args: TGetterArgs,
     data: UpdateData<TData>,
     dbConfig: DbOperationConfig
   ) {
-    await updateOperation(dbConfig, collection.doc(id), data);
+    const ref = await refGetter(args);
+    await updateOperation(dbConfig, ref, data);
     return data;
   }
 
   return update;
 }
 
-export function del<TData extends DocumentData>(
-  collection: CollectionReference<TData>
+export function del<TData extends DocumentData, TGetterArgs>(
+  refGetter: (args: TGetterArgs) => DocumentReference<TData>
 ) {
-  async function deleteDoc(id: string, dbConfig: DbOperationConfig) {
-    await deleteOperation(dbConfig, collection.doc(id));
+  async function deleteDoc(args: TGetterArgs, dbConfig: DbOperationConfig) {
+    const ref = await refGetter(args);
+    await deleteOperation(dbConfig, ref);
   }
 
   return deleteDoc;

@@ -21,26 +21,27 @@ export const NotionPageCollection = (commonId: string) =>
       },
     });
 
-export const notionPageDb = (commonId: string) => {
-  const parentCollection = NotionPageCollection(commonId);
-  const baseAdd = DbFactory.add(parentCollection);
+const refGetter = (args: { commonId: string } & { id: string }) => {
+  return NotionPageCollection(args.commonId).doc(args.id);
+};
 
-  return {
-    get: DbFactory.get(parentCollection),
-    add(
-      pageId: string,
-      data: Omit<NotionPage, keyof BaseEntity>,
-      dbConfig: DbOperationConfig
-    ) {
-      const doc = {
-        ...data,
-        id: pageId,
-        createdAt: Timestamp.now(),
-        updatedAt: Timestamp.now(),
-      };
-      return baseAdd(pageId, doc, dbConfig);
-    },
-    update: DbFactory.update(parentCollection),
-    delete: DbFactory.del(parentCollection),
-  };
+export const notionPageDb = {
+  get: DbFactory.get(refGetter),
+  add(
+    idArgs: { commonId: string; id: string },
+    data: Omit<NotionPage, keyof BaseEntity>,
+    dbConfig: DbOperationConfig
+  ) {
+    const doc = {
+      ...data,
+      id: idArgs.id,
+      createdAt: Timestamp.now(),
+      updatedAt: Timestamp.now(),
+    };
+    const baseAdd = DbFactory.add(NotionPageCollection(idArgs.commonId));
+
+    return baseAdd(idArgs.id, doc, dbConfig);
+  },
+  update: DbFactory.update(refGetter),
+  delete: DbFactory.del(refGetter),
 };
