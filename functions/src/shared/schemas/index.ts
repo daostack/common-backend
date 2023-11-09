@@ -41,3 +41,4 @@ export * from "./unfollowCommon";
 export * from "./muteCommon";
 export * from "./linkStream";
 export * from "./setupNotionIntegration";
+export * from "./removeNotionIntegration";

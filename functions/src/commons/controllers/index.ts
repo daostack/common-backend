@@ -16,3 +16,4 @@ export { getFeedItems } from "./getFeedItems";
 export { getPinnedFeedItems } from "./getPinnedFeedItems";
 export { linkStream } from "./linkStream";
 export { setupNotionIntegration } from "./setupNotionIntegration";
+export { removeNotionIntegration } from "./removeNotionIntegration";
