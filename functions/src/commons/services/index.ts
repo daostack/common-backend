@@ -14,7 +14,10 @@ import { follow } from "./follow";
 import { unfollow } from "./unfollow";
 import { mute } from "./mute";
 import { linkStream } from "./linkStream";
-import { setupNotionIntegration } from "./setupNotionIntegration";
+import {
+  setupNotionIntegration,
+  setupAndValidateNotionIntegration,
+} from "./setupNotionIntegration";
 
 export const commonsServices = {
   create,
@@ -34,4 +37,5 @@ export const commonsServices = {
   mute,
   linkStream,
   setupNotionIntegration,
+  setupAndValidateNotionIntegration,
 };

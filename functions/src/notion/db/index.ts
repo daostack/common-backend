@@ -1,1 +1,1 @@
-export * from "./notionPage";
+export * from "./notionSyncLog";

@@ -5,7 +5,6 @@ type SyncLeaseStatus = "success" | "pending" | "error";
 
 export interface CommonNotionIntegration extends BaseEntity {
   databaseId: string;
-  integrationSecret: string;
   lastSuccessfulSyncAt: Timestamp | null;
   syncLease?: {
     expiresAt: Timestamp;

@@ -53,50 +53,14 @@ export function validateDatabaseProperties(
     });
   }
 
-  if (!properties["Common ID"]) {
+  if (!properties["Common"]) {
     invalidProperties.push({
-      property: "Common ID",
+      property: "Common",
       reason: "Missing property",
     });
-  } else if (properties["Common ID"].type !== "rich_text") {
+  } else if (properties["Common"].type !== "url") {
     invalidProperties.push({
-      property: "Common ID",
-      reason: "Invalid type",
-    });
-  }
-
-  if (!properties["No ID"]) {
-    invalidProperties.push({
-      property: "No ID",
-      reason: "Missing property",
-    });
-  } else if (properties["No ID"].type !== "checkbox") {
-    invalidProperties.push({
-      property: "No ID",
-      reason: "Invalid type",
-    });
-  }
-
-  if (!properties["Created by"]) {
-    invalidProperties.push({
-      property: "Created by",
-      reason: "Missing property",
-    });
-  } else if (properties["Created by"].type !== "rich_text") {
-    invalidProperties.push({
-      property: "Created by",
-      reason: "Invalid type",
-    });
-  }
-
-  if (!properties["Created at"]) {
-    invalidProperties.push({
-      property: "Created at",
-      reason: "Missing property",
-    });
-  } else if (properties["Created at"].type !== "date") {
-    invalidProperties.push({
-      property: "Created at",
+      property: "Common",
       reason: "Invalid type",
     });
   }

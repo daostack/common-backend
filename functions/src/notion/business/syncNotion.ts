@@ -4,13 +4,30 @@ import {
   Timestamp,
 } from "firebase-admin/firestore";
 import { db } from "../../settings";
-import { CommonNotionIntegration } from "../../shared/interfaces";
+import {
+  Common,
+  CommonNotionIntegration,
+  CreateDiscussionPayload,
+  NotionPage,
+  NotionSyncLog,
+} from "../../shared/interfaces";
 import { CommonNotionIntegrationCollection } from "../../commons/db/commonNotionIntegration";
 import { Client, isFullPage, iteratePaginatedAPI } from "@notionhq/client";
-import { notionPageDb } from "../db";
-import { DbOperationConfig, DbOperationType, createEvent } from "../../util";
-import { EVENT_TYPES } from "../../shared/enums";
+import { notionSyncLogDb } from "../db";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  runManagerTransaction,
+  updateOperation,
+} from "../../util";
 import { getPageFromResponse } from "../utils/notionPage";
+import { commonNotionIntegrationSecretDb } from "../../commons/db/commonNotionIntegrationSecret";
+import { v4 } from "uuid";
+import { governanceDb } from "../../governance/db";
+import { createDiscussionService } from "../../discussion/services";
+import { commonsDb } from "../../commons/db/common";
+import { discussionCollection } from "../../discussion/db/discussion/discussionCollection";
+import { RichText as CommonRichText } from "../../discussion/business/discussionMessage/utils/textExtractor";
 
 const LEASE_TIME = 1000 * 60 * 2; // 2 minutes
 
@@ -69,9 +86,15 @@ async function completeSyncLease(
 export async function syncNotionDb(commonId: string) {
   const integrationRef = CommonNotionIntegrationCollection.doc(commonId);
   const integration = await processSyncWithLease(integrationRef);
+  const integrationSecret = await commonNotionIntegrationSecretDb.get(
+    { id: commonId },
+    true,
+    { type: DbOperationType.NonAtomic }
+  );
+  const common = await commonsDb.get(commonId, true);
   try {
     const notion = new Client({
-      auth: integration.integrationSecret,
+      auth: integrationSecret.token,
     });
     for await (const result of iteratePaginatedAPI(notion.databases.query, {
       filter: {
@@ -88,37 +111,88 @@ export async function syncNotionDb(commonId: string) {
         continue;
       }
 
-      await db.runTransaction(async (transaction) => {
+      await runManagerTransaction(async (manager) => {
         const dbConfig: DbOperationConfig = {
-          transaction,
-          type: DbOperationType.Transaction,
+          manager,
+          type: DbOperationType.TransactionManager,
         } as const;
         const pageId = result.id;
-        const pageInDb = await notionPageDb.get(
-          { commonId, id: pageId },
+        const syncLog = await notionSyncLogDb.get(
+          { dbConfig, commonId, pageId },
           false,
           dbConfig
         );
-        const pageData = await getPageFromResponse(result);
-        if (pageInDb) {
-          await notionPageDb.update(
-            { commonId, id: pageId },
-            pageData,
-            dbConfig
-          );
-          await createEvent(
+        let status: "success" | "error";
+        let resultError: string | undefined;
+        let pageTitle = "Unknown";
+        let discussionId = syncLog?.discussionId;
+        try {
+          const pageData = await getPageFromResponse(result);
+          pageTitle = pageData.title;
+          if (!pageTitle) {
+            throw new Error("Page title is empty");
+          }
+          status = "success";
+          if (!syncLog || !syncLog.discussionId) {
+            const discussion = await createDiscussionFromPage(
+              { common, page: { id: pageId, ...pageData } },
+              dbConfig
+            );
+            discussionId = discussion.id;
+          } else {
+            const discussionDescription: CommonRichText[] = [
+              { children: [{ type: "text", text: pageData.description }] },
+            ];
+            await updateOperation(
+              dbConfig,
+              discussionCollection.doc(syncLog.discussionId),
+              {
+                title: pageTitle,
+                message: JSON.stringify(discussionDescription),
+              }
+            );
+          }
+        } catch (err) {
+          status = "error";
+          if (err instanceof Error) {
+            resultError = err.message;
+          }
+        }
+
+        const now = Timestamp.now();
+        const incomingSync: NotionSyncLog["incomingSync"] = {
+          status,
+          error: resultError,
+          lastSyncAt: now,
+          ...(status === "success" && {
+            lastSuccessfulSyncAt: now,
+          }),
+        };
+
+        if (syncLog) {
+          await notionSyncLogDb.update(
+            { commonId, id: syncLog.id },
             {
-              type: EVENT_TYPES.NOTION_PAGE_UPDATED,
-              objectIds: [commonId, pageId],
+              title: pageTitle,
+              incomingSync: {
+                ...incomingSync,
+                lastSuccessfulSyncAt:
+                  syncLog.incomingSync?.lastSuccessfulSyncAt ||
+                  incomingSync.lastSuccessfulSyncAt,
+              },
+              notionPageId: pageId,
+              discussionId,
             },
             dbConfig
           );
         } else {
-          await notionPageDb.add({ commonId, id: pageId }, pageData, dbConfig);
-          await createEvent(
+          await notionSyncLogDb.add(
+            { commonId, id: v4() },
             {
-              type: EVENT_TYPES.NOTION_PAGE_CREATED,
-              objectIds: [commonId, pageId],
+              title: pageTitle,
+              notionPageId: pageId,
+              discussionId,
+              incomingSync,
             },
             dbConfig
           );
@@ -126,8 +200,41 @@ export async function syncNotionDb(commonId: string) {
       });
     }
     await completeSyncLease(integrationRef, "success");
-  } catch (error) {
-    logger.error("Error completing sync", error);
+  } catch (error: any) {
+    logger.error("Error completing sync", { message: error.message });
     await completeSyncLease(integrationRef, "error");
   }
+}
+
+async function createDiscussionFromPage(
+  {
+    common,
+    page,
+  }: {
+    common: Common;
+    page: Omit<NotionPage, "createdAt" | "updatedAt" | "link">;
+  },
+  dbConfig: DbOperationConfig
+) {
+  const governance = await governanceDb.get(
+    { commonId: common.id },
+    false,
+    dbConfig
+  );
+  const discussionPayload: CreateDiscussionPayload = {
+    ownerId: common.founderId,
+    commonId: common.id,
+    files: [],
+    images: [],
+    circleVisibility: governance?.discussions.defaultVisibility
+      ? [governance.discussions.defaultVisibility]
+      : [],
+    title: page.title,
+    message: page.description,
+    notion: {
+      pageId: page.id,
+    },
+  };
+  const discussion = await createDiscussionService(discussionPayload, dbConfig);
+  return discussion;
 }

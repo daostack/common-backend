@@ -107,11 +107,11 @@ export class TransactionManager {
    * The cached object overwrites the properties of the object in firestore. The final result
    * of get will be an object with all the properties
    */
-  private getCumMutationOf(id: string): {
+  private getCumMutationOf(path: string): {
     result: Record<string, any> | typeof DeletedDoc | undefined;
     wasDeleted: boolean;
   } {
-    const mutations = this.mutations.get(id);
+    const mutations = this.mutations.get(path);
     if (!mutations)
       return {
         result: undefined,
@@ -156,15 +156,15 @@ export class TransactionManager {
   }
 
   async mutate<D>(documentRef: DocumentReference<any>, mutation: Mutation<D>) {
-    const current = this.mutations.get(documentRef.id) || [];
+    const current = this.mutations.get(documentRef.path) || [];
     current.push(mutation);
-    return this.mutations.set(documentRef.id, current);
+    return this.mutations.set(documentRef.path, current);
   }
 
   async get<T>(
     documentRef: DocumentReference<T>
   ): Promise<DocumentSnapshot<T>> {
-    const cached = this.getCumMutationOf(documentRef.id);
+    const cached = this.getCumMutationOf(documentRef.path);
     const onFirestore = this.transaction
       ? await this.transaction.get(documentRef)
       : await documentRef.get();

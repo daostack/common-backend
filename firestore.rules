@@ -4,6 +4,10 @@ service cloud.firestore {
   	match /daos/{document=**} {
     	allow read;
     }
+
+	  match /daoNotionIntegrations/{document=**} {
+    	allow read;
+    }
     
     match /{path=**}/members/{memberId} {
     	allow read; //: if request.auth.uid == resource.data.userId;

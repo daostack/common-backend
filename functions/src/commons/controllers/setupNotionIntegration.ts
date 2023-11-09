@@ -26,7 +26,10 @@ export const setupNotionIntegration = async (
           manager,
           type: DbOperationType.TransactionManager,
         } as const;
-        await commonsServices.setupNotionIntegration(validated, dbConfig);
+        await commonsServices.setupAndValidateNotionIntegration(
+          validated,
+          dbConfig
+        );
       });
     },
     {

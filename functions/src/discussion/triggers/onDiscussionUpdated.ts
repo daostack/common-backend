@@ -13,6 +13,12 @@ import { discussionMessageCollection } from "../db/discussionMessage";
 import { FieldValue } from "firebase-admin/firestore";
 import { isEqual } from "lodash";
 import { commonsDb } from "../../commons/db/common";
+import { syncDiscussionToNotion } from "../../notion/business/syncDiscussion";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  runManagerTransaction,
+} from "../../util";
 
 /**
  * This function is triggered when a discussion is updated.
@@ -40,6 +46,28 @@ export const onDiscussionUpdated = onDocumentUpdated(
     if (feedItem) {
       promises.push(
         updateDependentFeedItem(feedItem, prevDiscussion, currDiscussion)
+      );
+    }
+
+    if (
+      currDiscussion.title !== prevDiscussion.title ||
+      currDiscussion.message !== prevDiscussion.message ||
+      currDiscussion.isDeleted !== prevDiscussion.isDeleted
+    ) {
+      promises.push(
+        commonsDb.get(currDiscussion.commonId, false).then((common) => {
+          if (!common?.notion) return;
+          return runManagerTransaction(async (manager) => {
+            const dbConfig: DbOperationConfig = {
+              manager,
+              type: DbOperationType.TransactionManager,
+            };
+            await syncDiscussionToNotion(
+              { discussion: currDiscussion, common },
+              dbConfig
+            );
+          });
+        })
       );
     }
 

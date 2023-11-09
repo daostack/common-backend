@@ -33,7 +33,16 @@ export function get<TData extends DocumentData, TGetterArgs>(
     throws: boolean,
     dbConfig: DbOperationConfig
   ) {
-    const ref = await refGetter(args);
+    let ref: DocumentReference<TData>;
+    try {
+      ref = await refGetter(args);
+    } catch (err) {
+      if (err instanceof NotFoundError) {
+        if (throws === true) throw err;
+        return undefined;
+      }
+      throw err;
+    }
     const doc = await getOperation(dbConfig, ref);
 
     if (throws === true) {
@@ -60,7 +69,9 @@ export function add<TData extends DocumentData>(
 }
 
 export function update<TData extends DocumentData, TGetterArgs>(
-  refGetter: (args: TGetterArgs) => DocumentReference<TData>
+  refGetter: (
+    args: TGetterArgs
+  ) => Promise<DocumentReference<TData>> | DocumentReference<TData>
 ) {
   async function update(
     args: TGetterArgs,
@@ -76,11 +87,14 @@ export function update<TData extends DocumentData, TGetterArgs>(
 }
 
 export function del<TData extends DocumentData, TGetterArgs>(
-  refGetter: (args: TGetterArgs) => DocumentReference<TData>
+  refGetter: (
+    args: TGetterArgs
+  ) => Promise<DocumentReference<TData>> | DocumentReference<TData>
 ) {
   async function deleteDoc(args: TGetterArgs, dbConfig: DbOperationConfig) {
     const ref = await refGetter(args);
     await deleteOperation(dbConfig, ref);
+    return ref;
   }
 
   return deleteDoc;

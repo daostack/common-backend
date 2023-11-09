@@ -7,12 +7,60 @@ import { validateDatabaseProperties } from "../../notion/business/validateDataba
 import type { GetDatabaseResponse } from "@notionhq/client/build/src/api-endpoints";
 import { commonsDb } from "../db/common";
 import { richTextToPlainText } from "../../notion/utils/notionRichText";
+import { commonNotionIntegrationSecretDb } from "../db/commonNotionIntegrationSecret";
 
 export const setupNotionIntegration = async (
   payload: SetupNotionIntegrationPayload,
   dbConfig: AnyTransactionOperationConfig
 ) => {
-  const { integrationSecret, databaseId, commonId } = payload;
+  const { token, databaseId, commonId } = payload;
+
+  const integration = await commonNotionIntegrationDb.get(
+    { id: commonId },
+    false,
+    dbConfig
+  );
+
+  if (integration) {
+    throw new CommonError("Notion integration already exists");
+  }
+
+  await commonNotionIntegrationDb.add(
+    commonId,
+    {
+      databaseId,
+      lastSuccessfulSyncAt: null,
+    },
+    dbConfig
+  );
+
+  await commonNotionIntegrationSecretDb.add(
+    commonId,
+    {
+      token,
+    },
+    dbConfig
+  );
+
+  await commonsDb.update(
+    {
+      spaceType: "database",
+      notion: {
+        databaseId,
+        title: "",
+      },
+    },
+    commonId,
+    undefined,
+    dbConfig
+  );
+};
+
+export const setupAndValidateNotionIntegration = async (
+  payload: SetupNotionIntegrationPayload,
+  dbConfig: AnyTransactionOperationConfig
+) => {
+  const { token, databaseId, commonId } = payload;
 
   const integration = await commonNotionIntegrationDb.get(
     { id: commonId },
@@ -25,7 +73,7 @@ export const setupNotionIntegration = async (
   }
 
   const notion = new Client({
-    auth: integrationSecret,
+    auth: token,
   });
 
   let database: GetDatabaseResponse;
@@ -50,9 +98,16 @@ export const setupNotionIntegration = async (
   await commonNotionIntegrationDb.add(
     commonId,
     {
-      integrationSecret,
       databaseId,
       lastSuccessfulSyncAt: null,
+    },
+    dbConfig
+  );
+
+  await commonNotionIntegrationSecretDb.add(
+    commonId,
+    {
+      token,
     },
     dbConfig
   );

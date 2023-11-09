@@ -1,6 +1,5 @@
 import * as discussionEventHandlers from "../discussion/eventHandlers";
 import * as proposalsEventHandlers from "../proposals/eventHandlers";
-import * as notionEventHandlers from "../notion/eventHandlers";
 import * as chatEventHandlers from "../chat/eventHandlers";
 import * as commonEventHandlers from "../commons/eventHandlers";
 import * as paymentsEventHandlers from "../payments/eventHandlers";
@@ -21,7 +20,6 @@ export const processEvent = async (event: IEvent): Promise<void> => {
     await discussionEventHandlers.onDiscussionDeleted(event);
   } else if (isEventType(event, EVENT_TYPES.DISCUSSION_CREATED)) {
     await discussionEventHandlers.onDiscussionCreated(event);
-    await notionEventHandlers.onDiscussionCreated(event);
   } else if (isEventType(event, EVENT_TYPES.MESSAGE_CREATED)) {
     await discussionEventHandlers.onMessageCreated(event);
   } else if (isEventType(event, EVENT_TYPES.REQUEST_TO_JOIN_ACCEPTED)) {
@@ -70,8 +68,6 @@ export const processEvent = async (event: IEvent): Promise<void> => {
     await proposalsEventHandlers.onUserLeftCircle(event);
   } else if (isEventType(event, EVENT_TYPES.DELETE_COMMON_PROPOSAL_COMPLETED)) {
     await proposalsEventHandlers.onDeleteCommonProposalCompleted(event);
-  } else if (isEventType(event, EVENT_TYPES.NOTION_PAGE_CREATED)) {
-    await notionEventHandlers.onNotionPageCreated(event);
   } else if (isEventType(event, EVENT_TYPES.PROPOSAL_DELETED)) {
     await proposalsEventHandlers.onProposalDeleted(event);
   } else if (
