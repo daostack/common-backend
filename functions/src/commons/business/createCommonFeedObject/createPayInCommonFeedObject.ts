@@ -1,10 +1,13 @@
 import { paymentDb } from "../../../payments/db/payments";
 import { EVENT_TYPES } from "../../../shared/enums";
 import { FeedObjectTypes } from "../../../shared/interfaces";
-import { createEvent } from "../../../util/db";
+import { DbOperationConfig, createEvent } from "../../../util/db";
 import { commonFeedDb } from "../../db/commonFeed";
 
-export const createPayInCommonFeedObject = async (paymentId: string) => {
+export const createPayInCommonFeedObject = async (
+  paymentId: string,
+  dbConfig?: DbOperationConfig
+) => {
   const {
     userId,
     id,
@@ -12,7 +15,7 @@ export const createPayInCommonFeedObject = async (paymentId: string) => {
     createdAt,
     type: paymentType,
     price,
-  } = await paymentDb.get(paymentId, true);
+  } = await paymentDb.get(paymentId, true, dbConfig);
 
   const feedItem = await commonFeedDb.add(
     {
@@ -27,12 +30,16 @@ export const createPayInCommonFeedObject = async (paymentId: string) => {
       },
       circleVisibility: [],
     },
-    commonId
+    commonId,
+    dbConfig
   );
 
-  await createEvent({
-    type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
-    userId: userId,
-    objectIds: [commonId, feedItem?.id || ""],
-  });
+  await createEvent(
+    {
+      type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
+      userId: userId,
+      objectIds: [commonId, feedItem?.id || ""],
+    },
+    dbConfig
+  );
 };

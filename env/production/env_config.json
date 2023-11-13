@@ -28,6 +28,9 @@
     "sheetUrl": "1Dvrg0nfzdLqHOlQTf_2JMhW2DMxDgq7yIA97PDUYeWU"
   },
   "functions": {
-    "defaultRegion": ["europe-west1"]
+    "defaultRegion": ["europe-west1"],
+    "api": {
+      "memory": "1GiB"
+    }
   }
 }

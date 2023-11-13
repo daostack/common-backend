@@ -20,6 +20,8 @@ import {
   unfollow,
   mute,
   linkStream,
+  setupNotionIntegration,
+  removeNotionIntegration,
 } from "./controllers";
 import { ExpressAppConfig } from "../shared/interfaces";
 
@@ -47,6 +49,10 @@ commonsRouter.post("/create", create);
 commonsRouter.post("/subcommon/create", createSubcommon);
 
 commonsRouter.post("/link-stream", linkStream);
+
+commonsRouter.post("/notion/setup", setupNotionIntegration);
+
+commonsRouter.post("/notion/remove", removeNotionIntegration);
 
 commonsRouter.post("/update", update);
 

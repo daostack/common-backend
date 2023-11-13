@@ -1,7 +1,11 @@
 import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
 import { FeedItemFollowsSubcollection } from "../../users/db/feedItemFollows/FeedItemFollowsSubcollection";
 import { inboxItemDb } from "../../users/db/inbox";
-import { whereOperation, TransactionManagerOperationConfig } from "../../util";
+import {
+  whereOperation,
+  TransactionManagerOperationConfig,
+  NotFoundError,
+} from "../../util";
 
 export const unfollowByCommonIds = async (
   userId: string,
@@ -15,13 +19,25 @@ export const unfollowByCommonIds = async (
 
   await Promise.all(
     feedItemFollowsDocs.map((feedItemFollow) =>
-      inboxItemDb.delete(userId, feedItemFollow.id, dbConfig)
+      inboxItemDb.delete(userId, feedItemFollow.id, dbConfig).catch((err) => {
+        if (err instanceof NotFoundError) {
+          return;
+        }
+        throw err;
+      })
     )
   );
 
   await Promise.all(
     feedItemFollowsDocs.map((feedItemFollow) =>
-      feedItemFollowsDb.deleteByDocument(feedItemFollow, dbConfig)
+      feedItemFollowsDb
+        .deleteByDocument(feedItemFollow, dbConfig)
+        .catch((err) => {
+          if (err instanceof NotFoundError) {
+            return;
+          }
+          throw err;
+        })
     )
   );
 };

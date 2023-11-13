@@ -76,6 +76,9 @@ export const chatMessageCreated: NotificationDefinition = {
       plainTextMessage = chatMessage.text;
     }
     return {
+      data: {
+        chatChannelId: chatChannel.id,
+      },
       notification: {
         title: senderName,
         body: plainTextMessage,

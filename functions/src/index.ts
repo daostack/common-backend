@@ -6,6 +6,8 @@ import { onRequest } from "firebase-functions/v2/https";
 import * as cronJobs from "./crons";
 import { commonsTriggers, commonsAppConfig } from "./commons";
 import * as discussionTriggers from "./discussion/triggers";
+import * as notionTriggers from "./notion/triggers";
+import * as notionCrons from "./notion/crons";
 
 import { paymentsAppConfig, paymentsCrons } from "./payments";
 import { usersAppConfig } from "./users";
@@ -20,8 +22,10 @@ import { governanceAppConfig } from "./governance";
 import { reportsAppConfig } from "./reports";
 import { chatAppConfig, chatTriggers } from "./chat";
 import { commonApp } from "./util";
+import { env } from "./shared/configs";
+
 export const api = onRequest(
-  { cors: true },
+  { cors: true, memory: env.functions.api?.memory ?? "512MiB" },
   commonApp([
     { path: "/users", ...usersAppConfig },
     { path: "/commons", ...commonsAppConfig },
@@ -40,7 +44,13 @@ export const api = onRequest(
 
 // Triggers
 export { eventSub } from "./event";
-export { paymentsCrons, commonsTriggers, discussionTriggers, chatTriggers };
+export {
+  paymentsCrons,
+  commonsTriggers,
+  discussionTriggers,
+  chatTriggers,
+  notionTriggers,
+};
 
 // Cron Jobs
-export { cronJobs, proposalCrons, dailySubscriptionsCron };
+export { cronJobs, proposalCrons, dailySubscriptionsCron, notionCrons };

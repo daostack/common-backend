@@ -13,6 +13,7 @@ export const createSubCommon = createCommonDataValidationScheme
     "video",
     "gallery",
     "tags",
+    "spaceType",
   ])
   .concat(
     object({
@@ -21,6 +22,11 @@ export const createSubCommon = createCommonDataValidationScheme
       circleId: string().uuid().required(),
 
       unstructuredRules: array().of(unstructuredRule).max(32).default([]),
+
+      notion: object({
+        token: string().required(),
+        databaseId: string().required(),
+      }).notRequired(),
     })
   )
   .noUnknown(true);

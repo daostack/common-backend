@@ -4,7 +4,7 @@ import { discussionCollection } from "./discussionCollection";
 import {
   DbOperationConfig,
   DbOperationType,
-  whereOperation,
+  getOperation,
 } from "../../../util";
 
 async function getDiscussion(
@@ -24,21 +24,17 @@ async function getDiscussion(
 ) {
   if (!discussionId) throw new ArgumentError("discussionId", discussionId);
 
-  const discussion = await whereOperation(
+  const discussionDoc = await getOperation(
     dbConfig,
-    discussionCollection
-      .where("id", "==", discussionId)
-      .where("isDeleted", "==", false)
-  ).then((querySnapshot) => {
-    if (querySnapshot.empty) return null;
-    else return querySnapshot.docs[0];
-  });
+    discussionCollection.doc(discussionId)
+  );
 
-  if (throws === true && discussion === null) {
+  const discussion = discussionDoc?.data();
+  if (throws === true && (discussion === undefined || discussion.isDeleted)) {
     throw new NotFoundError(discussionId, "discussion");
   }
 
-  return discussion?.data();
+  return discussion;
 }
 
 async function unsafe_getDiscussion(discussionId: string, throws: boolean) {

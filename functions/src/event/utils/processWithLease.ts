@@ -29,7 +29,10 @@ export async function processEventWithLease(eventRef: DocumentReference) {
   });
 }
 
-export async function completeEventLease(eventRef: DocumentReference) {
+export async function completeEventLease(
+  eventRef: DocumentReference,
+  status: "success" | "error"
+) {
   return db.runTransaction(async (transaction) => {
     const eventDoc = await transaction.get(eventRef);
 
@@ -44,7 +47,7 @@ export async function completeEventLease(eventRef: DocumentReference) {
     }
 
     transaction.update(eventRef, {
-      "lease.status": "success",
+      "lease.status": status,
     });
   });
 }

@@ -1,0 +1,39 @@
+/* eslint-disable import/no-internal-modules */
+import { AnyTransactionOperationConfig, updateOperation } from "../../util";
+import { RemoveNotionIntegrationPayload } from "../../shared/schemas";
+import { commonNotionIntegrationDb } from "../db/commonNotionIntegration";
+import { commonsDb } from "../db/common";
+import { commonNotionIntegrationSecretDb } from "../db/commonNotionIntegrationSecret";
+import { FieldValue } from "firebase-admin/firestore";
+import { discussionDb } from "../../discussion/db";
+import { discussionCollection } from "../../discussion/db/discussion/discussionCollection";
+
+export const removeNotionIntegration = async (
+  payload: RemoveNotionIntegrationPayload,
+  dbConfig: AnyTransactionOperationConfig
+) => {
+  const { commonId } = payload;
+
+  await commonNotionIntegrationDb.delete({ id: commonId }, dbConfig);
+
+  await commonNotionIntegrationSecretDb.delete({ id: commonId }, dbConfig);
+
+  await commonsDb.update(
+    {
+      spaceType: "regular",
+      notion: FieldValue.delete(),
+    },
+    commonId,
+    undefined,
+    dbConfig
+  );
+
+  const discussions = await discussionDb.getDiscussions({ commonId }, dbConfig);
+  await Promise.all(
+    discussions.map(async (discussion) => {
+      await updateOperation(dbConfig, discussionCollection.doc(discussion.id), {
+        notion: FieldValue.delete(),
+      });
+    })
+  );
+};

@@ -1,7 +1,11 @@
 import { Request, Response, NextFunction } from "express";
 
 import { responseExecutor } from "../../../util";
-import { ArgumentError, CommonError, UnauthorizedError } from "../../../util/errors";
+import {
+  ArgumentError,
+  CommonError,
+  UnauthorizedError,
+} from "../../../util/errors";
 import { governanceDb } from "../../../governance/db";
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers";
 import { hasPermission } from "../../../users/business";
@@ -90,12 +94,13 @@ export const action = async (
             if (isMember) {
               await assignCircleToMemberAction(validatedPayload, transaction);
             } else {
-              const common = await commonsDb.get(
-                validatedPayload.commonId,
-                true
-              );
+              const [common, governance] = await Promise.all([
+                commonsDb.get(validatedPayload.commonId, true),
+                governanceDb.get({ commonId: validatedPayload.commonId }, true),
+              ]);
               await addCommonMember(
                 common,
+                governance,
                 validatedPayload.userId,
                 [validatedPayload.circleId],
                 true

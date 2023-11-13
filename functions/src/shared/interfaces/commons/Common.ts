@@ -99,6 +99,13 @@ export interface Common extends BaseEntity {
   rootCommonId?: string;
 
   lastActivity?: Timestamp;
+
+  spaceType: "database" | "regular";
+
+  notion?: {
+    databaseId: string;
+    title: string;
+  };
 }
 
 export type CommonUpdate = UpdateData<

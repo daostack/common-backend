@@ -1,16 +1,12 @@
 import { Discussion, FeedObjectTypes } from "../../../shared/interfaces";
 import { commonFeedDb } from "../../db/commonFeed";
-import {
-  DbOperationConfig,
-  DbOperationType,
-  createEvent,
-} from "../../../util/db";
+import { DbOperationConfig, createEvent } from "../../../util/db";
 import { EVENT_TYPES } from "../../../shared/enums";
 
 export const createDiscussionCommonFeedObject = async (
   discussion: Discussion,
   overrideCommonId?: string,
-  dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
+  dbConfig?: DbOperationConfig
 ) => {
   const { ownerId, createdAt, id, circleVisibilityByCommon, images, files } =
     discussion;

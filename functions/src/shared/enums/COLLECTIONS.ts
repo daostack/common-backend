@@ -5,6 +5,8 @@ export enum COLLECTIONS {
   Payments = "payments",
   Payouts = "payouts",
   Commons = "daos",
+  CommonNotionIntegrations = "daoNotionIntegrations",
+  CommonNotionIntegrationSecrets = "daoNotionIntegrationSecrets",
   DiscussionMessage = "discussionMessage",
   CommonEditHistory = "commonEditHistory",
   Events = "event",
@@ -24,12 +26,17 @@ export enum COLLECTIONS {
   Invitations = "invitations",
   PaymentLinks = "paymentLinks",
   ChatChannel = "chatChannel",
+  Pages = "Pages",
 }
 
 export enum SUBCOLLECTIONS {
   Members = "members",
   Votes = "votes",
   CommonFeed = "commonFeed",
+  Pages = "pages",
+  SyncLogs = "syncLogs",
+  SyncLogsPageIndex = "syncLogs_page_idx",
+  SyncLogsDiscussionIndex = "syncLogs_discussion_idx",
   CommonFeedObjectUserUnique = "commonFeedObjectUserUnique",
   CommonFeedObjectUserUniqueIndex = "commonFeedObjectUserUnique_idx",
   FeedItemFollows = "feedItemFollows",

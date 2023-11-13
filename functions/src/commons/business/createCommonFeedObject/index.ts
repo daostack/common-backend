@@ -1,5 +1,6 @@
 import { discussionDb } from "../../../discussion/db";
 import { EVENT_TYPES } from "../../../shared/enums";
+import { DbOperationConfig } from "../../../util";
 import { createAssignCircleCommonFeedObject } from "./createAssignCircleCommonFeedObject";
 import { createCreateCircleCommonFeedObject } from "./createCreateCircleCommonFeedObject";
 import { createDeleteCommonCommonFeedObject } from "./createDeleteCommonCommonFeedObject";
@@ -12,7 +13,8 @@ import { createSurveyCommonFeedObject } from "./createSurveyCommonFeedObject";
 
 export const createCommonFeedObject = async (
   type: EVENT_TYPES,
-  objectId: string
+  objectId: string,
+  dbConfig?: DbOperationConfig
 ) => {
   if (!objectId || !type)
     throw {
@@ -22,32 +24,40 @@ export const createCommonFeedObject = async (
     };
 
   if (type === EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_CREATED)
-    return await createRemoveCircleCommonFeedObject(objectId);
+    return await createRemoveCircleCommonFeedObject(objectId, dbConfig);
 
   if (type === EVENT_TYPES.ASSIGN_CIRCLE_PROPOSAL_CREATED)
-    return await createAssignCircleCommonFeedObject(objectId);
+    return await createAssignCircleCommonFeedObject(objectId, dbConfig);
 
   if (type === EVENT_TYPES.CREATE_CIRCLE_PROPOSAL_CREATED)
-    return await createCreateCircleCommonFeedObject(objectId);
+    return await createCreateCircleCommonFeedObject(objectId, dbConfig);
 
   if (type === EVENT_TYPES.DELETE_COMMON_PROPOSAL_CREATED)
-    return await createDeleteCommonCommonFeedObject(objectId);
+    return await createDeleteCommonCommonFeedObject(objectId, dbConfig);
 
   if (type === EVENT_TYPES.SURVEY_CREATED)
-    return await createSurveyCommonFeedObject(objectId);
+    return await createSurveyCommonFeedObject(objectId, dbConfig);
 
   if (type === EVENT_TYPES.FUNDING_REQUEST_CREATED)
-    return await createFundsAllocationCommonFeedObject(objectId);
+    return await createFundsAllocationCommonFeedObject(objectId, dbConfig);
 
   if (type === EVENT_TYPES.PROJECT_CREATED)
-    return await createProjectCreatedCommonFeedObject(objectId);
+    return await createProjectCreatedCommonFeedObject(objectId, dbConfig);
 
   if (type === EVENT_TYPES.PAYMENT_CONFIRMED)
-    return await createPayInCommonFeedObject(objectId);
+    return await createPayInCommonFeedObject(objectId, dbConfig);
 
   if (type === EVENT_TYPES.DISCUSSION_CREATED) {
-    const discussion = await discussionDb.getDiscussion(objectId, true);
-    return await createDiscussionCommonFeedObject(discussion);
+    const discussion = await discussionDb.getDiscussion(
+      objectId,
+      true,
+      dbConfig
+    );
+    return await createDiscussionCommonFeedObject(
+      discussion,
+      undefined,
+      dbConfig
+    );
   }
 
   throw {

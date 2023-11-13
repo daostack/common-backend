@@ -1,4 +1,9 @@
-import { responseExecutor, genericWhere } from "../../util";
+import {
+  responseExecutor,
+  genericWhere,
+  runManagerTransaction,
+  DbOperationType,
+} from "../../util";
 import { createSubCommon } from "../../shared/schemas";
 import { commonsServices } from "../services";
 import { NextFunction, Request, Response } from "express";
@@ -27,7 +32,12 @@ export const createSubcommon = async (
 
       const validatedPayload = await createSubCommon.validate(payload);
 
-      const { circleId, commonId, userId } = validatedPayload;
+      const {
+        circleId,
+        commonId,
+        userId,
+        notion: notionSettings,
+      } = validatedPayload;
 
       const { governanceId } = validateGov(
         await commonsDb.get(commonId, true),
@@ -67,7 +77,26 @@ export const createSubcommon = async (
           existingCommonId: existingCommon[0].id,
         });
 
-      return await commonsServices.createSubcommon(validatedPayload);
+      const subcommon = await commonsServices.createSubcommon(validatedPayload);
+
+      if (notionSettings) {
+        await runManagerTransaction(async (manager) => {
+          const dbConfig = {
+            manager,
+            type: DbOperationType.TransactionManager,
+          } as const;
+          await commonsServices.setupNotionIntegration(
+            {
+              commonId: subcommon.id,
+              token: notionSettings.token,
+              databaseId: notionSettings.databaseId,
+            },
+            dbConfig
+          );
+        });
+      }
+
+      return subcommon;
     },
     {
       req,

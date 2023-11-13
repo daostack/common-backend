@@ -1,0 +1,163 @@
+/* eslint-disable import/no-internal-modules */
+import { Client } from "@notionhq/client";
+import { commonNotionIntegrationDb } from "../../commons/db/commonNotionIntegration";
+import { commonNotionIntegrationSecretDb } from "../../commons/db/commonNotionIntegrationSecret";
+import { Common, Discussion, NotionSyncLog } from "../../shared/interfaces";
+import { TransactionManagerOperationConfig } from "../../util";
+import { env } from "../../shared/configs";
+import type { CreatePageParameters } from "@notionhq/client/build/src/api-endpoints";
+import { notionSyncLogDb } from "../db";
+import { v4 } from "uuid";
+import { Timestamp } from "firebase-admin/firestore";
+import { richTextToPlainText } from "../../discussion/business/discussionMessage/utils/textExtractor";
+
+export const syncDiscussionToNotion = async (
+  {
+    discussion,
+    common,
+  }: {
+    discussion: Discussion;
+    common: Common;
+  },
+  dbConfig: TransactionManagerOperationConfig
+) => {
+  if (!common.notion) return;
+  const integration = await commonNotionIntegrationDb.get(
+    { id: discussion.commonId },
+    false,
+    dbConfig
+  );
+  if (!integration) return;
+
+  let status: "success" | "error";
+  let resultError: string | undefined = undefined;
+  const syncLog = await notionSyncLogDb.get(
+    {
+      commonId: common.id,
+      discussionId: discussion.id,
+      pageId: discussion.notion?.pageId,
+      dbConfig,
+    },
+    false,
+    dbConfig
+  );
+  let notionPageId = syncLog?.notionPageId;
+  try {
+    const integrationSecret = await commonNotionIntegrationSecretDb.get(
+      { id: discussion.commonId },
+      false,
+      dbConfig
+    );
+    if (!integrationSecret) {
+      throw new Error("Integration secret not found");
+    }
+    const notion = new Client({
+      auth: integrationSecret.token,
+    });
+
+    let description = "";
+    try {
+      const parsedMessage = JSON.parse(discussion.message);
+      if (Array.isArray(parsedMessage)) {
+        description = richTextToPlainText(parsedMessage);
+      }
+    } catch (err) {
+      logger.error("Failed to parse discussion message", err);
+      // do nothing
+    }
+
+    const properties: CreatePageParameters["properties"] = {
+      Common: {
+        type: "url",
+        url: `${env.endpoints.appDomain}/commons/${discussion.commonId}?item=${discussion.id}`,
+      },
+      Description: {
+        type: "rich_text",
+        rich_text: [
+          {
+            type: "text",
+            text: {
+              content: description,
+            },
+          },
+        ],
+      },
+      Title: {
+        type: "title",
+        title: [
+          {
+            type: "text",
+            text: {
+              content: discussion.title,
+            },
+          },
+        ],
+      },
+    };
+
+    if (syncLog?.notionPageId) {
+      await notion.pages.update({
+        page_id: syncLog.notionPageId,
+        properties,
+        archived: discussion.isDeleted,
+      });
+    } else {
+      const pageResponse = await notion.pages.create({
+        parent: {
+          type: "database_id",
+          database_id: integration.databaseId,
+        },
+        properties,
+      });
+      notionPageId = pageResponse.id;
+    }
+
+    status = "success";
+  } catch (err) {
+    if (err instanceof Error) {
+      resultError = err.message;
+    }
+    status = "error";
+  }
+
+  const now = Timestamp.now();
+  const outgoingSync: NotionSyncLog["outgoingSync"] = {
+    status,
+    error: resultError,
+    lastSyncAt: now,
+    ...(status === "success" && {
+      lastSuccessfulSyncAt: now,
+    }),
+  };
+  if (syncLog) {
+    await notionSyncLogDb.update(
+      { commonId: common.id, id: syncLog.id },
+      {
+        title: discussion.title,
+        notionPageId,
+        discussionId: discussion.id,
+        outgoingSync: {
+          ...outgoingSync,
+          lastSuccessfulSyncAt:
+            syncLog.outgoingSync?.lastSuccessfulSyncAt ||
+            outgoingSync.lastSuccessfulSyncAt,
+        },
+      },
+      dbConfig
+    );
+  } else {
+    await notionSyncLogDb.add(
+      {
+        commonId: discussion.commonId,
+        id: v4(),
+      },
+      {
+        title: discussion.title,
+        discussionId: discussion.id,
+        notionPageId,
+        outgoingSync,
+      },
+      dbConfig
+    );
+  }
+};

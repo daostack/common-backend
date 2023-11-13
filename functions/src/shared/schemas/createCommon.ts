@@ -13,6 +13,8 @@ export const createCommonDataValidationScheme = object({
 
   byline: string().default(""),
 
+  spaceType: string().oneOf(["regular", "database"]).default("regular"),
+
   description: string().default(""),
 
   links: array(link).default([]),

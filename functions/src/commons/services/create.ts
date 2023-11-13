@@ -30,6 +30,7 @@ export const create = async (payload: CreateCommonPayload) => {
     gallery,
     video,
     tags,
+    spaceType,
   } = payload;
 
   if (!useTemplate) {
@@ -46,7 +47,7 @@ export const create = async (payload: CreateCommonPayload) => {
       gallery,
       video,
       tags,
-
+      spaceType,
       raised: { amount: 0, currency: CURRENCIES.ILS },
       balance: { amount: 0, currency: CURRENCIES.ILS },
       reservedBalance: { amount: 0, currency: CURRENCIES.ILS },
@@ -61,7 +62,7 @@ export const create = async (payload: CreateCommonPayload) => {
       score: 0,
 
       directParent: null,
-      hasPublicItems: false
+      hasPublicItems: false,
     });
 
     const govTemplate = getGovernanceMVPTemplate();
@@ -93,7 +94,7 @@ export const create = async (payload: CreateCommonPayload) => {
       (circle) => circle.id
     );
 
-    await addCommonMember(common, userId, circleIds, true);
+    await addCommonMember(common, governance, userId, circleIds, true);
 
     await createEvent({
       userId,

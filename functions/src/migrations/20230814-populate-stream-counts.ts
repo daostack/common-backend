@@ -113,9 +113,7 @@ const migration = async () => {
               const feedObjectUserUnique = feedObjectUserUniqueDoc.data();
               const unreadCount = feedObjectUserUnique.count;
               const streamUnreadIncrement = unreadCount > 0 ? 1 : 0;
-              const streamUnseenIncrement = feedObjectUserUnique.seenOnce
-                ? 0
-                : 1;
+              const streamUnseenIncrement = feedObjectUserUnique.seen ? 0 : 1;
               return {
                 streamUnreadIncrement:
                   acc.streamUnreadIncrement + streamUnreadIncrement,
