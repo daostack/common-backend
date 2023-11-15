@@ -33,7 +33,7 @@ export const createBuyerTokenPage = async (
           user
         )} - userId: ${user.uid}`,
         seller_payme_id: await getSellerStoreKey(),
-        sale_return_url: `${baseUrl}/payments/payme/payin/update-buyer-token-status`,
+        sale_return_url: `${baseUrl}/api/payments/payme/payin/update-buyer-token-status`,
       };
 
       logger.notice(
