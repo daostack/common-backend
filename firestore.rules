@@ -26,6 +26,10 @@ service cloud.firestore {
       allow update: if request.auth.uid == userId;
     }
 
+    match /usersActivity/{userId} {
+      allow read, create, update: if request.auth.uid == userId;
+    }
+
     match /users/{userId}/feedItemFollows/{feedItemFollowId} {
     	allow read;
     }

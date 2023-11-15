@@ -49,10 +49,13 @@ export const onDiscussionUpdated = onDocumentUpdated(
       );
     }
 
+    const canSyncToNotion = !currDiscussion.notion?.disabled;
+
     if (
-      currDiscussion.title !== prevDiscussion.title ||
-      currDiscussion.message !== prevDiscussion.message ||
-      currDiscussion.isDeleted !== prevDiscussion.isDeleted
+      (currDiscussion.title !== prevDiscussion.title ||
+        currDiscussion.message !== prevDiscussion.message ||
+        currDiscussion.isDeleted !== prevDiscussion.isDeleted) &&
+      canSyncToNotion
     ) {
       promises.push(
         commonsDb.get(currDiscussion.commonId, false).then((common) => {

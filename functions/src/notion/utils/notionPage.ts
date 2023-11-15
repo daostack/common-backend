@@ -35,6 +35,7 @@ export async function getPageFromResponse(result: PageObjectResponse) {
         result.parent.type === "block_id" ? result.parent.block_id : undefined,
     },
     url: result.url,
+    userId: result.created_by.id,
   };
 
   return pageData;
