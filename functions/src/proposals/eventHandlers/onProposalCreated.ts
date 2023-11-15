@@ -1,3 +1,6 @@
+import { commonsDb } from "../../commons/db/common";
+import { discussionDb } from "../../discussion/db";
+import { syncDiscussionToNotion } from "../../notion/business/syncDiscussion";
 import { createSellerDraft } from "../../payments/business/payme/payOut/createSellerDraft";
 import { EVENT_TYPES, PROPOSALS, PROPOSAL_STATE } from "../../shared/enums";
 import {
@@ -5,10 +8,17 @@ import {
   IEvent,
   MemberAdmittance,
 } from "../../shared/interfaces";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  runManagerTransaction,
+} from "../../util";
 import { finalizeVotingProposal } from "../business";
 import { setFollowForEligableVoters } from "../business/proposals/setFollowForEligableVoters";
 import { updateCommonProposalCount } from "../business/proposals/updateCommonProposalCount";
 import { proposalsDb } from "../db/proposals";
+
+const PROPOSALS_SYNCED_TO_NOTION = [PROPOSALS.SURVEY];
 
 export const onProposalCreated = async (
   event: Omit<IEvent, "type"> & {
@@ -46,5 +56,23 @@ export const onProposalCreated = async (
     } else {
       await setFollowForEligableVoters(proposal);
     }
+  }
+
+  if (PROPOSALS_SYNCED_TO_NOTION.includes(proposal.type)) {
+    await runManagerTransaction(async (manager) => {
+      const dbConfig: DbOperationConfig = {
+        manager,
+        type: DbOperationType.TransactionManager,
+      };
+      const discussion = await discussionDb.getDiscussion(
+        proposal.discussionId,
+        false,
+        dbConfig
+      );
+      if (!discussion) return;
+      const common = await commonsDb.get(discussion.commonId, false, dbConfig);
+      if (!common?.notion) return;
+      await syncDiscussionToNotion({ discussion, common }, dbConfig);
+    });
   }
 };
