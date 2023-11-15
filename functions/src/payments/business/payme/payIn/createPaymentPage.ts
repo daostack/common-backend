@@ -45,7 +45,7 @@ export const createPaymentPage = async ({
     currency: price.currency,
     product_name: `Contribution to ${commonName} from ${userFullName}`,
     seller_payme_id: await getSellerStoreKey(),
-    sale_return_url: `${baseUrl}/payments/payme/payin/update-payment-status?saveCard=${Number(
+    sale_return_url: `${baseUrl}/api/payments/payme/payin/update-payment-status?saveCard=${Number(
       saveCard
     )}&contributionType=${contributionType}&contributionSourceType=${contributionSourceType}`,
     ...(contributionType === CONTRIBUTION.MONTHLY && {
