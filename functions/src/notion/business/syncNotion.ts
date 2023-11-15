@@ -28,6 +28,8 @@ import { createDiscussionService } from "../../discussion/services";
 import { commonsDb } from "../../commons/db/common";
 import { discussionCollection } from "../../discussion/db/discussion/discussionCollection";
 import { RichText as CommonRichText } from "../../discussion/business/discussionMessage/utils/textExtractor";
+import { userDb } from "../../users/db";
+import { isCommonMember } from "../../commons/business";
 
 const LEASE_TIME = 1000 * 60 * 2; // 2 minutes
 
@@ -135,7 +137,7 @@ export async function syncNotionDb(commonId: string) {
           status = "success";
           if (!syncLog || !syncLog.discussionId) {
             const discussion = await createDiscussionFromPage(
-              { common, page: { id: pageId, ...pageData } },
+              { notion, common, page: { id: pageId, ...pageData } },
               dbConfig
             );
             discussionId = discussion.id;
@@ -210,9 +212,11 @@ async function createDiscussionFromPage(
   {
     common,
     page,
+    notion,
   }: {
     common: Common;
     page: Omit<NotionPage, "createdAt" | "updatedAt" | "link">;
+    notion: Client;
   },
   dbConfig: DbOperationConfig
 ) {
@@ -221,8 +225,25 @@ async function createDiscussionFromPage(
     false,
     dbConfig
   );
+  let ownerId = common.founderId;
+  try {
+    const notionUser = await notion.users.retrieve({ user_id: page.userId });
+    if (notionUser.type === "person" && notionUser.person.email) {
+      const commonUser = await userDb.getByEmail(notionUser.person.email);
+      const canCreateDiscussion = await isCommonMember(
+        common.id,
+        commonUser.uid,
+        false
+      );
+      if (canCreateDiscussion) {
+        ownerId = commonUser.uid;
+      }
+    }
+  } catch (err) {
+    // Ignore
+  }
   const discussionPayload: CreateDiscussionPayload = {
-    ownerId: common.founderId,
+    ownerId,
     commonId: common.id,
     files: [],
     images: [],

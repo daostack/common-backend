@@ -19,4 +19,5 @@ export interface NotionPage extends BaseEntity {
     discussionId?: string;
   };
   url: string;
+  userId: string;
 }
