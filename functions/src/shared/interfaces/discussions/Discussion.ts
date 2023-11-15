@@ -83,6 +83,7 @@ export interface Discussion extends BaseEntity, SoftDeleteEntity {
   predefinedType?: DISCUSSION_PREDEFINED_TYPES;
 
   notion?: {
+    disabled: boolean;
     pageId: string;
   };
 }

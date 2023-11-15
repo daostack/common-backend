@@ -253,6 +253,7 @@ async function createDiscussionFromPage(
     title: page.title,
     message: page.description,
     notion: {
+      disabled: false,
       pageId: page.id,
     },
   };
