@@ -102,9 +102,7 @@ export async function syncNotionDb(commonId: string) {
       filter: {
         timestamp: "last_edited_time",
         last_edited_time: {
-          after:
-            integration.lastSuccessfulSyncAt?.toDate().toISOString() ||
-            new Date(0).toISOString(),
+          after: new Date(0).toISOString(),
         },
       },
       database_id: integration.databaseId,
