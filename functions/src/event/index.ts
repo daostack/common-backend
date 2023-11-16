@@ -16,11 +16,11 @@ export const eventSub = onDocumentCreated(
     runTriggerMiddlewares(async () => {
       const tracer = getDefaultTracer();
       await tracer.startActiveSpan("OnEventCreated", async (span) => {
+        if (!event.data) {
+          throw new Error("Event snapshot is missing");
+        }
+        const eventRef = event.data.ref;
         try {
-          if (!event.data) {
-            throw new Error("Event snapshot is missing");
-          }
-          const eventRef = event.data.ref;
           const data = await processEventWithLease(eventRef);
 
           span.updateName(`OnEventCreated/${data.type}`);
@@ -63,7 +63,13 @@ export const eventSub = onDocumentCreated(
           }
 
           await Promise.allSettled(promises);
-          await completeEventLease(eventRef);
+          await completeEventLease(eventRef, "success");
+        } catch (error) {
+          logger.error("Error processing event", {
+            eventId: eventRef.id,
+            error,
+          });
+          await completeEventLease(eventRef, "error");
         } finally {
           span.end();
         }

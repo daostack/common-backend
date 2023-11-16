@@ -55,7 +55,7 @@
             "**/util/*",
             "**/env/*",
             "**/notification/notification",
-            "**/{chat,commons,crons,discussion,event,governance,metadata,moderation,notification,payments,proposals,reports,subscriptions,users}/**/*"
+            "**/{chat,commons,notion,crons,discussion,event,governance,metadata,moderation,notification,payments,proposals,reports,subscriptions,users}/**/*"
           ]
         }
       ]

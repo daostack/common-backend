@@ -18,6 +18,7 @@ export const createProjectActionArgs = object({
       "gallery",
       "video",
       "tags",
+      "spaceType",
     ])
     .required(),
 

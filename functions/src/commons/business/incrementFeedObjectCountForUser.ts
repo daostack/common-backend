@@ -98,6 +98,8 @@ async function increaseFeedObjectAndInboxCounts(
     discussionMessage.ownerType === DiscussionMessageOwnerType.User &&
     member.userId === discussionMessage.ownerId;
 
+  const isUserMentioned = discussionMessage.mentions?.includes(member.userId);
+
   const feedObjectUserUnique = await commonFeedObjectUserUniqueDb.get(
     commonFeedObject.id,
     member.userId,
@@ -119,6 +121,7 @@ async function increaseFeedObjectAndInboxCounts(
           },
           seenOnce: true,
           seen: true,
+          hasUnseenMention: false,
         },
         true,
         dbConfig
@@ -154,6 +157,7 @@ async function increaseFeedObjectAndInboxCounts(
         count: 0,
         seen: false,
         seenOnce: false,
+        hasUnseenMention: isUserMentioned,
       },
       discussion.commonId,
       dbConfig
@@ -171,40 +175,44 @@ async function increaseFeedObjectAndInboxCounts(
   }
 
   const lastSeenId = feedObjectUserUnique?.lastSeen?.id;
-  if (lastSeenId && lastSeenId !== discussionMessage.id) {
-    let lastSeenAt = feedObjectUserUnique?.lastSeenAt;
-    if (lastSeenId) {
-      const currentLastSeenObject =
-        await discussionMessageDb.getDiscussionMessage(lastSeenId, false);
-      if (currentLastSeenObject?.createdAt) {
-        lastSeenAt = currentLastSeenObject?.createdAt;
-      }
+  if (lastSeenId === discussionMessage.id) {
+    return;
+  }
+
+  let lastSeenAt = feedObjectUserUnique?.lastSeenAt;
+  if (lastSeenId) {
+    const currentLastSeenObject =
+      await discussionMessageDb.getDiscussionMessage(lastSeenId, false);
+    if (currentLastSeenObject?.createdAt) {
+      lastSeenAt = currentLastSeenObject?.createdAt;
     }
+  }
 
-    const nextLastSeenObject = discussionMessage;
+  const nextLastSeenObject = discussionMessage;
 
-    if (
-      lastSeenAt &&
-      dayjs(nextLastSeenObject.createdAt.toDate()).isAfter(lastSeenAt.toDate())
-    ) {
-      await commonFeedObjectUserUniqueDb.update(
-        discussion.commonId,
-        feedObjectUserUnique.id,
-        {
-          count: feedObjectUserUnique.count + 1,
-        },
-        true,
-        dbConfig
-      );
+  if (
+    lastSeenAt &&
+    dayjs(nextLastSeenObject.createdAt.toDate()).isAfter(lastSeenAt.toDate())
+  ) {
+    await commonFeedObjectUserUniqueDb.update(
+      discussion.commonId,
+      feedObjectUserUnique.id,
+      {
+        count: feedObjectUserUnique.count + 1,
+        hasUnseenMention:
+          feedObjectUserUnique.hasUnseenMention || isUserMentioned,
+      },
+      true,
+      dbConfig
+    );
 
-      await userDb.update(
-        member.userId,
-        {
-          inboxCounter: await getInboxCounter(member.userId),
-        },
-        dbConfig
-      );
-    }
+    await userDb.update(
+      member.userId,
+      {
+        inboxCounter: await getInboxCounter(member.userId),
+      },
+      dbConfig
+    );
   }
 }
 

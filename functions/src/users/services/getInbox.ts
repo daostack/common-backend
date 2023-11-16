@@ -33,8 +33,7 @@ export const getInbox = async (
   let breakAttempts = 0;
   while (
     inbox.length < limit &&
-    (lastInboxQueryResults === undefined ||
-      lastInboxQueryResults.length === limit) &&
+    (!lastInboxQueryResults || lastInboxQueryResults.length > 0) &&
     breakAttempts < 100
   ) {
     breakAttempts++;
@@ -55,16 +54,16 @@ export const getInbox = async (
           })
         )
       ).filter(isDefined);
-      lastInboxQueryResults = filteredResults;
+      inbox.push(...filteredResults.slice(0, limit - inbox.length));
+    } else {
+      inbox.push(...lastInboxQueryResults.slice(0, limit - inbox.length));
     }
-    inbox.push(...lastInboxQueryResults.slice(0, limit - inbox.length));
   }
 
   const feedItemFollows = inbox.filter(
     (item) => item.type === "FeedItemFollow"
   );
   const chatChannels = inbox.filter((item) => item.type === "ChatChannel");
-
   const chatChannelsWithMetadata = (
     await Promise.all(
       chatChannels.map(
@@ -81,7 +80,12 @@ export const getInbox = async (
           false
         );
 
-        if (isNil(feedItemFollow)) return;
+        if (isNil(feedItemFollow)) {
+          logger.warn(
+            `FeedItemFollow ${itemId} not found for user ${userId} in inbox`
+          );
+          return undefined;
+        }
 
         const common = await commonsDb.get(feedItemFollow.commonId, false);
         if (!common) {
@@ -106,6 +110,9 @@ export const getInbox = async (
         );
 
         if (!feedItem) {
+          logger.warn(
+            `FeedItem ${feedItemFollow.feedItemId} not found for feedItemFollow ${feedItemFollow.id} for user ${feedItemFollow.userId}`
+          );
           return undefined;
         }
 

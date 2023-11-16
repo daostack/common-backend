@@ -3,7 +3,11 @@ import { commonFeedDb } from "../db/commonFeed";
 import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique";
 import { Timestamp } from "firebase-admin/firestore";
 import { discussionMessageDb } from "../../discussion/db";
-import { CommonFeedObject, LastSeenEntity } from "../../shared/interfaces";
+import {
+  CommonFeedObject,
+  CommonFeedObjectUserUnique,
+  LastSeenEntity,
+} from "../../shared/interfaces";
 import dayjs from "dayjs";
 import { isNil } from "lodash";
 import { userDb } from "../../users/db";
@@ -48,6 +52,7 @@ export const markFeedObjectSeenForUser = async (
         count: 0,
         seenOnce: true,
         seen: true,
+        hasUnseenMention: false,
         lastSeenAt,
         ...(!isNil(lastSeenId) && !isNil(type)
           ? { lastSeen: { id: lastSeenId, type } }
@@ -102,6 +107,7 @@ export const markFeedObjectSeenForUser = async (
           count: 0,
           seenOnce: true,
           seen: true,
+          hasUnseenMention: false,
         },
         true,
         dbConfig
@@ -133,6 +139,7 @@ export const markFeedObjectSeenForUser = async (
         count: 0,
         seenOnce: true,
         seen: true,
+        hasUnseenMention: false,
       },
       true,
       dbConfig
@@ -145,6 +152,7 @@ export const markFeedObjectSeenForUser = async (
         lastSeenAt,
         seenOnce: true,
         seen: true,
+        hasUnseenMention: false,
       },
       true,
       dbConfig
@@ -159,13 +167,20 @@ export const markFeedObjectSeenForUser = async (
     dbConfig
   );
 
-  await decreaseStreamCount(commonId, userId, commonFeedObject, dbConfig);
+  await decreaseStreamCount(
+    commonId,
+    userId,
+    commonFeedObject,
+    feedObjectUserUnique,
+    dbConfig
+  );
 };
 
 async function decreaseStreamCount(
   commonId: string,
   userId: string,
   commonFeedObject: CommonFeedObject,
+  feedObjectUserUnique: CommonFeedObjectUserUnique,
   dbConfig: TransactionManagerOperationConfig
 ) {
   const member = await CommonMembersSubcollectionDb.get(
@@ -182,7 +197,8 @@ async function decreaseStreamCount(
 
   const streamUnreadCount =
     (member.unreadCountByStream || {})[commonFeedObject.id] || 0;
-  const streamIncrement = streamUnreadCount > 0 ? -1 : 0;
+  const streamIncrement =
+    streamUnreadCount > 0 || !feedObjectUserUnique.seen ? -1 : 0;
   const messageUnreadCountIncrement = -1 * streamUnreadCount;
 
   await incrementMemberStreamCounts(

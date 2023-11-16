@@ -45,6 +45,7 @@ export const markFeedObjectUnseenForUser = async ({
           count: 0,
           seenOnce: false,
           seen: false,
+          hasUnseenMention: false,
         },
         commonId,
         dbConfig

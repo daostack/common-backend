@@ -1,5 +1,6 @@
 import { DISCUSSION_PREDEFINED_TYPES } from "../enums";
 import { File, Link } from "../schemas";
+import { Discussion } from "./discussions";
 
 export interface CreateDiscussionPayload {
   title: string;
@@ -17,4 +18,6 @@ export interface CreateDiscussionPayload {
   circleVisibility: string[];
 
   predefinedType?: DISCUSSION_PREDEFINED_TYPES;
+
+  notion?: Discussion["notion"];
 }

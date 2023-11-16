@@ -20,10 +20,13 @@ export const createDiscussion = async (
   await responseExecutor(
     async () => {
       if (!req.user) throw new UnauthorizedError();
-      const validated = await createDiscussionDataValidationScheme.validate({
-        ...req.body,
-        ownerId: req.user.uid,
-      });
+      const validated = await createDiscussionDataValidationScheme.validate(
+        {
+          ...req.body,
+          ownerId: req.user.uid,
+        },
+        { stripUnknown: true }
+      );
 
       const commonMember = await CommonMembersSubcollectionDb.get(
         { userId: req.user.uid, commonId: validated.commonId },

@@ -18,6 +18,7 @@ import { validateGov } from "../../../commons/business/validateGov";
 import { CommonMembersSubcollection } from "../../../commons/db/commonMembers/CommonMembersSubcollection";
 import { RemoveCircleActionArgs } from "../../../shared/schemas";
 import { Transaction } from "firebase-admin/firestore";
+import { generateCirclesDataForCommonMember } from "../../../commons/business/generateCirclesDataForCommonMember";
 
 export const removeCircleFromMemberAction = async (
   args: RemoveCircleActionArgs,
@@ -83,14 +84,15 @@ export const removeCircleFromMemberAction = async (
     }
   }
 
-  transaction.set(
+  const { circles } = generateCirclesDataForCommonMember(governance.circles, [
+    ...new Set([...commonMember.circleIds.filter((id) => id !== circleId)]),
+  ]);
+
+  transaction.update(
     CommonMembersSubcollection(commonId).doc(commonMember.id),
     {
-      circleIds: [
-        ...new Set([...commonMember.circleIds.filter((id) => id !== circleId)]),
-      ],
-    },
-    { merge: true }
+      circleIds: Object.values(circles.map),
+    }
   );
 
   await createEvent(

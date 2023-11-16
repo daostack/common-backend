@@ -68,16 +68,19 @@ export const deleteCommon = async (proposalId: string) => {
         )
       ).docs;
 
-      const inboxItems = (
-        await db
-          .collectionGroup(SUBCOLLECTIONS.Inbox)
-          .where(
-            "itemId",
-            "in",
-            feedItemFollows.map((follow) => follow.id)
-          )
-          .get()
-      ).docs as QueryDocumentSnapshot<InboxItem>[];
+      const feedItemFollowIds = feedItemFollows.map((follow) => follow.id);
+      const inboxItems: QueryDocumentSnapshot<InboxItem>[] = [];
+
+      for (let i = 0; i < feedItemFollowIds.length; i += 30) {
+        const chunk = feedItemFollowIds.slice(i, i + 30);
+        const inboxItemsChunk = (
+          await db
+            .collectionGroup(SUBCOLLECTIONS.Inbox)
+            .where("itemId", "in", chunk)
+            .get()
+        ).docs as QueryDocumentSnapshot<InboxItem>[];
+        inboxItems.push(...inboxItemsChunk);
+      }
 
       if (common.balance.amount > 1)
         throw new CommonError("Cannot delete common with positive balance", {

@@ -32,6 +32,7 @@ export const createSubcommon = async (payload: CreateSubCommonPayload) => {
     gallery,
     video,
     tags,
+    spaceType,
   } = payload;
 
   const rootCommonId = (await getRootCommonForCommon(commonId))?.id;
@@ -47,7 +48,7 @@ export const createSubcommon = async (payload: CreateSubCommonPayload) => {
     gallery,
     video,
     tags,
-
+    spaceType,
     raised: { amount: 0, currency: CURRENCIES.ILS },
     balance: { amount: 0, currency: CURRENCIES.ILS },
     reservedBalance: { amount: 0, currency: CURRENCIES.ILS },
@@ -100,7 +101,7 @@ export const createSubcommon = async (payload: CreateSubCommonPayload) => {
 
   await Promise.all(
     commonMembersToAdd.map(async (uid) => {
-      await addCommonMember(common, uid, circleIds, true);
+      await addCommonMember(common, governance, uid, circleIds, true);
     })
   );
 
