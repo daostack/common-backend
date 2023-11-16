@@ -33,14 +33,17 @@ const migration = async () => {
       })
     );
     const common = commonDoc.data();
-    if (!common) {
+    if (!common?.id) {
       return;
     }
     const commonId = common.id;
     const [membersMemberships] = await Promise.all([
-      CommonMembersSubcollectionDb.getMany({
-        commonId,
-      }).then((members) => {
+      CommonMembersSubcollectionDb.getMany(
+        {
+          commonId,
+        },
+        false
+      ).then((members) => {
         return Promise.all(
           members.map(async (member) => {
             const memberships = await getMembershipsWithProjectFeedObject(
