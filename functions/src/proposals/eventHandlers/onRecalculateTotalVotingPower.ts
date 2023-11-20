@@ -34,11 +34,13 @@ export const onRecalculateTotalVotingPower = async (
 
   await Promise.all(
     proposals.map(async (proposal) => {
-      const newTotal = await calculateTotalMembersWithVotingRights(
-        proposal,
-        proposal.data.args.commonId,
-        commonMembers
-      );
+      const membersWithVotingRight =
+        await calculateTotalMembersWithVotingRights(
+          proposal,
+          proposal.data.args.commonId,
+          commonMembers
+        );
+      const newTotal = membersWithVotingRight.length;
       return await db.runTransaction(async (transaction) => {
         const dbConfig = {
           type: DbOperationType.Transaction,
