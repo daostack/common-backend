@@ -8,7 +8,7 @@ import { processVote } from "../votes/processVote";
 import { calculateTotalMembersWithVotingRights } from "./calculateTotalMembersWithVotingRights";
 
 export const calculateProposalVotes = async (proposal: Proposal) => {
-  const [governance, votes, allMembers, totalMembersWithVotingRight] =
+  const [governance, votes, allMembers, membersWithVotingRight] =
     await Promise.all([
       governanceDb.get({ commonId: proposal.data.args.commonId }, true),
       votesSubcollectionDb.getMany({ proposalId: proposal.id }, false),
@@ -21,6 +21,8 @@ export const calculateProposalVotes = async (proposal: Proposal) => {
         proposal.data.args.commonId
       ),
     ]);
+
+  const totalMembersWithVotingRight = membersWithVotingRight.length;
 
   let safeCalculatedVotes: CalculatedVotes = {
     circles: {},
@@ -39,15 +41,13 @@ export const calculateProposalVotes = async (proposal: Proposal) => {
 
   for (const vote of votes) {
     if (!vote.outcome) continue;
-    const commonMember = allMembers.find(
+    const commonMember = membersWithVotingRight.find(
       (member) => member.userId === vote.voterId
     );
-    if (!commonMember)
-      throw new CommonError("Common member not found", {
-        userId: vote.voterId,
-        commonId: proposal.data.args.commonId,
-      });
-    votedMembers.add(vote.voterId);
+
+    if (!commonMember) {
+      continue;
+    }
 
     const circlesData = generateCirclesDataForCommonMember(
       governance.circles,
@@ -60,6 +60,8 @@ export const calculateProposalVotes = async (proposal: Proposal) => {
       proposalVotes: safeCalculatedVotes,
       voteOutcome: vote.outcome,
     }) as CalculatedVotes;
+
+    votedMembers.add(vote.voterId);
   }
 
   const notVotedMembers = new Set<string>();

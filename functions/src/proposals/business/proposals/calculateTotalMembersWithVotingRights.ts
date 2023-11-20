@@ -76,20 +76,19 @@ export const calculateTotalMembersWithVotingRights = async (
     proposalWeights = proposalDefinition.global.weights;
   }
 
-  return commonMembersRef.reduce(
-    (accumulated: number, commonMember: CommonMember) => {
-      const circlesData = generateCirclesDataForCommonMember(
-        governance.circles,
-        commonMember.circleIds
-      );
-      if (
-        proposalWeights.find(
-          ({ circles }) => circlesData.circles.bin & circles.bin
-        )
+  return commonMembersRef.reduce((accumulated, commonMember: CommonMember) => {
+    const circlesData = generateCirclesDataForCommonMember(
+      governance.circles,
+      commonMember.circleIds
+    );
+    if (
+      proposalWeights.find(
+        ({ circles }) => circlesData.circles.bin & circles.bin
       )
-        return accumulated + 1;
+    ) {
+      accumulated.push(commonMember);
       return accumulated;
-    },
-    0
-  );
+    }
+    return accumulated;
+  }, [] as CommonMember[]);
 };

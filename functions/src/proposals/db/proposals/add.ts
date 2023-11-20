@@ -35,14 +35,13 @@ export const addProposal = async (
 ) => {
   const id = v4();
   const commonId = proposal.data.args.commonId;
-  const totalMembersWithVotingRight =
-    await calculateTotalMembersWithVotingRights(
-      proposal,
-      commonId,
-      undefined,
-      dbConfig
-    );
-
+  const membersWithVotingRight = await calculateTotalMembersWithVotingRights(
+    proposal,
+    commonId,
+    undefined,
+    dbConfig
+  );
+  const totalMembersWithVotingRight = membersWithVotingRight.length;
   const circleVisibility =
     proposal.data.args.circleVisibilityByCommon?.[commonId];
   if (!circleVisibility) {
