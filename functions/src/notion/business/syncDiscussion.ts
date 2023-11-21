@@ -3,13 +3,14 @@ import { Client } from "@notionhq/client";
 import { commonNotionIntegrationDb } from "../../commons/db/commonNotionIntegration";
 import { commonNotionIntegrationSecretDb } from "../../commons/db/commonNotionIntegrationSecret";
 import { Common, Discussion, NotionSyncLog } from "../../shared/interfaces";
-import { TransactionManagerOperationConfig } from "../../util";
+import { TransactionManagerOperationConfig, updateOperation } from "../../util";
 import { env } from "../../shared/configs";
 import type { CreatePageParameters } from "@notionhq/client/build/src/api-endpoints";
 import { notionSyncLogDb } from "../db";
 import { v4 } from "uuid";
 import { Timestamp } from "firebase-admin/firestore";
 import { richTextToPlainText } from "../../discussion/business/discussionMessage/utils/textExtractor";
+import { discussionCollection } from "../../discussion/db/discussion/discussionCollection";
 
 export const syncDiscussionToNotion = async (
   {
@@ -110,6 +111,12 @@ export const syncDiscussionToNotion = async (
         properties,
       });
       notionPageId = pageResponse.id;
+      await updateOperation(dbConfig, discussionCollection.doc(discussion.id), {
+        notion: {
+          pageId: notionPageId,
+          disabled: false,
+        },
+      });
     }
 
     status = "success";

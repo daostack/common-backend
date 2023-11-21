@@ -2,7 +2,6 @@ import { generateCirclesDataForCommonMember } from "../../../commons/business/ge
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers";
 import { governanceDb } from "../../../governance/db";
 import { CalculatedVotes, Proposal } from "../../../shared/interfaces";
-import { CommonError } from "../../../util";
 import { votesSubcollectionDb } from "../../db/votes";
 import { processVote } from "../votes/processVote";
 import { calculateTotalMembersWithVotingRights } from "./calculateTotalMembersWithVotingRights";

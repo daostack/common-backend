@@ -12,6 +12,7 @@ type UpdateDiscussionPayload = Partial<
     | "title"
     | "message"
     | "messageCount"
+    | "notion"
   >
 >;
 

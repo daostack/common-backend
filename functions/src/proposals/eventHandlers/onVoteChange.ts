@@ -1,17 +1,20 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { commonsDb } from "../../commons/db/common";
 import { CommonMembersSubcollectionDb } from "../../commons/db/commonMembers";
-import { db } from "../../settings";
 import { EVENT_TYPES, PROPOSAL_STATE } from "../../shared/enums";
 import { IEvent, CalculatedVotes } from "../../shared/interfaces";
 import { CommonError } from "../../util/errors";
 import { processVote } from "../business";
 import { proposalsDb } from "../db/proposals";
-import { votesSubcollectionDb } from "../db/votes";
 import { generateCirclesDataForCommonMember } from "../../commons/business/generateCirclesDataForCommonMember";
 import { governanceDb } from "../../governance/db";
 import { commonFeedDb } from "../../commons/db/commonFeed";
-import { DbOperationType } from "../../util";
+import {
+  DbOperationType,
+  getOperation,
+  runManagerTransaction,
+} from "../../util";
+import { VotesSubcollection } from "../db/votes/VotesSubcollection";
 
 /**
  * A vote that is not included in the proposal votes calculation was added.
@@ -24,10 +27,10 @@ export const onVoteChange = async (
     const [voteId, proposalId] = event.objectIds;
 
     try {
-      await db.runTransaction(async (transaction) => {
+      await runManagerTransaction(async (manager) => {
         const dbConfig = {
-          type: DbOperationType.Transaction,
-          transaction,
+          type: DbOperationType.TransactionManager,
+          manager,
         } as const;
 
         const proposal = await proposalsDb.get(proposalId, true, dbConfig);
@@ -38,10 +41,16 @@ export const onVoteChange = async (
             { voteId, proposalId }
           );
 
-        const vote = await votesSubcollectionDb.transactional.get(
-          { transaction, proposalId, voteId },
-          true
-        );
+        const vote = (
+          await getOperation(
+            dbConfig,
+            VotesSubcollection(proposalId).doc(voteId)
+          )
+        ).data();
+        if (!vote) {
+          throw new CommonError("Vote not found", { voteId, proposalId });
+        }
+
         const common = await commonsDb.get(
           proposal.data.args.commonId,
           true,
@@ -98,7 +107,8 @@ export const onVoteChange = async (
             { updatedAt: proposalUpdate.updatedAt },
             proposal.id,
             proposal.data.args.commonId,
-            false
+            false,
+            dbConfig
           );
 
           await commonsDb.update(
@@ -106,11 +116,13 @@ export const onVoteChange = async (
               lastActivity: proposalUpdate.updatedAt,
             },
             proposal.data.args.commonId,
-            true
+            true,
+            dbConfig
           );
-        } catch (e) {
+        } catch (e: any) {
           logger.notice("could not update common feed object on vote update", {
-            proposal,
+            proposalId: proposal.id,
+            error: e.message,
           });
         }
       });
