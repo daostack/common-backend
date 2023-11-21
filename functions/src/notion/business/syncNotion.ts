@@ -62,7 +62,8 @@ async function processSyncWithLease(
 
 async function completeSyncLease(
   integrationRef: DocumentReference<CommonNotionIntegration>,
-  status: "success" | "error"
+  status: "success" | "error",
+  didSync?: boolean
 ) {
   return db.runTransaction(async (transaction) => {
     const integrationDoc = await transaction.get(integrationRef);
@@ -80,7 +81,8 @@ async function completeSyncLease(
 
     transaction.update(integrationRef, {
       syncLease: FieldValue.delete(),
-      lastSuccessfulSyncAt: status === "success" ? Timestamp.now() : undefined,
+      lastSuccessfulSyncAt:
+        status === "success" && didSync ? Timestamp.now() : undefined,
     });
   });
 }
@@ -98,15 +100,35 @@ export async function syncNotionDb(commonId: string) {
     const notion = new Client({
       auth: integrationSecret.token,
     });
+    const now = Timestamp.now();
+    let notionAfter = integration.lastSuccessfulSyncAt?.toDate();
+    if (notionAfter) {
+      // Remove seconds and milliseconds
+      notionAfter = new Date(
+        notionAfter.getFullYear(),
+        notionAfter.getMonth(),
+        notionAfter.getDate(),
+        notionAfter.getHours(),
+        notionAfter.getMinutes()
+      );
+      // remove 1 second
+      notionAfter.setSeconds(notionAfter.getSeconds() - 1);
+    }
+    let didSync = false;
     for await (const result of iteratePaginatedAPI(notion.databases.query, {
       filter: {
         timestamp: "last_edited_time",
         last_edited_time: {
-          after: new Date(0).toISOString(),
+          after:
+            integration.lastSuccessfulSyncAt?.toDate().toISOString() ||
+            new Date(0).toISOString(),
         },
       },
       database_id: integration.databaseId,
     })) {
+      if (!didSync) {
+        didSync = true;
+      }
       if (result.object === "database" || !isFullPage(result)) {
         continue;
       }
@@ -159,7 +181,6 @@ export async function syncNotionDb(commonId: string) {
           }
         }
 
-        const now = Timestamp.now();
         const incomingSync: NotionSyncLog["incomingSync"] = {
           status,
           error: resultError,
@@ -199,7 +220,7 @@ export async function syncNotionDb(commonId: string) {
         }
       });
     }
-    await completeSyncLease(integrationRef, "success");
+    await completeSyncLease(integrationRef, "success", didSync);
   } catch (error: any) {
     logger.error("Error completing sync", { message: error.message });
     await completeSyncLease(integrationRef, "error");
