@@ -30,17 +30,15 @@ export const getRefreshToken = async (
       try {
         const response = await axios.post(
           "https://oauth2.googleapis.com/token",
-          new URLSearchParams(
-            Object.entries({
-              code: validatedData.authCode,
-              client_id: googleClientId,
-              client_secret: googleClientSecret,
-              grant_type: "authorization_code",
-            })
-          ),
+          {
+            code: validatedData.authCode,
+            client_id: googleClientId,
+            client_secret: googleClientSecret,
+            grant_type: "authorization_code",
+          },
           {
             headers: {
-              "Content-Type": "application/x-www-form-urlencoded",
+              "content-type": "application/x-www-form-urlencoded",
             },
           }
         );
@@ -56,8 +54,11 @@ export const getRefreshToken = async (
         });
 
         return { refreshToken: result.refresh_token };
-      } catch (error) {
-        logger.error(error);
+      } catch (error: any) {
+        logger.error("Error getting refresh token", {
+          response: error?.response?.data,
+          error,
+        });
         throw new UnauthorizedError();
       }
     },
