@@ -46,7 +46,9 @@ export const getRefreshToken = async (
         const result = response.data;
 
         if (isNil(result.refresh_token)) {
-          throw new CommonError("refresh_token not found");
+          throw new CommonError("refresh_token not found", {
+            result,
+          });
         }
 
         await userDb.update(validatedData.userId, {
@@ -58,6 +60,7 @@ export const getRefreshToken = async (
         logger.error("Error getting refresh token", {
           response: error?.response?.data,
           error,
+          errorMessage: error?.message,
         });
         throw new UnauthorizedError();
       }
