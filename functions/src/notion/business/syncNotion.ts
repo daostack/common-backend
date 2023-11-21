@@ -44,7 +44,11 @@ async function processSyncWithLease(
       throw new Error("Integration does not exist");
     }
 
-    if (data.syncLease && Timestamp.now() < data.syncLease.expiresAt) {
+    let leaseExpiresAt = data.syncLease?.expiresAt;
+    if (typeof leaseExpiresAt === "number") {
+      leaseExpiresAt = Timestamp.fromMillis(leaseExpiresAt);
+    }
+    if (leaseExpiresAt && Timestamp.now() < leaseExpiresAt) {
       throw new Error("Lease already taken, try later.");
     } else if (data.syncLease?.status === "success") {
       throw new Error("Lease already completed");
@@ -52,7 +56,9 @@ async function processSyncWithLease(
 
     transaction.update(integrationRef, {
       "syncLease.status": "pending",
-      "syncLease.expiresAt": Timestamp.now().toMillis() + LEASE_TIME,
+      "syncLease.expiresAt": Timestamp.fromDate(
+        new Date(Date.now() + LEASE_TIME)
+      ),
       "syncLease.attempts": (data.syncLease?.attempts || 0) + 1,
     });
 

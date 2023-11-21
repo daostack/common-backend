@@ -13,15 +13,18 @@ export async function processEventWithLease(eventRef: DocumentReference) {
     }
 
     const data = eventDoc.data() as IEvent;
-
-    if (data.lease && Timestamp.now() < data.lease.expiresAt) {
+    let leaseExpiresAt = data.lease?.expiresAt;
+    if (typeof leaseExpiresAt === "number") {
+      leaseExpiresAt = Timestamp.fromMillis(leaseExpiresAt);
+    }
+    if (leaseExpiresAt && Timestamp.now() < leaseExpiresAt) {
       throw new Error("Lease already taken, try later.");
     } else if (data.lease?.status === "success") {
       throw new Error("Lease already completed");
     }
 
     transaction.update(eventRef, {
-      "lease.expiresAt": Timestamp.now().toMillis() + LEASE_TIME,
+      "lease.expiresAt": Timestamp.fromDate(new Date(Date.now() + LEASE_TIME)),
       "lease.attempts": (data.lease?.attempts || 0) + 1,
     });
 
