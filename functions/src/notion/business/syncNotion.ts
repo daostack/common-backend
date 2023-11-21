@@ -31,7 +31,7 @@ import { RichText as CommonRichText } from "../../discussion/business/discussion
 import { userDb } from "../../users/db";
 import { isCommonMember } from "../../commons/business";
 
-const LEASE_TIME = 1000 * 60 * 2; // 2 minutes
+const LEASE_TIME = 1000 * 60 * 10; // 10 minutes
 
 async function processSyncWithLease(
   integrationRef: DocumentReference<CommonNotionIntegration>
