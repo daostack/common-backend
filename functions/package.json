@@ -59,6 +59,7 @@
     "json2csv": "^5.0.7",
     "jszip": "^3.10.1",
     "lodash": "^4.17.21",
+    "p-limit": "3.1.0",
     "pino": "^8.14.1",
     "pino-pretty": "^10.2.0",
     "redlock": "^5.0.0-beta.2",
