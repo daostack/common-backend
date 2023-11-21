@@ -4,8 +4,8 @@ import { CommonError, UnauthorizedError } from "../../util";
 import { object, string } from "yup";
 import { userDb } from "../db";
 import { isNil } from "lodash";
-import { OAuth2Client } from "google-auth-library";
 import { getSecret } from "../../settings";
+import axios from "axios";
 
 export const getRefreshToken = async (
   req: Request,
@@ -28,21 +28,34 @@ export const getRefreshToken = async (
       const googleClientSecret = await getSecret("GOOGLE_SIGNIN_CLIENT_SECRET");
 
       try {
-        const oAuth2Client = new OAuth2Client(
-          googleClientId,
-          googleClientSecret
+        const response = await axios.post(
+          "https://oauth2.googleapis.com/token",
+          new URLSearchParams(
+            Object.entries({
+              code: validatedData.authCode,
+              client_id: googleClientId,
+              client_secret: googleClientSecret,
+              grant_type: "authorization_code",
+            })
+          ),
+          {
+            headers: {
+              "Content-Type": "application/x-www-form-urlencoded",
+            },
+          }
         );
-        const { tokens } = await oAuth2Client.getToken(validatedData.authCode);
 
-        if (isNil(tokens.refresh_token)) {
+        const result = response.data;
+
+        if (isNil(result.refresh_token)) {
           throw new CommonError("refresh_token not found");
         }
 
         await userDb.update(validatedData.userId, {
-          refreshToken: tokens.refresh_token,
+          refreshToken: result.refresh_token,
         });
 
-        return { refreshToken: tokens.refresh_token };
+        return { refreshToken: result.refresh_token };
       } catch (error) {
         logger.error(error);
         throw new UnauthorizedError();
