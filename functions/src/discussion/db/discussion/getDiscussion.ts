@@ -34,6 +34,7 @@ async function getDiscussion(
     throw new NotFoundError(discussionId, "discussion");
   }
 
+  if (discussion?.isDeleted) return undefined;
   return discussion;
 }
 
