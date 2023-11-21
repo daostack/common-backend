@@ -168,10 +168,6 @@ export class TransactionManager {
     const onFirestore = this.transaction
       ? await this.transaction.get(documentRef)
       : await documentRef.get();
-    logger.info(`get ${documentRef.path}`, {
-      cached,
-      onFirestore,
-    });
     let mergedData: T | undefined;
     let exists: boolean;
     if (cached.result === DeletedDoc) {
