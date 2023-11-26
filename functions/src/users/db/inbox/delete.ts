@@ -21,12 +21,13 @@ export const deleteInboxDocument = async (
     throw new NotFoundError(inboxDoc.id, inboxDoc.ref.parent.path);
   }
   await deleteOperation(dbConfig, inboxDoc.ref);
-  const userId = inboxDoc.ref.parent.id;
+  const userId = inboxDoc.ref.parent.parent?.id;
+  if (!userId) {
+    throw new NotFoundError(inboxDoc.id, inboxDoc.ref.parent.parent?.path);
+  }
   await deleteOperation(
     dbConfig,
-    InboxItemsIndexSubcollection(userId).doc(
-      getUniqueIndexId(inbox.type, inbox.itemId)
-    )
+    InboxItemsIndexSubcollection(userId).doc(getUniqueIndexId(inbox))
   );
   return inboxDoc;
 };

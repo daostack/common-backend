@@ -9,9 +9,14 @@ import { createSystemMessagesOnCommonMemberAdded } from "../business/createSyste
 import { autoJoinChildrenCircles } from "../business/autoJoinChildrenCircles";
 import { commonsDb } from "../db/common";
 import { governanceDb } from "../../governance/db";
-import { DbOperationType, runManagerTransaction } from "../../util";
+import {
+  AlreadyExistsError,
+  DbOperationType,
+  runManagerTransaction,
+} from "../../util";
 import { follow } from "../services/follow";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
+import { extractFeedItemDataForInbox } from "../../users/business/feedItemInbox";
 
 export const onCommonMemberAdded = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.COMMON_MEMBER_ADDED }
@@ -87,15 +92,22 @@ async function followGeneralDiscussion(commonId: string, userId: string) {
         userId,
         dbConfig
       );
-      await inboxItemDb.add(
-        {
-          type: "FeedItemFollow",
-          itemId: follow.id,
-          userId,
-          updatedAt: feedItem.updatedAt,
-        },
-        dbConfig
-      );
+      try {
+        await inboxItemDb.add(
+          {
+            type: "FeedItemFollow",
+            itemId: follow.id,
+            userId,
+            updatedAt: feedItem.updatedAt,
+            ...extractFeedItemDataForInbox(feedItem),
+          },
+          dbConfig
+        );
+      } catch (error) {
+        if (!(error instanceof AlreadyExistsError)) {
+          throw error;
+        }
+      }
     });
   }
 }

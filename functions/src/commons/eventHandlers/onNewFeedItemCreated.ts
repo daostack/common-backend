@@ -6,12 +6,14 @@ import { commonFeedDb } from "../db/commonFeed";
 import { inboxItemDb } from "../../users/db/inbox";
 import { createSystemMessagesOnFeedItemCreated } from "../business/createSystemMessagesOnFeedItemCreated";
 import {
+  AlreadyExistsError,
   DbOperationType,
   runManagerTransaction,
   whereOperation,
 } from "../../util";
 import { CommonMembersSubcollection } from "../db/commonMembers/CommonMembersSubcollection";
 import { commonsDb } from "../db/common";
+import { extractFeedItemDataForInbox } from "../../users/business/feedItemInbox";
 
 export const onNewFeedItemCreated = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.NEW_FEED_ITEM_CREATED }
@@ -79,15 +81,22 @@ async function createFollows(
           );
         }
 
-        await inboxItemDb.add(
-          {
-            type: "FeedItemFollow",
-            itemId: follow.id,
-            userId,
-            updatedAt: feedItem.updatedAt,
-          },
-          dbConfig
-        );
+        try {
+          await inboxItemDb.add(
+            {
+              type: "FeedItemFollow",
+              itemId: follow.id,
+              userId,
+              updatedAt: feedItem.updatedAt,
+              ...extractFeedItemDataForInbox(feedItem),
+            },
+            dbConfig
+          );
+        } catch (error) {
+          if (!(error instanceof AlreadyExistsError)) {
+            throw error;
+          }
+        }
       })
     );
   });

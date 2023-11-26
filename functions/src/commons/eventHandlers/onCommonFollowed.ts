@@ -13,6 +13,7 @@ import {
 import { inboxItemDb } from "../../users/db/inbox";
 import { FeedItemFollowsSubcollection } from "../../users/db/feedItemFollows/FeedItemFollowsSubcollection";
 import { commonsDb } from "../db/common";
+import { extractFeedItemDataForInbox } from "../../users/business/feedItemInbox";
 
 export const onCommonFollowed = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.USER_FOLLOWED_COMMON }
@@ -57,13 +58,14 @@ async function followFeedItemsForInbox(
       if (existingFollowedItemsIds.has(feedItem.id)) return;
       const feedItemData = feedItem.data();
       try {
+        const feedObjectType = feedItemData.data.type;
         const follow = await feedItemFollowsDb.add(
           {
             pushSubscribed: true,
             emailSubscribed: true,
             feedItemId: feedItem.id,
             commonId,
-            type: feedItemData.data.type,
+            type: feedObjectType,
           },
           userId,
           dbConfig
@@ -74,6 +76,7 @@ async function followFeedItemsForInbox(
             itemId: follow.id,
             userId,
             updatedAt: feedItemData.updatedAt,
+            ...extractFeedItemDataForInbox(feedItemData),
           },
           dbConfig
         );

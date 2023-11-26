@@ -9,7 +9,12 @@ import { feedItemFollowsDb } from "../../../users/db/feedItemFollows";
 import { discussionDb } from "../../db";
 import { getInboxCounter } from "../../../users/business/getInboxCounter";
 import { userDb } from "../../../users/db";
-import { DbOperationType, runManagerTransaction } from "../../../util";
+import {
+  AlreadyExistsError,
+  DbOperationType,
+  runManagerTransaction,
+} from "../../../util";
+import { extractFeedItemDataForInbox } from "../../../users/business/feedItemInbox";
 
 export const setFollowForMessageUsers = async (
   discussionMessage: DiscussionMessage
@@ -54,15 +59,22 @@ export const setFollowForMessageUsers = async (
             dbConfig
           );
 
-          await inboxItemDb.add(
-            {
-              type: "FeedItemFollow",
-              itemId: follow.id,
-              userId,
-              updatedAt: feedObject.updatedAt,
-            },
-            dbConfig
-          );
+          try {
+            await inboxItemDb.add(
+              {
+                type: "FeedItemFollow",
+                itemId: follow.id,
+                userId,
+                updatedAt: feedObject.updatedAt,
+                ...extractFeedItemDataForInbox(feedObject),
+              },
+              dbConfig
+            );
+          } catch (error) {
+            if (!(error instanceof AlreadyExistsError)) {
+              throw error;
+            }
+          }
         });
 
         await userDb.update(userId, {

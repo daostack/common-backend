@@ -4,7 +4,6 @@ import {
   InboxItemsIndexSubcollection,
   InboxItemsSubcollection,
 } from "./InboxCollection";
-import { Timestamp } from "firebase-admin/firestore";
 import {
   AlreadyExistsError,
   AnyTransactionOperationConfig,
@@ -12,22 +11,16 @@ import {
   getOperation,
   setOperation,
 } from "../../../util";
-
-type AddInboxParams = {
-  itemId: string;
-  userId: string;
-  type: InboxItem["type"];
-  updatedAt: Timestamp;
-};
+import { getUniqueIndexId } from "./constraints";
 
 export const add = async (
-  { itemId, userId, type, updatedAt }: AddInboxParams,
+  { userId, ...doc }: InboxItem & { userId: string },
   dbConfig: AnyTransactionOperationConfig
 ) => {
-  if (!itemId) {
-    throw new ArgumentError("itemId", itemId);
+  if (!doc.itemId) {
+    throw new ArgumentError("itemId", doc.itemId);
   }
-  const uniqueKey = `${type}_${itemId}`;
+  const uniqueKey = getUniqueIndexId(doc);
 
   const existingInboxItemIndex = await getOperation(
     dbConfig,
@@ -39,11 +32,7 @@ export const add = async (
   }
 
   const docId = v4();
-  const inboxItem: InboxItem = {
-    itemId,
-    type,
-    updatedAt,
-  };
+  const inboxItem: InboxItem = doc;
 
   await setOperation(
     dbConfig,

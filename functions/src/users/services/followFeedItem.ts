@@ -1,13 +1,19 @@
 import { InferType } from "yup";
-import { FeedObjectTypes } from "../../shared/interfaces";
+import { Discussion, FeedObjectTypes } from "../../shared/interfaces";
 import { followFeedItemRequest } from "../controllers/followFeedItem";
 import { feedItemFollowsDb } from "../db/feedItemFollows";
 import { inboxItemDb } from "../db/inbox";
-import { AlreadyExistsError, CommonError } from "../../util/errors";
+import {
+  AlreadyExistsError,
+  CommonError,
+  NotFoundError,
+} from "../../util/errors";
 import { commonFeedDb } from "../../commons/db/commonFeed";
 import { getInboxCounter } from "../business/getInboxCounter";
 import { userDb } from "../db";
 import { DbOperationType, runManagerTransaction } from "../../util";
+import { extractFeedItemDataForInbox } from "../business/feedItemInbox";
+import { discussionDb } from "../../discussion/db";
 
 export const followFeedItem = async (
   payload: InferType<typeof followFeedItemRequest> & { type: FeedObjectTypes }
@@ -50,15 +56,22 @@ export const followFeedItem = async (
         dbConfig
       );
 
-      await inboxItemDb.add(
-        {
-          type: "FeedItemFollow",
-          itemId: follow.id,
-          userId,
-          updatedAt: feedItem.updatedAt,
-        },
-        dbConfig
-      );
+      try {
+        await inboxItemDb.add(
+          {
+            type: "FeedItemFollow",
+            itemId: follow.id,
+            userId,
+            updatedAt: feedItem.updatedAt,
+            ...extractFeedItemDataForInbox(feedItem),
+          },
+          dbConfig
+        );
+      } catch (err) {
+        if (!(err instanceof AlreadyExistsError)) {
+          throw err;
+        }
+      }
 
       return follow;
     }).catch((err) => {
@@ -80,12 +93,67 @@ export const followFeedItem = async (
         type: DbOperationType.TransactionManager,
       } as const;
 
-      const deletedFollow = await feedItemFollowsDb.delete(
+      const feedItem = await commonFeedDb.getByObjectId(
         feedItemId,
-        userId,
-        dbConfig
+        commonId,
+        true
       );
-      await inboxItemDb.delete(userId, deletedFollow.id, dbConfig);
+      let discussion: Discussion | undefined;
+      if (feedItem.data.type === FeedObjectTypes.Discussion) {
+        discussion = await discussionDb.unsafe_getDiscussion(
+          feedItem.data.id,
+          false,
+          dbConfig
+        );
+      } else if (feedItem.data.type === FeedObjectTypes.Proposal) {
+        if (feedItem.data.discussionId) {
+          discussion = await discussionDb.unsafe_getDiscussion(
+            feedItem.data.discussionId,
+            false,
+            dbConfig
+          );
+        }
+      }
+
+      // Find all feed items that may be linked to a discussion
+      const feedItemIds = new Set([feedItemId]);
+      const discussionId = discussion?.id;
+      if (discussionId && discussion?.linkedCommonIds) {
+        await Promise.all(
+          [discussion.commonId, ...discussion.linkedCommonIds].map(
+            async (_commonId) => {
+              if (_commonId === commonId) {
+                return;
+              }
+              const feedItem = await commonFeedDb.get(
+                { id: discussionId, commonId: _commonId },
+                false,
+                dbConfig
+              );
+              if (feedItem) {
+                feedItemIds.add(feedItem.id);
+              }
+            }
+          )
+        );
+      }
+
+      await Promise.all(
+        [...feedItemIds].map(async (feedItemId) => {
+          try {
+            const deletedFollow = await feedItemFollowsDb.delete(
+              feedItemId,
+              userId,
+              dbConfig
+            );
+            await inboxItemDb.delete(userId, deletedFollow.id, dbConfig);
+          } catch (err) {
+            if (!(err instanceof NotFoundError)) {
+              throw err;
+            }
+          }
+        })
+      );
     });
     await userDb.update(userId, {
       inboxCounter: await getInboxCounter(userId),

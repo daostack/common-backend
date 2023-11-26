@@ -4,7 +4,12 @@ import { commonFeedDb } from "../../../commons/db/commonFeed";
 import { FeedObjectTypes, Proposal } from "../../../shared/interfaces";
 import { feedItemFollowsDb } from "../../../users/db/feedItemFollows";
 import { getAllEligableVotersForProposal } from "../../services/votes/getAllEligableVotersAndVotes";
-import { DbOperationType, runManagerTransaction } from "../../../util";
+import {
+  AlreadyExistsError,
+  DbOperationType,
+  runManagerTransaction,
+} from "../../../util";
+import { extractFeedItemDataForInbox } from "../../../users/business/feedItemInbox";
 
 export const setFollowForEligableVoters = async (proposal: Proposal) => {
   const {
@@ -52,11 +57,13 @@ export const setFollowForEligableVoters = async (proposal: Proposal) => {
               itemId: follow.id,
               userId,
               updatedAt: proposalFeedObject.updatedAt,
+              ...extractFeedItemDataForInbox(proposalFeedObject),
             },
             dbConfig
           );
         });
       } catch (err) {
+        if (err instanceof AlreadyExistsError) return;
         logger.error("setFollowForEligableVoters", { err, proposal });
       }
     })

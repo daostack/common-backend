@@ -5,6 +5,7 @@ import {
   DbOperationConfig,
   DbOperationType,
   getOperation,
+  whereOperation,
 } from "../../../util";
 
 async function getDiscussion(
@@ -38,16 +39,20 @@ async function getDiscussion(
   return discussion;
 }
 
-async function unsafe_getDiscussion(discussionId: string, throws: boolean) {
+async function unsafe_getDiscussion(
+  discussionId: string,
+  throws: boolean,
+  dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
+) {
   if (!discussionId) throw new ArgumentError("discussionId", discussionId);
 
-  const discussion = await discussionCollection
-    .where("id", "==", discussionId)
-    .get()
-    .then((querySnapshot) => {
-      if (querySnapshot.empty) return null;
-      else return querySnapshot.docs[0];
-    });
+  const discussion = await whereOperation(
+    dbConfig,
+    discussionCollection.where("id", "==", discussionId)
+  ).then((querySnapshot) => {
+    if (querySnapshot.empty) return null;
+    else return querySnapshot.docs[0];
+  });
 
   if (throws === true && discussion === null) {
     throw new NotFoundError(discussionId, "discussion");

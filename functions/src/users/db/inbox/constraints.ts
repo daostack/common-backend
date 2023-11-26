@@ -1,4 +1,15 @@
-import { InboxItem } from "../../../shared/interfaces";
+import { FeedObjectTypes, InboxItem } from "../../../shared/interfaces";
 
-export const getUniqueIndexId = (type: InboxItem["type"], itemId: string) =>
-  `${type}_${itemId}`;
+export const getUniqueIndexId = (doc: InboxItem) => {
+  if (doc.type === "FeedItemFollow") {
+    if (doc.feedItemType === FeedObjectTypes.Discussion) {
+      return `${doc.type}_${doc.feedItemType}_${doc.discussionId}`;
+    } else if (doc.feedItemType === FeedObjectTypes.Proposal) {
+      if (doc.discussionId !== null) {
+        return `${doc.type}_${FeedObjectTypes.Discussion}_${doc.discussionId}`;
+      }
+      return `${doc.type}_${doc.feedItemType}_${doc.proposalId}`;
+    }
+  }
+  return `${doc.type}_${doc.itemId}`;
+};
