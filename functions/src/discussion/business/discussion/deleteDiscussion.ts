@@ -1,4 +1,6 @@
+import { getDiscussionFeedItems } from "../../../commons/business/getFeedItems";
 import { commonFeedDb } from "../../../commons/db/commonFeed";
+import { CommonFeedSubcollection } from "../../../commons/db/commonFeed/CommonFeedSubcollection";
 import { proposalsDb } from "../../../proposals/db/proposals";
 import { ACTIONS, PROPOSAL_STATE } from "../../../shared/enums";
 import {
@@ -7,13 +9,15 @@ import {
   Governance,
 } from "../../../shared/interfaces";
 import { hasPermission } from "../../../users/business";
+import { DbOperationConfig } from "../../../util";
 import { CommonError } from "../../../util/errors";
 import { discussionDb } from "../../db";
 
 export const deleteDiscussion = async (
   discussion: Discussion,
   governance: Governance,
-  commonMember: CommonMember
+  commonMember: CommonMember,
+  dbConfig: DbOperationConfig
 ) => {
   if (discussion.predefinedType) {
     throw new CommonError("Cannot delete predefined discussion", {
@@ -44,7 +48,11 @@ export const deleteDiscussion = async (
       );
     }
 
-    const proposal = await proposalsDb.get(discussion.proposalId, true);
+    const proposal = await proposalsDb.get(
+      discussion.proposalId,
+      true,
+      dbConfig
+    );
     if (
       proposal.state !== PROPOSAL_STATE.DISCUSSION &&
       proposal.state !== PROPOSAL_STATE.VOTING
@@ -58,10 +66,14 @@ export const deleteDiscussion = async (
     }
   }
 
+  const commonFeedObjects = await getDiscussionFeedItems(discussion, dbConfig);
+
   await Promise.all([
-    commonFeedDb.delete(
-      discussion.proposalId || discussion.id,
-      discussion.commonId
+    ...commonFeedObjects.map(([commonFeedObject, commonId]) =>
+      commonFeedDb.deleteDocument(
+        CommonFeedSubcollection(commonId).doc(commonFeedObject.id),
+        dbConfig
+      )
     ),
     discussionDb.deleteDiscussion(discussion.id),
   ]);

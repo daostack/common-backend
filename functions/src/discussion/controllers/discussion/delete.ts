@@ -1,4 +1,10 @@
-import { UnauthorizedError, responseExecutor } from "../../../util";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  UnauthorizedError,
+  responseExecutor,
+  runManagerTransaction,
+} from "../../../util";
 import { NextFunction, Request, Response } from "express";
 import { discussionDb } from "../../db";
 import { deleteDiscussion } from "../../business/discussion/deleteDiscussion";
@@ -27,7 +33,13 @@ export const deleteDiscussionController = async (
         ),
       ]);
 
-      await deleteDiscussion(discussion, governance, commonMember);
+      await runManagerTransaction(async (manager) => {
+        const dbConfig: DbOperationConfig = {
+          manager,
+          type: DbOperationType.TransactionManager,
+        };
+        await deleteDiscussion(discussion, governance, commonMember, dbConfig);
+      });
     },
     {
       req,

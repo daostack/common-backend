@@ -1,5 +1,6 @@
+import { DocumentReference } from "firebase-admin/firestore";
 import { EVENT_TYPES } from "../../../shared/enums";
-import { FeedObjectTypes } from "../../../shared/interfaces";
+import { CommonFeedObject, FeedObjectTypes } from "../../../shared/interfaces";
 import { NotFoundError } from "../../../util";
 import {
   DbOperationConfig,
@@ -9,6 +10,31 @@ import {
   whereOperation,
 } from "../../../util/db";
 import { CommonFeedSubcollection } from "./CommonFeedSubcollection";
+
+export const deleteCommonFeedObjectDocument = async (
+  docRef: DocumentReference<CommonFeedObject>,
+  dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
+) => {
+  const commonId = docRef.parent.parent?.id;
+  if (!commonId) {
+    throw new NotFoundError(
+      `Common feed object with id ${docRef.id} not found - parent not found`
+    );
+  }
+  await updateOperation(dbConfig, docRef, {
+    isDeleted: true,
+    deletedAt: new Date(),
+    updatedAt: new Date(),
+  });
+
+  await createEvent(
+    {
+      type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED,
+      objectIds: [commonId, docRef.id],
+    },
+    dbConfig
+  );
+};
 
 /**
  *
@@ -39,17 +65,5 @@ export const deleteCommonFeedObject = async (
     );
   }
 
-  await updateOperation(dbConfig, feedObject.ref, {
-    isDeleted: true,
-    deletedAt: new Date(),
-    updatedAt: new Date(),
-  });
-
-  await createEvent(
-    {
-      type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED,
-      objectIds: [commonId, feedObject.id],
-    },
-    dbConfig
-  );
+  await deleteCommonFeedObjectDocument(feedObject.ref, dbConfig);
 };

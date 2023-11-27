@@ -13,17 +13,20 @@ export const countDiscussionMessages = async (
     const messageCount = num(discussion.messageCount) + v;
     await discussionDb.updateDiscussion(discussionId, { messageCount });
 
-    if (discussion.commonId) {
-      try {
-        const common = await commonsDb.get(discussion.commonId, true);
-        await commonsDb.update(
-          { messageCount: num(common.messageCount) + v },
-          common.id
-        );
-      } catch (e) {
-        logger.error("error updating common messageCount", { discussion, e });
-      }
-    }
+    const commonIds = [discussion.commonId, ...discussion.linkedCommonIds];
+    await Promise.all(
+      commonIds.map(async (commonId) => {
+        try {
+          const common = await commonsDb.get(commonId, true);
+          await commonsDb.update(
+            { messageCount: num(common.messageCount) + v },
+            common.id
+          );
+        } catch (e) {
+          logger.error("error updating common messageCount", { discussion, e });
+        }
+      })
+    );
   } catch (e) {
     logger.error("Error occured on `countDiscussionMessages`", e);
   }

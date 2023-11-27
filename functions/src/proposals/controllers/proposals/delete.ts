@@ -51,6 +51,7 @@ export const deleteProposal = async (
 
       await proposalsDb.delete(proposalId);
 
+      // TODO: Linked streams. Delete all linked streams when proposals can be linked
       const commonFeedObject = await commonFeedDb.get(
         { commonId, id: proposalId },
         false
