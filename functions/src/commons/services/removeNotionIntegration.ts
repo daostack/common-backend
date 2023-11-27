@@ -1,5 +1,5 @@
 /* eslint-disable import/no-internal-modules */
-import { AnyTransactionOperationConfig, updateOperation } from "../../util";
+import { TransactionManagerOperationConfig, updateOperation } from "../../util";
 import { RemoveNotionIntegrationPayload } from "../../shared/schemas";
 import { commonNotionIntegrationDb } from "../db/commonNotionIntegration";
 import { commonsDb } from "../db/common";
@@ -10,7 +10,7 @@ import { discussionCollection } from "../../discussion/db/discussion/discussionC
 
 export const removeNotionIntegration = async (
   payload: RemoveNotionIntegrationPayload,
-  dbConfig: AnyTransactionOperationConfig
+  dbConfig: TransactionManagerOperationConfig
 ) => {
   const { commonId } = payload;
 
@@ -32,7 +32,7 @@ export const removeNotionIntegration = async (
   await Promise.all(
     discussions.map(async (discussion) => {
       await updateOperation(dbConfig, discussionCollection.doc(discussion.id), {
-        notion: FieldValue.delete(),
+        [`notionByCommon.${commonId}`]: FieldValue.delete(),
       });
     })
   );

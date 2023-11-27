@@ -52,18 +52,23 @@ export const onDiscussionUpdated = onDocumentUpdated(
       );
     }
 
-    const canSyncToNotion = !currDiscussion.notion?.disabled;
-
     if (
-      (currDiscussion.title !== prevDiscussion.title ||
-        currDiscussion.message !== prevDiscussion.message ||
-        currDiscussion.isDeleted !== prevDiscussion.isDeleted) &&
-      canSyncToNotion
+      currDiscussion.title !== prevDiscussion.title ||
+      currDiscussion.message !== prevDiscussion.message ||
+      currDiscussion.isDeleted !== prevDiscussion.isDeleted
     ) {
+      const commons = await Promise.all(
+        [currDiscussion.commonId, ...currDiscussion.linkedCommonIds].map(
+          (commonId) => commonsDb.get(commonId, false)
+        )
+      );
       promises.push(
-        commonsDb.get(currDiscussion.commonId, false).then((common) => {
+        ...commons.map(async (common) => {
           if (!common?.notion) return;
-          return runManagerTransaction(async (manager) => {
+          const canSyncToNotion =
+            !currDiscussion.notionByCommon?.[common.id]?.disabled;
+          if (!canSyncToNotion) return;
+          await runManagerTransaction(async (manager) => {
             const dbConfig: DbOperationConfig = {
               manager,
               type: DbOperationType.TransactionManager,

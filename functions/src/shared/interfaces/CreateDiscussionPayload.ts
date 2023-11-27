@@ -19,5 +19,5 @@ export interface CreateDiscussionPayload {
 
   predefinedType?: DISCUSSION_PREDEFINED_TYPES;
 
-  notion?: Discussion["notion"];
+  notion?: NonNullable<Discussion["notionByCommon"]>[string];
 }
