@@ -120,7 +120,9 @@ async function increaseFeedObjectCounts(
     discussionMessage.ownerType === DiscussionMessageOwnerType.User &&
     member.userId === discussionMessage.ownerId;
 
-  const isUserMentioned = discussionMessage.mentions?.includes(member.userId);
+  const isUserMentioned =
+    discussionMessage.mentions?.includes(member.userId) &&
+    discussionMessage.ownerType === DiscussionMessageOwnerType.User;
 
   const feedObjectUserUnique = await commonFeedObjectUserUniqueDb.get(
     commonFeedObject.id,
