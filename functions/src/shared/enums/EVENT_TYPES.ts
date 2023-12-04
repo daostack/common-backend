@@ -126,6 +126,7 @@ export enum EVENT_TYPES {
 
   USER_FOLLOWED_FEED_ITEM = "userFollowedFeedItem",
   USER_UNFOLLOWED_FEED_ITEM = "userUnfollowedFeedItem",
+
   USER_ADDED_TO_CHAT_CHANNEL = "userAddedToChatChannel",
   USER_REMOVED_FROM_CHAT_CHANNEL = "userRemovedFromChatChannel",
 

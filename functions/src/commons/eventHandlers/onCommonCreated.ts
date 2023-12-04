@@ -114,5 +114,9 @@ async function setFollowForFounder(common: Common) {
     },
     true
   );
-  return follow({ commonId: common.id, commonMember });
+  return follow({
+    commonId: common.id,
+    commonMember,
+    followMethod: "governance",
+  });
 }

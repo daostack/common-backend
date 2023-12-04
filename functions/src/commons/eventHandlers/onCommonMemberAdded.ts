@@ -1,7 +1,7 @@
 import { isNil } from "lodash";
 import { discussionCollection } from "../../discussion/db/discussion/discussionCollection";
 import { DISCUSSION_PREDEFINED_TYPES, EVENT_TYPES } from "../../shared/enums";
-import { IEvent } from "../../shared/interfaces";
+import { CommonMember, Governance, IEvent } from "../../shared/interfaces";
 import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
 import { commonFeedDb } from "../db/commonFeed";
 import { inboxItemDb } from "../../users/db/inbox";
@@ -43,11 +43,10 @@ export const onCommonMemberAdded = async (
 
   const results = await Promise.allSettled([
     followGeneralDiscussion(commonId, userId),
-    autoJoinChildrenCircles(commonId, userId),
+    followAndJoinCircles({ commonId, commonMember, governance, userId }),
     ...(!commonCircle?.autoJoin
       ? [createSystemMessagesOnCommonMemberAdded(commonId, userId)]
       : []),
-    ...(governance.autoFollow ? [follow({ commonId, commonMember })] : []),
   ]);
 
   const errors = results.filter((result) => result.status === "rejected");
@@ -57,6 +56,20 @@ export const onCommonMemberAdded = async (
     );
   }
 };
+
+async function followAndJoinCircles(args: {
+  commonId: string;
+  commonMember: CommonMember;
+  governance: Governance;
+  userId: string;
+}) {
+  const { commonId, commonMember, governance, userId } = args;
+  if (governance.autoFollow) {
+    await follow({ commonId, commonMember, followMethod: "governance" });
+  }
+
+  await autoJoinChildrenCircles(commonId, userId);
+}
 
 async function followGeneralDiscussion(commonId: string, userId: string) {
   const [generalDiscussion] = (

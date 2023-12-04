@@ -8,19 +8,14 @@ import {
   whereOperation,
 } from "./db";
 
-export async function getHierarchicalCommonMembership(
+export async function* getHierarchicalCommonMembership(
   userId: string,
   commonId: string,
   dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
 ) {
-  const groupMemberships: {
-    parentCommonId?: string;
-    childCommonId?: string;
-    commonId: string;
-    member: CommonMember;
-  }[] = [];
   let currentCommonId: string | undefined = commonId;
   let previousCommonId: string | undefined = undefined;
+
   while (currentCommonId) {
     const [common, member]: [Common | undefined, CommonMember | undefined] =
       await Promise.all([
@@ -38,21 +33,19 @@ export async function getHierarchicalCommonMembership(
       ]);
 
     if (!common) {
-      break;
+      return; // End the iteration if there's no common
     }
 
     if (member) {
-      groupMemberships.push({
+      yield {
         childCommonId: previousCommonId,
         parentCommonId: common.directParent?.commonId,
         commonId: currentCommonId,
         member,
-      });
+      };
     }
 
     previousCommonId = currentCommonId;
     currentCommonId = common.directParent?.commonId;
   }
-
-  return groupMemberships;
 }

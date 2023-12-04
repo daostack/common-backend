@@ -17,6 +17,7 @@ export const createCommonMemberFactory = ({
   joinedAt: Timestamp.now(),
   rulesAccepted: true,
   isFollowing: false,
+  followMethod: "hierarchy",
   streamsUnreadCount: 0,
   streamsUnseenCount: 0,
   allStreamsUnreadCount: 0,

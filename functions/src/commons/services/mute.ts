@@ -11,6 +11,6 @@ export const mute = async (
   dbConfig: TransactionManagerOperationConfig
 ) => {
   const { commonMember, commonId } = payload;
-  await unfollow({ commonMember, commonId }, dbConfig);
+  await unfollow({ commonMember, commonId, followMethod: "action" }, dbConfig);
   await unfollowByCommonIds(commonMember.userId, [commonId], dbConfig);
 };

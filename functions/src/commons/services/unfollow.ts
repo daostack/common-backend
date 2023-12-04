@@ -7,6 +7,7 @@ export const unfollow = async (
   payload: {
     commonId: string;
     commonMember: CommonMember;
+    followMethod: CommonMember["followMethod"];
   },
   dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
 ) => {
@@ -18,6 +19,7 @@ export const unfollow = async (
       commonId,
       update: {
         isFollowing: false,
+        followMethod: payload.followMethod,
       },
     },
     dbConfig

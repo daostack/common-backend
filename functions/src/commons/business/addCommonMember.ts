@@ -5,6 +5,7 @@ import { ArgumentError, CommonError, createEvent } from "../../util";
 import { isCommonMember } from "./";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { generateCirclesDataForCommonMember } from "./generateCirclesDataForCommonMember";
+import { getHierarchicalCommonMembership } from "../../util/getHierarchicalCommonMembership";
 
 export const addCommonMember = async (
   common: Common,
@@ -28,13 +29,25 @@ export const addCommonMember = async (
     circleIds
   );
 
+  let isFollowing = false;
+  if (common.directParent) {
+    for await (const membership of getHierarchicalCommonMembership(
+      userId,
+      common.directParent.commonId
+    )) {
+      isFollowing = membership.member.isFollowing;
+      break;
+    }
+  }
+
   await CommonMembersSubcollectionDb.add({
     commonId: common.id,
     commonMember: {
       circleIds: Object.values(circles.map),
       userId,
       rulesAccepted,
-      isFollowing: false,
+      isFollowing,
+      followMethod: "hierarchy",
       streamsUnreadCount: 0,
       allStreamsUnreadCount: 0,
       streamsUnseenCount: 0,
@@ -43,6 +56,14 @@ export const addCommonMember = async (
       unreadCountByProjectStream: {},
     },
   });
+
+  if (isFollowing) {
+    await createEvent({
+      userId,
+      objectId: common.id,
+      type: EVENT_TYPES.USER_FOLLOWED_COMMON,
+    });
+  }
 
   await commonsDb.update({ memberCount: common.memberCount + 1 }, common.id);
 
