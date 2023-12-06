@@ -9,6 +9,7 @@ import { deleteMessageChatChannelUserUniqueStatus } from "../business/deleteMess
 import { getInboxCounter } from "../../users/business/getInboxCounter";
 import { userDb } from "../../users/db";
 import { inboxItemDb } from "../../users/db/inbox";
+import { chatChannelUserStatusDb } from "../db/chatChannelUserStatus";
 
 export const deleteChatMessage = async (chatMessageId: string) => {
   const chatMessage = await chatMessageDb.get(chatMessageId, true);
@@ -68,10 +69,21 @@ export const deleteChatMessage = async (chatMessageId: string) => {
         inboxCounter: await getInboxCounter(participant),
       });
 
+      const chatChannelUserUnique = await chatChannelUserStatusDb.get(
+        chatMessage.chatChannelId,
+        participant,
+        false
+      );
+      const unread =
+        !chatChannelUserUnique ||
+        chatChannelUserUnique.notSeenCount > 0 ||
+        !chatChannelUserUnique.seen;
+
       await inboxItemDb.update({
         itemId: chatMessage.chatChannelId,
         userId: participant,
-        updatedAt:
+        unread,
+        itemUpdatedAt:
           chatChannelUpdate?.lastMessage?.createdAt ?? chatChannel?.createdAt,
       });
     })

@@ -15,6 +15,7 @@ import { FeedItemFollowsSubcollection } from "../../users/db/feedItemFollows/Fee
 import { commonsDb } from "../db/common";
 import { extractFeedItemDataForInbox } from "../../users/business/feedItemInbox";
 import { updateHierarchyFollows } from "../business/updateHierarchyFollows";
+import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique";
 
 export const onCommonFollowed = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.USER_FOLLOWED_COMMON }
@@ -67,6 +68,17 @@ async function followFeedItemsForInbox(
       if (existingFollowedItemsIds.has(feedItem.id)) return;
       const feedItemData = feedItem.data();
       try {
+        const feedObjectUserUnique = await commonFeedObjectUserUniqueDb.get(
+          feedItem.id,
+          userId,
+          commonId,
+          false,
+          dbConfig
+        );
+        const unread =
+          !feedObjectUserUnique ||
+          feedObjectUserUnique.count > 0 ||
+          !feedObjectUserUnique.seen;
         const feedObjectType = feedItemData.data.type;
         const follow = await feedItemFollowsDb.add(
           {
@@ -84,7 +96,8 @@ async function followFeedItemsForInbox(
             type: "FeedItemFollow",
             itemId: follow.id,
             userId,
-            updatedAt: feedItemData.updatedAt,
+            itemUpdatedAt: feedItemData.updatedAt,
+            unread,
             ...extractFeedItemDataForInbox(feedItemData),
           },
           dbConfig

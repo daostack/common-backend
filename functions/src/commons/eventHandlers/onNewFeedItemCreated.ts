@@ -14,6 +14,7 @@ import {
 import { CommonMembersSubcollection } from "../db/commonMembers/CommonMembersSubcollection";
 import { commonsDb } from "../db/common";
 import { extractFeedItemDataForInbox } from "../../users/business/feedItemInbox";
+import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique";
 
 export const onNewFeedItemCreated = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.NEW_FEED_ITEM_CREATED }
@@ -82,12 +83,24 @@ async function createFollows(
         }
 
         try {
+          const feedObjectUserUnique = await commonFeedObjectUserUniqueDb.get(
+            feedItem.id,
+            userId,
+            commonId,
+            false,
+            dbConfig
+          );
+          const unread =
+            !feedObjectUserUnique ||
+            feedObjectUserUnique.count > 0 ||
+            !feedObjectUserUnique.seen;
           await inboxItemDb.add(
             {
               type: "FeedItemFollow",
               itemId: follow.id,
               userId,
-              updatedAt: feedItem.updatedAt,
+              itemUpdatedAt: feedItem.updatedAt,
+              unread,
               ...extractFeedItemDataForInbox(feedItem),
             },
             dbConfig

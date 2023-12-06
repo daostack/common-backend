@@ -14,6 +14,7 @@ import { userDb } from "../db";
 import { DbOperationType, runManagerTransaction } from "../../util";
 import { extractFeedItemDataForInbox } from "../business/feedItemInbox";
 import { discussionDb } from "../../discussion/db";
+import { commonFeedObjectUserUniqueDb } from "../../commons/db/CommonFeedObjectUserUnique";
 
 export const followFeedItem = async (
   payload: InferType<typeof followFeedItemRequest> & { type: FeedObjectTypes }
@@ -57,12 +58,24 @@ export const followFeedItem = async (
       );
 
       try {
+        const feedObjectUserUnique = await commonFeedObjectUserUniqueDb.get(
+          feedItem.id,
+          userId,
+          commonId,
+          false,
+          dbConfig
+        );
+        const unread =
+          !feedObjectUserUnique ||
+          feedObjectUserUnique.count > 0 ||
+          !feedObjectUserUnique.seen;
         await inboxItemDb.add(
           {
             type: "FeedItemFollow",
             itemId: follow.id,
             userId,
-            updatedAt: feedItem.updatedAt,
+            itemUpdatedAt: feedItem.updatedAt,
+            unread,
             ...extractFeedItemDataForInbox(feedItem),
           },
           dbConfig

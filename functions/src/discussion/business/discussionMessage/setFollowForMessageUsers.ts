@@ -15,6 +15,7 @@ import {
 } from "../../../util";
 import { extractFeedItemDataForInbox } from "../../../users/business/feedItemInbox";
 import { getDiscussionFeedItems } from "../../../commons/business/getFeedItems";
+import { commonFeedObjectUserUniqueDb } from "../../../commons/db/CommonFeedObjectUserUnique";
 
 export const setFollowForMessageUsers = async (
   discussionMessage: DiscussionMessage
@@ -70,12 +71,26 @@ export const setFollowForMessageUsers = async (
 
               addedToInbox = true;
               try {
+                const feedObjectUserUnique =
+                  await commonFeedObjectUserUniqueDb.get(
+                    feedObject.id,
+                    userId,
+                    commonId,
+                    false,
+                    dbConfig
+                  );
+                const unread =
+                  !feedObjectUserUnique ||
+                  feedObjectUserUnique.count > 0 ||
+                  !feedObjectUserUnique.seen;
+
                 await inboxItemDb.add(
                   {
                     type: "FeedItemFollow",
                     itemId: follow.id,
                     userId,
-                    updatedAt: feedObject.updatedAt,
+                    itemUpdatedAt: feedObject.updatedAt,
+                    unread,
                     ...extractFeedItemDataForInbox(feedObject),
                   },
                   dbConfig

@@ -12,9 +12,11 @@ import {
   setOperation,
 } from "../../../util";
 import { getUniqueIndexId } from "./constraints";
+import { Timestamp } from "firebase-admin/firestore";
+import type { Except } from "type-fest";
 
 export const add = async (
-  { userId, ...doc }: InboxItem & { userId: string },
+  { userId, ...doc }: Except<InboxItem, "updatedAt"> & { userId: string },
   dbConfig: AnyTransactionOperationConfig
 ) => {
   if (!doc.itemId) {
@@ -32,7 +34,10 @@ export const add = async (
   }
 
   const docId = v4();
-  const inboxItem: InboxItem = doc;
+  const inboxItem: InboxItem = {
+    ...doc,
+    updatedAt: Timestamp.now(),
+  };
 
   await setOperation(
     dbConfig,

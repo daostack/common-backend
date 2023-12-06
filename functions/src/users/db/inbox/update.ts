@@ -1,3 +1,4 @@
+import { Timestamp } from "firebase-admin/firestore";
 import { InboxItem } from "../../../shared/interfaces";
 import {
   DbOperationConfig,
@@ -12,8 +13,11 @@ export const update = async (
   {
     itemId,
     userId,
-    updatedAt,
-  }: Pick<InboxItem, "itemId" | "updatedAt"> & { userId: string },
+    itemUpdatedAt,
+    unread,
+  }: Pick<InboxItem, "itemId" | "itemUpdatedAt" | "unread"> & {
+    userId: string;
+  },
   dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
 ): Promise<InboxItem> => {
   const collectionRef = InboxItemsSubcollection(userId);
@@ -34,7 +38,9 @@ export const update = async (
   }
 
   const update = {
-    updatedAt,
+    itemUpdatedAt,
+    unread,
+    updatedAt: Timestamp.now(),
   };
   await updateOperation(dbConfig, inboxDoc.ref, update);
 
