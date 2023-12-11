@@ -15,9 +15,10 @@ export const update = async (
     userId,
     itemUpdatedAt,
     unread,
-  }: Pick<InboxItem, "itemId" | "itemUpdatedAt" | "unread"> & {
-    userId: string;
-  },
+  }: Pick<InboxItem, "itemId"> &
+    Partial<Pick<InboxItem, "itemUpdatedAt" | "unread">> & {
+      userId: string;
+    },
   dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
 ): Promise<InboxItem> => {
   const collectionRef = InboxItemsSubcollection(userId);
@@ -36,6 +37,7 @@ export const update = async (
   if (!inboxDoc) {
     throw notFound();
   }
+  const inboxItem = inboxDoc.data();
 
   const update = {
     itemUpdatedAt,
@@ -44,5 +46,10 @@ export const update = async (
   };
   await updateOperation(dbConfig, inboxDoc.ref, update);
 
-  return { ...inboxDoc.data(), ...update };
+  return {
+    ...inboxItem,
+    ...update,
+    unread: update.unread ?? inboxItem.unread,
+    itemUpdatedAt: update.itemUpdatedAt ?? inboxItem.itemUpdatedAt,
+  };
 };
