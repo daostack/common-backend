@@ -26,6 +26,7 @@ export type InboxItem = {
 } & (
   | ({
       type: "FeedItemFollow";
+      commonId: string;
     } & InboxItemFeedItemData)
   | {
       type: "ChatChannel";

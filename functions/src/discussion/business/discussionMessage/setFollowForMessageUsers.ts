@@ -89,6 +89,7 @@ export const setFollowForMessageUsers = async (
                     type: "FeedItemFollow",
                     itemId: follow.id,
                     userId,
+                    commonId,
                     itemUpdatedAt: feedObject.updatedAt,
                     unread,
                     ...extractFeedItemDataForInbox(feedObject),

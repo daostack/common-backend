@@ -96,6 +96,7 @@ async function followFeedItemsForInbox(
             type: "FeedItemFollow",
             itemId: follow.id,
             userId,
+            commonId,
             itemUpdatedAt: feedItemData.updatedAt,
             unread,
             ...extractFeedItemDataForInbox(feedItemData),

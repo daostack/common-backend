@@ -73,6 +73,7 @@ export const followFeedItem = async (
           {
             type: "FeedItemFollow",
             itemId: follow.id,
+            commonId,
             userId,
             itemUpdatedAt: feedItem.updatedAt,
             unread,

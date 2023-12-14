@@ -108,6 +108,7 @@ async function createFollows(
               type: "FeedItemFollow",
               itemId: follow.id,
               userId,
+              commonId,
               itemUpdatedAt: feedItem.updatedAt,
               unread,
               ...extractFeedItemDataForInbox(feedItem),

@@ -123,6 +123,7 @@ async function followGeneralDiscussion(commonId: string, userId: string) {
             type: "FeedItemFollow",
             itemId: follow.id,
             userId,
+            commonId,
             itemUpdatedAt: feedItem.updatedAt,
             unread,
             ...extractFeedItemDataForInbox(feedItem),

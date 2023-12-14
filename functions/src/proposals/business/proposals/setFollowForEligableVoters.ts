@@ -67,6 +67,7 @@ export const setFollowForEligableVoters = async (proposal: Proposal) => {
             {
               type: "FeedItemFollow",
               itemId: follow.id,
+              commonId,
               userId,
               itemUpdatedAt: proposalFeedObject.updatedAt,
               unread,
