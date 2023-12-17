@@ -46,9 +46,6 @@ export type CircleIndex =
   | 30
   | 31;
 
-export enum CIRCLE_TYPES {
-  project = "project",
-}
 export interface Circle {
   name: string;
   id: string;
@@ -58,7 +55,6 @@ export interface Circle {
     tier: number;
     exclusions: number[];
   } | null;
-  type?: CIRCLE_TYPES | null;
   autoJoin?: boolean;
 }
 

@@ -87,7 +87,6 @@ export interface Common extends BaseEntity {
 
   directParent: {
     commonId: string;
-    circleId: string;
   } | null;
 
   governanceDocumentUrl?: string;

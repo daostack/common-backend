@@ -1,12 +1,6 @@
 import { authenticate, commonRouter } from "../util";
 
-import {
-  create,
-  updateRules,
-  update,
-  addCommonMembersToProject,
-  updateCircleName,
-} from "./controllers";
+import { create, updateRules, update, updateCircleName } from "./controllers";
 import { ExpressAppConfig } from "../shared/interfaces";
 
 export const governanceRouter = commonRouter();
@@ -20,8 +14,6 @@ governanceRouter.post("/create", create);
 governanceRouter.post("/updateRules", updateRules);
 
 governanceRouter.post("/update", update);
-
-governanceRouter.post("/addCommonMembersToProject", addCommonMembersToProject);
 
 governanceRouter.put("/circle-name", updateCircleName);
 

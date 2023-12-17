@@ -1,4 +1,3 @@
-import { v4 } from "uuid";
 import { db } from "../../../settings";
 import {
   EVENT_TYPES,
@@ -19,8 +18,6 @@ import { ProposalsCollection } from "../../db/proposals/ProposalsCollection";
 import { FeedItemFollow, InboxItem } from "../../../shared/interfaces";
 import { commonsDb } from "../../../commons/db/common";
 import { CommonError } from "../../../util/errors";
-import { governanceDb } from "../../../governance/db";
-import { circleIndexGuard } from "../../../util";
 import { feedItemFollowsDb } from "../../../users/db/feedItemFollows";
 import { QueryDocumentSnapshot } from "firebase-admin/firestore";
 import { CommonFeedObjectUserUniqueSubcollection } from "../../../commons/db/CommonFeedObjectUserUnique/CommonFeedObjectUserUniqueSubcollection";
@@ -102,36 +99,6 @@ export const deleteCommon = async (
       commonId,
       activeProposals,
     });
-
-  if (common.directParent) {
-    const parentGovernance = await governanceDb.get(
-      { commonId: common.directParent.commonId },
-      true,
-      dbConfig
-    );
-    let parentCircleIndex: string | undefined;
-    for (const [index, circle] of Object.entries(parentGovernance.circles)) {
-      if (circle.id === common.directParent.circleId) {
-        parentCircleIndex = index;
-        break;
-      }
-    }
-
-    const parentCircle = parentCircleIndex
-      ? parentGovernance.circles[circleIndexGuard(parentCircleIndex)]
-      : undefined;
-    if (parentCircleIndex && parentCircle) {
-      await governanceDb.update(
-        parentGovernance.id,
-        {
-          [`circles.${parentCircleIndex}.name`]: `${
-            parentCircle.name
-          } | (Deleted ${v4()})`,
-        },
-        dbConfig
-      );
-    }
-  }
 
   await Promise.all([
     ...feedItemFollows.map((doc) =>

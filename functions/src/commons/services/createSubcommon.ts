@@ -1,4 +1,3 @@
-import { TransactionManagerOperationConfig, createEvent } from "../../util";
 import {
   EVENT_TYPES,
   COMMON_REGISTERED,
@@ -6,20 +5,18 @@ import {
   CURRENCIES,
 } from "../../shared/enums";
 import { commonsDb } from "../db/common";
-
 import { validatedAnCreateGovernance } from "../../governance/business/validatedAnCreateGovernance";
-
 import { governanceService } from "../../governance/services";
 import { getProjectTemplate } from "../../util/templates";
 import { getRootCommonForCommon } from "../business/getRootCommonForCommon";
-import { Governance } from "../../shared/interfaces";
-import { setupNotionIntegration } from "./setupNotionIntegration";
 import { CreateProjectActionArgs } from "../../shared/schemas";
+import { Governance } from "../../shared/interfaces";
+import { TransactionManagerOperationConfig, createEvent } from "../../util";
+import { setupNotionIntegration } from "./setupNotionIntegration";
 
 export const createSubcommon = async (
   payload: Omit<CreateProjectActionArgs["subcommonDefinition"], "commonId"> & {
     userId: string;
-    circleId: string;
     parent: {
       commonId: string;
       governance: Governance;
@@ -29,8 +26,6 @@ export const createSubcommon = async (
 ) => {
   const {
     userId,
-    circleId,
-    parent,
     name,
     image,
     byline,
@@ -41,6 +36,7 @@ export const createSubcommon = async (
     video,
     tags,
     spaceType,
+    parent,
   } = payload;
 
   const rootCommonId = (await getRootCommonForCommon(parent.commonId, dbConfig))
@@ -71,10 +67,8 @@ export const createSubcommon = async (
       state: COMMON_STATE.ACTIVE,
       governanceId: null,
       score: 0,
-
       directParent: {
         commonId: parent.commonId,
-        circleId,
       },
       hasPublicItems: false,
       rootCommonId,

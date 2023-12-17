@@ -5,7 +5,6 @@ import { EVENT_TYPES, PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums";
 import {
   CreateCircle,
   AllowedProposals,
-  CIRCLE_TYPES,
   CirclesMap,
   GovDefinitionAssignCircle,
   GovDefinitionRemoveCircle,
@@ -49,7 +48,6 @@ export const createCircleAction = async (
     existingCircleChanges,
     commonId,
     includeInProposals,
-    type,
   } = args;
 
   const governance = await governanceDb.get({ commonId }, true, dbConfig);
@@ -61,7 +59,6 @@ export const createCircleAction = async (
   const generatedAssignRemoveProposals: AllowedProposals = {};
 
   const newCircle: Circle = {
-    ...(type === CIRCLE_TYPES.project && { type: CIRCLE_TYPES.project }),
     name: circleDefinition.name,
     allowedActions: circleDefinition.allowedActions,
     allowedProposals: generatedAssignRemoveProposals,

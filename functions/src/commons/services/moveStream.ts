@@ -1,6 +1,6 @@
 import { governanceDb } from "../../governance/db";
 import { ACTIONS } from "../../shared/enums";
-import { CIRCLE_TYPES, FeedObjectTypes } from "../../shared/interfaces";
+import { FeedObjectTypes } from "../../shared/interfaces";
 import { MoveStreamPayload } from "../../shared/types";
 import { hasPermission } from "../../users/business";
 import { CommonError, TransactionManagerOperationConfig } from "../../util";
@@ -20,8 +20,8 @@ export const moveStream = async (
     feedObject,
     sourceCommon,
     targetCommon,
-    sourceCommonParentGovernance,
-    targetCommonParentGovernance,
+    _sourceCommonParentGovernance,
+    _targetCommonParentGovernance,
     sourceCommonGovernance,
     targetCommonGovernance,
     sourceCommonMember,
@@ -60,26 +60,26 @@ export const moveStream = async (
     ),
   ]);
 
-  const sourceCommonProjectCircle = Object.values(
-    sourceCommonParentGovernance?.circles || {}
-  ).find(
-    (circle) =>
-      circle.type === CIRCLE_TYPES.project &&
-      circle.id === sourceCommon.directParent?.circleId
-  );
-  const targetCommonProjectCircle = Object.values(
-    targetCommonParentGovernance?.circles || {}
-  ).find(
-    (circle) =>
-      circle.type === CIRCLE_TYPES.project &&
-      circle.id === targetCommon.directParent?.circleId
-  );
+  // const sourceCommonProjectCircle = Object.values(
+  //   sourceCommonParentGovernance?.circles || {}
+  // ).find(
+  //   (circle) =>
+  //     circle.type === CIRCLE_TYPES.project &&
+  //     circle.id === sourceCommon.directParent?.circleId
+  // );
+  // const targetCommonProjectCircle = Object.values(
+  //   targetCommonParentGovernance?.circles || {}
+  // ).find(
+  //   (circle) =>
+  //     circle.type === CIRCLE_TYPES.project &&
+  //     circle.id === targetCommon.directParent?.circleId
+  // );
   const isSourceCommonRoot = sourceCommon.directParent === null;
   const isTargetCommonRoot = targetCommon.directParent === null;
-  const projectsInSameRootCommon = Boolean(
-    sourceCommon.rootCommonId &&
-      sourceCommon.rootCommonId === targetCommon.rootCommonId
-  );
+  // const projectsInSameRootCommon = Boolean(
+  //   sourceCommon.rootCommonId &&
+  //     sourceCommon.rootCommonId === targetCommon.rootCommonId
+  // );
 
   // If the source and target commons are the same, then it is not allowed to move.
   // If the source and target commons are both root commons, then it is not allowed to move.
@@ -112,16 +112,16 @@ export const moveStream = async (
     isAllowed &&
     feedObject.circleVisibility.length === 1 &&
     feedObject.circleVisibility[0] &&
-    feedObject.circleVisibility[0] === sourceCommonGovernance.circles[0]?.id &&
-    ((projectsInSameRootCommon &&
-      sourceCommonProjectCircle?.autoJoin &&
-      targetCommonProjectCircle?.autoJoin) ||
-      (isSourceCommonRoot &&
-        targetCommon.rootCommonId === sourceCommon.id &&
-        targetCommonProjectCircle?.autoJoin) ||
-      (isTargetCommonRoot &&
-        sourceCommon.rootCommonId === targetCommon.id &&
-        sourceCommonProjectCircle?.autoJoin))
+    feedObject.circleVisibility[0] === sourceCommonGovernance.circles[0]?.id
+    // ((projectsInSameRootCommon &&
+    //   sourceCommonProjectCircle?.autoJoin &&
+    //   targetCommonProjectCircle?.autoJoin) ||
+    //   (isSourceCommonRoot &&
+    //     targetCommon.rootCommonId === sourceCommon.id &&
+    //     targetCommonProjectCircle?.autoJoin) ||
+    //   (isTargetCommonRoot &&
+    //     sourceCommon.rootCommonId === targetCommon.id &&
+    //     sourceCommonProjectCircle?.autoJoin))
   ) {
     /**
      * It is allowed to move if:

@@ -2,21 +2,17 @@ import {
   DbOperationType,
   TransactionManagerOperationConfig,
   createEvent,
-  genericWhereQuery,
   runManagerTransaction,
   updateOperation,
-  whereOperation,
 } from "../../../util";
 import { EVENT_TYPES, PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums";
 import { resetVoteForUserOnProposals } from "./resetVoteForUserOnProposals";
 import { commonsDb } from "../../../commons/db/common";
-import { CommonsCollection } from "../../../commons/db/common/CommonsCollection";
 import { governanceDb } from "../../../governance/db";
 import {
   AssignCircle,
   Proposal,
   Vote,
-  Common,
   CirclesMap,
   Governance,
   CommonMember,
@@ -25,7 +21,6 @@ import { CommonError } from "../../../util/errors";
 import { proposalsDb } from "../../db/proposals";
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers";
 import { findGovCircleWithIndex } from "../../../util/helpers";
-import { addCommonMember } from "../../../commons/business";
 import { validateGov } from "../../../commons/business/validateGov";
 import { CommonMembersSubcollection } from "../../../commons/db/commonMembers/CommonMembersSubcollection";
 import { AssignCircleActionArgs } from "../../../shared/schemas";
@@ -37,22 +32,11 @@ export const assignCircleToMemberActionInternal = async (
     governance: Governance;
     member: CommonMember;
     circleId: string;
-    project?: Common;
-    projectGovernance?: Governance;
-    projectCircleIds?: string[];
   },
   dbConfig: TransactionManagerOperationConfig,
   proposalId?: string
 ) => {
-  const {
-    commonId,
-    governance,
-    member: commonMember,
-    circleId,
-    project,
-    projectGovernance,
-    projectCircleIds,
-  } = args;
+  const { commonId, governance, member: commonMember, circleId } = args;
 
   findGovCircleWithIndex(governance.circles, circleId);
 
@@ -99,21 +83,6 @@ export const assignCircleToMemberActionInternal = async (
       circleIds: Object.values(circles.map),
     }
   );
-
-  if (project && projectGovernance?.circles[0]) {
-    const projectCirclesToAdd = new Set([
-      ...(projectCircleIds ?? []),
-      projectGovernance.circles[0].id,
-    ]);
-    await addCommonMember(
-      project,
-      projectGovernance,
-      commonMember.userId,
-      [...projectCirclesToAdd],
-      true,
-      dbConfig
-    );
-  }
 };
 
 export const assignCircleToMemberAction = async (
@@ -140,29 +109,12 @@ export const assignCircleToMemberAction = async (
     dbConfig
   );
 
-  const subCommon = await whereOperation(
-    dbConfig,
-    genericWhereQuery<Common>(
-      CommonsCollection,
-      {
-        directParent: { circleId },
-      },
-      {}
-    )
-  ).then((res) => res.docs[0]?.data());
-
-  const subCommonGovernance = subCommon
-    ? await governanceDb.get({ commonId: subCommon.id }, false, dbConfig)
-    : undefined;
-
   return assignCircleToMemberActionInternal(
     {
       commonId: common.id,
       governance,
       member,
       circleId,
-      project: subCommon,
-      projectGovernance: subCommonGovernance,
     },
     dbConfig,
     proposalId

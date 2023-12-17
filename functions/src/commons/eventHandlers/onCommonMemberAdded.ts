@@ -5,9 +5,7 @@ import { CommonMember, Governance, IEvent } from "../../shared/interfaces";
 import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
 import { commonFeedDb } from "../db/commonFeed";
 import { inboxItemDb } from "../../users/db/inbox";
-import { createSystemMessagesOnCommonMemberAdded } from "../business/createSystemMessagesOnCommonMemberAdded";
 import { autoJoinChildrenCircles } from "../business/autoJoinChildrenCircles";
-import { commonsDb } from "../db/common";
 import { governanceDb } from "../../governance/db";
 import {
   AlreadyExistsError,
@@ -27,28 +25,18 @@ export const onCommonMemberAdded = async (
 
   if (isNil(commonId) || isNil(userId)) return;
 
-  const [common, governance, commonMember] = await Promise.all([
-    commonsDb.get(commonId, true),
+  const [governance, commonMember] = await Promise.all([
     governanceDb.get({ commonId }, true),
     CommonMembersSubcollectionDb.get({ commonId, userId }, true),
   ]);
-  const commonCircle = common?.directParent
-    ? Object.values(
-        (
-          await governanceDb.get(
-            { commonId: common.directParent.commonId },
-            true
-          )
-        ).circles
-      ).find((circle) => circle.id === common.directParent?.circleId)
-    : undefined;
 
   const results = await Promise.allSettled([
     followGeneralDiscussion(commonId, userId),
     followAndJoinCircles({ commonId, commonMember, governance, userId }),
-    ...(!commonCircle?.autoJoin
-      ? [createSystemMessagesOnCommonMemberAdded(commonId, userId)]
-      : []),
+    // TODO: Inheritance
+    // ...(!commonCircle?.autoJoin
+    //   ? [createSystemMessagesOnCommonMemberAdded(commonId, userId)]
+    //   : []),
   ]);
 
   const errors = results.filter((result) => result.status === "rejected");
