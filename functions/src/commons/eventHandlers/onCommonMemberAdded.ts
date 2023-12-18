@@ -33,10 +33,6 @@ export const onCommonMemberAdded = async (
   const results = await Promise.allSettled([
     followGeneralDiscussion(commonId, userId),
     followAndJoinCircles({ commonId, commonMember, governance, userId }),
-    // TODO: Inheritance
-    // ...(!commonCircle?.autoJoin
-    //   ? [createSystemMessagesOnCommonMemberAdded(commonId, userId)]
-    //   : []),
   ]);
 
   const errors = results.filter((result) => result.status === "rejected");

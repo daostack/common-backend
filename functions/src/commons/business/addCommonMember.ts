@@ -21,7 +21,7 @@ export const addCommonMember = async (
   rulesAccepted: boolean,
   dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
 ) => {
-  if (await isCommonMember(common.id, userId, false))
+  if (await isCommonMember(common.id, userId, false, dbConfig))
     throw new AlreadyExistsError("CommonMember");
 
   if (circleIds.length < 1)

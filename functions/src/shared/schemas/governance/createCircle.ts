@@ -43,7 +43,11 @@ export const createCircleActionArgs = object({
         })
         .required(),
 
-      autoJoin: boolean().optional().default(true),
+      accessLevel: string()
+        .oneOf(["public", "inherit", "open", "close", "secret"])
+        .required(),
+
+      inheritGovernanceId: string().optional(),
     })
     .required(),
 

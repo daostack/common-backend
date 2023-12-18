@@ -57,14 +57,37 @@ export const createCircleAction = async (
   const modifiedCircles = Object.assign({}, governance.circles);
 
   const generatedAssignRemoveProposals: AllowedProposals = {};
+  let inheritCircleData:
+    | {
+        accessLevel: "inherit";
+        inheritGovernanceId: string;
+      }
+    | {
+        accessLevel: Exclude<Circle["accessLevel"], "inherit">;
+      };
+  if (circleDefinition.accessLevel === "inherit") {
+    if (!circleDefinition.inheritGovernanceId) {
+      throw new CommonError("Missing inheritGovernanceId", {
+        circleDefinition,
+      });
+    }
+    inheritCircleData = {
+      accessLevel: circleDefinition.accessLevel,
+      inheritGovernanceId: circleDefinition.inheritGovernanceId,
+    };
+  } else {
+    inheritCircleData = {
+      accessLevel: circleDefinition.accessLevel,
+    };
+  }
 
   const newCircle: Circle = {
     name: circleDefinition.name,
     allowedActions: circleDefinition.allowedActions,
     allowedProposals: generatedAssignRemoveProposals,
     hierarchy: null,
-    autoJoin: circleDefinition.autoJoin,
     id: v4(),
+    ...inheritCircleData,
   };
 
   const newCircleIndex = circleIndexGuard(
