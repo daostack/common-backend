@@ -15,7 +15,6 @@ export const refreshGoogleAccessToken = async (
       const googleClientId = await getSecret("GOOGLE_SIGNIN_CLIENT_ID");
       const googleClientSecret = await getSecret("GOOGLE_SIGNIN_CLIENT_SECRET");
       const refreshToken = await string().validate(req.body.refreshToken);
-      let accessToken: string;
       try {
         const refreshResponse = await axios.post(
           "https://www.googleapis.com/oauth2/v4/token",
@@ -26,12 +25,15 @@ export const refreshGoogleAccessToken = async (
             grant_type: "refresh_token",
           }
         );
-        accessToken = refreshResponse.data.access_token;
+        return {
+          status: 200,
+          accessToken: refreshResponse.data.access_token,
+          idToken: refreshResponse.data.id_token,
+        };
       } catch (error) {
         logger.error(error);
         throw new UnauthorizedError();
       }
-      return { status: 200, accessToken };
     },
     {
       req,
