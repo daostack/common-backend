@@ -2,6 +2,7 @@ import { Timestamp } from "firebase-admin/firestore";
 import { db } from "../settings";
 import { COLLECTIONS, SUBCOLLECTIONS } from "../shared/enums";
 import {
+  ChatChannel,
   ChatChannelUserStatus,
   FeedItemFollow,
   InboxItem,
@@ -47,16 +48,39 @@ const migration = async () => {
                 )
               ).docs[0]?.data() as ChatChannelUserStatus | undefined;
 
+              const channel = (
+                await getOperation(
+                  dbConfig,
+                  db.collection(COLLECTIONS.ChatChannel).doc(inboxItem.itemId)
+                )
+              ).data() as ChatChannel | undefined;
               const unread =
-                !chatChannelUserStatus ||
-                chatChannelUserStatus.notSeenCount > 0 ||
-                !chatChannelUserStatus.seen;
+                !!channel &&
+                channel.messageCount > 0 &&
+                (!chatChannelUserStatus ||
+                  chatChannelUserStatus.notSeenCount > 0 ||
+                  !chatChannelUserStatus.seen);
 
-              await updateOperation(dbConfig, inboxDoc.ref, {
-                unread,
-                updatedAt: Timestamp.now(),
-                itemUpdatedAt: inboxItem.updatedAt,
-              });
+              if (unread !== inboxItem.unread) {
+                console.log(
+                  "Updating inbox item",
+                  inboxDoc.id,
+                  "for user",
+                  userDoc.id,
+                  "unread",
+                  unread,
+                  "updatedAt",
+                  Timestamp.now(),
+                  "itemUpdatedAt",
+                  inboxItem.updatedAt
+                );
+
+                await updateOperation(dbConfig, inboxDoc.ref, {
+                  unread,
+                  updatedAt: Timestamp.now(),
+                  itemUpdatedAt: inboxItem.updatedAt,
+                });
+              }
             } else if (inboxItem.type === "FeedItemFollow") {
               const followDoc = await getOperation(
                 dbConfig,
@@ -85,11 +109,26 @@ const migration = async () => {
                 feedObjectUserUnique.count > 0 ||
                 !feedObjectUserUnique.seen;
 
-              await updateOperation(dbConfig, inboxDoc.ref, {
-                unread,
-                updatedAt: Timestamp.now(),
-                itemUpdatedAt: inboxItem.updatedAt,
-              });
+              if (unread !== inboxItem.unread) {
+                console.log(
+                  "Updating inbox item",
+                  inboxDoc.id,
+                  "for user",
+                  userDoc.id,
+                  "unread",
+                  unread,
+                  "updatedAt",
+                  Timestamp.now(),
+                  "itemUpdatedAt",
+                  inboxItem.updatedAt
+                );
+
+                await updateOperation(dbConfig, inboxDoc.ref, {
+                  unread,
+                  updatedAt: Timestamp.now(),
+                  itemUpdatedAt: inboxItem.updatedAt,
+                });
+              }
             }
           })
         );

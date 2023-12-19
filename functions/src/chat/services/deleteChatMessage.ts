@@ -10,6 +10,7 @@ import { getInboxCounter } from "../../users/business/getInboxCounter";
 import { userDb } from "../../users/db";
 import { inboxItemDb } from "../../users/db/inbox";
 import { chatChannelUserStatusDb } from "../db/chatChannelUserStatus";
+import { ChatChannelUpdate } from "../db/chatChannel/update";
 
 export const deleteChatMessage = async (chatMessageId: string) => {
   const chatMessage = await chatMessageDb.get(chatMessageId, true);
@@ -17,11 +18,12 @@ export const deleteChatMessage = async (chatMessageId: string) => {
 
   await chatMessageDb.delete(chatMessage.id, chatMessage.chatChannelId);
 
-  const chatChannelUpdate: Partial<ChatChannel> = {
+  const chatChannelUpdate: ChatChannelUpdate = {
     messageCount: FieldValue.increment(-1),
   };
 
   let currentLastMessage: ChatMessage | undefined;
+  let newLastMessage: ChatChannel["lastMessage"];
 
   if (chatChannel?.lastMessage?.id === chatMessageId) {
     currentLastMessage = (
@@ -35,13 +37,14 @@ export const deleteChatMessage = async (chatMessageId: string) => {
     ).docs[0]?.data() as ChatMessage;
 
     if (!isNil(currentLastMessage)) {
-      chatChannelUpdate.lastMessage = {
+      newLastMessage = {
         id: currentLastMessage.id,
         text: currentLastMessage.text,
         createdAt: currentLastMessage.createdAt,
         ownerName: currentLastMessage.ownerName,
         ownerAvatar: currentLastMessage.ownerAvatar,
       };
+      chatChannelUpdate.lastMessage = newLastMessage;
       chatChannelUpdate.updatedAt = currentLastMessage.createdAt;
     } else {
       chatChannelUpdate.lastMessage =
@@ -75,16 +78,16 @@ export const deleteChatMessage = async (chatMessageId: string) => {
         false
       );
       const unread =
-        !chatChannelUserUnique ||
-        chatChannelUserUnique.notSeenCount > 0 ||
-        !chatChannelUserUnique.seen;
+        chatChannel.messageCount > 0 &&
+        (!chatChannelUserUnique ||
+          chatChannelUserUnique.notSeenCount > 0 ||
+          !chatChannelUserUnique.seen);
 
       await inboxItemDb.update({
         itemId: chatMessage.chatChannelId,
         userId: participant,
         unread,
-        itemUpdatedAt:
-          chatChannelUpdate?.lastMessage?.createdAt ?? chatChannel?.createdAt,
+        itemUpdatedAt: newLastMessage?.createdAt ?? chatChannel?.createdAt,
       });
     })
   );

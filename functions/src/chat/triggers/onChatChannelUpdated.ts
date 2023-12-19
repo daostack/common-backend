@@ -39,9 +39,10 @@ async function updateDependentUpdatedAts(
         false
       );
       const unread =
-        !chatChannelUserUnique ||
-        chatChannelUserUnique.notSeenCount > 0 ||
-        !chatChannelUserUnique.seen;
+        channel.messageCount > 0 &&
+        (!chatChannelUserUnique ||
+          chatChannelUserUnique.notSeenCount > 0 ||
+          !chatChannelUserUnique.seen);
 
       await inboxItemDb.update({
         itemId: chatChannelId,

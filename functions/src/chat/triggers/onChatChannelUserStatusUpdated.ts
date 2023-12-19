@@ -7,6 +7,7 @@ import {
   QueryDocumentSnapshot,
   onDocumentUpdated,
 } from "firebase-functions/v2/firestore";
+import { chatChannelDb } from "../db/chatChannel";
 
 export const onChatChannelUserStatusUpdated = onDocumentUpdated(
   {
@@ -30,6 +31,8 @@ async function updateInbox(params: {
   const prevUserStatus = update.before.data() as ChatChannelUserStatus;
   const userStatus = update.after.data() as ChatChannelUserStatus;
 
+  const channel = await chatChannelDb.get(channelId, true);
+
   const prevUnnread =
     !prevUserStatus || prevUserStatus.notSeenCount > 0 || !prevUserStatus.seen;
   const unread = !userStatus || userStatus.notSeenCount > 0 || !userStatus.seen;
@@ -39,6 +42,6 @@ async function updateInbox(params: {
   await inboxItemDb.update({
     itemId: channelId,
     userId: userStatus.userId,
-    unread,
+    unread: channel.messageCount > 0 && unread,
   });
 }
