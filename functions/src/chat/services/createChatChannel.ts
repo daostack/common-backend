@@ -69,7 +69,7 @@ export const createChatChannel = async ({
             itemId: chatChannel.id,
             userId: participant,
             itemUpdatedAt: chatChannel.updatedAt,
-            unread: participant !== userId,
+            unread: false,
           },
           dbConfig
         );

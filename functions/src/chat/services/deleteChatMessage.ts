@@ -77,8 +77,14 @@ export const deleteChatMessage = async (chatMessageId: string) => {
         participant,
         false
       );
+
+      const updatedChatChannel = await chatChannelDb.get(
+        chatMessage.chatChannelId,
+        true
+      );
+
       const unread =
-        chatChannel.messageCount > 0 &&
+        updatedChatChannel.messageCount > 0 &&
         (!chatChannelUserUnique ||
           chatChannelUserUnique.notSeenCount > 0 ||
           !chatChannelUserUnique.seen);
