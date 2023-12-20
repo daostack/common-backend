@@ -17,7 +17,6 @@ import { commonsDb } from "../db/common";
 import { QueryDocumentSnapshot, Timestamp } from "firebase-admin/firestore";
 import { checkForPublicItems } from "../business/checkForPublicItems";
 import { Change, onDocumentUpdated } from "firebase-functions/v2/firestore";
-import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique";
 
 export const onCommonFeedUpdated = onDocumentUpdated(
   {
@@ -116,18 +115,6 @@ async function updateFeedItemAndInbox(
           return;
         }
 
-        const feedObjectUserUnique = await commonFeedObjectUserUniqueDb.get(
-          currFeedItem.id,
-          member.userId,
-          commonId,
-          false,
-          dbConfig
-        );
-        const unread =
-          !feedObjectUserUnique ||
-          feedObjectUserUnique.count > 0 ||
-          !feedObjectUserUnique.seen;
-
         await Promise.all([
           feedItemFollowsDb.update(
             {
@@ -142,7 +129,6 @@ async function updateFeedItemAndInbox(
             {
               itemId: feedItemFollow.id,
               userId: member.userId,
-              unread,
               itemUpdatedAt: currFeedItem.updatedAt,
             },
             dbConfig
