@@ -19,6 +19,7 @@ import {
   setupAndValidateNotionIntegration,
 } from "./setupNotionIntegration";
 import { removeNotionIntegration } from "./removeNotionIntegration";
+import { moveStream } from "./moveStream";
 
 export const commonsServices = {
   create,
@@ -40,4 +41,5 @@ export const commonsServices = {
   setupNotionIntegration,
   setupAndValidateNotionIntegration,
   removeNotionIntegration,
+  moveStream,
 };

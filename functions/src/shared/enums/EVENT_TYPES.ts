@@ -77,6 +77,7 @@ export enum EVENT_TYPES {
   CARD_CREATED = "cardCreated",
 
   COMMON_FEED_ITEM_LINKED = "commonFeedItemLinked",
+  COMMON_FEED_ITEM_MOVED = "commonFeedItemMoved",
 
   // Messaging related events
   DISCUSSION_CREATED = "discussionCreated",
