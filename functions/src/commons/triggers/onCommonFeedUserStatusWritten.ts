@@ -1,16 +1,13 @@
+import { DocumentSnapshot } from "firebase-admin/firestore";
 import { COLLECTIONS, SUBCOLLECTIONS } from "../../shared/enums";
 import { CommonFeedObjectUserUnique } from "../../shared/interfaces";
 import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
 import { inboxItemDb } from "../../users/db/inbox";
 
 import { NotFoundError, runTriggerMiddlewares } from "../../util";
-import {
-  Change,
-  QueryDocumentSnapshot,
-  onDocumentUpdated,
-} from "firebase-functions/v2/firestore";
+import { Change, onDocumentWritten } from "firebase-functions/v2/firestore";
 
-export const onCommonFeedUserStatusUpdated = onDocumentUpdated(
+export const onCommonFeedUserStatusWritten = onDocumentWritten(
   {
     document: `/${COLLECTIONS.Commons}/{commonId}/${SUBCOLLECTIONS.CommonFeedObjectUserUnique}/{user}`,
   },
@@ -23,7 +20,7 @@ export const onCommonFeedUserStatusUpdated = onDocumentUpdated(
     })
 );
 
-async function updateInbox(params: { update: Change<QueryDocumentSnapshot> }) {
+async function updateInbox(params: { update: Change<DocumentSnapshot> }) {
   const { update } = params;
   const prevUserStatus = update.before.data() as CommonFeedObjectUserUnique;
   const userStatus = update.after.data() as CommonFeedObjectUserUnique;

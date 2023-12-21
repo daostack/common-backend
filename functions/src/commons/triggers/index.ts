@@ -1,9 +1,9 @@
 import { onCommonWhitelisted } from "./onCommonWhitelisted";
 import { onCommonFeedUpdated } from "./onCommonFeedUpdated";
-import { onCommonFeedUserStatusUpdated } from "./onCommonFeedUserStatusUpdated";
+import { onCommonFeedUserStatusWritten } from "./onCommonFeedUserStatusWritten";
 
 export default {
   onCommonWhitelisted,
   onCommonFeedUpdated,
-  onCommonFeedUserStatusUpdated,
+  onCommonFeedUserStatusWritten,
 };

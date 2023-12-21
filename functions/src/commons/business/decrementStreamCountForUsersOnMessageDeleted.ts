@@ -10,6 +10,7 @@ import {
   runManagerTransaction,
 } from "../../util";
 import { getDiscussionFeedItems } from "./getFeedItems";
+import { isFeedObjectVisibleToMember } from "./isFeedObjectVisibleToMember";
 
 export const decrementStreamCountForUsersOnMessageDeleted = async (
   deletedDiscussionMessage: DiscussionMessage
@@ -81,6 +82,15 @@ export const decrementStreamCountForUsersOnMessageDeleted = async (
                   true,
                   dbConfig
                 );
+
+              if (
+                !isFeedObjectVisibleToMember(
+                  commonFeedObject,
+                  memberInTransaction
+                )
+              ) {
+                return;
+              }
               const streamUnreadCount =
                 (memberInTransaction.unreadCountByStream || {})[
                   commonFeedObject.id

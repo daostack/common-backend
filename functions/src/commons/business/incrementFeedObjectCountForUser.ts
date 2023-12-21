@@ -20,6 +20,7 @@ import {
   TransactionManagerOperationConfig,
 } from "../../util";
 import { getDiscussionFeedItems } from "./getFeedItems";
+import { isFeedObjectVisibleToMember } from "./isFeedObjectVisibleToMember";
 
 export const incrementFeedObjectCountForUsers = async (
   discussionMessageId: string,
@@ -246,6 +247,11 @@ async function updateMemberStreamCountsOnNewMessage(
     true,
     dbConfig
   );
+
+  if (!isFeedObjectVisibleToMember(commonFeedObject, member)) {
+    return;
+  }
+
   const streamUnreadCount =
     (member.unreadCountByStream || {})[commonFeedObject.id] || 0;
   let streamIncrement = 0;

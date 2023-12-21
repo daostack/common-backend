@@ -21,6 +21,7 @@ import { extractFeedItemDataForInbox } from "../../users/business/feedItemInbox"
 import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { incrementMemberStreamCounts } from "../business/incrementMemberStreamCounts";
+import { isFeedObjectVisibleToMember } from "../business/isFeedObjectVisibleToMember";
 
 export const onNewFeedItemCreated = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.NEW_FEED_ITEM_CREATED }
@@ -154,6 +155,9 @@ async function updateMemberStreamCountsOnNewFeedItem(
 
     await Promise.all(
       commonMembers.map(async (member) => {
+        if (!isFeedObjectVisibleToMember(commonFeedObject, member)) {
+          return;
+        }
         const streamUnreadCount =
           (member.unreadCountByStream || {})[commonFeedObject.id] || 0;
         const streamIncrement = streamUnreadCount > 0 ? 0 : 1;

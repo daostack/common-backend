@@ -17,6 +17,7 @@ import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { incrementMemberStreamCounts } from "../business/incrementMemberStreamCounts";
 import { TransactionManagerOperationConfig } from "../../util";
 import { getDiscussionFeedItems } from "../business/getFeedItems";
+import { isFeedObjectVisibleToMember } from "../business/isFeedObjectVisibleToMember";
 
 export const markFeedObjectSeenForUser = async (
   payload: MarkFeedObjectSeenForUser,
@@ -211,7 +212,7 @@ async function decreaseStreamCount(
     false,
     dbConfig
   );
-  if (!member) {
+  if (!member || !isFeedObjectVisibleToMember(commonFeedObject, member)) {
     return;
   }
 

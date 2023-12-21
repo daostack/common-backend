@@ -13,6 +13,7 @@ import {
   getMembershipsWithProjectFeedObject,
 } from "../commons/business/incrementMemberStreamCounts";
 import { DbOperationType } from "../util";
+import { isFeedObjectVisibleToMember } from "../commons/business/isFeedObjectVisibleToMember";
 
 const migration = async () => {
   const commonDocs = (
@@ -93,6 +94,11 @@ const migration = async () => {
               ) {
                 return [];
               }
+
+              if (!isFeedObjectVisibleToMember(feedObject, member)) {
+                return [];
+              }
+
               const feedObjectUserUniqueDoc = feedObjectsUserUnique.docs.find(
                 (feedObjectUserUnique) => {
                   return (
