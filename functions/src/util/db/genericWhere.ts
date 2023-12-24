@@ -44,11 +44,11 @@ interface QueryOptions {
   transaction?: Transaction;
 }
 
-export const genericWhere = async <T>(
+export const genericWhereQuery = <T>(
   collection: CollectionReference<T>,
   query: RecursivePartialArrayed<T>,
   options: QueryOptions = {}
-): Promise<T[]> => {
+): Query<T> => {
   const formattedQueries = pathToDelimiter(query);
 
   let compoundQuery: Query<T> = collection;
@@ -60,7 +60,7 @@ export const genericWhere = async <T>(
 
   // Sorting and paging
 
-  const { first, last, after, transaction } = options;
+  const { first, last, after } = options;
 
   if (first || last) {
     if (first && last)
@@ -77,6 +77,17 @@ export const genericWhere = async <T>(
     if (after) compoundQuery = compoundQuery.offset(after);
   } else if (after)
     throw new CommonError("`after` specified but not `first` or `last`");
+
+  return compoundQuery;
+};
+
+export const genericWhere = async <T>(
+  collection: CollectionReference<T>,
+  query: RecursivePartialArrayed<T>,
+  options: QueryOptions = {}
+): Promise<T[]> => {
+  const { transaction } = options;
+  const compoundQuery = genericWhereQuery(collection, query, options);
 
   if (transaction)
     return (await transaction.get(compoundQuery)).docs.map((doc) => doc.data());

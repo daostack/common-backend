@@ -48,11 +48,20 @@ export async function getMembershipsWithProjectFeedObject(
 ) {
   const { member, commonId } = args;
 
-  const memberships = await getHierarchicalCommonMembership(
+  const memberships: {
+    childCommonId: string | undefined;
+    parentCommonId: string | undefined;
+    commonId: string;
+    member: CommonMember;
+  }[] = [];
+
+  for await (const membership of getHierarchicalCommonMembership(
     member.userId,
     commonId,
     dbConfig
-  );
+  )) {
+    memberships.push(membership);
+  }
 
   return Promise.all(
     memberships.map(async (membership) => {

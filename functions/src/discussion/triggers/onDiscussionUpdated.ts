@@ -19,6 +19,7 @@ import {
   DbOperationType,
   runManagerTransaction,
 } from "../../util";
+import { getDiscussionFeedItems } from "../../commons/business/getFeedItems";
 
 /**
  * This function is triggered when a discussion is updated.
@@ -35,32 +36,39 @@ export const onDiscussionUpdated = onDocumentUpdated(
 
     const promises: Promise<any>[] = [updateDependentProposal(currDiscussion)];
 
-    const feedItem = await commonFeedDb.get(
-      {
-        id: currDiscussion.proposalId || currDiscussion.id,
-        commonId: currDiscussion.commonId,
-      },
-      false
-    );
+    const feedItems = await getDiscussionFeedItems(currDiscussion, {
+      type: DbOperationType.NonAtomic,
+    });
 
-    if (feedItem) {
+    for (const [feedItem, commonId] of feedItems) {
+      if (!feedItem) continue;
       promises.push(
-        updateDependentFeedItem(feedItem, prevDiscussion, currDiscussion)
+        updateDependentFeedItem(
+          feedItem,
+          commonId,
+          prevDiscussion,
+          currDiscussion
+        )
       );
     }
 
-    const canSyncToNotion = !currDiscussion.notion?.disabled;
-
     if (
-      (currDiscussion.title !== prevDiscussion.title ||
-        currDiscussion.message !== prevDiscussion.message ||
-        currDiscussion.isDeleted !== prevDiscussion.isDeleted) &&
-      canSyncToNotion
+      currDiscussion.title !== prevDiscussion.title ||
+      currDiscussion.message !== prevDiscussion.message ||
+      currDiscussion.isDeleted !== prevDiscussion.isDeleted
     ) {
+      const commons = await Promise.all(
+        [currDiscussion.commonId, ...currDiscussion.linkedCommonIds].map(
+          (commonId) => commonsDb.get(commonId, false)
+        )
+      );
       promises.push(
-        commonsDb.get(currDiscussion.commonId, false).then((common) => {
+        ...commons.map(async (common) => {
           if (!common?.notion) return;
-          return runManagerTransaction(async (manager) => {
+          const canSyncToNotion =
+            !currDiscussion.notionByCommon?.[common.id]?.disabled;
+          if (!canSyncToNotion) return;
+          await runManagerTransaction(async (manager) => {
             const dbConfig: DbOperationConfig = {
               manager,
               type: DbOperationType.TransactionManager,
@@ -88,6 +96,7 @@ async function updateDependentProposal(discussion: Discussion) {
 
 async function updateDependentFeedItem(
   feedItem: CommonFeedObject,
+  commonId: string,
   prevDiscussion: Discussion,
   currDiscussion: Discussion
 ) {
@@ -96,12 +105,12 @@ async function updateDependentFeedItem(
   // Check if the circle visibility of the discussion has changed
   if (
     !isEqual(
-      currDiscussion.circleVisibilityByCommon?.[currDiscussion.commonId],
+      currDiscussion.circleVisibilityByCommon?.[commonId],
       feedItem.circleVisibility
     )
   ) {
     update.circleVisibility =
-      currDiscussion.circleVisibilityByCommon?.[currDiscussion.commonId] || [];
+      currDiscussion.circleVisibilityByCommon?.[commonId] || [];
   }
 
   // Check if the last message has changed
@@ -119,18 +128,13 @@ async function updateDependentFeedItem(
   }
 
   if (Object.keys(update).length) {
-    await commonFeedDb.updateByObjectId(
-      update,
-      currDiscussion.commonId,
-      feedItem.id,
-      false
-    );
+    await commonFeedDb.updateByObjectId(update, commonId, feedItem.id, false);
 
     await commonsDb.update(
       {
         lastActivity: update.updatedAt,
       },
-      currDiscussion.commonId,
+      commonId,
       true
     );
   }

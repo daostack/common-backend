@@ -29,9 +29,11 @@ import {
   createCircleArgs,
   createProjectActionArgs,
   removeCircleActionArgs,
+  deleteCommonActionArgs,
 } from "../../../shared/schemas";
 import { pinOrUnpinFeedItemAction } from "../../../commons/business/pinOrUnpinFeedItemAction";
 import { USER_ROLES, ACTIONS } from "../../../shared/enums";
+import { deleteCommonAction } from "../../business/proposals/deleteCommonAction";
 
 export const action = async (
   req: Request,
@@ -82,6 +84,14 @@ export const action = async (
           return await db.runTransaction(async (transaction) => {
             return await createCircleAction(validatedPayload, transaction);
           });
+        }
+
+        if (type === ACTIONS.DELETE_COMMON) {
+          const validatedPayload = await deleteCommonActionArgs.validate({
+            ...args,
+            proposerId: req.user.uid,
+          });
+          return await deleteCommonAction(validatedPayload);
         }
 
         if (type === ACTIONS.ASSIGN_CIRCLE) {

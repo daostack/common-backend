@@ -6,6 +6,7 @@ export interface CommonMember {
   joinedAt: Timestamp;
   circleIds: string[];
   isFollowing: boolean;
+  followMethod: "hierarchy" | "governance" | "action";
   // Streams with unread messages or marked as unseen
   streamsUnreadCount: number;
   // Streams marked as unseen

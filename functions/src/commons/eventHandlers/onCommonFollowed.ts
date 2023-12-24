@@ -13,6 +13,9 @@ import {
 import { inboxItemDb } from "../../users/db/inbox";
 import { FeedItemFollowsSubcollection } from "../../users/db/feedItemFollows/FeedItemFollowsSubcollection";
 import { commonsDb } from "../db/common";
+import { extractFeedItemDataForInbox } from "../../users/business/feedItemInbox";
+import { updateHierarchyFollows } from "../business/updateHierarchyFollows";
+import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique";
 
 export const onCommonFollowed = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.USER_FOLLOWED_COMMON }
@@ -26,10 +29,18 @@ export const onCommonFollowed = async (
       manager,
       type: DbOperationType.TransactionManager,
     } as const;
-    await Promise.all([
+    const results = await Promise.allSettled([
       followFeedItemsForInbox(commonId, userId, dbConfig),
       followProjectFeedItem(commonId, userId, dbConfig),
+      updateHierarchyFollows({ commonId, userId, isFollowing: true }, dbConfig),
     ]);
+    if (results.some((result) => result.status === "rejected")) {
+      throw new Error(
+        `Failed to follow common ${commonId} for user ${userId} with results: ${JSON.stringify(
+          results
+        )}`
+      );
+    }
   });
 };
 
@@ -57,13 +68,25 @@ async function followFeedItemsForInbox(
       if (existingFollowedItemsIds.has(feedItem.id)) return;
       const feedItemData = feedItem.data();
       try {
+        const feedObjectUserUnique = await commonFeedObjectUserUniqueDb.get(
+          feedItem.id,
+          userId,
+          commonId,
+          false,
+          dbConfig
+        );
+        const unread =
+          !feedObjectUserUnique ||
+          feedObjectUserUnique.count > 0 ||
+          !feedObjectUserUnique.seen;
+        const feedObjectType = feedItemData.data.type;
         const follow = await feedItemFollowsDb.add(
           {
             pushSubscribed: true,
             emailSubscribed: true,
             feedItemId: feedItem.id,
             commonId,
-            type: feedItemData.data.type,
+            type: feedObjectType,
           },
           userId,
           dbConfig
@@ -73,7 +96,10 @@ async function followFeedItemsForInbox(
             type: "FeedItemFollow",
             itemId: follow.id,
             userId,
-            updatedAt: feedItemData.updatedAt,
+            commonId,
+            itemUpdatedAt: feedItemData.updatedAt,
+            unread,
+            ...extractFeedItemDataForInbox(feedItemData),
           },
           dbConfig
         );

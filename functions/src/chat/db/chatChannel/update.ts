@@ -1,16 +1,21 @@
-import { Timestamp } from "firebase-admin/firestore";
+import { Timestamp, UpdateData } from "firebase-admin/firestore";
 import { ChatChannelCollection } from "./ChatChannelCollection";
-import { ChatChannel, BaseEntity } from "../../../shared/interfaces";
+import { ChatChannel } from "../../../shared/interfaces";
 
-export type ChatChannelUpdate = Partial<
+export type ChatChannelUpdate = UpdateData<
   Pick<
-    Omit<ChatChannel, keyof BaseEntity>,
-    "name" | "description" | "lastMessage" | "participants" | "messageCount"
+    ChatChannel,
+    | "name"
+    | "description"
+    | "lastMessage"
+    | "participants"
+    | "messageCount"
+    | "updatedAt"
   >
 >;
 
 export const update = async (
-  chatChannelUpdate: { updatedAt?: Timestamp } & ChatChannelUpdate,
+  chatChannelUpdate: ChatChannelUpdate,
   chatChannelId: string,
   setUpdatedAt = true
 ): Promise<ChatChannelUpdate> => {
@@ -18,9 +23,7 @@ export const update = async (
     chatChannelUpdate.updatedAt = Timestamp.now();
   }
 
-  await ChatChannelCollection.doc(chatChannelId).set(chatChannelUpdate, {
-    merge: true,
-  });
+  await ChatChannelCollection.doc(chatChannelId).update(chatChannelUpdate);
 
   return chatChannelUpdate;
 };

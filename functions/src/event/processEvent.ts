@@ -3,6 +3,7 @@ import * as proposalsEventHandlers from "../proposals/eventHandlers";
 import * as chatEventHandlers from "../chat/eventHandlers";
 import * as commonEventHandlers from "../commons/eventHandlers";
 import * as paymentsEventHandlers from "../payments/eventHandlers";
+import * as userEventHandlers from "../users/eventHandlers";
 
 import { IEvent } from "../shared/interfaces";
 import { EVENT_TYPES } from "../shared/enums";
@@ -56,6 +57,8 @@ export const processEvent = async (event: IEvent): Promise<void> => {
     await commonEventHandlers.onCommonFollowed(event);
   } else if (isEventType(event, EVENT_TYPES.USER_UNFOLLOWED_COMMON)) {
     await commonEventHandlers.onCommonUnfollowed(event);
+  } else if (isEventType(event, EVENT_TYPES.USER_DELETED)) {
+    await userEventHandlers.onUserDeleted(event);
   } else if (
     isEventType(event, EVENT_TYPES.FUNDING_REQUEST_INVOICES_UPLOADED)
   ) {

@@ -77,6 +77,7 @@ export enum EVENT_TYPES {
   CARD_CREATED = "cardCreated",
 
   COMMON_FEED_ITEM_LINKED = "commonFeedItemLinked",
+  COMMON_FEED_ITEM_MOVED = "commonFeedItemMoved",
 
   // Messaging related events
   DISCUSSION_CREATED = "discussionCreated",
@@ -126,6 +127,9 @@ export enum EVENT_TYPES {
 
   USER_FOLLOWED_FEED_ITEM = "userFollowedFeedItem",
   USER_UNFOLLOWED_FEED_ITEM = "userUnfollowedFeedItem",
+
   USER_ADDED_TO_CHAT_CHANNEL = "userAddedToChatChannel",
   USER_REMOVED_FROM_CHAT_CHANNEL = "userRemovedFromChatChannel",
+
+  USER_DELETED = "userDeleted",
 }

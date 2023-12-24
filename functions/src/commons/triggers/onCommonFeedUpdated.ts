@@ -114,6 +114,7 @@ async function updateFeedItemAndInbox(
         if (!feedItemFollow) {
           return;
         }
+
         await Promise.all([
           feedItemFollowsDb.update(
             {
@@ -128,7 +129,7 @@ async function updateFeedItemAndInbox(
             {
               itemId: feedItemFollow.id,
               userId: member.userId,
-              updatedAt: currFeedItem.updatedAt,
+              itemUpdatedAt: currFeedItem.updatedAt,
             },
             dbConfig
           ),

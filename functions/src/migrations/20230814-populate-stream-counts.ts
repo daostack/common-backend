@@ -4,7 +4,7 @@ import {
 } from "firebase-admin/firestore";
 import { db } from "../settings";
 import { COLLECTIONS, COMMON_STATE } from "../shared/enums";
-import { Common } from "../shared/interfaces";
+import { Common, FeedObjectTypes } from "../shared/interfaces";
 import { CommonMembersSubcollectionDb } from "../commons/db/commonMembers";
 import { CommonFeedSubcollection } from "../commons/db/commonFeed/CommonFeedSubcollection";
 import { CommonFeedObjectUserUniqueSubcollection } from "../commons/db/CommonFeedObjectUserUnique/CommonFeedObjectUserUniqueSubcollection";
@@ -13,6 +13,7 @@ import {
   getMembershipsWithProjectFeedObject,
 } from "../commons/business/incrementMemberStreamCounts";
 import { DbOperationType } from "../util";
+import { isFeedObjectVisibleToMember } from "../commons/business/isFeedObjectVisibleToMember";
 
 const migration = async () => {
   const commonDocs = (
@@ -87,6 +88,17 @@ const migration = async () => {
           const streams = await Promise.all(
             feedObjects.docs.flatMap((feedObjectDoc) => {
               const feedObject = feedObjectDoc.data();
+              if (
+                !feedObject.data.discussionId &&
+                feedObject.data.type !== FeedObjectTypes.Discussion
+              ) {
+                return [];
+              }
+
+              if (!isFeedObjectVisibleToMember(feedObject, member)) {
+                return [];
+              }
+
               const feedObjectUserUniqueDoc = feedObjectsUserUnique.docs.find(
                 (feedObjectUserUnique) => {
                   return (
@@ -96,9 +108,6 @@ const migration = async () => {
                   );
                 }
               );
-              if (!feedObjectUserUniqueDoc) {
-                return [];
-              }
               return [
                 {
                   feedObjectDoc,
@@ -110,10 +119,10 @@ const migration = async () => {
 
           const incrementArgs = streams.reduce(
             (acc, { feedObjectDoc, feedObjectUserUniqueDoc }) => {
-              const feedObjectUserUnique = feedObjectUserUniqueDoc.data();
-              const unreadCount = feedObjectUserUnique.count;
+              const feedObjectUserUnique = feedObjectUserUniqueDoc?.data();
+              const unreadCount = feedObjectUserUnique?.count ?? 0;
               const streamUnreadIncrement = unreadCount > 0 ? 1 : 0;
-              const streamUnseenIncrement = feedObjectUserUnique.seen ? 0 : 1;
+              const streamUnseenIncrement = feedObjectUserUnique?.seen ? 0 : 1;
               return {
                 streamUnreadIncrement:
                   acc.streamUnreadIncrement + streamUnreadIncrement,

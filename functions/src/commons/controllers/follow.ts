@@ -31,6 +31,7 @@ export const follow = async (
       return await commonsServices.follow({
         commonId,
         commonMember,
+        followMethod: "action",
       });
     },
     {

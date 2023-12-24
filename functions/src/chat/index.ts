@@ -14,6 +14,7 @@ import {
   markChatChannelUnseen,
 } from "./controllers";
 import { onChatChannelUpdated } from "./triggers/onChatChannelUpdated";
+import { onChatChannelUserStatusUpdated } from "./triggers/onChatChannelUserStatusUpdated";
 import { ExpressAppConfig } from "../shared/interfaces";
 
 const chatRouter = commonRouter();
@@ -49,4 +50,5 @@ export const chatAppConfig: ExpressAppConfig = {
 
 export const chatTriggers = {
   onChatChannelUpdated,
+  onChatChannelUserStatusUpdated,
 };

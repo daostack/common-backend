@@ -36,4 +36,6 @@ export const createDiscussionCommonFeedObject = async (
     },
     dbConfig
   );
+
+  return feedItem;
 };

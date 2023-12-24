@@ -22,7 +22,6 @@ export interface User extends Omit<BaseEntity, "id"> {
   inboxCounter?: number;
 
   fcmTokens?: string[];
-  refreshToken?: string;
 
   pushNotificationPreference?: UserPushNotificationPreference;
   emailNotificationPreference?: UserEmailNotificationPreference;
