@@ -65,7 +65,7 @@ export const showContent = async (
       {
         commonMember,
         circles: governance.circles,
-        key: ACTIONS.HIDE_OR_UNHIDE_DISCUSSION,
+        action: ACTIONS.HIDE_OR_UNHIDE_DISCUSSION,
       },
       true
     );
@@ -74,7 +74,7 @@ export const showContent = async (
       {
         commonMember,
         circles: governance.circles,
-        key: ACTIONS.HIDE_OR_UNHIDE_MESSAGE,
+        action: ACTIONS.HIDE_OR_UNHIDE_MESSAGE,
       },
       true
     );
@@ -83,7 +83,7 @@ export const showContent = async (
       {
         commonMember,
         circles: governance.circles,
-        key: ACTIONS.HIDE_OR_UNHIDE_PROPOSAL,
+        action: ACTIONS.HIDE_OR_UNHIDE_PROPOSAL,
       },
       true
     );

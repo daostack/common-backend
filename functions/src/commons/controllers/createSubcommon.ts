@@ -55,7 +55,7 @@ export const createSubcommon = async (
         {
           commonMember,
           circles: governance.circles,
-          key: ACTIONS.CREATE_SUBCOMMON,
+          action: ACTIONS.CREATE_SUBCOMMON,
         },
         true
       );

@@ -47,7 +47,7 @@ export const deleteDiscussionMessage = async (
         ]);
 
         const isAllowedToDeleteMessage = hasPermission(
-          { commonMember, circles, key: ACTIONS.DELETE_MESSAGE },
+          { commonMember, circles, action: ACTIONS.DELETE_MESSAGE },
           false
         );
 

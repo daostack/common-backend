@@ -30,7 +30,7 @@ export const deleteDiscussion = async (
       {
         commonMember,
         circles: governance.circles,
-        key: ACTIONS.HIDE_OR_UNHIDE_DISCUSSION,
+        action: ACTIONS.HIDE_OR_UNHIDE_DISCUSSION,
       },
       true
     );
@@ -42,7 +42,7 @@ export const deleteDiscussion = async (
         {
           commonMember,
           circles: governance.circles,
-          key: ACTIONS.HIDE_OR_UNHIDE_PROPOSAL,
+          action: ACTIONS.HIDE_OR_UNHIDE_PROPOSAL,
         },
         true
       );

@@ -91,7 +91,7 @@ export const linkStream = async (
       {
         commonMember: sourceCommonMember,
         circles: sourceCommonGovernance.circles,
-        key: ACTIONS.LINK_FROM_HERE,
+        action: ACTIONS.LINK_FROM_HERE,
       },
       false
     ) &&
@@ -99,7 +99,7 @@ export const linkStream = async (
       {
         commonMember: targetCommonMember,
         circles: targetCommonGovernance.circles,
-        key: ACTIONS.LINK_TO_HERE,
+        action: ACTIONS.LINK_TO_HERE,
       },
       false
     );

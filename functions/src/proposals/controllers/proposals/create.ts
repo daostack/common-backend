@@ -83,7 +83,11 @@ export const create = async (
       );
 
       if (
-        !hasPermission({ commonMember, circles: governance.circles, key: type })
+        !hasPermission({
+          commonMember,
+          circles: governance.circles,
+          proposal: type as PROPOSALS,
+        })
       )
         throw new CommonError("User not allowed", {
           type,

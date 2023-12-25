@@ -30,7 +30,7 @@ export const pinOrUnpinFeedItemAction = async ({
     {
       commonMember,
       circles: governance.circles,
-      key: ACTIONS.PIN_OR_UNPIN_FEED_ITEMS,
+      action: ACTIONS.PIN_OR_UNPIN_FEED_ITEMS,
     },
     true
   );

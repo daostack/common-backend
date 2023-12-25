@@ -46,7 +46,7 @@ export const action = async (
         if (!req.user) throw new UnauthorizedError();
         const { args, type } = req.body;
 
-        if (!Object.values(ACTIONS).includes(type))
+        if (!Object.values(ACTIONS).includes(type)) 
           throw new ArgumentError("Unknown action type", req.body);
 
         let isAllowed = false;
@@ -65,7 +65,7 @@ export const action = async (
             hasPermission({
               commonMember,
               circles: governance.circles,
-              key: type,
+              action: type as ACTIONS,
             })
           );
         }
