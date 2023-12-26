@@ -8,10 +8,17 @@ type Query = {
   circles: Circles;
 } & (
   | {
-      action: ACTIONS;
+      action: Exclude<ACTIONS, ACTIONS.ASSIGN_CIRCLE>;
     }
   | {
-      proposal: PROPOSALS;
+      proposal: Exclude<
+        PROPOSALS,
+        PROPOSALS.ASSIGN_CIRCLE | PROPOSALS.REMOVE_CIRCLE
+      >;
+    }
+  | {
+      proposal: PROPOSALS.ASSIGN_CIRCLE | PROPOSALS.REMOVE_CIRCLE;
+      circleId: string;
     }
 );
 
@@ -33,7 +40,14 @@ export const hasPermission = (query: Query, throws = false) => {
   ) {
     if (!data?.allowedActions[ACTIONS.CREATE_PROPOSAL]) return false;
 
-    const allowed = data?.allowedProposals[query.proposal];
+    let allowed = false;
+    if (query.proposal === PROPOSALS.ASSIGN_CIRCLE) {
+      allowed = !!data?.allowedProposals?.ASSIGN_CIRCLE?.[query.circleId];
+    } else if (query.proposal === PROPOSALS.REMOVE_CIRCLE) {
+      allowed = !!data?.allowedProposals?.REMOVE_CIRCLE?.[query.circleId];
+    } else {
+      allowed = !!data?.allowedProposals?.[query.proposal];
+    }
 
     if (!allowed && throws)
       throw new CommonError("user not authorized", {
