@@ -13,6 +13,7 @@ export enum SystemDiscussionMessageType {
   CommonEdited = "common-edited",
   CommonCreated = "common-created",
   FeedItemCreated = "feed-item-created",
+  StreamCreatedInternal = "stream-created-internal",
 }
 
 export enum DiscussionMessageOwnerType {
@@ -24,7 +25,8 @@ type SystemDiscussionMessage =
   | CommonCreatedSystemMessage
   | CommonMemberAddedSystemMessage
   | CommonEditedSystemMessage
-  | CommonFeedItemCreatedSystemMessage;
+  | CommonFeedItemCreatedSystemMessage
+  | StreamCreatedInternalSystemMessage;
 
 type CommonCreatedSystemMessage = BaseSystemDiscussionMessage & {
   systemMessageType: SystemDiscussionMessageType.CommonCreated;
@@ -60,6 +62,14 @@ type CommonFeedItemCreatedSystemMessage = BaseSystemDiscussionMessage & {
     feedItemType: FeedObjectTypes;
     feedItemDataId: string;
     commonId: string;
+    userId: string;
+  };
+};
+
+type StreamCreatedInternalSystemMessage = BaseSystemDiscussionMessage & {
+  systemMessageType: SystemDiscussionMessageType.StreamCreatedInternal;
+  systemMessageData: {
+    type: "proposal" | "discussion";
     userId: string;
   };
 };
