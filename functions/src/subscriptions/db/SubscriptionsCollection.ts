@@ -1,6 +1,6 @@
 import { COLLECTIONS } from "../../shared/enums";
 import { Subscription } from "../../shared/interfaces";
-import { db } from "../../util";
+import { db } from "../../settings";
 
 export const SubscriptionsCollection = db
   .collection(COLLECTIONS.Subscriptions)

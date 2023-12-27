@@ -8,7 +8,7 @@ import {
 } from "../../shared/enums";
 import { HideContentPayload } from "../../shared/types";
 import { hideContentDataValidationScheme } from "../../shared/schemas";
-import { db } from "../../util";
+import { db } from "../../settings";
 import { CommonMembersSubcollectionDb } from "../../commons/db/commonMembers";
 import { hasPermission } from "../../users/business";
 import { governanceDb } from "../../governance/db";

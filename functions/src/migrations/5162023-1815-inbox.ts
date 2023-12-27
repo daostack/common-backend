@@ -1,6 +1,6 @@
 import { v4 } from "uuid";
 import { COLLECTIONS, SUBCOLLECTIONS } from "../shared/enums";
-import { db } from "../util";
+import { db } from "../settings";
 import { FeedItemFollow } from "../shared/interfaces";
 
 const migration = async () => {

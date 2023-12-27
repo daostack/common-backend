@@ -1,4 +1,4 @@
-import { db } from "../../util";
+import { db } from "../../settings";
 import { COLLECTIONS } from "../enums";
 import { UserActivity } from "../interfaces";
 

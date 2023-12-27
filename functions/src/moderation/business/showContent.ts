@@ -9,7 +9,7 @@ import {
   ACTIONS,
 } from "../../shared/enums";
 import { showContentDataValidationScheme } from "../../shared/schemas";
-import { db } from "../../util";
+import { db } from "../../settings";
 import { hasPermission } from "../../users/business";
 import { CommonMembersSubcollectionDb } from "../../commons/db/commonMembers";
 import { governanceDb } from "../../governance/db";

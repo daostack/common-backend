@@ -1,5 +1,5 @@
 import { Timestamp } from "firebase-admin/firestore";
-import { db } from "../../../util";
+import { db } from "../../../settings";
 import { COLLECTIONS } from "../../../shared/enums";
 import { ISeller } from "../../../shared/interfaces";
 import { sellerDb } from "../../db/sellers";
