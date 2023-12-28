@@ -27,7 +27,7 @@ export const validateVote = async (proposalId: string, voterId: string) => {
   );
 
   hasPermission(
-    { commonMember, circles: governance.circles, key: ACTIONS.CREATE_VOTE },
+    { commonMember, circles: governance.circles, action: ACTIONS.CREATE_VOTE },
     true
   );
 

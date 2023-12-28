@@ -1,9 +1,10 @@
 import { v4 } from "uuid";
 import { Timestamp } from "firebase-admin/firestore";
 
-import { DbOperationConfig, DbOperationType, db, setOperation } from "../index";
+import { DbOperationConfig, DbOperationType, setOperation } from "../index";
 import { COLLECTIONS } from "../../shared/enums";
 import { IEvent, BaseEntity } from "../../shared/interfaces";
+import { db } from "../../settings";
 
 export const eventCollection = db.collection(COLLECTIONS.Events);
 

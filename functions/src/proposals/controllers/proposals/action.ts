@@ -32,7 +32,7 @@ import {
   deleteCommonActionArgs,
 } from "../../../shared/schemas";
 import { pinOrUnpinFeedItemAction } from "../../../commons/business/pinOrUnpinFeedItemAction";
-import { USER_ROLES, ACTIONS } from "../../../shared/enums";
+import { USER_ROLES, ACTIONS, PROPOSALS } from "../../../shared/enums";
 import { deleteCommonAction } from "../../business/proposals/deleteCommonAction";
 
 export const action = async (
@@ -44,28 +44,69 @@ export const action = async (
     await responseExecutor(
       async () => {
         if (!req.user) throw new UnauthorizedError();
-        const { args, type } = req.body;
-
-        if (!Object.values(ACTIONS).includes(type))
+        const { args } = req.body;
+        const type = req.body.type as ACTIONS | undefined;
+        if (!type || !Object.values(ACTIONS).includes(type))
           throw new ArgumentError("Unknown action type", req.body);
 
         let isAllowed = false;
         if (req.user?.roles?.includes(USER_ROLES.ADMIN)) {
           isAllowed = true;
-        } else {
-          const commonMember = await CommonMembersSubcollectionDb.get(
-            { userId: req.user.uid, commonId: args?.commonId },
-            true
-          );
-          const governance = await governanceDb.get(
-            { commonId: args.commonId },
-            true
-          );
+        }
+
+        const commonMember = await CommonMembersSubcollectionDb.get(
+          { userId: req.user.uid, commonId: args?.commonId },
+          true
+        );
+        const governance = await governanceDb.get(
+          { commonId: args.commonId },
+          true
+        );
+
+        if (type === ACTIONS.ASSIGN_CIRCLE) {
+          const validatedPayload = await assignCircleActionArgs.validate(args);
+          if (
+            !hasPermission({
+              commonMember,
+              circles: governance.circles,
+              proposal: PROPOSALS.ASSIGN_CIRCLE,
+              circleId: args.circleId,
+            })
+          ) {
+            throw new CommonError("User not allowed", {
+              type,
+              commonId: validatedPayload.commonId,
+            });
+          }
+          return await db.runTransaction(async (transaction) => {
+            const isMember = await isCommonMember(
+              validatedPayload.commonId,
+              validatedPayload.userId
+            );
+            if (isMember) {
+              await assignCircleToMemberAction(validatedPayload, transaction);
+            } else {
+              const [common, governance] = await Promise.all([
+                commonsDb.get(validatedPayload.commonId, true),
+                governanceDb.get({ commonId: validatedPayload.commonId }, true),
+              ]);
+              await addCommonMember(
+                common,
+                governance,
+                validatedPayload.userId,
+                [validatedPayload.circleId],
+                true
+              );
+            }
+          });
+        }
+
+        if (!isAllowed) {
           isAllowed = Boolean(
             hasPermission({
               commonMember,
               circles: governance.circles,
-              key: type,
+              action: type,
             })
           );
         }
@@ -92,31 +133,6 @@ export const action = async (
             proposerId: req.user.uid,
           });
           return await deleteCommonAction(validatedPayload);
-        }
-
-        if (type === ACTIONS.ASSIGN_CIRCLE) {
-          const validatedPayload = await assignCircleActionArgs.validate(args);
-          return await db.runTransaction(async (transaction) => {
-            const isMember = await isCommonMember(
-              validatedPayload.commonId,
-              validatedPayload.userId
-            );
-            if (isMember) {
-              await assignCircleToMemberAction(validatedPayload, transaction);
-            } else {
-              const [common, governance] = await Promise.all([
-                commonsDb.get(validatedPayload.commonId, true),
-                governanceDb.get({ commonId: validatedPayload.commonId }, true),
-              ]);
-              await addCommonMember(
-                common,
-                governance,
-                validatedPayload.userId,
-                [validatedPayload.circleId],
-                true
-              );
-            }
-          });
         }
 
         if (type === ACTIONS.LEAVE_CIRCLE) {
@@ -162,18 +178,6 @@ export const action = async (
             userId: req.user.uid,
           });
           return await pinOrUnpinFeedItemAction(validatedPayload);
-        }
-
-        if (type === ACTIONS.ASSIGN_CIRCLE) {
-          const validatedPayload = await assignCircleActionArgs.validate({
-            ...args,
-          });
-          return await db.runTransaction(async (transaction) => {
-            return await assignCircleToMemberAction(
-              validatedPayload,
-              transaction
-            );
-          });
         }
 
         throw new ArgumentError("Unimplemented type was used", req.body);

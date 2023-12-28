@@ -92,7 +92,7 @@ export const moveStream = async (
       {
         commonMember: sourceCommonMember,
         circles: sourceCommonGovernance.circles,
-        key: ACTIONS.LINK_FROM_HERE,
+        action: ACTIONS.MOVE_FROM_HERE,
       },
       false
     ) &&
@@ -100,7 +100,7 @@ export const moveStream = async (
       {
         commonMember: targetCommonMember,
         circles: targetCommonGovernance.circles,
-        key: ACTIONS.LINK_TO_HERE,
+        action: ACTIONS.MOVE_TO_HERE,
       },
       false
     );

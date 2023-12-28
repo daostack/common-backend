@@ -43,9 +43,9 @@ export const create = async (
   await responseExecutor(
     async () => {
       if (!req.user) throw new UnauthorizedError();
-      const { args, type } = req.body;
-
-      if (!Object.values(PROPOSALS).includes(type))
+      const { args } = req.body;
+      const type = req.body.type as PROPOSALS | undefined;
+      if (!type || !Object.values(PROPOSALS).includes(type))
         throw new ArgumentError("Unknown type", req.body);
 
       const governance = await governanceDb.get(
@@ -82,8 +82,57 @@ export const create = async (
         true
       );
 
+      if (type === PROPOSALS.ASSIGN_CIRCLE) {
+        const validatedPayload = await assignCircleArgs.validate({
+          ...args,
+          circleVisibility,
+          proposerId: req.user.uid,
+        });
+        if (
+          !hasPermission({
+            commonMember,
+            circles: governance.circles,
+            proposal: type,
+            circleId: validatedPayload.circleId,
+          })
+        ) {
+          throw new CommonError("User not allowed", {
+            type,
+            commonId: args.commonId,
+          });
+        }
+        return createAssignCircle(validatedPayload);
+      }
+
+      if (type === PROPOSALS.REMOVE_CIRCLE) {
+        const validatedPayload = await removeCircleArgs.validate({
+          ...args,
+          circleVisibility,
+          proposerId: req.user.uid,
+        });
+
+        if (
+          !hasPermission({
+            commonMember,
+            circles: governance.circles,
+            proposal: type,
+            circleId: validatedPayload.circleId,
+          })
+        ) {
+          throw new CommonError("User not allowed", {
+            type,
+            commonId: args.commonId,
+          });
+        }
+        return createRemoveCircle(validatedPayload);
+      }
+
       if (
-        !hasPermission({ commonMember, circles: governance.circles, key: type })
+        !hasPermission({
+          commonMember,
+          circles: governance.circles,
+          proposal: type,
+        })
       )
         throw new CommonError("User not allowed", {
           type,
@@ -124,24 +173,6 @@ export const create = async (
           proposerId: req.user.uid,
         });
         return createSurvey(validatedPayload);
-      }
-
-      if (type === PROPOSALS.ASSIGN_CIRCLE) {
-        const validatedPayload = await assignCircleArgs.validate({
-          ...args,
-          circleVisibility,
-          proposerId: req.user.uid,
-        });
-        return createAssignCircle(validatedPayload);
-      }
-
-      if (type === PROPOSALS.REMOVE_CIRCLE) {
-        const validatedPayload = await removeCircleArgs.validate({
-          ...args,
-          circleVisibility,
-          proposerId: req.user.uid,
-        });
-        return createRemoveCircle(validatedPayload);
       }
 
       throw new ArgumentError("Unimplemented type was used", req.body);

@@ -3,19 +3,30 @@ import { ACTIONS, PROPOSALS } from "../../shared/enums";
 import { CommonMember, Circles } from "../../shared/interfaces";
 import { CommonError } from "../../util/errors";
 
-interface Query {
+type Query = {
   commonMember: CommonMember;
   circles: Circles;
-  key: PROPOSALS | ACTIONS;
-}
+} & (
+  | {
+      action: Exclude<ACTIONS, ACTIONS.ASSIGN_CIRCLE>;
+    }
+  | {
+      proposal: Exclude<
+        PROPOSALS,
+        PROPOSALS.ASSIGN_CIRCLE | PROPOSALS.REMOVE_CIRCLE
+      >;
+    }
+  | {
+      proposal: PROPOSALS.ASSIGN_CIRCLE | PROPOSALS.REMOVE_CIRCLE;
+      circleId: string;
+    }
+);
 
 /**
  * Doesnt check for nested permissions, i.e assign/remove circle - these are check on the proposal creation level
  */
-export const hasPermission = (
-  { commonMember, circles, key }: Query,
-  throws = false
-) => {
+export const hasPermission = (query: Query, throws = false) => {
+  const { commonMember, circles } = query;
   if (!commonMember) return false;
 
   const data = generateCirclesDataForCommonMember(
@@ -23,27 +34,37 @@ export const hasPermission = (
     commonMember.circleIds
   );
 
-  if (Object.values(PROPOSALS).includes(key as PROPOSALS)) {
+  if (
+    "proposal" in query &&
+    Object.values(PROPOSALS).includes(query.proposal)
+  ) {
     if (!data?.allowedActions[ACTIONS.CREATE_PROPOSAL]) return false;
 
-    const allowed = data?.allowedProposals[key as PROPOSALS];
+    let allowed = false;
+    if (query.proposal === PROPOSALS.ASSIGN_CIRCLE) {
+      allowed = !!data?.allowedProposals?.ASSIGN_CIRCLE?.[query.circleId];
+    } else if (query.proposal === PROPOSALS.REMOVE_CIRCLE) {
+      allowed = !!data?.allowedProposals?.REMOVE_CIRCLE?.[query.circleId];
+    } else {
+      allowed = !!data?.allowedProposals?.[query.proposal];
+    }
 
     if (!allowed && throws)
       throw new CommonError("user not authorized", {
         userId: commonMember.id,
-        key,
+        key: query.proposal,
       });
 
     return !!allowed;
   }
 
-  if (Object.values(ACTIONS).includes(key as ACTIONS)) {
-    const allowed = data?.allowedActions[key as ACTIONS];
+  if ("action" in query && Object.values(ACTIONS).includes(query.action)) {
+    const allowed = data?.allowedActions[query.action];
 
     if (!allowed && throws)
       throw new CommonError("user not authorized", {
         userId: commonMember.id,
-        key,
+        key: query.action,
       });
 
     return !!allowed;

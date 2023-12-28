@@ -87,12 +87,11 @@ export const linkStream = async (
   // If the user does not have permission to link to the target common, then it is not allowed to link.
   let isAllowed =
     sourceCommonId !== targetCommonId &&
-    !(isSourceCommonRoot && isTargetCommonRoot) &&
     hasPermission(
       {
         commonMember: sourceCommonMember,
         circles: sourceCommonGovernance.circles,
-        key: ACTIONS.LINK_FROM_HERE,
+        action: ACTIONS.LINK_FROM_HERE,
       },
       false
     ) &&
@@ -100,7 +99,7 @@ export const linkStream = async (
       {
         commonMember: targetCommonMember,
         circles: targetCommonGovernance.circles,
-        key: ACTIONS.LINK_TO_HERE,
+        action: ACTIONS.LINK_TO_HERE,
       },
       false
     );
@@ -110,6 +109,7 @@ export const linkStream = async (
     isAllowed = true;
   } else if (
     isAllowed &&
+    !(isSourceCommonRoot && isTargetCommonRoot) &&
     feedObject.circleVisibility.length === 1 &&
     feedObject.circleVisibility[0] &&
     feedObject.circleVisibility[0] === sourceCommonGovernance.circles[0]?.id &&

@@ -1,5 +1,5 @@
 import { Common } from "../../shared/interfaces";
-import { CommonError, DbOperationType, createEvent, db } from "../../util";
+import { CommonError, DbOperationType, createEvent } from "../../util";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { commonsDb } from "../db/common";
 import { EVENT_TYPES } from "../../shared/enums";
@@ -7,6 +7,7 @@ import {
   executeIncrementMemberStreamsCountsTransaction,
   getMembershipsWithProjectFeedObject,
 } from "./incrementMemberStreamCounts";
+import { db } from "../../settings";
 
 export const removeCommonMember = async (
   common: Common,

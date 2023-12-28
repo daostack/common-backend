@@ -41,7 +41,7 @@ export const createDiscussion = async (
         {
           commonMember,
           circles: governance.circles,
-          key: ACTIONS.CREATE_DISCUSSION,
+          action: ACTIONS.CREATE_DISCUSSION,
         },
         true
       );

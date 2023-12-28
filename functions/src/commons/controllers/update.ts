@@ -28,7 +28,7 @@ export const update = async (
       const { circles } = await governanceDb.get({ commonId }, true);
 
       hasPermission(
-        { commonMember, circles, key: ACTIONS.UPDATE_COMMON },
+        { commonMember, circles, action: ACTIONS.UPDATE_COMMON },
         true
       );
 

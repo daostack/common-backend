@@ -8,12 +8,18 @@ import {
   DiscussionMessageOwnerType,
 } from "../../../shared/interfaces";
 import type { Except } from "type-fest";
-import { createEvent } from "../../../util";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  createEvent,
+  setOperation,
+} from "../../../util";
 import { EVENT_TYPES } from "../../../shared/enums";
 
 // eslint-disable-next-line @typescript-eslint/ban-types
 export const addDiscussionMessage = async (
-  discussionMessage: Except<DiscussionMessage, keyof Omit<BaseEntity, "id">>
+  discussionMessage: Except<DiscussionMessage, keyof Omit<BaseEntity, "id">>,
+  dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
 ) => {
   const id = discussionMessage.id ?? v4();
 
@@ -24,16 +30,23 @@ export const addDiscussionMessage = async (
     updatedAt: Timestamp.now(),
   };
 
-  await discussionMessageCollection.doc(id).set(discussionMessageDoc);
+  await setOperation(
+    dbConfig,
+    discussionMessageCollection.doc(id),
+    discussionMessageDoc
+  );
 
-  await createEvent({
-    userId:
-      discussionMessage.ownerType === DiscussionMessageOwnerType.User
-        ? discussionMessage.ownerId
-        : undefined,
-    objectId: id,
-    type: EVENT_TYPES.MESSAGE_CREATED,
-  });
+  await createEvent(
+    {
+      userId:
+        discussionMessage.ownerType === DiscussionMessageOwnerType.User
+          ? discussionMessage.ownerId
+          : undefined,
+      objectId: id,
+      type: EVENT_TYPES.MESSAGE_CREATED,
+    },
+    dbConfig
+  );
 
   return discussionMessageDoc;
 };

@@ -4,7 +4,7 @@ import { updateEntity } from "./updateEntity";
 import { MODERATION_FLAGS } from "../../shared/enums";
 import { ReportContentPayload } from "../../shared/types";
 import { reportContentDataValidationScheme } from "../../shared/schemas";
-import { db } from "../../util";
+import { db } from "../../settings";
 
 /**
  * Handles reporting proposals/membership requests/discussions/comments

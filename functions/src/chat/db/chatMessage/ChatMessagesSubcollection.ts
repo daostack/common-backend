@@ -1,6 +1,6 @@
 import { COLLECTIONS, SUBCOLLECTIONS } from "../../../shared/enums";
 import { ChatMessage } from "../../../shared/interfaces";
-import { db } from "../../../util";
+import { db } from "../../../settings";
 
 export const ChatMessagesSubcollection = (chatChannelId: string) =>
   db

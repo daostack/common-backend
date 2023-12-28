@@ -46,7 +46,7 @@ export const inviteToCommonAction = async (
     {
       commonMember: commonMemberInviter,
       circles: governance.circles,
-      key: ACTIONS.INVITE_TO_COMMON,
+      action: ACTIONS.INVITE_TO_COMMON,
     },
     true
   );

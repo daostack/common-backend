@@ -3,7 +3,7 @@ import {
   CommonFeedObjectUserUnique,
   CommonFeedObjectUserUniqueIndex,
 } from "../../../shared/interfaces";
-import { db } from "../../../util";
+import { db } from "../../../settings";
 
 export const CommonFeedObjectUserUniqueSubcollection = (commonId: string) =>
   db

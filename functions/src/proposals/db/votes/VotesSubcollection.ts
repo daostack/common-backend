@@ -1,6 +1,6 @@
 import { COLLECTIONS, SUBCOLLECTIONS } from "../../../shared/enums";
 import { Vote } from "../../../shared/interfaces";
-import { db } from "../../../util";
+import { db } from "../../../settings";
 
 export const VotesSubcollection = (proposalId: string) =>
   db

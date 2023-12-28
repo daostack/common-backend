@@ -1,6 +1,6 @@
 import { IEvent } from "../../shared/interfaces";
 import { COLLECTIONS } from "../../shared/enums";
-import { db } from "../../util";
+import { db } from "../../settings";
 
 export const EventsCollection = db
   .collection(COLLECTIONS.Events)

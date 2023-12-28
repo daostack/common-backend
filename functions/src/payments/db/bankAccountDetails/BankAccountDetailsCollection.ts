@@ -1,4 +1,4 @@
-import { db } from "../../../util";
+import { db } from "../../../settings";
 import { COLLECTIONS } from "../../../shared/enums";
 import { IBankAccountDetails } from "../../../shared/interfaces";
 

@@ -21,8 +21,7 @@ export const createSystemMessagesOnFeedItemCreated = async (
 
   if (
     feedItem.data.type !== FeedObjectTypes.Discussion &&
-    feedItem.data.type !== FeedObjectTypes.Proposal &&
-    feedItem.data.type !== FeedObjectTypes.Project
+    feedItem.data.type !== FeedObjectTypes.Proposal
   ) {
     return;
   }
@@ -42,15 +41,13 @@ export const createSystemMessagesOnFeedItemCreated = async (
     return;
   }
 
-  // Don't create feed item created messages for project creation
-  if (feedItem.data.type === FeedObjectTypes.Project) {
-    return;
-  }
-
   let title;
 
   if (feedItem.data.type === FeedObjectTypes.Discussion) {
     const discussion = await discussionDb.getDiscussion(feedItem.data.id, true);
+    if (discussion.predefinedType === DISCUSSION_PREDEFINED_TYPES.HOME) {
+      return;
+    }
     title = discussion.title;
   }
 
