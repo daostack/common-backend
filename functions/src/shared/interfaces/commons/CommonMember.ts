@@ -16,3 +16,7 @@ export interface CommonMember {
   streamsUnreadCountByProjectStream: Record<string, number>;
   unreadCountByProjectStream: Record<string, number>;
 }
+
+export interface CommonMemberIndex {
+  id: string;
+}

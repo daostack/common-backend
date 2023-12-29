@@ -32,6 +32,7 @@ export enum COLLECTIONS {
 
 export enum SUBCOLLECTIONS {
   Members = "members",
+  MembersIndex = "members_idx",
   Votes = "votes",
   CommonFeed = "commonFeed",
   Pages = "pages",

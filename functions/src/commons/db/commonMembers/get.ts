@@ -1,9 +1,13 @@
-import { CommonMembersSubcollection } from "./CommonMembersSubcollection";
+import {
+  CommonMembersIndexSubcollection,
+  CommonMembersSubcollection,
+} from "./CommonMembersSubcollection";
 import { CommonMember } from "../../../shared/interfaces";
 import { ArgumentError, CommonError } from "../../../util/errors";
 import {
   DbOperationConfig,
   DbOperationType,
+  getOperation,
   whereOperation,
 } from "../../../util";
 
@@ -32,19 +36,25 @@ export async function get(
   if (!userId || !commonId)
     throw new ArgumentError("Get common member", { userId, commonId });
 
-  const [commonMember] = (
-    await whereOperation(
+  const existingIndex = await getOperation(
+    dbConfig,
+    CommonMembersIndexSubcollection(commonId).doc(userId)
+  ).then((snapshot) => snapshot.data());
+
+  let commonMember = undefined;
+  if (existingIndex) {
+    commonMember = await getOperation(
       dbConfig,
-      CommonMembersSubcollection(commonId).where("userId", "==", userId)
-    )
-  ).docs;
+      CommonMembersSubcollection(commonId).doc(existingIndex.id)
+    ).then((snapshot) => snapshot.data());
+  }
 
   if (throws === true) {
-    if (commonMember?.exists) return commonMember.data() as CommonMember;
+    if (commonMember) return commonMember;
     else throw new CommonError("Common member not found", { userId, commonId });
   }
 
-  return commonMember?.data();
+  return commonMember;
 }
 
 interface GetManyCommonMemberQuery {
