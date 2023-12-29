@@ -4,7 +4,6 @@ import triggers from "./triggers";
 
 import {
   create,
-  createSubcommon,
   leave,
   update,
   search,
@@ -46,8 +45,6 @@ commonsRouter.post(
 );
 
 commonsRouter.post("/create", create);
-
-commonsRouter.post("/subcommon/create", createSubcommon);
 
 commonsRouter.post("/link-stream", linkStream);
 

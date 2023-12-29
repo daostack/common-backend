@@ -61,6 +61,7 @@ export const deleteCommon = async (
 
   for (let i = 0; i < feedItemFollowIds.length; i += 30) {
     const chunk = feedItemFollowIds.slice(i, i + 30);
+    if (chunk.length === 0) continue;
     const inboxItemsChunk = (
       await db
         .collectionGroup(SUBCOLLECTIONS.Inbox)

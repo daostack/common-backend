@@ -8,7 +8,6 @@ export * from "./createDiscussion";
 export * from "./createDiscussionMessage";
 export * from "./createPayoutLog";
 export * from "./createSellerRequest";
-export * from "./createSubCommon";
 export * from "./createUser";
 export * from "./createVote";
 export * from "./deactivateCommon";

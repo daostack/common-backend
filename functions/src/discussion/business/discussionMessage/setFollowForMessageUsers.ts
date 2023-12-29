@@ -37,21 +37,21 @@ export const setFollowForMessageUsers = async (
 
   await Promise.all(
     [...userIds].map(async (userId) => {
-      try {
-        await runManagerTransaction(async (manager) => {
-          const dbConfig = {
-            manager,
-            type: DbOperationType.TransactionManager,
-          } as const;
+      await runManagerTransaction(async (manager) => {
+        const dbConfig = {
+          manager,
+          type: DbOperationType.TransactionManager,
+        } as const;
 
-          let addedToInbox = false;
-          await Promise.all(
-            feedObjects.map(async ([feedObject, commonId]) => {
-              const isMember = await isCommonMember(commonId, userId, false);
-              if (!isMember) {
-                return;
-              }
+        let addedToInbox = false;
+        await Promise.all(
+          feedObjects.map(async ([feedObject, commonId]) => {
+            const isMember = await isCommonMember(commonId, userId, false);
+            if (!isMember) {
+              return;
+            }
 
+            try {
               const follow = await feedItemFollowsDb.add(
                 {
                   type: feedObject.data.type,
@@ -70,47 +70,43 @@ export const setFollowForMessageUsers = async (
               }
 
               addedToInbox = true;
-              try {
-                const feedObjectUserUnique =
-                  await commonFeedObjectUserUniqueDb.get(
-                    feedObject.id,
-                    userId,
-                    commonId,
-                    false,
-                    dbConfig
-                  );
-                const unread =
-                  !feedObjectUserUnique ||
-                  feedObjectUserUnique.count > 0 ||
-                  !feedObjectUserUnique.seen;
-
-                await inboxItemDb.add(
-                  {
-                    type: "FeedItemFollow",
-                    itemId: follow.id,
-                    userId,
-                    commonId,
-                    itemUpdatedAt: feedObject.updatedAt,
-                    unread,
-                    ...extractFeedItemDataForInbox(feedObject),
-                  },
+              const feedObjectUserUnique =
+                await commonFeedObjectUserUniqueDb.get(
+                  feedObject.id,
+                  userId,
+                  commonId,
+                  false,
                   dbConfig
                 );
-              } catch (error) {
-                if (!(error instanceof AlreadyExistsError)) {
-                  throw error;
-                }
-              }
-            })
-          );
-        });
+              const unread =
+                !feedObjectUserUnique ||
+                feedObjectUserUnique.count > 0 ||
+                !feedObjectUserUnique.seen;
 
-        await userDb.update(userId, {
-          inboxCounter: await getInboxCounter(userId),
-        });
-      } catch (err) {
-        logger.error("user mentioned is not a common member", err);
-      }
+              await inboxItemDb.add(
+                {
+                  type: "FeedItemFollow",
+                  itemId: follow.id,
+                  userId,
+                  commonId,
+                  itemUpdatedAt: feedObject.updatedAt,
+                  unread,
+                  ...extractFeedItemDataForInbox(feedObject),
+                },
+                dbConfig
+              );
+            } catch (error) {
+              if (!(error instanceof AlreadyExistsError)) {
+                throw error;
+              }
+            }
+          })
+        );
+      });
+
+      await userDb.update(userId, {
+        inboxCounter: await getInboxCounter(userId),
+      });
     })
   );
 };

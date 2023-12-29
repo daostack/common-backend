@@ -73,9 +73,10 @@ export const getPayments = async (
   }
 
   if (options.status) {
-    paymentsQuery = Array.isArray(options.status)
-      ? paymentsQuery.where("status", "in", options.status)
-      : paymentsQuery.where("status", "==", options.status);
+    paymentsQuery =
+      Array.isArray(options.status) && options.status.length > 1
+        ? paymentsQuery.where("status", "in", options.status)
+        : paymentsQuery.where("status", "==", options.status);
   }
 
   if (options.commonId) {

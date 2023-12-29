@@ -76,7 +76,7 @@ describe("POST /discussions/message endpoint", () => {
     beforeAll(async () => {
       owner = await userFactory.create();
       common = await commonFactory.create({}, { transient: { owner } });
-      discussion = await discussionFactory.create({}, { transient: { member: owner, common } });
+      discussion = await discussionFactory.create({}, { transient: { memberUser: owner, common } });
     });
 
     it("Can create discussion message", async () => {
@@ -152,7 +152,7 @@ describe("POST /discussions/message endpoint", () => {
     beforeAll(async () => {
       owner = await userFactory.create();
       common = await commonFactory.create({}, { transient: { owner } });
-      discussion = await discussionFactory.create({}, { transient: { member: owner, common } });
+      discussion = await discussionFactory.create({}, { transient: { memberUser: owner, common } });
     });
 
     it("Can't create message with no content", async () => {
@@ -201,7 +201,7 @@ describe.only("DELETE /discussions/message endpoint", () => {
       if (!_testDataCache || forceRefresh) {
         const owner = await userFactory.create();
         const common = await commonFactory.create({}, { transient: { owner } });
-        const discussion = await discussionFactory.create({}, { transient: { member: owner, common } });
+        const discussion = await discussionFactory.create({}, { transient: { memberUser: owner, common } });
         _testDataCache = { common, owner, discussion };
       }
       return _testDataCache;
@@ -214,7 +214,7 @@ describe.only("DELETE /discussions/message endpoint", () => {
         {},
         {
           transient: {
-            member: testDataCache.owner,
+            memberUser: testDataCache.owner,
             common: testDataCache.common,
           },
         }

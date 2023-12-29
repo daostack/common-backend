@@ -1,3 +1,4 @@
+import retry from "async-retry";
 import dayjs from "dayjs";
 import { Timestamp } from "firebase-admin/firestore";
 import { discussionDb, discussionMessageDb } from "../../discussion/db";
@@ -8,6 +9,7 @@ import { getInboxCounter } from "../../users/business/getInboxCounter";
 import { userDb } from "../../users/db";
 import {
   CommonFeedObject,
+  CommonFeedObjectUserUnique,
   CommonMember,
   DiscussionMessage,
   DiscussionMessageOwnerType,
@@ -15,12 +17,14 @@ import {
 } from "../../shared/interfaces";
 import { incrementMemberStreamCounts } from "./incrementMemberStreamCounts";
 import {
+  AlreadyExistsError,
   DbOperationConfig,
   DbOperationType,
   TransactionManagerOperationConfig,
 } from "../../util";
 import { getDiscussionFeedItems } from "./getFeedItems";
 import { isFeedObjectVisibleToMember } from "./isFeedObjectVisibleToMember";
+import { v4 } from "uuid";
 
 export const incrementFeedObjectCountForUsers = async (
   discussionMessageId: string,
@@ -125,12 +129,50 @@ async function increaseFeedObjectCounts(
     discussionMessage.mentions?.includes(member.userId) &&
     discussionMessage.ownerType === DiscussionMessageOwnerType.User;
 
-  const feedObjectUserUnique = await commonFeedObjectUserUniqueDb.get(
-    commonFeedObject.id,
-    member.userId,
-    commonId,
-    false,
-    dbConfig
+  let feedObjectUserUnique: CommonFeedObjectUserUnique | undefined;
+  await retry(
+    async (bail) => {
+      try {
+        feedObjectUserUnique = await commonFeedObjectUserUniqueDb.get(
+          commonFeedObject.id,
+          member.userId,
+          commonId,
+          false,
+          dbConfig
+        );
+
+        if (!feedObjectUserUnique) {
+          const newCommonFeedObjectUserUnique = {
+            createdAt: Timestamp.now(),
+            feedObjectId: commonFeedObject.id,
+            userId: member.userId,
+            count: 0,
+            seen: false,
+            seenOnce: false,
+            hasUnseenMention: isUserMentioned,
+          };
+          feedObjectUserUnique = {
+            ...newCommonFeedObjectUserUnique,
+            id: v4(),
+            commonId,
+            updatedAt: newCommonFeedObjectUserUnique.createdAt,
+          };
+          await commonFeedObjectUserUniqueDb.add(
+            newCommonFeedObjectUserUnique,
+            commonId,
+            dbConfig
+          );
+        }
+      } catch (error: any) {
+        if (!(error instanceof AlreadyExistsError)) {
+          bail(error);
+        }
+        throw error;
+      }
+    },
+    {
+      retries: 3,
+    }
   );
 
   if (isMessageOwner) {
@@ -169,24 +211,6 @@ async function increaseFeedObjectCounts(
     return member.userId;
   }
 
-  if (!feedObjectUserUnique) {
-    await commonFeedObjectUserUniqueDb.add(
-      {
-        createdAt: Timestamp.now(),
-        feedObjectId: commonFeedObject.id,
-        userId: member.userId,
-        count: 0,
-        seen: false,
-        seenOnce: false,
-        hasUnseenMention: isUserMentioned,
-      },
-      commonId,
-      dbConfig
-    );
-
-    return member.userId;
-  }
-
   const lastSeenId = feedObjectUserUnique?.lastSeen?.id;
   if (lastSeenId === discussionMessage.id) {
     return;
@@ -204,6 +228,7 @@ async function increaseFeedObjectCounts(
   const nextLastSeenObject = discussionMessage;
 
   if (
+    feedObjectUserUnique &&
     lastSeenAt &&
     dayjs(nextLastSeenObject.createdAt.toDate()).isAfter(lastSeenAt.toDate())
   ) {

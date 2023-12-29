@@ -1,12 +1,7 @@
 import { CommonsCollection } from "../commons/db/common/CommonsCollection";
-import { CommonMembersSubcollection } from "../commons/db/commonMembers/CommonMembersSubcollection";
+import { CommonMembersSubcollectionDb } from "../commons/db/commonMembers";
 import { Common, CommonMember } from "../shared/interfaces";
-import {
-  DbOperationConfig,
-  DbOperationType,
-  getOperation,
-  whereOperation,
-} from "./db";
+import { DbOperationConfig, DbOperationType, getOperation } from "./db";
 
 export async function* getHierarchicalCommonMembership(
   userId: string,
@@ -22,14 +17,11 @@ export async function* getHierarchicalCommonMembership(
         getOperation(dbConfig, CommonsCollection.doc(currentCommonId)).then(
           (snap) => snap.data()
         ),
-        whereOperation(
-          dbConfig,
-          CommonMembersSubcollection(currentCommonId).where(
-            "userId",
-            "==",
-            userId
-          )
-        ).then((snap) => snap.docs[0]?.data()),
+        CommonMembersSubcollectionDb.get(
+          { commonId: currentCommonId, userId },
+          false,
+          dbConfig
+        ),
       ]);
 
     if (!common) {

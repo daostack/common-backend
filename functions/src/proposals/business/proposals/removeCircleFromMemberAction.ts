@@ -61,12 +61,14 @@ export const removeCircleFromMemberAction = async (
       circles: CirclesMap;
     }[] = [];
 
-    proposalsVotedOn = await resetVoteForUserOnProposals({
-      proposalId,
-      commonId,
-      commonMember,
-      transaction,
-    });
+    proposalsVotedOn = await resetVoteForUserOnProposals(
+      {
+        proposalId,
+        commonId,
+        commonMember,
+      },
+      dbConfig
+    );
 
     if (proposalsVotedOn.length) {
       await Promise.all(

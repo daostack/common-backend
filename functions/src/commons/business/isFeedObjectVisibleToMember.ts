@@ -8,7 +8,7 @@ export function isFeedObjectVisibleToMember(
   const feedObjectCircleIds = feedObject.circleVisibility ?? [];
 
   return (
-    feedObjectCircleIds.length === 0 &&
+    feedObjectCircleIds.length === 0 ||
     feedObjectCircleIds.some((circleId) => memberCircleIds.includes(circleId))
   );
 }

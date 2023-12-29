@@ -34,7 +34,7 @@ export const add = async (
   ).then((snapshot) => snapshot.data());
 
   if (existingIndex) {
-    throw new AlreadyExistsError("CommonFeedObjectUserUnique");
+    throw new AlreadyExistsError("CommonMember");
   }
 
   const id = v4();

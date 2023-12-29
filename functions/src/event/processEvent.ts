@@ -83,5 +83,7 @@ export const processEvent = async (event: IEvent): Promise<void> => {
     isEventType(event, EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_CREATED)
   ) {
     await proposalsEventHandlers.onProposalCreated(event);
+  } else if (isEventType(event, EVENT_TYPES.PROJECT_CREATED)) {
+    await commonEventHandlers.onProjectCreated(event);
   }
 };

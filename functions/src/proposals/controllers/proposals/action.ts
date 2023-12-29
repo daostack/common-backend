@@ -1,6 +1,11 @@
 import { Request, Response, NextFunction } from "express";
 
-import { responseExecutor } from "../../../util";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  responseExecutor,
+  runManagerTransaction,
+} from "../../../util";
 import {
   ArgumentError,
   CommonError,
@@ -78,24 +83,33 @@ export const action = async (
               commonId: validatedPayload.commonId,
             });
           }
-          return await db.runTransaction(async (transaction) => {
+          return await runManagerTransaction(async (manager) => {
+            const dbConfig: DbOperationConfig = {
+              type: DbOperationType.TransactionManager,
+              manager,
+            };
             const isMember = await isCommonMember(
               validatedPayload.commonId,
               validatedPayload.userId
             );
             if (isMember) {
-              await assignCircleToMemberAction(validatedPayload, transaction);
+              await assignCircleToMemberAction(validatedPayload, dbConfig);
             } else {
               const [common, governance] = await Promise.all([
-                commonsDb.get(validatedPayload.commonId, true),
-                governanceDb.get({ commonId: validatedPayload.commonId }, true),
+                commonsDb.get(validatedPayload.commonId, true, dbConfig),
+                governanceDb.get(
+                  { commonId: validatedPayload.commonId },
+                  true,
+                  dbConfig
+                ),
               ]);
               await addCommonMember(
                 common,
                 governance,
                 validatedPayload.userId,
                 [validatedPayload.circleId],
-                true
+                true,
+                dbConfig
               );
             }
           });
@@ -122,8 +136,16 @@ export const action = async (
             ...args,
             proposerId: req.user.uid,
           });
-          return await db.runTransaction(async (transaction) => {
-            return await createCircleAction(validatedPayload, transaction);
+          return runManagerTransaction(async (manager) => {
+            const dbConfig: DbOperationConfig = {
+              type: DbOperationType.TransactionManager,
+              manager,
+            };
+            const [circle] = await createCircleAction(
+              validatedPayload,
+              dbConfig
+            );
+            return circle;
           });
         }
 
@@ -153,7 +175,13 @@ export const action = async (
             ...args,
             userId: req.user.uid,
           });
-          return await createProjectAction(validatedPayload);
+          return runManagerTransaction(async (manager) => {
+            const dbConfig: DbOperationConfig = {
+              type: DbOperationType.TransactionManager,
+              manager,
+            };
+            return createProjectAction(validatedPayload, dbConfig);
+          });
         }
 
         if (type === ACTIONS.INVITE_TO_CIRCLE) {

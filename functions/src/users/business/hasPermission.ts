@@ -52,7 +52,7 @@ export const hasPermission = (query: Query, throws = false) => {
     if (!allowed && throws)
       throw new CommonError("user not authorized", {
         userId: commonMember.id,
-        key: query.proposal,
+        proposal: query.proposal,
       });
 
     return !!allowed;
@@ -64,7 +64,7 @@ export const hasPermission = (query: Query, throws = false) => {
     if (!allowed && throws)
       throw new CommonError("user not authorized", {
         userId: commonMember.id,
-        key: query.action,
+        action: query.action,
       });
 
     return !!allowed;

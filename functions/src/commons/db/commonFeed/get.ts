@@ -88,7 +88,11 @@ async function getByObjectId(
   const commonFeedObject = commonFeedObjectSnap.data();
 
   if (!commonFeedObject || commonFeedObject.isDeleted) {
-    if (throws === true) throw new NotFoundError(id, "CommonFeedObject");
+    if (throws === true)
+      throw new NotFoundError(
+        `id: ${id}, common id: ${commonId}`,
+        "CommonFeedObject"
+      );
     return undefined;
   }
 

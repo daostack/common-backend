@@ -1,7 +1,6 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { addCommonMember } from "../../commons/business";
 import { commonsDb } from "../../commons/db/common";
-import { db } from "../../settings";
 import {
   CircleInvitation,
   CommonInvitation,
@@ -12,6 +11,11 @@ import { assignCircleToMemberAction } from "../business";
 import { invitationsDb } from "../db/invitations";
 import { InvitationTypes } from "../db/invitations/invitationsCollection";
 import { governanceDb } from "../../governance/db";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  runManagerTransaction,
+} from "../../util";
 
 export const completeInvitationService = async (
   invitation: InvitationTypes,
@@ -22,14 +26,18 @@ export const completeInvitationService = async (
       try {
         const circleInvitation = invitation as CircleInvitation;
 
-        await db.runTransaction(async (transaction) => {
+        await runManagerTransaction(async (manager) => {
+          const dbConfig: DbOperationConfig = {
+            type: DbOperationType.TransactionManager,
+            manager,
+          };
           await assignCircleToMemberAction(
             {
               circleId: circleInvitation.circleId,
               commonId: circleInvitation.commonId,
               userId: circleInvitation.inviteeId,
             },
-            transaction
+            dbConfig
           );
         });
 

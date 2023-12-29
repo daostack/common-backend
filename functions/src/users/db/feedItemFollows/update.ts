@@ -1,13 +1,16 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { FeedItemFollow } from "../../../shared/interfaces";
 import { RecursivePartial } from "../../../shared/utils";
-import { FeedItemFollowsSubcollection } from "./FeedItemFollowsSubcollection";
+import {
+  FeedItemFollowsIndexSubcollection,
+  FeedItemFollowsSubcollection,
+} from "./FeedItemFollowsSubcollection";
 import {
   DbOperationConfig,
   DbOperationType,
   NotFoundError,
+  getOperation,
   setOperation,
-  whereOperation,
 } from "../../../util";
 import { merge } from "lodash";
 
@@ -31,12 +34,21 @@ export const update = async (
     updatingFeedItemFollowEntity.updatedAt = Timestamp.now();
   }
 
-  const feedItemFollow = await whereOperation(
-    dbConfig,
-    collectionRef.where("feedItemId", "==", feedItemId).limit(1)
-  ).then((snapshot) => snapshot.docs[0]);
+  const uniqueKey = feedItemId;
 
-  if (!feedItemFollow) {
+  const feedItemFollowIndex = await getOperation(
+    dbConfig,
+    FeedItemFollowsIndexSubcollection(userId).doc(uniqueKey)
+  ).then((snapshot) => snapshot.data());
+
+  const feedItemFollow = feedItemFollowIndex
+    ? await getOperation(
+        dbConfig,
+        FeedItemFollowsSubcollection(userId).doc(feedItemFollowIndex.id)
+      )
+    : undefined;
+
+  if (!feedItemFollow || !feedItemFollow.exists) {
     throw notFound();
   }
 

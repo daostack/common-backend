@@ -1,5 +1,12 @@
-import { db } from "../../../settings";
-import { DbOperationType, createEvent, genericWhere } from "../../../util";
+import {
+  DbOperationType,
+  TransactionManagerOperationConfig,
+  createEvent,
+  genericWhereQuery,
+  runManagerTransaction,
+  updateOperation,
+  whereOperation,
+} from "../../../util";
 import { EVENT_TYPES, PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums";
 import { resetVoteForUserOnProposals } from "./resetVoteForUserOnProposals";
 import { commonsDb } from "../../../commons/db/common";
@@ -11,6 +18,8 @@ import {
   Vote,
   Common,
   CirclesMap,
+  Governance,
+  CommonMember,
 } from "../../../shared/interfaces";
 import { CommonError } from "../../../util/errors";
 import { proposalsDb } from "../../db/proposals";
@@ -20,37 +29,30 @@ import { addCommonMember } from "../../../commons/business";
 import { validateGov } from "../../../commons/business/validateGov";
 import { CommonMembersSubcollection } from "../../../commons/db/commonMembers/CommonMembersSubcollection";
 import { AssignCircleActionArgs } from "../../../shared/schemas";
-import { Transaction } from "firebase-admin/firestore";
 import { generateCirclesDataForCommonMember } from "../../../commons/business/generateCirclesDataForCommonMember";
 
-export const assignCircleToMemberAction = async (
-  args: AssignCircleActionArgs,
-  transaction: Transaction,
+export const assignCircleToMemberActionInternal = async (
+  args: {
+    commonId: string;
+    governance: Governance;
+    member: CommonMember;
+    circleId: string;
+    project?: Common;
+    projectGovernance?: Governance;
+    projectCircleIds?: string[];
+  },
+  dbConfig: TransactionManagerOperationConfig,
   proposalId?: string
 ) => {
-  const { circleId, commonId, userId } = args;
-
-  const dbConfig = {
-    type: DbOperationType.Transaction,
-    transaction,
-  } as const;
-
-  const common = validateGov(
-    await commonsDb.get(commonId, true, dbConfig),
-    true
-  );
-
-  const commonMember = await CommonMembersSubcollectionDb.get(
-    { commonId, userId },
-    true,
-    dbConfig
-  );
-
-  const governance = await governanceDb.get(
-    { governanceId: common?.governanceId },
-    true,
-    dbConfig
-  );
+  const {
+    commonId,
+    governance,
+    member: commonMember,
+    circleId,
+    project,
+    projectGovernance,
+    projectCircleIds,
+  } = args;
 
   findGovCircleWithIndex(governance.circles, circleId);
 
@@ -61,12 +63,14 @@ export const assignCircleToMemberAction = async (
       circles: CirclesMap;
     }[] = [];
 
-    proposalsVotedOn = await resetVoteForUserOnProposals({
-      proposalId,
-      commonId,
-      commonMember,
-      transaction,
-    });
+    proposalsVotedOn = await resetVoteForUserOnProposals(
+      {
+        proposalId,
+        commonId,
+        commonMember,
+      },
+      dbConfig
+    );
 
     if (proposalsVotedOn.length) {
       await Promise.all(
@@ -88,31 +92,81 @@ export const assignCircleToMemberAction = async (
     ...new Set([...commonMember.circleIds, circleId]),
   ]);
 
-  transaction.update(
+  await updateOperation(
+    dbConfig,
     CommonMembersSubcollection(commonId).doc(commonMember.id),
     {
       circleIds: Object.values(circles.map),
     }
   );
 
-  const subCommon = await genericWhere<Common>(CommonsCollection, {
-    directParent: { circleId },
-  });
-
-  if (subCommon.length) {
-    const subCommonGovernance = await governanceDb.get(
-      { commonId: subCommon[0].id },
-      false
+  if (project && projectGovernance?.circles[0]) {
+    const projectCirclesToAdd = new Set([
+      ...(projectCircleIds ?? []),
+      projectGovernance.circles[0].id,
+    ]);
+    await addCommonMember(
+      project,
+      projectGovernance,
+      commonMember.userId,
+      [...projectCirclesToAdd],
+      true,
+      dbConfig
     );
-    if (subCommonGovernance && subCommonGovernance.circles[0])
-      await addCommonMember(
-        subCommon[0],
-        subCommonGovernance,
-        userId,
-        [subCommonGovernance.circles[0].id],
-        true
-      );
   }
+};
+
+export const assignCircleToMemberAction = async (
+  args: AssignCircleActionArgs,
+  dbConfig: TransactionManagerOperationConfig,
+  proposalId?: string
+) => {
+  const { circleId, commonId, userId } = args;
+
+  const common = validateGov(
+    await commonsDb.get(commonId, true, dbConfig),
+    true
+  );
+
+  const member = await CommonMembersSubcollectionDb.get(
+    { commonId, userId },
+    true,
+    dbConfig
+  );
+
+  const governance = await governanceDb.get(
+    { governanceId: common?.governanceId },
+    true,
+    dbConfig
+  );
+
+  const subCommon = await whereOperation(
+    dbConfig,
+    genericWhereQuery<Common>(
+      CommonsCollection,
+      {
+        directParent: { circleId },
+      },
+      {}
+    )
+  ).then((res) => res.docs[0]?.data());
+
+  const subCommonGovernance = subCommon
+    ? await governanceDb.get({ commonId: subCommon.id }, false, dbConfig)
+    : undefined;
+
+  return assignCircleToMemberActionInternal(
+    {
+      commonId: common.id,
+      governance,
+      member,
+      circleId,
+      project: subCommon,
+      projectGovernance: subCommonGovernance,
+    },
+    dbConfig,
+    proposalId
+  );
 };
 
 export const executeAssignCircleToMemberProposal = async (
@@ -121,10 +175,10 @@ export const executeAssignCircleToMemberProposal = async (
   logger.notice("trying to assign circle to member", { proposalId });
 
   try {
-    await db.runTransaction(async (transaction) => {
+    await runManagerTransaction(async (manager) => {
       const dbConfig = {
-        type: DbOperationType.Transaction,
-        transaction,
+        type: DbOperationType.TransactionManager,
+        manager,
       } as const;
 
       const proposal = (await proposalsDb.get(
@@ -147,7 +201,7 @@ export const executeAssignCircleToMemberProposal = async (
           proposal,
         });
 
-      await assignCircleToMemberAction(args, transaction, proposalId);
+      await assignCircleToMemberAction(args, dbConfig, proposalId);
 
       await proposalsDb.update(
         proposal.id,

@@ -5,11 +5,14 @@ import {
   Vote,
   CirclesMap,
 } from "../../../shared/interfaces";
-import { DbOperationType, genericWhere } from "../../../util/db";
+import {
+  DbOperationConfig,
+  genericWhereQuery,
+  whereOperation,
+} from "../../../util/db";
 import { proposalsDb } from "../../db/proposals";
 import { ProposalsCollection } from "../../db/proposals/ProposalsCollection";
 import { votesSubcollectionDb } from "../../db/votes";
-import { Transaction } from "firebase-admin/firestore";
 import { governanceDb } from "../../../governance/db";
 import { generateCirclesDataForCommonMember } from "../../../commons/business/generateCirclesDataForCommonMember";
 
@@ -17,45 +20,41 @@ interface ResetVotes {
   commonId: string;
   proposalId: string;
   commonMember: CommonMember;
-  transaction: Transaction;
 }
 
-export const resetVoteForUserOnProposals = async ({
-  proposalId,
-  commonId,
-  commonMember,
-  transaction,
-}: ResetVotes) => {
-  const dbConfig = {
-    type: DbOperationType.Transaction,
-    transaction,
-  } as const;
-
-  const countDownProposals = await genericWhere<Proposal>(
-    ProposalsCollection,
-    {
-      data: {
-        args: {
-          commonId,
+export const resetVoteForUserOnProposals = async (
+  { proposalId, commonId, commonMember }: ResetVotes,
+  dbConfig: DbOperationConfig
+) => {
+  const countDownProposals = await whereOperation(
+    dbConfig,
+    genericWhereQuery(
+      ProposalsCollection,
+      {
+        data: {
+          args: {
+            commonId,
+          },
         },
+        state: PROPOSAL_STATE.VOTING,
       },
-      state: PROPOSAL_STATE.VOTING,
-    },
-    { transaction }
+      {}
+    )
   );
 
   const proposalsVotedOn =
     (await Promise.all(
-      countDownProposals.map(async (countdownProposal) => {
-        if (countdownProposal.id === proposalId) return;
+      countDownProposals.docs.map(async (countdownProposalDoc) => {
+        if (countdownProposalDoc.id === proposalId) return;
+        const countdownProposal = countdownProposalDoc.data();
 
-        const vote = await votesSubcollectionDb.transactional.get(
+        const vote = await votesSubcollectionDb.get(
           {
-            transaction,
-            proposalId: countdownProposal.id,
+            proposalId: countdownProposalDoc.id,
             userId: commonMember.userId,
           },
-          false
+          false,
+          dbConfig
         );
 
         const governance = await governanceDb.get(

@@ -12,8 +12,13 @@ import {
   Proposals,
   AssignCircle,
   Circle,
+  Governance,
 } from "../../../shared/interfaces";
-import { DbOperationType, createEvent } from "../../../util/db";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  createEvent,
+} from "../../../util/db";
 import {
   findGovCircleWithIndex,
   setCircleByBinaryIndex,
@@ -29,7 +34,6 @@ import {
   assignCircleProposalDefinition,
   removeCircleProposalDefinition,
 } from "../../../shared/schemas";
-import { Transaction } from "firebase-admin/firestore";
 import {
   C,
   proposalValidationAndFormat,
@@ -38,7 +42,7 @@ import { isDefined } from "../../../util/isDefined";
 
 export const createCircleAction = async (
   args: CreateCircleActionArgs,
-  transaction: Transaction
+  dbConfig: DbOperationConfig
 ) => {
   const {
     circleDefinition,
@@ -47,11 +51,6 @@ export const createCircleAction = async (
     includeInProposals,
     type,
   } = args;
-
-  const dbConfig = {
-    type: DbOperationType.Transaction,
-    transaction,
-  } as const;
 
   const governance = await governanceDb.get({ commonId }, true, dbConfig);
 
@@ -351,7 +350,27 @@ export const createCircleAction = async (
     dbConfig
   );
 
-  return newCircle;
+  const newGovernance: Governance = {
+    ...governance,
+    circles: modifiedCircles,
+    proposals: {
+      ...governance.proposals,
+      ...(assignCircleNewCircleProposal && {
+        [PROPOSALS.ASSIGN_CIRCLE]: {
+          ...governance.proposals.ASSIGN_CIRCLE,
+          [newCircle.id]: assignCircleNewCircleProposal,
+        },
+      }),
+      ...(removeCircleNewCircleProposal && {
+        [PROPOSALS.REMOVE_CIRCLE]: {
+          ...governance.proposals.REMOVE_CIRCLE,
+          [newCircle.id]: removeCircleNewCircleProposal,
+        },
+      }),
+    },
+  };
+
+  return [newCircle, newGovernance] as const;
 };
 
 export const executeCreateCircleProposal = async (proposalId: string) => {
@@ -374,7 +393,7 @@ export const executeCreateCircleProposal = async (proposalId: string) => {
         data: { args },
       } = proposal;
 
-      await createCircleAction(args, transaction);
+      await createCircleAction(args, dbConfig);
 
       await proposalsDb.update(
         proposal.id,
