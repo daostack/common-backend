@@ -13,10 +13,8 @@ import { DbOperationConfig } from "../../../util";
 import { CommonError } from "../../../util/errors";
 import { discussionDb } from "../../db";
 
-export const deleteDiscussion = async (
+export const executeDeleteDiscussion = async (
   discussion: Discussion,
-  governance: Governance,
-  commonMember: CommonMember,
   dbConfig: DbOperationConfig
 ) => {
   if (discussion.predefinedType) {
@@ -25,29 +23,7 @@ export const deleteDiscussion = async (
     });
   }
 
-  if (discussion.ownerId !== commonMember.userId) {
-    hasPermission(
-      {
-        commonMember,
-        circles: governance.circles,
-        action: ACTIONS.HIDE_OR_UNHIDE_DISCUSSION,
-      },
-      true
-    );
-  }
-
   if (discussion.proposalId) {
-    if (discussion.ownerId !== commonMember.userId) {
-      hasPermission(
-        {
-          commonMember,
-          circles: governance.circles,
-          action: ACTIONS.HIDE_OR_UNHIDE_PROPOSAL,
-        },
-        true
-      );
-    }
-
     const proposal = await proposalsDb.get(
       discussion.proposalId,
       true,
@@ -77,4 +53,37 @@ export const deleteDiscussion = async (
     ),
     discussionDb.deleteDiscussion(discussion.id),
   ]);
+};
+
+export const deleteDiscussion = async (
+  discussion: Discussion,
+  governance: Governance,
+  commonMember: CommonMember,
+  dbConfig: DbOperationConfig
+) => {
+  if (discussion.ownerId !== commonMember.userId) {
+    hasPermission(
+      {
+        commonMember,
+        circles: governance.circles,
+        action: ACTIONS.HIDE_OR_UNHIDE_DISCUSSION,
+      },
+      true
+    );
+  }
+
+  if (discussion.proposalId) {
+    if (discussion.ownerId !== commonMember.userId) {
+      hasPermission(
+        {
+          commonMember,
+          circles: governance.circles,
+          action: ACTIONS.HIDE_OR_UNHIDE_PROPOSAL,
+        },
+        true
+      );
+    }
+  }
+
+  await executeDeleteDiscussion(discussion, dbConfig);
 };

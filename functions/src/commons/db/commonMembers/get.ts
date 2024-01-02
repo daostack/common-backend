@@ -10,6 +10,7 @@ import {
   getOperation,
   whereOperation,
 } from "../../../util";
+import { CollectionReference, Query } from "firebase-admin/firestore";
 
 interface GetCommonMemberQuery {
   commonId: string;
@@ -59,22 +60,23 @@ export async function get(
 
 interface GetManyCommonMemberQuery {
   commonId: string;
+  userId?: string;
 }
 
 export const getMany = async (
-  { commonId }: GetManyCommonMemberQuery,
-  throws = true,
+  { commonId, userId }: GetManyCommonMemberQuery,
+  _throws = true,
   dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
 ) => {
   if (!commonId)
     throw new ArgumentError("Get many common members", { commonId });
 
-  const commonMembers = (
-    await whereOperation(dbConfig, CommonMembersSubcollection(commonId))
-  ).docs;
+  let query: CollectionReference<CommonMember> | Query<CommonMember> =
+    CommonMembersSubcollection(commonId);
+  if (userId) {
+    query = query.where("userId", "==", userId);
+  }
+  const commonMembers = (await whereOperation(dbConfig, query)).docs;
 
-  if (!commonMembers.length && throws)
-    throw new CommonError("Common members not found", { commonId });
-
-  return commonMembers?.map((entity) => entity.data());
+  return commonMembers.map((entity) => entity.data());
 };

@@ -1,10 +1,16 @@
 import {
+  CollectionReference,
   DocumentSnapshot,
+  Query,
   QueryDocumentSnapshot,
 } from "firebase-admin/firestore";
 import { db } from "../settings";
 import { COLLECTIONS, COMMON_STATE } from "../shared/enums";
-import { Common, FeedObjectTypes } from "../shared/interfaces";
+import {
+  Common,
+  CommonFeedObjectUserUnique,
+  FeedObjectTypes,
+} from "../shared/interfaces";
 import { CommonMembersSubcollectionDb } from "../commons/db/commonMembers";
 import { CommonFeedSubcollection } from "../commons/db/commonFeed/CommonFeedSubcollection";
 import { CommonFeedObjectUserUniqueSubcollection } from "../commons/db/CommonFeedObjectUserUnique/CommonFeedObjectUserUniqueSubcollection";
@@ -12,10 +18,12 @@ import {
   executeIncrementMemberStreamsCountsTransaction,
   getMembershipsWithProjectFeedObject,
 } from "../commons/business/incrementMemberStreamCounts";
-import { DbOperationType } from "../util";
+import { DbOperationType, isDefined } from "../util";
 import { isFeedObjectVisibleToMember } from "../commons/business/isFeedObjectVisibleToMember";
+import { discussionMessageCollection } from "../discussion/db/discussionMessage";
 
 const migration = async () => {
+  const userId = undefined;
   const commonDocs = (
     await db
       .collection(COLLECTIONS.Commons)
@@ -49,11 +57,23 @@ const migration = async () => {
         transaction,
         type: DbOperationType.Transaction,
       } as const;
+      let feedObjectUserUniqueQuery:
+        | CollectionReference<CommonFeedObjectUserUnique>
+        | Query<CommonFeedObjectUserUnique> =
+        CommonFeedObjectUserUniqueSubcollection(common.id);
+      if (feedObjectUserUniqueQuery) {
+        feedObjectUserUniqueQuery = feedObjectUserUniqueQuery.where(
+          "userId",
+          "==",
+          userId
+        );
+      }
       const [membersMemberships, feedObjects, feedObjectsUserUnique] =
         await Promise.all([
           CommonMembersSubcollectionDb.getMany(
             {
               commonId,
+              userId,
             },
             true,
             dbConfig
@@ -81,22 +101,30 @@ const migration = async () => {
           transaction.get(
             CommonFeedSubcollection(common.id).where("isDeleted", "==", false)
           ),
-          transaction.get(CommonFeedObjectUserUniqueSubcollection(common.id)),
+          transaction.get(feedObjectUserUniqueQuery),
         ]);
       await Promise.all(
         membersMemberships.map(async ({ member, memberships }) => {
           const streams = await Promise.all(
-            feedObjects.docs.flatMap((feedObjectDoc) => {
+            feedObjects.docs.map(async (feedObjectDoc) => {
               const feedObject = feedObjectDoc.data();
+              let discussionId: string;
+              if (feedObject.data.type === FeedObjectTypes.Discussion) {
+                discussionId = feedObject.data.id;
+              } else if (feedObject.data.discussionId) {
+                discussionId = feedObject.data.discussionId;
+              } else {
+                return;
+              }
+
               if (
-                !feedObject.data.discussionId &&
-                feedObject.data.type !== FeedObjectTypes.Discussion
+                feedObject.createdAt.toMillis() < member.joinedAt.toMillis()
               ) {
-                return [];
+                return;
               }
 
               if (!isFeedObjectVisibleToMember(feedObject, member)) {
-                return [];
+                return;
               }
 
               const feedObjectUserUniqueDoc = feedObjectsUserUnique.docs.find(
@@ -108,21 +136,49 @@ const migration = async () => {
                   );
                 }
               );
-              return [
-                {
-                  feedObjectDoc,
-                  feedObjectUserUniqueDoc,
-                },
-              ];
+
+              let messagesCountSinceJoin: number | undefined;
+              const feedObjectUserUniqueDocData =
+                feedObjectUserUniqueDoc?.data();
+              if (
+                !feedObjectUserUniqueDocData ||
+                !feedObjectUserUniqueDocData.seenOnce
+              ) {
+                messagesCountSinceJoin = await discussionMessageCollection
+                  .where("createdAt", ">=", member.joinedAt)
+                  .where("discussionId", "==", discussionId)
+                  .orderBy("createdAt", "desc")
+                  .count()
+                  .get()
+                  .then((snapshot) => {
+                    return snapshot.data().count;
+                  });
+              }
+              return {
+                feedObjectDoc,
+                feedObjectUserUniqueDoc,
+                messagesCountSinceJoin,
+              };
             })
-          );
+          ).then((streams) => streams.filter(isDefined));
 
           const incrementArgs = streams.reduce(
-            (acc, { feedObjectDoc, feedObjectUserUniqueDoc }) => {
+            (
+              acc,
+              { feedObjectDoc, feedObjectUserUniqueDoc, messagesCountSinceJoin }
+            ) => {
               const feedObjectUserUnique = feedObjectUserUniqueDoc?.data();
-              const unreadCount = feedObjectUserUnique?.count ?? 0;
-              const streamUnreadIncrement = unreadCount > 0 ? 1 : 0;
-              const streamUnseenIncrement = feedObjectUserUnique?.seen ? 0 : 1;
+              const unreadCount = feedObjectUserUnique?.seenOnce
+                ? feedObjectUserUnique.count
+                : messagesCountSinceJoin;
+              const streamUnreadIncrement =
+                unreadCount !== undefined && unreadCount > 0 ? 1 : 0;
+              const streamUnseenIncrement =
+                feedObjectUserUnique &&
+                !feedObjectUserUnique.seen &&
+                feedObjectUserUnique.seenOnce
+                  ? 1
+                  : 0;
               return {
                 streamUnreadIncrement:
                   acc.streamUnreadIncrement + streamUnreadIncrement,
@@ -130,7 +186,10 @@ const migration = async () => {
                   acc.streamUnseenIncrement + streamUnseenIncrement,
                 messageUnreadCountIncrementForStreams: {
                   ...acc.messageUnreadCountIncrementForStreams,
-                  [feedObjectDoc.id]: unreadCount,
+                  ...(unreadCount !== undefined &&
+                    unreadCount > 0 && {
+                      [feedObjectDoc.id]: unreadCount,
+                    }),
                 },
               };
             },
