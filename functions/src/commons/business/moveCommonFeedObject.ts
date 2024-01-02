@@ -65,6 +65,10 @@ export async function moveDiscussionFeedObject(
     dbConfig
   );
 
+  await updateOperation(dbConfig, discussionCollection.doc(discussionId), {
+    commonId: targetCommonId,
+  });
+
   await createEvent(
     {
       type: EVENT_TYPES.COMMON_FEED_ITEM_MOVED,
