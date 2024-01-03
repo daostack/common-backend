@@ -3,6 +3,7 @@ import {
   DocumentSnapshot,
   Query,
   QueryDocumentSnapshot,
+  Timestamp,
 } from "firebase-admin/firestore";
 import { db } from "../settings";
 import { COLLECTIONS, COMMON_STATE } from "../shared/enums";
@@ -144,8 +145,16 @@ const migration = async () => {
                 !feedObjectUserUniqueDocData ||
                 !feedObjectUserUniqueDocData.seenOnce
               ) {
+                let createdAt: Timestamp;
+                if (
+                  feedObject.createdAt.toMillis() > member.joinedAt.toMillis()
+                ) {
+                  createdAt = feedObject.createdAt;
+                } else {
+                  createdAt = member.joinedAt;
+                }
                 messagesCountSinceJoin = await discussionMessageCollection
-                  .where("createdAt", ">=", member.joinedAt)
+                  .where("createdAt", ">=", createdAt)
                   .where("discussionId", "==", discussionId)
                   .orderBy("createdAt", "desc")
                   .count()

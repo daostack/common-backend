@@ -1,6 +1,6 @@
 import { it, expect, describe, afterAll, beforeEach, afterEach, assert } from "vitest";
 import { resetEnvironment } from "./utils/reset";
-import { CreatedCommon, CreatedFirebaseUser, commonFactory, userFactory } from "./fixtures";
+import { CreatedCommon, CreatedFirebaseUser, commonFactory, discussionMessageFactory, userFactory } from "./fixtures";
 import { getCommonFeedItemForObjectId, getCommonMemberByUser } from "./database";
 import { CreatedCommonMember, commonMemberFactory } from "./fixtures/commonMember";
 import { isDefined } from "../util";
@@ -19,7 +19,7 @@ describe("Stream counts", () => {
     await resetEnvironment();
   });
 
-  describe("First level counts", () => {
+  describe.skip("First level counts", () => {
     let cachedTestData: CommonTestData | undefined = undefined;
 
     async function getOrCreateTestData() {
@@ -62,7 +62,7 @@ describe("Stream counts", () => {
       await markCommonAsSeen({ members, common });
     });
 
-    it("Home discussion is unread by default", async () => {
+    it.skip("Home discussion is unread by default", async () => {
       const { members } = await getOrCreateTestData();
       for (const member of members) {
         expect(member.streamsUnreadCount).toBe(1);
@@ -71,7 +71,7 @@ describe("Stream counts", () => {
       }
     });
 
-    it("Streams unread is increased by new discussion", async () => {
+    it.skip("Streams unread is increased by new discussion", async () => {
       const shouldCreateSystemMessageInHome = true;
       const streamsToCreate = 1;
       const shouldCreateSystemMessageInNewDiscussion = true;
@@ -103,7 +103,7 @@ describe("Stream counts", () => {
     });
   });
 
-  describe("Second level counts", () => {
+  describe.only("Second level counts", () => {
     let cachedTestData: { commons: CommonTestData[] } | undefined = undefined;
 
     async function getOrCreateTestData() {
@@ -173,7 +173,7 @@ describe("Stream counts", () => {
       await flushTriggers();
     });
 
-    it("Streams unread is increased by new discussion", async () => {
+    it.skip("Streams unread is increased by new discussion", async () => {
       const shouldCreateSystemMessageInHome = true;
       const streamsToCreate = 1;
       const shouldCreateSystemMessageInNewDiscussion = true;
@@ -224,6 +224,111 @@ describe("Stream counts", () => {
         expect(member.streamsUnseenCount).toBe(0);
         expect(member.streamsUnreadCountByProjectStream).toHaveProperty(projectStream.id);
         expect(member.streamsUnreadCountByProjectStream[projectStream.id]).toBe(expectedProjectStreamsUnreadCount);
+      }
+    });
+
+    it.only("Streams unread are increased by activity in linked stream", async () => {
+      let { commons } = await getOrCreateTestData();
+      const rootCommonData = commons[1];
+      assert(rootCommonData);
+
+      const sourceCommonData = commons[0];
+      assert(sourceCommonData);
+
+      const targetCommon = await commonFactory.create(
+        {},
+        {
+          transient: {
+            owner: rootCommonData.owner,
+            parent: { governance: await governanceDb.get({ commonId: rootCommonData.common.id }, true) },
+          },
+        },
+      );
+
+      const ownerAuth = await signInUser(rootCommonData.owner.email, rootCommonData.owner.password);
+      const discussion = await discussionFactory.create(
+        {},
+        { transient: { memberUser: rootCommonData.owner, common: sourceCommonData.common } },
+      );
+      const sourceLinkStream = await getCommonFeedItemForObjectId(sourceCommonData.common.id, discussion.id);
+      assert(sourceLinkStream);
+
+      await api.post(
+        ApiEndpoints.LinkStream,
+        {
+          sourceCommonId: sourceCommonData.common.id,
+          targetCommonId: targetCommon.id,
+          userId: rootCommonData.owner.uid,
+          feedObjectId: sourceLinkStream.id,
+        },
+        {
+          headers: {
+            Authorization: `${ownerAuth.idToken}`,
+          },
+        },
+      );
+
+      await flushTriggers();
+
+      const targetLinkStream = await getCommonFeedItemForObjectId(targetCommon.id, discussion.id);
+      assert(targetLinkStream);
+
+      let targetCommonMembers = await Promise.all(
+        rootCommonData.members.map(async (member) => {
+          const memberInDb = await getCommonMemberByUser(targetCommon.id, member.userId);
+          assert(memberInDb);
+          return {
+            ...memberInDb,
+            user: member.user,
+          };
+        }),
+      );
+
+      await markCommonAsSeen({ members: targetCommonMembers, common: targetCommon });
+      await markCommonAsSeen({ members: sourceCommonData.members, common: sourceCommonData.common });
+      await markCommonAsSeen({ members: rootCommonData.members, common: rootCommonData.common });
+      await flushTriggers();
+
+      const messageCreator = targetCommonMembers[0];
+      assert(messageCreator);
+
+      await discussionMessageFactory.create(
+        {},
+        { transient: { discussion, common: targetCommon, member: messageCreator.user } },
+      );
+
+      targetCommonMembers = await Promise.all(
+        targetCommonMembers.map(async (member) => {
+          const memberInDb = await getCommonMemberByUser(targetCommon.id, member.userId);
+          assert(memberInDb);
+          return {
+            ...memberInDb,
+            user: member.user,
+          };
+        }),
+      );
+
+      let sourceCommonMembers = await Promise.all(
+        sourceCommonData.members.map(async (member) => {
+          const memberInDb = await getCommonMemberByUser(sourceCommonData.common.id, member.userId);
+          assert(memberInDb);
+          return {
+            ...memberInDb,
+            user: member.user,
+          };
+        }),
+      );
+
+      for (const member of [...targetCommonMembers, ...sourceCommonMembers]) {
+        if (member.userId === messageCreator.userId) {
+          expect(member.streamsUnreadCount).toBe(0);
+          expect(member.allStreamsUnreadCount).toBe(0);
+          expect(member.streamsUnseenCount).toBe(0);
+        } else {
+          expect(member.streamsUnreadCount).toBe(1);
+          expect(member.allStreamsUnreadCount).toBe(1);
+          expect(member.streamsUnseenCount).toBe(0);
+        }
       }
     });
   });

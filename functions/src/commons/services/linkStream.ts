@@ -143,6 +143,7 @@ export const linkStream = async (
     case FeedObjectTypes.Discussion:
       await linkDiscussionFeedObject(
         {
+          sourceCommonId,
           feedObject,
           targetCommonId,
           userId,

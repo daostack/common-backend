@@ -109,7 +109,7 @@ type IncreaseFeedObjectAndInboxCountsArgs = {
   discussionMessage: DiscussionMessage;
   member: CommonMember;
 };
-async function increaseFeedObjectCounts(
+export async function increaseFeedObjectCounts(
   args: IncreaseFeedObjectAndInboxCountsArgs,
   dbConfig: TransactionManagerOperationConfig
 ) {
