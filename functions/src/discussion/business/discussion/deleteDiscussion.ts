@@ -2,19 +2,20 @@ import { getDiscussionFeedItems } from "../../../commons/business/getFeedItems";
 import { commonFeedDb } from "../../../commons/db/commonFeed";
 import { CommonFeedSubcollection } from "../../../commons/db/commonFeed/CommonFeedSubcollection";
 import { proposalsDb } from "../../../proposals/db/proposals";
-import { ACTIONS, PROPOSAL_STATE } from "../../../shared/enums";
+import { ACTIONS, EVENT_TYPES, PROPOSAL_STATE } from "../../../shared/enums";
 import {
   CommonMember,
   Discussion,
   Governance,
 } from "../../../shared/interfaces";
 import { hasPermission } from "../../../users/business";
-import { DbOperationConfig } from "../../../util";
+import { DbOperationConfig, createEvent } from "../../../util";
 import { CommonError } from "../../../util/errors";
 import { discussionDb } from "../../db";
 
 export const executeDeleteDiscussion = async (
   discussion: Discussion,
+  userDeleting: string | undefined,
   dbConfig: DbOperationConfig
 ) => {
   if (discussion.predefinedType) {
@@ -45,12 +46,20 @@ export const executeDeleteDiscussion = async (
   const commonFeedObjects = await getDiscussionFeedItems(discussion, dbConfig);
 
   await Promise.all([
-    ...commonFeedObjects.map(([commonFeedObject, commonId]) =>
-      commonFeedDb.deleteDocument(
+    ...commonFeedObjects.map(async ([commonFeedObject, commonId]) => {
+      await commonFeedDb.deleteDocument(
         CommonFeedSubcollection(commonId).doc(commonFeedObject.id),
         dbConfig
-      )
-    ),
+      );
+      await createEvent(
+        {
+          type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED,
+          objectIds: [commonId, commonFeedObject.id],
+          userId: userDeleting,
+        },
+        dbConfig
+      );
+    }),
     discussionDb.deleteDiscussion(discussion.id),
   ]);
 };
@@ -85,5 +94,5 @@ export const deleteDiscussion = async (
     }
   }
 
-  await executeDeleteDiscussion(discussion, dbConfig);
+  await executeDeleteDiscussion(discussion, commonMember.userId, dbConfig);
 };

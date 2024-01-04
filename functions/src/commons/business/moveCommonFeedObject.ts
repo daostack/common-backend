@@ -82,4 +82,13 @@ export async function moveDiscussionFeedObject(
     CommonFeedSubcollection(sourceCommonId).doc(feedObject.id),
     dbConfig
   );
+
+  await createEvent(
+    {
+      type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED,
+      objectIds: [sourceCommonId, feedObject.id],
+      userId,
+    },
+    dbConfig
+  );
 }

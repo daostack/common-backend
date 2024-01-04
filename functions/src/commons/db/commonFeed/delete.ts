@@ -1,11 +1,9 @@
 import { DocumentReference } from "firebase-admin/firestore";
-import { EVENT_TYPES } from "../../../shared/enums";
 import { CommonFeedObject, FeedObjectTypes } from "../../../shared/interfaces";
 import { NotFoundError } from "../../../util";
 import {
   DbOperationConfig,
   DbOperationType,
-  createEvent,
   updateOperation,
   whereOperation,
 } from "../../../util/db";
@@ -26,14 +24,6 @@ export const deleteCommonFeedObjectDocument = async (
     deletedAt: new Date(),
     updatedAt: new Date(),
   });
-
-  await createEvent(
-    {
-      type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED,
-      objectIds: [commonId, docRef.id],
-    },
-    dbConfig
-  );
 };
 
 /**

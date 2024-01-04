@@ -1,14 +1,14 @@
 import { QuerySnapshot } from "firebase-admin/firestore";
 import { getDiscussionFeedItems } from "../commons/business/getFeedItems";
 import { commonFeedDb } from "../commons/db/commonFeed";
-import { CommonFeedSubcollection } from "../commons/db/commonFeed/CommonFeedSubcollection";
 import { executeDeleteDiscussion } from "../discussion/business/discussion/deleteDiscussion";
 import { discussionCollection } from "../discussion/db/discussion/discussionCollection";
 import { db } from "../settings";
-import { SUBCOLLECTIONS } from "../shared/enums";
+import { EVENT_TYPES, SUBCOLLECTIONS } from "../shared/enums";
 import { CommonFeedObject, FeedObjectTypes } from "../shared/interfaces";
 import {
   DbOperationType,
+  createEvent,
   getOperation,
   runManagerTransaction,
   updateOperation,
@@ -31,7 +31,7 @@ const migration = async () => {
           type: DbOperationType.NonAtomic,
         });
         if (!commonFeedObjects.length) {
-          await executeDeleteDiscussion(discussion, dbConfig);
+          await executeDeleteDiscussion(discussion, undefined, dbConfig);
           console.log(`Deleted discussion ${discussion.id}`);
         } else if (
           !commonFeedObjects.some(
@@ -64,6 +64,7 @@ const migration = async () => {
     } as const;
     await Promise.all(
       discussionFeedObjects.docs.map(async (feedObjectDoc) => {
+        const commonId = feedObjectDoc.ref.parent.parent?.id;
         const feedObject = feedObjectDoc.data();
         if (feedObject.data.type !== FeedObjectTypes.Discussion) return;
         const discussion = await getOperation(
@@ -72,6 +73,15 @@ const migration = async () => {
         );
         if (!discussion || discussion.data()?.isDeleted) {
           await commonFeedDb.deleteDocument(feedObjectDoc.ref, dbConfig);
+          if (commonId) {
+            await createEvent(
+              {
+                type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED,
+                objectIds: [commonId, feedObject.id],
+              },
+              dbConfig
+            );
+          }
           console.log(`Deleted feed object ${feedObject.id}`);
         }
       })

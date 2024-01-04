@@ -3,6 +3,7 @@ import { EVENT_TYPES } from "../../shared/enums";
 import { Common, FeedObjectTypes, IEvent } from "../../shared/interfaces";
 import { commonsDb } from "../db/common";
 import { commonFeedDb } from "../db/commonFeed";
+import { createEvent } from "../../util";
 
 export const onCommonDeactivated = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.COMMON_DEACTIVATED }
@@ -38,4 +39,9 @@ async function deleteParentProjectFeedItem(common: Common) {
     parentCommonId,
     projectFeedItem.data.type
   );
+
+  await createEvent({
+    type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED,
+    objectIds: [parentCommonId, projectFeedItem.id],
+  });
 }

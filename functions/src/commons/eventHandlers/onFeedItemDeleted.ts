@@ -1,6 +1,12 @@
 import { isNil } from "lodash";
-import { EVENT_TYPES } from "../../shared/enums";
-import { CommonFeedObject, IEvent } from "../../shared/interfaces";
+import { DISCUSSION_PREDEFINED_TYPES, EVENT_TYPES } from "../../shared/enums";
+import {
+  CommonFeedObject,
+  DiscussionMessageOwnerType,
+  FeedObjectTypes,
+  IEvent,
+  SystemDiscussionMessageType,
+} from "../../shared/interfaces";
 import { commonsDb } from "../db/common";
 import { checkForPublicItems } from "../business/checkForPublicItems";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
@@ -9,6 +15,11 @@ import { db } from "../../settings";
 import { DbOperationType } from "../../util";
 import { isFeedObjectVisibleToMember } from "../business/isFeedObjectVisibleToMember";
 import { commonFeedDb } from "../db/commonFeed";
+import { discussionDb, discussionMessageDb } from "../../discussion/db";
+import { discussionCollection } from "../../discussion/db/discussion/discussionCollection";
+import { v4 } from "uuid";
+import { userDb } from "../../users/db";
+import { proposalsDb } from "../../proposals/db/proposals";
 
 export const onFeedItemDeleted = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED }
@@ -35,6 +46,75 @@ export const onFeedItemDeleted = async (
     },
     commonId
   );
+
+  const generalDiscussion = await discussionCollection
+    .where("commonId", "==", commonId)
+    .where("predefinedType", "==", DISCUSSION_PREDEFINED_TYPES.HOME)
+    .get();
+
+  if (!generalDiscussion.empty && feedObject && event.userId) {
+    const discussion = generalDiscussion.docs[0].data();
+
+    const user = await userDb.get(event.userId, false);
+
+    const userName =
+      user?.displayName ??
+      `${user?.firstName} ${user?.lastName}` ??
+      user?.email ??
+      user?.phoneNumber ??
+      "User";
+
+    let title = "Stream";
+    if (feedObject.data.type === FeedObjectTypes.Discussion) {
+      const discussion = await discussionDb.getDiscussion(
+        feedObject.data.id,
+        true
+      );
+      if (discussion.predefinedType === DISCUSSION_PREDEFINED_TYPES.HOME) {
+        return;
+      }
+      title = discussion.title;
+    }
+
+    if (feedObject.data.type === FeedObjectTypes.Proposal) {
+      const proposal = await proposalsDb.get(feedObject.data.id, true);
+      title = proposal.data.args.title;
+    }
+
+    const text = [
+      {
+        type: "paragraph",
+        children: [
+          { text: `${title} was deleted by ` },
+          {
+            type: "mention",
+            displayName: userName,
+            userId: event.userId,
+            children: [{ text: "" }],
+          },
+        ],
+      },
+    ];
+
+    await discussionMessageDb.addDiscussionMessage({
+      commonId,
+      discussionId: discussion.id,
+      ownerName: "System",
+      ownerAvatar: "",
+      text: JSON.stringify(text),
+      mentions: [event.userId],
+      ownerType: DiscussionMessageOwnerType.System,
+      systemMessageType: SystemDiscussionMessageType.FeedItemDeleted,
+      systemMessageData: {
+        feedItemId,
+        feedItemType: feedObject.data.type,
+        feedItemDataId: feedObject.data.id,
+        commonId,
+        userId: event.userId,
+      },
+      id: v4(),
+    });
+  }
 };
 
 async function removePinnedFeedItem(commonId: string, feedItemId: string) {
