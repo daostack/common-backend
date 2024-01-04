@@ -65,6 +65,10 @@ export async function moveDiscussionFeedObject(
     dbConfig
   );
 
+  await updateOperation(dbConfig, discussionCollection.doc(discussionId), {
+    commonId: targetCommonId,
+  });
+
   await createEvent(
     {
       type: EVENT_TYPES.COMMON_FEED_ITEM_MOVED,
@@ -76,6 +80,15 @@ export async function moveDiscussionFeedObject(
 
   await commonFeedDb.deleteDocument(
     CommonFeedSubcollection(sourceCommonId).doc(feedObject.id),
+    dbConfig
+  );
+
+  await createEvent(
+    {
+      type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED,
+      objectIds: [sourceCommonId, feedObject.id],
+      userId,
+    },
     dbConfig
   );
 }

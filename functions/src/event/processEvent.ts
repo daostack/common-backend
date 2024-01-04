@@ -47,6 +47,8 @@ export const processEvent = async (event: IEvent): Promise<void> => {
     await commonEventHandlers.onCommonMemberRemoved(event);
   } else if (isEventType(event, EVENT_TYPES.COMMON_FEED_ITEM_DELETED)) {
     await commonEventHandlers.onFeedItemDeleted(event);
+  } else if (isEventType(event, EVENT_TYPES.COMMON_FEED_ITEM_LINKED)) {
+    await commonEventHandlers.onFeedItemLinked(event);
   } else if (isEventType(event, EVENT_TYPES.NEW_FEED_ITEM_CREATED)) {
     await commonEventHandlers.onNewFeedItemCreated(event);
   } else if (isEventType(event, EVENT_TYPES.COMMON_CREATED)) {
@@ -83,5 +85,7 @@ export const processEvent = async (event: IEvent): Promise<void> => {
     isEventType(event, EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_CREATED)
   ) {
     await proposalsEventHandlers.onProposalCreated(event);
+  } else if (isEventType(event, EVENT_TYPES.PROJECT_CREATED)) {
+    await commonEventHandlers.onProjectCreated(event);
   }
 };

@@ -5,20 +5,18 @@ import { CreatedFirebaseUser, firebaseUserFactory } from "./firebaseUser";
 import { ApiEndpoints, api } from "../api";
 import { flushTriggers } from "../utils/firebase";
 
-export const userFactory = Factory.define<
-  {
-    user: CreatedFirebaseUser;
-    photoURL: string;
-    firstName: string;
-    lastName: string;
-    country?: string;
-    phoneNumber?: string;
-    intro?: string;
-    provider?: string;
-  },
-  any,
-  CreatedFirebaseUser
->(({ associations, onCreate }) => {
+export type UserFactoryArg = {
+  user: CreatedFirebaseUser;
+  photoURL: string;
+  firstName: string;
+  lastName: string;
+  country?: string;
+  phoneNumber?: string;
+  intro?: string;
+  provider?: string;
+};
+
+export const userFactory = Factory.define<UserFactoryArg, any, CreatedFirebaseUser>(({ associations, onCreate }) => {
   onCreate(async (data) => {
     // eslint-disable-next-line prefer-const
     let { user, ...payload } = data;

@@ -7,6 +7,7 @@ import {
 } from "../../../shared/interfaces";
 import { CommonFeedSubcollection } from "./CommonFeedSubcollection";
 import {
+  ArgumentError,
   DbOperationConfig,
   DbOperationType,
   setOperation,
@@ -21,7 +22,9 @@ export const add = async (
   commonId: string,
   dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
 ) => {
-  if (!commonId) return undefined;
+  if (!commonId) {
+    throw new ArgumentError("commonId", commonId);
+  }
 
   const id = v4();
 

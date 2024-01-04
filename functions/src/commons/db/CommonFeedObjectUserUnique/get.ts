@@ -2,10 +2,13 @@ import { CommonFeedObjectUserUnique } from "../../../shared/interfaces";
 import {
   DbOperationConfig,
   DbOperationType,
-  whereOperation,
+  getOperation,
 } from "../../../util";
 import { NotFoundError } from "../../../util/errors";
-import { CommonFeedObjectUserUniqueSubcollection } from "./CommonFeedObjectUserUniqueSubcollection";
+import {
+  CommonFeedObjectUserUniqueIndexSubcollection,
+  CommonFeedObjectUserUniqueSubcollection,
+} from "./CommonFeedObjectUserUniqueSubcollection";
 
 /**
  *
@@ -32,23 +35,28 @@ async function get(
   throws: boolean,
   dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
 ) {
-  const uniqueFeedObjects =
-    (
-      await whereOperation(
+  const uniqueKey = `${id}_${userId}`;
+  const existingIndex = await getOperation(
+    dbConfig,
+    CommonFeedObjectUserUniqueIndexSubcollection(commonId).doc(uniqueKey)
+  ).then((snapshot) => snapshot.data());
+
+  let userData: CommonFeedObjectUserUnique | undefined;
+  if (existingIndex) {
+    userData = (
+      await getOperation(
         dbConfig,
-        CommonFeedObjectUserUniqueSubcollection(commonId)
-          .where("feedObjectId", "==", id)
-          .where("userId", "==", userId)
+        CommonFeedObjectUserUniqueSubcollection(commonId).doc(existingIndex.id)
       )
-    ).docs || [];
+    ).data();
+  }
 
   if (throws === true) {
-    if (uniqueFeedObjects[0])
-      return uniqueFeedObjects[0].data() as CommonFeedObjectUserUnique;
+    if (userData) return userData;
     else throw new NotFoundError(id, "CommonFeedObjectUserUnique");
   }
 
-  return uniqueFeedObjects[0]?.data();
+  return userData;
 }
 
 export { get };

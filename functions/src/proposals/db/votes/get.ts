@@ -2,6 +2,12 @@ import { Transaction } from "firebase-admin/firestore";
 import { Vote } from "../../../shared/interfaces";
 import { ArgumentError, CommonError } from "../../../util/errors";
 import { VotesSubcollection } from "../votes/VotesSubcollection";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  getOperation,
+  whereOperation,
+} from "../../../util";
 
 interface GetVote {
   proposalId: string;
@@ -9,12 +15,21 @@ interface GetVote {
   voteId?: string;
 }
 
-async function getVote(payload: GetVote, throws: true): Promise<Vote | never>;
 async function getVote(
   payload: GetVote,
-  throws: false
+  throws: true,
+  dbConfig?: DbOperationConfig
+): Promise<Vote | never>;
+async function getVote(
+  payload: GetVote,
+  throws: false,
+  dbConfig?: DbOperationConfig
 ): Promise<Vote | undefined>;
-async function getVote(payload: GetVote, throws: boolean) {
+async function getVote(
+  payload: GetVote,
+  throws: boolean,
+  dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
+) {
   const { proposalId, userId, voteId } = payload;
 
   if (!proposalId) throw new ArgumentError("proposalId", proposalId);
@@ -24,10 +39,15 @@ async function getVote(payload: GetVote, throws: boolean) {
   let vote;
 
   if (voteId)
-    vote = (await VotesSubcollection(proposalId).doc(voteId).get()).data();
+    vote = (
+      await getOperation(dbConfig, VotesSubcollection(proposalId).doc(voteId))
+    ).data();
   else
     vote = (
-      await VotesSubcollection(proposalId).where("voterId", "==", userId).get()
+      await whereOperation(
+        dbConfig,
+        VotesSubcollection(proposalId).where("voterId", "==", userId)
+      )
     ).docs[0]?.data();
 
   if (throws === true) {

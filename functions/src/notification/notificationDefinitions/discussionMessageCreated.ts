@@ -244,6 +244,7 @@ export const discussionMessageCreated: NotificationDefinition = {
 
     await Promise.all(
       chunk(feedItemIds, 30).map(async (feedItemIdGroup) => {
+        if (feedItemIdGroup.length === 0) return;
         const followsSnap = await db
           .collectionGroup(SUBCOLLECTIONS.FeedItemFollows)
           .where("feedItemId", "in", feedItemIdGroup)

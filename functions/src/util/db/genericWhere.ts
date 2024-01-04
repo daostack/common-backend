@@ -54,8 +54,12 @@ export const genericWhereQuery = <T>(
   let compoundQuery: Query<T> = collection;
 
   Object.entries(formattedQueries).forEach(([key, value]) => {
-    if (isArray(value)) compoundQuery = compoundQuery.where(key, "in", value);
-    else compoundQuery = compoundQuery.where(key, "==", value);
+    if (isArray(value)) {
+      if (value.length === 0) {
+        return;
+      }
+      compoundQuery = compoundQuery.where(key, "in", value);
+    } else compoundQuery = compoundQuery.where(key, "==", value);
   });
 
   // Sorting and paging

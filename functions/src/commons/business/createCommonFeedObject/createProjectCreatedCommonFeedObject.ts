@@ -70,7 +70,7 @@ async function createProjectCreationFeedItem(
     {
       type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
       userId: founderId,
-      objectIds: [id, feedItem?.id || ""],
+      objectIds: [parentCommonId, feedItem?.id || ""],
     },
     dbConfig
   );
@@ -102,7 +102,7 @@ async function createProjectFeedItem(
     {
       type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
       userId: founderId,
-      objectIds: [id, feedItem?.id || ""],
+      objectIds: [parentCommonId, feedItem?.id || ""],
     },
     dbConfig
   );

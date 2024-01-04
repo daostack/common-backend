@@ -61,28 +61,27 @@ async function createFollows(
 
     await Promise.all(
       [...userIds].map(async (userId) => {
-        const follow = await feedItemFollowsDb.add(
-          {
-            type: feedItem.data.type,
-            feedItemId: feedItem.id,
-            emailSubscribed: true,
-            pushSubscribed: true,
-            commonId,
-          },
-          userId,
-          dbConfig
-        );
-
-        if (feedItem.circleVisibility.length === 0) {
-          await commonsDb.update(
-            {
-              hasPublicItems: true,
-            },
-            commonId
-          );
-        }
-
         try {
+          const follow = await feedItemFollowsDb.add(
+            {
+              type: feedItem.data.type,
+              feedItemId: feedItem.id,
+              emailSubscribed: true,
+              pushSubscribed: true,
+              commonId,
+            },
+            userId,
+            dbConfig
+          );
+
+          if (feedItem.circleVisibility.length === 0) {
+            await commonsDb.update(
+              {
+                hasPublicItems: true,
+              },
+              commonId
+            );
+          }
           const feedObjectUserUnique = await commonFeedObjectUserUniqueDb.get(
             feedItem.id,
             userId,

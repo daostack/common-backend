@@ -95,18 +95,18 @@ async function followGeneralDiscussion(commonId: string, userId: string) {
         manager,
         type: DbOperationType.TransactionManager,
       } as const;
-      const follow = await feedItemFollowsDb.add(
-        {
-          type: feedItem.data.type,
-          feedItemId: feedItem.id,
-          emailSubscribed: true,
-          pushSubscribed: true,
-          commonId,
-        },
-        userId,
-        dbConfig
-      );
       try {
+        const follow = await feedItemFollowsDb.add(
+          {
+            type: feedItem.data.type,
+            feedItemId: feedItem.id,
+            emailSubscribed: true,
+            pushSubscribed: true,
+            commonId,
+          },
+          userId,
+          dbConfig
+        );
         const feedObjectUserUnique = await commonFeedObjectUserUniqueDb.get(
           feedItem.id,
           userId,

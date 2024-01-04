@@ -17,7 +17,7 @@ export const getUsers = async (options: IGetUsersOptions): Promise<User[]> => {
     logger.warn("Both sorting options are selected");
   }
 
-  if (options.ids) {
+  if (options.ids && options.ids.length > 0) {
     usersQuery = usersQuery.where("uid", "in", options.ids);
   }
 

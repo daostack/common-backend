@@ -11,6 +11,7 @@ import { DbOperationType } from "../util";
 import { CommonMembersSubcollection } from "../commons/db/commonMembers/CommonMembersSubcollection";
 
 const migration = async () => {
+  const userId = undefined;
   const commonDocs = (await db.collection(COLLECTIONS.Commons).get())
     .docs as QueryDocumentSnapshot<Common>[];
   const rootCommonDocs = commonDocs.filter((doc) => !doc.data().directParent);
@@ -40,6 +41,7 @@ const migration = async () => {
     const [membersMemberships] = await Promise.all([
       CommonMembersSubcollectionDb.getMany({
         commonId,
+        userId,
       }).then((members) => {
         return Promise.all(
           members.map(async (member) => {
