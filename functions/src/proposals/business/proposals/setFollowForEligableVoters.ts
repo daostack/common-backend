@@ -11,6 +11,7 @@ import {
 } from "../../../util";
 import { extractFeedItemDataForInbox } from "../../../users/business/feedItemInbox";
 import { commonFeedObjectUserUniqueDb } from "../../../commons/db/CommonFeedObjectUserUnique";
+import { canAddFeedItemToInbox } from "../../../commons/business/canAddFeedItemToInbox";
 
 export const setFollowForEligableVoters = async (proposal: Proposal) => {
   const {
@@ -63,18 +64,20 @@ export const setFollowForEligableVoters = async (proposal: Proposal) => {
             !feedObjectUserUnique ||
             feedObjectUserUnique.count > 0 ||
             !feedObjectUserUnique.seen;
-          await inboxItemDb.add(
-            {
-              type: "FeedItemFollow",
-              itemId: follow.id,
-              commonId,
-              userId,
-              itemUpdatedAt: proposalFeedObject.updatedAt,
-              unread,
-              ...extractFeedItemDataForInbox(proposalFeedObject),
-            },
-            dbConfig
-          );
+          if (canAddFeedItemToInbox(proposalFeedObject)) {
+            await inboxItemDb.add(
+              {
+                type: "FeedItemFollow",
+                itemId: follow.id,
+                commonId,
+                userId,
+                itemUpdatedAt: proposalFeedObject.updatedAt,
+                unread,
+                ...extractFeedItemDataForInbox(proposalFeedObject),
+              },
+              dbConfig
+            );
+          }
         });
       } catch (err) {
         if (err instanceof AlreadyExistsError) return;

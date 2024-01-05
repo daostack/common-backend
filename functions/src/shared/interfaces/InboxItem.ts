@@ -10,12 +10,6 @@ export type InboxItemFeedItemData =
       feedItemType: FeedObjectTypes.Proposal;
       proposalId: string;
       discussionId: string | null;
-    }
-  | {
-      feedItemType: Exclude<
-        FeedObjectTypes,
-        FeedObjectTypes.Discussion | FeedObjectTypes.Proposal
-      >;
     };
 
 export type InboxItem = {

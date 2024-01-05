@@ -1,3 +1,4 @@
+import { canAddFeedItemToInbox } from "../commons/business/canAddFeedItemToInbox";
 import { commonFeedDb } from "../commons/db/commonFeed";
 import { db } from "../settings";
 import { COLLECTIONS, SUBCOLLECTIONS } from "../shared/enums";
@@ -63,11 +64,18 @@ const migration = async () => {
               await deleteOperation(dbConfig, followDoc.ref);
               return;
             }
-            await updateOperation(
-              dbConfig,
-              inboxDoc.ref,
-              extractFeedItemDataForInbox(feedObject)
-            );
+            if (canAddFeedItemToInbox(feedObject)) {
+              await updateOperation(
+                dbConfig,
+                inboxDoc.ref,
+                extractFeedItemDataForInbox(feedObject)
+              );
+            } else {
+              console.log(
+                `Deleting inbox item ${inboxDoc.id} for user ${userDoc.id}`
+              );
+              await deleteOperation(dbConfig, inboxDoc.ref);
+            }
           })
         );
       })

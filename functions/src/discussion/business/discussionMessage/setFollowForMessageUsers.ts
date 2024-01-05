@@ -16,6 +16,7 @@ import {
 import { extractFeedItemDataForInbox } from "../../../users/business/feedItemInbox";
 import { getDiscussionFeedItems } from "../../../commons/business/getFeedItems";
 import { commonFeedObjectUserUniqueDb } from "../../../commons/db/CommonFeedObjectUserUnique";
+import { canAddFeedItemToInbox } from "../../../commons/business/canAddFeedItemToInbox";
 
 export const setFollowForMessageUsers = async (
   discussionMessage: DiscussionMessage
@@ -83,18 +84,20 @@ export const setFollowForMessageUsers = async (
                 feedObjectUserUnique.count > 0 ||
                 !feedObjectUserUnique.seen;
 
-              await inboxItemDb.add(
-                {
-                  type: "FeedItemFollow",
-                  itemId: follow.id,
-                  userId,
-                  commonId,
-                  itemUpdatedAt: feedObject.updatedAt,
-                  unread,
-                  ...extractFeedItemDataForInbox(feedObject),
-                },
-                dbConfig
-              );
+              if (canAddFeedItemToInbox(feedObject)) {
+                await inboxItemDb.add(
+                  {
+                    type: "FeedItemFollow",
+                    itemId: follow.id,
+                    userId,
+                    commonId,
+                    itemUpdatedAt: feedObject.updatedAt,
+                    unread,
+                    ...extractFeedItemDataForInbox(feedObject),
+                  },
+                  dbConfig
+                );
+              }
             } catch (error) {
               if (!(error instanceof AlreadyExistsError)) {
                 throw error;

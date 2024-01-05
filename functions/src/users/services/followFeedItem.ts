@@ -15,6 +15,7 @@ import { DbOperationType, runManagerTransaction } from "../../util";
 import { extractFeedItemDataForInbox } from "../business/feedItemInbox";
 import { discussionDb } from "../../discussion/db";
 import { commonFeedObjectUserUniqueDb } from "../../commons/db/CommonFeedObjectUserUnique";
+import { canAddFeedItemToInbox } from "../../commons/business/canAddFeedItemToInbox";
 
 export const followFeedItem = async (
   payload: InferType<typeof followFeedItemRequest> & { type: FeedObjectTypes }
@@ -69,18 +70,20 @@ export const followFeedItem = async (
           !feedObjectUserUnique ||
           feedObjectUserUnique.count > 0 ||
           !feedObjectUserUnique.seen;
-        await inboxItemDb.add(
-          {
-            type: "FeedItemFollow",
-            itemId: follow.id,
-            commonId,
-            userId,
-            itemUpdatedAt: feedItem.updatedAt,
-            unread,
-            ...extractFeedItemDataForInbox(feedItem),
-          },
-          dbConfig
-        );
+        if (canAddFeedItemToInbox(feedItem)) {
+          await inboxItemDb.add(
+            {
+              type: "FeedItemFollow",
+              itemId: follow.id,
+              commonId,
+              userId,
+              itemUpdatedAt: feedItem.updatedAt,
+              unread,
+              ...extractFeedItemDataForInbox(feedItem),
+            },
+            dbConfig
+          );
+        }
       } catch (err) {
         if (!(err instanceof AlreadyExistsError)) {
           throw err;

@@ -2,6 +2,7 @@ import { UpdateData } from "firebase-admin/firestore";
 import { BaseEntity } from "../BaseEntity";
 import { SoftDeleteEntity } from "../SoftDeleteEntity";
 import { DiscussionMessageOwnerType } from "../discussions";
+import { CURRENCIES } from "../../enums";
 
 export enum FeedObjectTypes {
   Proposal = "Proposal",
@@ -15,29 +16,43 @@ export enum FeedObjectTypes {
 
 export interface CommonFeedObject extends BaseEntity, SoftDeleteEntity {
   userId: string;
-  data: Record<string, unknown> & {
-    type: FeedObjectTypes;
-    id: string;
-    discussionId: string | null;
-    lastMessage?: {
-      userName: string;
-      content: string;
-      messageId: string;
-    } & (
+  data: BaseFeedObjectData &
+    (
       | {
-          ownerType: DiscussionMessageOwnerType.User;
-          ownerId: string;
+          type: FeedObjectTypes;
         }
       | {
-          ownerType: DiscussionMessageOwnerType.System;
-          // The user who took the action
-          ownerId?: string;
+          type: FeedObjectTypes.PayIn;
+          paymentType: string;
+          price: {
+            amount: number;
+            currency: NonNullable<CURRENCIES>;
+          };
         }
     );
-    hasFiles?: boolean;
-    hasImages?: boolean;
-  };
   circleVisibility: string[];
 }
+
+type BaseFeedObjectData = {
+  id: string;
+  discussionId: string | null;
+  lastMessage?: {
+    userName: string;
+    content: string;
+    messageId: string;
+  } & (
+    | {
+        ownerType: DiscussionMessageOwnerType.User;
+        ownerId: string;
+      }
+    | {
+        ownerType: DiscussionMessageOwnerType.System;
+        // The user who took the action
+        ownerId?: string;
+      }
+  );
+  hasFiles?: boolean;
+  hasImages?: boolean;
+};
 
 export type CommonFeedObjectUpdate = UpdateData<CommonFeedObject>;

@@ -1,3 +1,4 @@
+import { canAddFeedItemToInbox } from "../../commons/business/canAddFeedItemToInbox";
 import {
   CommonFeedObject,
   FeedObjectTypes,
@@ -5,23 +6,23 @@ import {
 } from "../../shared/interfaces";
 
 export function extractFeedItemDataForInbox(
-  feedItemData: CommonFeedObject
+  feedItem: CommonFeedObject
 ): InboxItemFeedItemData {
-  const feedObjectType = feedItemData.data.type;
-  if (feedObjectType === FeedObjectTypes.Discussion) {
-    return {
-      feedItemType: feedObjectType,
-      discussionId: feedItemData.data.id,
-    };
-  } else if (feedObjectType === FeedObjectTypes.Proposal) {
-    return {
-      feedItemType: feedObjectType,
-      discussionId: feedItemData.data.discussionId,
-      proposalId: feedItemData.data.id,
-    };
+  const feedObjectType = feedItem.data.type;
+  if (canAddFeedItemToInbox(feedItem)) {
+    if (feedObjectType === FeedObjectTypes.Discussion) {
+      return {
+        feedItemType: feedObjectType,
+        discussionId: feedItem.id,
+      };
+    } else if (feedObjectType === FeedObjectTypes.Proposal) {
+      return {
+        feedItemType: feedObjectType,
+        discussionId: feedItem.data.discussionId,
+        proposalId: feedItem.id,
+      };
+    }
   }
 
-  return {
-    feedItemType: feedObjectType,
-  };
+  throw new Error(`Invalid feed object type: ${feedObjectType}`);
 }
