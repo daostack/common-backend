@@ -150,4 +150,6 @@ type BaseDiscussionMessage = BaseEntity & {
   editedAt?: Timestamp;
 
   mentions: string[];
+
+  hasUncheckedItems: boolean;
 };

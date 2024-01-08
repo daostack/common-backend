@@ -21,6 +21,7 @@ export const updateDiscussionMessageService = async (
     {
       text: payload.text,
       tags: payload.tags,
+      hasUncheckedItems: payload.hasUncheckedItems,
       ...(!isNil(payload?.parentId) && { parentId: payload.parentId }),
       ...(!isNil(payload?.mentions) && { mentions: payload.mentions }),
       ...(!isNil(payload?.images) && { images: payload.images }),

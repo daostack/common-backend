@@ -60,6 +60,7 @@ export const createSystemMessagesOnCommonCreated = async (commonId: string) => {
       userId: user.uid,
     },
     id: v4(),
+    hasUncheckedItems: false,
   });
 
   if (common?.directParent?.commonId) {
@@ -103,6 +104,7 @@ export const createSystemMessagesOnCommonCreated = async (commonId: string) => {
           userId: user.uid,
         },
         id: v4(),
+        hasUncheckedItems: false,
       });
     }
   }

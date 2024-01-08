@@ -109,6 +109,7 @@ export const createSystemMessagesOnFeedItemCreated = async (
         feedItemDataId: feedItem.data.id,
       },
       id: v4(),
+      hasUncheckedItems: false,
     });
   }
 };
