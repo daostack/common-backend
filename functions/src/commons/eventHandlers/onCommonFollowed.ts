@@ -16,6 +16,7 @@ import { commonsDb } from "../db/common";
 import { extractFeedItemDataForInbox } from "../../users/business/feedItemInbox";
 import { updateHierarchyFollows } from "../business/updateHierarchyFollows";
 import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique";
+import { canAddFeedItemToInbox } from "../business/canAddFeedItemToInbox";
 
 export const onCommonFollowed = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.USER_FOLLOWED_COMMON }
@@ -91,18 +92,20 @@ async function followFeedItemsForInbox(
           userId,
           dbConfig
         );
-        await inboxItemDb.add(
-          {
-            type: "FeedItemFollow",
-            itemId: follow.id,
-            userId,
-            commonId,
-            itemUpdatedAt: feedItemData.updatedAt,
-            unread,
-            ...extractFeedItemDataForInbox(feedItemData),
-          },
-          dbConfig
-        );
+        if (canAddFeedItemToInbox(feedItemData)) {
+          await inboxItemDb.add(
+            {
+              type: "FeedItemFollow",
+              itemId: follow.id,
+              userId,
+              commonId,
+              itemUpdatedAt: feedItemData.updatedAt,
+              unread,
+              ...extractFeedItemDataForInbox(feedItemData),
+            },
+            dbConfig
+          );
+        }
       } catch (error) {
         if (error instanceof AlreadyExistsError) {
           return;

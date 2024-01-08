@@ -23,7 +23,11 @@ export const deleteCommonAction = async (args: DeleteCommonActionArgs) => {
     ]);
 
     hasPermission(
-      { commonMember, circles: governance.circles, action: ACTIONS.DELETE_COMMON },
+      {
+        commonMember,
+        circles: governance.circles,
+        action: ACTIONS.DELETE_COMMON,
+      },
       true
     );
 

@@ -104,6 +104,7 @@ async function createInitialMessage(
         userId: user.uid,
       },
       id: v4(),
+      hasUncheckedItems: false,
     },
     dbConfig
   );

@@ -113,6 +113,7 @@ export const onFeedItemDeleted = async (
         userId: event.userId,
       },
       id: v4(),
+      hasUncheckedItems: false,
     });
   }
 };

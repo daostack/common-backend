@@ -22,6 +22,7 @@ export const createDiscussionMessageService = async (
     discussionId: payload.discussionId,
     images: payload.images,
     parentId: payload.parentId,
+    hasUncheckedItems: payload.hasUncheckedItems,
     tags: payload.tags,
     ownerAvatar: user.photoURL,
     ownerName: `${user.firstName} ${user.lastName}`,
