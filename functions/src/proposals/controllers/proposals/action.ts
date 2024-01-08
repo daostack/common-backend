@@ -152,7 +152,7 @@ export const action = async (
         if (type === ACTIONS.DELETE_COMMON) {
           const validatedPayload = await deleteCommonActionArgs.validate({
             ...args,
-            proposerId: req.user.uid,
+            userId: req.user.uid,
           });
           return await deleteCommonAction(validatedPayload);
         }
