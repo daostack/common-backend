@@ -11,6 +11,7 @@ export type DiscussionMessage = UserDiscussionMessage | SystemDiscussionMessage;
 export enum SystemDiscussionMessageType {
   CommonMemberAdded = "common-member-added",
   CommonEdited = "common-edited",
+  CommonDeleted = "common-deleted",
   CommonCreated = "common-created",
   FeedItemCreated = "feed-item-created",
   FeedItemDeleted = "feed-item-deleted",
@@ -28,7 +29,8 @@ type SystemDiscussionMessage =
   | CommonEditedSystemMessage
   | CommonFeedItemCreatedSystemMessage
   | CommonFeedItemDeletedSystemMessage
-  | StreamCreatedInternalSystemMessage;
+  | StreamCreatedInternalSystemMessage
+  | CommonDeletedSystemMessage;
 
 type CommonCreatedSystemMessage = BaseSystemDiscussionMessage & {
   systemMessageType: SystemDiscussionMessageType.CommonCreated;
@@ -54,6 +56,15 @@ type CommonEditedSystemMessage = BaseSystemDiscussionMessage & {
     commonType: "space" | "common";
     commonId: string;
     userId: string;
+  };
+};
+
+type CommonDeletedSystemMessage = BaseSystemDiscussionMessage & {
+  systemMessageType: SystemDiscussionMessageType.CommonDeleted;
+  systemMessageData: {
+    commonType: "space";
+    commonId: string;
+    userId?: string;
   };
 };
 

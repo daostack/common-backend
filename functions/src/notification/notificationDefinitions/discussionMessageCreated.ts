@@ -263,7 +263,9 @@ export const discussionMessageCreated: NotificationDefinition = {
     );
 
     if (discussionMessage.ownerType === DiscussionMessageOwnerType.System) {
-      userSet.delete(discussionMessage.systemMessageData.userId);
+      if (discussionMessage.systemMessageData.userId) {
+        userSet.delete(discussionMessage.systemMessageData.userId);
+      }
     } else {
       userSet.delete(discussionMessage.ownerId);
     }
