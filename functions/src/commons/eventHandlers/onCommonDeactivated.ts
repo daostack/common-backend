@@ -104,7 +104,6 @@ async function createProjectDeletedSystemMessage(
     ];
 
     await discussionMessageDb.addDiscussionMessage({
-      commonId: parentCommonId,
       discussionId: discussion.id,
       ownerName: "System",
       ownerAvatar: "",

@@ -21,7 +21,11 @@ export const getItemCommonId = async (
       itemId,
       true
     );
-    return message.commonId;
+    const discussion = await discussionDb.getDiscussion(
+      message.discussionId,
+      true
+    );
+    return discussion.commonId;
   }
 
   throw new Error(`Unexpected type ${type}`);

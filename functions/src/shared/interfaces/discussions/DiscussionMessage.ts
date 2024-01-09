@@ -112,11 +112,6 @@ type UserDiscussionMessage = BaseDiscussionMessage & {
 
 type BaseDiscussionMessage = BaseEntity & {
   /**
-   * ID of the common which is associated with the parent discussion of this message
-   */
-  commonId: string;
-
-  /**
    * ID of the parent discussion of this message, could be a Discussion ID, or a Proposal ID
    */
   discussionId: string;

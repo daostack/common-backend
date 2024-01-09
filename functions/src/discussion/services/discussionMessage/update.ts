@@ -1,6 +1,5 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { isNil } from "lodash";
-import { isCommonMember } from "../../../commons/business";
 import { UpdateDiscussionMessage } from "../../../shared/schemas";
 import { discussionDb, discussionMessageDb } from "../../db";
 import { discussionMessageCollection } from "../../db/discussionMessage";
@@ -9,12 +8,12 @@ import { updateDiscussionMessageNotification } from "../../../notification/busin
 export const updateDiscussionMessageService = async (
   payload: UpdateDiscussionMessage,
   discussionId: string,
-  commonId: string
 ) => {
-  if (!isNil(payload?.mentions))
-    await Promise.all(
-      payload.mentions.map(async (uid) => isCommonMember(commonId, uid, true))
-    );
+  // TODO: check if user is member of common
+  // if (!isNil(payload?.mentions))
+  //   await Promise.all(
+  //     payload.mentions.map(async (uid) => isCommonMember(commonId, uid, true))
+  //   );
 
   await discussionMessageDb.updateDiscussionMessage(
     payload.discussionMessageId,

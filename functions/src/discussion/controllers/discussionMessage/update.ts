@@ -16,16 +16,14 @@ export const updateDiscussionMessage = async (
       const validatedPayload =
         await updateDiscussionMessageDataValidationScheme.validate(req.body);
 
-      const { commonId, discussionId } =
-        await discussionMessageDb.getDiscussionMessage(
-          validatedPayload.discussionMessageId,
-          true
-        );
+      const { discussionId } = await discussionMessageDb.getDiscussionMessage(
+        validatedPayload.discussionMessageId,
+        true
+      );
 
       return await updateDiscussionMessageService(
         validatedPayload,
-        discussionId,
-        commonId
+        discussionId
       );
     },
     {

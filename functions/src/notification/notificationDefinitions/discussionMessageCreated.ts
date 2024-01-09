@@ -58,7 +58,7 @@ export const discussionMessageCreated: NotificationDefinition = {
       discussionMessage.discussionId,
       false
     );
-    const commonId = discussionMessage.commonId || proposal?.data.args.commonId;
+    const commonId = discussion.commonId || proposal?.data.args.commonId;
 
     if (isNil(commonId)) throw new Error("commonId not found");
 
@@ -187,40 +187,39 @@ export const discussionMessageCreated: NotificationDefinition = {
     discussionMessage,
   }: DiscussionMessageNotificationData) => {
     const result: NotificationUserFilter = { push: [] };
+    const discussion = await discussionDb.getDiscussion(
+      discussionMessage.discussionId,
+      true
+    );
     // Space creation message should be notified by the message in the parent common
     if (
       discussionMessage.ownerType === DiscussionMessageOwnerType.System &&
       discussionMessage.systemMessageType ===
         SystemDiscussionMessageType.CommonCreated &&
-      discussionMessage.systemMessageData.commonId ===
-        discussionMessage.commonId &&
+      discussionMessage.systemMessageData.commonId === discussion.commonId &&
       discussionMessage.systemMessageData.commonType === "space"
     ) {
       return result;
     }
 
-    const discussionId = discussionMessage.discussionId;
-    const [discussion, discussionCommon, parentDiscussionMessage] =
-      await Promise.all([
-        discussionDb.getDiscussion(discussionId, true),
-        commonsDb.get(discussionMessage.commonId, true),
-        discussionMessage.parentId
-          ? discussionMessageDb.getDiscussionMessage(
-              discussionMessage.parentId,
-              true
-            )
-          : Promise.resolve(undefined),
-      ]);
+    const [discussionCommon, parentDiscussionMessage] = await Promise.all([
+      commonsDb.get(discussion.commonId, true),
+      discussionMessage.parentId
+        ? discussionMessageDb.getDiscussionMessage(
+            discussionMessage.parentId,
+            true
+          )
+        : Promise.resolve(undefined),
+    ]);
 
     if (
       discussionMessage.ownerType === DiscussionMessageOwnerType.System &&
       discussionMessage.systemMessageType ===
         SystemDiscussionMessageType.FeedItemCreated &&
-      discussionMessage.systemMessageData.commonId ===
-        discussionMessage.commonId &&
+      discussionMessage.systemMessageData.commonId === discussion.commonId &&
       discussionCommon.directParent &&
       discussion.predefinedType === DISCUSSION_PREDEFINED_TYPES.HOME &&
-      discussionMessage.systemMessageData.feedItemType ==
+      discussionMessage.systemMessageData.feedItemType ===
         FeedObjectTypes.Discussion
     ) {
       const createdDiscussion = await discussionDb.getDiscussion(

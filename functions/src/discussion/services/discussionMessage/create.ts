@@ -18,7 +18,6 @@ export const createDiscussionMessageService = async (
 
   const discussionMessage = await discussionMessageDb.addDiscussionMessage({
     text: payload.text ?? "",
-    commonId: payload.commonId,
     discussionId: payload.discussionId,
     images: payload.images,
     parentId: payload.parentId,
