@@ -26,7 +26,7 @@ const migration = async () => {
     await Promise.all(
       discussionsSnap.docs.map(async (discussionDoc) => {
         const discussion = discussionDoc.data();
-        if (discussion.proposalId) return;
+        if (discussion.proposalId || discussion.predefinedType) return;
         const commonFeedObjects = await getDiscussionFeedItems(discussion, {
           type: DbOperationType.NonAtomic,
         });
