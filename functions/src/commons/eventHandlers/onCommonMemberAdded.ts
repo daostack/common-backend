@@ -1,7 +1,7 @@
 import { isNil } from "lodash";
 import { discussionCollection } from "../../discussion/db/discussion/discussionCollection";
 import { DISCUSSION_PREDEFINED_TYPES, EVENT_TYPES } from "../../shared/enums";
-import { IEvent } from "../../shared/interfaces";
+import { CommonMember, Governance, IEvent } from "../../shared/interfaces";
 import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
 import { commonFeedDb } from "../db/commonFeed";
 import { inboxItemDb } from "../../users/db/inbox";
@@ -9,9 +9,16 @@ import { createSystemMessagesOnCommonMemberAdded } from "../business/createSyste
 import { autoJoinChildrenCircles } from "../business/autoJoinChildrenCircles";
 import { commonsDb } from "../db/common";
 import { governanceDb } from "../../governance/db";
-import { DbOperationType, runManagerTransaction } from "../../util";
+import {
+  AlreadyExistsError,
+  DbOperationType,
+  runManagerTransaction,
+} from "../../util";
 import { follow } from "../services/follow";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
+import { extractFeedItemDataForInbox } from "../../users/business/feedItemInbox";
+import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique";
+import { canAddFeedItemToInbox } from "../business/canAddFeedItemToInbox";
 
 export const onCommonMemberAdded = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.COMMON_MEMBER_ADDED }
@@ -38,11 +45,10 @@ export const onCommonMemberAdded = async (
 
   const results = await Promise.allSettled([
     followGeneralDiscussion(commonId, userId),
-    autoJoinChildrenCircles(commonId, userId),
+    followAndJoinCircles({ commonId, commonMember, governance, userId }),
     ...(!commonCircle?.autoJoin
       ? [createSystemMessagesOnCommonMemberAdded(commonId, userId)]
       : []),
-    ...(governance.autoFollow ? [follow({ commonId, commonMember })] : []),
   ]);
 
   const errors = results.filter((result) => result.status === "rejected");
@@ -52,6 +58,20 @@ export const onCommonMemberAdded = async (
     );
   }
 };
+
+async function followAndJoinCircles(args: {
+  commonId: string;
+  commonMember: CommonMember;
+  governance: Governance;
+  userId: string;
+}) {
+  const { commonId, commonMember, governance, userId } = args;
+  if (governance.autoFollow) {
+    await follow({ commonId, commonMember, followMethod: "governance" });
+  }
+
+  await autoJoinChildrenCircles(commonId, userId);
+}
 
 async function followGeneralDiscussion(commonId: string, userId: string) {
   const [generalDiscussion] = (
@@ -76,26 +96,48 @@ async function followGeneralDiscussion(commonId: string, userId: string) {
         manager,
         type: DbOperationType.TransactionManager,
       } as const;
-      const follow = await feedItemFollowsDb.add(
-        {
-          type: feedItem.data.type,
-          feedItemId: feedItem.id,
-          emailSubscribed: true,
-          pushSubscribed: true,
-          commonId,
-        },
-        userId,
-        dbConfig
-      );
-      await inboxItemDb.add(
-        {
-          type: "FeedItemFollow",
-          itemId: follow.id,
+      try {
+        const follow = await feedItemFollowsDb.add(
+          {
+            type: feedItem.data.type,
+            feedItemId: feedItem.id,
+            emailSubscribed: true,
+            pushSubscribed: true,
+            commonId,
+          },
           userId,
-          updatedAt: feedItem.updatedAt,
-        },
-        dbConfig
-      );
+          dbConfig
+        );
+        const feedObjectUserUnique = await commonFeedObjectUserUniqueDb.get(
+          feedItem.id,
+          userId,
+          commonId,
+          false,
+          dbConfig
+        );
+        const unread =
+          !feedObjectUserUnique ||
+          feedObjectUserUnique.count > 0 ||
+          !feedObjectUserUnique.seen;
+        if (canAddFeedItemToInbox(feedItem)) {
+          await inboxItemDb.add(
+            {
+              type: "FeedItemFollow",
+              itemId: follow.id,
+              userId,
+              commonId,
+              itemUpdatedAt: feedItem.updatedAt,
+              unread,
+              ...extractFeedItemDataForInbox(feedItem),
+            },
+            dbConfig
+          );
+        }
+      } catch (error) {
+        if (!(error instanceof AlreadyExistsError)) {
+          throw error;
+        }
+      }
     });
   }
 }

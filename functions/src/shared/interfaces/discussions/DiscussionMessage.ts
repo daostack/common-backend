@@ -11,8 +11,11 @@ export type DiscussionMessage = UserDiscussionMessage | SystemDiscussionMessage;
 export enum SystemDiscussionMessageType {
   CommonMemberAdded = "common-member-added",
   CommonEdited = "common-edited",
+  CommonDeleted = "common-deleted",
   CommonCreated = "common-created",
   FeedItemCreated = "feed-item-created",
+  FeedItemDeleted = "feed-item-deleted",
+  StreamCreatedInternal = "stream-created-internal",
 }
 
 export enum DiscussionMessageOwnerType {
@@ -24,7 +27,10 @@ type SystemDiscussionMessage =
   | CommonCreatedSystemMessage
   | CommonMemberAddedSystemMessage
   | CommonEditedSystemMessage
-  | CommonFeedItemCreatedSystemMessage;
+  | CommonFeedItemCreatedSystemMessage
+  | CommonFeedItemDeletedSystemMessage
+  | StreamCreatedInternalSystemMessage
+  | CommonDeletedSystemMessage;
 
 type CommonCreatedSystemMessage = BaseSystemDiscussionMessage & {
   systemMessageType: SystemDiscussionMessageType.CommonCreated;
@@ -53,6 +59,15 @@ type CommonEditedSystemMessage = BaseSystemDiscussionMessage & {
   };
 };
 
+type CommonDeletedSystemMessage = BaseSystemDiscussionMessage & {
+  systemMessageType: SystemDiscussionMessageType.CommonDeleted;
+  systemMessageData: {
+    commonType: "space";
+    commonId: string;
+    userId?: string;
+  };
+};
+
 type CommonFeedItemCreatedSystemMessage = BaseSystemDiscussionMessage & {
   systemMessageType: SystemDiscussionMessageType.FeedItemCreated;
   systemMessageData: {
@@ -60,6 +75,25 @@ type CommonFeedItemCreatedSystemMessage = BaseSystemDiscussionMessage & {
     feedItemType: FeedObjectTypes;
     feedItemDataId: string;
     commonId: string;
+    userId: string;
+  };
+};
+
+type CommonFeedItemDeletedSystemMessage = BaseSystemDiscussionMessage & {
+  systemMessageType: SystemDiscussionMessageType.FeedItemDeleted;
+  systemMessageData: {
+    feedItemId: string;
+    feedItemType: FeedObjectTypes;
+    feedItemDataId: string;
+    commonId: string;
+    userId: string;
+  };
+};
+
+type StreamCreatedInternalSystemMessage = BaseSystemDiscussionMessage & {
+  systemMessageType: SystemDiscussionMessageType.StreamCreatedInternal;
+  systemMessageData: {
+    type: "proposal" | "discussion";
     userId: string;
   };
 };
@@ -127,4 +161,6 @@ type BaseDiscussionMessage = BaseEntity & {
   editedAt?: Timestamp;
 
   mentions: string[];
+
+  hasUncheckedItems: boolean;
 };

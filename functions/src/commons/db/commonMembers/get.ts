@@ -1,11 +1,16 @@
-import { CommonMembersSubcollection } from "./CommonMembersSubcollection";
+import {
+  CommonMembersIndexSubcollection,
+  CommonMembersSubcollection,
+} from "./CommonMembersSubcollection";
 import { CommonMember } from "../../../shared/interfaces";
 import { ArgumentError, CommonError } from "../../../util/errors";
 import {
   DbOperationConfig,
   DbOperationType,
+  getOperation,
   whereOperation,
 } from "../../../util";
+import { CollectionReference, Query } from "firebase-admin/firestore";
 
 interface GetCommonMemberQuery {
   commonId: string;
@@ -32,39 +37,46 @@ export async function get(
   if (!userId || !commonId)
     throw new ArgumentError("Get common member", { userId, commonId });
 
-  const [commonMember] = (
-    await whereOperation(
+  const existingIndex = await getOperation(
+    dbConfig,
+    CommonMembersIndexSubcollection(commonId).doc(userId)
+  ).then((snapshot) => snapshot.data());
+
+  let commonMember = undefined;
+  if (existingIndex) {
+    commonMember = await getOperation(
       dbConfig,
-      CommonMembersSubcollection(commonId).where("userId", "==", userId)
-    )
-  ).docs;
+      CommonMembersSubcollection(commonId).doc(existingIndex.id)
+    ).then((snapshot) => snapshot.data());
+  }
 
   if (throws === true) {
-    if (commonMember?.exists) return commonMember.data() as CommonMember;
+    if (commonMember) return commonMember;
     else throw new CommonError("Common member not found", { userId, commonId });
   }
 
-  return commonMember?.data();
+  return commonMember;
 }
 
 interface GetManyCommonMemberQuery {
   commonId: string;
+  userId?: string;
 }
 
 export const getMany = async (
-  { commonId }: GetManyCommonMemberQuery,
-  throws = true,
+  { commonId, userId }: GetManyCommonMemberQuery,
+  _throws = true,
   dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
 ) => {
   if (!commonId)
     throw new ArgumentError("Get many common members", { commonId });
 
-  const commonMembers = (
-    await whereOperation(dbConfig, CommonMembersSubcollection(commonId))
-  ).docs;
+  let query: CollectionReference<CommonMember> | Query<CommonMember> =
+    CommonMembersSubcollection(commonId);
+  if (userId) {
+    query = query.where("userId", "==", userId);
+  }
+  const commonMembers = (await whereOperation(dbConfig, query)).docs;
 
-  if (!commonMembers.length && throws)
-    throw new CommonError("Common members not found", { commonId });
-
-  return commonMembers?.map((entity) => entity.data());
+  return commonMembers.map((entity) => entity.data());
 };

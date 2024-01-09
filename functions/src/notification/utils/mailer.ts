@@ -122,15 +122,16 @@ function getAllowedDestinationEmails(
       continue;
     }
 
+    const preference =
+      user.emailNotificationPreference ??
+      UserEmailNotificationPreference.Important;
+
     // Check if the user has disabled email notifications or if the email template is not allowed based on their preference
     if (
-      user.emailNotificationPreference ===
-        UserEmailNotificationPreference.None ||
-      (user.emailNotificationPreference ===
-        UserEmailNotificationPreference.AllInbox &&
+      preference === UserEmailNotificationPreference.None ||
+      (preference === UserEmailNotificationPreference.AllInbox &&
         !inboxTemplates.includes(templatedId)) ||
-      (user.emailNotificationPreference ===
-        UserEmailNotificationPreference.Important &&
+      (preference === UserEmailNotificationPreference.Important &&
         !importantInboxTemplates.includes(templatedId))
     ) {
       // If the email template is not a payment or admin template, skip to the next user

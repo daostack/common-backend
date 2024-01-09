@@ -26,11 +26,11 @@ export type CreatedDiscussion = Discussion & {
 };
 export const discussionFactory = Factory.define<
   Discussion,
-  { common: CreatedCommon; member: CreatedFirebaseUser },
+  { common: CreatedCommon; memberUser: CreatedFirebaseUser },
   CreatedDiscussion
 >(({ onCreate, transientParams }) => {
   onCreate(async (payload) => {
-    const { common, member } = transientParams;
+    const { common, memberUser: member } = transientParams;
     if (!common) throw new Error('"common" is required to create discussion');
     if (!member) throw new Error('"member" is required to create discussion');
     const auth = await signInUser(member.email, member.password);

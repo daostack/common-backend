@@ -144,7 +144,7 @@ describe("/commons/:commonId/feed-items", () => {
       assert(pinnedGeneralFeedItem);
       // Create a new feed item
       const discussion = await discussionFactory.create(undefined, {
-        transient: { common, member: owner },
+        transient: { common, memberUser: owner },
       });
 
       const res = await api.get(ApiEndpoints.GetCommonFeedItems(common.id), {
@@ -169,10 +169,10 @@ describe("/commons/:commonId/feed-items", () => {
           discussionFactory.create(
             {},
             {
-              transient: { common, member: owner },
-            }
-          )
-        )
+              transient: { common, memberUser: owner },
+            },
+          ),
+        ),
       );
 
       const firstPageRes = await api.get(ApiEndpoints.GetCommonFeedItems(common.id), {
@@ -189,7 +189,7 @@ describe("/commons/:commonId/feed-items", () => {
 
       const lastDocTimestamp = new Timestamp(
         firstPageRes.data.lastDocTimestamp._seconds,
-        firstPageRes.data.lastDocTimestamp._nanoseconds
+        firstPageRes.data.lastDocTimestamp._nanoseconds,
       );
       const secondPageRes = await api.get(ApiEndpoints.GetCommonFeedItems(common.id), {
         params: {

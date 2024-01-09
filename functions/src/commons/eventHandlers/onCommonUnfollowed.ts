@@ -12,6 +12,7 @@ import {
 } from "../../util";
 import { commonsDb } from "../db/common";
 import { inboxItemDb } from "../../users/db/inbox";
+import { updateHierarchyFollows } from "../business/updateHierarchyFollows";
 
 export const onCommonUnfollowed = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.USER_UNFOLLOWED_COMMON }
@@ -25,7 +26,20 @@ export const onCommonUnfollowed = async (
       manager,
       type: DbOperationType.TransactionManager,
     } as const;
-    await unfollowProjectFeedItem(commonId, userId, dbConfig);
+    const results = await Promise.allSettled([
+      unfollowProjectFeedItem(commonId, userId, dbConfig),
+      updateHierarchyFollows(
+        { commonId, userId, isFollowing: false },
+        dbConfig
+      ),
+    ]);
+    if (results.some((result) => result.status === "rejected")) {
+      throw new Error(
+        `Failed to unfollow common ${commonId} for user ${userId} with results: ${JSON.stringify(
+          results
+        )}`
+      );
+    }
   });
 };
 

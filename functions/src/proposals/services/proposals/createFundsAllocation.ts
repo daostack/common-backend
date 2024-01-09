@@ -84,7 +84,7 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
           !hasPermission({
             commonMember: othercommonMember,
             circles: governance.circles,
-            key: ACTIONS.RECEIVE_FUNDS,
+            action: ACTIONS.RECEIVE_FUNDS,
           })
         )
           throw new CommonError("User not allowed", {

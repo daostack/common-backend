@@ -1,6 +1,5 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { commonsDb } from "../../commons/db/common";
-import { userDb } from "../db";
 import { commonFeedDb } from "../../commons/db/commonFeed";
 import { isDefined } from "../../util/isDefined";
 import { InboxItemsSubcollection } from "../db/inbox/InboxCollection";
@@ -8,8 +7,6 @@ import { chatChannelDb } from "../../chat/db/chatChannel";
 import { feedItemFollowsDb } from "../db/feedItemFollows";
 import { isNil } from "lodash";
 import { getInboxCounter } from "../business/getInboxCounter";
-import { InboxItem } from "../../shared/interfaces";
-import { isInboxItemUnread } from "../business/isInboxItemUnread";
 
 export const getInbox = async (
   userId: string,
@@ -23,42 +20,24 @@ export const getInbox = async (
     filters?: { unread?: boolean };
   }
 ) => {
-  await userDb.get(userId, true);
+  let inboxQuery = InboxItemsSubcollection(userId).orderBy(
+    "itemUpdatedAt",
+    "desc"
+  );
 
-  let inboxQuery = InboxItemsSubcollection(userId).orderBy("updatedAt", "desc");
-
-  const inbox: InboxItem[] = [];
-  let lastInboxQueryResults: InboxItem[] | undefined;
-  let currentStartAfter = startAfter;
-  let breakAttempts = 0;
-  while (
-    inbox.length < limit &&
-    (!lastInboxQueryResults || lastInboxQueryResults.length > 0) &&
-    breakAttempts < 100
-  ) {
-    breakAttempts++;
-    if (currentStartAfter) {
-      inboxQuery = inboxQuery.startAfter(currentStartAfter);
-    }
-    lastInboxQueryResults = (await inboxQuery.limit(limit).get()).docs.map(
-      (item) => item.data()
-    );
-    currentStartAfter =
-      lastInboxQueryResults[lastInboxQueryResults.length - 1]?.updatedAt;
-    if (filters?.unread) {
-      const filteredResults = (
-        await Promise.all(
-          lastInboxQueryResults.map(async (item) => {
-            const isUnread = await isInboxItemUnread(item, userId);
-            return isUnread ? item : undefined;
-          })
-        )
-      ).filter(isDefined);
-      inbox.push(...filteredResults.slice(0, limit - inbox.length));
-    } else {
-      inbox.push(...lastInboxQueryResults.slice(0, limit - inbox.length));
-    }
+  if (filters?.unread) {
+    inboxQuery = inboxQuery.where("unread", "==", true);
   }
+
+  if (startAfter) {
+    inboxQuery = inboxQuery.startAfter(startAfter);
+  }
+
+  if (limit) {
+    inboxQuery = inboxQuery.limit(limit);
+  }
+
+  const inbox = (await inboxQuery.get()).docs.map((doc) => doc.data());
 
   const feedItemFollows = inbox.filter(
     (item) => item.type === "FeedItemFollow"
@@ -132,8 +111,8 @@ export const getInbox = async (
     feedItemFollows: feedItemFollowsWithMetadata,
   };
 
-  const firstDocTimestamp = inbox[0]?.updatedAt || null;
-  const lastDocTimestamp = inbox[inbox.length - 1]?.updatedAt || null;
+  const firstDocTimestamp = inbox[0]?.itemUpdatedAt || null;
+  const lastDocTimestamp = inbox[inbox.length - 1]?.itemUpdatedAt || null;
 
   let inboxCounter = 0;
   inboxCounter = await getInboxCounter(userId);

@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { string } from "yup";
-import { responseExecutor } from "../../../util";
+import { createEvent, responseExecutor } from "../../../util";
 import { CommonError, UnauthorizedError } from "../../../util/errors";
 import { proposalsDb } from "../../db/proposals";
 import { governanceDb } from "../../../governance/db";
@@ -9,7 +9,8 @@ import { getHighestCircle } from "../../../governance/business/getHighestCircle"
 import { commonFeedDb } from "../../../commons/db/commonFeed";
 import { CommonFeedObjectUserUniqueSubcollection } from "../../../commons/db/CommonFeedObjectUserUnique/CommonFeedObjectUserUniqueSubcollection";
 import { db } from "../../../settings";
-import { SUBCOLLECTIONS } from "../../../shared/enums";
+import { EVENT_TYPES, SUBCOLLECTIONS } from "../../../shared/enums";
+import { CommonFeedSubcollection } from "../../../commons/db/commonFeed/CommonFeedSubcollection";
 
 export const deleteProposal = async (
   req: Request,
@@ -51,14 +52,21 @@ export const deleteProposal = async (
 
       await proposalsDb.delete(proposalId);
 
+      // TODO: Linked streams. Delete all linked streams when proposals can be linked
       const commonFeedObject = await commonFeedDb.get(
         { commonId, id: proposalId },
         false
       );
 
       if (commonFeedObject) {
-        await commonFeedDb.delete(proposalId, proposal.data.args.commonId);
-
+        await commonFeedDb.deleteDocument(
+          CommonFeedSubcollection(commonId).doc(commonFeedObject.id)
+        );
+        await createEvent({
+          type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED,
+          objectIds: [proposal.data.args.commonId, commonFeedObject.id],
+          userId,
+        });
         (
           await CommonFeedObjectUserUniqueSubcollection(commonId)
             .where("feedObjectId", "==", commonFeedObject.id)

@@ -76,7 +76,7 @@ describe("POST /discussions/message endpoint", () => {
     beforeAll(async () => {
       owner = await userFactory.create();
       common = await commonFactory.create({}, { transient: { owner } });
-      discussion = await discussionFactory.create({}, { transient: { member: owner, common } });
+      discussion = await discussionFactory.create({}, { transient: { memberUser: owner, common } });
     });
 
     it("Can create discussion message", async () => {
@@ -106,7 +106,7 @@ describe("POST /discussions/message endpoint", () => {
           text: undefined,
           images: [{ title: faker.lorem.lines(1), value: faker.image.url() }],
         },
-        { transient: { discussion, common, member } }
+        { transient: { discussion, common, member } },
       );
       const res = await api.post(ApiEndpoints.CreateDiscussionMessage, payload, {
         headers: {
@@ -130,7 +130,7 @@ describe("POST /discussions/message endpoint", () => {
             { title: faker.lorem.lines(1), value: faker.image.url(), size: faker.number.int(1000000), name: "test" },
           ],
         },
-        { transient: { discussion, common, member } }
+        { transient: { discussion, common, member } },
       );
       const res = await api.post(ApiEndpoints.CreateDiscussionMessage, payload, {
         headers: {
@@ -152,7 +152,7 @@ describe("POST /discussions/message endpoint", () => {
     beforeAll(async () => {
       owner = await userFactory.create();
       common = await commonFactory.create({}, { transient: { owner } });
-      discussion = await discussionFactory.create({}, { transient: { member: owner, common } });
+      discussion = await discussionFactory.create({}, { transient: { memberUser: owner, common } });
     });
 
     it("Can't create message with no content", async () => {
@@ -164,7 +164,7 @@ describe("POST /discussions/message endpoint", () => {
           images: undefined,
           files: undefined,
         },
-        { transient: { discussion, common, member } }
+        { transient: { discussion, common, member } },
       );
       const res = await api.post(ApiEndpoints.CreateDiscussionMessage, payload, {
         headers: {
@@ -201,7 +201,7 @@ describe.only("DELETE /discussions/message endpoint", () => {
       if (!_testDataCache || forceRefresh) {
         const owner = await userFactory.create();
         const common = await commonFactory.create({}, { transient: { owner } });
-        const discussion = await discussionFactory.create({}, { transient: { member: owner, common } });
+        const discussion = await discussionFactory.create({}, { transient: { memberUser: owner, common } });
         _testDataCache = { common, owner, discussion };
       }
       return _testDataCache;
@@ -214,10 +214,10 @@ describe.only("DELETE /discussions/message endpoint", () => {
         {},
         {
           transient: {
-            member: testDataCache.owner,
+            memberUser: testDataCache.owner,
             common: testDataCache.common,
           },
-        }
+        },
       );
       testDataCache.discussion = discussion;
       return discussion;
@@ -272,15 +272,15 @@ describe.only("DELETE /discussions/message endpoint", () => {
               {
                 type: PROPOSALS.MEMBER_ADMITTANCE,
               },
-              { transient: { common } }
+              { transient: { common } },
             ),
             {
               headers: {
                 Authorization: `${auth.idToken}`,
               },
-            }
-          )
-        )
+            },
+          ),
+        ),
       );
       await flushTriggers();
       for (const res of memberAdmittanceResponses) {
@@ -294,7 +294,7 @@ describe.only("DELETE /discussions/message endpoint", () => {
       await (async () => {
         const messageToSee = await discussionMessageFactory.create(
           {},
-          { transient: { discussion, common, member: owner } }
+          { transient: { discussion, common, member: owner } },
         );
         await Promise.all(
           [member1Auth, member2Auth].map((auth) =>
@@ -310,9 +310,9 @@ describe.only("DELETE /discussions/message endpoint", () => {
                 headers: {
                   Authorization: `${auth.idToken}`,
                 },
-              }
-            )
-          )
+              },
+            ),
+          ),
         );
         await flushTriggers();
       })();
@@ -324,7 +324,7 @@ describe.only("DELETE /discussions/message endpoint", () => {
       const messageCreatorAuth = await signInUser(messageCreator.email, messageCreator.password);
       const messageToDelete = await discussionMessageFactory.create(
         {},
-        { transient: { discussion, common, member: messageCreator } }
+        { transient: { discussion, common, member: messageCreator } },
       );
       await discussionMessageFactory.create({}, { transient: { discussion, common, member: messageCreator } });
 
@@ -414,15 +414,15 @@ describe.only("DELETE /discussions/message endpoint", () => {
               {
                 type: PROPOSALS.MEMBER_ADMITTANCE,
               },
-              { transient: { common } }
+              { transient: { common } },
             ),
             {
               headers: {
                 Authorization: `${auth.idToken}`,
               },
-            }
-          )
-        )
+            },
+          ),
+        ),
       );
       await flushTriggers();
       for (const res of memberAdmittanceResponses) {
@@ -435,7 +435,7 @@ describe.only("DELETE /discussions/message endpoint", () => {
       await (async () => {
         const messageToSee = await discussionMessageFactory.create(
           {},
-          { transient: { discussion, common, member: owner } }
+          { transient: { discussion, common, member: owner } },
         );
         await Promise.all(
           [member1Auth, member2Auth].map((auth) =>
@@ -451,9 +451,9 @@ describe.only("DELETE /discussions/message endpoint", () => {
                 headers: {
                   Authorization: `${auth.idToken}`,
                 },
-              }
-            )
-          )
+              },
+            ),
+          ),
         );
         await flushTriggers();
       })();
@@ -466,7 +466,7 @@ describe.only("DELETE /discussions/message endpoint", () => {
       const messageCreatorAuth = await signInUser(messageCreator.email, messageCreator.password);
       const messageToDelete = await discussionMessageFactory.create(
         {},
-        { transient: { discussion, common, member: messageCreator } }
+        { transient: { discussion, common, member: messageCreator } },
       );
 
       await api.post(
@@ -481,7 +481,7 @@ describe.only("DELETE /discussions/message endpoint", () => {
           headers: {
             Authorization: `${member1Auth.idToken}`,
           },
-        }
+        },
       );
       await flushTriggers();
       await discussionMessageFactory.create({}, { transient: { discussion, common, member: messageCreator } });

@@ -1,12 +1,16 @@
 import { NextFunction, Request, Response } from "express";
-import { responseExecutor } from "../../util";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  responseExecutor,
+  runManagerTransaction,
+} from "../../util";
 import { governanceDb } from "../db";
 import { commonsDb } from "../../commons/db/common";
 import { array, object, string } from "yup";
 import { findGovCircleWithIndex } from "../../util/helpers";
 import { CIRCLE_TYPES } from "../../shared/interfaces";
 import { isCommonMember } from "../../commons/business";
-import { db } from "../../settings";
 import { CommonError, UnauthorizedError } from "../../util/errors";
 import { assignCircleToMemberAction } from "../../proposals/business";
 
@@ -68,7 +72,11 @@ export const addCommonMembersToProject = async (
         })
       );
 
-      await db.runTransaction(async (transaction) => {
+      await runManagerTransaction(async (manager) => {
+        const dbConfig: DbOperationConfig = {
+          type: DbOperationType.TransactionManager,
+          manager,
+        };
         await Promise.all(
           commonMembersToAddSet.map(async (commonMemberId) => {
             if (
@@ -84,7 +92,7 @@ export const addCommonMembersToProject = async (
                   userId: commonMemberId,
                   circleId: projectCircleId,
                 },
-                transaction
+                dbConfig
               );
             }
           })

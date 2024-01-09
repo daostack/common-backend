@@ -1,4 +1,4 @@
-import { ERROR_CODES, PROPOSALS } from "../../../shared/enums";
+import { PROPOSALS } from "../../../shared/enums";
 import { Governance } from "../../../shared/interfaces";
 import { CreateCircleActionArgs } from "../../../shared/schemas";
 import { CommonError } from "../../../util/errors";
@@ -17,15 +17,6 @@ export const validateCreateCircle = (
   const governanceCircleIds = new Set([
     ...Object.values(governance.circles).map((circle) => circle.id),
   ]);
-
-  // unique name
-  Object.entries(governance.circles).forEach(([_key, circle]) => {
-    if (circle.name.toLowerCase() === circleDefinition.name.toLowerCase())
-      throw new CommonError("Name must be unique in governance circles", {
-        userMessage: circleDefinition.name,
-        errorCode: ERROR_CODES.ArgumentDuplicatedError,
-      });
-  });
 
   // weight ids in assign/remove exists on gov
   if (circleDefinition?.assignProposalDefinition) {

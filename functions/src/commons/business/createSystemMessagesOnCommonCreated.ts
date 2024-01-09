@@ -2,7 +2,10 @@ import { v4 } from "uuid";
 import { discussionMessageDb } from "../../discussion/db";
 import { discussionCollection } from "../../discussion/db/discussion/discussionCollection";
 import { DISCUSSION_PREDEFINED_TYPES } from "../../shared/enums";
-import { DiscussionMessageOwnerType, SystemDiscussionMessageType } from "../../shared/interfaces";
+import {
+  DiscussionMessageOwnerType,
+  SystemDiscussionMessageType,
+} from "../../shared/interfaces";
 import { userDb } from "../../users/db";
 import { commonsDb } from "../db/common";
 
@@ -57,6 +60,7 @@ export const createSystemMessagesOnCommonCreated = async (commonId: string) => {
       userId: user.uid,
     },
     id: v4(),
+    hasUncheckedItems: false,
   });
 
   if (common?.directParent?.commonId) {
@@ -100,6 +104,7 @@ export const createSystemMessagesOnCommonCreated = async (commonId: string) => {
           userId: user.uid,
         },
         id: v4(),
+        hasUncheckedItems: false,
       });
     }
   }

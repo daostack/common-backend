@@ -51,7 +51,7 @@ export const updateRules = async (
       } = await governanceDb.get({ commonId: validatePayload.commonId }, true);
 
       hasPermission(
-        { commonMember, circles, key: ACTIONS.UPDATE_COMMON },
+        { commonMember, circles, action: ACTIONS.UPDATE_COMMON },
         true
       );
 

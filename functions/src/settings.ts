@@ -29,6 +29,8 @@ if (admin.apps.length === 0) {
       port: 8080,
     }),
   });
+} else {
+  _db = getFirestore();
 }
 
 const secretClient = new SecretManagerServiceClient();

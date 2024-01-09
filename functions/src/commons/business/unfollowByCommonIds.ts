@@ -12,6 +12,7 @@ export const unfollowByCommonIds = async (
   commonIds: string[],
   dbConfig: TransactionManagerOperationConfig
 ) => {
+  if (commonIds.length === 0) return;
   const feedItemFollowsDocs = await whereOperation(
     dbConfig,
     FeedItemFollowsSubcollection(userId).where("commonId", "in", commonIds)

@@ -7,6 +7,7 @@ export const follow = async (
   payload: {
     commonMember: CommonMember;
     commonId: string;
+    followMethod: CommonMember["followMethod"];
   },
   dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
 ) => {
@@ -18,6 +19,7 @@ export const follow = async (
       commonId,
       update: {
         isFollowing: true,
+        followMethod: payload.followMethod,
       },
     },
     dbConfig

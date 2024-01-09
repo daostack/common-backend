@@ -9,7 +9,7 @@ import {
   ACTIONS,
 } from "../../shared/enums";
 import { showContentDataValidationScheme } from "../../shared/schemas";
-import { db } from "../../util";
+import { db } from "../../settings";
 import { hasPermission } from "../../users/business";
 import { CommonMembersSubcollectionDb } from "../../commons/db/commonMembers";
 import { governanceDb } from "../../governance/db";
@@ -65,7 +65,7 @@ export const showContent = async (
       {
         commonMember,
         circles: governance.circles,
-        key: ACTIONS.HIDE_OR_UNHIDE_DISCUSSION,
+        action: ACTIONS.HIDE_OR_UNHIDE_DISCUSSION,
       },
       true
     );
@@ -74,7 +74,7 @@ export const showContent = async (
       {
         commonMember,
         circles: governance.circles,
-        key: ACTIONS.HIDE_OR_UNHIDE_MESSAGE,
+        action: ACTIONS.HIDE_OR_UNHIDE_MESSAGE,
       },
       true
     );
@@ -83,7 +83,7 @@ export const showContent = async (
       {
         commonMember,
         circles: governance.circles,
-        key: ACTIONS.HIDE_OR_UNHIDE_PROPOSAL,
+        action: ACTIONS.HIDE_OR_UNHIDE_PROPOSAL,
       },
       true
     );

@@ -1,8 +1,5 @@
 import { Timestamp } from "firebase-admin/firestore";
-import { db as settingsDb } from "../settings";
 import { Nullable } from "../shared/types";
-
-export const db = settingsDb;
 
 export const isNullOrUndefined = (obj: Nullable<any>): boolean =>
   obj === null || obj === undefined;

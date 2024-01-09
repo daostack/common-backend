@@ -60,7 +60,7 @@ export const createAssignCircleCommonFeedObject = async (
         {
           type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
           userId: proposerId,
-          objectIds: [commonId, joinCommonFeedItem?.id || ""],
+          objectIds: [projectCommon.id, joinCommonFeedItem?.id || ""],
         },
         dbConfig
       );

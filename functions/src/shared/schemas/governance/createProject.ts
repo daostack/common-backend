@@ -1,26 +1,37 @@
-import { object, InferType, string } from "yup";
-import { createSubCommon } from "../createSubCommon";
+import { object, InferType, string, array } from "yup";
 import { createCircleActionArgs } from "./createCircle";
+import { createCommonDataValidationScheme } from "../createCommon";
+import { unstructuredRule } from "./governanceTemplate";
 
 export const createProjectActionArgs = object({
   newCircleArgs: createCircleActionArgs
     .pick(["circleDefinition", "existingCircleChanges", "includeInProposals"])
     .required(),
 
-  subcommonDefinition: createSubCommon
+  subcommonDefinition: createCommonDataValidationScheme
     .pick([
       "name",
       "byline",
-      "description",
       "image",
+      "description",
       "links",
-      "unstructuredRules",
-      "gallery",
       "video",
+      "gallery",
       "tags",
       "spaceType",
     ])
-    .required(),
+    .concat(
+      object({
+        unstructuredRules: array().of(unstructuredRule).max(32).default([]),
+        notion: object({
+          token: string().required(),
+          databaseId: string().required(),
+        })
+          .optional()
+          .default(undefined),
+      })
+    )
+    .noUnknown(true),
 
   commonId: string().uuid().required(),
 

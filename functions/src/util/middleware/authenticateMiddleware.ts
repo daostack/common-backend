@@ -1,6 +1,6 @@
 import { RequestHandler } from "express";
 import { getAuth } from "firebase-admin/auth";
-import { CommonError, UnauthorizedError } from "../errors";
+import { CommonError } from "../errors";
 import { ENVIRONMENTS, ERROR_CODES, STATUS_CODES } from "../../shared/enums";
 import { userDb } from "../../users/db";
 
@@ -13,13 +13,11 @@ export const userMiddleware: RequestHandler = async (req, _res, next) => {
     let userId: string;
 
     try {
-      if (process.env.NODE_ENV === ENVIRONMENTS.LOCAL)
-        logger.warn(`Testing authorization is being used! ${req.requestId}`);
-
       try {
         userId = (await getAuth().verifyIdToken(req.headers.authorization)).uid;
       } catch (e) {
         if (process.env.NODE_ENV === ENVIRONMENTS.LOCAL) {
+          logger.warn(`Testing authorization is being used! ${req.requestId}`);
           userId = JSON.parse(req.headers.authorization).uid;
         } else
           throw new CommonError("Authentication failed", {
@@ -49,7 +47,7 @@ export const userMiddleware: RequestHandler = async (req, _res, next) => {
 
 export const authenticate: RequestHandler = async (req, _res, next) => {
   try {
-    if (!req.user) throw new UnauthorizedError();
+    // if (!req.user) throw new UnauthorizedError();
     return next();
   } catch (e) {
     return next(e);

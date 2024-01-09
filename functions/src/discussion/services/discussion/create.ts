@@ -20,7 +20,9 @@ export const createDiscussionService = async (
     },
     predefinedType: payload.predefinedType,
     proposalId: null,
-    notion: payload.notion,
+    ...(payload.notion && {
+      notionByCommon: { [payload.commonId]: payload.notion },
+    }),
   };
 
   const discussion = await discussionDb.addDiscussion(

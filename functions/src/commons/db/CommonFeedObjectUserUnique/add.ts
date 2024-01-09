@@ -20,7 +20,9 @@ export const add = async (
   commonFeedObjectUserUnique: Omit<
     CommonFeedObjectUserUnique,
     "commonId" | keyof Omit<BaseEntity, "createdAt">
-  >,
+  > & {
+    id?: string;
+  },
   commonId: string,
   dbConfig: AnyTransactionOperationConfig
 ) => {
@@ -38,7 +40,7 @@ export const add = async (
     throw new AlreadyExistsError("CommonFeedObjectUserUnique");
   }
 
-  const docId = v4();
+  const docId = commonFeedObjectUserUnique.id ?? v4();
   const commonFeedObjectUserUniqueDoc: CommonFeedObjectUserUnique = {
     ...commonFeedObjectUserUnique,
     createdAt: Timestamp.now(),

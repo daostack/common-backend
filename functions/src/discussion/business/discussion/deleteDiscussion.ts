@@ -1,19 +1,22 @@
+import { getDiscussionFeedItems } from "../../../commons/business/getFeedItems";
 import { commonFeedDb } from "../../../commons/db/commonFeed";
+import { CommonFeedSubcollection } from "../../../commons/db/commonFeed/CommonFeedSubcollection";
 import { proposalsDb } from "../../../proposals/db/proposals";
-import { ACTIONS, PROPOSAL_STATE } from "../../../shared/enums";
+import { ACTIONS, EVENT_TYPES, PROPOSAL_STATE } from "../../../shared/enums";
 import {
   CommonMember,
   Discussion,
   Governance,
 } from "../../../shared/interfaces";
 import { hasPermission } from "../../../users/business";
+import { DbOperationConfig, createEvent } from "../../../util";
 import { CommonError } from "../../../util/errors";
 import { discussionDb } from "../../db";
 
-export const deleteDiscussion = async (
+export const executeDeleteDiscussion = async (
   discussion: Discussion,
-  governance: Governance,
-  commonMember: CommonMember
+  userDeleting: string | undefined,
+  dbConfig: DbOperationConfig
 ) => {
   if (discussion.predefinedType) {
     throw new CommonError("Cannot delete predefined discussion", {
@@ -21,30 +24,12 @@ export const deleteDiscussion = async (
     });
   }
 
-  if (discussion.ownerId !== commonMember.userId) {
-    hasPermission(
-      {
-        commonMember,
-        circles: governance.circles,
-        key: ACTIONS.HIDE_OR_UNHIDE_DISCUSSION,
-      },
-      true
-    );
-  }
-
   if (discussion.proposalId) {
-    if (discussion.ownerId !== commonMember.userId) {
-      hasPermission(
-        {
-          commonMember,
-          circles: governance.circles,
-          key: ACTIONS.HIDE_OR_UNHIDE_PROPOSAL,
-        },
-        true
-      );
-    }
-
-    const proposal = await proposalsDb.get(discussion.proposalId, true);
+    const proposal = await proposalsDb.get(
+      discussion.proposalId,
+      true,
+      dbConfig
+    );
     if (
       proposal.state !== PROPOSAL_STATE.DISCUSSION &&
       proposal.state !== PROPOSAL_STATE.VOTING
@@ -58,11 +43,56 @@ export const deleteDiscussion = async (
     }
   }
 
+  const commonFeedObjects = await getDiscussionFeedItems(discussion, dbConfig);
+
   await Promise.all([
-    commonFeedDb.delete(
-      discussion.proposalId || discussion.id,
-      discussion.commonId
-    ),
+    ...commonFeedObjects.map(async ([commonFeedObject, commonId]) => {
+      await commonFeedDb.deleteDocument(
+        CommonFeedSubcollection(commonId).doc(commonFeedObject.id),
+        dbConfig
+      );
+      await createEvent(
+        {
+          type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED,
+          objectIds: [commonId, commonFeedObject.id],
+          userId: userDeleting,
+        },
+        dbConfig
+      );
+    }),
     discussionDb.deleteDiscussion(discussion.id),
   ]);
+};
+
+export const deleteDiscussion = async (
+  discussion: Discussion,
+  governance: Governance,
+  commonMember: CommonMember,
+  dbConfig: DbOperationConfig
+) => {
+  if (discussion.ownerId !== commonMember.userId) {
+    hasPermission(
+      {
+        commonMember,
+        circles: governance.circles,
+        action: ACTIONS.HIDE_OR_UNHIDE_DISCUSSION,
+      },
+      true
+    );
+  }
+
+  if (discussion.proposalId) {
+    if (discussion.ownerId !== commonMember.userId) {
+      hasPermission(
+        {
+          commonMember,
+          circles: governance.circles,
+          action: ACTIONS.HIDE_OR_UNHIDE_PROPOSAL,
+        },
+        true
+      );
+    }
+  }
+
+  await executeDeleteDiscussion(discussion, commonMember.userId, dbConfig);
 };

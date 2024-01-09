@@ -1,9 +1,11 @@
 import {
+  DocumentData,
   DocumentReference,
   DocumentSnapshot,
   PartialWithFieldValue,
   Precondition,
   Query,
+  QueryDocumentSnapshot,
   QuerySnapshot,
   ReadOnlyTransactionOptions,
   ReadWriteTransactionOptions,
@@ -16,6 +18,8 @@ import {
 } from "firebase-admin/firestore";
 import { merge } from "lodash";
 import { db } from "../../settings";
+// eslint-disable-next-line import/no-internal-modules
+import { QueryOptions } from "@google-cloud/firestore/build/src/reference";
 
 export interface TransactionCreate<T = any> {
   documentRef: DocumentReference<T>;
@@ -82,6 +86,7 @@ export interface Mutator {
 export class TransactionManager {
   /** an array of all the  */
   private mutations: Map<string, Mutation[]> = new Map();
+  private readCache: Map<string, any> = new Map();
   public readonly transaction?: Transaction;
   public readonly batch?: WriteBatch;
 
@@ -155,6 +160,68 @@ export class TransactionManager {
     };
   }
 
+  private async getAllMutationsForQuery<T = DocumentData>(
+    query: Query<T>
+  ): Promise<QuerySnapshot<T>> {
+    let docs: Array<QueryDocumentSnapshot<T>> = [];
+    const options = (query as any)["_queryOptions"] as QueryOptions<T>;
+    if (options.allDescendants && options.parentPath.size !== 0) {
+      // pass
+    } else {
+      const paths = Array.from(this.mutations.keys());
+      await Promise.all(
+        paths.map(async (path) => {
+          let isTarget = false;
+          if (options.allDescendants) {
+            const collections = path.split("/").filter((id, index) => {
+              return index % 2 === 0;
+            });
+            isTarget = collections.includes(options.collectionId);
+          } else {
+            const queryPath = [
+              options.parentPath.relativeName,
+              options.collectionId,
+            ]
+              .filter(Boolean)
+              .join("/");
+            const collectionPath = path.split("/").slice(0, -1).join("/");
+            isTarget = queryPath === collectionPath;
+          }
+          if (!isTarget) return [];
+
+          const ref = db.doc(path) as DocumentReference<T>;
+          const doc = await this.get(ref);
+          if (!doc.exists) return [];
+          const queryDoc: QueryDocumentSnapshot<T> = {
+            ...doc,
+            data: () => doc.data() as any,
+            get: (arg) => doc.get(arg),
+            isEqual: (other) => doc.isEqual(other),
+            createTime: this.now(),
+            updateTime: this.now(),
+          };
+          docs.push(queryDoc);
+        })
+      );
+    }
+    return {
+      query,
+      docs,
+      size: docs.length,
+      empty: docs.length === 0,
+      readTime: this.now(),
+      docChanges: () => {
+        throw new Error("not implemented");
+      },
+      forEach: () => {
+        throw new Error("not implemented");
+      },
+      isEqual: () => {
+        throw new Error("not implemented");
+      },
+    };
+  }
+
   async mutate<D>(documentRef: DocumentReference<any>, mutation: Mutation<D>) {
     const current = this.mutations.get(documentRef.path) || [];
     current.push(mutation);
@@ -164,21 +231,35 @@ export class TransactionManager {
   async get<T>(
     documentRef: DocumentReference<T>
   ): Promise<DocumentSnapshot<T>> {
-    const cached = this.getCumMutationOf(documentRef.path);
-    const onFirestore = this.transaction
-      ? await this.transaction.get(documentRef)
-      : await documentRef.get();
+    const docMutations = this.getCumMutationOf(documentRef.path);
+    let onFirestore: {
+      exists: boolean;
+      data: () => T | undefined;
+    };
+    if (this.readCache.has(documentRef.path)) {
+      const data = this.readCache.get(documentRef.path);
+      onFirestore = {
+        exists: data !== undefined,
+        data: () => data,
+      };
+    } else {
+      onFirestore = this.transaction
+        ? await this.transaction.get(documentRef)
+        : await documentRef.get();
+      this.readCache.set(documentRef.path, onFirestore.data());
+    }
+
     let mergedData: T | undefined;
     let exists: boolean;
-    if (cached.result === DeletedDoc) {
+    if (docMutations.result === DeletedDoc) {
       exists = false;
       mergedData = undefined;
-    } else if (cached.result !== undefined && cached.wasDeleted) {
+    } else if (docMutations.result !== undefined && docMutations.wasDeleted) {
       exists = true;
-      mergedData = cached.result as unknown as T;
-    } else if (cached.result !== undefined && !cached.wasDeleted) {
+      mergedData = docMutations.result as unknown as T;
+    } else if (docMutations.result !== undefined && !docMutations.wasDeleted) {
       exists = true;
-      mergedData = merge(onFirestore.data(), cached.result);
+      mergedData = merge(onFirestore.data(), docMutations.result);
     } else {
       exists = onFirestore.exists;
       mergedData = onFirestore.data();
@@ -199,11 +280,19 @@ export class TransactionManager {
     };
   }
 
-  /** queries cannot be cached, so the always hit firestore. This
-   * method 'query', different from 'get' must be used to query
-   */
-  query<T>(query: Query<T>): Promise<QuerySnapshot<T>> {
-    return this.transaction ? this.transaction.get(query) : query.get();
+  async query<T>(query: Query<T>): Promise<QuerySnapshot<T>> {
+    const [onFirestore, mutationsForQuery] = await Promise.all([
+      this.transaction ? this.transaction.get(query) : query.get(),
+      this.getAllMutationsForQuery(query),
+    ]);
+
+    if (mutationsForQuery.size > 0) {
+      logger.warn(
+        `Mutated documents are not supported in transaction manager queries`
+      );
+    }
+
+    return onFirestore;
   }
 
   create(documentRef: DocumentReference<any>, data: WithFieldValue<any>): void {

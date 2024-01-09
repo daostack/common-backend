@@ -9,6 +9,7 @@ import {
 import { inboxItemDb } from "../../users/db/inbox";
 import {
   DbOperationType,
+  NotFoundError,
   runManagerTransaction,
   runTriggerMiddlewares,
 } from "../../util";
@@ -114,6 +115,7 @@ async function updateFeedItemAndInbox(
         if (!feedItemFollow) {
           return;
         }
+
         await Promise.all([
           feedItemFollowsDb.update(
             {
@@ -124,14 +126,20 @@ async function updateFeedItemAndInbox(
             true,
             dbConfig
           ),
-          inboxItemDb.update(
-            {
-              itemId: feedItemFollow.id,
-              userId: member.userId,
-              updatedAt: currFeedItem.updatedAt,
-            },
-            dbConfig
-          ),
+          inboxItemDb
+            .update(
+              {
+                itemId: feedItemFollow.id,
+                userId: member.userId,
+                itemUpdatedAt: currFeedItem.updatedAt,
+              },
+              dbConfig
+            )
+            .catch((error) => {
+              if (!(error instanceof NotFoundError)) {
+                throw error;
+              }
+            }),
         ]);
       })
     );
@@ -142,20 +150,12 @@ async function updateParentProjectFeedItem(
   common: Common,
   currFeedItem: CommonFeedObject
 ) {
-  logger.info("Updating parent project feed item", {
-    directParent: common.directParent,
-  });
   if (common.directParent?.commonId) {
     const parentCommon = await commonsDb.get(
       common.directParent.commonId,
       false
     );
     if (!parentCommon) return;
-    logger.info("Updating parent project feed item", {
-      id: common.id,
-      commonId: parentCommon.id,
-      type: FeedObjectTypes.Project,
-    });
     const parentProjectFeedItem = await commonFeedDb.get(
       {
         id: common.id,
@@ -165,9 +165,6 @@ async function updateParentProjectFeedItem(
       false
     );
     if (!parentProjectFeedItem) return;
-    logger.info("Found parent project feed item", {
-      parentProjectFeedItem,
-    });
     await commonFeedDb.updateByObjectId(
       {
         updatedAt: Timestamp.fromMillis(

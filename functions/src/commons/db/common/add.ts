@@ -16,7 +16,7 @@ export const add = async (
 ) => {
   const id = v4();
 
-  const commonDoc = {
+  const commonDoc: Common = {
     ...common,
     createdAt: Timestamp.now(),
     updatedAt: Timestamp.now(),

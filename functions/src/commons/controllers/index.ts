@@ -1,5 +1,4 @@
 export { create } from "./create";
-export { createSubcommon } from "./createSubcommon";
 export { search } from "./search";
 export { update } from "./update";
 export { deactivate } from "./deactivate";
@@ -17,3 +16,4 @@ export { getPinnedFeedItems } from "./getPinnedFeedItems";
 export { linkStream } from "./linkStream";
 export { setupNotionIntegration } from "./setupNotionIntegration";
 export { removeNotionIntegration } from "./removeNotionIntegration";
+export { moveStream } from "./moveStream";

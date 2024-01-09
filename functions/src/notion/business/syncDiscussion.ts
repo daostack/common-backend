@@ -23,8 +23,9 @@ export const syncDiscussionToNotion = async (
   dbConfig: TransactionManagerOperationConfig
 ) => {
   if (!common.notion) return;
+  const commonId = common.id;
   const integration = await commonNotionIntegrationDb.get(
-    { id: discussion.commonId },
+    { id: commonId },
     false,
     dbConfig
   );
@@ -34,9 +35,9 @@ export const syncDiscussionToNotion = async (
   let resultError: string | undefined = undefined;
   const syncLog = await notionSyncLogDb.get(
     {
-      commonId: common.id,
+      commonId,
       discussionId: discussion.id,
-      pageId: discussion.notion?.pageId,
+      pageId: discussion.notionByCommon?.[commonId]?.pageId,
       dbConfig,
     },
     false,
@@ -45,7 +46,7 @@ export const syncDiscussionToNotion = async (
   let notionPageId = syncLog?.notionPageId;
   try {
     const integrationSecret = await commonNotionIntegrationSecretDb.get(
-      { id: discussion.commonId },
+      { id: commonId },
       false,
       dbConfig
     );
@@ -70,7 +71,7 @@ export const syncDiscussionToNotion = async (
     const properties: CreatePageParameters["properties"] = {
       Common: {
         type: "url",
-        url: `${env.endpoints.appDomain}/commons/${discussion.commonId}?item=${discussion.id}`,
+        url: `${env.endpoints.appDomain}/commons/${commonId}?item=${discussion.id}`,
       },
       Description: {
         type: "rich_text",
@@ -111,8 +112,9 @@ export const syncDiscussionToNotion = async (
         properties,
       });
       notionPageId = pageResponse.id;
+      // @ts-expect-error dynamic key
       await updateOperation(dbConfig, discussionCollection.doc(discussion.id), {
-        notion: {
+        [`notionByCommon.${commonId}`]: {
           pageId: notionPageId,
           disabled: false,
         },
@@ -138,7 +140,7 @@ export const syncDiscussionToNotion = async (
   };
   if (syncLog) {
     await notionSyncLogDb.update(
-      { commonId: common.id, id: syncLog.id },
+      { commonId, id: syncLog.id },
       {
         title: discussion.title,
         notionPageId,
@@ -155,7 +157,7 @@ export const syncDiscussionToNotion = async (
   } else {
     await notionSyncLogDb.add(
       {
-        commonId: discussion.commonId,
+        commonId,
         id: v4(),
       },
       {

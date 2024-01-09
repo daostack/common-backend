@@ -1,4 +1,4 @@
-import { isNil, isArray } from "lodash";
+import { isNil, isArray, chunk } from "lodash";
 import { commonsDb } from "../../commons/db/common";
 import { commonFeedDb } from "../../commons/db/commonFeed";
 import { richTextToPlainText } from "../../discussion/business/discussionMessage/utils/textExtractor";
@@ -25,6 +25,8 @@ import {
   DISCUSSION_PREDEFINED_TYPES,
   SUBCOLLECTIONS,
 } from "../../shared/enums";
+import { getDiscussionFeedItems } from "../../commons/business/getFeedItems";
+import { DbOperationType } from "../../util";
 
 export interface DiscussionMessageNotificationData {
   sender?: User;
@@ -75,6 +77,7 @@ export const discussionMessageCreated: NotificationDefinition = {
       false
     );
 
+    // TODO: Linked stream. Get the feed item from the linked stream if not found in the current stream
     const path = `inbox?item=${feedItem?.id}&message=${discussionMessage.id}}`;
 
     try {
@@ -197,17 +200,10 @@ export const discussionMessageCreated: NotificationDefinition = {
     }
 
     const discussionId = discussionMessage.discussionId;
-    const [discussion, common, commonFeedObject, parentDiscussionMessage] =
+    const [discussion, discussionCommon, parentDiscussionMessage] =
       await Promise.all([
         discussionDb.getDiscussion(discussionId, true),
         commonsDb.get(discussionMessage.commonId, true),
-        commonFeedDb.get(
-          {
-            id: discussionId,
-            commonId: discussionMessage.commonId,
-          },
-          true
-        ),
         discussionMessage.parentId
           ? discussionMessageDb.getDiscussionMessage(
               discussionMessage.parentId,
@@ -222,7 +218,7 @@ export const discussionMessageCreated: NotificationDefinition = {
         SystemDiscussionMessageType.FeedItemCreated &&
       discussionMessage.systemMessageData.commonId ===
         discussionMessage.commonId &&
-      common.directParent &&
+      discussionCommon.directParent &&
       discussion.predefinedType === DISCUSSION_PREDEFINED_TYPES.HOME &&
       discussionMessage.systemMessageData.feedItemType ==
         FeedObjectTypes.Discussion
@@ -238,21 +234,38 @@ export const discussionMessageCreated: NotificationDefinition = {
       }
     }
 
-    const discussionFollowers = (
-      await db
-        .collectionGroup(SUBCOLLECTIONS.FeedItemFollows)
-        .where("feedItemId", "==", commonFeedObject.id)
-        .get()
-    ).docs.flatMap((doc) => {
-      const userId = doc.data().userId;
-      if (typeof userId !== "string") return [];
-      return userId;
+    const commonFeedObjects = await getDiscussionFeedItems(discussion, {
+      type: DbOperationType.NonAtomic,
     });
 
-    const userSet = new Set(discussionFollowers);
+    const userSet = new Set<string>();
+
+    const feedItemIds = commonFeedObjects.map(([feedObject]) => feedObject.id);
+
+    await Promise.all(
+      chunk(feedItemIds, 30).map(async (feedItemIdGroup) => {
+        if (feedItemIdGroup.length === 0) return;
+        const followsSnap = await db
+          .collectionGroup(SUBCOLLECTIONS.FeedItemFollows)
+          .where("feedItemId", "in", feedItemIdGroup)
+          .get();
+
+        const followers = followsSnap.docs.flatMap((doc) => {
+          const userId = doc.data().userId;
+          if (typeof userId !== "string") return [];
+          return userId;
+        });
+
+        for (const follower of followers) {
+          userSet.add(follower);
+        }
+      })
+    );
 
     if (discussionMessage.ownerType === DiscussionMessageOwnerType.System) {
-      userSet.delete(discussionMessage.systemMessageData.userId);
+      if (discussionMessage.systemMessageData.userId) {
+        userSet.delete(discussionMessage.systemMessageData.userId);
+      }
     } else {
       userSet.delete(discussionMessage.ownerId);
     }

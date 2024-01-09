@@ -2,7 +2,6 @@ import { responseExecutor } from "../../util/responseExecutor";
 import { NextFunction, Request, Response } from "express";
 import { CommonError, UnauthorizedError } from "../../util";
 import { object, string } from "yup";
-import { userDb } from "../db";
 import { isNil } from "lodash";
 import { getSecret } from "../../settings";
 import axios from "axios";
@@ -46,21 +45,14 @@ export const getRefreshToken = async (
         const result = response.data;
 
         if (isNil(result.refresh_token)) {
-          throw new CommonError("refresh_token not found", {
-            result,
-          });
+          throw new CommonError("refresh_token not found");
         }
-
-        await userDb.update(validatedData.userId, {
-          refreshToken: result.refresh_token,
-        });
 
         return { refreshToken: result.refresh_token };
       } catch (error: any) {
         logger.error("Error getting refresh token", {
           response: error?.response?.data,
           error,
-          errorMessage: error?.message,
         });
         throw new UnauthorizedError();
       }
@@ -69,7 +61,7 @@ export const getRefreshToken = async (
       req,
       res,
       next,
-      successMessage: "Token updated",
+      successMessage: "Token obtained",
     }
   );
 };

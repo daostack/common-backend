@@ -12,6 +12,7 @@ import { createSystemMessagesOnCommonCreated } from "../business/createSystemMes
 import { DocumentData, Timestamp } from "firebase-admin/firestore";
 import { createDiscussionService } from "../../discussion/services";
 import { commonFeedDb } from "../db/commonFeed";
+import { follow } from "../services/follow";
 
 export const onCommonCreated = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.COMMON_CREATED }
@@ -27,6 +28,7 @@ export const onCommonCreated = async (
     autoJoinMembersToCircles: true,
     createHomeDiscussion: true,
     createSystemMessages: true,
+    setFollowForFounder: true,
   };
   const results = await Promise.allSettled([
     autoJoinMembersToCircles(common).catch((err) => {
@@ -44,6 +46,10 @@ export const onCommonCreated = async (
     createSystemMessagesOnCommonCreated(common.id).catch(() => {
       actionsProccessed.createSystemMessages = false;
       logger.error("error in createSystemMessages");
+    }),
+    setFollowForFounder(common).catch((err) => {
+      logger.error("error in setFollowForFounder", err);
+      actionsProccessed.setFollowForFounder = false;
     }),
   ]);
 
@@ -98,4 +104,19 @@ async function createAndPinDiscussion(
   await commonsDb.update({ pinnedFeedItems }, common.id, true);
 
   return discussion;
+}
+
+async function setFollowForFounder(common: Common) {
+  const commonMember = await CommonMembersSubcollectionDb.get(
+    {
+      commonId: common.id,
+      userId: common.founderId,
+    },
+    true
+  );
+  return follow({
+    commonId: common.id,
+    commonMember,
+    followMethod: "governance",
+  });
 }

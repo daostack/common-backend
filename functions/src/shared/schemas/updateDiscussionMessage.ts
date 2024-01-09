@@ -1,6 +1,6 @@
 import { link } from "./link";
 import { file } from "./file";
-import { object, string, array, InferType } from "yup";
+import { object, string, array, InferType, boolean } from "yup";
 import { tagValidationSchema } from "./tag";
 
 // The validation schema for creating a discussion
@@ -20,6 +20,8 @@ export const updateDiscussionMessageDataValidationScheme = object({
   tags: array(tagValidationSchema).default([]).optional(),
 
   mentions: array().of(string().defined()).optional(),
+
+  hasUncheckedItems: boolean().default(false),
 });
 
 export type UpdateDiscussionMessage = InferType<

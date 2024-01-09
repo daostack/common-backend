@@ -4,7 +4,14 @@ import { commonFeedDb } from "../../../commons/db/commonFeed";
 import { FeedObjectTypes, Proposal } from "../../../shared/interfaces";
 import { feedItemFollowsDb } from "../../../users/db/feedItemFollows";
 import { getAllEligableVotersForProposal } from "../../services/votes/getAllEligableVotersAndVotes";
-import { DbOperationType, runManagerTransaction } from "../../../util";
+import {
+  AlreadyExistsError,
+  DbOperationType,
+  runManagerTransaction,
+} from "../../../util";
+import { extractFeedItemDataForInbox } from "../../../users/business/feedItemInbox";
+import { commonFeedObjectUserUniqueDb } from "../../../commons/db/CommonFeedObjectUserUnique";
+import { canAddFeedItemToInbox } from "../../../commons/business/canAddFeedItemToInbox";
 
 export const setFollowForEligableVoters = async (proposal: Proposal) => {
   const {
@@ -46,17 +53,34 @@ export const setFollowForEligableVoters = async (proposal: Proposal) => {
             userId,
             dbConfig
           );
-          await inboxItemDb.add(
-            {
-              type: "FeedItemFollow",
-              itemId: follow.id,
-              userId,
-              updatedAt: proposalFeedObject.updatedAt,
-            },
+          const feedObjectUserUnique = await commonFeedObjectUserUniqueDb.get(
+            proposalFeedObject.id,
+            userId,
+            commonId,
+            false,
             dbConfig
           );
+          const unread =
+            !feedObjectUserUnique ||
+            feedObjectUserUnique.count > 0 ||
+            !feedObjectUserUnique.seen;
+          if (canAddFeedItemToInbox(proposalFeedObject)) {
+            await inboxItemDb.add(
+              {
+                type: "FeedItemFollow",
+                itemId: follow.id,
+                commonId,
+                userId,
+                itemUpdatedAt: proposalFeedObject.updatedAt,
+                unread,
+                ...extractFeedItemDataForInbox(proposalFeedObject),
+              },
+              dbConfig
+            );
+          }
         });
       } catch (err) {
+        if (err instanceof AlreadyExistsError) return;
         logger.error("setFollowForEligableVoters", { err, proposal });
       }
     })

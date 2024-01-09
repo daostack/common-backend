@@ -11,16 +11,18 @@ import { EVENT_TYPES } from "../../shared/enums";
 import { CommonFeedObject, FeedObjectTypes } from "../../shared/interfaces";
 import { createDiscussionCommonFeedObject } from "./createCommonFeedObject/createDiscussionCommonFeedObject";
 import { discussionDb } from "../../discussion/db";
+import { CommonFeedSubcollection } from "../db/commonFeed/CommonFeedSubcollection";
 
 export async function linkDiscussionFeedObject(
   args: {
     feedObject: CommonFeedObject;
     targetCommonId: string;
+    sourceCommonId: string;
     userId: string;
   },
   dbConfig: DbOperationConfig
 ) {
-  const { feedObject, targetCommonId, userId } = args;
+  const { feedObject, targetCommonId, sourceCommonId, userId } = args;
   if (feedObject.data.type !== FeedObjectTypes.Discussion) {
     throw new ArgumentError("feedObject.data.type", feedObject.data.type);
   }
@@ -36,12 +38,29 @@ export async function linkDiscussionFeedObject(
     linkedCommonIds: FieldValue.arrayUnion(targetCommonId),
   });
 
-  await createDiscussionCommonFeedObject(discussion, targetCommonId, dbConfig);
+  const linkedFeedObject = await createDiscussionCommonFeedObject(
+    discussion,
+    targetCommonId,
+    dbConfig
+  );
+
+  await updateOperation(
+    dbConfig,
+    CommonFeedSubcollection(targetCommonId).doc(linkedFeedObject.id),
+    {
+      "data.lastMessage": feedObject.data.lastMessage,
+    }
+  );
 
   await createEvent(
     {
       type: EVENT_TYPES.COMMON_FEED_ITEM_LINKED,
-      objectId: discussionId,
+      objectIds: [
+        sourceCommonId,
+        feedObject.id,
+        targetCommonId,
+        linkedFeedObject.id,
+      ],
       userId,
     },
     dbConfig

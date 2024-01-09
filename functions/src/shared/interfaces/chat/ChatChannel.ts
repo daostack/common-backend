@@ -1,4 +1,4 @@
-import { FieldValue, Timestamp } from "firebase-admin/firestore";
+import { Timestamp } from "firebase-admin/firestore";
 import { BaseEntity } from "../BaseEntity";
 import { Link } from "../../schemas";
 
@@ -15,6 +15,6 @@ export interface ChatChannel extends BaseEntity {
     hasFiles?: boolean;
     hasImages?: boolean;
   };
-  messageCount: number | FieldValue;
+  messageCount: number;
   createdBy: string;
 }

@@ -1,4 +1,4 @@
-import { db } from "../../../util";
+import { db } from "../../../settings";
 import { COLLECTIONS, SUBCOLLECTIONS } from "../../../shared/enums";
 import { InboxItem, InboxItemIndex } from "../../../shared/interfaces";
 

@@ -8,7 +8,7 @@ import {
 } from "../../shared/enums";
 import { HideContentPayload } from "../../shared/types";
 import { hideContentDataValidationScheme } from "../../shared/schemas";
-import { db } from "../../util";
+import { db } from "../../settings";
 import { CommonMembersSubcollectionDb } from "../../commons/db/commonMembers";
 import { hasPermission } from "../../users/business";
 import { governanceDb } from "../../governance/db";
@@ -63,7 +63,7 @@ export const hideContent = async (
       {
         commonMember,
         circles: governance.circles,
-        key: ACTIONS.HIDE_OR_UNHIDE_DISCUSSION,
+        action: ACTIONS.HIDE_OR_UNHIDE_DISCUSSION,
       },
       true
     );
@@ -72,7 +72,7 @@ export const hideContent = async (
       {
         commonMember,
         circles: governance.circles,
-        key: ACTIONS.HIDE_OR_UNHIDE_MESSAGE,
+        action: ACTIONS.HIDE_OR_UNHIDE_MESSAGE,
       },
       true
     );
@@ -81,7 +81,7 @@ export const hideContent = async (
       {
         commonMember,
         circles: governance.circles,
-        key: ACTIONS.HIDE_OR_UNHIDE_PROPOSAL,
+        action: ACTIONS.HIDE_OR_UNHIDE_PROPOSAL,
       },
       true
     );

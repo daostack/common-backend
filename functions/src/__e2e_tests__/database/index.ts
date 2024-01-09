@@ -4,8 +4,10 @@ import {
   Common,
   CommonFeedObject,
   CommonFeedObjectUserUnique,
+  CommonMember,
   Discussion,
   DiscussionMessage,
+  FeedObjectTypes,
   Governance,
 } from "../../shared/interfaces";
 
@@ -47,15 +49,30 @@ export async function getCommonFeedItem(commonId: string, itemId: string) {
     .then((doc) => doc.data() as CommonFeedObject | undefined);
 }
 
-export async function getCommonFeedItemForObjectId(commonId: string, objectId: string) {
+export async function getCommonMemberByUser(commonId: string, userId: string) {
   const db = getFirestore();
   return db
     .collection(COLLECTIONS.Commons)
     .doc(commonId)
-    .collection(SUBCOLLECTIONS.CommonFeed)
-    .where("data.id", "==", objectId)
+    .collection(SUBCOLLECTIONS.Members)
+    .where("userId", "==", userId)
     .get()
-    .then((snap) => snap.docs[0].data() as CommonFeedObject | undefined);
+    .then((docs) => docs.docs[0].data() as CommonMember | undefined);
+}
+
+export async function getCommonFeedItemForObjectId(commonId: string, objectId: string, type?: FeedObjectTypes) {
+  const db = getFirestore();
+  let query = db
+    .collection(COLLECTIONS.Commons)
+    .doc(commonId)
+    .collection(SUBCOLLECTIONS.CommonFeed)
+    .where("data.id", "==", objectId);
+
+  if (type) {
+    query = query.where("data.type", "==", type);
+  }
+
+  return query.get().then((snap) => snap.docs[0].data() as CommonFeedObject | undefined);
 }
 
 export async function getCommonGovernance(commonId: string) {

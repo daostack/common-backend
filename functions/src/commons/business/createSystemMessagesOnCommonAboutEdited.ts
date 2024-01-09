@@ -65,5 +65,6 @@ export const createSystemMessagesOnCommonAboutEdited = async (
       userId: user.uid,
     },
     id: v4(),
+    hasUncheckedItems: false,
   });
 };

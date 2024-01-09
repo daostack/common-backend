@@ -3,7 +3,7 @@ import {
   FeedItemFollow,
   FeedItemFollowIndex,
 } from "../../../shared/interfaces";
-import { db } from "../../../util";
+import { db } from "../../../settings";
 
 export const FeedItemFollowsSubcollection = (userId: string) =>
   db

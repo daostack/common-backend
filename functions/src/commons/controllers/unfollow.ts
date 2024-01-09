@@ -31,6 +31,7 @@ export const unfollow = async (
       return await commonsServices.unfollow({
         commonId,
         commonMember,
+        followMethod: "action",
       });
     },
     {
