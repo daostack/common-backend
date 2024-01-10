@@ -87,7 +87,7 @@ async function createProjectDeletedSystemMessage(
       user?.phoneNumber ??
       "User";
 
-    const title = `The ${parentCommon.name} space`;
+    const title = `The ${common.name} space`;
     const text = [
       {
         type: "paragraph",
