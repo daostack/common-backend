@@ -97,7 +97,6 @@ export const onFeedItemDeleted = async (
     ];
 
     await discussionMessageDb.addDiscussionMessage({
-      commonId,
       discussionId: discussion.id,
       ownerName: "System",
       ownerAvatar: "",

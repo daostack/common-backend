@@ -1,5 +1,5 @@
 import { commonsDb } from "../../commons/db/common";
-import { discussionMessageDb } from "../../discussion/db";
+import { discussionDb, discussionMessageDb } from "../../discussion/db";
 import { proposalsDb } from "../../proposals/db/proposals";
 import { getUserFullName } from "../../reports/utils/getUserFullName";
 import { env } from "../../shared/configs";
@@ -15,14 +15,18 @@ export const discussionMessageReported = {
       messageId,
       true
     );
+    const discussion = await discussionDb.getDiscussion(
+      discussionMessage.discussionId,
+      true
+    );
     const commonId =
-      discussionMessage.commonId ||
+      discussion.commonId ||
       (await proposalsDb.get(discussionMessage.discussionId, true))?.data.args
         .commonId;
 
-    const path = discussionMessage.commonId
-      ? `Discussions/${commonId}/${discussionMessage.discussionId}`
-      : `ProposalScreen/${commonId}/${discussionMessage.discussionId}/1`; // 1 is tabIndex of chats in ProposalScreen
+    const path = discussion.proposalId
+      ? `ProposalScreen/${commonId}/${discussionMessage.discussionId}/1` // 1 is tabIndex of chats in ProposalScreen
+      : `Discussions/${commonId}/${discussionMessage.discussionId}`;
 
     if (!discussionMessage?.moderation?.reporter)
       throw new CommonError(

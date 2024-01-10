@@ -93,7 +93,6 @@ export const createSystemMessagesOnFeedItemCreated = async (
     ];
 
     await discussionMessageDb.addDiscussionMessage({
-      commonId: common.id,
       discussionId: discussion.id,
       ownerName: "System",
       ownerAvatar: "",

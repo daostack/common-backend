@@ -59,7 +59,7 @@ export const setFollowForMessageUsers = async (
                   feedItemId: feedObject.id,
                   emailSubscribed: true,
                   pushSubscribed: true,
-                  commonId: discussionMessage.commonId,
+                  commonId,
                 },
                 userId,
                 dbConfig

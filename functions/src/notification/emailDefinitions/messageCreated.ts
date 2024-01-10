@@ -32,7 +32,7 @@ export const messageCreated = {
       discussionMessage.discussionId,
       false
     );
-    const commonId = discussionMessage.commonId || proposal?.data.args.commonId;
+    const commonId = discussion.commonId || proposal?.data.args.commonId;
 
     if (isNil(commonId)) throw new Error("commonId not found");
 
@@ -41,9 +41,9 @@ export const messageCreated = {
       ? (await commonsDb.get(common?.directParent?.commonId, true)).name
       : "";
 
-    const path = discussionMessage.commonId
-      ? `Discussions/${commonId}/${discussionMessage.discussionId}`
-      : `ProposalScreen/${commonId}/${discussionMessage.discussionId}/1`; // 1 is tabIndex of chats in ProposalScreen
+    const path = discussion.proposalId
+      ? `ProposalScreen/${commonId}/${discussionMessage.discussionId}/1` // 1 is tabIndex of chats in ProposalScreen
+      : `Discussions/${commonId}/${discussionMessage.discussionId}`;
 
     let reciever = undefined;
 

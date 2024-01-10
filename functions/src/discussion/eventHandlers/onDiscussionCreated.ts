@@ -91,7 +91,6 @@ async function createInitialMessage(
   ];
   await discussionMessageDb.addDiscussionMessage(
     {
-      commonId: discussion.commonId,
       discussionId: discussion.id,
       ownerName: "System",
       ownerAvatar: "",
