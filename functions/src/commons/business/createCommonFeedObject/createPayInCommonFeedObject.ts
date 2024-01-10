@@ -39,6 +39,9 @@ export const createPayInCommonFeedObject = async (
       type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
       userId: userId,
       objectIds: [commonId, feedItem?.id || ""],
+      data: {
+        sourceAction: "create",
+      },
     },
     dbConfig
   );

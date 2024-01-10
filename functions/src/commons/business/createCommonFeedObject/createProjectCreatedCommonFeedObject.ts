@@ -71,6 +71,9 @@ async function createProjectCreationFeedItem(
       type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
       userId: founderId,
       objectIds: [parentCommonId, feedItem?.id || ""],
+      data: {
+        sourceAction: "create",
+      },
     },
     dbConfig
   );
@@ -103,6 +106,9 @@ async function createProjectFeedItem(
       type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
       userId: founderId,
       objectIds: [parentCommonId, feedItem?.id || ""],
+      data: {
+        sourceAction: "create",
+      },
     },
     dbConfig
   );

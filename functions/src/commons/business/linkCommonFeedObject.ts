@@ -39,8 +39,7 @@ export async function linkDiscussionFeedObject(
   });
 
   const linkedFeedObject = await createDiscussionCommonFeedObject(
-    discussion,
-    targetCommonId,
+    { discussion, overrideCommonId: targetCommonId, sourceAction: "link" },
     dbConfig
   );
 

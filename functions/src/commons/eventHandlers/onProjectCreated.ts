@@ -16,6 +16,9 @@ export const onProjectCreated = async (
       type: DbOperationType.TransactionManager,
     };
     if (!event.objectId) return;
-    await createCommonFeedObject(event.type, event.objectId, dbConfig);
+    await createCommonFeedObject(
+      { type: EVENT_TYPES.PROJECT_CREATED, objectId: event.objectId },
+      dbConfig
+    );
   });
 };

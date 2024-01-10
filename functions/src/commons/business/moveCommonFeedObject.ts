@@ -60,8 +60,7 @@ export async function moveDiscussionFeedObject(
   });
 
   const _newFeedItem = await createDiscussionCommonFeedObject(
-    discussion,
-    targetCommonId,
+    { discussion, overrideCommonId: targetCommonId, sourceAction: "move" },
     dbConfig
   );
 

@@ -41,8 +41,7 @@ export const createDiscussionService = async (
 
   if (!discussion?.proposalId) {
     await createCommonFeedObject(
-      EVENT_TYPES.DISCUSSION_CREATED,
-      discussion.id,
+      { type: EVENT_TYPES.DISCUSSION_CREATED, objectId: discussion.id },
       dbConfig
     );
   }

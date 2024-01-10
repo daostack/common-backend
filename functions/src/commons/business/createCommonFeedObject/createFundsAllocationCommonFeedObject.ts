@@ -43,6 +43,9 @@ export const createFundsAllocationCommonFeedObject = async (
       type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
       userId: proposerId,
       objectId: feedItem?.id,
+      data: {
+        sourceAction: "create",
+      },
     },
     dbConfig
   );

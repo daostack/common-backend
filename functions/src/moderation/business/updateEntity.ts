@@ -38,7 +38,11 @@ export const updateEntity = async (
   item: RecursivePartial<ItemType>,
   type: string
 ) => {
-  let eventType = "";
+  let eventType:
+    | EVENT_TYPES.DISCUSSION_REPORTED
+    | EVENT_TYPES.PROPOSAL_REPORTED
+    | EVENT_TYPES.DISCUSSION_MESSAGE_REPORTED
+    | undefined;
 
   switch (type) {
     case MODERATION_TYPES.discussion:
@@ -58,11 +62,11 @@ export const updateEntity = async (
   }
 
   // this event creats a notification for the moderator that an item was reported
-  if (item?.moderation?.flag === MODERATION_FLAGS.reported) {
+  if (item?.moderation?.flag === MODERATION_FLAGS.reported && eventType) {
     await createEvent({
       userId: item.moderation.reporter ?? "anonymous",
       objectId: itemId,
-      type: eventType as EVENT_TYPES,
+      type: eventType,
     });
   }
 };

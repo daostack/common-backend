@@ -67,8 +67,10 @@ export const createSurvey = async (payload: SurveyArgs) => {
       type: EVENT_TYPES.SURVEY_CREATED,
     });
 
-    await createCommonFeedObject(EVENT_TYPES.SURVEY_CREATED, survey.id);
-
+    await createCommonFeedObject({
+      type: EVENT_TYPES.SURVEY_CREATED,
+      objectId: survey.id,
+    });
     return survey;
   } else {
     throw new CommonError("Governance definition not found", { payload });
