@@ -12,7 +12,7 @@ import { checkForPublicItems } from "../business/checkForPublicItems";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { incrementMemberStreamCounts } from "../business/incrementMemberStreamCounts";
 import { db } from "../../settings";
-import { DbOperationType } from "../../util";
+import { DbOperationType, runManagerTransaction } from "../../util";
 import { isFeedObjectVisibleToMember } from "../business/isFeedObjectVisibleToMember";
 import { commonFeedDb } from "../db/commonFeed";
 import { discussionDb, discussionMessageDb } from "../../discussion/db";
@@ -20,6 +20,8 @@ import { discussionCollection } from "../../discussion/db/discussion/discussionC
 import { v4 } from "uuid";
 import { userDb } from "../../users/db";
 import { proposalsDb } from "../../proposals/db/proposals";
+import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique";
+import { CommonFeedObjectUserUniqueSubcollection } from "../db/CommonFeedObjectUserUnique/CommonFeedObjectUserUniqueSubcollection";
 
 export const onFeedItemDeleted = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED }
@@ -114,6 +116,27 @@ export const onFeedItemDeleted = async (
       },
       id: v4(),
       hasUncheckedItems: false,
+    });
+
+    const userStatuses = await CommonFeedObjectUserUniqueSubcollection(commonId)
+      .where("feedObjectId", "==", feedItemId)
+      .get();
+    await runManagerTransaction(async (manager) => {
+      const dbConfig = {
+        manager,
+        type: DbOperationType.TransactionManager,
+      } as const;
+      await Promise.all(
+        userStatuses.docs.map(async (userStatus) => {
+          const userStatusData = userStatus.data();
+          await commonFeedObjectUserUniqueDb.delete(
+            feedItemId,
+            userStatusData.userId,
+            commonId,
+            dbConfig
+          );
+        })
+      );
     });
   }
 };
