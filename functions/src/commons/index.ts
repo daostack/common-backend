@@ -24,6 +24,7 @@ import {
   moveStream,
 } from "./controllers";
 import { ExpressAppConfig } from "../shared/interfaces";
+import { unlinkStream } from "./controllers/unlinkStream";
 
 const commonsRouter = commonRouter();
 
@@ -47,6 +48,8 @@ commonsRouter.post(
 commonsRouter.post("/create", create);
 
 commonsRouter.post("/link-stream", linkStream);
+
+commonsRouter.post("/unlink-stream", unlinkStream);
 
 commonsRouter.post("/move-stream", moveStream);
 
