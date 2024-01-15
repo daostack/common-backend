@@ -26,19 +26,21 @@ import { CommonMembersSubcollection } from "../../../commons/db/commonMembers/Co
 import { AssignCircleActionArgs } from "../../../shared/schemas";
 import { generateCirclesDataForCommonMember } from "../../../commons/business/generateCirclesDataForCommonMember";
 
-export const assignCircleToMemberActionInternal = async (
+export const assignCirclesToMemberActionInternal = async (
   args: {
     commonId: string;
     governance: Governance;
     member: CommonMember;
-    circleId: string;
+    circleIds: string[];
   },
   dbConfig: TransactionManagerOperationConfig,
   proposalId?: string
 ) => {
-  const { commonId, governance, member: commonMember, circleId } = args;
+  const { commonId, governance, member: commonMember, circleIds } = args;
 
-  findGovCircleWithIndex(governance.circles, circleId);
+  for (const circleId of circleIds) {
+    findGovCircleWithIndex(governance.circles, circleId);
+  }
 
   if (proposalId) {
     let proposalsVotedOn: {
@@ -73,7 +75,7 @@ export const assignCircleToMemberActionInternal = async (
   }
 
   const { circles } = generateCirclesDataForCommonMember(governance.circles, [
-    ...new Set([...commonMember.circleIds, circleId]),
+    ...new Set([...commonMember.circleIds, ...circleIds]),
   ]);
 
   await updateOperation(
@@ -109,12 +111,12 @@ export const assignCircleToMemberAction = async (
     dbConfig
   );
 
-  return assignCircleToMemberActionInternal(
+  return assignCirclesToMemberActionInternal(
     {
       commonId: common.id,
       governance,
       member,
-      circleId,
+      circleIds: [circleId],
     },
     dbConfig,
     proposalId
