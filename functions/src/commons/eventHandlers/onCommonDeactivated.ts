@@ -14,6 +14,7 @@ import { discussionCollection } from "../../discussion/db/discussion/discussionC
 import { userDb } from "../../users/db";
 import { discussionMessageDb } from "../../discussion/db";
 import { v4 } from "uuid";
+import { getUserDisplayName } from "../../util/user";
 
 export const onCommonDeactivated = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.COMMON_DEACTIVATED }
@@ -80,12 +81,7 @@ async function createProjectDeletedSystemMessage(
       ? await userDb.get(userDeleting, false)
       : undefined;
 
-    const userName =
-      user?.displayName ??
-      `${user?.firstName} ${user?.lastName}` ??
-      user?.email ??
-      user?.phoneNumber ??
-      "User";
+    const userName = getUserDisplayName(user);
 
     const title = `The ${common.name} space`;
     const text = [

@@ -22,6 +22,7 @@ import { userDb } from "../../users/db";
 import { proposalsDb } from "../../proposals/db/proposals";
 import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique";
 import { CommonFeedObjectUserUniqueSubcollection } from "../db/CommonFeedObjectUserUnique/CommonFeedObjectUserUniqueSubcollection";
+import { getUserDisplayName } from "../../util/user";
 
 export const onFeedItemDeleted = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED }
@@ -59,12 +60,7 @@ export const onFeedItemDeleted = async (
 
     const user = await userDb.get(event.userId, false);
 
-    const userName =
-      user?.displayName ??
-      `${user?.firstName} ${user?.lastName}` ??
-      user?.email ??
-      user?.phoneNumber ??
-      "User";
+    const userName = getUserDisplayName(user);
 
     let title = "Stream";
     if (feedObject.data.type === FeedObjectTypes.Discussion) {

@@ -1,8 +1,11 @@
 import { User } from "../shared/interfaces";
 
-export const getUserDisplayName = (user: User) => {
+export const getUserDisplayName = (user: User | undefined) => {
   return (
-    [user.firstName, user.lastName].filter(Boolean).join(" ").trim() ||
-    user.displayName?.trim()
-  );
+    user?.displayName ||
+    [user?.firstName, user?.lastName].filter(Boolean).join(" ") ||
+    user?.email ||
+    user?.phoneNumber ||
+    "User"
+  ).trim();
 };

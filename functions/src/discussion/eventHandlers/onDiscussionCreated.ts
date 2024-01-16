@@ -17,6 +17,7 @@ import {
 import { countDiscussions } from "../business/discussion/countDiscussions";
 import { discussionDb, discussionMessageDb } from "../db";
 import { userDb } from "../../users/db";
+import { getUserDisplayName } from "../../util/user";
 
 export const onDiscussionCreated = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.DISCUSSION_CREATED }
@@ -66,12 +67,7 @@ async function createInitialMessage(
   dbConfig: DbOperationConfig
 ) {
   const user = await userDb.get(discussion.ownerId, true, dbConfig);
-  const userName =
-    user?.displayName ??
-    `${user?.firstName} ${user?.lastName}` ??
-    user?.email ??
-    user?.phoneNumber ??
-    "User";
+  const userName = getUserDisplayName(user);
 
   const type = discussion.proposalId ? "proposal" : "discussion";
 

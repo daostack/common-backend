@@ -12,6 +12,7 @@ import { commonsDb } from "../db/common";
 import { commonFeedDb } from "../db/commonFeed";
 import { proposalsDb } from "../../proposals/db/proposals";
 import { governanceDb } from "../../governance/db";
+import { getUserDisplayName } from "../../util/user";
 
 export const createSystemMessagesOnFeedItemCreated = async (
   commonId: string,
@@ -70,12 +71,7 @@ export const createSystemMessagesOnFeedItemCreated = async (
 
     const user = await userDb.get(feedItem.userId, true);
 
-    const userName =
-      user?.displayName ??
-      `${user?.firstName} ${user?.lastName}` ??
-      user?.email ??
-      user?.phoneNumber ??
-      "User";
+    const userName = getUserDisplayName(user);
 
     const text = [
       {
