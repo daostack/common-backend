@@ -2,8 +2,17 @@
 import { Client } from "@notionhq/client";
 import { commonNotionIntegrationDb } from "../../commons/db/commonNotionIntegration";
 import { commonNotionIntegrationSecretDb } from "../../commons/db/commonNotionIntegrationSecret";
-import { Common, Discussion, NotionSyncLog } from "../../shared/interfaces";
-import { TransactionManagerOperationConfig, updateOperation } from "../../util";
+import {
+  Common,
+  Discussion,
+  FeedObjectTypes,
+  NotionSyncLog,
+} from "../../shared/interfaces";
+import {
+  TransactionManagerOperationConfig,
+  updateOperation,
+  whereOperation,
+} from "../../util";
 import { env } from "../../shared/configs";
 import type { CreatePageParameters } from "@notionhq/client/build/src/api-endpoints";
 import { notionSyncLogDb } from "../db";
@@ -11,6 +20,8 @@ import { v4 } from "uuid";
 import { Timestamp } from "firebase-admin/firestore";
 import { richTextToPlainText } from "../../discussion/business/discussionMessage/utils/textExtractor";
 import { discussionCollection } from "../../discussion/db/discussion/discussionCollection";
+import { commonFeedDb } from "../../commons/db/commonFeed";
+import { CommonFeedSubcollection } from "../../commons/db/commonFeed/CommonFeedSubcollection";
 
 export const syncDiscussionToNotion = async (
   {
@@ -68,10 +79,35 @@ export const syncDiscussionToNotion = async (
       // do nothing
     }
 
+    let feedObject = await commonFeedDb.get(
+      {
+        commonId,
+        id: discussion.id,
+        type: FeedObjectTypes.Discussion,
+      },
+      false,
+      dbConfig
+    );
+
+    if (!feedObject) {
+      feedObject = (
+        await whereOperation(
+          dbConfig,
+          CommonFeedSubcollection(commonId)
+            .where("data.discussionId", "==", discussion.id)
+            .where("isDeleted", "==", false)
+        )
+      ).docs[0]?.data();
+    }
+
+    if (!feedObject) {
+      throw new Error("Feed object not found");
+    }
+
     const properties: CreatePageParameters["properties"] = {
       Common: {
         type: "url",
-        url: `${env.endpoints.appDomain}/commons/${commonId}?item=${discussion.id}`,
+        url: `${env.endpoints.appDomain}/commons/${commonId}?item=${feedObject.id}`,
       },
       Description: {
         type: "rich_text",
