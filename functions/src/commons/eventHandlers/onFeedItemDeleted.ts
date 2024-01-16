@@ -12,7 +12,12 @@ import { checkForPublicItems } from "../business/checkForPublicItems";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { incrementMemberStreamCounts } from "../business/incrementMemberStreamCounts";
 import { db } from "../../settings";
-import { DbOperationType, runManagerTransaction } from "../../util";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  runManagerTransaction,
+  updateOperation,
+} from "../../util";
 import { isFeedObjectVisibleToMember } from "../business/isFeedObjectVisibleToMember";
 import { commonFeedDb } from "../db/commonFeed";
 import { discussionDb, discussionMessageDb } from "../../discussion/db";
@@ -50,6 +55,84 @@ export const onFeedItemDeleted = async (
     commonId
   );
 
+  await addSystemMessage({
+    commonId,
+    feedItemId,
+    feedObject,
+    event,
+  });
+
+  if (feedObject) {
+    await removeCommonFromDiscussion({
+      commonId,
+      feedObject,
+    });
+  }
+};
+
+async function removeCommonFromDiscussion({
+  commonId,
+  feedObject,
+}: {
+  commonId: string;
+  feedObject: CommonFeedObject;
+}) {
+  let discussionId: string;
+  if (feedObject?.data.type === FeedObjectTypes.Discussion) {
+    discussionId = feedObject.data.id;
+  } else {
+    discussionId = feedObject.data.discussionId || "";
+  }
+  if (!discussionId) {
+    return;
+  }
+  await runManagerTransaction(async (manager) => {
+    const dbConfig: DbOperationConfig = {
+      manager,
+      type: DbOperationType.TransactionManager,
+    };
+    const discussion = await discussionDb.getDiscussion(
+      discussionId,
+      false,
+      dbConfig
+    );
+    if (!discussion) {
+      return;
+    }
+    if (discussion.commonId === commonId) {
+      if (discussion.linkedCommonIds.length === 0) {
+        await discussionDb.deleteDiscussion(discussionId, dbConfig);
+      } else {
+        await updateOperation(
+          dbConfig,
+          discussionCollection.doc(discussionId),
+          {
+            commonId: discussion.linkedCommonIds[0],
+            linkedCommonIds: discussion.linkedCommonIds.slice(1),
+          }
+        );
+      }
+    } else if (discussion.linkedCommonIds.includes(commonId)) {
+      await updateOperation(dbConfig, discussionCollection.doc(discussionId), {
+        linkedCommonIds: discussion.linkedCommonIds.filter(
+          (id) => id !== commonId
+        ),
+      });
+    }
+  });
+}
+
+async function addSystemMessage({
+  commonId,
+  feedItemId,
+  feedObject,
+  event,
+}: {
+  commonId: string;
+  feedItemId: string;
+  feedObject?: CommonFeedObject;
+  event: IEvent;
+}) {
   const generalDiscussion = await discussionCollection
     .where("commonId", "==", commonId)
     .where("predefinedType", "==", DISCUSSION_PREDEFINED_TYPES.HOME)
@@ -135,7 +218,7 @@ export const onFeedItemDeleted = async (
       );
     });
   }
-};
+}
 
 async function removePinnedFeedItem(commonId: string, feedItemId: string) {
   const common = await commonsDb.get(commonId, false);
