@@ -47,5 +47,6 @@ export const unlinkStream = async (
       );
       break;
     default:
+      throw new Error("Unsupported feed object type");
   }
 };
