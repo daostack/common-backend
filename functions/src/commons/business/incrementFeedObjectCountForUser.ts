@@ -15,7 +15,6 @@ import {
   DiscussionMessageOwnerType,
   LastSeenEntity,
 } from "../../shared/interfaces";
-import { incrementMemberStreamCounts } from "./incrementMemberStreamCounts";
 import {
   AlreadyExistsError,
   DbOperationConfig,
@@ -23,7 +22,6 @@ import {
   TransactionManagerOperationConfig,
 } from "../../util";
 import { getDiscussionFeedItems } from "./getFeedItems";
-import { isFeedObjectVisibleToMember } from "./isFeedObjectVisibleToMember";
 import { v4 } from "uuid";
 
 export const incrementFeedObjectCountForUsers = async (
@@ -63,28 +61,17 @@ export const incrementFeedObjectCountForUsers = async (
       );
       await Promise.all(
         commonMembers.map(async (member) => {
-          await Promise.all([
-            increaseFeedObjectCounts(
-              {
-                commonId,
-                commonFeedObject,
-                discussionMessage,
-                member,
-              },
-              dbConfig
-            ).then((userId) => {
-              if (userId) usersToUpdateInbox.add(userId);
-            }),
-            updateMemberStreamCountsOnNewMessage(
-              {
-                userId: member.userId,
-                commonId,
-                discussionMessage,
-                commonFeedObject,
-              },
-              dbConfig
-            ),
-          ]);
+          await increaseFeedObjectCounts(
+            {
+              commonId,
+              commonFeedObject,
+              discussionMessage,
+              member,
+            },
+            dbConfig
+          ).then((userId) => {
+            if (userId) usersToUpdateInbox.add(userId);
+          });
         })
       );
     })
@@ -246,60 +233,4 @@ export async function increaseFeedObjectCounts(
 
     return member.userId;
   }
-}
-
-type IncreaseMemberStreamCountsArgs = {
-  commonId: string;
-  discussionMessage: DiscussionMessage;
-  commonFeedObject: CommonFeedObject;
-  userId: string;
-};
-async function updateMemberStreamCountsOnNewMessage(
-  args: IncreaseMemberStreamCountsArgs,
-  dbConfig: TransactionManagerOperationConfig
-) {
-  const { userId, commonId, commonFeedObject, discussionMessage } = args;
-
-  const isMessageOwner =
-    discussionMessage.ownerType === DiscussionMessageOwnerType.User &&
-    userId === discussionMessage.ownerId;
-
-  const member = await CommonMembersSubcollectionDb.get(
-    {
-      commonId,
-      userId,
-    },
-    true,
-    dbConfig
-  );
-
-  if (!isFeedObjectVisibleToMember(commonFeedObject, member)) {
-    return;
-  }
-
-  const streamUnreadCount =
-    (member.unreadCountByStream || {})[commonFeedObject.id] || 0;
-  let streamIncrement = 0;
-  if (isMessageOwner) {
-    streamIncrement = streamUnreadCount > 0 ? -1 : 0;
-  } else {
-    streamIncrement = streamUnreadCount > 0 ? 0 : 1;
-  }
-
-  let messageUnreadCountIncrement = 1;
-  if (isMessageOwner) {
-    messageUnreadCountIncrement =
-      streamUnreadCount > 0 ? -1 * streamUnreadCount : 0;
-  }
-
-  await incrementMemberStreamCounts(
-    {
-      commonId,
-      member,
-      streamUnreadIncrement: streamIncrement,
-      messageUnreadCountIncrement,
-      commonFeedObjectId: commonFeedObject.id,
-    },
-    dbConfig
-  );
 }

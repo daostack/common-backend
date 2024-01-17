@@ -24,3 +24,4 @@ export * from "./UnfollowPayload";
 export * from "./MutePayload";
 export * from "./LinkStreamPayload";
 export * from "./MoveStreamPayload";
+export * from "./UnlinkStreamPayload";

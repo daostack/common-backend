@@ -157,7 +157,10 @@ export const createPayment = async ({
       userId: payment.userId,
     });
 
-    await createCommonFeedObject(EVENT_TYPES.PAYMENT_CONFIRMED, payment.id);
+    await createCommonFeedObject({
+      type: EVENT_TYPES.PAYMENT_CONFIRMED,
+      objectId: payment.id,
+    });
   } else {
     await createEvent({
       type: EVENT_TYPES.PAYMENT_FAILED,

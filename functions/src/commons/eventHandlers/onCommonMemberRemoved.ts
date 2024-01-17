@@ -11,6 +11,8 @@ import {
   runManagerTransaction,
   whereOperation,
 } from "../../util";
+import { recalculateUserCommonCounts } from "../business/recalculateUserCommonCounts";
+import { commonsDb } from "../db/common";
 
 export const onCommonMemberRemoved = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.COMMON_MEMBER_REMOVED }
@@ -18,6 +20,7 @@ export const onCommonMemberRemoved = async (
   const { userId, objectId: commonId } = event;
 
   if (isNil(commonId) || isNil(userId)) return;
+  const common = await commonsDb.get(commonId, true);
 
   await runManagerTransaction(async (manager) => {
     const dbConfig = {
@@ -63,5 +66,13 @@ export const onCommonMemberRemoved = async (
       });
       await Promise.all(promises);
     }
+
+    await recalculateUserCommonCounts(
+      {
+        common,
+        userId,
+      },
+      dbConfig
+    );
   });
 };

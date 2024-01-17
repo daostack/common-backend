@@ -681,7 +681,7 @@
       "queryScope": "COLLECTION_GROUP",
       "fields": [
         {
-          "fieldPath": "isDeleted",
+          "fieldPath": "circleVisibility",
           "order": "ASCENDING"
         },
         {
@@ -689,11 +689,7 @@
           "order": "ASCENDING"
         },
         {
-          "fieldPath": "circleVisibility",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "id",
+          "fieldPath": "isDeleted",
           "order": "ASCENDING"
         }
       ]

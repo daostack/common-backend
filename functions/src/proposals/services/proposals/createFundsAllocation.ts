@@ -186,10 +186,10 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
       type: EVENT_TYPES.FUNDING_REQUEST_CREATED,
     });
 
-    await createCommonFeedObject(
-      EVENT_TYPES.FUNDING_REQUEST_CREATED,
-      fundingAllocation.id
-    );
+    await createCommonFeedObject({
+      type: EVENT_TYPES.FUNDING_REQUEST_CREATED,
+      objectId: fundingAllocation.id,
+    });
 
     return fundingAllocation;
   } else {

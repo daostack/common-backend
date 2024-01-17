@@ -9,6 +9,7 @@ import {
 import { userDb } from "../../users/db";
 import { getCommonLink } from "../../util";
 import { commonsDb } from "../db/common";
+import { getUserDisplayName } from "../../util/user";
 
 export const createSystemMessagesOnCommonAboutEdited = async (
   commonId: string,
@@ -27,12 +28,7 @@ export const createSystemMessagesOnCommonAboutEdited = async (
 
   const user = await userDb.get(userId, true);
 
-  const userName =
-    user?.displayName ??
-    `${user?.firstName} ${user?.lastName}` ??
-    user?.email ??
-    user?.phoneNumber ??
-    "User";
+  const userName = getUserDisplayName(user);
 
   const text = [
     {

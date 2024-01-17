@@ -149,7 +149,12 @@ export const moveStream = async (
           targetCommonId,
           userId,
           sourceCommonId,
-          circleVisibility: defaultVisibility ? [defaultVisibility] : [],
+          circleVisibility:
+            feedObject.circleVisibility.length === 0
+              ? []
+              : defaultVisibility
+              ? [defaultVisibility]
+              : [],
         },
         dbConfig
       );

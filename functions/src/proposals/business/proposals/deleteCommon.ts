@@ -25,6 +25,8 @@ import { feedItemFollowsDb } from "../../../users/db/feedItemFollows";
 import { QueryDocumentSnapshot } from "firebase-admin/firestore";
 import { CommonFeedObjectUserUniqueSubcollection } from "../../../commons/db/CommonFeedObjectUserUnique/CommonFeedObjectUserUniqueSubcollection";
 import { inboxItemDb } from "../../../users/db/inbox";
+import { CommonFeedSubcollection } from "../../../commons/db/commonFeed/CommonFeedSubcollection";
+import { commonFeedDb } from "../../../commons/db/commonFeed";
 
 export const deleteCommon = async (
   {
@@ -54,6 +56,10 @@ export const deleteCommon = async (
       dbConfig,
       CommonFeedObjectUserUniqueSubcollection(commonId)
     )
+  ).docs;
+
+  const feedObjects = (
+    await whereOperation(dbConfig, CommonFeedSubcollection(commonId))
   ).docs;
 
   const feedItemFollowIds = feedItemFollows.map((follow) => follow.id);
@@ -134,6 +140,19 @@ export const deleteCommon = async (
     ...inboxItems.map((doc) => inboxItemDb.deleteByDocument(doc, dbConfig)),
     ...feedObjectUserUnique.map((doc) => deleteOperation(dbConfig, doc.ref)),
   ]);
+
+  await Promise.all(
+    feedObjects.map(async (doc) => {
+      await commonFeedDb.deleteDocument(
+        CommonFeedSubcollection(commonId).doc(doc.id),
+        dbConfig
+      );
+      await createEvent({
+        type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED,
+        objectIds: [commonId, doc.id],
+      });
+    })
+  );
 
   await commonsDb.update(
     {

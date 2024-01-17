@@ -90,10 +90,10 @@ export const deleteCommon = async (payload: DeleteCommonArgs) => {
       type: EVENT_TYPES.DELETE_COMMON_PROPOSAL_CREATED,
     });
 
-    await createCommonFeedObject(
-      EVENT_TYPES.DELETE_COMMON_PROPOSAL_CREATED,
-      deleteCommon.id
-    );
+    await createCommonFeedObject({
+      type: EVENT_TYPES.DELETE_COMMON_PROPOSAL_CREATED,
+      objectId: deleteCommon.id,
+    });
 
     return deleteCommon;
   } else {

@@ -16,6 +16,11 @@ export enum SystemDiscussionMessageType {
   FeedItemCreated = "feed-item-created",
   FeedItemDeleted = "feed-item-deleted",
   StreamCreatedInternal = "stream-created-internal",
+  StreamMovedInternal = "stream-moved-internal",
+  StreamMovedSource = "stream-moved-source",
+  StreamMovedTarget = "stream-moved-target",
+  StreamLinkedTarget = "stream-linked-target",
+  StreamLinkedInternal = "stream-linked-internal",
 }
 
 export enum DiscussionMessageOwnerType {
@@ -30,6 +35,11 @@ type SystemDiscussionMessage =
   | CommonFeedItemCreatedSystemMessage
   | CommonFeedItemDeletedSystemMessage
   | StreamCreatedInternalSystemMessage
+  | StreamMovedSourceSystemMessage
+  | StreamMovedTargetSystemMessage
+  | StreamLinkedTargetSystemMessage
+  | StreamLinkedInternalSystemMessage
+  | StreamMovedInternalSystemMessage
   | CommonDeletedSystemMessage;
 
 type CommonCreatedSystemMessage = BaseSystemDiscussionMessage & {
@@ -94,6 +104,59 @@ type StreamCreatedInternalSystemMessage = BaseSystemDiscussionMessage & {
   systemMessageType: SystemDiscussionMessageType.StreamCreatedInternal;
   systemMessageData: {
     type: "proposal" | "discussion";
+    userId: string;
+  };
+};
+
+type StreamMovedInternalSystemMessage = BaseSystemDiscussionMessage & {
+  systemMessageType: SystemDiscussionMessageType.StreamMovedInternal;
+  systemMessageData: {
+    type: "proposal" | "discussion";
+    sourceCommonId: string;
+    targetCommonId: string;
+    userId: string;
+  };
+};
+
+type StreamMovedSourceSystemMessage = BaseSystemDiscussionMessage & {
+  systemMessageType: SystemDiscussionMessageType.StreamMovedSource;
+  systemMessageData: {
+    type: "proposal" | "discussion";
+    sourceCommonId: string;
+    targetCommonId: string;
+    feedItemDataId: string;
+    userId: string;
+  };
+};
+
+type StreamMovedTargetSystemMessage = BaseSystemDiscussionMessage & {
+  systemMessageType: SystemDiscussionMessageType.StreamMovedTarget;
+  systemMessageData: {
+    type: "proposal" | "discussion";
+    sourceCommonId: string;
+    targetCommonId: string;
+    feedItemDataId: string;
+    userId: string;
+  };
+};
+
+type StreamLinkedTargetSystemMessage = BaseSystemDiscussionMessage & {
+  systemMessageType: SystemDiscussionMessageType.StreamLinkedTarget;
+  systemMessageData: {
+    type: "proposal" | "discussion";
+    sourceCommonId: string;
+    targetCommonId: string;
+    feedItemDataId: string;
+    userId: string;
+  };
+};
+
+type StreamLinkedInternalSystemMessage = BaseSystemDiscussionMessage & {
+  systemMessageType: SystemDiscussionMessageType.StreamLinkedInternal;
+  systemMessageData: {
+    type: "proposal" | "discussion";
+    sourceCommonId: string;
+    targetCommonId: string;
     userId: string;
   };
 };

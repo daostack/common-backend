@@ -2,7 +2,6 @@ import { isNil } from "lodash";
 import { EVENT_TYPES } from "../../shared/enums";
 import { IEvent } from "../../shared/interfaces";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
-import { incrementMemberStreamCounts } from "../business/incrementMemberStreamCounts";
 import {
   DbOperationConfig,
   DbOperationType,
@@ -82,17 +81,6 @@ export const onFeedItemLinked = async (
               createdAt: Timestamp.now(),
             },
             targetCommonId,
-            dbConfig
-          );
-
-          await incrementMemberStreamCounts(
-            {
-              commonId: targetCommonId,
-              streamUnreadIncrement: 1,
-              messageUnreadCountIncrement: unreadCount,
-              commonFeedObjectId: linkedFeedItemId,
-              member,
-            },
             dbConfig
           );
         }

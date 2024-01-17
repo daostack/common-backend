@@ -3,6 +3,12 @@ import { COLLECTIONS } from "../../shared/enums";
 
 // An expensive query that returns all subcommons of a common, other solutions seem unmaintanble until we change db
 export const getAllSubCommonIdsByCommonId = async (
+  commonId: string
+): Promise<string[]> => {
+  return getAllSubCommonIdsByCommonIdInternal(commonId, [commonId]);
+};
+
+const getAllSubCommonIdsByCommonIdInternal = async (
   commonId: string,
   commons: string[] = []
 ): Promise<string[]> => {
@@ -17,7 +23,7 @@ export const getAllSubCommonIdsByCommonId = async (
       commons.push(common.id);
 
       // Recursively call the function for each direct child
-      await getAllSubCommonIdsByCommonId(common.id, commons);
+      await getAllSubCommonIdsByCommonIdInternal(common.id, commons);
     }
   }
 

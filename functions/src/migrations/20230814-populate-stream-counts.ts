@@ -118,11 +118,11 @@ const migration = async () => {
                 return;
               }
 
-              if (
-                feedObject.createdAt.toMillis() < member.joinedAt.toMillis()
-              ) {
-                return;
-              }
+              // if (
+              //   feedObject.createdAt.toMillis() < member.joinedAt.toMillis()
+              // ) {
+              //   return;
+              // }
 
               if (!isFeedObjectVisibleToMember(feedObject, member)) {
                 return;
