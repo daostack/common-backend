@@ -3,10 +3,6 @@ import { CommonError, DbOperationType, createEvent } from "../../util";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { commonsDb } from "../db/common";
 import { EVENT_TYPES } from "../../shared/enums";
-import {
-  executeIncrementMemberStreamsCountsTransaction,
-  getMembershipsWithProjectFeedObject,
-} from "./incrementMemberStreamCounts";
 import { db } from "../../settings";
 
 export const removeCommonMember = async (
@@ -32,52 +28,6 @@ export const removeCommonMember = async (
         `User (${userId}) is not part of common (${common})`
       );
     }
-
-    const memberships = await getMembershipsWithProjectFeedObject(
-      {
-        member,
-        commonId: common.id,
-      },
-      {
-        type: DbOperationType.Transaction,
-        transaction,
-      }
-    );
-
-    const incrementArgs = Object.entries(
-      member.unreadCountByStream || {}
-    ).reduce(
-      (acc, [streamId, unreadCount]) => {
-        const streamIncrement = unreadCount > 0 ? -1 : 0;
-        return {
-          streamUnreadIncrement: acc.streamUnreadIncrement + streamIncrement,
-          messageUnreadCountIncrementForStreams: {
-            ...acc.messageUnreadCountIncrementForStreams,
-            [streamId]: -1 * unreadCount,
-          },
-        };
-      },
-      { messageUnreadCountIncrementForStreams: {}, streamUnreadIncrement: 0 }
-    );
-
-    logger.info("Removing common member counters", {
-      common,
-      member: userId,
-    });
-
-    await executeIncrementMemberStreamsCountsTransaction(
-      {
-        memberships,
-        commonId: common.id,
-        ...incrementArgs,
-      },
-      dbConfig
-    );
-
-    logger.info("Removing common member", {
-      common,
-      member: userId,
-    });
 
     await CommonMembersSubcollectionDb.delete(
       {
