@@ -3,7 +3,7 @@ import { commonsDb } from "../commons/db/common";
 import { CommonMembersSubcollectionDb } from "../commons/db/commonMembers";
 import { governanceDb } from "../governance/db";
 import { db } from "../settings";
-import { SUBCOLLECTIONS } from "../shared/enums";
+import { COMMON_STATE, SUBCOLLECTIONS } from "../shared/enums";
 import { Common, CommonMember } from "../shared/interfaces";
 import { DbOperationType } from "../util";
 
@@ -23,7 +23,7 @@ const migration = async () => {
       const common = (
         await membershipDoc.ref.parent.parent.get()
       ).data() as Common;
-      if (!common.directParent) {
+      if (!common.directParent || common.state !== COMMON_STATE.ACTIVE) {
         return;
       }
       const parentMember = await CommonMembersSubcollectionDb.get(
