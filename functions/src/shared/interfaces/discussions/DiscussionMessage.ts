@@ -114,6 +114,8 @@ type StreamMovedInternalSystemMessage = BaseSystemDiscussionMessage & {
     type: "proposal" | "discussion";
     sourceCommonId: string;
     targetCommonId: string;
+    sourceFeedObjectId: string;
+    targetFeedObjectId: string;
     userId: string;
   };
 };
@@ -124,6 +126,8 @@ type StreamMovedSourceSystemMessage = BaseSystemDiscussionMessage & {
     type: "proposal" | "discussion";
     sourceCommonId: string;
     targetCommonId: string;
+    sourceFeedObjectId: string;
+    targetFeedObjectId: string;
     feedItemDataId: string;
     userId: string;
   };
@@ -136,6 +140,8 @@ type StreamMovedTargetSystemMessage = BaseSystemDiscussionMessage & {
     sourceCommonId: string;
     targetCommonId: string;
     feedItemDataId: string;
+    sourceFeedObjectId: string;
+    targetFeedObjectId: string;
     userId: string;
   };
 };
@@ -147,6 +153,8 @@ type StreamLinkedTargetSystemMessage = BaseSystemDiscussionMessage & {
     sourceCommonId: string;
     targetCommonId: string;
     feedItemDataId: string;
+    sourceFeedObjectId: string;
+    targetFeedObjectId: string;
     userId: string;
   };
 };
@@ -157,6 +165,8 @@ type StreamLinkedInternalSystemMessage = BaseSystemDiscussionMessage & {
     type: "proposal" | "discussion";
     sourceCommonId: string;
     targetCommonId: string;
+    sourceFeedObjectId: string;
+    targetFeedObjectId: string;
     userId: string;
   };
 };
