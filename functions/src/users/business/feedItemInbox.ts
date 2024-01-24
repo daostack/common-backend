@@ -13,13 +13,13 @@ export function extractFeedItemDataForInbox(
     if (feedObjectType === FeedObjectTypes.Discussion) {
       return {
         feedItemType: feedObjectType,
-        discussionId: feedItem.id,
+        discussionId: feedItem.data.id,
       };
     } else if (feedObjectType === FeedObjectTypes.Proposal) {
       return {
         feedItemType: feedObjectType,
         discussionId: feedItem.data.discussionId,
-        proposalId: feedItem.id,
+        proposalId: feedItem.data.id,
       };
     }
   }
