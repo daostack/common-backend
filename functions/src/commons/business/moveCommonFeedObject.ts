@@ -75,7 +75,7 @@ export async function moveDiscussionFeedObject(
     notionByCommon: newNotionByCommon,
   });
 
-  const _newFeedItem = await createDiscussionCommonFeedObject(
+  const newFeedItem = await createDiscussionCommonFeedObject(
     { discussion, overrideCommonId: targetCommonId, sourceAction: "move" },
     dbConfig
   );
@@ -100,6 +100,8 @@ export async function moveDiscussionFeedObject(
         discussion,
         sourceCommon,
         targetCommon,
+        sourceFeedObjectId: feedObject.id,
+        targetFeedObjectId: newFeedItem.id,
       },
       dbConfig
     ),
@@ -109,6 +111,8 @@ export async function moveDiscussionFeedObject(
         discussion,
         sourceCommon,
         targetCommon,
+        sourceFeedObjectId: feedObject.id,
+        targetFeedObjectId: newFeedItem.id,
       },
       dbConfig
     ),
@@ -118,6 +122,8 @@ export async function moveDiscussionFeedObject(
         discussion,
         sourceCommon,
         targetCommon,
+        sourceFeedObjectId: feedObject.id,
+        targetFeedObjectId: newFeedItem.id,
       },
       dbConfig
     ),
@@ -144,11 +150,15 @@ async function createStreamSystemMessage(
     discussion,
     sourceCommon,
     targetCommon,
+    targetFeedObjectId,
+    sourceFeedObjectId,
   }: {
     user: User;
     discussion: Discussion;
     sourceCommon: Common;
     targetCommon: Common;
+    targetFeedObjectId: string;
+    sourceFeedObjectId: string;
   },
   dbConfig: DbOperationConfig
 ) {
@@ -190,6 +200,8 @@ async function createStreamSystemMessage(
         userId: user.uid,
         sourceCommonId: sourceCommon.id,
         targetCommonId: targetCommon.id,
+        targetFeedObjectId,
+        sourceFeedObjectId,
       },
       id: v4(),
       hasUncheckedItems: false,
@@ -204,11 +216,15 @@ async function createSourceHomeSystemMessage(
     discussion,
     sourceCommon,
     targetCommon,
+    targetFeedObjectId,
+    sourceFeedObjectId,
   }: {
     user: User;
     discussion: Discussion;
     sourceCommon: Common;
     targetCommon: Common;
+    targetFeedObjectId: string;
+    sourceFeedObjectId: string;
   },
   dbConfig: DbOperationConfig
 ) {
@@ -258,6 +274,8 @@ async function createSourceHomeSystemMessage(
           sourceCommonId: sourceCommon.id,
           targetCommonId: targetCommon.id,
           feedItemDataId: discussion.id,
+          targetFeedObjectId,
+          sourceFeedObjectId,
         },
         id: v4(),
         hasUncheckedItems: false,
@@ -273,11 +291,15 @@ async function createTargetHomeSystemMessage(
     discussion,
     sourceCommon,
     targetCommon,
+    targetFeedObjectId,
+    sourceFeedObjectId,
   }: {
     user: User;
     discussion: Discussion;
     sourceCommon: Common;
     targetCommon: Common;
+    targetFeedObjectId: string;
+    sourceFeedObjectId: string;
   },
   dbConfig: DbOperationConfig
 ) {
@@ -329,6 +351,8 @@ async function createTargetHomeSystemMessage(
           sourceCommonId: sourceCommon.id,
           targetCommonId: targetCommon.id,
           feedItemDataId: discussion.id,
+          targetFeedObjectId,
+          sourceFeedObjectId,
         },
         id: v4(),
         hasUncheckedItems: false,

@@ -1,4 +1,7 @@
-import { DocumentSnapshot } from "firebase-admin/firestore";
+import {
+  DocumentSnapshot,
+  QueryDocumentSnapshot,
+} from "firebase-admin/firestore";
 import {
   AnyTransactionOperationConfig,
   NotFoundError,
@@ -13,7 +16,7 @@ import { getUniqueIndexId } from "./constraints";
 import { InboxItem } from "../../../shared/interfaces";
 
 export const deleteInboxDocument = async (
-  inboxDoc: DocumentSnapshot<InboxItem>,
+  inboxDoc: DocumentSnapshot<InboxItem> | QueryDocumentSnapshot<InboxItem>,
   dbConfig: AnyTransactionOperationConfig
 ) => {
   const inbox = inboxDoc.data();
