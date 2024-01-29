@@ -67,11 +67,6 @@ export type Circle = {
 
 export type Circles = Partial<Record<CircleIndex, Circle>>;
 
-export interface CircleDefinition {
-  name: string;
-  id: string;
-}
-
 export type CirclesMap = {
   bin: number;
   map: {

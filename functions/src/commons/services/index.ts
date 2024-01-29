@@ -3,6 +3,7 @@ import { update } from "./update";
 import { deactivate } from "./deactivate";
 import { immediateContribution } from "./immediateContribution";
 import { leave } from "./leave";
+import { createProject } from "./createProject";
 import { createSubcommon } from "./createSubcommon";
 import { setSupportersFlow } from "./setSupportersFlow";
 import { markFeedObjectSeenForUser } from "./markFeedObjectSeenForUser";
@@ -28,6 +29,7 @@ export const commonsServices = {
   deactivate,
   immediateContribution,
   leave,
+  createProject,
   createSubcommon,
   setSupportersFlow,
   markFeedObjectSeenForUser,

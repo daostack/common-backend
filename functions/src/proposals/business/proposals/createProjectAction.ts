@@ -1,6 +1,6 @@
 import { addCommonMember } from "../../../commons/business";
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers";
-import { createSubcommon } from "../../../commons/services/createSubcommon";
+import { createProject } from "../../../commons/services/createProject";
 import { governanceDb } from "../../../governance/db";
 import { EVENT_TYPES } from "../../../shared/enums";
 import { CreateProjectActionArgs } from "../../../shared/schemas";
@@ -32,18 +32,17 @@ export const createProjectAction = async (
     }
   });
 
-  const [circleProjectSubcommon, circleProjectGovernance] =
-    await createSubcommon(
-      {
-        ...subcommonDefinition,
-        userId,
-        parent: {
-          commonId,
-          governance,
-        },
+  const [circleProjectSubcommon, circleProjectGovernance] = await createProject(
+    {
+      ...subcommonDefinition,
+      userId,
+      parent: {
+        commonId,
+        governance,
       },
-      dbConfig
-    );
+    },
+    dbConfig
+  );
 
   await addCommonMember(
     circleProjectSubcommon,

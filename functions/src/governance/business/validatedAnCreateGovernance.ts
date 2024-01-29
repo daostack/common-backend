@@ -371,7 +371,7 @@ function formatGovernanceTemplate(
           next.hierarchy.tier,
         ]);
       let id: string;
-      if ("id" in next) {
+      if (next.id) {
         id = next.id;
       } else {
         id = v4();
@@ -504,6 +504,8 @@ function formatGovernanceTemplate(
       allowedActions: next.allowedActions,
       allowedProposals,
       hierarchy: next.hierarchy,
+      accessLevel: next.accessLevel,
+      inheritGovernanceId: next.inheritGovernanceId,
     };
 
     if (next.hierarchy) {

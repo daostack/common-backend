@@ -7,6 +7,7 @@ import {
 } from "./proposals";
 
 export const circle = object({
+  id: string().optional(),
   name: string().required(),
   allowedActions: actions.required(),
   allowedProposals: allowedProposals.required(),
@@ -20,6 +21,10 @@ export const circle = object({
     tier: number().integer().min(0).required(),
     exclusions: array().of(number().integer().min(0).required()).default([]),
   }).nullable(),
+  accessLevel: string()
+    .oneOf(["open", "close", "secret", "public", "inherit"])
+    .required(),
+  inheritGovernanceId: string().optional().default(undefined),
 }).noUnknown(true);
 
 export const circles = array().of(circle).min(1).max(32).required();

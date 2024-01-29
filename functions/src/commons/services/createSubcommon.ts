@@ -7,15 +7,22 @@ import {
 import { commonsDb } from "../db/common";
 import { validatedAnCreateGovernance } from "../../governance/business/validatedAnCreateGovernance";
 import { governanceService } from "../../governance/services";
-import { getProjectTemplate } from "../../util/templates";
 import { getRootCommonForCommon } from "../business/getRootCommonForCommon";
-import { CreateProjectActionArgs } from "../../shared/schemas";
+import {
+  CreateSubcommonActionArgs,
+  GovernanceTemplate,
+} from "../../shared/schemas";
 import { Governance } from "../../shared/interfaces";
 import { TransactionManagerOperationConfig, createEvent } from "../../util";
 import { setupNotionIntegration } from "./setupNotionIntegration";
 
 export const createSubcommon = async (
-  payload: Omit<CreateProjectActionArgs["subcommonDefinition"], "commonId"> & {
+  payload: {
+    subcommonDefinition: Omit<
+      CreateSubcommonActionArgs["subcommonDefinition"],
+      "commonId"
+    >;
+    governanceTemplate: GovernanceTemplate;
     userId: string;
     parent: {
       commonId: string;
@@ -26,16 +33,20 @@ export const createSubcommon = async (
 ) => {
   const {
     userId,
-    name,
-    image,
-    byline,
-    description,
-    links,
-    unstructuredRules,
-    gallery,
-    video,
-    tags,
-    spaceType,
+    governanceTemplate,
+    subcommonDefinition: {
+      name,
+      image,
+      byline,
+      description,
+      links,
+      unstructuredRules,
+      gallery,
+      video,
+      tags,
+      spaceType,
+      notion,
+    },
     parent,
   } = payload;
 
@@ -78,7 +89,7 @@ export const createSubcommon = async (
 
   const structuredGovernance = await validatedAnCreateGovernance(
     common.id,
-    getProjectTemplate(),
+    governanceTemplate,
     unstructuredRules
   );
 
@@ -96,12 +107,12 @@ export const createSubcommon = async (
     dbConfig
   );
 
-  if (payload.notion) {
+  if (notion) {
     await setupNotionIntegration(
       {
         commonId: common.id,
-        token: payload.notion.token,
-        databaseId: payload.notion.databaseId,
+        token: notion.token,
+        databaseId: notion.databaseId,
       },
       dbConfig
     );
