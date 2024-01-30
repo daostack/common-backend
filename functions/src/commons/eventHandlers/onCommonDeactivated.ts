@@ -55,6 +55,9 @@ async function deleteParentProjectFeedItem(common: Common) {
   await createEvent({
     type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED,
     objectIds: [parentCommonId, projectFeedItem.id],
+    data: {
+      sourceAction: "unlink",
+    },
   });
 }
 

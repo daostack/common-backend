@@ -28,7 +28,7 @@ import { getUserDisplayName } from "../../util/user";
 import { recalculateUserCommonCounts } from "../business/recalculateUserCommonCounts";
 
 export const onFeedItemDeleted = async (
-  event: Omit<IEvent, "type"> & { type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED }
+  event: Extract<IEvent, { type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED }>
 ) => {
   const { objectIds = [] } = event;
 
@@ -53,12 +53,14 @@ export const onFeedItemDeleted = async (
     commonId
   );
 
-  await addSystemMessage({
-    commonId,
-    feedItemId,
-    feedObject,
-    event,
-  });
+  if (event.data?.sourceAction === "delete") {
+    await addSystemMessage({
+      commonId,
+      feedItemId,
+      feedObject,
+      event,
+    });
+  }
 
   if (feedObject) {
     await removeCommonFromDiscussion({

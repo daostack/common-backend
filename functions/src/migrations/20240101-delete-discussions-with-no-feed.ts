@@ -78,6 +78,9 @@ const migration = async () => {
               {
                 type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED,
                 objectIds: [commonId, feedObject.id],
+                data: {
+                  sourceAction: "delete",
+                },
               },
               dbConfig
             );
