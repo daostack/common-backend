@@ -1,2 +1,2 @@
 export * from "./governanceMVPTemplate";
-export * from "./getDerivedGovernanceTemplate";
+export * from "./projectTemplate";
