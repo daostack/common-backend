@@ -112,7 +112,7 @@ async function createProjectDeletedSystemMessage(
       ownerType: DiscussionMessageOwnerType.System,
       systemMessageType: SystemDiscussionMessageType.CommonDeleted,
       systemMessageData: {
-        commonId: parentCommonId,
+        commonId: common.id,
         commonType: "space",
         userId: userDeleting,
       },
