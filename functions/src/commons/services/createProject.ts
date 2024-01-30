@@ -13,7 +13,7 @@ import { Governance } from "../../shared/interfaces";
 import {
   TransactionManagerOperationConfig,
   createEvent,
-  getGovernanceMVPTemplate,
+  getProjectTemplate,
 } from "../../util";
 import { setupNotionIntegration } from "./setupNotionIntegration";
 
@@ -81,8 +81,7 @@ export const createProject = async (
 
   const structuredGovernance = await validatedAnCreateGovernance(
     common.id,
-    // getProjectTemplate(),
-    getGovernanceMVPTemplate(),
+    getProjectTemplate(),
     unstructuredRules
   );
 
