@@ -21,7 +21,7 @@ import {
   Governance,
   CommonMember,
 } from "../../../shared/interfaces";
-import { CommonError } from "../../../util/errors";
+import { AlreadyExistsError, CommonError } from "../../../util/errors";
 import { proposalsDb } from "../../db/proposals";
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers";
 import { findGovCircleWithIndex } from "../../../util/helpers";
@@ -105,14 +105,20 @@ export const assignCircleToMemberActionInternal = async (
       ...(projectCircleIds ?? []),
       projectGovernance.circles[0].id,
     ]);
-    await addCommonMember(
-      project,
-      projectGovernance,
-      commonMember.userId,
-      [...projectCirclesToAdd],
-      true,
-      dbConfig
-    );
+    try {
+      await addCommonMember(
+        project,
+        projectGovernance,
+        commonMember.userId,
+        [...projectCirclesToAdd],
+        true,
+        dbConfig
+      );
+    } catch (e) {
+      if (!(e instanceof AlreadyExistsError)) {
+        throw e;
+      }
+    }
   }
 };
 
