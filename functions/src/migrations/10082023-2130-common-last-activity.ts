@@ -11,6 +11,9 @@ const migration = async () => {
 
   await Promise.all(
     commons.map(async (common) => {
+      if (!common.id || !common.governanceId) {
+        return;
+      }
       const lastUpdateFeedItem = (
         await db
           .collection(COLLECTIONS.Commons)

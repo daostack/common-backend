@@ -34,7 +34,7 @@ const migration = async () => {
       })
     );
     const common = commonDoc.data();
-    if (!common) {
+    if (!common?.id) {
       return;
     }
     const commonId = common.id;
