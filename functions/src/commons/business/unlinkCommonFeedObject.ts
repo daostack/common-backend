@@ -32,6 +32,9 @@ export async function unlinkDiscussionFeedObject(
       type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED,
       objectIds: [commonId, feedObject.id],
       userId,
+      data: {
+        sourceAction: "unlink",
+      },
     },
     dbConfig
   );

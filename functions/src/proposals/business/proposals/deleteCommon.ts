@@ -117,6 +117,9 @@ export const deleteCommon = async (
       await createEvent({
         type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED,
         objectIds: [commonId, doc.id],
+        data: {
+          sourceAction: "delete",
+        },
       });
     })
   );

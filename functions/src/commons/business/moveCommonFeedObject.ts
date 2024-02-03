@@ -139,6 +139,9 @@ export async function moveDiscussionFeedObject(
       type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED,
       objectIds: [sourceCommonId, feedObject.id],
       userId,
+      data: {
+        sourceAction: "move",
+      },
     },
     dbConfig
   );
