@@ -236,4 +236,6 @@ type BaseDiscussionMessage = BaseEntity & {
   mentions: string[];
 
   hasUncheckedItems: boolean;
+
+  reactionCounts?: Record<string, number>;
 };

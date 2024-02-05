@@ -66,6 +66,9 @@ export const deleteProposal = async (
           type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED,
           objectIds: [proposal.data.args.commonId, commonFeedObject.id],
           userId,
+          data: {
+            sourceAction: "delete",
+          },
         });
         (
           await CommonFeedObjectUserUniqueSubcollection(commonId)

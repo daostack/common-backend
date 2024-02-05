@@ -56,6 +56,9 @@ export const executeDeleteDiscussion = async (
           type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED,
           objectIds: [commonId, commonFeedObject.id],
           userId: userDeleting,
+          data: {
+            sourceAction: "delete",
+          },
         },
         dbConfig
       );

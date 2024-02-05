@@ -9,3 +9,5 @@ export { getDmUsers } from "./getDmUsers";
 export { deleteChatMessage } from "./deleteChatMessage";
 export { markChatChannelSeen } from "./markChatChannelSeen";
 export { markChatChannelUnseen } from "./markChatChannelUnseen";
+export { createChatMessageReaction } from "./chatMessageReaction/create";
+export { deleteChatMessageReaction } from "./chatMessageReaction/delete";
