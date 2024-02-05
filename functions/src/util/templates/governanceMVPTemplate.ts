@@ -170,6 +170,7 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
       CREATE_DISCUSSION: true,
       CREATE_VOTE: true,
       REPORT_PROPOSAL: true,
+      DELETE_COMMON: true,
       REPORT_MESSAGE: true,
       REPORT_DISCUSSION: true,
       DELETE_MESSAGE: true,

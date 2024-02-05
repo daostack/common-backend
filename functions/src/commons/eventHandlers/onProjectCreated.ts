@@ -2,6 +2,7 @@ import { governanceDb } from "../../governance/db";
 import { EVENT_TYPES } from "../../shared/enums";
 import { Common, Governance, IEvent } from "../../shared/interfaces";
 import {
+  AlreadyExistsError,
   DbOperationConfig,
   DbOperationType,
   isDefined,
@@ -50,15 +51,20 @@ async function addParentMembers(
   },
   dbConfig: DbOperationConfig
 ) {
+  if (!common.directParent?.commonId) return;
+  const parentCommon = await commonsDb.get(
+    common.directParent?.commonId,
+    true,
+    dbConfig
+  );
+  logger.info("Running addParentMembers");
   const parentCommonMembers = (
-    await CommonMembersSubcollection(common.id).get()
+    await CommonMembersSubcollection(parentCommon.id).get()
   ).docs.map((mod) => mod.data());
+  logger.info("parentCommonMembers", parentCommonMembers);
 
   const parentCommonUserIds = [
-    ...new Set([
-      ...parentCommonMembers.map((member) => member.userId),
-      common.founderId,
-    ]),
+    ...new Set(parentCommonMembers.map((member) => member.userId)),
   ];
 
   let memberCount = common.memberCount;
@@ -72,15 +78,21 @@ async function addParentMembers(
         })
       ).then((ids) => ids.filter(isDefined));
       if (circleIds.length > 0) {
-        await addCommonMember(
-          common,
-          governance,
-          userId,
-          circleIds,
-          true,
-          dbConfig
-        );
-        memberCount += 1;
+        try {
+          await addCommonMember(
+            common,
+            governance,
+            userId,
+            circleIds,
+            true,
+            dbConfig
+          );
+          memberCount += 1;
+        } catch (err) {
+          if (!(err instanceof AlreadyExistsError)) {
+            throw err;
+          }
+        }
       }
     })
   );
