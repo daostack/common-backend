@@ -44,3 +44,4 @@ export * from "./moveStream";
 export * from "./removeNotionIntegration";
 export * from "./setupNotionIntegration";
 export * from "./discussionMessageReaction";
+export * from "./chatMessageReaction";
