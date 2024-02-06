@@ -7,6 +7,8 @@ import {
   deleteDiscussionMessage,
   updateVisibility,
   deleteDiscussionController,
+  createDiscussionMessageReaction,
+  deleteDiscussionMessageReaction,
 } from "./controllers";
 import { editDiscussionController } from "./controllers/discussion/edit";
 
@@ -28,6 +30,10 @@ discussions.post("/message", createDiscussionMessage);
 discussions.patch("/message", updateDiscussionMessage);
 
 discussions.delete("/message", deleteDiscussionMessage);
+
+discussions.post("/create-message-reaction", createDiscussionMessageReaction);
+
+discussions.post("/delete-message-reaction", deleteDiscussionMessageReaction);
 
 export const discussionAppConfig = {
   router: discussions,

@@ -37,7 +37,7 @@ export const updateDiscussionMessage = async (
           discussionMessage.discussionId,
           true
         );
-        await isCommonMember(req.user.uid, discussion.commonId, true);
+        await isCommonMember(discussion.commonId, req.user.uid, true);
         if (
           !isChecklistOnlyChange(discussionMessage.text, validatedPayload.text)
         ) {

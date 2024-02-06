@@ -13,4 +13,5 @@ export interface ChatMessage extends BaseEntity {
   editedAt?: Timestamp;
   mentions: string[]; // userIds
   parentId?: string;
+  reactionCounts?: Record<string, number>;
 }
