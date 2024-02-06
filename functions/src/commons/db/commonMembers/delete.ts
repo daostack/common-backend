@@ -1,9 +1,12 @@
-import { CommonMembersSubcollection } from "./CommonMembersSubcollection";
+import {
+  CommonMembersIndexSubcollection,
+  CommonMembersSubcollection,
+} from "./CommonMembersSubcollection";
 import { ArgumentError } from "../../../util/errors";
 import {
-  DbOperationConfig,
-  DbOperationType,
+  AnyTransactionOperationConfig,
   deleteOperation,
+  getOperation,
 } from "../../../util";
 
 export const deleteCommonMember = async (
@@ -14,12 +17,22 @@ export const deleteCommonMember = async (
     memberId: string;
     commonId: string;
   },
-  dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
+  dbConfig: AnyTransactionOperationConfig
 ) => {
   if (!memberId) throw new ArgumentError("Delete common member", { memberId });
 
-  return deleteOperation(
+  const memberDoc = await getOperation(
     dbConfig,
     CommonMembersSubcollection(commonId).doc(memberId)
+  );
+  const member = memberDoc.data();
+  if (!member) {
+    return;
+  }
+
+  await deleteOperation(dbConfig, memberDoc.ref);
+  await deleteOperation(
+    dbConfig,
+    CommonMembersIndexSubcollection(commonId).doc(member.userId)
   );
 };
