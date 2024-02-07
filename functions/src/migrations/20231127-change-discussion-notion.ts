@@ -1,4 +1,4 @@
-import { discussionDb } from "../discussion/db";
+import { FieldValue } from "firebase-admin/firestore";
 import { db } from "../settings";
 import { COLLECTIONS } from "../shared/enums";
 import { Discussion } from "../shared/interfaces";
@@ -16,6 +16,7 @@ const migration = async () => {
             ...discussion.notionByCommon,
             [discussion.commonId]: discussion.notion as any,
           },
+          notion: FieldValue.delete(),
         });
       }
     })

@@ -2,14 +2,15 @@ import { v4 } from "uuid";
 import { Timestamp } from "firebase-admin/firestore";
 
 import { DbOperationConfig, DbOperationType, setOperation } from "../index";
-import { COLLECTIONS } from "../../shared/enums";
+import { COLLECTIONS, EVENT_TYPES } from "../../shared/enums";
 import { IEvent, BaseEntity } from "../../shared/interfaces";
 import { db } from "../../settings";
+import type { Except } from "type-fest";
 
 export const eventCollection = db.collection(COLLECTIONS.Events);
 
 export const createEvent = async (
-  doc: Omit<IEvent, keyof BaseEntity> & { id?: string },
+  doc: Except<IEvent, keyof BaseEntity> & { id?: string },
   dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
 ) => {
   const eventDoc: IEvent = {

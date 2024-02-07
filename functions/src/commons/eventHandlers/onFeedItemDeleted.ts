@@ -10,19 +10,25 @@ import {
 import { commonsDb } from "../db/common";
 import { checkForPublicItems } from "../business/checkForPublicItems";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
-import { incrementMemberStreamCounts } from "../business/incrementMemberStreamCounts";
-import { db } from "../../settings";
-import { DbOperationType } from "../../util";
-import { isFeedObjectVisibleToMember } from "../business/isFeedObjectVisibleToMember";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  runManagerTransaction,
+  updateOperation,
+} from "../../util";
 import { commonFeedDb } from "../db/commonFeed";
 import { discussionDb, discussionMessageDb } from "../../discussion/db";
 import { discussionCollection } from "../../discussion/db/discussion/discussionCollection";
 import { v4 } from "uuid";
 import { userDb } from "../../users/db";
 import { proposalsDb } from "../../proposals/db/proposals";
+import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique";
+import { CommonFeedObjectUserUniqueSubcollection } from "../db/CommonFeedObjectUserUnique/CommonFeedObjectUserUniqueSubcollection";
+import { getUserDisplayName } from "../../util/user";
+import { recalculateUserCommonCounts } from "../business/recalculateUserCommonCounts";
 
 export const onFeedItemDeleted = async (
-  event: Omit<IEvent, "type"> & { type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED }
+  event: Extract<IEvent, { type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED }>
 ) => {
   const { objectIds = [] } = event;
 
@@ -37,7 +43,7 @@ export const onFeedItemDeleted = async (
 
   await Promise.all([
     removePinnedFeedItem(commonId, feedItemId),
-    ...(feedObject ? [decrementStreamCounts(commonId, feedObject)] : []),
+    decrementStreamCounts(commonId),
   ]);
 
   await commonsDb.update(
@@ -47,6 +53,86 @@ export const onFeedItemDeleted = async (
     commonId
   );
 
+  if (event.data?.sourceAction === "delete") {
+    await addSystemMessage({
+      commonId,
+      feedItemId,
+      feedObject,
+      event,
+    });
+  }
+
+  if (feedObject) {
+    await removeCommonFromDiscussion({
+      commonId,
+      feedObject,
+    });
+  }
+};
+
+async function removeCommonFromDiscussion({
+  commonId,
+  feedObject,
+}: {
+  commonId: string;
+  feedObject: CommonFeedObject;
+}) {
+  let discussionId: string;
+  if (feedObject?.data.type === FeedObjectTypes.Discussion) {
+    discussionId = feedObject.data.id;
+  } else {
+    discussionId = feedObject.data.discussionId || "";
+  }
+  if (!discussionId) {
+    return;
+  }
+  await runManagerTransaction(async (manager) => {
+    const dbConfig: DbOperationConfig = {
+      manager,
+      type: DbOperationType.TransactionManager,
+    };
+    const discussion = await discussionDb.getDiscussion(
+      discussionId,
+      false,
+      dbConfig
+    );
+    if (!discussion) {
+      return;
+    }
+    if (discussion.commonId === commonId) {
+      if (discussion.linkedCommonIds.length === 0) {
+        await discussionDb.deleteDiscussion(discussionId, dbConfig);
+      } else {
+        await updateOperation(
+          dbConfig,
+          discussionCollection.doc(discussionId),
+          {
+            commonId: discussion.linkedCommonIds[0],
+            linkedCommonIds: discussion.linkedCommonIds.slice(1),
+          }
+        );
+      }
+    } else if (discussion.linkedCommonIds.includes(commonId)) {
+      await updateOperation(dbConfig, discussionCollection.doc(discussionId), {
+        linkedCommonIds: discussion.linkedCommonIds.filter(
+          (id) => id !== commonId
+        ),
+      });
+    }
+  });
+}
+
+async function addSystemMessage({
+  commonId,
+  feedItemId,
+  feedObject,
+  event,
+}: {
+  commonId: string;
+  feedItemId: string;
+  feedObject?: CommonFeedObject;
+  event: IEvent;
+}) {
   const generalDiscussion = await discussionCollection
     .where("commonId", "==", commonId)
     .where("predefinedType", "==", DISCUSSION_PREDEFINED_TYPES.HOME)
@@ -57,12 +143,7 @@ export const onFeedItemDeleted = async (
 
     const user = await userDb.get(event.userId, false);
 
-    const userName =
-      user?.displayName ??
-      `${user?.firstName} ${user?.lastName}` ??
-      user?.email ??
-      user?.phoneNumber ??
-      "User";
+    const userName = getUserDisplayName(user);
 
     let title = "Stream";
     if (feedObject.data.type === FeedObjectTypes.Discussion) {
@@ -115,8 +196,29 @@ export const onFeedItemDeleted = async (
       id: v4(),
       hasUncheckedItems: false,
     });
+
+    const userStatuses = await CommonFeedObjectUserUniqueSubcollection(commonId)
+      .where("feedObjectId", "==", feedItemId)
+      .get();
+    await runManagerTransaction(async (manager) => {
+      const dbConfig = {
+        manager,
+        type: DbOperationType.TransactionManager,
+      } as const;
+      await Promise.all(
+        userStatuses.docs.map(async (userStatus) => {
+          const userStatusData = userStatus.data();
+          await commonFeedObjectUserUniqueDb.delete(
+            feedItemId,
+            userStatusData.userId,
+            commonId,
+            dbConfig
+          );
+        })
+      );
+    });
   }
-};
+}
 
 async function removePinnedFeedItem(commonId: string, feedItemId: string) {
   const common = await commonsDb.get(commonId, false);
@@ -136,16 +238,17 @@ async function removePinnedFeedItem(commonId: string, feedItemId: string) {
   }
 }
 
-async function decrementStreamCounts(
-  commonId: string,
-  commonFeedObject: CommonFeedObject
-) {
-  await db.runTransaction(async (transaction) => {
-    const dbConfig = {
-      transaction,
-      type: DbOperationType.Transaction,
-    } as const;
-
+async function decrementStreamCounts(commonId: string) {
+  const common = await commonsDb.get(commonId, true);
+  const rootCommon =
+    common.rootCommonId && common.rootCommonId !== common.id
+      ? await commonsDb.get(common.rootCommonId, true)
+      : common;
+  await runManagerTransaction(async (manager) => {
+    const dbConfig: DbOperationConfig = {
+      manager,
+      type: DbOperationType.TransactionManager,
+    };
     const commonMembers = await CommonMembersSubcollectionDb.getMany(
       {
         commonId,
@@ -153,24 +256,12 @@ async function decrementStreamCounts(
       true,
       dbConfig
     );
-
     await Promise.all(
-      commonMembers.map(async (member) => {
-        const streamUnreadCount =
-          (member.unreadCountByStream || {})[commonFeedObject.id] || 0;
-        if (!isFeedObjectVisibleToMember(commonFeedObject, member)) {
-          return;
-        }
-
-        const streamIncrement = streamUnreadCount === 1 ? -1 : 0;
-        const messageUnreadCountIncrement = -1 * streamUnreadCount;
-        await incrementMemberStreamCounts(
+      commonMembers.map(async (commonMember) => {
+        await recalculateUserCommonCounts(
           {
-            commonId,
-            member,
-            streamUnreadIncrement: streamIncrement,
-            messageUnreadCountIncrement,
-            commonFeedObjectId: commonFeedObject.id,
+            common: rootCommon,
+            userId: commonMember.userId,
           },
           dbConfig
         );

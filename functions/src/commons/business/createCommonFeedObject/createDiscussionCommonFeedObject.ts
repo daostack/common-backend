@@ -9,10 +9,18 @@ import {
 import { EVENT_TYPES } from "../../../shared/enums";
 import { CommonFeedSubcollection } from "../../db/commonFeed/CommonFeedSubcollection";
 import { FieldValue } from "firebase-admin/firestore";
+import { FEED_ITEM_CREATE_ACTION } from "./types";
 
 export const createDiscussionCommonFeedObject = async (
-  discussion: Discussion,
-  overrideCommonId?: string,
+  {
+    discussion,
+    overrideCommonId,
+    sourceAction = "create",
+  }: {
+    discussion: Discussion;
+    overrideCommonId?: string;
+    sourceAction?: FEED_ITEM_CREATE_ACTION;
+  },
   dbConfig?: DbOperationConfig
 ) => {
   const { ownerId, createdAt, id, circleVisibilityByCommon, images, files } =
@@ -66,6 +74,9 @@ export const createDiscussionCommonFeedObject = async (
       type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
       userId: ownerId,
       objectIds: [commonId, feedItem?.id || ""],
+      data: {
+        sourceAction,
+      },
     },
     dbConfig
   );

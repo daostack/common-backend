@@ -12,6 +12,8 @@ import {
   deleteChatMessage,
   markChatChannelSeen,
   markChatChannelUnseen,
+  createChatMessageReaction,
+  deleteChatMessageReaction,
 } from "./controllers";
 import { onChatChannelUpdated } from "./triggers/onChatChannelUpdated";
 import { onChatChannelUserStatusUpdated } from "./triggers/onChatChannelUserStatusUpdated";
@@ -33,6 +35,10 @@ chatRouter.get("/channel/:channelId", getChatChannel);
 chatRouter.post("/:channelId/message", sendChatMessage);
 
 chatRouter.patch("/message/:messageId", updateChatMessage);
+
+chatRouter.post("/create-message-reaction", createChatMessageReaction);
+
+chatRouter.post("/delete-message-reaction", deleteChatMessageReaction);
 
 chatRouter.get("/channel/:channelId/messages", getChatChannelMessages);
 

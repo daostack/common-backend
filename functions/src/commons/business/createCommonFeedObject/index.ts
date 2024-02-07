@@ -12,8 +12,15 @@ import { createRemoveCircleCommonFeedObject } from "./createRemoveCircleCommonFe
 import { createSurveyCommonFeedObject } from "./createSurveyCommonFeedObject";
 
 export const createCommonFeedObject = async (
-  type: EVENT_TYPES,
-  objectId: string,
+  {
+    type,
+    objectId,
+    sourceAction = "create",
+  }: {
+    type: EVENT_TYPES;
+    objectId: string;
+    sourceAction?: "create" | "link" | "move";
+  },
   dbConfig?: DbOperationConfig
 ) => {
   if (!objectId || !type)
@@ -54,8 +61,7 @@ export const createCommonFeedObject = async (
       dbConfig
     );
     return await createDiscussionCommonFeedObject(
-      discussion,
-      undefined,
+      { discussion, sourceAction },
       dbConfig
     );
   }

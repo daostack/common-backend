@@ -47,4 +47,5 @@ export enum SUBCOLLECTIONS {
   ChatChannelUserUnique = "chatChannelUserUnique",
   Inbox = "inbox",
   InboxIndex = "inbox_idx",
+  Reaction = "reaction",
 }

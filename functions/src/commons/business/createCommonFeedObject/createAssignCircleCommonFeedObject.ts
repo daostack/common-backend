@@ -61,6 +61,9 @@ export const createAssignCircleCommonFeedObject = async (
           type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
           userId: proposerId,
           objectIds: [projectCommon.id, joinCommonFeedItem?.id || ""],
+          data: {
+            sourceAction: "create",
+          },
         },
         dbConfig
       );
@@ -106,6 +109,9 @@ export const createAssignCircleCommonFeedObject = async (
           type: EVENT_TYPES.NEW_FEED_ITEM_CREATED,
           userId: proposerId,
           objectIds: [commonId, joinCommonFeedItem?.id || ""],
+          data: {
+            sourceAction: "create",
+          },
         },
         dbConfig
       );

@@ -106,10 +106,10 @@ export const createRemoveCircle = async (payload: RemoveCircleArgs) => {
       type: EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_CREATED,
     });
 
-    await createCommonFeedObject(
-      EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_CREATED,
-      RemoveCircle.id
-    );
+    await createCommonFeedObject({
+      type: EVENT_TYPES.REMOVE_CIRCLE_PROPOSAL_CREATED,
+      objectId: RemoveCircle.id,
+    });
 
     return RemoveCircle;
   } else {

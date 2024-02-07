@@ -7,12 +7,23 @@ import {
   createEvent,
   updateOperation,
 } from "../../util";
-import { EVENT_TYPES } from "../../shared/enums";
-import { CommonFeedObject, FeedObjectTypes } from "../../shared/interfaces";
+import { DISCUSSION_PREDEFINED_TYPES, EVENT_TYPES } from "../../shared/enums";
+import {
+  Common,
+  CommonFeedObject,
+  Discussion,
+  DiscussionMessageOwnerType,
+  FeedObjectTypes,
+  SystemDiscussionMessageType,
+  User,
+} from "../../shared/interfaces";
 import { createDiscussionCommonFeedObject } from "./createCommonFeedObject/createDiscussionCommonFeedObject";
-import { discussionDb } from "../../discussion/db";
+import { discussionDb, discussionMessageDb } from "../../discussion/db";
 import { commonFeedDb } from "../db/commonFeed";
 import { CommonFeedSubcollection } from "../db/commonFeed/CommonFeedSubcollection";
+import { userDb } from "../../users/db";
+import { v4 } from "uuid";
+import { commonsDb } from "../db/common";
 
 export async function moveDiscussionFeedObject(
   args: {
@@ -36,7 +47,12 @@ export async function moveDiscussionFeedObject(
   }
 
   const discussionId = feedObject.data.id;
-  const discussion = await discussionDb.getDiscussion(discussionId, true);
+  const [discussion, sourceCommon, targetCommon, user] = await Promise.all([
+    discussionDb.getDiscussion(discussionId, true),
+    commonsDb.get(sourceCommonId, true, dbConfig),
+    commonsDb.get(targetCommonId, true, dbConfig),
+    userDb.get(userId, true, dbConfig),
+  ]);
   if (discussion.linkedCommonIds.includes(targetCommonId)) {
     throw new CommonError(
       "The discussion is already linked to the target common"
@@ -59,9 +75,8 @@ export async function moveDiscussionFeedObject(
     notionByCommon: newNotionByCommon,
   });
 
-  const _newFeedItem = await createDiscussionCommonFeedObject(
-    discussion,
-    targetCommonId,
+  const newFeedItem = await createDiscussionCommonFeedObject(
+    { discussion, overrideCommonId: targetCommonId, sourceAction: "move" },
     dbConfig
   );
 
@@ -78,6 +93,42 @@ export async function moveDiscussionFeedObject(
     dbConfig
   );
 
+  await Promise.all([
+    createStreamSystemMessage(
+      {
+        user,
+        discussion,
+        sourceCommon,
+        targetCommon,
+        sourceFeedObjectId: feedObject.id,
+        targetFeedObjectId: newFeedItem.id,
+      },
+      dbConfig
+    ),
+    createSourceHomeSystemMessage(
+      {
+        user,
+        discussion,
+        sourceCommon,
+        targetCommon,
+        sourceFeedObjectId: feedObject.id,
+        targetFeedObjectId: newFeedItem.id,
+      },
+      dbConfig
+    ),
+    createTargetHomeSystemMessage(
+      {
+        user,
+        discussion,
+        sourceCommon,
+        targetCommon,
+        sourceFeedObjectId: feedObject.id,
+        targetFeedObjectId: newFeedItem.id,
+      },
+      dbConfig
+    ),
+  ]);
+
   await commonFeedDb.deleteDocument(
     CommonFeedSubcollection(sourceCommonId).doc(feedObject.id),
     dbConfig
@@ -88,7 +139,228 @@ export async function moveDiscussionFeedObject(
       type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED,
       objectIds: [sourceCommonId, feedObject.id],
       userId,
+      data: {
+        sourceAction: "move",
+      },
     },
     dbConfig
   );
+}
+
+async function createStreamSystemMessage(
+  {
+    user,
+    discussion,
+    sourceCommon,
+    targetCommon,
+    targetFeedObjectId,
+    sourceFeedObjectId,
+  }: {
+    user: User;
+    discussion: Discussion;
+    sourceCommon: Common;
+    targetCommon: Common;
+    targetFeedObjectId: string;
+    sourceFeedObjectId: string;
+  },
+  dbConfig: DbOperationConfig
+) {
+  const userName =
+    user?.displayName ??
+    `${user?.firstName} ${user?.lastName}` ??
+    user?.email ??
+    user?.phoneNumber ??
+    "User";
+
+  const text = [
+    {
+      type: "paragraph",
+      children: [
+        {
+          text: `This stream was moved from ${sourceCommon.name} to ${targetCommon.name} by `,
+        },
+        {
+          type: "mention",
+          displayName: userName,
+          userId: user.uid,
+          children: [{ text: "" }],
+        },
+      ],
+    },
+  ];
+  await discussionMessageDb.addDiscussionMessage(
+    {
+      commonId: discussion.commonId,
+      discussionId: discussion.id,
+      ownerName: "System",
+      ownerAvatar: "",
+      text: JSON.stringify(text),
+      mentions: [user.uid],
+      ownerType: DiscussionMessageOwnerType.System,
+      systemMessageType: SystemDiscussionMessageType.StreamMovedInternal,
+      systemMessageData: {
+        type: "discussion",
+        userId: user.uid,
+        sourceCommonId: sourceCommon.id,
+        targetCommonId: targetCommon.id,
+        targetFeedObjectId,
+        sourceFeedObjectId,
+      },
+      id: v4(),
+      hasUncheckedItems: false,
+    },
+    dbConfig
+  );
+}
+
+async function createSourceHomeSystemMessage(
+  {
+    user,
+    discussion,
+    sourceCommon,
+    targetCommon,
+    targetFeedObjectId,
+    sourceFeedObjectId,
+  }: {
+    user: User;
+    discussion: Discussion;
+    sourceCommon: Common;
+    targetCommon: Common;
+    targetFeedObjectId: string;
+    sourceFeedObjectId: string;
+  },
+  dbConfig: DbOperationConfig
+) {
+  const generalDiscussionSnap = await discussionCollection
+    .where("commonId", "==", sourceCommon.id)
+    .where("predefinedType", "==", DISCUSSION_PREDEFINED_TYPES.HOME)
+    .get();
+
+  if (!generalDiscussionSnap.empty) {
+    const generalDiscussion = generalDiscussionSnap.docs[0].data();
+
+    const userName =
+      user?.displayName ??
+      `${user?.firstName} ${user?.lastName}` ??
+      user?.email ??
+      user?.phoneNumber ??
+      "User";
+
+    const text = [
+      {
+        type: "paragraph",
+        children: [
+          { text: `${discussion.title} was moved to ${targetCommon.name} by ` },
+          {
+            type: "mention",
+            displayName: userName,
+            userId: user.uid,
+            children: [{ text: "" }],
+          },
+        ],
+      },
+    ];
+
+    await discussionMessageDb.addDiscussionMessage(
+      {
+        commonId: sourceCommon.id,
+        discussionId: generalDiscussion.id,
+        ownerName: "System",
+        ownerAvatar: "",
+        text: JSON.stringify(text),
+        mentions: [user.uid],
+        ownerType: DiscussionMessageOwnerType.System,
+        systemMessageType: SystemDiscussionMessageType.StreamMovedSource,
+        systemMessageData: {
+          type: "discussion",
+          userId: user.uid,
+          sourceCommonId: sourceCommon.id,
+          targetCommonId: targetCommon.id,
+          feedItemDataId: discussion.id,
+          targetFeedObjectId,
+          sourceFeedObjectId,
+        },
+        id: v4(),
+        hasUncheckedItems: false,
+      },
+      dbConfig
+    );
+  }
+}
+
+async function createTargetHomeSystemMessage(
+  {
+    user,
+    discussion,
+    sourceCommon,
+    targetCommon,
+    targetFeedObjectId,
+    sourceFeedObjectId,
+  }: {
+    user: User;
+    discussion: Discussion;
+    sourceCommon: Common;
+    targetCommon: Common;
+    targetFeedObjectId: string;
+    sourceFeedObjectId: string;
+  },
+  dbConfig: DbOperationConfig
+) {
+  const generalDiscussionSnap = await discussionCollection
+    .where("commonId", "==", targetCommon.id)
+    .where("predefinedType", "==", DISCUSSION_PREDEFINED_TYPES.HOME)
+    .get();
+
+  if (!generalDiscussionSnap.empty) {
+    const generalDiscussion = generalDiscussionSnap.docs[0].data();
+
+    const userName =
+      user?.displayName ??
+      `${user?.firstName} ${user?.lastName}` ??
+      user?.email ??
+      user?.phoneNumber ??
+      "User";
+
+    const text = [
+      {
+        type: "paragraph",
+        children: [
+          {
+            text: `${discussion.title} was moved here from ${sourceCommon.name} by `,
+          },
+          {
+            type: "mention",
+            displayName: userName,
+            userId: user.uid,
+            children: [{ text: "" }],
+          },
+        ],
+      },
+    ];
+
+    await discussionMessageDb.addDiscussionMessage(
+      {
+        commonId: sourceCommon.id,
+        discussionId: generalDiscussion.id,
+        ownerName: "System",
+        ownerAvatar: "",
+        text: JSON.stringify(text),
+        mentions: [user.uid],
+        ownerType: DiscussionMessageOwnerType.System,
+        systemMessageType: SystemDiscussionMessageType.StreamMovedTarget,
+        systemMessageData: {
+          type: "discussion",
+          userId: user.uid,
+          sourceCommonId: sourceCommon.id,
+          targetCommonId: targetCommon.id,
+          feedItemDataId: discussion.id,
+          targetFeedObjectId,
+          sourceFeedObjectId,
+        },
+        id: v4(),
+        hasUncheckedItems: false,
+      },
+      dbConfig
+    );
+  }
 }

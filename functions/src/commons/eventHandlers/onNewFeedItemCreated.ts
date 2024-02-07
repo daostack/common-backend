@@ -18,7 +18,7 @@ import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique";
 import { canAddFeedItemToInbox } from "../business/canAddFeedItemToInbox";
 
 export const onNewFeedItemCreated = async (
-  event: Omit<IEvent, "type"> & { type: EVENT_TYPES.NEW_FEED_ITEM_CREATED }
+  event: Extract<IEvent, { type: EVENT_TYPES.NEW_FEED_ITEM_CREATED }>
 ) => {
   const { objectIds = [], userId } = event;
 
@@ -29,10 +29,10 @@ export const onNewFeedItemCreated = async (
   const feedItem = await commonFeedDb.getByObjectId(feedItemId, commonId, true);
 
   const promises: Promise<any>[] = [];
-  promises.push(
-    createFollows(feedItem, commonId, userId),
-    createSystemMessagesOnFeedItemCreated(commonId, feedItemId)
-  );
+  promises.push(createFollows(feedItem, commonId, userId));
+  if (event.data?.sourceAction === "create") {
+    promises.push(createSystemMessagesOnFeedItemCreated(commonId, feedItemId));
+  }
 
   const results = await Promise.allSettled(promises);
   for (const result of results) {

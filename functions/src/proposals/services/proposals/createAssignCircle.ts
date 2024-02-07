@@ -106,10 +106,10 @@ export const createAssignCircle = async (payload: AssignCircleArgs) => {
       type: EVENT_TYPES.ASSIGN_CIRCLE_PROPOSAL_CREATED,
     });
 
-    await createCommonFeedObject(
-      EVENT_TYPES.ASSIGN_CIRCLE_PROPOSAL_CREATED,
-      AssignCircle.id
-    );
+    await createCommonFeedObject({
+      type: EVENT_TYPES.ASSIGN_CIRCLE_PROPOSAL_CREATED,
+      objectId: AssignCircle.id,
+    });
 
     return AssignCircle;
   } else {

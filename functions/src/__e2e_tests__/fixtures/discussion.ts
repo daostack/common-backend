@@ -4,28 +4,15 @@ import { ApiEndpoints, api } from "../api";
 import { CreatedFirebaseUser } from "./firebaseUser";
 import { flushTriggers, signInUser } from "../utils/firebase";
 import { CreatedCommon } from "./common";
-import { DISCUSSION_PREDEFINED_TYPES } from "../../shared/enums";
+import { Discussion } from "../../shared/interfaces";
+import type { Except } from "type-fest";
+import { Timestamp } from "firebase-admin/firestore";
 
-type Link = {
-  title: string;
-  value: string;
-};
+export type BaseDiscussion = Except<Discussion, "id" | "ownerId" | "createdAt" | "updatedAt" | "isDeleted">;
+export type CreatedDiscussion = Discussion;
 
-export type Discussion = {
-  title: string;
-  message: string;
-  commonId: string;
-  files?: Link[];
-  images?: Link[];
-  circleVisibility?: string[];
-  predefinedType?: DISCUSSION_PREDEFINED_TYPES;
-};
-export type CreatedDiscussion = Discussion & {
-  id: string;
-  ownerId: string;
-};
 export const discussionFactory = Factory.define<
-  Discussion,
+  BaseDiscussion,
   { common: CreatedCommon; memberUser: CreatedFirebaseUser },
   CreatedDiscussion
 >(({ onCreate, transientParams }) => {
@@ -41,17 +28,21 @@ export const discussionFactory = Factory.define<
       validateStatus: (status) => status === 200,
     });
     await flushTriggers();
-    return {
-      ...payload,
-      id: res.data.id,
-      ownerId: res.data.ownerId,
-      commonId: res.data.commonId,
-    };
+    return res.data;
   });
 
-  return {
+  const discussion: BaseDiscussion = {
     title: faker.string.alpha(30),
     message: faker.lorem.paragraph(),
     commonId: transientParams.common?.id || "",
+    linkedCommonIds: [],
+    lastMessage: Timestamp.fromDate(new Date()),
+    files: [],
+    images: [],
+    followers: [],
+    messageCount: 0,
+    proposalId: null,
+    circleVisibilityByCommon: null,
   };
+  return discussion;
 });
