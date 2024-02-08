@@ -6,6 +6,7 @@ import { DiscussionMessage } from "../../shared/interfaces";
 import { countDiscussionMessages } from "../business/discussionMessage/countDiscussionMessages";
 import { createEvent, runTriggerMiddlewares } from "../../util";
 import { decrementFeedObjectCountForUsersOnDelete } from "../../commons/business/decrementFeedObjectCountForUsersOnDelete";
+import { decrementStreamCountForUsersOnMessageDeleted } from "../../commons/business/decrementStreamCountForUsersOnMessageDeleted";
 import { v5 } from "uuid";
 import {
   completeEventLease,
@@ -32,6 +33,7 @@ export const watchForDeletedMessages = onDocumentDeleted(
         await Promise.all([
           countDiscussionMessages(discussionMessage, -1),
           decrementFeedObjectCountForUsersOnDelete(discussionMessage),
+          decrementStreamCountForUsersOnMessageDeleted(discussionMessage),
         ]);
         await completeEventLease(eventRef, "success");
       } catch (error) {
