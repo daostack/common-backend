@@ -1,7 +1,11 @@
 import { db } from "../../settings";
 import { EVENT_TYPES, PROPOSAL_STATE } from "../../shared/enums";
 import { DeleteCommon, IEvent } from "../../shared/interfaces";
-import { DbOperationType, createEvent, runManagerTransaction } from "../../util";
+import {
+  DbOperationType,
+  createEvent,
+  runManagerTransaction,
+} from "../../util";
 import { deleteCommon } from "../business";
 import { proposalsDb } from "../db/proposals";
 
@@ -26,13 +30,10 @@ export const onDeleteCommonProposalAccepted = async (
     )) as DeleteCommon;
 
     try {
-      await deleteCommon(
-        {
-          commonId: proposal.data.args.commonId,
-          userId: proposal.data.args.proposerId,
-        },
-        dbConfig
-      );
+      await deleteCommon({
+        commonId: proposal.data.args.commonId,
+        userId: proposal.data.args.proposerId,
+      });
 
       await proposalsDb.update(
         proposal.id,
