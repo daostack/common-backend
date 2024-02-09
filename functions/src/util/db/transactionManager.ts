@@ -63,7 +63,6 @@ const DeletedDoc = Symbol("DeletedDoc");
  * in firestore
  */
 export interface Mutator {
-  get<T>(documentRef: DocumentReference<T>): Promise<DocumentSnapshot<T>>;
   create<T>(documentRef: DocumentReference<T>, data: WithFieldValue<T>): void;
   set<T>(
     documentRef: DocumentReference<T>,
@@ -88,17 +87,22 @@ export class TransactionManager {
   private mutations: Map<string, Mutation[]> = new Map();
   private readCache: Map<string, any> = new Map();
   public readonly transaction?: Transaction;
-  public readonly batch?: WriteBatch;
+  private mode: "transaction" | "batch";
 
   constructor({
     transaction,
-    batch,
+    mode = "transaction",
   }: {
     transaction?: Transaction;
-    batch?: WriteBatch;
+    mode?: "transaction" | "batch";
   }) {
-    this.transaction = transaction;
-    this.batch = batch;
+    this.mode = mode;
+    if (mode === "transaction") {
+      if (!transaction) {
+        throw new Error("Either transaction or batch mode need to be defined");
+      }
+      this.transaction = transaction;
+    }
   }
 
   now() {
@@ -340,50 +344,59 @@ export class TransactionManager {
     });
   }
 
-  get mutator(): Mutator {
-    if (this.transaction) {
-      return this.transaction;
-    } else if (this.batch) {
-      return this.batch as unknown as Mutator;
+  async applyWrites(): Promise<void> {
+    let mutator: Mutator;
+    if (this.mode === "transaction") {
+      if (!this.transaction) {
+        throw new Error("Transaction is not defined");
+      }
+      mutator = this.transaction;
+    } else if (this.mode === "batch") {
+      mutator = db.batch();
+    } else {
+      throw new Error("Invalid mode");
     }
 
-    throw new Error("Either transaction or bath need to be defined");
-  }
-
-  async applyWrites(): Promise<void> {
+    let mutationCount = 0;
     /** apply all writes of different element concurrently */
-
-    this.mutations.forEach((mutations) => {
+    for (const mutations of this.mutations.values()) {
       /** apply writes of one element sequentially */
       for (const mut of mutations) {
+        mutationCount++;
+        if (mutationCount % 500 === 0) {
+          if (this.mode === "batch") {
+            await (mutator as WriteBatch).commit();
+            mutator = db.batch();
+          }
+        }
         switch (mut.type) {
           case MutationType.create:
-            this.mutator.create(mut.documentRef, mut.data);
+            mutator.create(mut.documentRef, mut.data);
             break;
 
           case MutationType.set:
             mut.options
-              ? this.mutator.set(mut.documentRef, mut.data, mut.options)
-              : this.mutator.set(mut.documentRef, mut.data);
+              ? mutator.set(mut.documentRef, mut.data, mut.options)
+              : mutator.set(mut.documentRef, mut.data);
             break;
 
           case MutationType.update:
             mut.precondition
-              ? this.mutator.update(mut.documentRef, mut.data, mut.precondition)
-              : this.mutator.update(mut.documentRef, mut.data);
+              ? mutator.update(mut.documentRef, mut.data, mut.precondition)
+              : mutator.update(mut.documentRef, mut.data);
             break;
 
           case MutationType.delete:
             mut.precondition
-              ? this.mutator.delete(mut.documentRef, mut.precondition)
-              : this.mutator.delete(mut.documentRef);
+              ? mutator.delete(mut.documentRef, mut.precondition)
+              : mutator.delete(mut.documentRef);
             break;
         }
       }
-    });
+    }
 
-    if (this.batch) {
-      await this.batch.commit();
+    if (this.mode === "batch") {
+      await (mutator as WriteBatch).commit();
     }
   }
 }
@@ -398,4 +411,13 @@ export async function runManagerTransaction<T>(
     await manager.applyWrites();
     return result;
   }, transactionOptions);
+}
+
+export async function runManagerTransactionBatch<T>(
+  updateFunction: (transactionManager: TransactionManager) => Promise<T>
+): Promise<T> {
+  const manager = new TransactionManager({ mode: "batch" });
+  const result = await updateFunction(manager);
+  await manager.applyWrites();
+  return result;
 }
