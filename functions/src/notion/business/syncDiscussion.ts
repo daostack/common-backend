@@ -18,10 +18,13 @@ import type { CreatePageParameters } from "@notionhq/client/build/src/api-endpoi
 import { notionSyncLogDb } from "../db";
 import { v4 } from "uuid";
 import { Timestamp } from "firebase-admin/firestore";
-import { richTextToPlainText } from "../../discussion/business/discussionMessage/utils/textExtractor";
 import { discussionCollection } from "../../discussion/db/discussion/discussionCollection";
 import { commonFeedDb } from "../../commons/db/commonFeed";
 import { CommonFeedSubcollection } from "../../commons/db/commonFeed/CommonFeedSubcollection";
+import {
+  RichTextItemRequest,
+  commonRichTextToRichText,
+} from "../utils/notionRichText";
 
 export const syncDiscussionToNotion = async (
   {
@@ -68,11 +71,11 @@ export const syncDiscussionToNotion = async (
       auth: integrationSecret.token,
     });
 
-    let description = "";
+    let description: RichTextItemRequest = [];
     try {
       const parsedMessage = JSON.parse(discussion.message);
       if (Array.isArray(parsedMessage)) {
-        description = richTextToPlainText(parsedMessage);
+        description = commonRichTextToRichText(parsedMessage);
       }
     } catch (err) {
       logger.error("Failed to parse discussion message", err);
@@ -111,14 +114,7 @@ export const syncDiscussionToNotion = async (
       },
       Description: {
         type: "rich_text",
-        rich_text: [
-          {
-            type: "text",
-            text: {
-              content: description,
-            },
-          },
-        ],
+        rich_text: description,
       },
       Title: {
         type: "title",

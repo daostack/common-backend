@@ -1,10 +1,12 @@
-import { InboxItemsIndexSubcollection } from "../../../users/db/inbox/InboxCollection";
 import {
   AnyTransactionOperationConfig,
   deleteOperation,
   whereOperation,
 } from "../../../util";
-import { CommonFeedObjectUserUniqueSubcollection } from "./CommonFeedObjectUserUniqueSubcollection";
+import {
+  CommonFeedObjectUserUniqueIndexSubcollection,
+  CommonFeedObjectUserUniqueSubcollection,
+} from "./CommonFeedObjectUserUniqueSubcollection";
 
 export const deleteFeedObjectUserUnique = async (
   feedObjectId: string,
@@ -35,7 +37,7 @@ export const deleteFeedObjectUserUnique = async (
     const uniqueKey = `${uniqueFeedObjectData.feedObjectId}_${uniqueFeedObjectData.userId}`;
     await deleteOperation(
       dbConfig,
-      InboxItemsIndexSubcollection(commonId).doc(uniqueKey)
+      CommonFeedObjectUserUniqueIndexSubcollection(commonId).doc(uniqueKey)
     );
   }
 };
