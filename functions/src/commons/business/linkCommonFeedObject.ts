@@ -23,6 +23,7 @@ import { CommonFeedSubcollection } from "../db/commonFeed/CommonFeedSubcollectio
 import { v4 } from "uuid";
 import { commonsDb } from "../db/common";
 import { userDb } from "../../users/db";
+import { getUserDisplayName } from "../../util/user";
 
 export async function linkDiscussionFeedObject(
   args: {
@@ -125,12 +126,7 @@ async function createStreamSystemMessage(
   },
   dbConfig: DbOperationConfig
 ) {
-  const userName =
-    user?.displayName ??
-    `${user?.firstName} ${user?.lastName}` ??
-    user?.email ??
-    user?.phoneNumber ??
-    "User";
+  const userName = getUserDisplayName(user);
 
   const text = [
     {
@@ -199,12 +195,7 @@ async function createTargetHomeSystemMessage(
   if (!generalDiscussionSnap.empty) {
     const generalDiscussion = generalDiscussionSnap.docs[0].data();
 
-    const userName =
-      user?.displayName ??
-      `${user?.firstName} ${user?.lastName}` ??
-      user?.email ??
-      user?.phoneNumber ??
-      "User";
+    const userName = getUserDisplayName(user);
 
     const text = [
       {

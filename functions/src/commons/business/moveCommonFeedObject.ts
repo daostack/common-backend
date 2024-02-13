@@ -24,13 +24,15 @@ import { CommonFeedSubcollection } from "../db/commonFeed/CommonFeedSubcollectio
 import { userDb } from "../../users/db";
 import { v4 } from "uuid";
 import { commonsDb } from "../db/common";
+import { getUserDisplayName } from "../../util/user";
+import { RichTextChild } from "../../discussion/business/discussionMessage/utils/textExtractor";
 
 export async function moveDiscussionFeedObject(
   args: {
     feedObject: CommonFeedObject;
     sourceCommonId: string;
     targetCommonId: string;
-    userId: string;
+    userId?: string;
     circleVisibility: string[];
   },
   dbConfig: DbOperationConfig
@@ -51,7 +53,7 @@ export async function moveDiscussionFeedObject(
     discussionDb.getDiscussion(discussionId, true),
     commonsDb.get(sourceCommonId, true, dbConfig),
     commonsDb.get(targetCommonId, true, dbConfig),
-    userDb.get(userId, true, dbConfig),
+    userId ? userDb.get(userId, true, dbConfig) : undefined,
   ]);
   if (discussion.linkedCommonIds.includes(targetCommonId)) {
     throw new CommonError(
@@ -156,7 +158,7 @@ async function createStreamSystemMessage(
     targetFeedObjectId,
     sourceFeedObjectId,
   }: {
-    user: User;
+    user?: User;
     discussion: Discussion;
     sourceCommon: Common;
     targetCommon: Common;
@@ -165,29 +167,38 @@ async function createStreamSystemMessage(
   },
   dbConfig: DbOperationConfig
 ) {
-  const userName =
-    user?.displayName ??
-    `${user?.firstName} ${user?.lastName}` ??
-    user?.email ??
-    user?.phoneNumber ??
-    "User";
+  let text: RichTextChild[];
+  if (user) {
+    const userName = getUserDisplayName(user);
+    text = [
+      {
+        type: "paragraph",
+        children: [
+          {
+            text: `This stream was moved from ${sourceCommon.name} to ${targetCommon.name} by `,
+          },
+          {
+            type: "mention",
+            displayName: userName,
+            userId: user.uid,
+            children: [{ text: "" }],
+          },
+        ],
+      },
+    ];
+  } else {
+    text = [
+      {
+        type: "paragraph",
+        children: [
+          {
+            text: `This stream was moved from ${sourceCommon.name} to ${targetCommon.name}`,
+          },
+        ],
+      },
+    ];
+  }
 
-  const text = [
-    {
-      type: "paragraph",
-      children: [
-        {
-          text: `This stream was moved from ${sourceCommon.name} to ${targetCommon.name} by `,
-        },
-        {
-          type: "mention",
-          displayName: userName,
-          userId: user.uid,
-          children: [{ text: "" }],
-        },
-      ],
-    },
-  ];
   await discussionMessageDb.addDiscussionMessage(
     {
       commonId: discussion.commonId,
@@ -195,12 +206,12 @@ async function createStreamSystemMessage(
       ownerName: "System",
       ownerAvatar: "",
       text: JSON.stringify(text),
-      mentions: [user.uid],
+      mentions: user ? [user.uid] : [],
       ownerType: DiscussionMessageOwnerType.System,
       systemMessageType: SystemDiscussionMessageType.StreamMovedInternal,
       systemMessageData: {
         type: "discussion",
-        userId: user.uid,
+        userId: user?.uid,
         sourceCommonId: sourceCommon.id,
         targetCommonId: targetCommon.id,
         targetFeedObjectId,
@@ -222,7 +233,7 @@ async function createSourceHomeSystemMessage(
     targetFeedObjectId,
     sourceFeedObjectId,
   }: {
-    user: User;
+    user?: User;
     discussion: Discussion;
     sourceCommon: Common;
     targetCommon: Common;
@@ -239,27 +250,35 @@ async function createSourceHomeSystemMessage(
   if (!generalDiscussionSnap.empty) {
     const generalDiscussion = generalDiscussionSnap.docs[0].data();
 
-    const userName =
-      user?.displayName ??
-      `${user?.firstName} ${user?.lastName}` ??
-      user?.email ??
-      user?.phoneNumber ??
-      "User";
-
-    const text = [
-      {
-        type: "paragraph",
-        children: [
-          { text: `${discussion.title} was moved to ${targetCommon.name} by ` },
-          {
-            type: "mention",
-            displayName: userName,
-            userId: user.uid,
-            children: [{ text: "" }],
-          },
-        ],
-      },
-    ];
+    const userName = getUserDisplayName(user);
+    let text: RichTextChild[];
+    if (user) {
+      text = [
+        {
+          type: "paragraph",
+          children: [
+            {
+              text: `${discussion.title} was moved to ${targetCommon.name} by `,
+            },
+            {
+              type: "mention",
+              displayName: userName,
+              userId: user.uid,
+              children: [{ text: "" }],
+            },
+          ],
+        },
+      ];
+    } else {
+      text = [
+        {
+          type: "paragraph",
+          children: [
+            { text: `${discussion.title} was moved to ${targetCommon.name}` },
+          ],
+        },
+      ];
+    }
 
     await discussionMessageDb.addDiscussionMessage(
       {
@@ -268,12 +287,12 @@ async function createSourceHomeSystemMessage(
         ownerName: "System",
         ownerAvatar: "",
         text: JSON.stringify(text),
-        mentions: [user.uid],
+        mentions: user ? [user.uid] : [],
         ownerType: DiscussionMessageOwnerType.System,
         systemMessageType: SystemDiscussionMessageType.StreamMovedSource,
         systemMessageData: {
           type: "discussion",
-          userId: user.uid,
+          userId: user?.uid,
           sourceCommonId: sourceCommon.id,
           targetCommonId: targetCommon.id,
           feedItemDataId: discussion.id,
@@ -297,7 +316,7 @@ async function createTargetHomeSystemMessage(
     targetFeedObjectId,
     sourceFeedObjectId,
   }: {
-    user: User;
+    user?: User;
     discussion: Discussion;
     sourceCommon: Common;
     targetCommon: Common;
@@ -314,29 +333,38 @@ async function createTargetHomeSystemMessage(
   if (!generalDiscussionSnap.empty) {
     const generalDiscussion = generalDiscussionSnap.docs[0].data();
 
-    const userName =
-      user?.displayName ??
-      `${user?.firstName} ${user?.lastName}` ??
-      user?.email ??
-      user?.phoneNumber ??
-      "User";
+    const userName = getUserDisplayName(user);
 
-    const text = [
-      {
-        type: "paragraph",
-        children: [
-          {
-            text: `${discussion.title} was moved here from ${sourceCommon.name} by `,
-          },
-          {
-            type: "mention",
-            displayName: userName,
-            userId: user.uid,
-            children: [{ text: "" }],
-          },
-        ],
-      },
-    ];
+    let text: RichTextChild[];
+    if (user) {
+      text = [
+        {
+          type: "paragraph",
+          children: [
+            {
+              text: `${discussion.title} was moved here from ${sourceCommon.name} by `,
+            },
+            {
+              type: "mention",
+              displayName: userName,
+              userId: user.uid,
+              children: [{ text: "" }],
+            },
+          ],
+        },
+      ];
+    } else {
+      text = [
+        {
+          type: "paragraph",
+          children: [
+            {
+              text: `${discussion.title} was moved here from ${sourceCommon.name}`,
+            },
+          ],
+        },
+      ];
+    }
 
     await discussionMessageDb.addDiscussionMessage(
       {
@@ -345,12 +373,12 @@ async function createTargetHomeSystemMessage(
         ownerName: "System",
         ownerAvatar: "",
         text: JSON.stringify(text),
-        mentions: [user.uid],
+        mentions: user ? [user.uid] : [],
         ownerType: DiscussionMessageOwnerType.System,
         systemMessageType: SystemDiscussionMessageType.StreamMovedTarget,
         systemMessageData: {
           type: "discussion",
-          userId: user.uid,
+          userId: user?.uid,
           sourceCommonId: sourceCommon.id,
           targetCommonId: targetCommon.id,
           feedItemDataId: discussion.id,
