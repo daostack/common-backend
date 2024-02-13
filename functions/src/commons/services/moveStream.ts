@@ -48,16 +48,20 @@ export const moveStream = async (
     }),
     governanceDb.get({ commonId: sourceCommonId }, true, dbConfig),
     governanceDb.get({ commonId: targetCommonId }, true, dbConfig),
-    CommonMembersSubcollectionDb.get(
-      { commonId: sourceCommonId, userId },
-      true,
-      dbConfig
-    ),
-    CommonMembersSubcollectionDb.get(
-      { commonId: targetCommonId, userId },
-      true,
-      dbConfig
-    ),
+    userId
+      ? CommonMembersSubcollectionDb.get(
+          { commonId: sourceCommonId, userId },
+          true,
+          dbConfig
+        )
+      : undefined,
+    userId
+      ? CommonMembersSubcollectionDb.get(
+          { commonId: targetCommonId, userId },
+          true,
+          dbConfig
+        )
+      : undefined,
   ]);
 
   const sourceCommonProjectCircle = Object.values(
@@ -88,22 +92,24 @@ export const moveStream = async (
   let isAllowed =
     sourceCommonId !== targetCommonId &&
     !(isSourceCommonRoot && isTargetCommonRoot) &&
-    hasPermission(
-      {
-        commonMember: sourceCommonMember,
-        circles: sourceCommonGovernance.circles,
-        action: ACTIONS.MOVE_FROM_HERE,
-      },
-      false
-    ) &&
-    hasPermission(
-      {
-        commonMember: targetCommonMember,
-        circles: targetCommonGovernance.circles,
-        action: ACTIONS.MOVE_TO_HERE,
-      },
-      false
-    );
+    (!sourceCommonMember ||
+      hasPermission(
+        {
+          commonMember: sourceCommonMember,
+          circles: sourceCommonGovernance.circles,
+          action: ACTIONS.MOVE_FROM_HERE,
+        },
+        false
+      )) &&
+    (!targetCommonMember ||
+      hasPermission(
+        {
+          commonMember: targetCommonMember,
+          circles: targetCommonGovernance.circles,
+          action: ACTIONS.MOVE_TO_HERE,
+        },
+        false
+      ));
 
   if (isAllowed && feedObject.circleVisibility.length === 0) {
     // If the feed object is visible to all circles, then it is allowed to move

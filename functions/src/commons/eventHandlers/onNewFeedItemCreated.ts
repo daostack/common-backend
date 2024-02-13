@@ -1,6 +1,10 @@
 import { isNil } from "lodash";
 import { EVENT_TYPES } from "../../shared/enums";
-import { CommonFeedObject, IEvent } from "../../shared/interfaces";
+import {
+  CommonFeedObject,
+  FeedObjectTypes,
+  IEvent,
+} from "../../shared/interfaces";
 import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
 import { commonFeedDb } from "../db/commonFeed";
 import { inboxItemDb } from "../../users/db/inbox";
@@ -16,6 +20,8 @@ import { commonsDb } from "../db/common";
 import { extractFeedItemDataForInbox } from "../../users/business/feedItemInbox";
 import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique";
 import { canAddFeedItemToInbox } from "../business/canAddFeedItemToInbox";
+import { syncDiscussionToNotion } from "../../notion/business/syncDiscussion";
+import { discussionDb } from "../../discussion/db";
 
 export const onNewFeedItemCreated = async (
   event: Extract<IEvent, { type: EVENT_TYPES.NEW_FEED_ITEM_CREATED }>
@@ -29,7 +35,10 @@ export const onNewFeedItemCreated = async (
   const feedItem = await commonFeedDb.getByObjectId(feedItemId, commonId, true);
 
   const promises: Promise<any>[] = [];
-  promises.push(createFollows(feedItem, commonId, userId));
+  promises.push(
+    createFollows(feedItem, commonId, userId),
+    syncToNotion({ feedItem, commonId })
+  );
   if (event.data?.sourceAction === "create") {
     promises.push(createSystemMessagesOnFeedItemCreated(commonId, feedItemId));
   }
@@ -115,5 +124,27 @@ async function createFollows(
         }
       })
     );
+  });
+}
+
+async function syncToNotion({
+  feedItem,
+  commonId,
+}: {
+  feedItem: CommonFeedObject;
+  commonId: string;
+}) {
+  if (feedItem.data.type !== FeedObjectTypes.Discussion) return;
+  await runManagerTransaction(async (manager) => {
+    const dbConfig = {
+      manager,
+      type: DbOperationType.TransactionManager,
+    } as const;
+    const [discussion, common] = await Promise.all([
+      discussionDb.getDiscussion(feedItem.data.id, false),
+      commonsDb.get(commonId, false, dbConfig),
+    ]);
+    if (!discussion || !common) return;
+    await syncDiscussionToNotion({ discussion, common }, dbConfig);
   });
 }

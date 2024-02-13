@@ -19,6 +19,7 @@ import {
   DbOperationType,
   runManagerTransaction,
   updateOperation,
+  whereOperation,
 } from "../../util";
 import { getPageFromResponse } from "../utils/notionPage";
 import { commonNotionIntegrationSecretDb } from "../../commons/db/commonNotionIntegrationSecret";
@@ -38,6 +39,10 @@ import {
   PartialPageObjectResponse,
   // eslint-disable-next-line import/no-internal-modules
 } from "@notionhq/client/build/src/api-endpoints";
+import { SUBCOLLECTIONS } from "../../shared/enums";
+import { moveStream } from "../../commons/services/moveStream";
+import { discussionDb } from "../../discussion/db";
+import { commonFeedDb } from "../../commons/db/commonFeed";
 
 const LEASE_TIME = 1000 * 60 * 60; // 1 hour
 
@@ -137,11 +142,65 @@ async function processResponse(
       }
       status = "success";
       if (!syncLog || !syncLog.discussionId) {
-        const discussion = await createDiscussionFromPage(
-          { notion, common, page: { id: pageId, ...pageData } },
-          dbConfig
-        );
-        discussionId = discussion.id;
+        const syncLogFromOtherCommon = (
+          await whereOperation(
+            dbConfig,
+            db
+              .collectionGroup(SUBCOLLECTIONS.SyncLogs)
+              .where("notionPageId", "==", pageId)
+          )
+        ).docs
+          .find((doc) => {
+            const logCommonId = doc.ref.parent.parent?.id;
+            return commonId !== logCommonId;
+          })
+          ?.data() as NotionSyncLog | undefined;
+        if (syncLogFromOtherCommon?.discussionId) {
+          let discussion = await discussionDb.getDiscussion(
+            syncLogFromOtherCommon.discussionId,
+            false,
+            dbConfig
+          );
+          const feedObject = discussion
+            ? await commonFeedDb.get(
+                { commonId: discussion.commonId, id: discussion.id },
+                false,
+                dbConfig
+              )
+            : undefined;
+          if (discussion && feedObject) {
+            try {
+              await moveStream(
+                {
+                  feedObjectId: feedObject.id,
+                  sourceCommonId: discussion.commonId,
+                  targetCommonId: commonId,
+                },
+                dbConfig
+              );
+              await updateOperation(
+                dbConfig,
+                discussionCollection.doc(discussion.id),
+                // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+                //@ts-ignore
+                {
+                  [`notionByCommon.${commonId}.pageId`]: pageId,
+                }
+              );
+              discussionId = discussion.id;
+            } catch (err) {
+              // Ignore
+            }
+          }
+        }
+
+        if (!discussionId) {
+          const discussion = await createDiscussionFromPage(
+            { notion, common, page: { id: pageId, ...pageData } },
+            dbConfig
+          );
+          discussionId = discussion.id;
+        }
       } else {
         const discussionDescription: CommonRichText[] =
           pageData.richDescription;
