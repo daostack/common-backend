@@ -143,9 +143,8 @@ async function processResponse(
         );
         discussionId = discussion.id;
       } else {
-        const discussionDescription: CommonRichText[] = [
-          { children: [{ type: "text", text: pageData.description }] },
-        ];
+        const discussionDescription: CommonRichText[] =
+          pageData.richDescription;
         await updateOperation(
           dbConfig,
           discussionCollection.doc(syncLog.discussionId),
@@ -275,7 +274,9 @@ async function createDiscussionFromPage(
     notion,
   }: {
     common: Common;
-    page: Omit<NotionPage, "createdAt" | "updatedAt" | "link">;
+    page: Omit<NotionPage, "createdAt" | "updatedAt" | "link"> & {
+      richDescription: any[];
+    };
     notion: Client;
   },
   dbConfig: DbOperationConfig
@@ -311,7 +312,7 @@ async function createDiscussionFromPage(
       ? [governance.discussions.defaultVisibility]
       : [],
     title: page.title,
-    message: page.description,
+    message: JSON.stringify(page.richDescription),
     notion: {
       disabled: false,
       pageId: page.id,

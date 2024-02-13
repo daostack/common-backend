@@ -1,7 +1,10 @@
 /* eslint-disable import/no-internal-modules */
 import type { PageObjectResponse } from "@notionhq/client/build/src/api-endpoints";
 import { Timestamp } from "firebase-admin/firestore";
-import { richTextToPlainText } from "./notionRichText";
+import {
+  richTextToCommonRichText,
+  richTextToPlainText,
+} from "./notionRichText";
 import type { BaseEntity, NotionPage } from "../../shared/interfaces";
 import { pagePropertiesSchema } from "../business/validateDatabaseProperties";
 
@@ -13,12 +16,17 @@ export async function getPageFromResponse(result: PageObjectResponse) {
   const description = richTextToPlainText(
     validProperties.Description.rich_text
   );
-  const pageData: Omit<NotionPage, keyof BaseEntity> = {
+  const pageData: Omit<NotionPage, keyof BaseEntity> & {
+    richDescription: any[];
+  } = {
     lastEditedTime: Timestamp.fromDate(new Date(result.last_edited_time)),
     createdTime: Timestamp.fromDate(new Date(result.created_time)),
     archived: result.archived,
     title,
     description,
+    richDescription: richTextToCommonRichText(
+      validProperties.Description.rich_text
+    ),
     parent: {
       type: result.parent.type,
       databaseId:
