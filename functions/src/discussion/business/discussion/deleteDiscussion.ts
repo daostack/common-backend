@@ -63,7 +63,7 @@ export const executeDeleteDiscussion = async (
         dbConfig
       );
     }),
-    discussionDb.deleteDiscussion(discussion.id),
+    discussionDb.deleteDiscussion(discussion.id, dbConfig),
   ]);
 };
 
