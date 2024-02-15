@@ -8,6 +8,10 @@ import {
   DbOperationType,
   runManagerTransaction,
 } from "../../util";
+import {
+  executeIncrementMemberStreamCountsTransaction,
+  getMembershipsWithProjectFeedObject,
+} from "../business/incrementMemberStreamCounts";
 import { FeedObjectTypes } from "../../shared/interfaces";
 import { discussionDb } from "../../discussion/db";
 import { getDiscussionFeedItems } from "../business/getFeedItems";
@@ -79,6 +83,14 @@ export const markFeedObjectUnseenForUser = async (
         if (!commonMember) {
           return;
         }
+        const memberships = await getMembershipsWithProjectFeedObject(
+          {
+            member: commonMember,
+            commonId,
+          },
+          dbConfig
+        );
+
         const unreadCount =
           commonMember.unreadCountByStream[feedObject.id] || 0;
         if (unreadCount > 0) {
@@ -94,6 +106,18 @@ export const markFeedObjectUnseenForUser = async (
             seen: false,
           },
           true,
+          dbConfig
+        );
+
+        await executeIncrementMemberStreamCountsTransaction(
+          {
+            memberships,
+            commonId,
+            streamUnreadIncrement: 0,
+            streamUnseenIncrement: 1,
+            messageUnreadCountIncrement: 0,
+            commonFeedObjectId: feedObject.id,
+          },
           dbConfig
         );
       })
