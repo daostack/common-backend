@@ -1,12 +1,13 @@
-import {
-  executeIncrementMemberStreamsCountsTransaction,
-  getMembershipsWithProjectFeedObject,
-} from "../../commons/business/incrementMemberStreamCounts";
+import { recalculateUserCommonCounts } from "../../commons/business/recalculateUserCommonCounts";
+import { commonsDb } from "../../commons/db/common";
 import { CommonMembersSubcollectionDb } from "../../commons/db/commonMembers";
-import { db } from "../../settings";
 import { EVENT_TYPES } from "../../shared/enums";
 import { DeleteCommon, IEvent } from "../../shared/interfaces";
-import { DbOperationType } from "../../util";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  runManagerTransactionBatch,
+} from "../../util";
 import { proposalsDb } from "../db/proposals";
 
 export const onDeleteCommonProposalCompleted = async (
@@ -22,11 +23,16 @@ export const onDeleteCommonProposalCompleted = async (
 };
 
 const decrementStreamCountForUsersOnCommonDelete = async (commonId: string) => {
-  await db.runTransaction(async (transaction) => {
-    const dbConfig = {
-      type: DbOperationType.Transaction,
-      transaction,
-    } as const;
+  const common = await commonsDb.get(commonId, true);
+  const rootCommon =
+    common.rootCommonId && common.rootCommonId !== common.id
+      ? await commonsDb.get(common.rootCommonId, true)
+      : common;
+  await runManagerTransactionBatch(async (manager) => {
+    const dbConfig: DbOperationConfig = {
+      manager,
+      type: DbOperationType.TransactionManager,
+    };
     const commonMembers = await CommonMembersSubcollectionDb.getMany(
       {
         commonId,
@@ -34,54 +40,12 @@ const decrementStreamCountForUsersOnCommonDelete = async (commonId: string) => {
       true,
       dbConfig
     );
-
-    const membersWithMemberships = await Promise.all(
-      commonMembers.map(async (member) => {
-        const memberships = await getMembershipsWithProjectFeedObject(
-          {
-            member,
-            commonId,
-          },
-          {
-            type: DbOperationType.Transaction,
-            transaction,
-          }
-        );
-
-        return {
-          member,
-          memberships,
-        };
-      })
-    );
-
     await Promise.all(
-      membersWithMemberships.map(async ({ member, memberships }) => {
-        const incrementArgs = Object.entries(
-          member.unreadCountByStream || {}
-        ).reduce(
-          (acc, [streamId, unreadCount]) => {
-            const streamIncrement = unreadCount > 0 ? -1 : 0;
-            return {
-              streamUnreadIncrement:
-                acc.streamUnreadIncrement + streamIncrement,
-              messageUnreadCountIncrementForStreams: {
-                ...acc.messageUnreadCountIncrementForStreams,
-                [streamId]: -1 * unreadCount,
-              },
-            };
-          },
+      commonMembers.map(async (commonMember) => {
+        await recalculateUserCommonCounts(
           {
-            messageUnreadCountIncrementForStreams: {},
-            streamUnreadIncrement: 0,
-          }
-        );
-
-        await executeIncrementMemberStreamsCountsTransaction(
-          {
-            memberships,
-            commonId,
-            ...incrementArgs,
+            common: rootCommon,
+            userId: commonMember.userId,
           },
           dbConfig
         );

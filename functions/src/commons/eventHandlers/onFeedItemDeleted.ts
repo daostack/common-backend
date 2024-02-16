@@ -10,15 +10,13 @@ import {
 import { commonsDb } from "../db/common";
 import { checkForPublicItems } from "../business/checkForPublicItems";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
-import { incrementMemberStreamCounts } from "../business/incrementMemberStreamCounts";
-import { db } from "../../settings";
 import {
   DbOperationConfig,
   DbOperationType,
   runManagerTransaction,
+  runManagerTransactionBatch,
   updateOperation,
 } from "../../util";
-import { isFeedObjectVisibleToMember } from "../business/isFeedObjectVisibleToMember";
 import { commonFeedDb } from "../db/commonFeed";
 import { discussionDb, discussionMessageDb } from "../../discussion/db";
 import { discussionCollection } from "../../discussion/db/discussion/discussionCollection";
@@ -28,6 +26,7 @@ import { proposalsDb } from "../../proposals/db/proposals";
 import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique";
 import { CommonFeedObjectUserUniqueSubcollection } from "../db/CommonFeedObjectUserUnique/CommonFeedObjectUserUniqueSubcollection";
 import { getUserDisplayName } from "../../util/user";
+import { recalculateUserCommonCounts } from "../business/recalculateUserCommonCounts";
 
 export const onFeedItemDeleted = async (
   event: Extract<IEvent, { type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED }>
@@ -45,7 +44,7 @@ export const onFeedItemDeleted = async (
 
   await Promise.all([
     removePinnedFeedItem(commonId, feedItemId),
-    ...(feedObject ? [decrementStreamCounts(commonId, feedObject)] : []),
+    decrementStreamCounts(commonId),
   ]);
 
   await commonsDb.update(
@@ -202,7 +201,7 @@ async function addSystemMessage({
     const userStatuses = await CommonFeedObjectUserUniqueSubcollection(commonId)
       .where("feedObjectId", "==", feedItemId)
       .get();
-    await runManagerTransaction(async (manager) => {
+    await runManagerTransactionBatch(async (manager) => {
       const dbConfig = {
         manager,
         type: DbOperationType.TransactionManager,
@@ -240,16 +239,17 @@ async function removePinnedFeedItem(commonId: string, feedItemId: string) {
   }
 }
 
-async function decrementStreamCounts(
-  commonId: string,
-  commonFeedObject: CommonFeedObject
-) {
-  await db.runTransaction(async (transaction) => {
-    const dbConfig = {
-      transaction,
-      type: DbOperationType.Transaction,
-    } as const;
-
+async function decrementStreamCounts(commonId: string) {
+  const common = await commonsDb.get(commonId, true);
+  const rootCommon =
+    common.rootCommonId && common.rootCommonId !== common.id
+      ? await commonsDb.get(common.rootCommonId, true)
+      : common;
+  await runManagerTransactionBatch(async (manager) => {
+    const dbConfig: DbOperationConfig = {
+      manager,
+      type: DbOperationType.TransactionManager,
+    };
     const commonMembers = await CommonMembersSubcollectionDb.getMany(
       {
         commonId,
@@ -257,24 +257,12 @@ async function decrementStreamCounts(
       true,
       dbConfig
     );
-
     await Promise.all(
-      commonMembers.map(async (member) => {
-        const streamUnreadCount =
-          (member.unreadCountByStream || {})[commonFeedObject.id] || 0;
-        if (!isFeedObjectVisibleToMember(commonFeedObject, member)) {
-          return;
-        }
-
-        const streamIncrement = streamUnreadCount === 1 ? -1 : 0;
-        const messageUnreadCountIncrement = -1 * streamUnreadCount;
-        await incrementMemberStreamCounts(
+      commonMembers.map(async (commonMember) => {
+        await recalculateUserCommonCounts(
           {
-            commonId,
-            member,
-            streamUnreadIncrement: streamIncrement,
-            messageUnreadCountIncrement,
-            commonFeedObjectId: commonFeedObject.id,
+            common: rootCommon,
+            userId: commonMember.userId,
           },
           dbConfig
         );
