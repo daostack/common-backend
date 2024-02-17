@@ -8,7 +8,6 @@ import {
   Common,
   CommonNotionIntegration,
   CreateDiscussionPayload,
-  NotionPage,
   NotionSyncLog,
 } from "../../shared/interfaces";
 import { CommonNotionIntegrationCollection } from "../../commons/db/commonNotionIntegration";
@@ -21,7 +20,7 @@ import {
   updateOperation,
   whereOperation,
 } from "../../util";
-import { getPageFromResponse } from "../utils/notionPage";
+import { NotionPage, getPageFromResponse } from "../utils/notionPage";
 import { commonNotionIntegrationSecretDb } from "../../commons/db/commonNotionIntegrationSecret";
 import { v4 } from "uuid";
 import { governanceDb } from "../../governance/db";
@@ -187,7 +186,7 @@ async function processResponse(
 
         if (!discussionId) {
           const discussion = await createDiscussionFromPage(
-            { notion, common, page: { id: pageId, ...pageData } },
+            { notion, common, page: pageData },
             dbConfig
           );
           discussionId = discussion.id;
@@ -324,9 +323,7 @@ async function createDiscussionFromPage(
     notion,
   }: {
     common: Common;
-    page: Omit<NotionPage, "createdAt" | "updatedAt" | "link"> & {
-      richDescription: any[];
-    };
+    page: NotionPage;
     notion: Client;
   },
   dbConfig: DbOperationConfig
