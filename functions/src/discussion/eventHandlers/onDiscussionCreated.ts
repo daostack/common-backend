@@ -1,7 +1,4 @@
 import { v4 } from "uuid";
-import { commonsDb } from "../../commons/db/common";
-import { governanceDb } from "../../governance/db";
-import { syncDiscussionToNotion } from "../../notion/business/syncDiscussion";
 import { EVENT_TYPES } from "../../shared/enums";
 import {
   Discussion,
@@ -39,22 +36,6 @@ export const onDiscussionCreated = async (
     if (!discussion.predefinedType) {
       await createInitialMessage({ discussion }, dbConfig);
     }
-
-    const [common, governance] = await Promise.all([
-      commonsDb.get(discussion.commonId, false, dbConfig),
-      governanceDb.get({ commonId: discussion.commonId }, false),
-    ]);
-    if (!common?.notion || !governance) return;
-    const firstCircleId = Object.values(governance.circles)[0]?.id;
-    const discussionVisibility =
-      discussion.circleVisibilityByCommon?.[common.id] || [];
-    if (
-      discussionVisibility.length > 0 &&
-      !discussionVisibility.includes(firstCircleId)
-    ) {
-      return;
-    }
-    await syncDiscussionToNotion({ discussion, common }, dbConfig);
   });
 };
 

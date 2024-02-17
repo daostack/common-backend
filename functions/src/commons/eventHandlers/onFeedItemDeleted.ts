@@ -27,6 +27,7 @@ import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique";
 import { CommonFeedObjectUserUniqueSubcollection } from "../db/CommonFeedObjectUserUnique/CommonFeedObjectUserUniqueSubcollection";
 import { getUserDisplayName } from "../../util/user";
 import { recalculateUserCommonCounts } from "../business/recalculateUserCommonCounts";
+import { syncDiscussionToNotion } from "../../notion/business/syncDiscussion";
 
 export const onFeedItemDeleted = async (
   event: Extract<IEvent, { type: EVENT_TYPES.COMMON_FEED_ITEM_DELETED }>
@@ -45,6 +46,7 @@ export const onFeedItemDeleted = async (
   await Promise.all([
     removePinnedFeedItem(commonId, feedItemId),
     decrementStreamCounts(commonId),
+    ...(feedObject ? [deleteNotionPage({ commonId, feedObject })] : []),
   ]);
 
   await commonsDb.update(
@@ -269,4 +271,34 @@ async function decrementStreamCounts(commonId: string) {
       })
     );
   });
+}
+
+async function deleteNotionPage({
+  commonId,
+  feedObject,
+}: {
+  commonId: string;
+  feedObject: CommonFeedObject;
+}) {
+  if (feedObject?.data.type !== FeedObjectTypes.Discussion) {
+    return;
+  }
+  const discussion = await discussionDb.unsafe_getDiscussion(
+    feedObject.data.id,
+    false
+  );
+  const common = await commonsDb.get(commonId, false);
+
+  if (common && discussion?.notionByCommon?.[commonId]?.pageId) {
+    await runManagerTransaction(async (manager) => {
+      const dbConfig: DbOperationConfig = {
+        manager,
+        type: DbOperationType.TransactionManager,
+      };
+      await syncDiscussionToNotion(
+        { common, discussion, feedObject },
+        dbConfig
+      );
+    });
+  }
 }

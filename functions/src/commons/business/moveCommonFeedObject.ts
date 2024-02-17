@@ -1,4 +1,3 @@
-import { FieldValue } from "firebase-admin/firestore";
 import { discussionCollection } from "../../discussion/db/discussion/discussionCollection";
 import {
   ArgumentError,
@@ -67,14 +66,8 @@ export async function moveDiscussionFeedObject(
   };
   delete newCircleVisibilityByCommon[sourceCommonId];
 
-  const newNotionByCommon = {
-    ...discussion.notionByCommon,
-  } as unknown as Record<string, FieldValue>;
-  delete newNotionByCommon[sourceCommonId];
-
   await updateOperation(dbConfig, discussionCollection.doc(discussionId), {
     circleVisibilityByCommon: newCircleVisibilityByCommon,
-    notionByCommon: newNotionByCommon,
   });
 
   const newFeedItem = await createDiscussionCommonFeedObject(

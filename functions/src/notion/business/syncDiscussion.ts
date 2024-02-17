@@ -4,6 +4,7 @@ import { commonNotionIntegrationDb } from "../../commons/db/commonNotionIntegrat
 import { commonNotionIntegrationSecretDb } from "../../commons/db/commonNotionIntegrationSecret";
 import {
   Common,
+  CommonFeedObject,
   Discussion,
   FeedObjectTypes,
   NotionSyncLog,
@@ -17,7 +18,7 @@ import { env } from "../../shared/configs";
 import type { CreatePageParameters } from "@notionhq/client/build/src/api-endpoints";
 import { notionSyncLogDb } from "../db";
 import { v4 } from "uuid";
-import { Timestamp } from "firebase-admin/firestore";
+import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { discussionCollection } from "../../discussion/db/discussion/discussionCollection";
 import { commonFeedDb } from "../../commons/db/commonFeed";
 import { CommonFeedSubcollection } from "../../commons/db/commonFeed/CommonFeedSubcollection";
@@ -30,9 +31,11 @@ export const syncDiscussionToNotion = async (
   {
     discussion,
     common,
+    feedObject,
   }: {
     discussion: Discussion;
     common: Common;
+    feedObject?: CommonFeedObject;
   },
   dbConfig: TransactionManagerOperationConfig
 ) => {
@@ -82,15 +85,17 @@ export const syncDiscussionToNotion = async (
       // do nothing
     }
 
-    let feedObject = await commonFeedDb.get(
-      {
-        commonId,
-        id: discussion.id,
-        type: FeedObjectTypes.Discussion,
-      },
-      false,
-      dbConfig
-    );
+    if (!feedObject) {
+      feedObject = await commonFeedDb.get(
+        {
+          commonId,
+          id: discussion.id,
+          type: FeedObjectTypes.Discussion,
+        },
+        false,
+        dbConfig
+      );
+    }
 
     if (!feedObject) {
       feedObject = (
@@ -133,8 +138,19 @@ export const syncDiscussionToNotion = async (
       await notion.pages.update({
         page_id: syncLog.notionPageId,
         properties,
-        archived: discussion.isDeleted,
+        archived: feedObject.isDeleted,
       });
+      if (feedObject.isDeleted) {
+        await updateOperation(
+          dbConfig,
+          discussionCollection.doc(discussion.id),
+          // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+          //@ts-ignore
+          {
+            [`notionByCommon.${commonId}`]: FieldValue.delete(),
+          }
+        );
+      }
     } else {
       const pageResponse = await notion.pages.create({
         parent: {
