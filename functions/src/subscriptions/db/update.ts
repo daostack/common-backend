@@ -2,6 +2,7 @@ import { Timestamp } from "firebase-admin/firestore";
 
 import { Subscription } from "../../shared/interfaces";
 import { SubscriptionsCollection } from "./SubscriptionsCollection";
+import { DbOperationConfig, DbOperationType, setOperation } from "../../util";
 
 /**
  * Updates subscription in the firestore using .update()
@@ -11,11 +12,14 @@ import { SubscriptionsCollection } from "./SubscriptionsCollection";
  */
 export const updateSubscription = async (
   subscription: Subscription,
-  subscriptionId?: string
+  subscriptionId?: string,
+  dbConfig: DbOperationConfig = { type: DbOperationType.NonAtomic }
 ): Promise<Subscription> => {
   subscription.updatedAt = Timestamp.now();
 
-  await SubscriptionsCollection.doc(subscriptionId || subscription.id).set(
+  await setOperation(
+    dbConfig,
+    SubscriptionsCollection.doc(subscriptionId || subscription.id),
     subscription,
     { merge: true }
   );
