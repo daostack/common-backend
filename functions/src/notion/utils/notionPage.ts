@@ -5,8 +5,8 @@ import {
   richTextToCommonRichText,
   richTextToPlainText,
 } from "./notionRichText";
-import type { BaseEntity, NotionPage } from "../../shared/interfaces";
 import { pagePropertiesSchema } from "../business/validateDatabaseProperties";
+import omit from "lodash/omit";
 
 export async function getPageFromResponse(result: PageObjectResponse) {
   const validProperties = await pagePropertiesSchema.validate(
@@ -16,9 +16,8 @@ export async function getPageFromResponse(result: PageObjectResponse) {
   const description = richTextToPlainText(
     validProperties.Description.rich_text
   );
-  const pageData: Omit<NotionPage, keyof BaseEntity> & {
-    richDescription: any[];
-  } = {
+  const pageData = {
+    id: result.id,
     lastEditedTime: Timestamp.fromDate(new Date(result.last_edited_time)),
     createdTime: Timestamp.fromDate(new Date(result.created_time)),
     archived: result.archived,
@@ -44,7 +43,17 @@ export async function getPageFromResponse(result: PageObjectResponse) {
     },
     url: result.url,
     userId: result.created_by.id,
+    properties: omit(result.properties, [
+      "Title",
+      "Description",
+      "Common",
+      "Created at",
+      "Created by",
+      "ID",
+    ]),
   };
 
   return pageData;
 }
+
+export type NotionPage = Awaited<ReturnType<typeof getPageFromResponse>>;
