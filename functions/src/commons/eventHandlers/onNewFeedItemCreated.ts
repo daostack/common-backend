@@ -22,6 +22,7 @@ import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique";
 import { canAddFeedItemToInbox } from "../business/canAddFeedItemToInbox";
 import { syncDiscussionToNotion } from "../../notion/business/syncDiscussion";
 import { discussionDb } from "../../discussion/db";
+import { governanceDb } from "../../governance/db";
 
 export const onNewFeedItemCreated = async (
   event: Extract<IEvent, { type: EVENT_TYPES.NEW_FEED_ITEM_CREATED }>
@@ -140,11 +141,21 @@ async function syncToNotion({
       manager,
       type: DbOperationType.TransactionManager,
     } as const;
-    const [discussion, common] = await Promise.all([
+    const [discussion, common, governance] = await Promise.all([
       discussionDb.getDiscussion(feedItem.data.id, false),
       commonsDb.get(commonId, false, dbConfig),
+      governanceDb.get({ commonId }, false),
     ]);
-    if (!discussion || !common) return;
+    if (!discussion || !common?.notion || !governance) return;
+    const firstCircleId = Object.values(governance.circles)[0]?.id;
+    const discussionVisibility =
+      discussion.circleVisibilityByCommon?.[common.id] || [];
+    if (
+      discussionVisibility.length > 0 &&
+      !discussionVisibility.includes(firstCircleId)
+    ) {
+      return;
+    }
     await syncDiscussionToNotion({ discussion, common }, dbConfig);
   });
 }

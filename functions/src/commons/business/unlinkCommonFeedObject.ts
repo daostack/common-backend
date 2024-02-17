@@ -23,7 +23,6 @@ export async function unlinkDiscussionFeedObject(
     dbConfig,
     discussionCollection.doc(feedObject.data.id),
     {
-      [`notionByCommon.${commonId}`]: FieldValue.delete(),
       linkedCommonIds: FieldValue.arrayRemove(commonId),
     }
   );

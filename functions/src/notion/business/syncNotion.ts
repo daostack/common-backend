@@ -178,15 +178,6 @@ async function processResponse(
                 },
                 dbConfig
               );
-              await updateOperation(
-                dbConfig,
-                discussionCollection.doc(discussion.id),
-                // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-                //@ts-ignore
-                {
-                  [`notionByCommon.${commonId}.pageId`]: pageId,
-                }
-              );
               discussionId = discussion.id;
             } catch (err) {
               // Ignore
