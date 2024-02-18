@@ -1,6 +1,9 @@
-interface RichTextChild {
+export interface RichTextChild {
   type?: string;
   text?: string;
+  bold?: boolean;
+  url?: string;
+  userId?: string;
   emoji?: string;
   children?: RichTextChild[];
   displayName?: string;

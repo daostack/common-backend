@@ -3,6 +3,11 @@ import { updateSubscription } from "../db/update";
 import { CommonError } from "../../util/errors";
 import { Payment, Subscription } from "../../shared/interfaces";
 import { SUBSCRIPTION_STATUS } from "../../shared/enums";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  runManagerTransactionBatch,
+} from "../../util";
 
 /**
  * Handles update for the subscription document on payment failure
@@ -32,7 +37,13 @@ export const handleFailedSubscriptionPayment = async (
     // If there are more than 3 failed payment cancel
     // the subscription (so on the 4th attempt)
     if (subscription.paymentFailures.length > 3) {
-      await revokeMembership(subscription);
+      await runManagerTransactionBatch(async (manager) => {
+        const dbConfig: DbOperationConfig = {
+          type: DbOperationType.TransactionManager,
+          manager,
+        };
+        await revokeMembership(subscription, dbConfig);
+      });
     }
   } else {
     throw new CommonError(`
