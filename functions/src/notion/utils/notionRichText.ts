@@ -18,12 +18,12 @@ export function richTextToPlainText(richText: Array<RichTextItemResponse>) {
 export function richTextToCommonRichText(
   richText: Array<RichTextItemResponse>
 ): CommonRichText[] {
-  return richText.reduce((acc, item) => {
+  return richText.reduce((acc, item, index) => {
     let currentNode: CommonRichText;
     if (acc.length > 0) {
       currentNode = acc[acc.length - 1];
     } else {
-      currentNode = { children: [] };
+      currentNode = { type: "paragraph", children: [] };
       acc.push(currentNode);
     }
 
@@ -45,7 +45,6 @@ export function richTextToCommonRichText(
           url,
           children: [
             {
-              type: "text",
               text: textContent,
               ...(item.annotations.bold && { bold: true }),
             },
@@ -53,21 +52,20 @@ export function richTextToCommonRichText(
         });
       } else {
         currentNode.children.push({
-          type: "text",
           text: textContent,
           ...(item.annotations.bold && { bold: true }),
         });
       }
     } else {
       currentNode.children.push({
-        type: "text",
         text: textContent,
         ...(item.annotations.bold && { bold: true }),
       });
     }
 
     if (textEndsInLineBreak) {
-      acc.push({ children: [] });
+      const newChildren = index === richText.length - 1 ? [{ text: "" }] : [];
+      acc.push({ type: "paragraph", children: newChildren });
     }
 
     return acc;
@@ -103,7 +101,7 @@ function commonRichTextToRichTextHelper(
           link: parent.node.url ? { url: parent.node.url } : null,
         },
       });
-    } else if (richText.type === "text") {
+    } else if (!richText.type && richText.text) {
       let textContent = richText.text || "";
       if (shouldAddLineBreak) {
         textContent = `${textContent}\n`;
@@ -142,17 +140,3 @@ function commonRichTextToRichTextHelper(
 
   return acc;
 }
-// [
-//   { children: [{ type: "text", text: "Line 1\\nLine 2\\nLine 3\\n" }] },
-//   {
-//     children: [
-//       {
-//         type: "link",
-//         url: "https://common.io/inbox",
-//         children: [{ type: "text", text: "https://common.io/inbox" }],
-//       },
-//       { type: "text", text: " \\n\\nLine 4 " },
-//       { type: "text", text: "Bold", bold: true },
-//     ],
-//   },
-// ];
