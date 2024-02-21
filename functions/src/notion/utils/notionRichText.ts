@@ -88,7 +88,9 @@ function commonRichTextToRichTextHelper(
   richTextChilds.forEach((richText, i) => {
     const isLast = i === richTextChilds.length - 1;
     const shouldAddLineBreak =
-      (!parent || (parent.level === 1 && !parent?.last)) && isLast;
+      (!parent && !isLast) ||
+      (parent && parent.level === 1 && !parent.last && !isLast);
+    let handledChildren = false;
     if (parent?.node.type === "link") {
       let textContent = richText.text || "";
       if (shouldAddLineBreak) {
@@ -118,8 +120,9 @@ function commonRichTextToRichTextHelper(
           text: { content: textContent },
         });
       }
-    } else if (richText.type && richText.type !== "link") {
+    } else if (richText.type && ["link", "paragraph"].includes(richText.type)) {
       let textContent = commonRichTextToPlainText([richText]);
+      handledChildren = true;
       if (shouldAddLineBreak) {
         textContent = `${textContent}\n`;
       }
@@ -129,7 +132,7 @@ function commonRichTextToRichTextHelper(
       });
     }
 
-    if (richText.children) {
+    if (richText.children && !handledChildren) {
       commonRichTextToRichTextHelper(richText.children, acc, {
         node: richText,
         level: parent ? parent.level + 1 : 1,
