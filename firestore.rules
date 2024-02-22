@@ -37,6 +37,10 @@ service cloud.firestore {
     match /users/{userId}/inbox/{inboxItemId} {
       allow read: if request.auth.uid == userId;
     }
+
+    match /userFeatureFlags/{userId} {
+      allow read: if request.auth.uid == userId;
+    }
     
     match /discussion/{discussionId} {
     	allow read;
