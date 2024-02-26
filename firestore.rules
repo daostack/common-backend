@@ -37,12 +37,24 @@ service cloud.firestore {
     match /users/{userId}/inbox/{inboxItemId} {
       allow read: if request.auth.uid == userId;
     }
+
+    match /userFeatureFlags/{userId} {
+      allow read: if request.auth.uid == userId;
+    }
+
+    match /featureFlags/{document=**} {
+      allow read;
+    }
     
     match /discussion/{discussionId} {
     	allow read;
     }
     
     match /discussionMessage/{messageId} {
+    	allow read;
+    }
+
+    match /discussionMessage/{messageId}/reaction/{document=**} {
     	allow read;
     }
     
@@ -78,6 +90,10 @@ service cloud.firestore {
     }
 
     match /chatChannel/{chatChannelId}/chatMessages/{chatMessageId} {
+      allow read: if request.auth != null && request.auth.uid in get(/databases/$(database)/documents/chatChannel/$(chatChannelId)).data.participants;
+    }
+
+    match /chatChannel/{chatChannelId}/chatMessages/{chatMessageId}/reaction/{document=**} {
       allow read: if request.auth != null && request.auth.uid in get(/databases/$(database)/documents/chatChannel/$(chatChannelId)).data.participants;
     }
 
