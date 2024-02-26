@@ -42,7 +42,7 @@ service cloud.firestore {
       allow read: if request.auth.uid == userId;
     }
 
-    match /featureFlags {
+    match /featureFlags/{document=**} {
       allow read;
     }
     
