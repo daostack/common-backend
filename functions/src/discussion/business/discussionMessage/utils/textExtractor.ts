@@ -3,6 +3,7 @@ export interface RichTextChild {
   text?: string;
   bold?: boolean;
   url?: string;
+  userId?: string;
   emoji?: string;
   children?: RichTextChild[];
   displayName?: string;

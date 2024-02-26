@@ -116,7 +116,7 @@ type StreamMovedInternalSystemMessage = BaseSystemDiscussionMessage & {
     targetCommonId: string;
     sourceFeedObjectId: string;
     targetFeedObjectId: string;
-    userId: string;
+    userId: string | undefined;
   };
 };
 
@@ -129,7 +129,7 @@ type StreamMovedSourceSystemMessage = BaseSystemDiscussionMessage & {
     sourceFeedObjectId: string;
     targetFeedObjectId: string;
     feedItemDataId: string;
-    userId: string;
+    userId: string | undefined;
   };
 };
 
@@ -142,7 +142,7 @@ type StreamMovedTargetSystemMessage = BaseSystemDiscussionMessage & {
     feedItemDataId: string;
     sourceFeedObjectId: string;
     targetFeedObjectId: string;
-    userId: string;
+    userId: string | undefined;
   };
 };
 

@@ -1,4 +1,5 @@
 import {
+  DbOperationConfig,
   DbOperationType,
   createEvent,
   genericWhere,
@@ -24,6 +25,7 @@ import {
 } from "../business/checkLeaveCommonErrors";
 import { getAllSubCommonIdsByCommonId } from "../business/getAllSubcommonsByCommonId";
 import { unfollowByCommonIds } from "../business/unfollowByCommonIds";
+import { Common } from "../../shared/interfaces";
 
 /**
  * Leave the common
@@ -35,20 +37,53 @@ import { unfollowByCommonIds } from "../business/unfollowByCommonIds";
 export const leave = async (payload: LeaveCommonPayload) => {
   const { userId, commonId } = payload;
 
-  const common = await commonsDb.get(commonId, true);
+  const [common, subcommonIds] = await Promise.all([
+    commonsDb.get(commonId, true),
+    getAllSubCommonIdsByCommonId(commonId),
+  ]);
 
-  const leaveCommonErrors = new Set(
-    await checkLeaveCommonErrors(commonId, userId)
+  await Promise.all(
+    [common.id, ...subcommonIds].map(async (commonIdToCheck) => {
+      const leaveCommonErrors = new Set(
+        await checkLeaveCommonErrors(commonIdToCheck, userId)
+      );
+
+      if (leaveCommonErrors.has(LEAVE_COMMON_ERRORS.LAST_IN_CRITICAL_CIRCLE)) {
+        throw new CommonError(
+          `${LEAVE_COMMON_ERRORS.LAST_IN_CRITICAL_CIRCLE} in common ${commonIdToCheck}`
+        );
+      }
+
+      if (leaveCommonErrors.has(LEAVE_COMMON_ERRORS.LAST_MEMBER)) {
+        throw new CommonError(
+          `${LEAVE_COMMON_ERRORS.LAST_MEMBER} in common ${commonIdToCheck}`
+        );
+      }
+    })
   );
 
-  if (leaveCommonErrors.has(LEAVE_COMMON_ERRORS.LAST_IN_CRITICAL_CIRCLE)) {
-    throw new CommonError(LEAVE_COMMON_ERRORS.LAST_IN_CRITICAL_CIRCLE);
-  }
+  await Promise.all([
+    leaveCommon({ common, userId }),
+    ...subcommonIds.map(async (subcommonId) => {
+      const subcommon = await commonsDb.get(subcommonId, false);
+      if (!subcommon) {
+        return;
+      }
+      await leaveCommon({ common: subcommon, userId });
+    }),
+  ]);
 
-  if (leaveCommonErrors.has(LEAVE_COMMON_ERRORS.LAST_MEMBER)) {
-    throw new CommonError(LEAVE_COMMON_ERRORS.LAST_MEMBER);
-  }
+  return true;
+};
 
+async function leaveCommon({
+  common,
+  userId,
+}: {
+  common: Common;
+  userId: string;
+}) {
+  const commonId = common.id;
   const userSubs = await genericWhere(SubscriptionsCollection, {
     userId,
     commonId,
@@ -77,39 +112,53 @@ export const leave = async (payload: LeaveCommonPayload) => {
     })),
   ];
 
-  await Promise.all(
-    activeProposals.map(async (proposal) => {
-      await proposalsDb.update(proposal.id, {
-        state: PROPOSAL_STATE.RETRACTED,
-      });
-    })
-  );
+  await runManagerTransaction(async (manager) => {
+    const dbConfig: DbOperationConfig = {
+      manager,
+      type: DbOperationType.TransactionManager,
+    };
+    await Promise.all(
+      activeProposals.map(async (proposal) => {
+        await proposalsDb.update(
+          proposal.id,
+          {
+            state: PROPOSAL_STATE.RETRACTED,
+          },
+          dbConfig
+        );
+      })
+    );
 
-  for await (const sub of userSubs) {
-    await cancelSubscription(sub, SUBSCRIPTION_STATUS.CanceledByUser);
-  }
+    let isMembershipRevoked = false;
+    for await (const sub of userSubs) {
+      ({ isMembershipRevoked } = await cancelSubscription(
+        sub,
+        SUBSCRIPTION_STATUS.CanceledByUser,
+        dbConfig
+      ));
+    }
 
-  const subcommonIds = await getAllSubCommonIdsByCommonId(commonId);
-
-  if (subcommonIds?.length) {
     await runManagerTransaction(async (manager) => {
       const dbConfig = {
         manager,
         type: DbOperationType.TransactionManager,
       } as const;
-      await unfollowByCommonIds(userId, subcommonIds, dbConfig);
+      await unfollowByCommonIds(userId, [commonId], dbConfig);
     });
-  }
 
-  // remove member from common
-  await removeCommonMember(common, userId);
+    if (!isMembershipRevoked) {
+      // remove member from common
+      await removeCommonMember(common, userId, dbConfig);
+    }
 
-  // fire the event
-  await createEvent({
-    userId,
-    objectId: commonId,
-    type: EVENT_TYPES.USER_LEFT_COMMON,
+    // fire the event
+    await createEvent(
+      {
+        userId,
+        objectId: commonId,
+        type: EVENT_TYPES.USER_LEFT_COMMON,
+      },
+      dbConfig
+    );
   });
-
-  return true;
-};
+}
