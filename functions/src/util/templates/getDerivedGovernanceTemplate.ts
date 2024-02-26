@@ -38,7 +38,10 @@ export const getDerivedGovernanceTemplate = async (
       );
       const inheritCircle =
         circle.inheritFrom && inheritGovernance
-          ? findGovCircleWithIndex(inheritGovernance.circles, circle.circleId)
+          ? findGovCircleWithIndex(
+              inheritGovernance.circles,
+              circle.inheritFrom.circleId
+            )
           : undefined;
 
       return {

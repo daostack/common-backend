@@ -57,11 +57,9 @@ async function addParentMembers(
     true,
     dbConfig
   );
-  logger.info("Running addParentMembers");
   const parentCommonMembers = (
     await CommonMembersSubcollection(parentCommon.id).get()
   ).docs.map((mod) => mod.data());
-  logger.info("parentCommonMembers", parentCommonMembers);
 
   const parentCommonUserIds = [
     ...new Set(parentCommonMembers.map((member) => member.userId)),
