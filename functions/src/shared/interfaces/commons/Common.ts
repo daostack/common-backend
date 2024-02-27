@@ -102,6 +102,8 @@ export interface Common extends BaseEntity {
 
   spaceType: "database" | "regular";
 
+  listVisibility?: "members" | "public";
+
   notion?: {
     databaseId: string;
     title: string;
