@@ -28,21 +28,10 @@ export const createSubcommonAction = async (
     CommonMembersSubcollectionDb.get({ commonId, userId }, true, dbConfig),
   ]);
 
-  let lowestHierarchyTier: number;
-
-  Object.values(governance.circles).find((circle) => {
-    if (circle.hierarchy === null) return false;
-    if (isNaN(lowestHierarchyTier))
-      lowestHierarchyTier = circle.hierarchy?.tier;
-    else {
-      if (circle.hierarchy?.tier < lowestHierarchyTier)
-        lowestHierarchyTier = circle.hierarchy?.tier;
-    }
-  });
-
   const governanceTemplate = await getDerivedGovernanceTemplate(
     permissionGovernance,
-    circlesConfig
+    circlesConfig,
+    { memberAdmittanceOptions: subcommonDefinition.memberAdmittanceOptions }
   );
 
   const [circleProjectSubcommon, circleProjectGovernance] =

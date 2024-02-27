@@ -15,6 +15,7 @@ export const createSubcommonActionArgs = object({
       "gallery",
       "tags",
       "spaceType",
+      "memberAdmittanceOptions",
     ])
     .concat(
       object({
