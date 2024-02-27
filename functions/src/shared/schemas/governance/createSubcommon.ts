@@ -9,6 +9,7 @@ export const createSubcommonActionArgs = object({
       "byline",
       "image",
       "description",
+      "listVisibility",
       "links",
       "video",
       "gallery",
