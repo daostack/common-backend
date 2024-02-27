@@ -14,6 +14,7 @@ export const createProjectActionArgs = object({
       "gallery",
       "tags",
       "spaceType",
+      "listVisibility",
     ])
     .concat(
       object({
