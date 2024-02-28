@@ -123,12 +123,8 @@ async function aggregateMemberCountUpdates(
     await Promise.all(
       node.feedObjects.map(async (feedObject) => {
         let unreadCount: number;
-
         if (feedObject.status?.seenOnce) {
           unreadCount = feedObject.status.count;
-          if (feedObject.item.id === "66d53e1f-c14b-4927-a2cd-77655c650749") {
-            console.log({ status: feedObject.status });
-          }
         } else {
           let createdAt: Timestamp;
           if (
@@ -155,16 +151,6 @@ async function aggregateMemberCountUpdates(
             .then((snapshot) => {
               return snapshot.data().count;
             });
-          if (feedObject.item.id === "66d53e1f-c14b-4927-a2cd-77655c650749") {
-            console.log({
-              createdAtSource:
-                feedObject.item.createdAt.toMillis() >
-                member.joinedAt.toMillis()
-                  ? "feedObject"
-                  : "memberJoin",
-              messagesCountSinceJoin,
-            });
-          }
           unreadCount = messagesCountSinceJoin;
         }
         const streamUnreadIncrement =
@@ -274,7 +260,7 @@ async function createCommonTreeInternal(
   }
   seenCommonIds.add(commonId);
 
-  const feedObjectsPromises = whereOperation(
+  const feedObjectsPromise = whereOperation(
     dbConfig,
     CommonFeedSubcollection(commonId).where("isDeleted", "==", false)
   ).then(async (snap) => {
@@ -307,7 +293,7 @@ async function createCommonTreeInternal(
       if (!member) {
         return;
       }
-      return feedObjectsPromises.then((feedObjects) => {
+      return feedObjectsPromise.then((feedObjects) => {
         // Set feed objects
         mutableStruct.feedObjects = feedObjects.filter((feedObject) => {
           if (!isFeedObjectVisibleToMember(feedObject.item, member)) {
@@ -352,6 +338,7 @@ async function createCommonTreeInternal(
           })
         );
       }),
+    feedObjectsPromise,
   ];
 
   await Promise.all(promises);
