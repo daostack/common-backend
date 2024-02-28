@@ -18,7 +18,6 @@ export const deleteChatMessageReaction = async (
       await chatService.deleteChatMessageReaction({
         channelId: payload.chatChannelId,
         messageId: payload.chatMessageId,
-        emoji: payload.emoji,
         userId: req.user.uid,
       });
     },

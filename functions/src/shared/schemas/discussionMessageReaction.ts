@@ -7,7 +7,5 @@ export const createDiscussionMessageReactionScheme = object({
 });
 
 export const deleteDiscussionMessageReactionScheme = object({
-  emoji: string().required(),
-
   discussionMessageId: string().required(),
 });
