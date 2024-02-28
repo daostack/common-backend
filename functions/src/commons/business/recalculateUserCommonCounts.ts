@@ -274,7 +274,7 @@ async function createCommonTreeInternal(
   }
   seenCommonIds.add(commonId);
 
-  const feedObjectsPromises = whereOperation(
+  const feedObjectsPromise = whereOperation(
     dbConfig,
     CommonFeedSubcollection(commonId).where("isDeleted", "==", false)
   ).then(async (snap) => {
@@ -307,7 +307,7 @@ async function createCommonTreeInternal(
       if (!member) {
         return;
       }
-      return feedObjectsPromises.then((feedObjects) => {
+      return feedObjectsPromise.then((feedObjects) => {
         // Set feed objects
         mutableStruct.feedObjects = feedObjects.filter((feedObject) => {
           if (!isFeedObjectVisibleToMember(feedObject.item, member)) {
@@ -352,6 +352,7 @@ async function createCommonTreeInternal(
           })
         );
       }),
+    feedObjectsPromise,
   ];
 
   await Promise.all(promises);
