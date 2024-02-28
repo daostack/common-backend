@@ -17,7 +17,7 @@ export async function createDiscussionMessageReactionService(args: {
   emoji: string;
 }) {
   const { messageId, emoji, userId } = args;
-  const reactionId = getMessageReactionId({ emoji, userId });
+  const reactionId = getMessageReactionId({ userId });
   await db.runTransaction(async (transaction) => {
     const dbConfig: DbOperationConfig = {
       type: DbOperationType.Transaction,
@@ -34,8 +34,13 @@ export async function createDiscussionMessageReactionService(args: {
       dbConfig
     );
     const reactionCounts = message.reactionCounts || {};
+
+    // If the user has already reacted with the same emoji, replace the reaction
     if (reaction) {
-      return;
+      reactionCounts[reaction.emoji] = Math.max(
+        (reactionCounts[reaction.emoji] || 0) - 1,
+        0
+      );
     }
 
     // Increment the reaction count
@@ -61,10 +66,9 @@ export async function createDiscussionMessageReactionService(args: {
 export async function deleteDiscussionMessageReactionService(args: {
   messageId: string;
   userId: string;
-  emoji: string;
 }) {
-  const { messageId, emoji, userId } = args;
-  const reactionId = getMessageReactionId({ emoji, userId });
+  const { messageId, userId } = args;
+  const reactionId = getMessageReactionId({ userId });
   await db.runTransaction(async (transaction) => {
     const dbConfig: DbOperationConfig = {
       type: DbOperationType.Transaction,
@@ -86,6 +90,7 @@ export async function deleteDiscussionMessageReactionService(args: {
     }
 
     // Decrement the reaction count
+    const { emoji } = reaction;
     const newCount = Math.max((reactionCounts[emoji] || 0) - 1, 0);
     if (newCount === 0) {
       delete reactionCounts[emoji];

@@ -19,7 +19,6 @@ export const deleteDiscussionMessageReaction = async (
       );
       await deleteDiscussionMessageReactionService({
         messageId: payload.discussionMessageId,
-        emoji: payload.emoji,
         userId: req.user.uid,
       });
     },
