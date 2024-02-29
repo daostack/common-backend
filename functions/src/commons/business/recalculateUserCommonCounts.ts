@@ -293,9 +293,16 @@ async function createCommonTreeInternal(
       if (!member) {
         return;
       }
+      const validFeedObjectTypes = [
+        FeedObjectTypes.Discussion,
+        FeedObjectTypes.Proposal,
+      ];
       return feedObjectsPromise.then((feedObjects) => {
         // Set feed objects
         mutableStruct.feedObjects = feedObjects.filter((feedObject) => {
+          if (!validFeedObjectTypes.includes(feedObject.item.data.type)) {
+            return false;
+          }
           if (!isFeedObjectVisibleToMember(feedObject.item, member)) {
             return false;
           }
