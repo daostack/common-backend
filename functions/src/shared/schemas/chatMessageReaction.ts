@@ -7,7 +7,6 @@ export const createChatMessageReactionScheme = object({
 });
 
 export const deleteChatMessageReactionScheme = object({
-  emoji: string().required(),
   chatChannelId: string().required(),
   chatMessageId: string().required(),
 });

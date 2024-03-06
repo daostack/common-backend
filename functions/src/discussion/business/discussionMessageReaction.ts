@@ -1,9 +1,3 @@
-export function getMessageReactionId({
-  userId,
-  emoji,
-}: {
-  userId: string;
-  emoji: string;
-}) {
-  return `${emoji}_${userId}`;
+export function getMessageReactionId({ userId }: { userId: string }) {
+  return userId;
 }

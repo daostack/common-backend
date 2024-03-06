@@ -81,14 +81,10 @@ export const requestToJoinCreated = {
     }
 
     emailsToSend.push({
-      dest: userData.email
-        ? { type: "users", users: [userData] }
-        : { type: "emails", emails: [env.mail.sender] },
+      dest: { type: "emails", emails: [env.mail.sender] },
       bcc: {
         type: "emails",
-        emails: userData.email
-          ? [...bccRecepients, env.mail.sender]
-          : bccRecepients,
+        emails: bccRecepients,
       },
       templateId: EMAIL_TEMPLATE_IDS.REQUEST_TO_JOIN_SUBMITTED_USER_EN,
       dynamicTemplateData: {
