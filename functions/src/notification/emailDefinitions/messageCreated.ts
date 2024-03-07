@@ -164,7 +164,11 @@ export const messageCreated = {
       });
     }
 
-    if (discussionOwner?.email && !usedAddresses.has(discussionOwner?.email)) {
+    if (
+      discussionOwner?.email &&
+      (!sender || sender.uid !== discussionOwner.uid) &&
+      !usedAddresses.has(discussionOwner?.email)
+    ) {
       usedAddresses.add(discussionOwner.email);
 
       emailsToSend.push({

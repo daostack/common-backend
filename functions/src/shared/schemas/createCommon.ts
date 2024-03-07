@@ -29,6 +29,8 @@ export const createCommonDataValidationScheme = object({
 
   useTemplate: boolean().required(),
 
+  listVisibility: string().oneOf(["public", "members"]).default("members"),
+
   unstructuredRules: array().of(unstructuredRule).max(32).default([]),
 
   memberAdmittanceOptions: object({

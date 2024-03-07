@@ -120,8 +120,17 @@ async function aggregateMemberCountUpdates(
 
   const member = node.member;
   if (member) {
+    const validFeedObjectTypes = [
+      FeedObjectTypes.Discussion,
+      FeedObjectTypes.Proposal,
+    ];
+
     await Promise.all(
       node.feedObjects.map(async (feedObject) => {
+        if (!validFeedObjectTypes.includes(feedObject.item.data.type)) {
+          return;
+        }
+
         let unreadCount: number;
         if (feedObject.status?.seenOnce) {
           unreadCount = feedObject.status.count;
@@ -293,6 +302,7 @@ async function createCommonTreeInternal(
       if (!member) {
         return;
       }
+
       return feedObjectsPromise.then((feedObjects) => {
         // Set feed objects
         mutableStruct.feedObjects = feedObjects.filter((feedObject) => {
