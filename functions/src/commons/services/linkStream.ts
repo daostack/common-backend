@@ -1,6 +1,6 @@
 import { governanceDb } from "../../governance/db";
 import { ACTIONS } from "../../shared/enums";
-import { CIRCLE_TYPES, FeedObjectTypes } from "../../shared/interfaces";
+import { FeedObjectTypes } from "../../shared/interfaces";
 import { LinkStreamPayload } from "../../shared/types";
 import { hasPermission } from "../../users/business";
 import { CommonError, TransactionManagerOperationConfig } from "../../util";
@@ -20,8 +20,6 @@ export const linkStream = async (
     feedObject,
     sourceCommon,
     targetCommon,
-    sourceCommonParentGovernance,
-    targetCommonParentGovernance,
     sourceCommonGovernance,
     targetCommonGovernance,
     sourceCommonMember,
@@ -30,22 +28,6 @@ export const linkStream = async (
     commonFeedDb.getByObjectId(feedObjectId, sourceCommonId, true, dbConfig),
     sourceCommonPromise,
     targetCommonPromise,
-    sourceCommonPromise.then((common) => {
-      if (!common.directParent) return null;
-      return governanceDb.get(
-        { commonId: common.directParent.commonId },
-        true,
-        dbConfig
-      );
-    }),
-    targetCommonPromise.then((common) => {
-      if (!common.directParent) return null;
-      return governanceDb.get(
-        { commonId: common.directParent.commonId },
-        true,
-        dbConfig
-      );
-    }),
     governanceDb.get({ commonId: sourceCommonId }, true, dbConfig),
     governanceDb.get({ commonId: targetCommonId }, true, dbConfig),
     CommonMembersSubcollectionDb.get(
@@ -60,20 +42,6 @@ export const linkStream = async (
     ),
   ]);
 
-  const sourceCommonProjectCircle = Object.values(
-    sourceCommonParentGovernance?.circles || {}
-  ).find(
-    (circle) =>
-      circle.type === CIRCLE_TYPES.project &&
-      circle.id === sourceCommon.directParent?.circleId
-  );
-  const targetCommonProjectCircle = Object.values(
-    targetCommonParentGovernance?.circles || {}
-  ).find(
-    (circle) =>
-      circle.type === CIRCLE_TYPES.project &&
-      circle.id === targetCommon.directParent?.circleId
-  );
   const isSourceCommonRoot = sourceCommon.directParent === null;
   const isTargetCommonRoot = targetCommon.directParent === null;
   const projectsInSameRootCommon = Boolean(
@@ -107,21 +75,31 @@ export const linkStream = async (
   if (isAllowed && feedObject.circleVisibility.length === 0) {
     // If the feed object is visible to all circles, then it is allowed to link
     isAllowed = true;
-  } else if (
+  }
+  //  else if (
+  //   isAllowed &&
+  //   feedObject.circleVisibility.length === 1 &&
+  //   feedObject.circleVisibility[0] &&
+  //   feedObject.circleVisibility[0] === sourceCommonGovernance.circles[0]?.id &&
+  //   ((projectsInSameRootCommon &&
+  //     sourceCommonProjectCircle?.autoJoin &&
+  //     targetCommonProjectCircle?.autoJoin) ||
+  //     (isSourceCommonRoot &&
+  //       targetCommon.rootCommonId === sourceCommon.id &&
+  //       targetCommonProjectCircle?.autoJoin) ||
+  //     (isTargetCommonRoot &&
+  //       sourceCommon.rootCommonId === targetCommon.id &&
+  //       sourceCommonProjectCircle?.autoJoin))
+  // )
+  else if (
     isAllowed &&
     !(isSourceCommonRoot && isTargetCommonRoot) &&
     feedObject.circleVisibility.length === 1 &&
     feedObject.circleVisibility[0] &&
     feedObject.circleVisibility[0] === sourceCommonGovernance.circles[0]?.id &&
-    ((projectsInSameRootCommon &&
-      sourceCommonProjectCircle?.autoJoin &&
-      targetCommonProjectCircle?.autoJoin) ||
-      (isSourceCommonRoot &&
-        targetCommon.rootCommonId === sourceCommon.id &&
-        targetCommonProjectCircle?.autoJoin) ||
-      (isTargetCommonRoot &&
-        sourceCommon.rootCommonId === targetCommon.id &&
-        sourceCommonProjectCircle?.autoJoin))
+    (projectsInSameRootCommon ||
+      (isSourceCommonRoot && targetCommon.rootCommonId === sourceCommon.id) ||
+      (isTargetCommonRoot && sourceCommon.rootCommonId === targetCommon.id))
   ) {
     /**
      * It is allowed to link if:

@@ -1,17 +1,16 @@
 import { isNil } from "lodash";
 import { discussionCollection } from "../../discussion/db/discussion/discussionCollection";
 import { DISCUSSION_PREDEFINED_TYPES, EVENT_TYPES } from "../../shared/enums";
-import { CommonMember, Governance, IEvent } from "../../shared/interfaces";
+import { IEvent } from "../../shared/interfaces";
 import { feedItemFollowsDb } from "../../users/db/feedItemFollows";
 import { commonFeedDb } from "../db/commonFeed";
 import { inboxItemDb } from "../../users/db/inbox";
-import { createSystemMessagesOnCommonMemberAdded } from "../business/createSystemMessagesOnCommonMemberAdded";
-import { autoJoinChildrenCircles } from "../business/autoJoinChildrenCircles";
-import { commonsDb } from "../db/common";
+import { autoJoinCircles } from "../business/autoJoinCircles";
 import { governanceDb } from "../../governance/db";
 import {
   AlreadyExistsError,
   DbOperationType,
+  isDefined,
   runManagerTransaction,
 } from "../../util";
 import { follow } from "../services/follow";
@@ -19,6 +18,9 @@ import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { extractFeedItemDataForInbox } from "../../users/business/feedItemInbox";
 import { commonFeedObjectUserUniqueDb } from "../db/CommonFeedObjectUserUnique";
 import { canAddFeedItemToInbox } from "../business/canAddFeedItemToInbox";
+import { CommonsCollection } from "../db/common/CommonsCollection";
+import { canAutoJoinCircle } from "../business/canAutoJoinCircle";
+import { addCommonMember } from "../business";
 
 export const onCommonMemberAdded = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.COMMON_MEMBER_ADDED }
@@ -27,29 +29,15 @@ export const onCommonMemberAdded = async (
 
   if (isNil(commonId) || isNil(userId)) return;
 
-  const [common, governance, commonMember] = await Promise.all([
-    commonsDb.get(commonId, true),
-    governanceDb.get({ commonId }, true),
-    CommonMembersSubcollectionDb.get({ commonId, userId }, true),
-  ]);
-  const commonCircle = common?.directParent
-    ? Object.values(
-        (
-          await governanceDb.get(
-            { commonId: common.directParent.commonId },
-            true
-          )
-        ).circles
-      ).find((circle) => circle.id === common.directParent?.circleId)
-    : undefined;
-
   const results = await Promise.allSettled([
     followGeneralDiscussion(commonId, userId),
-    followAndJoinCircles({ commonId, commonMember, governance, userId }),
-    ...(!commonCircle?.autoJoin
-      ? [createSystemMessagesOnCommonMemberAdded(commonId, userId)]
-      : []),
+    followAndJoinCircles({ commonId, userId }),
   ]);
+
+  await autoJoinProjects({
+    commonId,
+    userId,
+  });
 
   const errors = results.filter((result) => result.status === "rejected");
   if (errors.length > 0) {
@@ -59,18 +47,79 @@ export const onCommonMemberAdded = async (
   }
 };
 
-async function followAndJoinCircles(args: {
+async function autoJoinProjects({
+  commonId,
+  userId,
+}: {
   commonId: string;
-  commonMember: CommonMember;
-  governance: Governance;
   userId: string;
 }) {
-  const { commonId, commonMember, governance, userId } = args;
-  if (governance.autoFollow) {
-    await follow({ commonId, commonMember, followMethod: "governance" });
-  }
+  const projects = await CommonsCollection.where(
+    "directParent.commonId",
+    "==",
+    commonId
+  ).get();
 
-  await autoJoinChildrenCircles(commonId, userId);
+  await runManagerTransaction(async (manager) => {
+    const dbConfig = {
+      manager,
+      type: DbOperationType.TransactionManager,
+    } as const;
+
+    for (const project of projects.docs) {
+      const projectCommon = project.data();
+      const [projectGovernance, commonMember] = await Promise.all([
+        governanceDb.get({ commonId: projectCommon.id }, false),
+        CommonMembersSubcollectionDb.get(
+          { userId, commonId: projectCommon.id },
+          false
+        ),
+      ]);
+      if (!commonMember && projectGovernance) {
+        const circleIds = await Promise.all(
+          Object.values(projectGovernance.circles).map(async (circle) => {
+            if (await canAutoJoinCircle({ userId, circle })) {
+              return circle.id;
+            }
+          })
+        ).then((ids) => ids.filter(isDefined));
+        if (circleIds.length > 0) {
+          await addCommonMember(
+            projectCommon,
+            projectGovernance,
+            userId,
+            circleIds,
+            true,
+            dbConfig
+          );
+        }
+      }
+    }
+  });
+}
+
+async function followAndJoinCircles(args: {
+  commonId: string;
+  userId: string;
+}) {
+  const { commonId, userId } = args;
+  await runManagerTransaction(async (manager) => {
+    const dbConfig = {
+      manager,
+      type: DbOperationType.TransactionManager,
+    } as const;
+    const [governance, commonMember] = await Promise.all([
+      governanceDb.get({ commonId }, true),
+      CommonMembersSubcollectionDb.get({ userId, commonId }, true, dbConfig),
+    ]);
+    if (governance.autoFollow) {
+      await follow(
+        { commonId, commonMember, followMethod: "governance" },
+        dbConfig
+      );
+    }
+    await autoJoinCircles({ commonMember, governance }, dbConfig);
+  });
 }
 
 async function followGeneralDiscussion(commonId: string, userId: string) {

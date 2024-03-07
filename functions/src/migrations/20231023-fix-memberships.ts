@@ -1,3 +1,5 @@
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-nocheck
 import { addCommonMember } from "../commons/business";
 import { commonsDb } from "../commons/db/common";
 import { CommonMembersSubcollectionDb } from "../commons/db/commonMembers";

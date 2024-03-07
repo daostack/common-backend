@@ -46,10 +46,7 @@ export type CircleIndex =
   | 30
   | 31;
 
-export enum CIRCLE_TYPES {
-  project = "project",
-}
-export interface Circle {
+export type Circle = {
   name: string;
   id: string;
   allowedActions: AllowedActions;
@@ -58,9 +55,15 @@ export interface Circle {
     tier: number;
     exclusions: number[];
   } | null;
-  type?: CIRCLE_TYPES | null;
-  autoJoin?: boolean;
-}
+} & (
+  | {
+      accessLevel: "public" | "open" | "close" | "secret";
+    }
+  | {
+      accessLevel: "inherit";
+      inheritGovernanceId: string;
+    }
+);
 
 export type Circles = Partial<Record<CircleIndex, Circle>>;
 
