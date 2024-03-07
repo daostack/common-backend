@@ -165,9 +165,13 @@ export const action = async (
             userId: req.user.uid,
           });
           return await db.runTransaction(async (transaction) => {
+            const dbConfig: DbOperationConfig = {
+              type: DbOperationType.Transaction,
+              transaction,
+            };
             return await removeCircleFromMemberAction(
               validatedPayload,
-              transaction
+              dbConfig
             );
           });
         }

@@ -1,5 +1,10 @@
 import { db } from "../../../settings";
-import { DbOperationType, createEvent } from "../../../util/db";
+import {
+  AnyTransactionOperationConfig,
+  DbOperationType,
+  createEvent,
+  updateOperation,
+} from "../../../util/db";
 import { EVENT_TYPES, PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums";
 import { resetVoteForUserOnProposals } from "./resetVoteForUserOnProposals";
 import { commonsDb } from "../../../commons/db/common";
@@ -17,20 +22,14 @@ import { findGovCircleWithIndex } from "../../../util/helpers";
 import { validateGov } from "../../../commons/business/validateGov";
 import { CommonMembersSubcollection } from "../../../commons/db/commonMembers/CommonMembersSubcollection";
 import { RemoveCircleActionArgs } from "../../../shared/schemas";
-import { Transaction } from "firebase-admin/firestore";
 import { generateCirclesDataForCommonMember } from "../../../commons/business/generateCirclesDataForCommonMember";
 
 export const removeCircleFromMemberAction = async (
   args: RemoveCircleActionArgs,
-  transaction: Transaction,
+  dbConfig: AnyTransactionOperationConfig,
   proposalId?: string
 ) => {
   const { circleId, commonId, userId } = args;
-
-  const dbConfig = {
-    type: DbOperationType.Transaction,
-    transaction,
-  } as const;
 
   const common = validateGov(
     await commonsDb.get(commonId, true, dbConfig),
@@ -90,7 +89,8 @@ export const removeCircleFromMemberAction = async (
     ...new Set([...commonMember.circleIds.filter((id) => id !== circleId)]),
   ]);
 
-  transaction.update(
+  await updateOperation(
+    dbConfig,
     CommonMembersSubcollection(commonId).doc(commonMember.id),
     {
       circleIds: Object.values(circles.map),
@@ -139,7 +139,7 @@ export const executeRemoveCircleFromMemberProposal = async (
           proposal,
         });
 
-      await removeCircleFromMemberAction(args, transaction, proposalId);
+      await removeCircleFromMemberAction(args, dbConfig, proposalId);
 
       await proposalsDb.update(
         proposal.id,

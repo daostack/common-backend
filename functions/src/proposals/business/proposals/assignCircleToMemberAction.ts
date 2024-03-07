@@ -17,7 +17,7 @@ import {
   Governance,
   CommonMember,
 } from "../../../shared/interfaces";
-import { AlreadyExistsError, CommonError } from "../../../util/errors";
+import { CommonError } from "../../../util/errors";
 import { proposalsDb } from "../../db/proposals";
 import { CommonMembersSubcollectionDb } from "../../../commons/db/commonMembers";
 import { findGovCircleWithIndex } from "../../../util/helpers";
