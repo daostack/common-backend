@@ -1,4 +1,3 @@
-import { TransactionManagerOperationConfig, createEvent } from "../../util";
 import {
   EVENT_TYPES,
   COMMON_REGISTERED,
@@ -6,20 +5,25 @@ import {
   CURRENCIES,
 } from "../../shared/enums";
 import { commonsDb } from "../db/common";
-
 import { validatedAnCreateGovernance } from "../../governance/business/validatedAnCreateGovernance";
-
 import { governanceService } from "../../governance/services";
-import { getProjectTemplate } from "../../util/templates";
 import { getRootCommonForCommon } from "../business/getRootCommonForCommon";
+import {
+  CreateSubcommonActionArgs,
+  GovernanceTemplate,
+} from "../../shared/schemas";
 import { Governance } from "../../shared/interfaces";
+import { TransactionManagerOperationConfig, createEvent } from "../../util";
 import { setupNotionIntegration } from "./setupNotionIntegration";
-import { CreateProjectActionArgs } from "../../shared/schemas";
 
 export const createSubcommon = async (
-  payload: Omit<CreateProjectActionArgs["subcommonDefinition"], "commonId"> & {
+  payload: {
+    subcommonDefinition: Omit<
+      CreateSubcommonActionArgs["subcommonDefinition"],
+      "commonId"
+    >;
+    governanceTemplate: GovernanceTemplate;
     userId: string;
-    circleId: string;
     parent: {
       commonId: string;
       governance: Governance;
@@ -29,18 +33,22 @@ export const createSubcommon = async (
 ) => {
   const {
     userId,
-    circleId,
+    governanceTemplate,
+    subcommonDefinition: {
+      name,
+      image,
+      byline,
+      description,
+      links,
+      unstructuredRules,
+      listVisibility,
+      gallery,
+      video,
+      tags,
+      spaceType,
+      notion,
+    },
     parent,
-    name,
-    image,
-    byline,
-    description,
-    links,
-    unstructuredRules,
-    gallery,
-    video,
-    tags,
-    spaceType,
   } = payload;
 
   const rootCommonId = (await getRootCommonForCommon(parent.commonId, dbConfig))
@@ -59,6 +67,7 @@ export const createSubcommon = async (
       video,
       tags,
       spaceType,
+      listVisibility,
       raised: { amount: 0, currency: CURRENCIES.ILS },
       balance: { amount: 0, currency: CURRENCIES.ILS },
       reservedBalance: { amount: 0, currency: CURRENCIES.ILS },
@@ -71,10 +80,8 @@ export const createSubcommon = async (
       state: COMMON_STATE.ACTIVE,
       governanceId: null,
       score: 0,
-
       directParent: {
         commonId: parent.commonId,
-        circleId,
       },
       hasPublicItems: false,
       rootCommonId,
@@ -84,7 +91,7 @@ export const createSubcommon = async (
 
   const structuredGovernance = await validatedAnCreateGovernance(
     common.id,
-    getProjectTemplate(),
+    governanceTemplate,
     unstructuredRules
   );
 
@@ -102,12 +109,12 @@ export const createSubcommon = async (
     dbConfig
   );
 
-  if (payload.notion) {
+  if (notion) {
     await setupNotionIntegration(
       {
         commonId: common.id,
-        token: payload.notion.token,
-        databaseId: payload.notion.databaseId,
+        token: notion.token,
+        databaseId: notion.databaseId,
       },
       dbConfig
     );

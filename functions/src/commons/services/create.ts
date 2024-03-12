@@ -27,6 +27,7 @@ export const create = async (payload: CreateCommonPayload) => {
     useTemplate,
     unstructuredRules,
     memberAdmittanceOptions,
+    listVisibility,
     gallery,
     video,
     tags,
@@ -56,7 +57,7 @@ export const create = async (payload: CreateCommonPayload) => {
       messageCount: 0,
       memberCount: 0,
       register: COMMON_REGISTERED.NA,
-
+      listVisibility,
       state: COMMON_STATE.ACTIVE,
       governanceId: null,
       score: 0,

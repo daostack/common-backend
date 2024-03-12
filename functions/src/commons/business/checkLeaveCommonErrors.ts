@@ -151,8 +151,9 @@ export const checkLeaveCommonErrors = async (
   );
   const commonMember = await CommonMembersSubcollectionDb.get(
     { commonId, userId },
-    true
+    false
   );
+  if (!commonMember) return errors;
 
   if (await checkIfLastMember(commonMembers, userId))
     errors.push(LEAVE_COMMON_ERRORS.LAST_MEMBER);

@@ -4,8 +4,7 @@ import { Governance, UnstructuredRule } from "../../shared/interfaces";
 import { ApiEndpoints, api } from "../api";
 import { CreatedFirebaseUser } from "./firebaseUser";
 import { flushTriggers, signInUser } from "../utils/firebase";
-import { ACTIONS, ProposalOutcomeUnit } from "../../shared/enums";
-import { getHighestCircle } from "../../governance/business/getHighestCircle";
+import { ACTIONS } from "../../shared/enums";
 
 type Link = {
   title: string;
@@ -52,7 +51,6 @@ export const commonFactory = Factory.define<
       await flushTriggers();
       return res.data;
     } else {
-      const highestCircleId = getHighestCircle(parent.governance.circles).id;
       const res = await api
         .post(
           ApiEndpoints.ExecuteProposalAction,
@@ -61,9 +59,6 @@ export const commonFactory = Factory.define<
             args: {
               commonId: parent.governance.commonId,
               subcommonDefinition: payload,
-              newCircleArgs: {
-                circleDefinition: getProjectCircleDefinition(payload.name, highestCircleId),
-              },
             },
           },
           {
@@ -93,40 +88,3 @@ export const commonFactory = Factory.define<
     },
   };
 });
-
-function getProjectCircleDefinition(name: string, highestCircleId: string) {
-  return {
-    name,
-    allowedActions: {},
-    allowedProposals: {},
-    assignProposalDefinition: {
-      global: {
-        quorum: 0,
-        weights: [{ circles: [highestCircleId], value: 100 }],
-        minApprove: 0,
-        minApproveUnit: ProposalOutcomeUnit.PERCENT,
-        maxReject: 67,
-        maxRejectUnit: ProposalOutcomeUnit.PERCENT,
-        votingDuration: 0,
-        discussionDuration: 0,
-      },
-      local: {},
-      limitations: {},
-    },
-    removeProposalDefinition: {
-      global: {
-        quorum: 25,
-        weights: [{ circles: [highestCircleId], value: 100 }],
-        minApprove: 50,
-        minApproveUnit: ProposalOutcomeUnit.PERCENT,
-        maxReject: 50,
-        maxRejectUnit: ProposalOutcomeUnit.PERCENT,
-        votingDuration: 48,
-        discussionDuration: 48,
-      },
-      local: {},
-      limitations: {},
-    },
-    hierarchy: null,
-  };
-}

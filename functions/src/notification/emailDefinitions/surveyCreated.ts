@@ -3,7 +3,6 @@ import { commonsDb } from "../../commons/db/common";
 import { commonFeedDb } from "../../commons/db/commonFeed";
 import { proposalsDb } from "../../proposals/db/proposals";
 import { getUserFullName } from "../../reports/utils/getUserFullName";
-import { env } from "../../shared/configs";
 import { EMAIL_TEMPLATE_IDS } from "../../shared/enums";
 import {
   IDynamicTemplateArgs,
@@ -64,7 +63,6 @@ export const surveyCreated = {
 
   email: async ({
     commonData,
-    parentCommonName,
     proposer,
     proposalData,
     commonMembersInAtLeastOneCircle,
@@ -72,7 +70,6 @@ export const surveyCreated = {
   }: {
     proposalData: Survey;
     commonData: Common;
-    parentCommonName: string;
     proposer: User;
     commonMembersInAtLeastOneCircle: CommonMember[];
     feedItem: CommonFeedObject;
@@ -89,32 +86,6 @@ export const surveyCreated = {
       return emailsToSend;
     }
 
-    if (proposer.email && !usedAddresses.has(proposer.email)) {
-      usedAddresses.add(proposer.email);
-
-      emailsToSend.push({
-        ...(proposer.email
-          ? {
-              dest: { type: "users", users: [proposer] },
-              bcc: {
-                type: "emails",
-                emails: [env.mail.sender],
-              },
-            }
-          : {
-              dest: { type: "emails", emails: [env.mail.sender] },
-            }),
-        templateId: EMAIL_TEMPLATE_IDS.NEW_PROPOSAL_PROPOSER_EN,
-        dynamicTemplateData: {
-          userName: getUserFullName(proposer),
-          commonName: parentCommonName ? parentCommonName : commonData.name,
-          projectName: parentCommonName ? commonData.name : "",
-          proposalLink: `${getCommonLink(commonData.id)}?item=${feedItem.id}`,
-          proposalName: proposalData.data.args.title,
-        },
-      });
-    }
-
     await Promise.all(
       commonMembersInAtLeastOneCircle.map(async (commonMember) => {
         const user = await userDb.get(commonMember.userId, false);
@@ -124,6 +95,7 @@ export const surveyCreated = {
         try {
           if (
             user.email &&
+            user.uid !== proposer.uid &&
             (await isValidEmail(user.email)) &&
             !usedAddresses.has(user.email)
           ) {

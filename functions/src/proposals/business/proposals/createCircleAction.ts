@@ -5,7 +5,6 @@ import { EVENT_TYPES, PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums";
 import {
   CreateCircle,
   AllowedProposals,
-  CIRCLE_TYPES,
   CirclesMap,
   GovDefinitionAssignCircle,
   GovDefinitionRemoveCircle,
@@ -49,7 +48,6 @@ export const createCircleAction = async (
     existingCircleChanges,
     commonId,
     includeInProposals,
-    type,
   } = args;
 
   const governance = await governanceDb.get({ commonId }, true, dbConfig);
@@ -59,15 +57,37 @@ export const createCircleAction = async (
   const modifiedCircles = Object.assign({}, governance.circles);
 
   const generatedAssignRemoveProposals: AllowedProposals = {};
+  let inheritCircleData:
+    | {
+        accessLevel: "inherit";
+        inheritGovernanceId: string;
+      }
+    | {
+        accessLevel: Exclude<Circle["accessLevel"], "inherit">;
+      };
+  if (circleDefinition.accessLevel === "inherit") {
+    if (!circleDefinition.inheritGovernanceId) {
+      throw new CommonError("Missing inheritGovernanceId", {
+        circleDefinition,
+      });
+    }
+    inheritCircleData = {
+      accessLevel: circleDefinition.accessLevel,
+      inheritGovernanceId: circleDefinition.inheritGovernanceId,
+    };
+  } else {
+    inheritCircleData = {
+      accessLevel: circleDefinition.accessLevel,
+    };
+  }
 
   const newCircle: Circle = {
-    ...(type === CIRCLE_TYPES.project && { type: CIRCLE_TYPES.project }),
     name: circleDefinition.name,
     allowedActions: circleDefinition.allowedActions,
     allowedProposals: generatedAssignRemoveProposals,
     hierarchy: null,
-    autoJoin: circleDefinition.autoJoin,
     id: v4(),
+    ...inheritCircleData,
   };
 
   const newCircleIndex = circleIndexGuard(

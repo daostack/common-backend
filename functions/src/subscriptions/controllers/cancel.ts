@@ -5,6 +5,11 @@ import { subscriptionDb } from "../db";
 import { NextFunction, Request, Response } from "express";
 import { string } from "yup";
 import { SUBSCRIPTION_STATUS } from "../../shared/enums";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  runManagerTransactionBatch,
+} from "../../util";
 
 export const cancel = async (
   req: Request,
@@ -25,10 +30,17 @@ export const cancel = async (
         throw new CommonError(`Cannot cancel subscription that is not yours`);
       }
 
-      await cancelSubscription(
-        subscription,
-        SUBSCRIPTION_STATUS.CanceledByUser
-      );
+      await runManagerTransactionBatch(async (manager) => {
+        const dbConfig: DbOperationConfig = {
+          type: DbOperationType.TransactionManager,
+          manager,
+        };
+        await cancelSubscription(
+          subscription,
+          SUBSCRIPTION_STATUS.CanceledByUser,
+          dbConfig
+        );
+      });
     },
     {
       req,

@@ -60,7 +60,6 @@ export const discussionCreated = {
     discussion,
     creator,
     commonData,
-    parentCommonName,
     commonMembersByVisibility,
     feedItem,
   }: {
@@ -80,26 +79,6 @@ export const discussionCreated = {
 
     const usedAddresses = new Set<string>();
 
-    if (creator.email && !usedAddresses.has(creator.email)) {
-      usedAddresses.add(creator.email);
-
-      emailsToSend.push({
-        dest: { type: "users", users: [creator] },
-        bcc: {
-          type: "emails",
-          emails: [env.mail.sender],
-        },
-        templateId: EMAIL_TEMPLATE_IDS.NEW_DISCUSSION_CREATOR_EN,
-        dynamicTemplateData: {
-          userName: getUserFullName(creator),
-          commonName: parentCommonName ? parentCommonName : commonData.name,
-          projectName: parentCommonName ? commonData.name : "",
-          discussionName: discussion.title,
-          discussionLink: `${getCommonLink(commonData.id)}?item=${feedItem.id}`,
-        },
-      });
-    }
-
     await Promise.all(
       commonMembersByVisibility.map(async (commonMember) => {
         const user = await userDb.get(commonMember.userId, false);
@@ -108,6 +87,7 @@ export const discussionCreated = {
 
         try {
           if (
+            user.uid !== creator.uid &&
             (await isValidEmail(user.email)) &&
             !usedAddresses.has(user.email)
           ) {

@@ -1,8 +1,10 @@
 import {
+  DbOperationConfig,
   DbOperationType,
+  TransactionManagerOperationConfig,
   createEvent,
   genericWhere,
-  runManagerTransaction,
+  runManagerTransactionBatch,
 } from "../../util";
 import {
   EVENT_TYPES,
@@ -24,6 +26,7 @@ import {
 } from "../business/checkLeaveCommonErrors";
 import { getAllSubCommonIdsByCommonId } from "../business/getAllSubcommonsByCommonId";
 import { unfollowByCommonIds } from "../business/unfollowByCommonIds";
+import { Common } from "../../shared/interfaces";
 
 /**
  * Leave the common
@@ -35,20 +38,61 @@ import { unfollowByCommonIds } from "../business/unfollowByCommonIds";
 export const leave = async (payload: LeaveCommonPayload) => {
   const { userId, commonId } = payload;
 
-  const common = await commonsDb.get(commonId, true);
+  const [common, subcommonIds] = await Promise.all([
+    commonsDb.get(commonId, true),
+    getAllSubCommonIdsByCommonId(commonId),
+  ]);
 
-  const leaveCommonErrors = new Set(
-    await checkLeaveCommonErrors(commonId, userId)
+  await Promise.all(
+    [common.id, ...subcommonIds].map(async (commonIdToCheck) => {
+      const leaveCommonErrors = new Set(
+        await checkLeaveCommonErrors(commonIdToCheck, userId)
+      );
+
+      if (leaveCommonErrors.has(LEAVE_COMMON_ERRORS.LAST_IN_CRITICAL_CIRCLE)) {
+        throw new CommonError(
+          `${LEAVE_COMMON_ERRORS.LAST_IN_CRITICAL_CIRCLE} in common ${commonIdToCheck}`
+        );
+      }
+
+      if (leaveCommonErrors.has(LEAVE_COMMON_ERRORS.LAST_MEMBER)) {
+        throw new CommonError(
+          `${LEAVE_COMMON_ERRORS.LAST_MEMBER} in common ${commonIdToCheck}`
+        );
+      }
+    })
   );
+  await runManagerTransactionBatch(async (manager) => {
+    const dbConfig: DbOperationConfig = {
+      manager,
+      type: DbOperationType.TransactionManager,
+    };
+    await Promise.all([
+      leaveCommon({ common, userId }, dbConfig),
+      ...subcommonIds.map(async (subcommonId) => {
+        const subcommon = await commonsDb.get(subcommonId, false);
+        if (!subcommon) {
+          return;
+        }
+        await leaveCommon({ common: subcommon, userId }, dbConfig);
+      }),
+    ]);
+  });
 
-  if (leaveCommonErrors.has(LEAVE_COMMON_ERRORS.LAST_IN_CRITICAL_CIRCLE)) {
-    throw new CommonError(LEAVE_COMMON_ERRORS.LAST_IN_CRITICAL_CIRCLE);
-  }
+  return true;
+};
 
-  if (leaveCommonErrors.has(LEAVE_COMMON_ERRORS.LAST_MEMBER)) {
-    throw new CommonError(LEAVE_COMMON_ERRORS.LAST_MEMBER);
-  }
-
+export async function leaveCommon(
+  {
+    common,
+    userId,
+  }: {
+    common: Common;
+    userId: string;
+  },
+  dbConfig: TransactionManagerOperationConfig
+) {
+  const commonId = common.id;
   const userSubs = await genericWhere(SubscriptionsCollection, {
     userId,
     commonId,
@@ -79,37 +123,39 @@ export const leave = async (payload: LeaveCommonPayload) => {
 
   await Promise.all(
     activeProposals.map(async (proposal) => {
-      await proposalsDb.update(proposal.id, {
-        state: PROPOSAL_STATE.RETRACTED,
-      });
+      await proposalsDb.update(
+        proposal.id,
+        {
+          state: PROPOSAL_STATE.RETRACTED,
+        },
+        dbConfig
+      );
     })
   );
 
+  let isMembershipRevoked = false;
   for await (const sub of userSubs) {
-    await cancelSubscription(sub, SUBSCRIPTION_STATUS.CanceledByUser);
+    ({ isMembershipRevoked } = await cancelSubscription(
+      sub,
+      SUBSCRIPTION_STATUS.CanceledByUser,
+      dbConfig
+    ));
   }
 
-  const subcommonIds = await getAllSubCommonIdsByCommonId(commonId);
+  await unfollowByCommonIds(userId, [commonId], dbConfig);
 
-  if (subcommonIds?.length) {
-    await runManagerTransaction(async (manager) => {
-      const dbConfig = {
-        manager,
-        type: DbOperationType.TransactionManager,
-      } as const;
-      await unfollowByCommonIds(userId, subcommonIds, dbConfig);
-    });
+  if (!isMembershipRevoked) {
+    // remove member from common
+    await removeCommonMember(common, userId, dbConfig);
   }
-
-  // remove member from common
-  await removeCommonMember(common, userId);
 
   // fire the event
-  await createEvent({
-    userId,
-    objectId: commonId,
-    type: EVENT_TYPES.USER_LEFT_COMMON,
-  });
-
-  return true;
-};
+  await createEvent(
+    {
+      userId,
+      objectId: commonId,
+      type: EVENT_TYPES.USER_LEFT_COMMON,
+    },
+    dbConfig
+  );
+}

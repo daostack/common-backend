@@ -54,5 +54,4 @@
 | /governance/create                                      | POST   | Create a governance project                  | Yes                    | N/A                  |
 | /governance/updateRules                                 | POST   | Update governance rules                      | Yes                    | N/A                  |
 | /governance/update                                      | POST   | Update governance project                    | Yes                    | N/A                  |
-| /governance/addCommonMembersToProject                   | POST   | Add common members to a governance project   | Yes                    | N/A                  |
 | /reports                                                | GET    | Get the reports archive                      | No                     | N/A                  |

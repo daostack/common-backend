@@ -24,6 +24,7 @@ export const getProjectTemplate = (): GovernanceTemplate => {
           tier: 0,
           exclusions: [],
         },
+        accessLevel: "open",
       },
       {
         name: "Contributor",
@@ -78,6 +79,7 @@ export const getProjectTemplate = (): GovernanceTemplate => {
           tier: 10,
           exclusions: [],
         },
+        accessLevel: "close",
       },
       {
         name: "Admin",
@@ -150,6 +152,7 @@ export const getProjectTemplate = (): GovernanceTemplate => {
           tier: 20,
           exclusions: [],
         },
+        accessLevel: "close",
       },
     ],
     actions: {

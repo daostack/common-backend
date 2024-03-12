@@ -12,5 +12,9 @@ export const commonUpdateDataValidationScheme = object({
     description: string().optional(),
     image: string().url().optional(),
     links: array(link).optional(),
+    listVisibility: string()
+      .oneOf(["public", "members"])
+      .optional()
+      .default(undefined),
   }).required(),
 }).noUnknown();

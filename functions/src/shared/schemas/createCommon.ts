@@ -29,17 +29,23 @@ export const createCommonDataValidationScheme = object({
 
   useTemplate: boolean().required(),
 
+  listVisibility: string().oneOf(["public", "members"]).default("members"),
+
   unstructuredRules: array().of(unstructuredRule).max(32).default([]),
 
   memberAdmittanceOptions: object({
     minFeeOneTime: price
       .shape({ amount: number().min(500).required() })
-      .nullable(),
+      .nullable()
+      .default(null),
 
     minFeeMonthly: price
       .shape({ amount: number().min(500).required() })
-      .nullable(),
+      .nullable()
+      .default(null),
 
     paymentMustGoThrough: boolean(),
+
+    autoApprove: boolean().default(false),
   }),
 }).noUnknown(true);

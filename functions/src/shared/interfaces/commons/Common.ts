@@ -87,7 +87,6 @@ export interface Common extends BaseEntity {
 
   directParent: {
     commonId: string;
-    circleId: string;
   } | null;
 
   governanceDocumentUrl?: string;
@@ -101,6 +100,8 @@ export interface Common extends BaseEntity {
   lastActivity?: Timestamp;
 
   spaceType: "database" | "regular";
+
+  listVisibility?: "members" | "public";
 
   notion?: {
     databaseId: string;

@@ -5,7 +5,7 @@ import { commonFactory, userFactory } from "./fixtures";
 import { governanceDb } from "../governance/db";
 import { discussionFactory } from "./fixtures/discussion";
 import { getCommonFeedItemForObjectId } from "./database";
-import { signInUser } from "./utils/firebase";
+import { flushTriggers, signInUser } from "./utils/firebase";
 
 describe("/commons/move-stream endpoint", () => {
   afterAll(async () => {
@@ -67,12 +67,13 @@ describe("/commons/move-stream endpoint", () => {
         },
       },
     );
+    await flushTriggers();
     childCommon1Stream = await getCommonFeedItemForObjectId(childCommon1.id, discussion.id);
     assert(childCommon1Stream);
     expect(childCommon1Stream.isDeleted).toBe(true);
 
     const childCommon2Stream = await getCommonFeedItemForObjectId(childCommon2.id, discussion.id);
     assert(childCommon2Stream);
-    expect(childCommon1Stream.isDeleted).toBe(false);
+    expect(childCommon2Stream.isDeleted).toBe(false);
   });
 });

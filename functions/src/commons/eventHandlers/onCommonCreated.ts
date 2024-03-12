@@ -7,7 +7,6 @@ import {
 } from "../../shared/interfaces";
 import { commonsDb } from "../db/common";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
-import { autoJoinChildrenCircles } from "../business/autoJoinChildrenCircles";
 import { createSystemMessagesOnCommonCreated } from "../business/createSystemMessagesOnCommonCreated";
 import { DocumentData, Timestamp } from "firebase-admin/firestore";
 import { createDiscussionService } from "../../discussion/services";
@@ -31,10 +30,6 @@ export const onCommonCreated = async (
     setFollowForFounder: true,
   };
   const results = await Promise.allSettled([
-    autoJoinMembersToCircles(common).catch((err) => {
-      actionsProccessed.autoJoinMembersToCircles = false;
-      logger.error("error in autoJoinMembersToCircles", err);
-    }),
     createAndPinDiscussion(common, {
       title: "Home",
       message: "",
@@ -59,22 +54,6 @@ export const onCommonCreated = async (
     }
   }
 };
-
-async function autoJoinMembersToCircles(common: Common) {
-  const parentCommonId = common?.directParent?.commonId;
-  if (parentCommonId) {
-    const parentCommonMembers = await CommonMembersSubcollectionDb.getMany(
-      {
-        commonId: parentCommonId,
-      },
-      false
-    );
-
-    for (const member of parentCommonMembers) {
-      await autoJoinChildrenCircles(parentCommonId, member.userId);
-    }
-  }
-}
 
 async function createAndPinDiscussion(
   common: DocumentData,

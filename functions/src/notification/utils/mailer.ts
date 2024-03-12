@@ -73,11 +73,16 @@ export const sendMailDynamicTemplate = async (
 
   logger.notice(`Sending ${templateName} (${templateId}) to ${dest}`);
 
-  const toEmails = getAllowedDestinationEmails(dest, templateId);
-  const bccEmails = bcc ? getAllowedDestinationEmails(bcc, templateId) : [];
+  let toEmails = getAllowedDestinationEmails(dest, templateId);
+  let bccEmails = bcc ? getAllowedDestinationEmails(bcc, templateId) : [];
 
-  if (toEmails.length === 0 && bccEmails.length === 0) {
-    return;
+  if (toEmails.length === 0) {
+    if (bccEmails.length === 1) {
+      toEmails = bccEmails;
+      bccEmails = [];
+    } else {
+      return;
+    }
   }
 
   try {
