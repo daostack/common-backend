@@ -25,6 +25,7 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           tier: 0,
           exclusions: [],
         },
+        accessLevel: "open",
       },
       {
         name: "Contributor",
@@ -85,6 +86,7 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           tier: 10,
           exclusions: [],
         },
+        accessLevel: "close",
       },
       {
         name: "Admin",
@@ -107,6 +109,7 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           RECEIVE_REPORT_DISCUSSION_NOTIFICATION: true,
           RECEIVE_REPORT_PROPOSAL_NOTIFICATION: true,
           UPDATE_COMMON: true,
+          DELETE_COMMON: true,
           CREATE_SUBCOMMON: true,
           LEAVE_CIRCLE: true,
           CREATE_PROJECT: true,
@@ -156,6 +159,7 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           tier: 20,
           exclusions: [],
         },
+        accessLevel: "close",
       },
     ],
     actions: {
@@ -166,6 +170,7 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
       CREATE_DISCUSSION: true,
       CREATE_VOTE: true,
       REPORT_PROPOSAL: true,
+      DELETE_COMMON: true,
       REPORT_MESSAGE: true,
       REPORT_DISCUSSION: true,
       DELETE_MESSAGE: true,

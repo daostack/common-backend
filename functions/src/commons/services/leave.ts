@@ -1,9 +1,10 @@
 import {
   DbOperationConfig,
   DbOperationType,
+  TransactionManagerOperationConfig,
   createEvent,
   genericWhere,
-  runManagerTransaction,
+  runManagerTransactionBatch,
 } from "../../util";
 import {
   EVENT_TYPES,
@@ -61,28 +62,36 @@ export const leave = async (payload: LeaveCommonPayload) => {
       }
     })
   );
-
-  await Promise.all([
-    leaveCommon({ common, userId }),
-    ...subcommonIds.map(async (subcommonId) => {
-      const subcommon = await commonsDb.get(subcommonId, false);
-      if (!subcommon) {
-        return;
-      }
-      await leaveCommon({ common: subcommon, userId });
-    }),
-  ]);
+  await runManagerTransactionBatch(async (manager) => {
+    const dbConfig: DbOperationConfig = {
+      manager,
+      type: DbOperationType.TransactionManager,
+    };
+    await Promise.all([
+      leaveCommon({ common, userId }, dbConfig),
+      ...subcommonIds.map(async (subcommonId) => {
+        const subcommon = await commonsDb.get(subcommonId, false);
+        if (!subcommon) {
+          return;
+        }
+        await leaveCommon({ common: subcommon, userId }, dbConfig);
+      }),
+    ]);
+  });
 
   return true;
 };
 
-async function leaveCommon({
-  common,
-  userId,
-}: {
-  common: Common;
-  userId: string;
-}) {
+export async function leaveCommon(
+  {
+    common,
+    userId,
+  }: {
+    common: Common;
+    userId: string;
+  },
+  dbConfig: TransactionManagerOperationConfig
+) {
   const commonId = common.id;
   const userSubs = await genericWhere(SubscriptionsCollection, {
     userId,
@@ -112,53 +121,41 @@ async function leaveCommon({
     })),
   ];
 
-  await runManagerTransaction(async (manager) => {
-    const dbConfig: DbOperationConfig = {
-      manager,
-      type: DbOperationType.TransactionManager,
-    };
-    await Promise.all(
-      activeProposals.map(async (proposal) => {
-        await proposalsDb.update(
-          proposal.id,
-          {
-            state: PROPOSAL_STATE.RETRACTED,
-          },
-          dbConfig
-        );
-      })
-    );
-
-    let isMembershipRevoked = false;
-    for await (const sub of userSubs) {
-      ({ isMembershipRevoked } = await cancelSubscription(
-        sub,
-        SUBSCRIPTION_STATUS.CanceledByUser,
+  await Promise.all(
+    activeProposals.map(async (proposal) => {
+      await proposalsDb.update(
+        proposal.id,
+        {
+          state: PROPOSAL_STATE.RETRACTED,
+        },
         dbConfig
-      ));
-    }
+      );
+    })
+  );
 
-    await runManagerTransaction(async (manager) => {
-      const dbConfig = {
-        manager,
-        type: DbOperationType.TransactionManager,
-      } as const;
-      await unfollowByCommonIds(userId, [commonId], dbConfig);
-    });
-
-    if (!isMembershipRevoked) {
-      // remove member from common
-      await removeCommonMember(common, userId, dbConfig);
-    }
-
-    // fire the event
-    await createEvent(
-      {
-        userId,
-        objectId: commonId,
-        type: EVENT_TYPES.USER_LEFT_COMMON,
-      },
+  let isMembershipRevoked = false;
+  for await (const sub of userSubs) {
+    ({ isMembershipRevoked } = await cancelSubscription(
+      sub,
+      SUBSCRIPTION_STATUS.CanceledByUser,
       dbConfig
-    );
-  });
+    ));
+  }
+
+  await unfollowByCommonIds(userId, [commonId], dbConfig);
+
+  if (!isMembershipRevoked) {
+    // remove member from common
+    await removeCommonMember(common, userId, dbConfig);
+  }
+
+  // fire the event
+  await createEvent(
+    {
+      userId,
+      objectId: commonId,
+      type: EVENT_TYPES.USER_LEFT_COMMON,
+    },
+    dbConfig
+  );
 }

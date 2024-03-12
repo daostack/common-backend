@@ -1,13 +1,8 @@
 import { object, InferType, string, array } from "yup";
-import { createCircleActionArgs } from "./createCircle";
 import { createCommonDataValidationScheme } from "../createCommon";
 import { unstructuredRule } from "./governanceTemplate";
 
 export const createProjectActionArgs = object({
-  newCircleArgs: createCircleActionArgs
-    .pick(["circleDefinition", "existingCircleChanges", "includeInProposals"])
-    .required(),
-
   subcommonDefinition: createCommonDataValidationScheme
     .pick([
       "name",

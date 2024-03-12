@@ -34,11 +34,13 @@ import {
   createCircleArgs,
   createProjectActionArgs,
   removeCircleActionArgs,
+  createSubcommonActionArgs,
   deleteCommonActionArgs,
 } from "../../../shared/schemas";
 import { pinOrUnpinFeedItemAction } from "../../../commons/business/pinOrUnpinFeedItemAction";
 import { USER_ROLES, ACTIONS, PROPOSALS } from "../../../shared/enums";
 import { deleteCommonAction } from "../../business/proposals/deleteCommonAction";
+import { createSubcommonAction } from "../../business/proposals/createSubcommonAction";
 
 export const action = async (
   req: Request,
@@ -163,9 +165,13 @@ export const action = async (
             userId: req.user.uid,
           });
           return await db.runTransaction(async (transaction) => {
+            const dbConfig: DbOperationConfig = {
+              type: DbOperationType.Transaction,
+              transaction,
+            };
             return await removeCircleFromMemberAction(
               validatedPayload,
-              transaction
+              dbConfig
             );
           });
         }
@@ -181,6 +187,20 @@ export const action = async (
               manager,
             };
             return createProjectAction(validatedPayload, dbConfig);
+          });
+        }
+
+        if (type === ACTIONS.CREATE_SUBCOMMON) {
+          const validatedPayload = await createSubcommonActionArgs.validate({
+            ...args,
+            userId: req.user.uid,
+          });
+          return runManagerTransaction(async (manager) => {
+            const dbConfig: DbOperationConfig = {
+              type: DbOperationType.TransactionManager,
+              manager,
+            };
+            return createSubcommonAction(validatedPayload, dbConfig);
           });
         }
 

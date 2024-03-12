@@ -36,12 +36,16 @@ export const createCommonDataValidationScheme = object({
   memberAdmittanceOptions: object({
     minFeeOneTime: price
       .shape({ amount: number().min(500).required() })
-      .nullable(),
+      .nullable()
+      .default(null),
 
     minFeeMonthly: price
       .shape({ amount: number().min(500).required() })
-      .nullable(),
+      .nullable()
+      .default(null),
 
     paymentMustGoThrough: boolean(),
+
+    autoApprove: boolean().default(false),
   }),
 }).noUnknown(true);
