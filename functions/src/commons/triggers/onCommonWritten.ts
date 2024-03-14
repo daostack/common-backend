@@ -88,12 +88,13 @@ async function updateFlatTree(common: Common) {
           rootCommonId,
           {
             name: rootCommon.name,
-            commonId: rootCommon.id,
+            state: rootCommon.state,
             image: rootCommon.image,
             spaces: {
               [common.id]: {
                 name: common.name,
                 id: common.id,
+                state: common.state,
                 image: common.image,
                 parentId: common.directParent.commonId,
               },
@@ -106,7 +107,7 @@ async function updateFlatTree(common: Common) {
           common.id,
           {
             name: common.name,
-            id: common.id,
+            state: common.state,
             image: common.image,
             spaces: {},
           },
@@ -121,6 +122,7 @@ async function updateFlatTree(common: Common) {
             [`spaces.${common.id}`]: {
               name: common.name,
               id: common.id,
+              state: common.state,
               image: common.image,
               parentId: common.directParent.commonId,
             },
@@ -134,6 +136,7 @@ async function updateFlatTree(common: Common) {
             name: common.name,
             id: common.id,
             image: common.image,
+            state: common.state,
           },
           dbConfig
         );
