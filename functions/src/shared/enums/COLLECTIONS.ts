@@ -13,6 +13,7 @@ export enum COLLECTIONS {
   Events = "event",
   Cards = "cards",
   Users = "users",
+  UserMemberships = "userMemberships",
   UsersActivity = "usersActivity",
   Discussion = "discussion",
   AuditLogs = "auditLogs",
