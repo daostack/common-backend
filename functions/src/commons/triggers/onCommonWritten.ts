@@ -61,7 +61,17 @@ async function createWhitelistEvent(
     );
   }
 
-  if (currCommon) {
+  if (
+    (!prevCommon && currCommon) ||
+    (currCommon &&
+      prevCommon &&
+      (prevCommon.state !== currCommon.state ||
+        prevCommon.id !== currCommon.id ||
+        prevCommon.name !== currCommon.name ||
+        prevCommon.image !== currCommon.image ||
+        prevCommon.directParent?.commonId !==
+          currCommon.directParent?.commonId))
+  ) {
     promises.push(updateFlatTree(currCommon));
   }
 
