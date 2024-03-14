@@ -1,0 +1,143 @@
+import {
+  Change,
+  DocumentSnapshot,
+  FirestoreEvent,
+  onDocumentWritten,
+} from "firebase-functions/v2/firestore";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  createEvent,
+  runManagerTransaction,
+  runTriggerMiddlewares,
+} from "../../util";
+import {
+  COLLECTIONS,
+  COMMON_REGISTERED,
+  EVENT_TYPES,
+} from "../../shared/enums";
+import { v5 } from "uuid";
+import { Common } from "../../shared/interfaces";
+import { commonFlatTreeDb } from "../db/commonFlatTree";
+import { commonsDb } from "../db/common";
+
+export const onCommonWritten = onDocumentWritten(
+  {
+    document: `/${COLLECTIONS.Commons}/{id}`,
+  },
+  (event) =>
+    runTriggerMiddlewares(async () => {
+      if (!event.data) return;
+      await createWhitelistEvent(event);
+    })
+);
+
+async function createWhitelistEvent(
+  event: FirestoreEvent<
+    Change<DocumentSnapshot> | undefined,
+    {
+      id: string;
+    }
+  >
+) {
+  const prevCommon = event.data?.before.data() as Common | undefined;
+  const currCommon = event.data?.after.data() as Common | undefined;
+
+  const promises = [];
+
+  if (
+    currCommon &&
+    prevCommon &&
+    currCommon.register === COMMON_REGISTERED.REGISTERED &&
+    currCommon.register !== prevCommon.register
+  ) {
+    promises.push(
+      createEvent({
+        id: v5(event.id, "COMMON_UPDATED"),
+        userId: currCommon.founderId,
+        objectId: currCommon.id,
+        type: EVENT_TYPES.COMMON_WHITELISTED,
+      })
+    );
+  }
+
+  if (currCommon) {
+    promises.push(updateFlatTree(currCommon));
+  }
+
+  await Promise.allSettled(promises);
+}
+
+async function updateFlatTree(common: Common) {
+  await runManagerTransaction(async (manager) => {
+    const dbConfig: DbOperationConfig = {
+      manager,
+      type: DbOperationType.TransactionManager,
+    };
+    const rootCommonId = common.rootCommonId || common.id;
+    let flatTree = await commonFlatTreeDb.get(
+      { id: rootCommonId },
+      false,
+      dbConfig
+    );
+
+    if (!flatTree) {
+      if (common.directParent) {
+        const rootCommon = await commonsDb.get(rootCommonId, true, dbConfig);
+        flatTree = await commonFlatTreeDb.add(
+          rootCommonId,
+          {
+            name: rootCommon.name,
+            commonId: rootCommon.id,
+            image: rootCommon.image,
+            spaces: {
+              [common.id]: {
+                name: common.name,
+                id: common.id,
+                image: common.image,
+                parentId: common.directParent.commonId,
+              },
+            },
+          },
+          dbConfig
+        );
+      } else {
+        flatTree = await commonFlatTreeDb.add(
+          common.id,
+          {
+            name: common.name,
+            id: common.id,
+            image: common.image,
+            spaces: {},
+          },
+          dbConfig
+        );
+      }
+    } else {
+      if (common.directParent) {
+        await commonFlatTreeDb.update(
+          { id: rootCommonId },
+          {
+            [`spaces.${common.id}`]: {
+              name: common.name,
+              id: common.id,
+              image: common.image,
+              parentId: common.directParent.commonId,
+            },
+          },
+          dbConfig
+        );
+      } else {
+        await commonFlatTreeDb.update(
+          { id: rootCommonId },
+          {
+            name: common.name,
+            id: common.id,
+            image: common.image,
+          },
+          dbConfig
+        );
+      }
+    }
+  });
+}
