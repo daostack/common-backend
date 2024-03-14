@@ -1,3 +1,4 @@
+import { governanceDb } from "../../../governance/db";
 import { EVENT_TYPES } from "../../../shared/enums";
 import { FeedObjectTypes, Common } from "../../../shared/interfaces";
 import { DbOperationConfig, createEvent } from "../../../util/db";
@@ -61,6 +62,11 @@ async function createProjectFeedItem(
   dbConfig?: DbOperationConfig
 ) {
   const { founderId, createdAt, id } = common;
+  const governance = await governanceDb.get({ commonId: id }, true, dbConfig);
+  const circleVisibility =
+    governance?.circles[0]?.accessLevel === "inherit"
+      ? [governance.circles[0].id]
+      : [];
   const feedItem = await commonFeedDb.add(
     {
       userId: founderId,
@@ -70,8 +76,7 @@ async function createProjectFeedItem(
         id,
         discussionId: null,
       },
-      // TODO: Inheritance
-      circleVisibility: [],
+      circleVisibility,
     },
     parentCommonId,
     dbConfig
