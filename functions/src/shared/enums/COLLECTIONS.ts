@@ -6,6 +6,7 @@ export enum COLLECTIONS {
   Payouts = "payouts",
   Commons = "daos",
   CommonNotionIntegrations = "daoNotionIntegrations",
+  CommonFlatTree = "daosFlatTree",
   CommonNotionIntegrationSecrets = "daoNotionIntegrationSecrets",
   DiscussionMessage = "discussionMessage",
   CommonEditHistory = "commonEditHistory",
