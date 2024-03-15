@@ -3,17 +3,21 @@ import { NotionApiJobEnum } from "./constants";
 import { ProcessorDef } from "../../types";
 import { QueuesEnum } from "../../constants";
 import { connection } from "../../config";
-import { syncDiscussionToNotionJobHandle } from "./jobs";
+import {
+  syncAllNotionDbsJobHandle,
+  syncDiscussionToNotionJobHandle,
+  syncNotionDbJobHandle,
+} from "./jobs";
 
 const jobHandlers: Record<NotionApiJobEnum, ProcessorDef> = {
   [NotionApiJobEnum.SyncDiscussionToNotion]: {
     handle: syncDiscussionToNotionJobHandle,
   },
   [NotionApiJobEnum.SyncNotionDb]: {
-    handle: syncDiscussionToNotionJobHandle,
+    handle: syncNotionDbJobHandle,
   },
   [NotionApiJobEnum.SyncAllNotionDbs]: {
-    handle: syncDiscussionToNotionJobHandle,
+    handle: syncAllNotionDbsJobHandle,
   },
 };
 
