@@ -1,20 +1,19 @@
 /* eslint-disable import/no-internal-modules */
 import { TransactionManagerOperationConfig, updateOperation } from "../../util";
 import { RemoveNotionIntegrationPayload } from "../../shared/schemas";
-import { commonNotionIntegrationDb } from "../db/commonNotionIntegration";
+import { CommonNotionIntegrationCollection } from "../db/commonNotionIntegration";
 import { commonsDb } from "../db/common";
 import { commonNotionIntegrationSecretDb } from "../db/commonNotionIntegrationSecret";
 import { FieldValue } from "firebase-admin/firestore";
 import { discussionDb } from "../../discussion/db";
 import { discussionCollection } from "../../discussion/db/discussion/discussionCollection";
+import { db } from "../../settings";
 
 export const removeNotionIntegration = async (
   payload: RemoveNotionIntegrationPayload,
   dbConfig: TransactionManagerOperationConfig
 ) => {
   const { commonId } = payload;
-
-  await commonNotionIntegrationDb.delete({ id: commonId }, dbConfig);
 
   await commonNotionIntegrationSecretDb.delete({ id: commonId }, dbConfig);
 
@@ -36,4 +35,6 @@ export const removeNotionIntegration = async (
       });
     })
   );
+
+  await db.recursiveDelete(CommonNotionIntegrationCollection.doc(commonId));
 };
