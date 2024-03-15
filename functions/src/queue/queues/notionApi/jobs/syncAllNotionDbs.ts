@@ -7,9 +7,15 @@ export async function syncAllNotionDbsJobHandle() {
   const { queuesManager } = getAppContext();
   await Promise.all(
     integrations.map(async (integration) => {
-      return queuesManager.notionApiQueue.add(NotionApiJobEnum.SyncNotionDb, {
-        integrationId: integration.id,
-      });
+      return queuesManager.notionApiQueue.add(
+        NotionApiJobEnum.SyncNotionDb,
+        {
+          integrationId: integration.id,
+        },
+        {
+          group: { id: integration.id },
+        }
+      );
     })
   );
 }
