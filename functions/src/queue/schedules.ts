@@ -9,7 +9,7 @@ export async function scheduleRepeatableJobs() {
     {},
     {
       repeat: {
-        every: 1000,
+        every: 60000,
       },
     }
   );
