@@ -6,9 +6,12 @@ export async function runTriggerMiddlewares<T>(
 ): Promise<T> {
   const newFn = async (...args: any[]) => {
     const ctx = getAppContext();
-    const result = await fn(...args);
-    await ctx.queuesManager.close();
-    return result;
+    try {
+      const result = await fn(...args);
+      return result;
+    } finally {
+      await ctx.queuesManager.close();
+    }
   };
 
   if (process.env.V8_COVERAGE) {

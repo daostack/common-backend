@@ -1,7 +1,7 @@
 import { onDocumentCreated } from "firebase-functions/v2/firestore";
-import { runTriggerMiddlewares } from "../../util";
+import { getAppContext, runTriggerMiddlewares } from "../../util";
 import { COLLECTIONS } from "../../shared/enums";
-import { syncNotionDb } from "../business";
+import { NotionApiJobEnum } from "../../queue/queues";
 
 export const onNotionIntegrationSetup = onDocumentCreated(
   {
@@ -10,6 +10,11 @@ export const onNotionIntegrationSetup = onDocumentCreated(
   (event) =>
     runTriggerMiddlewares(async () => {
       if (!event.data) return;
-      await syncNotionDb(event.data.id);
+      const { queuesManager } = getAppContext();
+      await queuesManager.notionApiQueue.add(
+        NotionApiJobEnum.SyncNotionDb,
+        { integrationId: event.data.id },
+        { group: { id: event.data.id } }
+      );
     })
 );
