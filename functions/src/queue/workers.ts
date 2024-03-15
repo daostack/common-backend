@@ -12,4 +12,10 @@ export function initializeWorkers() {
       console.error(err);
     });
   });
+
+  process.on("SIGINT", async () => {
+    await Promise.allSettled(
+      Array.from(WorkerMap.values()).map((worker) => worker.close())
+    );
+  });
 }
