@@ -32,6 +32,16 @@ export interface Env {
     appDomain: string;
   };
 
+  bullmq: {
+    connection: {
+      host: string;
+      port: number;
+      username: string;
+      db: number;
+      password: string;
+    };
+  };
+
   functions: {
     defaultRegion: string[];
     api?: {
