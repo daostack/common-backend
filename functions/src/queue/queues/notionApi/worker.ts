@@ -9,6 +9,12 @@ const jobHandlers: Record<NotionApiJobEnum, ProcessorDef> = {
   [NotionApiJobEnum.SyncDiscussionToNotion]: {
     handle: syncDiscussionToNotionJobHandle,
   },
+  [NotionApiJobEnum.SyncNotionDb]: {
+    handle: syncDiscussionToNotionJobHandle,
+  },
+  [NotionApiJobEnum.SyncAllNotionDbs]: {
+    handle: syncDiscussionToNotionJobHandle,
+  },
 };
 
 const processJob = async (job: Job<any, any, NotionApiJobEnum>) => {
@@ -16,6 +22,8 @@ const processJob = async (job: Job<any, any, NotionApiJobEnum>) => {
 
   if (processor) {
     await processor.handle(job);
+  } else {
+    throw new Error(`Processor not found for job: ${job.name}`);
   }
 };
 
