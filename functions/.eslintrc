@@ -55,6 +55,7 @@
             "**/shared/*",
             "**/util/*",
             "**/env/*",
+            "**/queue/*",
             "**/notification/notification",
             "**/{chat,commons,notion,crons,discussion,event,governance,metadata,moderation,notification,payments,proposals,reports,subscriptions,users}/**/*"
           ]
