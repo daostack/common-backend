@@ -6,7 +6,9 @@ import { connection } from "../../config";
 import {
   syncAllNotionDbsJobHandle,
   syncDiscussionToNotionJobHandle,
+  syncNotionDbSaveUpdatedPagesJobHandle,
   syncNotionDbJobHandle,
+  syncNotionDbProcessPagesJobHandle,
 } from "./jobs";
 
 const jobHandlers: Record<NotionApiJobEnum, ProcessorDef> = {
@@ -18,6 +20,12 @@ const jobHandlers: Record<NotionApiJobEnum, ProcessorDef> = {
   },
   [NotionApiJobEnum.SyncAllNotionDbs]: {
     handle: syncAllNotionDbsJobHandle,
+  },
+  [NotionApiJobEnum.SyncNotionDb_ProcessPages]: {
+    handle: syncNotionDbProcessPagesJobHandle,
+  },
+  [NotionApiJobEnum.SyncNotionDb_SaveUpdatedPages]: {
+    handle: syncNotionDbSaveUpdatedPagesJobHandle,
   },
 };
 
@@ -35,6 +43,7 @@ export class NotionApiWorker extends WorkerPro<any, any, NotionApiJobEnum> {
   constructor() {
     super(QueuesEnum.NOTION_API, processJob, {
       connection,
+      concurrency: 50,
       group: {
         limit: {
           max: 3,

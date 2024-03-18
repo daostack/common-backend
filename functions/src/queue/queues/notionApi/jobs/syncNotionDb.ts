@@ -1,17 +1,163 @@
+import { Client, isFullPage } from "@notionhq/client";
 import { Job } from "@taskforcesh/bullmq-pro";
-import { syncNotionDb } from "../../../../notion/business";
 import { object, string } from "yup";
+import { commonNotionIntegrationSecretDb } from "../../../../commons/db/commonNotionIntegrationSecret";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  getAppContext,
+  runManagerTransactionBatch,
+} from "../../../../util";
+import { commonNotionIntegrationDb } from "../../../../commons/db/commonNotionIntegration";
+import {
+  NotionPageCollection,
+  notionPageDb,
+} from "../../../../notion/db/notionPage";
+import { QueuesEnum } from "../../../constants";
+import { NotionPagesJobEnum } from "../../notionPages";
+import { db } from "../../../../settings";
+import { Timestamp } from "firebase-admin/firestore";
 
-const jobDataSchema = object({
+const syncNotionDbJobDataSchema = object({
   integrationId: string().required(),
+  scheduledAt: string().required(),
 });
 
 export async function syncNotionDbJobHandle(job: Job) {
-  const { integrationId } = await jobDataSchema.validate(job.data);
-  await syncNotionDb(integrationId).catch((err) => {
-    if (err instanceof Error && err.message.includes("Lease already taken")) {
-      return;
-    }
-    throw err;
+  const { integrationId, scheduledAt } =
+    await syncNotionDbJobDataSchema.validate(job.data);
+  await db.recursiveDelete(NotionPageCollection(integrationId));
+  await commonNotionIntegrationDb.update(
+    { id: integrationId },
+    { lastSuccessfulSyncAt: Timestamp.fromDate(new Date(scheduledAt)) },
+    { type: DbOperationType.NonAtomic }
+  );
+  const { queuesManager } = getAppContext();
+  const redisClient = await queuesManager.notionApiQueue.client;
+  await redisClient.del(
+    `${QueuesEnum.NOTION_API}_extra:syncNotionDb_${job.id}:completedPages`
+  );
+}
+
+const syncNotionDbSaveUpdatedPagesJobDataSchema = object({
+  integrationId: string().required(),
+  startCursor: string().optional().default(undefined),
+});
+
+export async function syncNotionDbSaveUpdatedPagesJobHandle(job: Job) {
+  const { integrationId, startCursor } =
+    await syncNotionDbSaveUpdatedPagesJobDataSchema.validate(job.data);
+
+  const [integration, integrationSecret] = await Promise.all([
+    commonNotionIntegrationDb.get({ id: integrationId }, true, {
+      type: DbOperationType.NonAtomic,
+    }),
+    commonNotionIntegrationSecretDb.get({ id: integrationId }, true, {
+      type: DbOperationType.NonAtomic,
+    }),
+  ]);
+
+  const notion = new Client({
+    auth: integrationSecret.token,
   });
+
+  let notionAfter = integration.lastSuccessfulSyncAt?.toDate();
+  if (notionAfter) {
+    // Remove seconds and milliseconds
+    notionAfter = new Date(
+      notionAfter.getFullYear(),
+      notionAfter.getMonth(),
+      notionAfter.getDate(),
+      notionAfter.getHours(),
+      notionAfter.getMinutes()
+    );
+    // remove 1 second
+    notionAfter.setSeconds(notionAfter.getSeconds() - 1);
+  }
+
+  let nextCursor: string | null | undefined = startCursor;
+  do {
+    const response = await notion.databases.query({
+      filter: {
+        timestamp: "last_edited_time",
+        last_edited_time: {
+          after: notionAfter?.toISOString() || new Date(0).toISOString(),
+        },
+      },
+      page_size: 100,
+      database_id: integration.databaseId,
+      start_cursor: nextCursor,
+    });
+    await runManagerTransactionBatch(async (manager) => {
+      const dbConfig: DbOperationConfig = {
+        type: DbOperationType.TransactionManager,
+        manager,
+      };
+      await Promise.all(
+        response.results.map(async (page) => {
+          if (page.object === "page" && isFullPage(page)) {
+            await notionPageDb.add(
+              { commonId: integrationId, id: page.id },
+              { data: page },
+              dbConfig
+            );
+          }
+        })
+      );
+    });
+    nextCursor = response.next_cursor;
+    await job.updateData({ ...job.data, startCursor: nextCursor });
+  } while (nextCursor);
+}
+
+const syncNotionDbProcessPagesJobDataSchema = object({
+  integrationId: string().required(),
+});
+
+export async function syncNotionDbProcessPagesJobHandle(job: Job) {
+  const { integrationId } =
+    await syncNotionDbProcessPagesJobDataSchema.validate(job.data);
+  const { queuesManager } = getAppContext();
+  const pagesSnap = await NotionPageCollection(integrationId).get();
+
+  if (job.parent?.id) {
+    const parentJob = await Job.fromId(
+      queuesManager.notionApiQueue,
+      job.parent.id
+    );
+    if (parentJob) {
+      try {
+        const { queuesManager } = getAppContext();
+        const redisClient = await queuesManager.notionApiQueue.client;
+        await redisClient.set(
+          `${QueuesEnum.NOTION_API}_extra:syncNotionDb_${job.parent.id}:completedPages`,
+          0
+        );
+        await parentJob.updateData({
+          ...parentJob.data,
+          totalPages: pagesSnap.size,
+        });
+      } catch (err) {
+        console.warn(
+          "Failed to update syncNotionDbProcessPages parent job data",
+          err
+        );
+      }
+    }
+  }
+
+  await Promise.all(
+    pagesSnap.docs.map(async (page) => {
+      await queuesManager.notionPagesQueue.add(
+        NotionPagesJobEnum.SyncNotionPage,
+        { pageId: page.id, integrationId },
+        {
+          group: { id: integrationId },
+          ...(job.parent && {
+            parent: { id: job.parent.id, queue: job.parent.queueKey },
+          }),
+        }
+      );
+    })
+  );
 }

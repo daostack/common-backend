@@ -3,6 +3,7 @@ import { NotionApiQueue } from "./notionApi";
 import { connection as defaultConnection } from "../config";
 import { QueuePro } from "@taskforcesh/bullmq-pro";
 import { QueuesEnum } from "../constants";
+import { NotionPagesQueue } from "./notionPages";
 
 export type QueuesManagerOptions = {
   connection?: ConnectionOptions;
@@ -22,6 +23,18 @@ export class QueuesManager {
     let queue = this.#queues.get(queueName) as NotionApiQueue | undefined;
     if (!queue) {
       queue = new NotionApiQueue({
+        connection: this.#connection,
+      });
+      this.#queues.set(queueName, queue);
+    }
+    return queue;
+  }
+
+  get notionPagesQueue(): NotionPagesQueue {
+    const queueName = QueuesEnum.NOTION_PAGES;
+    let queue = this.#queues.get(queueName) as NotionPagesQueue | undefined;
+    if (!queue) {
+      queue = new NotionPagesQueue({
         connection: this.#connection,
       });
       this.#queues.set(queueName, queue);

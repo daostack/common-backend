@@ -3,33 +3,36 @@ import {
   FieldValue,
   Timestamp,
 } from "firebase-admin/firestore";
-import { db } from "../../settings";
+import { db } from "../../../../settings";
 import {
   Common,
   CommonNotionIntegration,
   CreateDiscussionPayload,
   NotionSyncLog,
-} from "../../shared/interfaces";
-import { CommonNotionIntegrationCollection } from "../../commons/db/commonNotionIntegration";
+} from "../../../../shared/interfaces";
+import { CommonNotionIntegrationCollection } from "../../../../commons/db/commonNotionIntegration";
 import { Client, isFullPage, iteratePaginatedAPI } from "@notionhq/client";
-import { notionSyncLogDb } from "../db";
+import { notionSyncLogDb } from "../../../../notion/db";
 import {
   DbOperationConfig,
   DbOperationType,
   runManagerTransaction,
   updateOperation,
   whereOperation,
-} from "../../util";
-import { NotionPage, getPageFromResponse } from "../utils/notionPage";
-import { commonNotionIntegrationSecretDb } from "../../commons/db/commonNotionIntegrationSecret";
+} from "../../../../util";
+import {
+  NotionPage,
+  getPageFromResponse,
+} from "../../../../notion/utils/notionPage";
+import { commonNotionIntegrationSecretDb } from "../../../../commons/db/commonNotionIntegrationSecret";
 import { v4 } from "uuid";
-import { governanceDb } from "../../governance/db";
-import { createDiscussionService } from "../../discussion/services";
-import { commonsDb } from "../../commons/db/common";
-import { discussionCollection } from "../../discussion/db/discussion/discussionCollection";
-import { RichText as CommonRichText } from "../../discussion/business/discussionMessage/utils/textExtractor";
-import { userDb } from "../../users/db";
-import { isCommonMember } from "../../commons/business";
+import { governanceDb } from "../../../../governance/db";
+import { createDiscussionService } from "../../../../discussion/services";
+import { commonsDb } from "../../../../commons/db/common";
+import { discussionCollection } from "../../../../discussion/db/discussion/discussionCollection";
+import { RichText as CommonRichText } from "../../../../discussion/business/discussionMessage/utils/textExtractor";
+import { userDb } from "../../../../users/db";
+import { isCommonMember } from "../../../../commons/business";
 import pLimit from "p-limit";
 import {
   DatabaseObjectResponse,
@@ -38,10 +41,10 @@ import {
   PartialPageObjectResponse,
   // eslint-disable-next-line import/no-internal-modules
 } from "@notionhq/client/build/src/api-endpoints";
-import { SUBCOLLECTIONS } from "../../shared/enums";
-import { moveStream } from "../../commons/services/moveStream";
-import { discussionDb } from "../../discussion/db";
-import { commonFeedDb } from "../../commons/db/commonFeed";
+import { SUBCOLLECTIONS } from "../../../../shared/enums";
+import { moveStream } from "../../../../commons/services/moveStream";
+import { discussionDb } from "../../../../discussion/db";
+import { commonFeedDb } from "../../../../commons/db/commonFeed";
 
 const LEASE_TIME = 1000 * 60 * 60; // 1 hour
 

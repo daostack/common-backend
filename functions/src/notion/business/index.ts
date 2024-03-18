@@ -1,1 +1,1 @@
-export * from "./syncNotion";
+export * from "../../queue/queues/notionApi/jobs/syncNotion";
