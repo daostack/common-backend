@@ -1,5 +1,5 @@
 import { Client, isFullPage } from "@notionhq/client";
-import { Job } from "@taskforcesh/bullmq-pro";
+import { FlowJobPro, Job } from "@taskforcesh/bullmq-pro";
 import { object, string } from "yup";
 import { commonNotionIntegrationSecretDb } from "../../../../commons/db/commonNotionIntegrationSecret";
 import {
@@ -17,6 +17,7 @@ import { QueuesEnum } from "../../../constants";
 import { NotionPagesJobEnum } from "../../notionPages";
 import { db } from "../../../../settings";
 import { Timestamp } from "firebase-admin/firestore";
+import { NotionApiJobEnum } from "../constants";
 
 const syncNotionDbJobDataSchema = object({
   integrationId: string().required(),
@@ -160,4 +161,42 @@ export async function syncNotionDbProcessPagesJobHandle(job: Job) {
       );
     })
   );
+}
+
+export function getSyncNotionDbFlowJobConfig(integrationId: string): FlowJobPro {
+  return {
+    name: NotionApiJobEnum.SyncNotionDb,
+    queueName: QueuesEnum.NOTION_API,
+    data: {
+      integrationId: integrationId,
+      scheduledAt: new Date().toISOString(),
+    },
+    opts: {
+      group: { id: integrationId },
+    },
+    children: [
+      {
+        name: NotionApiJobEnum.SyncNotionDb_ProcessPages,
+        data: {
+          integrationId: integrationId,
+        },
+        queueName: QueuesEnum.NOTION_API,
+        opts: {
+          group: { id: integrationId },
+        },
+        children: [
+          {
+            name: NotionApiJobEnum.SyncNotionDb_SaveUpdatedPages,
+            data: {
+              integrationId: integrationId,
+            },
+            queueName: QueuesEnum.NOTION_API,
+            opts: {
+              group: { id: integrationId },
+            },
+          },
+        ],
+      },
+    ],
+  };
 }

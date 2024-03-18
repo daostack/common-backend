@@ -1,7 +1,9 @@
 import { onDocumentCreated } from "firebase-functions/v2/firestore";
-import { getAppContext, runTriggerMiddlewares } from "../../util";
+import { runTriggerMiddlewares } from "../../util";
 import { COLLECTIONS } from "../../shared/enums";
-import { NotionApiJobEnum } from "../../queue/queues";
+import { connection } from "../../queue/config";
+import { FlowProducer } from "@taskforcesh/bullmq-pro";
+import { getSyncNotionDbFlowJobConfig } from "../../queue/queues/notionApi/jobs";
 
 export const onNotionIntegrationSetup = onDocumentCreated(
   {
@@ -10,11 +12,7 @@ export const onNotionIntegrationSetup = onDocumentCreated(
   (event) =>
     runTriggerMiddlewares(async () => {
       if (!event.data) return;
-      const { queuesManager } = getAppContext();
-      await queuesManager.notionApiQueue.add(
-        NotionApiJobEnum.SyncNotionDb,
-        { integrationId: event.data.id },
-        { group: { id: event.data.id } }
-      );
+      const flow = new FlowProducer({ connection });
+      await flow.add(getSyncNotionDbFlowJobConfig(event.data.id));
     })
 );
