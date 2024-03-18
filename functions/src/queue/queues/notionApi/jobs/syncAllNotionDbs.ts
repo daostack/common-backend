@@ -3,10 +3,10 @@ import { getAppContext } from "../../../../util";
 import { NotionApiJobEnum } from "../constants";
 
 export async function syncAllNotionDbsJobHandle() {
-  const integrations = await CommonNotionIntegrationCollection.listDocuments();
+  const integrationsSnap = await CommonNotionIntegrationCollection.get();
   const { queuesManager } = getAppContext();
   await Promise.all(
-    integrations.map(async (integration) => {
+    integrationsSnap.docs.map(async (integration) => {
       return queuesManager.notionApiQueue.add(
         NotionApiJobEnum.SyncNotionDb,
         {
