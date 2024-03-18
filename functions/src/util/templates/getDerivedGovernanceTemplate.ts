@@ -253,10 +253,21 @@ export const getDerivedGovernanceTemplate = async (
     lowestHierarchyCircleData?.circle &&
     !lowestHierarchyCircleData.circle.inheritGovernanceId
   ) {
+    const lowestCircleIndex = lowestHierarchyCircleData.index;
     proposals.MEMBER_ADMITTANCE = {
       global: {
         quorum: 0,
-        weights: [{ circles: [2, 1], value: 100 }],
+        weights: [
+          {
+            circles: circlesConfigData.flatMap((_, index) => {
+              if (index <= lowestCircleIndex) {
+                return [];
+              }
+              return [index];
+            }),
+            value: 100,
+          },
+        ],
         ...(memberAdmittanceOptions.autoApprove
           ? {
               minApprove: 0,
