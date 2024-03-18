@@ -65,7 +65,8 @@ async function createWhitelistEvent(
     (!prevCommon && currCommon) ||
     (currCommon &&
       prevCommon &&
-      (prevCommon.state !== currCommon.state ||
+      (prevCommon.listVisibility !== currCommon.listVisibility ||
+        prevCommon.state !== currCommon.state ||
         prevCommon.id !== currCommon.id ||
         prevCommon.name !== currCommon.name ||
         prevCommon.image !== currCommon.image ||
@@ -100,6 +101,7 @@ async function updateFlatTree(common: Common) {
             name: rootCommon.name,
             state: rootCommon.state,
             image: rootCommon.image,
+            listVisibility: rootCommon.listVisibility,
             spaces: {
               [common.id]: {
                 name: common.name,
@@ -107,6 +109,7 @@ async function updateFlatTree(common: Common) {
                 state: common.state,
                 image: common.image,
                 parentId: common.directParent.commonId,
+                listVisibility: common.listVisibility,
               },
             },
           },
@@ -119,6 +122,7 @@ async function updateFlatTree(common: Common) {
             name: common.name,
             state: common.state,
             image: common.image,
+            listVisibility: common.listVisibility,
             spaces: {},
           },
           dbConfig

@@ -33,6 +33,7 @@ const migration = async () => {
           id: rootCommon.id,
           image: rootCommon.image,
           state: rootCommon.state,
+          listVisibility: rootCommon.listVisibility,
           spaces: {
             [common.id]: {
               name: common.name,
@@ -40,6 +41,7 @@ const migration = async () => {
               image: common.image,
               parentId: common.directParent.commonId,
               state: common.state,
+              listVisibility: common.listVisibility,
             },
           },
         };
@@ -49,6 +51,7 @@ const migration = async () => {
           id: common.id,
           image: common.image,
           state: common.state,
+          listVisibility: common.listVisibility,
           spaces: {},
         };
       }
@@ -60,6 +63,7 @@ const migration = async () => {
           image: common.image,
           parentId: common.directParent.commonId,
           state: common.state,
+          listVisibility: common.listVisibility,
         };
       } else {
         acc[rootCommonId].name = common.name;
