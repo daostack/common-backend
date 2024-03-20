@@ -1,21 +1,40 @@
+import { generateCirclesDataForCommonMember } from "../commons/business/generateCirclesDataForCommonMember";
+import { governanceDb } from "../governance/db";
 import { db } from "../settings";
-import { SUBCOLLECTIONS } from "../shared/enums";
+import { ACTIONS, SUBCOLLECTIONS } from "../shared/enums";
 import { CommonMember, UserMemberships } from "../shared/interfaces";
 import { userMembershipsDb } from "../users/db/memberships/UserMembershipsDb";
 import {
   DbOperationConfig,
   DbOperationType,
+  isDefined,
   runManagerTransactionBatch,
 } from "../util";
 
 const migration = async () => {
-  const mmbershipDocs = (await db.collectionGroup(SUBCOLLECTIONS.Members).get())
-    .docs;
+  const membershipDocs = (
+    await db.collectionGroup(SUBCOLLECTIONS.Members).get()
+  ).docs;
 
-  const data = mmbershipDocs.reduce<Record<string, UserMemberships>>(
-    (acc, membershipDoc) => {
-      const commonMember = membershipDoc.data() as CommonMember;
-      const commonId = membershipDoc.ref.parent.parent?.id;
+  const mebershipsWithGovernance = (
+    await Promise.all(
+      membershipDocs.map(async (membershipDoc) => {
+        const commonMember = membershipDoc.data() as CommonMember;
+        const commonId = membershipDoc.ref.parent.parent?.id;
+        if (!commonId) return;
+        const governance = await governanceDb.get({ commonId }, false);
+        if (!governance) return;
+        return {
+          commonId,
+          commonMember,
+          governance,
+        };
+      })
+    )
+  ).filter(isDefined);
+
+  const data = mebershipsWithGovernance.reduce<Record<string, UserMemberships>>(
+    (acc, { commonId, commonMember, governance }) => {
       if (!commonId) return acc;
       acc[commonMember.userId] = {
         ...acc[commonMember.userId],
@@ -25,9 +44,18 @@ const migration = async () => {
           [commonId]: {
             circleIds: commonMember.circleIds,
             memberId: commonMember.id,
+            allowedActions: (Object.keys(
+              generateCirclesDataForCommonMember(
+                governance.circles,
+                commonMember.circleIds
+              ).allowedActions
+            ) as ACTIONS[]).filter(
+              action => [ACTIONS.LINK_TO_HERE, ACTIONS.MOVE_TO_HERE, ACTIONS.CREATE_PROJECT].includes(action)
+            ),
           },
         },
       };
+
       return acc;
     },
     {}
