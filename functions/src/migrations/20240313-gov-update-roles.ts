@@ -63,10 +63,12 @@ const migration = async () => {
           };
 
           const circlesUpdate = {
-            0: {
-              accessLevel: "inherit",
-              inheritGovernanceId: rootGovernance.id,
-              id: nextBaseCircleId,
+            ...{
+              0: {
+                accessLevel: "inherit",
+                inheritGovernanceId: rootGovernance.id,
+                id: nextBaseCircleId,
+              },
             },
           };
 
