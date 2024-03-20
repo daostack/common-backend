@@ -22,6 +22,7 @@ import {
   setupNotionIntegration,
   removeNotionIntegration,
   moveStream,
+  getCommonNotionSyncProgress,
 } from "./controllers";
 import { ExpressAppConfig } from "../shared/interfaces";
 import { unlinkStream } from "./controllers/unlinkStream";
@@ -54,6 +55,8 @@ commonsRouter.post("/unlink-stream", unlinkStream);
 commonsRouter.post("/move-stream", moveStream);
 
 commonsRouter.post("/notion/setup", setupNotionIntegration);
+
+commonsRouter.post("/notion/:commonId/progress", getCommonNotionSyncProgress);
 
 commonsRouter.post("/notion/remove", removeNotionIntegration);
 
