@@ -17,3 +17,4 @@ export { linkStream } from "./linkStream";
 export { setupNotionIntegration } from "./setupNotionIntegration";
 export { removeNotionIntegration } from "./removeNotionIntegration";
 export { moveStream } from "./moveStream";
+export { getCommonNotionSyncProgress } from './getCommonNotionSyncProgress';

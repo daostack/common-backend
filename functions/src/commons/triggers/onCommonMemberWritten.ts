@@ -15,8 +15,8 @@ import {
   updateOperation,
 } from "../../util";
 import { commonsDb } from "../db/common";
-import { QueryDocumentSnapshot } from "firebase-admin/firestore";
-import { Change, onDocumentUpdated } from "firebase-functions/v2/firestore";
+import { DocumentSnapshot } from "firebase-admin/firestore";
+import { Change, onDocumentWritten } from "firebase-functions/v2/firestore";
 import { CommonsCollection } from "../db/common/CommonsCollection";
 import { CommonMembersSubcollectionDb } from "../db/commonMembers";
 import { addCommonMember } from "../business";
@@ -24,8 +24,9 @@ import { generateCirclesDataForCommonMember } from "../business/generateCirclesD
 import { CommonMembersSubcollection } from "../db/commonMembers/CommonMembersSubcollection";
 import { makeCaughtObjectReportJson } from "caught-object-report-json";
 import { leaveCommon } from "../services/leave";
+import { UserMembershipsCollection } from "../../users/db/memberships/UserMembershipsCollection";
 
-export const onCommonMemberUpdated = onDocumentUpdated(
+export const onCommonMemberWritten = onDocumentWritten(
   {
     document: `/${COLLECTIONS.Commons}/{commonId}/${SUBCOLLECTIONS.Members}/{memberId}`,
   },
@@ -34,13 +35,55 @@ export const onCommonMemberUpdated = onDocumentUpdated(
       if (!event.data) return;
       try {
         await updateCirclesInheritance(event.params, event.data);
+        await updateUserMemberships(event.params, event.data);
       } catch (error) {
-        logger.error("Error onCommonMemberUpdated trigger", {
+        logger.error("Error onCommonMemberWritten trigger", {
           error: makeCaughtObjectReportJson(error),
         });
       }
     })
 );
+
+async function updateUserMemberships(
+  {
+    commonId: memberUpdatedCommonId,
+  }: {
+    commonId: string;
+  },
+  update: Change<DocumentSnapshot>
+) {
+  const prevCommonMember = update.before.data() as CommonMember | undefined;
+  const {
+    circleIds: circleIdsAfter,
+    userId,
+    id: memberId,
+  } = update.after.data() as CommonMember;
+  let didCircleIdsChange = true;
+  if (prevCommonMember) {
+    const { circleIds: circleIdsBefore } = prevCommonMember;
+    didCircleIdsChange =
+      circleIdsBefore.length !== circleIdsAfter.length ||
+      circleIdsBefore.some((id) => !circleIdsAfter.includes(id)) ||
+      circleIdsAfter.some((id) => !circleIdsBefore.includes(id));
+  }
+
+  if (!didCircleIdsChange) {
+    return;
+  }
+
+  await UserMembershipsCollection.doc(userId).set(
+    {
+      id: userId,
+      commons: {
+        [memberUpdatedCommonId]: {
+          circleIds: circleIdsAfter,
+          memberId: memberId,
+        },
+      },
+    },
+    { merge: true }
+  );
+}
 
 export async function updateCirclesInheritance(
   {
@@ -48,9 +91,13 @@ export async function updateCirclesInheritance(
   }: {
     commonId: string;
   },
-  update: Change<QueryDocumentSnapshot>
+  update: Change<DocumentSnapshot>
 ) {
-  const { circleIds: circleIdsBefore } = update.before.data() as CommonMember;
+  const prevCommonMember = update.before.data() as CommonMember | undefined;
+  if (!prevCommonMember) {
+    return;
+  }
+  const { circleIds: circleIdsBefore } = prevCommonMember;
   const { circleIds: circleIdsAfter, userId } =
     update.after.data() as CommonMember;
   const didCircleIdsChange =

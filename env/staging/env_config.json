@@ -19,6 +19,15 @@
   "payme": {
     "apiUrl": "https://sandbox.payme.io/api"
   },
+  "bullmq": {
+    "connection": {
+      "host": "159.69.13.192",
+      "port": 39637,
+      "username": "default",
+      "password": "2c4Dzs6qQudGim6Q7yQi",
+      "db": 1
+    }
+  },
   "secretManagerProject": "common-staging-1d426",
   "endpoints": {
     "base": "https://europe-west1-common-staging-1d426.cloudfunctions.net",
