@@ -8,7 +8,10 @@ import {
   getAppContext,
   runManagerTransactionBatch,
 } from "../../../../util";
-import { commonNotionIntegrationDb } from "../../../../commons/db/commonNotionIntegration";
+import {
+  CommonNotionIntegrationCollection,
+  commonNotionIntegrationDb,
+} from "../../../../commons/db/commonNotionIntegration";
 import {
   NotionPageCollection,
   notionPageDb,
@@ -16,7 +19,7 @@ import {
 import { QueuesEnum } from "../../../constants";
 import { NotionPagesJobEnum } from "../../notionPages";
 import { db } from "../../../../settings";
-import { Timestamp } from "firebase-admin/firestore";
+import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { NotionApiJobEnum } from "../constants";
 
 const syncNotionDbJobDataSchema = object({
@@ -30,7 +33,27 @@ export async function syncNotionDbJobHandle(job: Job) {
   await db.recursiveDelete(NotionPageCollection(integrationId));
   await commonNotionIntegrationDb.update(
     { id: integrationId },
-    { lastSuccessfulSyncAt: Timestamp.fromDate(new Date(scheduledAt)) },
+    {
+      lastSuccessfulSyncAt: Timestamp.fromDate(new Date(scheduledAt)),
+      syncLease: FieldValue.delete(),
+    },
+    { type: DbOperationType.NonAtomic }
+  );
+  const { queuesManager } = getAppContext();
+  const redisClient = await queuesManager.notionApiQueue.client;
+  await redisClient.del(
+    `${QueuesEnum.NOTION_API}_extra:syncNotionDb_${job.id}:completedPages`
+  );
+}
+
+export async function syncNotionDbJobFailed(job: Job, error: Error) {
+  const { integrationId } =
+    await syncNotionDbJobDataSchema.validate(job.data);
+  await commonNotionIntegrationDb.update(
+    { id: integrationId },
+    {
+      syncLease: FieldValue.delete(),
+    },
     { type: DbOperationType.NonAtomic }
   );
   const { queuesManager } = getAppContext();
@@ -41,17 +64,36 @@ export async function syncNotionDbJobHandle(job: Job) {
 }
 
 const syncNotionDbSaveUpdatedPagesJobDataSchema = object({
+  rootJobId: string().required(),
   integrationId: string().required(),
   startCursor: string().optional().default(undefined),
 });
 
 export async function syncNotionDbSaveUpdatedPagesJobHandle(job: Job) {
-  const { integrationId, startCursor } =
+  const { rootJobId, integrationId, startCursor } =
     await syncNotionDbSaveUpdatedPagesJobDataSchema.validate(job.data);
 
   const [integration, integrationSecret] = await Promise.all([
-    commonNotionIntegrationDb.get({ id: integrationId }, true, {
-      type: DbOperationType.NonAtomic,
+    db.runTransaction(async (transaction) => {
+      const integrationRef =
+        CommonNotionIntegrationCollection.doc(integrationId);
+      const integrationDoc = await transaction.get(integrationRef);
+      const data = integrationDoc.data();
+
+      if (!data) {
+        throw new Error("Integration does not exist");
+      }
+
+      if (data.syncLease) {
+        throw new Error("Lease already taken, try later.");
+      }
+
+      transaction.update(integrationRef, {
+        "syncLease.status": "pending",
+        "syncLease.jobId": rootJobId,
+      });
+
+      return data;
     }),
     commonNotionIntegrationSecretDb.get({ id: integrationId }, true, {
       type: DbOperationType.NonAtomic,
@@ -112,6 +154,7 @@ export async function syncNotionDbSaveUpdatedPagesJobHandle(job: Job) {
 }
 
 const syncNotionDbProcessPagesJobDataSchema = object({
+  rootJobId: string().required(),
   integrationId: string().required(),
 });
 
@@ -163,7 +206,11 @@ export async function syncNotionDbProcessPagesJobHandle(job: Job) {
   );
 }
 
-export function getSyncNotionDbFlowJobConfig(integrationId: string): FlowJobPro {
+export function getSyncNotionDbFlowJobConfig(
+  integrationId: string
+): FlowJobPro {
+  const jobId = `syncNotionDb_${integrationId}_${new Date().getTime()}`;
+
   return {
     name: NotionApiJobEnum.SyncNotionDb,
     queueName: QueuesEnum.NOTION_API,
@@ -173,26 +220,31 @@ export function getSyncNotionDbFlowJobConfig(integrationId: string): FlowJobPro 
     },
     opts: {
       group: { id: integrationId },
+      jobId: jobId,
     },
     children: [
       {
         name: NotionApiJobEnum.SyncNotionDb_ProcessPages,
         data: {
+          rootJobId: jobId,
           integrationId: integrationId,
         },
         queueName: QueuesEnum.NOTION_API,
         opts: {
           group: { id: integrationId },
+          failParentOnFailure: true,
         },
         children: [
           {
             name: NotionApiJobEnum.SyncNotionDb_SaveUpdatedPages,
             data: {
+              rootJobId: jobId,
               integrationId: integrationId,
             },
             queueName: QueuesEnum.NOTION_API,
             opts: {
               group: { id: integrationId },
+              failParentOnFailure: true,
             },
           },
         ],

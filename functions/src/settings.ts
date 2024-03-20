@@ -23,7 +23,7 @@ if (admin.apps.length === 0) {
   });
   _db = getFirestore();
   _db.settings({
-    preferRest: true,
+    // preferRest: true,
     ignoreUndefinedProperties: true,
     ...(process.env.FIRESTORE_EMULATOR_HOST === "127.0.0.1:8080" && {
       host: "127.0.0.1",

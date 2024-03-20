@@ -9,6 +9,7 @@ import {
   syncNotionDbSaveUpdatedPagesJobHandle,
   syncNotionDbJobHandle,
   syncNotionDbProcessPagesJobHandle,
+  syncNotionDbJobFailed,
 } from "./jobs";
 
 const jobHandlers: Record<NotionApiJobEnum, ProcessorDef> = {
@@ -17,6 +18,7 @@ const jobHandlers: Record<NotionApiJobEnum, ProcessorDef> = {
   },
   [NotionApiJobEnum.SyncNotionDb]: {
     handle: syncNotionDbJobHandle,
+    failed: syncNotionDbJobFailed,
   },
   [NotionApiJobEnum.SyncAllNotionDbs]: {
     handle: syncAllNotionDbsJobHandle,
@@ -57,6 +59,18 @@ export class NotionApiWorker extends WorkerPro<any, any, NotionApiJobEnum> {
       removeOnFail: {
         age: 24 * 3600, // keep up to 24 hours
       },
+    });
+
+    this.on("failed", async (job, error) => {
+      if (!job) {
+        return
+      }
+      const processor = jobHandlers[job.name];
+    
+      if (processor && processor.failed) {
+        // @ts-expect-error using JobPro is causing errors with type for normal job
+        await processor.failed(job, error);
+      }
     });
   }
 }
