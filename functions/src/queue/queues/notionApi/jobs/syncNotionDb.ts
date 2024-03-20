@@ -1,6 +1,6 @@
 import { Client, isFullPage } from "@notionhq/client";
 import { FlowJobPro, Job } from "@taskforcesh/bullmq-pro";
-import { object, string } from "yup";
+import { number, object, string } from "yup";
 import { commonNotionIntegrationSecretDb } from "../../../../commons/db/commonNotionIntegrationSecret";
 import {
   DbOperationConfig,
@@ -25,16 +25,19 @@ import { NotionApiJobEnum } from "../constants";
 const syncNotionDbJobDataSchema = object({
   integrationId: string().required(),
   scheduledAt: string().required(),
+  totalPages: number().optional().default(undefined),
 });
 
 export async function syncNotionDbJobHandle(job: Job) {
-  const { integrationId, scheduledAt } =
+  const { integrationId, scheduledAt, totalPages } =
     await syncNotionDbJobDataSchema.validate(job.data);
   await db.recursiveDelete(NotionPageCollection(integrationId));
   await commonNotionIntegrationDb.update(
     { id: integrationId },
     {
-      lastSuccessfulSyncAt: Timestamp.fromDate(new Date(scheduledAt)),
+      ...totalPages && totalPages > 0 && {
+        lastSuccessfulSyncAt: Timestamp.fromDate(new Date(scheduledAt)),
+      },
       syncLease: FieldValue.delete(),
     },
     { type: DbOperationType.NonAtomic }
@@ -159,34 +162,32 @@ const syncNotionDbProcessPagesJobDataSchema = object({
 });
 
 export async function syncNotionDbProcessPagesJobHandle(job: Job) {
-  const { integrationId } =
+  const { rootJobId, integrationId } =
     await syncNotionDbProcessPagesJobDataSchema.validate(job.data);
   const { queuesManager } = getAppContext();
   const pagesSnap = await NotionPageCollection(integrationId).get();
 
-  if (job.parent?.id) {
-    const parentJob = await Job.fromId(
-      queuesManager.notionApiQueue,
-      job.parent.id
-    );
-    if (parentJob) {
-      try {
-        const { queuesManager } = getAppContext();
-        const redisClient = await queuesManager.notionApiQueue.client;
-        await redisClient.set(
-          `${QueuesEnum.NOTION_API}_extra:syncNotionDb_${job.parent.id}:completedPages`,
-          0
-        );
-        await parentJob.updateData({
-          ...parentJob.data,
-          totalPages: pagesSnap.size,
-        });
-      } catch (err) {
-        console.warn(
-          "Failed to update syncNotionDbProcessPages parent job data",
-          err
-        );
-      }
+  const parentJob = await Job.fromId(
+    queuesManager.notionApiQueue,
+    rootJobId
+  );
+  if (parentJob) {
+    try {
+      const { queuesManager } = getAppContext();
+      const redisClient = await queuesManager.notionApiQueue.client;
+      await redisClient.set(
+        `${QueuesEnum.NOTION_API}_extra:syncNotionDb_${rootJobId}:completedPages`,
+        0
+      );
+      await parentJob.updateData({
+        ...parentJob.data,
+        totalPages: pagesSnap.size,
+      });
+    } catch (err) {
+      console.warn(
+        "Failed to update syncNotionDbProcessPages parent job data",
+        err
+      );
     }
   }
 
