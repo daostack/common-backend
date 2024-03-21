@@ -20,6 +20,7 @@ import { v5 } from "uuid";
 import { Common } from "../../shared/interfaces";
 import { commonFlatTreeDb } from "../db/commonFlatTree";
 import { commonsDb } from "../db/common";
+import { governanceDb } from "../../governance/db";
 
 export const onCommonWritten = onDocumentWritten(
   {
@@ -85,6 +86,11 @@ async function updateFlatTree(common: Common) {
       manager,
       type: DbOperationType.TransactionManager,
     };
+    const governance = await governanceDb.get(
+      { commonId: common.id },
+      true,
+      dbConfig
+    );
     const rootCommonId = common.rootCommonId || common.id;
     let flatTree = await commonFlatTreeDb.get(
       { id: rootCommonId },
@@ -95,6 +101,11 @@ async function updateFlatTree(common: Common) {
     if (!flatTree) {
       if (common.directParent) {
         const rootCommon = await commonsDb.get(rootCommonId, true, dbConfig);
+        const rootGovernance = await governanceDb.get(
+          { commonId: rootCommonId },
+          true,
+          dbConfig
+        );
         flatTree = await commonFlatTreeDb.add(
           rootCommonId,
           {
@@ -102,6 +113,7 @@ async function updateFlatTree(common: Common) {
             state: rootCommon.state,
             image: rootCommon.image,
             listVisibility: rootCommon.listVisibility,
+            circles: rootGovernance.circles,
             spaces: {
               [common.id]: {
                 name: common.name,
@@ -110,6 +122,7 @@ async function updateFlatTree(common: Common) {
                 image: common.image,
                 parentId: common.directParent.commonId,
                 listVisibility: common.listVisibility,
+                circles: governance.circles,
               },
             },
           },
@@ -123,6 +136,7 @@ async function updateFlatTree(common: Common) {
             state: common.state,
             image: common.image,
             listVisibility: common.listVisibility,
+            circles: governance.circles,
             spaces: {},
           },
           dbConfig
@@ -139,6 +153,8 @@ async function updateFlatTree(common: Common) {
               state: common.state,
               image: common.image,
               parentId: common.directParent.commonId,
+              listVisibility: common.listVisibility,
+              circles: governance.circles,
             },
           },
           dbConfig
@@ -151,6 +167,8 @@ async function updateFlatTree(common: Common) {
             id: common.id,
             image: common.image,
             state: common.state,
+            listVisibility: common.listVisibility,
+            circles: governance.circles,
           },
           dbConfig
         );
