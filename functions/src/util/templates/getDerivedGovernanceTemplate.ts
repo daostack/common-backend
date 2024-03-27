@@ -78,15 +78,18 @@ export const getDerivedGovernanceTemplate = async (
 
   const actions = Object.entries(permissionGovernance.actions).reduce<
     Partial<GovernanceTemplate["actions"]>
-  >((acc, [action, value]) => {
-    if (value === false) {
-      return acc;
-    }
-    return {
-      ...acc,
-      [action]: value,
-    };
-  }, {});
+  >(
+    (acc, [action, value]) => {
+      if (value === false) {
+        return acc;
+      }
+      return {
+        ...acc,
+        [action]: value,
+      };
+    },
+    { DELETE_COMMON: true }
+  );
 
   const circles: GovernanceTemplate["circles"] = circlesConfigData.map(
     (circleConfig) => {
