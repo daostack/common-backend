@@ -1,0 +1,122 @@
+import { InferType, array, boolean, object, string } from "yup";
+import { governanceDb } from "../db";
+import { DbOperationConfig, DbOperationType, isDefined } from "../../util";
+import { commonsDb } from "../../commons/db/common";
+import { checkCirclesInheritance } from "../../commons/business/checkCirclesInheritance";
+import { CommonMembersSubcollectionDb } from "../../commons/db/commonMembers";
+
+export const previewCirclesUpdatePayloadSchema = object({
+  governanceId: string().required(),
+  permissionGovernanceId: string().required(),
+  circles: array()
+    .of(
+      object({
+        type: string().oneOf(["new", "existing"]).required(),
+        circleId: string().required(),
+        inheritFrom: object({
+          governanceId: string().required(),
+          circleId: string().required(),
+        })
+          .optional()
+          .default(undefined),
+      })
+    )
+    .required(),
+  memberAdmittanceOptions: object({
+    autoApprove: boolean().default(false),
+  }),
+}).noUnknown();
+
+export type PreviewCirclesUpdatePayloadSchema = InferType<
+  typeof previewCirclesUpdatePayloadSchema
+>;
+
+export const previewCirclesUpdateService = async (
+  payload: PreviewCirclesUpdatePayloadSchema
+) => {
+  const dbConfig: DbOperationConfig = {
+    type: DbOperationType.NonAtomic,
+  };
+  const governance = await governanceDb.get(
+    { governanceId: payload.governanceId },
+    true,
+    dbConfig
+  );
+  const common = await commonsDb.get(governance.commonId, true, dbConfig);
+
+  const circlesConfig = await Promise.all(
+    payload.circles.map(async (circle) => {
+      const inheritGovernance = circle.inheritFrom
+        ? await governanceDb.get(
+            { governanceId: circle.inheritFrom.governanceId },
+            true
+          )
+        : undefined;
+      return {
+        ...circle,
+        inheritFrom:
+          circle.inheritFrom && inheritGovernance
+            ? {
+                governance: inheritGovernance,
+                circleId: circle.inheritFrom.circleId,
+              }
+            : undefined,
+      };
+    })
+  );
+
+  const commonMembers = await CommonMembersSubcollectionDb.getMany(
+    { commonId: governance.commonId },
+    true,
+    dbConfig
+  );
+
+  const membersCircles = await Promise.all(
+    commonMembers.map(async (member) => {
+      const circleIdsAfter = (
+        await Promise.all(
+          circlesConfig.map(async (circle) => {
+            if (circle.type === "existing") {
+              if (member.circleIds.includes(circle.circleId)) {
+                return circle.circleId;
+              }
+              return undefined;
+            }
+
+            if (circle.inheritFrom) {
+              const inheritMember = await CommonMembersSubcollectionDb.get(
+                { commonId: governance.commonId, userId: member.userId },
+                false,
+                dbConfig
+              );
+              if (
+                inheritMember &&
+                inheritMember.circleIds.includes(circle.circleId)
+              ) {
+                return circle.circleId;
+              }
+              return undefined;
+            }
+
+            return undefined;
+          })
+        )
+      ).filter(isDefined);
+      return {
+        circleIdsBefore: member.circleIds,
+        circleIdsAfter,
+        id: member.id,
+        commonId: governance.commonId,
+        userId: member.userId,
+      };
+    })
+  );
+
+  const data = await checkCirclesInheritance({
+    members: membersCircles,
+    common,
+    governance,
+  });
+
+  return data;
+};

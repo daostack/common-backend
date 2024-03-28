@@ -25,7 +25,10 @@ export const getDerivedGovernanceTemplate = async (
   {
     memberAdmittanceOptions,
   }: {
-    memberAdmittanceOptions: CreateSubcommonActionArgs["subcommonDefinition"]["memberAdmittanceOptions"];
+    memberAdmittanceOptions: Pick<
+      CreateSubcommonActionArgs["subcommonDefinition"]["memberAdmittanceOptions"],
+      "autoApprove"
+    >;
   }
 ): Promise<GovernanceTemplate> => {
   const highestCircle = getHighestCircle(permissionGovernance.circles);
