@@ -37,132 +37,164 @@ export async function checkCirclesInheritance({
     )
   ).filter(isDefined);
 
-  const membersData = (
-    await Promise.all(
-      members.map(async (member) => {
-        const { circleIdsBefore, circleIdsAfter } = member;
-        const didCircleIdsChange =
-          circleIdsBefore.length !== circleIdsAfter.length ||
-          circleIdsBefore.some((id) => !circleIdsAfter.includes(id)) ||
-          circleIdsAfter.some((id) => !circleIdsBefore.includes(id));
+  const membersData = await Promise.all(
+    members.map(async (member) => {
+      const { circleIdsBefore, circleIdsAfter } = member;
+      const didCircleIdsChange =
+        circleIdsBefore.length !== circleIdsAfter.length ||
+        circleIdsBefore.some((id) => !circleIdsAfter.includes(id)) ||
+        circleIdsAfter.some((id) => !circleIdsBefore.includes(id));
 
-        if (!didCircleIdsChange) return undefined;
+      if (!didCircleIdsChange) return;
 
-        const circleIdsBeforeAfterSet = new Set([
-          ...circleIdsBefore,
-          ...circleIdsAfter,
-        ]);
+      const circleIdsBeforeAfterSet = new Set([
+        ...circleIdsBefore,
+        ...circleIdsAfter,
+      ]);
 
-        if (!_governance || !_common) return;
+      if (!_governance || !_common) return;
 
-        const circlesAdded: Circle[] = [];
-        const circlesRemoved: Circle[] = [];
+      const circlesAdded: Circle[] = [];
+      const circlesRemoved: Circle[] = [];
 
-        for (const circleId of circleIdsBeforeAfterSet.values()) {
-          const circle = Object.values(_governance.circles).find(
-            (circle) => circle.id === circleId
-          );
-          if (!circle || circle.accessLevel === "inherit") continue;
+      for (const circleId of circleIdsBeforeAfterSet.values()) {
+        const circle = Object.values(_governance.circles).find(
+          (circle) => circle.id === circleId
+        );
+        if (!circle) continue;
 
-          if (
-            circleIdsBefore.includes(circleId) &&
-            !circleIdsAfter.includes(circleId)
-          ) {
-            circlesRemoved.push(circle);
-          } else if (
-            !circleIdsBefore.includes(circleId) &&
-            circleIdsAfter.includes(circleId)
-          ) {
-            circlesAdded.push(circle);
-          }
+        if (
+          circleIdsBefore.includes(circleId) &&
+          !circleIdsAfter.includes(circleId)
+        ) {
+          circlesRemoved.push(circle);
+        } else if (
+          !circleIdsBefore.includes(circleId) &&
+          circleIdsAfter.includes(circleId)
+        ) {
+          circlesAdded.push(circle);
         }
+      }
 
-        const circlesToInherit = circlesAdded.flatMap((circle) => {
-          return governances.flatMap((governance) => {
-            return Object.values(governance.circles).flatMap((c) => {
-              console.log(
-                governance.id,
-                c.accessLevel === "inherit" && c.inheritGovernanceId,
-                circle.id,
-                c.id
-              );
-
-              if (
-                c.accessLevel === "inherit" &&
-                c.inheritGovernanceId === _governance.id &&
-                c.id === circle.id
-              ) {
-                const common = commons.find(
-                  (c) => c.id === governance.commonId
-                );
-                if (!isDefined(common)) return [];
-                return { circleId: circle.id, governance, common };
-              }
-              return [];
-            });
+      const circlesToInherit = circlesAdded.flatMap((circle) => {
+        return governances.flatMap((governance) => {
+          return Object.values(governance.circles).flatMap((c) => {
+            if (
+              c.accessLevel === "inherit" &&
+              c.inheritGovernanceId === _governance.id &&
+              c.id === circle.id
+            ) {
+              const common = commons.find((c) => c.id === governance.commonId);
+              if (!isDefined(common)) return [];
+              return { circleId: circle.id, governance, common };
+            }
+            return [];
           });
         });
+      });
 
-        const circlesToUninherit = circlesRemoved.flatMap((circle) => {
-          return governances.flatMap((governance) => {
-            return Object.values(governance.circles).flatMap((c) => {
-              if (
-                c.accessLevel === "inherit" &&
-                c.inheritGovernanceId === _governance.id &&
-                c.id === circle.id
-              ) {
-                const common = commons.find(
-                  (c) => c.id === governance.commonId
-                );
-                if (!isDefined(common)) return [];
-                return { circleId: circle.id, governance, common };
-              }
-              return [];
-            });
+      const circlesToUninherit = circlesRemoved.flatMap((circle) => {
+        return governances.flatMap((governance) => {
+          return Object.values(governance.circles).flatMap((c) => {
+            if (
+              c.accessLevel === "inherit" &&
+              c.inheritGovernanceId === _governance.id &&
+              c.id === circle.id
+            ) {
+              const common = commons.find((c) => c.id === governance.commonId);
+              if (!isDefined(common)) return [];
+              return { circleId: circle.id, governance, common };
+            }
+            return [];
           });
         });
+      });
 
-        const data: Record<
-          string,
-          {
-            governance: Governance;
-            common: Common;
-            circleIdsAdded: string[];
-            circleIdsRemoved: string[];
-            memberId: string;
-          }
-        > = {};
-
-        for (const { circleId, governance, common } of circlesToInherit) {
-          if (!data[governance.id]) {
-            data[governance.id] = {
-              governance,
-              common,
-              circleIdsAdded: [],
-              circleIdsRemoved: [],
-              memberId: member.id,
-            };
-          }
-          data[governance.id].circleIdsAdded.push(circleId);
+      const data: Record<
+        string,
+        {
+          governance: Governance;
+          common: Common;
+          circleIdsAdded: string[];
+          circleIdsRemoved: string[];
+          circleIds: string[];
+          memberId: string;
         }
+      > = {
+        [_governance.id]: {
+          governance: _governance,
+          common: _common,
+          circleIdsAdded: circlesAdded.map((c) => c.id),
+          circleIdsRemoved: circlesRemoved.map((c) => c.id),
+          circleIds: member.circleIdsAfter,
+          memberId: member.id,
+        },
+      };
 
-        for (const { circleId, governance, common } of circlesToUninherit) {
-          if (!data[governance.id]) {
-            data[governance.id] = {
-              governance,
-              common,
-              circleIdsAdded: [],
-              circleIdsRemoved: [],
-              memberId: member.id,
-            };
-          }
-          data[governance.id].circleIdsRemoved.push(circleId);
+      for (const { circleId, governance, common } of circlesToInherit) {
+        if (!data[governance.id]) {
+          data[governance.id] = {
+            governance,
+            common,
+            circleIdsAdded: [],
+            circleIdsRemoved: [],
+            circleIds: member.circleIdsAfter,
+            memberId: member.id,
+          };
         }
+        data[governance.id].circleIdsAdded.push(circleId);
+      }
 
-        return data;
-      })
-    )
-  ).filter(isDefined);
+      for (const { circleId, governance, common } of circlesToUninherit) {
+        if (!data[governance.id]) {
+          data[governance.id] = {
+            governance,
+            common,
+            circleIdsAdded: [],
+            circleIdsRemoved: [],
+            circleIds: member.circleIdsAfter,
+            memberId: member.id,
+          };
+        }
+        data[governance.id].circleIdsRemoved.push(circleId);
+      }
 
-  return membersData;
+      return data;
+    })
+  );
+
+  const finalData: Record<
+    string,
+    {
+      common: Common;
+      governance: Governance;
+      members: {
+        circledIdsRemoved: string[];
+        circleIdsAdded: string[];
+        circleIds: string[];
+        id: string;
+      }[];
+    }
+  > = {};
+
+  for (const memberData of membersData) {
+    if (!memberData) continue;
+    for (const [governanceId, data] of Object.entries(memberData)) {
+      if (!finalData[governanceId]) {
+        finalData[governanceId] = {
+          common: data.common,
+          governance: data.governance,
+          members: [],
+        };
+      }
+      finalData[governanceId].members.push({
+        circledIdsRemoved: data.circleIdsRemoved,
+        circleIdsAdded: data.circleIdsAdded,
+        circleIds: data.circleIds,
+        id: data.memberId,
+      });
+    }
+  }
+
+  return Object.values(finalData);
 }

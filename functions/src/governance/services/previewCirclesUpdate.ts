@@ -112,11 +112,17 @@ export const previewCirclesUpdateService = async (
     })
   );
 
-  const data = await checkCirclesInheritance({
+  const changes = await checkCirclesInheritance({
     members: membersCircles,
     common,
     governance,
   });
 
-  return data;
+  return {
+    changes: changes.map((change) => ({
+      commonId: change.common.id,
+      governanceId: change.governance.id,
+      members: change.members,
+    })),
+  };
 };
