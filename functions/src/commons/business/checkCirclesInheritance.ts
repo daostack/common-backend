@@ -86,7 +86,7 @@ export async function checkCirclesInheritance({
             ) {
               const common = commons.find((c) => c.id === governance.commonId);
               if (!isDefined(common)) return [];
-              return { circleId: circle.id, governance, common };
+              return { circle, governance, common };
             }
             return [];
           });
@@ -103,7 +103,7 @@ export async function checkCirclesInheritance({
             ) {
               const common = commons.find((c) => c.id === governance.commonId);
               if (!isDefined(common)) return [];
-              return { circleId: circle.id, governance, common };
+              return { circle, governance, common };
             }
             return [];
           });
@@ -115,8 +115,8 @@ export async function checkCirclesInheritance({
         {
           governance: Governance;
           common: Common;
-          circleIdsAdded: string[];
-          circleIdsRemoved: string[];
+          circlesAdded: Circle[];
+          circlesRemoved: Circle[];
           circleIds: string[];
           memberId: string;
         }
@@ -124,39 +124,39 @@ export async function checkCirclesInheritance({
         [_governance.id]: {
           governance: _governance,
           common: _common,
-          circleIdsAdded: circlesAdded.map((c) => c.id),
-          circleIdsRemoved: circlesRemoved.map((c) => c.id),
+          circlesAdded: circlesAdded,
+          circlesRemoved: circlesRemoved,
           circleIds: member.circleIdsAfter,
           memberId: member.id,
         },
       };
 
-      for (const { circleId, governance, common } of circlesToInherit) {
+      for (const { circle, governance, common } of circlesToInherit) {
         if (!data[governance.id]) {
           data[governance.id] = {
             governance,
             common,
-            circleIdsAdded: [],
-            circleIdsRemoved: [],
+            circlesAdded: [],
+            circlesRemoved: [],
             circleIds: member.circleIdsAfter,
             memberId: member.id,
           };
         }
-        data[governance.id].circleIdsAdded.push(circleId);
+        data[governance.id].circlesAdded.push(circle);
       }
 
-      for (const { circleId, governance, common } of circlesToUninherit) {
+      for (const { circle, governance, common } of circlesToUninherit) {
         if (!data[governance.id]) {
           data[governance.id] = {
             governance,
             common,
-            circleIdsAdded: [],
-            circleIdsRemoved: [],
+            circlesAdded: [],
+            circlesRemoved: [],
             circleIds: member.circleIdsAfter,
             memberId: member.id,
           };
         }
-        data[governance.id].circleIdsRemoved.push(circleId);
+        data[governance.id].circlesRemoved.push(circle);
       }
 
       return data;
@@ -169,8 +169,8 @@ export async function checkCirclesInheritance({
       common: Common;
       governance: Governance;
       members: {
-        circledIdsRemoved: string[];
-        circleIdsAdded: string[];
+        circlesRemoved: Circle[];
+        circlesAdded: Circle[];
         circleIds: string[];
         id: string;
       }[];
@@ -188,8 +188,8 @@ export async function checkCirclesInheritance({
         };
       }
       finalData[governanceId].members.push({
-        circledIdsRemoved: data.circleIdsRemoved,
-        circleIdsAdded: data.circleIdsAdded,
+        circlesRemoved: data.circlesRemoved,
+        circlesAdded: data.circlesAdded,
         circleIds: data.circleIds,
         id: data.memberId,
       });

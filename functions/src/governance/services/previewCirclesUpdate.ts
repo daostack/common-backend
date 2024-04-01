@@ -1,6 +1,6 @@
 import { InferType, array, boolean, object, string } from "yup";
 import { governanceDb } from "../db";
-import { DbOperationConfig, DbOperationType, isDefined } from "../../util";
+import { isDefined } from "../../util";
 import { commonsDb } from "../../commons/db/common";
 import { checkCirclesInheritance } from "../../commons/business/checkCirclesInheritance";
 import { CommonMembersSubcollectionDb } from "../../commons/db/commonMembers";
@@ -34,15 +34,11 @@ export type PreviewCirclesUpdatePayloadSchema = InferType<
 export const previewCirclesUpdateService = async (
   payload: PreviewCirclesUpdatePayloadSchema
 ) => {
-  const dbConfig: DbOperationConfig = {
-    type: DbOperationType.NonAtomic,
-  };
-  const governance = await governanceDb.get(
-    { governanceId: payload.governanceId },
-    true,
-    dbConfig
-  );
-  const common = await commonsDb.get(governance.commonId, true, dbConfig);
+  const [governance, permissionGovernance] = await Promise.all([
+    governanceDb.get({ governanceId: payload.governanceId }, true),
+    governanceDb.get({ governanceId: payload.permissionGovernanceId }, true),
+  ]);
+  const common = await commonsDb.get(governance.commonId, true);
 
   const circlesConfig = await Promise.all(
     payload.circles.map(async (circle) => {
@@ -67,8 +63,7 @@ export const previewCirclesUpdateService = async (
 
   const commonMembers = await CommonMembersSubcollectionDb.getMany(
     { commonId: governance.commonId },
-    true,
-    dbConfig
+    true
   );
 
   const membersCircles = await Promise.all(
@@ -86,8 +81,7 @@ export const previewCirclesUpdateService = async (
             if (circle.inheritFrom) {
               const inheritMember = await CommonMembersSubcollectionDb.get(
                 { commonId: governance.commonId, userId: member.userId },
-                false,
-                dbConfig
+                false
               );
               if (
                 inheritMember &&
@@ -116,13 +110,27 @@ export const previewCirclesUpdateService = async (
     members: membersCircles,
     common,
     governance,
+    // permissionGovernance,
   });
 
   return {
     changes: changes.map((change) => ({
       commonId: change.common.id,
       governanceId: change.governance.id,
-      members: change.members,
+      members: change.members.map((member) => {
+        return {
+          id: member.id,
+          circlesAdded: member.circlesAdded.map((circle) => ({
+            id: circle.id,
+            name: circle.name,
+          })),
+          circlesRemoved: member.circlesRemoved.map((circle) => ({
+            id: circle.id,
+            name: circle.name,
+          })),
+          circleIds: member.circleIds,
+        };
+      }),
     })),
   };
 };
