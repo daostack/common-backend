@@ -4,6 +4,7 @@ import {
   updateRules,
   update,
   updateCircleName,
+  updateCircles,
   previewCirclesUpdate,
 } from "./controllers";
 import { ExpressAppConfig } from "../shared/interfaces";
@@ -19,6 +20,8 @@ governanceRouter.post("/create", create);
 governanceRouter.post("/updateRules", updateRules);
 
 governanceRouter.post("/update", update);
+
+governanceRouter.post("/update-circles", updateCircles);
 
 governanceRouter.post("/preview-circles-update", previewCirclesUpdate);
 
