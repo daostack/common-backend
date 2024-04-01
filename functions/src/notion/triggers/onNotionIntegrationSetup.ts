@@ -1,7 +1,9 @@
 import { onDocumentCreated } from "firebase-functions/v2/firestore";
 import { runTriggerMiddlewares } from "../../util";
 import { COLLECTIONS } from "../../shared/enums";
-import { syncNotionDb } from "../business";
+import { connection } from "../../queue/config";
+import { FlowProducer } from "@taskforcesh/bullmq-pro";
+import { getSyncNotionDbFlowJobConfig } from "../../queue/queues/notionApi/jobs";
 
 export const onNotionIntegrationSetup = onDocumentCreated(
   {
@@ -10,6 +12,7 @@ export const onNotionIntegrationSetup = onDocumentCreated(
   (event) =>
     runTriggerMiddlewares(async () => {
       if (!event.data) return;
-      await syncNotionDb(event.data.id);
+      const flow = new FlowProducer({ connection });
+      await flow.add(getSyncNotionDbFlowJobConfig(event.data.id));
     })
 );

@@ -9,6 +9,7 @@ import {
   userMiddleware,
 } from "./middleware";
 import { ExpressAppConfig } from "../shared/interfaces";
+import { getAppContext, runWithAppContext } from "./appContext";
 
 export const commonRouter = () => {
   const router = express.Router();
@@ -35,6 +36,14 @@ export const commonApp = (
   if (process.env.V8_COVERAGE) {
     app.use(expressCoverageMiddleware);
   }
+
+  app.use((req, res, next) => {
+    res.on("finish", async function () {
+      const ctx = getAppContext();
+      await ctx.queuesManager.close();
+    });
+    runWithAppContext(next);
+  });
 
   for (const router of routers || []) {
     app.use(router.path, router.router);

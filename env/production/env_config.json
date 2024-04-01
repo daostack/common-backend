@@ -23,6 +23,15 @@
     "notifications": "/notifications/ping",
     "appDomain": "https://common.io"
   },
+  "bullmq": {
+    "connection": {
+      "host": "159.69.13.192",
+      "port": 39637,
+      "username": "default",
+      "password": "2c4Dzs6qQudGim6Q7yQi",
+      "db": 2
+    }
+  },
   "secretManagerProject": "common-production-67641",
   "backoffice": {
     "sheetUrl": "1Dvrg0nfzdLqHOlQTf_2JMhW2DMxDgq7yIA97PDUYeWU"

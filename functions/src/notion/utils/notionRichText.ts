@@ -120,7 +120,10 @@ function commonRichTextToRichTextHelper(
           text: { content: textContent },
         });
       }
-    } else if (richText.type && ["link", "paragraph"].includes(richText.type)) {
+    } else if (
+      richText.type &&
+      !["link", "paragraph"].includes(richText.type)
+    ) {
       let textContent = commonRichTextToPlainText([richText]);
       handledChildren = true;
       if (shouldAddLineBreak) {

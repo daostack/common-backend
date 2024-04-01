@@ -40,5 +40,4 @@ export const commonNotionIntegrationDb = {
     return baseAdd(commonId, doc, dbConfig);
   },
   update: DbFactory.update(refGetter),
-  delete: DbFactory.del(refGetter),
 };

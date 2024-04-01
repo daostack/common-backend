@@ -13,6 +13,8 @@ import {
 } from "../../util";
 import { recalculateUserCommonCounts } from "../business/recalculateUserCommonCounts";
 import { commonsDb } from "../db/common";
+import { userMembershipsDb } from "../../users/db/memberships/UserMembershipsDb";
+import { FieldValue } from "firebase-admin/firestore";
 
 export const onCommonMemberRemoved = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.COMMON_MEMBER_REMOVED }
@@ -27,6 +29,21 @@ export const onCommonMemberRemoved = async (
       manager,
       type: DbOperationType.TransactionManager,
     } as const;
+
+    const userMemberships = await userMembershipsDb.get(
+      { id: userId },
+      false,
+      dbConfig
+    );
+    if (userMemberships) {
+      await userMembershipsDb.update(
+        { id: userId },
+        {
+          [`commons.${commonId}`]: FieldValue.delete(),
+        },
+        dbConfig
+      );
+    }
 
     const followingFeedItems = (
       await whereOperation(

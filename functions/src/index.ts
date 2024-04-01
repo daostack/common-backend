@@ -7,7 +7,6 @@ import * as cronJobs from "./crons";
 import { commonsTriggers, commonsAppConfig } from "./commons";
 import * as discussionTriggers from "./discussion/triggers";
 import * as notionTriggers from "./notion/triggers";
-import * as notionCrons from "./notion/crons";
 
 import { paymentsAppConfig, paymentsCrons } from "./payments";
 import { usersAppConfig } from "./users";
@@ -53,4 +52,4 @@ export {
 };
 
 // Cron Jobs
-export { cronJobs, proposalCrons, dailySubscriptionsCron, notionCrons };
+export { cronJobs, proposalCrons, dailySubscriptionsCron };

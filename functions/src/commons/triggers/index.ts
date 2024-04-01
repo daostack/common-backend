@@ -1,11 +1,13 @@
-import { onCommonWhitelisted } from "./onCommonWhitelisted";
+import { onCommonWritten } from "./onCommonWritten";
 import { onCommonFeedUpdated } from "./onCommonFeedUpdated";
 import { onCommonFeedUserStatusWritten } from "./onCommonFeedUserStatusWritten";
-import { onCommonMemberUpdated } from "./onCommonMemberUpdated";
+import { onCommonMemberWritten } from "./onCommonMemberWritten";
+import { onGovernanceUpdated } from "./onGovernanceUpdated";
 
 export default {
-  onCommonWhitelisted,
+  onCommonWritten,
   onCommonFeedUpdated,
   onCommonFeedUserStatusWritten,
-  onCommonMemberUpdated,
+  onCommonMemberWritten,
+  onGovernanceUpdated,
 };
