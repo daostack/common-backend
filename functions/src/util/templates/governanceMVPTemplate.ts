@@ -109,7 +109,6 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           RECEIVE_REPORT_DISCUSSION_NOTIFICATION: true,
           RECEIVE_REPORT_PROPOSAL_NOTIFICATION: true,
           UPDATE_COMMON: true,
-          DELETE_COMMON: true,
           CREATE_SUBCOMMON: true,
           LEAVE_CIRCLE: true,
           CREATE_PROJECT: true,
