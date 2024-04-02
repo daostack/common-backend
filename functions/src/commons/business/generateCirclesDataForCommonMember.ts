@@ -29,7 +29,7 @@ export const generateCirclesDataForCommonMember = (
       ([_, circle]) => circle.id === id
     );
     if (!circle || !circle[1] || !circle[1]?.id) {
-      throw new CommonError("could not find circle in governance", id);
+      return;
     }
     circleIdsByHierarchy.add(circle[1].id);
     circlesIndexesByHierarchy.add(circleIndexGuard(circle[0]));

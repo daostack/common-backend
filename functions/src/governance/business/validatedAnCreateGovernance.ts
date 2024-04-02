@@ -506,6 +506,7 @@ function formatGovernanceTemplate(
       hierarchy: next.hierarchy,
       accessLevel: next.accessLevel,
       inheritGovernanceId: next.inheritGovernanceId,
+      autoJoin: next.autoJoin,
     };
 
     if (next.hierarchy) {

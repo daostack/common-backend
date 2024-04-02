@@ -11,6 +11,9 @@ export async function canAutoJoinCircle({
 }): Promise<boolean> {
   if (circle.accessLevel === "public") {
     return true;
+  }
+  if (circle.accessLevel === "open") {
+    return circle.autoJoin || false;
   } else if (circle.accessLevel === "inherit") {
     const inheritGovernance = await governanceDb.get(
       { governanceId: circle.inheritGovernanceId },
