@@ -169,12 +169,7 @@ export async function increaseFeedObjectCounts(
         feedObjectUserUnique.id,
         {
           count: 0,
-          lastSeen: {
-            id: discussionMessage.id,
-            type: LastSeenEntity.DiscussionMessage,
-          },
           seenOnce: true,
-          seen: true,
           hasUnseenMention: false,
         },
         true,
