@@ -49,6 +49,8 @@ export const processEvent = async (event: IEvent): Promise<void> => {
     await commonEventHandlers.onFeedItemDeleted(event);
   } else if (isEventType(event, EVENT_TYPES.COMMON_FEED_ITEM_LINKED)) {
     await commonEventHandlers.onFeedItemLinked(event);
+  } else if (isEventType(event, EVENT_TYPES.COMMON_FEED_ITEM_MOVED)) {
+    await commonEventHandlers.onFeedItemMoved(event);
   } else if (isEventType(event, EVENT_TYPES.NEW_FEED_ITEM_CREATED)) {
     await commonEventHandlers.onNewFeedItemCreated(event);
   } else if (isEventType(event, EVENT_TYPES.COMMON_CREATED)) {

@@ -82,7 +82,12 @@ export async function moveDiscussionFeedObject(
   await createEvent(
     {
       type: EVENT_TYPES.COMMON_FEED_ITEM_MOVED,
-      objectId: discussionId,
+      objectIds: [
+        sourceCommonId,
+        feedObject.id,
+        targetCommonId,
+        newFeedItem.id,
+      ],
       userId,
     },
     dbConfig
