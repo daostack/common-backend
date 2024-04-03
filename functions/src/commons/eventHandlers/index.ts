@@ -8,3 +8,4 @@ export { onCommonFollowed } from "./onCommonFollowed";
 export { onCommonUnfollowed } from "./onCommonUnfollowed";
 export { onProjectCreated } from "./onProjectCreated";
 export { onFeedItemLinked } from "./onFeedItemLinked";
+export { onFeedItemMoved } from "./onFeedItemMoved";
