@@ -69,6 +69,8 @@ router.post("/", async (req: Request, res: Response, next: NextFunction) => {
               commonId: feedItemFollowInbox.commonId,
               feedItemId: feedItemFollowInbox.itemId,
               type: feedItemFollowInbox.feedItemType,
+              unread: feedItemFollowInbox.unread,
+              updatedAt: feedItemFollowInbox.itemUpdatedAt,
               title,
             };
           }),
@@ -98,6 +100,8 @@ router.post("/", async (req: Request, res: Response, next: NextFunction) => {
             return {
               chatChannelId: chatChannel.id,
               type: "ChatChannel",
+              unread: chatChannelInbox.unread,
+              updatedAt: chatChannelInbox.itemUpdatedAt,
               title,
             };
           }),
