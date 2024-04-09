@@ -21,6 +21,10 @@ import { canAddFeedItemToInbox } from "../../../commons/business/canAddFeedItemT
 export const setFollowForMessageUsers = async (
   discussionMessage: DiscussionMessage
 ) => {
+  if (discussionMessage.ownerType == DiscussionMessageOwnerType.System) {
+    return;
+  }
+
   const userIds = new Set(discussionMessage.mentions || []);
 
   if (discussionMessage.ownerType == DiscussionMessageOwnerType.User) {

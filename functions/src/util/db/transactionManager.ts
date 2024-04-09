@@ -305,6 +305,9 @@ export class TransactionManager {
       documentRef,
       data,
     });
+    if (this.readCache.has(documentRef.path)) {
+      this.readCache.delete(documentRef.path);
+    }
   }
 
   set(
@@ -318,6 +321,9 @@ export class TransactionManager {
       data,
       options,
     });
+    if (this.readCache.has(documentRef.path)) {
+      this.readCache.delete(documentRef.path);
+    }
   }
 
   update(
@@ -331,6 +337,9 @@ export class TransactionManager {
       data,
       precondition,
     });
+    if (this.readCache.has(documentRef.path)) {
+      this.readCache.delete(documentRef.path);
+    }
   }
 
   delete(
@@ -342,6 +351,9 @@ export class TransactionManager {
       documentRef,
       precondition,
     });
+    if (this.readCache.has(documentRef.path)) {
+      this.readCache.delete(documentRef.path);
+    }
   }
 
   async applyWrites(): Promise<void> {

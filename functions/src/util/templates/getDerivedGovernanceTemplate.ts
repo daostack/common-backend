@@ -25,7 +25,10 @@ export const getDerivedGovernanceTemplate = async (
   {
     memberAdmittanceOptions,
   }: {
-    memberAdmittanceOptions: CreateSubcommonActionArgs["subcommonDefinition"]["memberAdmittanceOptions"];
+    memberAdmittanceOptions: Pick<
+      CreateSubcommonActionArgs["subcommonDefinition"]["memberAdmittanceOptions"],
+      "autoApprove"
+    >;
   }
 ): Promise<GovernanceTemplate> => {
   const highestCircle = getHighestCircle(permissionGovernance.circles);
@@ -78,15 +81,18 @@ export const getDerivedGovernanceTemplate = async (
 
   const actions = Object.entries(permissionGovernance.actions).reduce<
     Partial<GovernanceTemplate["actions"]>
-  >((acc, [action, value]) => {
-    if (value === false) {
-      return acc;
-    }
-    return {
-      ...acc,
-      [action]: value,
-    };
-  }, {});
+  >(
+    (acc, [action, value]) => {
+      if (value === false) {
+        return acc;
+      }
+      return {
+        ...acc,
+        [action]: value,
+      };
+    },
+    { DELETE_COMMON: true }
+  );
 
   const circles: GovernanceTemplate["circles"] = circlesConfigData.map(
     (circleConfig) => {
@@ -172,7 +178,12 @@ export const getDerivedGovernanceTemplate = async (
       const newCircle: GovernanceTemplate["circles"][0] = {
         id: inheritCircle ? inheritCircle.circle.id : v4(),
         name: permissionCircle.circle.name,
-        allowedActions: permissionCircle.circle.allowedActions,
+        allowedActions: {
+          ...permissionCircle.circle.allowedActions,
+          ...(permissionCircle.circle.name === "Admin" && {
+            DELETE_COMMON: true,
+          }),
+        },
         allowedProposals,
         hierarchy: permissionCircle.circle.hierarchy,
         assignProposalDefinition,

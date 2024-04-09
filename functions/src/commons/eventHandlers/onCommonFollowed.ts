@@ -68,6 +68,7 @@ async function followFeedItemsForInbox(
     feedItems.map(async (feedItem) => {
       if (existingFollowedItemsIds.has(feedItem.id)) return;
       const feedItemData = feedItem.data();
+      if (!feedItemData || feedItemData.isDeleted) return;
       try {
         const feedObjectUserUnique = await commonFeedObjectUserUniqueDb.get(
           feedItem.id,
@@ -131,7 +132,7 @@ async function followProjectFeedItem(
       .where("data.id", "==", commonId)
   ).then((querySnapshot) => querySnapshot.docs[0]?.data());
 
-  if (!projectFeedItem) return;
+  if (!projectFeedItem || projectFeedItem.isDeleted) return;
 
   try {
     await feedItemFollowsDb.add(
