@@ -22,7 +22,6 @@ import { reportsAppConfig } from "./reports";
 import { chatAppConfig, chatTriggers } from "./chat";
 import { commonApp } from "./util";
 import { env } from "./shared/configs";
-import { searchAppConfig } from "./search";
 
 export const api = onRequest(
   { cors: true, memory: env.functions.api?.memory ?? "512MiB" },
@@ -39,7 +38,6 @@ export const api = onRequest(
     { path: "/governance", ...governanceAppConfig },
     { path: "/reports", ...reportsAppConfig },
     { path: "/chat", ...chatAppConfig },
-    { path: "/search", ...searchAppConfig },
   ])
 );
 
