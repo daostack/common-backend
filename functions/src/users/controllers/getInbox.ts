@@ -16,6 +16,9 @@ export const getInbox = async (
       const startAfter = await string()
         .optional()
         .validate(req.query?.startAfter);
+      const searchTerm = await string()
+        .optional()
+        .validate(req.query?.search);
       const limit = await number()
         .optional()
         .validate(req.query?.limit);
@@ -35,7 +38,7 @@ export const getInbox = async (
       const data = await usersService.getInbox(req.user.uid, {
         startAfter: startAfterTimestamp,
         limit,
-        filters: { unread: unreadFilter },
+        filters: { unread: unreadFilter, searchTerm },
       });
 
       return { data, status: 200 };

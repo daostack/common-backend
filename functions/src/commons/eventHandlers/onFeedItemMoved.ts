@@ -71,7 +71,7 @@ async function updateFeedItemFollows({
         await feedItemFollowsDb.deleteByDocument(followDoc, dbConfig);
         await inboxItemDb.delete(follow.userId, followDoc.id, dbConfig);
         try {
-          await feedItemFollowsDb.add(
+          const newFollow = await feedItemFollowsDb.add(
             {
               pushSubscribed: true,
               emailSubscribed: true,
@@ -97,9 +97,9 @@ async function updateFeedItemFollows({
             await inboxItemDb.add(
               {
                 type: "FeedItemFollow",
-                itemId: follow.id,
+                itemId: newFollow.id,
                 commonId: targetCommonId,
-                userId: follow.userId,
+                userId: newFollow.userId,
                 itemUpdatedAt: newFeedItem.updatedAt,
                 unread,
                 ...extractFeedItemDataForInbox(newFeedItem),
