@@ -118,7 +118,6 @@ export const markFeedObjectSeenForUser = async (
               count: 0,
               seenOnce: true,
               seen: true,
-              hasUnseenMention: false,
             },
             true,
             dbConfig
@@ -150,7 +149,6 @@ export const markFeedObjectSeenForUser = async (
             count: 0,
             seenOnce: true,
             seen: true,
-            hasUnseenMention: false,
           },
           true,
           dbConfig
@@ -163,7 +161,6 @@ export const markFeedObjectSeenForUser = async (
             lastSeenAt,
             seenOnce: true,
             seen: true,
-            hasUnseenMention: false,
           },
           true,
           dbConfig

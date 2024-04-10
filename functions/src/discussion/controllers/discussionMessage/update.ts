@@ -50,7 +50,8 @@ export const updateDiscussionMessage = async (
       return await updateDiscussionMessageService(
         validatedPayload,
         discussionId,
-        commonId
+        commonId,
+        req.user.uid
       );
     },
     {

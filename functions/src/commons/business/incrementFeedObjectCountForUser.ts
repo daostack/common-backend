@@ -13,7 +13,6 @@ import {
   CommonMember,
   DiscussionMessage,
   DiscussionMessageOwnerType,
-  LastSeenEntity,
 } from "../../shared/interfaces";
 import {
   AlreadyExistsError,
@@ -96,7 +95,7 @@ type IncreaseFeedObjectAndInboxCountsArgs = {
   discussionMessage: DiscussionMessage;
   member: CommonMember;
 };
-export async function increaseFeedObjectCounts(
+async function increaseFeedObjectCounts(
   args: IncreaseFeedObjectAndInboxCountsArgs,
   dbConfig: TransactionManagerOperationConfig
 ) {
@@ -214,13 +213,18 @@ export async function increaseFeedObjectCounts(
     lastSeenAt &&
     dayjs(nextLastSeenObject.createdAt.toDate()).isAfter(lastSeenAt.toDate())
   ) {
+    let hasUnseenMention = feedObjectUserUnique.hasUnseenMention;
+    if (isUserMentioned) {
+      hasUnseenMention = true;
+    } else if (feedObjectUserUnique.count === 0 && feedObjectUserUnique.seen) {
+      hasUnseenMention = false;
+    }
     await commonFeedObjectUserUniqueDb.update(
       commonId,
       feedObjectUserUnique.id,
       {
         count: feedObjectUserUnique.count + 1,
-        hasUnseenMention:
-          feedObjectUserUnique.hasUnseenMention || isUserMentioned,
+        hasUnseenMention,
       },
       true,
       dbConfig
