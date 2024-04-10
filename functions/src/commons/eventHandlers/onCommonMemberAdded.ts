@@ -120,6 +120,50 @@ async function followAndJoinCircles(args: {
     }
     await autoJoinCircles({ commonMember, governance }, dbConfig);
   });
+
+  const subcommons = await CommonsCollection.where(
+    "directParent.commonId",
+    "==",
+    commonId
+  ).get();
+  await runManagerTransaction(async (manager) => {
+    const dbConfig = {
+      manager,
+      type: DbOperationType.TransactionManager,
+    } as const;
+    await Promise.all(
+      subcommons.docs.map(async (subcommonDoc) => {
+        const subcommon = subcommonDoc.data();
+        const [governance, commonMember] = await Promise.all([
+          governanceDb.get({ commonId: subcommon.id }, true),
+          CommonMembersSubcollectionDb.get(
+            { userId, commonId: subcommon.id },
+            false,
+            dbConfig
+          ),
+        ]);
+        const circlesToAutoJoin = Object.values(governance.circles).filter(
+          (circle) => circle.accessLevel === "open" && circle.autoJoin
+        );
+        if (circlesToAutoJoin.length === 0) {
+          return;
+        }
+
+        if (!commonMember) {
+          await addCommonMember(
+            subcommon,
+            governance,
+            userId,
+            circlesToAutoJoin.map((circle) => circle.id),
+            true,
+            dbConfig
+          );
+        } else {
+          await autoJoinCircles({ commonMember, governance }, dbConfig);
+        }
+      })
+    );
+  });
 }
 
 async function followGeneralDiscussion(commonId: string, userId: string) {
