@@ -8,7 +8,7 @@ import {
   DbOperationConfig,
   DbOperationType,
   NotFoundError,
-  runManagerTransaction,
+  runManagerTransactionBatch,
   runTriggerMiddlewares,
 } from "../../util";
 import { Change, onDocumentWritten } from "firebase-functions/v2/firestore";
@@ -85,7 +85,7 @@ async function updateStreamCounts(params: {
   if (!didStatusChangeAffectingCounts) return;
 
   const common = await commonsDb.get(userStatus.commonId, true);
-  await runManagerTransaction(async (manager) => {
+  await runManagerTransactionBatch(async (manager) => {
     const dbConfig: DbOperationConfig = {
       manager,
       type: DbOperationType.TransactionManager,

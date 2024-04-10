@@ -6,7 +6,7 @@ import { DeleteCommon, IEvent } from "../../shared/interfaces";
 import {
   DbOperationConfig,
   DbOperationType,
-  runManagerTransaction,
+  runManagerTransactionBatch,
 } from "../../util";
 import { proposalsDb } from "../db/proposals";
 
@@ -28,7 +28,7 @@ const decrementStreamCountForUsersOnCommonDelete = async (commonId: string) => {
     common.rootCommonId && common.rootCommonId !== common.id
       ? await commonsDb.get(common.rootCommonId, true)
       : common;
-  await runManagerTransaction(async (manager) => {
+  await runManagerTransactionBatch(async (manager) => {
     const dbConfig: DbOperationConfig = {
       manager,
       type: DbOperationType.TransactionManager,

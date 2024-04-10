@@ -57,7 +57,11 @@ export type Circle = {
   } | null;
 } & (
   | {
-      accessLevel: "public" | "open" | "close" | "secret";
+      accessLevel: "public" | "close" | "secret";
+    }
+  | {
+      accessLevel: "open";
+      autoJoin?: boolean;
     }
   | {
       accessLevel: "inherit";

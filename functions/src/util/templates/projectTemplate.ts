@@ -25,6 +25,7 @@ export const getProjectTemplate = (): GovernanceTemplate => {
           exclusions: [],
         },
         accessLevel: "open",
+        autoJoin: true,
       },
       {
         name: "Contributor",
