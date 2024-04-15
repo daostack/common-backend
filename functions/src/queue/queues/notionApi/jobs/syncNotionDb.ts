@@ -35,9 +35,10 @@ export async function syncNotionDbJobHandle(job: Job) {
   await commonNotionIntegrationDb.update(
     { id: integrationId },
     {
-      ...totalPages && totalPages > 0 && {
-        lastSuccessfulSyncAt: Timestamp.fromDate(new Date(scheduledAt)),
-      },
+      ...(totalPages &&
+        totalPages > 0 && {
+          lastSuccessfulSyncAt: Timestamp.fromDate(new Date(scheduledAt)),
+        }),
       syncLease: FieldValue.delete(),
     },
     { type: DbOperationType.NonAtomic }
@@ -49,9 +50,8 @@ export async function syncNotionDbJobHandle(job: Job) {
   );
 }
 
-export async function syncNotionDbJobFailed(job: Job, error: Error) {
-  const { integrationId } =
-    await syncNotionDbJobDataSchema.validate(job.data);
+export async function syncNotionDbJobFailed(job: Job, _error: Error) {
+  const { integrationId } = await syncNotionDbJobDataSchema.validate(job.data);
   await commonNotionIntegrationDb.update(
     { id: integrationId },
     {
@@ -156,6 +156,26 @@ export async function syncNotionDbSaveUpdatedPagesJobHandle(job: Job) {
   } while (nextCursor);
 }
 
+export async function syncNotionDbSaveUpdatedPagesJobFailed(
+  job: Job,
+  _error: Error
+) {
+  const { integrationId } =
+    await syncNotionDbSaveUpdatedPagesJobDataSchema.validate(job.data);
+  await commonNotionIntegrationDb.update(
+    { id: integrationId },
+    {
+      syncLease: FieldValue.delete(),
+    },
+    { type: DbOperationType.NonAtomic }
+  );
+  const { queuesManager } = getAppContext();
+  const redisClient = await queuesManager.notionApiQueue.client;
+  await redisClient.del(
+    `${QueuesEnum.NOTION_API}_extra:syncNotionDb_${job.id}:completedPages`
+  );
+}
+
 const syncNotionDbProcessPagesJobDataSchema = object({
   rootJobId: string().required(),
   integrationId: string().required(),
@@ -167,10 +187,7 @@ export async function syncNotionDbProcessPagesJobHandle(job: Job) {
   const { queuesManager } = getAppContext();
   const pagesSnap = await NotionPageCollection(integrationId).get();
 
-  const parentJob = await Job.fromId(
-    queuesManager.notionApiQueue,
-    rootJobId
-  );
+  const parentJob = await Job.fromId(queuesManager.notionApiQueue, rootJobId);
   if (parentJob) {
     try {
       const { queuesManager } = getAppContext();
