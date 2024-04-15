@@ -12,6 +12,7 @@ export async function checkCirclesInheritance({
     circleIdsBefore: string[];
     circleIdsAfter: string[];
     id: string;
+    userId: string;
   }[];
   common: Common;
   governance: Governance;
@@ -119,6 +120,7 @@ export async function checkCirclesInheritance({
           circlesRemoved: Circle[];
           circleIds: string[];
           memberId: string;
+          userId: string;
         }
       > = {
         [_governance.id]: {
@@ -128,6 +130,7 @@ export async function checkCirclesInheritance({
           circlesRemoved: circlesRemoved,
           circleIds: member.circleIdsAfter,
           memberId: member.id,
+          userId: member.userId,
         },
       };
 
@@ -140,6 +143,7 @@ export async function checkCirclesInheritance({
             circlesRemoved: [],
             circleIds: member.circleIdsAfter,
             memberId: member.id,
+            userId: member.userId,
           };
         }
         data[governance.id].circlesAdded.push(circle);
@@ -154,6 +158,7 @@ export async function checkCirclesInheritance({
             circlesRemoved: [],
             circleIds: member.circleIdsAfter,
             memberId: member.id,
+            userId: member.userId,
           };
         }
         data[governance.id].circlesRemoved.push(circle);
@@ -173,6 +178,7 @@ export async function checkCirclesInheritance({
         circlesAdded: Circle[];
         circleIds: string[];
         id: string;
+        userId: string;
       }[];
     }
   > = {};
@@ -192,6 +198,7 @@ export async function checkCirclesInheritance({
         circlesAdded: data.circlesAdded,
         circleIds: data.circleIds,
         id: data.memberId,
+        userId: data.userId,
       });
     }
   }
