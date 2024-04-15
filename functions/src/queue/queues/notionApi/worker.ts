@@ -10,6 +10,7 @@ import {
   syncNotionDbJobHandle,
   syncNotionDbProcessPagesJobHandle,
   syncNotionDbJobFailed,
+  syncNotionDbSaveUpdatedPagesJobFailed,
 } from "./jobs";
 
 const jobHandlers: Record<NotionApiJobEnum, ProcessorDef> = {
@@ -28,6 +29,7 @@ const jobHandlers: Record<NotionApiJobEnum, ProcessorDef> = {
   },
   [NotionApiJobEnum.SyncNotionDb_SaveUpdatedPages]: {
     handle: syncNotionDbSaveUpdatedPagesJobHandle,
+    failed: syncNotionDbSaveUpdatedPagesJobFailed,
   },
 };
 
@@ -63,10 +65,10 @@ export class NotionApiWorker extends WorkerPro<any, any, NotionApiJobEnum> {
 
     this.on("failed", async (job, error) => {
       if (!job) {
-        return
+        return;
       }
       const processor = jobHandlers[job.name];
-    
+
       if (processor && processor.failed) {
         // @ts-expect-error using JobPro is causing errors with type for normal job
         await processor.failed(job, error);
