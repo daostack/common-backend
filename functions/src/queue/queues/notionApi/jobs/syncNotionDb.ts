@@ -162,13 +162,15 @@ export async function syncNotionDbSaveUpdatedPagesJobFailed(
 ) {
   const { integrationId } =
     await syncNotionDbSaveUpdatedPagesJobDataSchema.validate(job.data);
-  await commonNotionIntegrationDb.update(
-    { id: integrationId },
-    {
-      syncLease: FieldValue.delete(),
-    },
-    { type: DbOperationType.NonAtomic }
-  );
+  if (!_error.message.includes("Lease already taken")) {
+    await commonNotionIntegrationDb.update(
+      { id: integrationId },
+      {
+        syncLease: FieldValue.delete(),
+      },
+      { type: DbOperationType.NonAtomic }
+    );
+  }
   const { queuesManager } = getAppContext();
   const redisClient = await queuesManager.notionApiQueue.client;
   await redisClient.del(
