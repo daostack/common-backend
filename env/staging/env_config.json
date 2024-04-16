@@ -16,6 +16,9 @@
     "adminMail": "support@common.io",
     "office": "hi@common.io"
   },
+  "openAi": {
+    "apiKey": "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"
+  },
   "payme": {
     "apiUrl": "https://sandbox.payme.io/api"
   },
