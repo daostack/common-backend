@@ -41,6 +41,9 @@ export const moveDiscussionProposalsToVotingCb = async () => {
 };
 
 export const moveDiscussionProposalsToVoting = onSchedule(
-  "*/5 * * * *", // every 5 min
+  {
+    schedule: "*/5 * * * *", // every 5 min
+    memory: "512MiB",
+  },
   moveDiscussionProposalsToVotingCb
 );

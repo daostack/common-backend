@@ -78,6 +78,9 @@ export const finalizeExpiredVotingProposalsCb = async () => {
 };
 
 export const finalizeExpiredVotingProposals = onSchedule(
-  "*/1 * * * *", // every 1 min
+  {
+    schedule: "*/1 * * * *", // every 1 min
+    memory: "512MiB",
+  },
   finalizeExpiredVotingProposalsCb
 );

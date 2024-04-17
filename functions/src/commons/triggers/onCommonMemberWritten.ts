@@ -29,6 +29,7 @@ import { UserMembershipsCollection } from "../../users/db/memberships/UserMember
 export const onCommonMemberWritten = onDocumentWritten(
   {
     document: `/${COLLECTIONS.Commons}/{commonId}/${SUBCOLLECTIONS.Members}/{memberId}`,
+    memory: "512MiB",
   },
   (event) =>
     runTriggerMiddlewares(async () => {
