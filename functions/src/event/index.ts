@@ -11,7 +11,7 @@ import {
 import { getDefaultTracer } from "../shared/utils";
 
 export const eventSub = onDocumentCreated(
-  { memory: "512MiB", document: `${COLLECTIONS.Events}/{eventId}` },
+  { memory: "1GiB", document: `${COLLECTIONS.Events}/{eventId}` },
   (event) =>
     runTriggerMiddlewares(async () => {
       const tracer = getDefaultTracer();

@@ -18,7 +18,7 @@ import { commonsDb } from "../db/common";
 export const onCommonFeedUserStatusWritten = onDocumentWritten(
   {
     document: `/${COLLECTIONS.Commons}/{commonId}/${SUBCOLLECTIONS.CommonFeedObjectUserUnique}/{user}`,
-    memory: "1GiB",
+    memory: "2GiB",
   },
   (event) =>
     runTriggerMiddlewares(async () => {
