@@ -16,6 +16,7 @@ import { db } from "../../settings";
 export const watchForDeletedMessages = onDocumentDeleted(
   {
     document: `/${COLLECTIONS.DiscussionMessage}/{id}`,
+    memory: "512MiB",
   },
   (event) =>
     runTriggerMiddlewares(async () => {
