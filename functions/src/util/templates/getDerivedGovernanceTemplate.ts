@@ -188,6 +188,10 @@ export const getDerivedGovernanceTemplate = async (
         hierarchy: permissionCircle.circle.hierarchy,
         assignProposalDefinition,
         removeProposalDefinition,
+        derivedFrom: {
+          governanceId: permissionGovernance.id,
+          circleId: permissionCircle.circle.id,
+        },
         ...(inheritGovernance
           ? {
               accessLevel: "inherit",

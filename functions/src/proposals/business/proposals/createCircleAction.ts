@@ -87,6 +87,7 @@ export const createCircleAction = async (
     allowedProposals: generatedAssignRemoveProposals,
     hierarchy: null,
     id: v4(),
+    derivedFrom: undefined,
     ...inheritCircleData,
   };
 

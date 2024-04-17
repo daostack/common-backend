@@ -95,6 +95,7 @@ const migration = async () => {
           hierarchy: circle.hierarchy,
           id: circle.id,
           name: circle.name,
+          derivedFrom: circle.derivedFrom,
           ...(circle.accessLevel === "inherit"
             ? {
                 accessLevel: circle.accessLevel,

@@ -26,6 +26,12 @@ export const circle = object({
     .required(),
   inheritGovernanceId: string().optional().default(undefined),
   autoJoin: boolean().optional().default(undefined),
+  derivedFrom: object({
+    governanceId: string().required(),
+    circleId: string().required(),
+  })
+    .optional()
+    .default(undefined),
 }).noUnknown(true);
 
 export const circles = array().of(circle).min(1).max(32).required();

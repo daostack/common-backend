@@ -26,6 +26,7 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           exclusions: [],
         },
         accessLevel: "open",
+        derivedFrom: undefined,
       },
       {
         name: "Contributor",
@@ -87,6 +88,7 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           exclusions: [],
         },
         accessLevel: "close",
+        derivedFrom: undefined,
       },
       {
         name: "Admin",
@@ -159,6 +161,7 @@ export const getGovernanceMVPTemplate = (): GovernanceTemplate => {
           exclusions: [],
         },
         accessLevel: "close",
+        derivedFrom: undefined,
       },
     ],
     actions: {

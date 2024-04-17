@@ -127,6 +127,7 @@ export const proposalFactory = Factory.define<
           allowedProposals: {},
           hierarchy: null,
           accessLevel: "public",
+          derivedFrom: undefined,
         },
       },
     };

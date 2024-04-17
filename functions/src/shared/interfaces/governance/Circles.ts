@@ -55,6 +55,12 @@ export type Circle = {
     tier: number;
     exclusions: number[];
   } | null;
+  derivedFrom:
+    | {
+        governanceId: string;
+        circleId: string;
+      }
+    | undefined;
 } & (
   | {
       accessLevel: "public" | "close" | "secret";
