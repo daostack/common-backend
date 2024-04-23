@@ -4,6 +4,7 @@ import {
   Common,
   DiscussionMessage,
   DiscussionMessageOwnerType,
+  FeatureFlags,
   IEvent,
 } from "../../shared/interfaces";
 import { countDiscussionMessages } from "../business/discussionMessage/countDiscussionMessages";
@@ -17,6 +18,8 @@ import { userDb } from "../../users/db";
 import { env } from "../../shared/configs";
 import { commonsDb } from "../../commons/db/common";
 import { v4 } from "uuid";
+import { isFeatureEnabled } from "../../util/featureFlags";
+import { getFeatureFlagsConfig } from "../../shared/collections";
 
 export const onMessageCreated = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.MESSAGE_CREATED }
@@ -54,6 +57,15 @@ async function createAiReply(message: DiscussionMessage) {
   )
     return;
 
+  const userId = message.ownerId;
+  const featureFlagsConfig = await getFeatureFlagsConfig();
+  const featureConfig = featureFlagsConfig?.features.find(
+    (config) => config.feature === FeatureFlags.AiBot
+  );
+  if (!featureConfig || !isFeatureEnabled(featureConfig, userId)) {
+    return;
+  }
+
   let discussionMessageText: string = message.text ?? "";
   try {
     const parsedMessage = JSON.parse(message.text);
@@ -71,7 +83,6 @@ async function createAiReply(message: DiscussionMessage) {
   const openai = new OpenAI({
     apiKey: env.openAi.apiKey,
   });
-  const userId = message.ownerId;
   const discussionId = message.discussionId;
   const commonId = message.commonId;
 
