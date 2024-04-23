@@ -509,7 +509,7 @@ function formatGovernanceTemplate(
         ? {
             accessLevel: next.accessLevel,
             // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-            inheritGovernanceId: next.inheritGovernanceId!,
+            inheritFrom: next.inheritFrom!,
           }
         : next.accessLevel === "open"
         ? {

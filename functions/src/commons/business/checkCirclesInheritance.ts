@@ -82,7 +82,7 @@ export async function checkCirclesInheritance({
           return Object.values(governance.circles).flatMap((c) => {
             if (
               c.accessLevel === "inherit" &&
-              c.inheritGovernanceId === _governance.id &&
+              c.inheritFrom.governanceId === _governance.id &&
               c.id === circle.id
             ) {
               const common = commons.find((c) => c.id === governance.commonId);
@@ -99,7 +99,7 @@ export async function checkCirclesInheritance({
           return Object.values(governance.circles).flatMap((c) => {
             if (
               c.accessLevel === "inherit" &&
-              c.inheritGovernanceId === _governance.id &&
+              c.inheritFrom.governanceId === _governance.id &&
               c.id === circle.id
             ) {
               const common = commons.find((c) => c.id === governance.commonId);

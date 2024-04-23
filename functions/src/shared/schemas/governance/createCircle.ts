@@ -47,7 +47,12 @@ export const createCircleActionArgs = object({
         .oneOf(["public", "inherit", "open", "close", "secret"])
         .required(),
 
-      inheritGovernanceId: string().optional(),
+      inheritFrom: object({
+        governanceId: string().required(),
+        circleId: string().required(),
+      })
+        .optional()
+        .default(undefined),
     })
     .required(),
 

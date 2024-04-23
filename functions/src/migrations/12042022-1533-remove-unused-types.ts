@@ -99,7 +99,7 @@ const migration = async () => {
           ...(circle.accessLevel === "inherit"
             ? {
                 accessLevel: circle.accessLevel,
-                inheritGovernanceId: circle.inheritGovernanceId,
+                inheritFrom: circle.inheritFrom,
               }
             : {
                 accessLevel: circle.accessLevel,

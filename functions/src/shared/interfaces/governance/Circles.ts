@@ -71,7 +71,10 @@ export type Circle = {
     }
   | {
       accessLevel: "inherit";
-      inheritGovernanceId: string;
+      inheritFrom: {
+        governanceId: string;
+        circleId: string;
+      };
     }
 );
 

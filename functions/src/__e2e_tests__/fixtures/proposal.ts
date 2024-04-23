@@ -128,6 +128,7 @@ export const proposalFactory = Factory.define<
           hierarchy: null,
           accessLevel: "public",
           derivedFrom: undefined,
+          inheritFrom: undefined,
         },
       },
     };

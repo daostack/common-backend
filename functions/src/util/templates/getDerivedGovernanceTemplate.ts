@@ -175,6 +175,12 @@ export const getDerivedGovernanceTemplate = async (
         assignProposalDefinition.global.weights.forEach(reIndexWeight);
       }
 
+      if (inheritGovernance && !inheritCircle) {
+        throw new ArgumentError(
+          `Circle ${permissionCircle.circle.name} in governance ${permissionGovernance.id} is set to inherit from a circle that does not exist in governance ${inheritGovernance.id}`
+        );
+      }
+
       const newCircle: GovernanceTemplate["circles"][0] = {
         id: inheritCircle ? inheritCircle.circle.id : v4(),
         name: permissionCircle.circle.name,
@@ -192,10 +198,13 @@ export const getDerivedGovernanceTemplate = async (
           governanceId: permissionGovernance.id,
           circleId: permissionCircle.circle.id,
         },
-        ...(inheritGovernance
+        ...(inheritGovernance && inheritCircle
           ? {
               accessLevel: "inherit",
-              inheritGovernanceId: inheritGovernance.id,
+              inheritFrom: {
+                circleId: inheritCircle.circle.id,
+                governanceId: inheritGovernance.id,
+              },
             }
           : {
               accessLevel: permissionCircle.circle.accessLevel || "close",
@@ -266,7 +275,7 @@ export const getDerivedGovernanceTemplate = async (
 
   if (
     lowestHierarchyCircleData?.circle &&
-    !lowestHierarchyCircleData.circle.inheritGovernanceId
+    !lowestHierarchyCircleData.circle.inheritFrom
   ) {
     const lowestCircleIndex = lowestHierarchyCircleData.index;
     proposals.MEMBER_ADMITTANCE = {
