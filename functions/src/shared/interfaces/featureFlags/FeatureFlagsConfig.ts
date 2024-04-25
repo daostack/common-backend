@@ -6,6 +6,7 @@ export enum FeatureFlagVisibility {
 
 export enum FeatureFlags {
   AiBot = "AiBot",
+  AiBotPro = "AiBotPro",
 }
 
 export interface FeatureFlagsConfig {

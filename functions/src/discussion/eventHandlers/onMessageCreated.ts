@@ -58,13 +58,6 @@ async function createAiReply(message: DiscussionMessage) {
     return;
 
   const userId = message.ownerId;
-  const featureFlagsConfig = await getFeatureFlagsConfig();
-  const featureConfig = featureFlagsConfig?.features.find(
-    (config) => config.feature === FeatureFlags.AiBot
-  );
-  if (!featureConfig || !isFeatureEnabled(featureConfig, userId)) {
-    return;
-  }
 
   let discussionMessageText: string = message.text ?? "";
   try {
@@ -79,6 +72,16 @@ async function createAiReply(message: DiscussionMessage) {
   const aiMentionRegex = /(?:^|\s)(@ai|@aipro)\s/;
   const aiMentioned = discussionMessageText.match(aiMentionRegex)?.[0];
   if (!aiMentioned) return;
+
+  const featureFlagsConfig = await getFeatureFlagsConfig();
+  const feature =
+    aiMentioned === "@aipro" ? FeatureFlags.AiBotPro : FeatureFlags.AiBot;
+  const featureConfig = featureFlagsConfig?.features.find(
+    (config) => config.feature === feature
+  );
+  if (!featureConfig || !isFeatureEnabled(featureConfig, userId)) {
+    return;
+  }
 
   const openai = new OpenAI({
     apiKey: env.openAi.apiKey,
