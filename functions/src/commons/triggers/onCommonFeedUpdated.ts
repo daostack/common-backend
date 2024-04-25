@@ -22,6 +22,7 @@ import { Change, onDocumentUpdated } from "firebase-functions/v2/firestore";
 export const onCommonFeedUpdated = onDocumentUpdated(
   {
     document: `/${COLLECTIONS.Commons}/{commonId}/${SUBCOLLECTIONS.CommonFeed}/{feedItemId}`,
+    memory: "512MiB",
   },
   (event) =>
     runTriggerMiddlewares(async () => {

@@ -5,12 +5,17 @@ import { UpdateDiscussionMessage } from "../../../shared/schemas";
 import { discussionDb, discussionMessageDb } from "../../db";
 import { discussionMessageCollection } from "../../db/discussionMessage";
 import { updateDiscussionMessageNotification } from "../../../notification/business/updateDiscussionMessageNotification";
+import { commonFeedObjectUserUniqueDb } from "../../../commons/db/CommonFeedObjectUserUnique";
+import { commonFeedDb } from "../../../commons/db/commonFeed";
 
 export const updateDiscussionMessageService = async (
   payload: UpdateDiscussionMessage,
   discussionId: string,
-  commonId: string
+  commonId: string,
+  userId: string
 ) => {
+  const discussion = await discussionDb.getDiscussion(discussionId, true);
+
   if (!isNil(payload?.mentions))
     await Promise.all(
       payload.mentions.map(async (uid) => isCommonMember(commonId, uid, true))
@@ -44,4 +49,31 @@ export const updateDiscussionMessageService = async (
   }
 
   await updateDiscussionMessageNotification(payload.discussionMessageId);
+
+  const commonIds = [discussion.commonId, ...discussion.linkedCommonIds];
+  await Promise.all(
+    commonIds.map(async (commonId) => {
+      const feedObject = await commonFeedDb.get(
+        { commonId, id: discussionId },
+        false
+      );
+      if (!feedObject) return;
+      const feedObjectUserUnique = await commonFeedObjectUserUniqueDb.get(
+        feedObject.id,
+        userId,
+        commonId,
+        false
+      );
+      if (!feedObjectUserUnique || !feedObjectUserUnique.hasUnseenMention) {
+        return;
+      }
+      await commonFeedObjectUserUniqueDb.update(
+        commonId,
+        feedObjectUserUnique.id,
+        {
+          hasUnseenMention: false,
+        }
+      );
+    })
+  );
 };

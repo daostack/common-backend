@@ -14,6 +14,7 @@ import { chatChannelUserStatusDb } from "../db/chatChannelUserStatus";
 export const onChatChannelUpdated = onDocumentUpdated(
   {
     document: `/${COLLECTIONS.ChatChannel}/{channelId}`,
+    memory: "1GiB",
   },
   (event) =>
     runTriggerMiddlewares(async () => {

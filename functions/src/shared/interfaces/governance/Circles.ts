@@ -55,13 +55,26 @@ export type Circle = {
     tier: number;
     exclusions: number[];
   } | null;
+  derivedFrom:
+    | {
+        governanceId: string;
+        circleId: string;
+      }
+    | undefined;
 } & (
   | {
-      accessLevel: "public" | "open" | "close" | "secret";
+      accessLevel: "public" | "close" | "secret";
+    }
+  | {
+      accessLevel: "open";
+      autoJoin?: boolean;
     }
   | {
       accessLevel: "inherit";
-      inheritGovernanceId: string;
+      inheritFrom: {
+        governanceId: string;
+        circleId: string;
+      };
     }
 );
 

@@ -25,6 +25,8 @@ export const getProjectTemplate = (): GovernanceTemplate => {
           exclusions: [],
         },
         accessLevel: "open",
+        autoJoin: true,
+        derivedFrom: undefined,
       },
       {
         name: "Contributor",
@@ -80,6 +82,7 @@ export const getProjectTemplate = (): GovernanceTemplate => {
           exclusions: [],
         },
         accessLevel: "close",
+        derivedFrom: undefined,
       },
       {
         name: "Admin",
@@ -153,6 +156,7 @@ export const getProjectTemplate = (): GovernanceTemplate => {
           exclusions: [],
         },
         accessLevel: "close",
+        derivedFrom: undefined,
       },
     ],
     actions: {

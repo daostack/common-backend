@@ -9,12 +9,18 @@ import {
 } from "../../shared/interfaces";
 import { commonsDb } from "../db/common";
 import { commonFeedDb } from "../db/commonFeed";
-import { createEvent, isDefined } from "../../util";
+import {
+  DbOperationType,
+  createEvent,
+  isDefined,
+  runManagerTransaction,
+} from "../../util";
 import { discussionCollection } from "../../discussion/db/discussion/discussionCollection";
 import { userDb } from "../../users/db";
 import { discussionMessageDb } from "../../discussion/db";
 import { v4 } from "uuid";
 import { getUserDisplayName } from "../../util/user";
+import { removeNotionIntegration } from "../services/removeNotionIntegration";
 
 export const onCommonDeactivated = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.COMMON_DEACTIVATED }
@@ -28,6 +34,15 @@ export const onCommonDeactivated = async (
 
   await deleteParentProjectFeedItem(common);
   await createProjectDeletedSystemMessage(common, event.userId);
+  if (common.notion) {
+    await runManagerTransaction(async (manager) => {
+      const dbConfig = {
+        manager,
+        type: DbOperationType.TransactionManager,
+      } as const;
+      await removeNotionIntegration({ commonId: common.id }, dbConfig);
+    });
+  }
 };
 
 async function deleteParentProjectFeedItem(common: Common) {

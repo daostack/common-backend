@@ -8,7 +8,7 @@ import { CommonFeedObjectUserUniqueSubcollection } from "../db/CommonFeedObjectU
 import { inboxItemDb } from "../../users/db/inbox";
 import {
   DbOperationType,
-  runManagerTransaction,
+  runManagerTransactionBatch,
   whereOperation,
 } from "../../util";
 import { recalculateUserCommonCounts } from "../business/recalculateUserCommonCounts";
@@ -24,7 +24,7 @@ export const onCommonMemberRemoved = async (
   if (isNil(commonId) || isNil(userId)) return;
   const common = await commonsDb.get(commonId, true);
 
-  await runManagerTransaction(async (manager) => {
+  await runManagerTransactionBatch(async (manager) => {
     const dbConfig = {
       manager,
       type: DbOperationType.TransactionManager,

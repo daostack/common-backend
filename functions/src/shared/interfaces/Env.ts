@@ -4,6 +4,10 @@ import { ENVIRONMENTS } from "../enums";
 export interface Env {
   environment: ENVIRONMENTS;
 
+  openAi: {
+    apiKey: string;
+  };
+
   firebase: {
     databaseURL: string;
   };

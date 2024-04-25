@@ -29,6 +29,7 @@ import { UserMembershipsCollection } from "../../users/db/memberships/UserMember
 export const onCommonMemberWritten = onDocumentWritten(
   {
     document: `/${COLLECTIONS.Commons}/{commonId}/${SUBCOLLECTIONS.Members}/{memberId}`,
+    memory: "512MiB",
   },
   (event) =>
     runTriggerMiddlewares(async () => {
@@ -166,14 +167,14 @@ export async function updateCirclesInheritance(
       return Object.values(governance.circles).flatMap((c) => {
         console.log(
           governance.id,
-          c.accessLevel === "inherit" && c.inheritGovernanceId,
+          c.accessLevel === "inherit" && c.inheritFrom.governanceId,
           circle.id,
           c.id
         );
 
         if (
           c.accessLevel === "inherit" &&
-          c.inheritGovernanceId === memberUpdatedGovernance.id &&
+          c.inheritFrom.governanceId === memberUpdatedGovernance.id &&
           c.id === circle.id
         ) {
           const common = commons.find((c) => c.id === governance.commonId);
@@ -190,7 +191,7 @@ export async function updateCirclesInheritance(
       return Object.values(governance.circles).flatMap((c) => {
         if (
           c.accessLevel === "inherit" &&
-          c.inheritGovernanceId === memberUpdatedGovernance.id &&
+          c.inheritFrom.governanceId === memberUpdatedGovernance.id &&
           c.id === circle.id
         ) {
           const common = commons.find((c) => c.id === governance.commonId);

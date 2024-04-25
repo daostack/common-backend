@@ -24,7 +24,7 @@ const migration = async () => {
     }
     const governance = governances.find((governance) => governance.commonId === common.id);
     if (!governance) {
-      throw new Error(`Governance not found for common ${common.id}`);
+      return acc;
     }
     const rootCommonId = common.rootCommonId || common.id;
     if (!acc[rootCommonId]) {

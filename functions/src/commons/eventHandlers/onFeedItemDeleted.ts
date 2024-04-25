@@ -14,6 +14,7 @@ import {
   DbOperationConfig,
   DbOperationType,
   runManagerTransaction,
+  runManagerTransactionBatch,
   updateOperation,
 } from "../../util";
 import { commonFeedDb } from "../db/commonFeed";
@@ -202,7 +203,7 @@ async function addSystemMessage({
     const userStatuses = await CommonFeedObjectUserUniqueSubcollection(commonId)
       .where("feedObjectId", "==", feedItemId)
       .get();
-    await runManagerTransaction(async (manager) => {
+    await runManagerTransactionBatch(async (manager) => {
       const dbConfig = {
         manager,
         type: DbOperationType.TransactionManager,
@@ -246,7 +247,7 @@ async function decrementStreamCounts(commonId: string) {
     common.rootCommonId && common.rootCommonId !== common.id
       ? await commonsDb.get(common.rootCommonId, true)
       : common;
-  await runManagerTransaction(async (manager) => {
+  await runManagerTransactionBatch(async (manager) => {
     const dbConfig: DbOperationConfig = {
       manager,
       type: DbOperationType.TransactionManager,

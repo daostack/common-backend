@@ -498,14 +498,27 @@ function formatGovernanceTemplate(
       }
     }
 
-    const circle = {
+    const circle: Circle = {
       id: circleIds[index],
       name: next.name,
       allowedActions: next.allowedActions,
       allowedProposals,
       hierarchy: next.hierarchy,
-      accessLevel: next.accessLevel,
-      inheritGovernanceId: next.inheritGovernanceId,
+      derivedFrom: next.derivedFrom ?? undefined,
+      ...(next.accessLevel === "inherit"
+        ? {
+            accessLevel: next.accessLevel,
+            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            inheritFrom: next.inheritFrom!,
+          }
+        : next.accessLevel === "open"
+        ? {
+            accessLevel: next.accessLevel,
+            autoJoin: next.autoJoin,
+          }
+        : {
+            accessLevel: next.accessLevel,
+          }),
     };
 
     if (next.hierarchy) {

@@ -42,7 +42,9 @@ type BaseFeedObjectData = {
     messageId: string;
   } & (
     | {
-        ownerType: DiscussionMessageOwnerType.User;
+        ownerType:
+          | DiscussionMessageOwnerType.User
+          | DiscussionMessageOwnerType.Bot;
         ownerId: string;
       }
     | {

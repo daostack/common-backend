@@ -1,4 +1,4 @@
-import { object, string, array, InferType, number } from "yup";
+import { object, string, array, InferType, number, boolean } from "yup";
 import { actions } from "./actions";
 import {
   allowedProposals,
@@ -24,7 +24,19 @@ export const circle = object({
   accessLevel: string()
     .oneOf(["open", "close", "secret", "public", "inherit"])
     .required(),
-  inheritGovernanceId: string().optional().default(undefined),
+  inheritFrom: object({
+    governanceId: string().required(),
+    circleId: string().required(),
+  })
+    .optional()
+    .default(undefined),
+  autoJoin: boolean().optional().default(undefined),
+  derivedFrom: object({
+    governanceId: string().required(),
+    circleId: string().required(),
+  })
+    .optional()
+    .default(undefined),
 }).noUnknown(true);
 
 export const circles = array().of(circle).min(1).max(32).required();

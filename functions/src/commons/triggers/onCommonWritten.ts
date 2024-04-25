@@ -25,6 +25,7 @@ import { governanceDb } from "../../governance/db";
 export const onCommonWritten = onDocumentWritten(
   {
     document: `/${COLLECTIONS.Commons}/{id}`,
+    memory: "512MiB",
   },
   (event) =>
     runTriggerMiddlewares(async () => {
