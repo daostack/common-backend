@@ -20,6 +20,7 @@ import { createEvent, genericWhere } from "../../../util/db";
 import { governanceDb } from "../../../governance/db";
 import { cardDb } from "../../../payments/db/cards";
 import { db } from "../../../settings";
+import { createCommonFeedObject } from "../../../commons/business/createCommonFeedObject";
 
 export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
   const {
@@ -151,6 +152,13 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
       objectId: memberAdmittance.id,
       type: EVENT_TYPES.REQUEST_TO_JOIN_CREATED,
     });
+
+    if (memberAdmittance.global.votingDuration > 0) {
+      await createCommonFeedObject({
+        type: EVENT_TYPES.REQUEST_TO_JOIN_CREATED,
+        objectId: memberAdmittance.id,
+      });
+    }
 
     if (fromSupportersFlow) {
       await db.collection(COLLECTIONS.SupportersFlowTracker).doc().set({
