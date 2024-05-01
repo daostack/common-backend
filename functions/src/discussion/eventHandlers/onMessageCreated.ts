@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import ogs from "open-graph-scraper";
 import { EVENT_TYPES } from "../../shared/enums";
 import {
   Common,
@@ -48,7 +49,47 @@ export const onMessageCreated = async (
   });
 
   await aiReplyPromise;
+  await addLinkPreviews(discussionMessage);
 };
+
+async function addLinkPreviews(message: DiscussionMessage) {
+  if (message.linkPreviews !== undefined) return;
+  let discussionMessageText: string = message.text ?? "";
+  try {
+    const parsedMessage = JSON.parse(message.text);
+    if (Array.isArray(parsedMessage)) {
+      discussionMessageText = richTextToPlainText(parsedMessage);
+    }
+  } catch {
+    return;
+  }
+
+  const getUrls = (await import("get-urls")).default;
+  const links = getUrls(discussionMessageText);
+  if (links.size === 0) return;
+
+  const linkPreviews = (
+    await Promise.all(
+      Array.from(links).map(async (url) => {
+        try {
+          const { result } = await ogs({ url });
+          return {
+            title: result.ogTitle,
+            description: result.ogDescription,
+            image: result.ogImage?.[0],
+            url,
+          };
+        } catch {
+          return undefined;
+        }
+      })
+    )
+  ).filter(isDefined);
+
+  await discussionMessageDb.updateDiscussionMessage(message.id, {
+    linkPreviews,
+  });
+}
 
 async function createAiReply(message: DiscussionMessage) {
   if (

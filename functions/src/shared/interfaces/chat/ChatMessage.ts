@@ -14,4 +14,17 @@ export interface ChatMessage extends BaseEntity {
   mentions: string[]; // userIds
   parentId?: string;
   reactionCounts?: Record<string, number>;
+  linkPreviews?: Array<{
+    hidden?: boolean;
+    title?: string;
+    description?: string;
+    image?: {
+      height?: number;
+      type?: string;
+      url: string;
+      width?: number;
+      alt?: string;
+    };
+    url: string;
+  }>;
 }

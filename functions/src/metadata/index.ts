@@ -1,9 +1,16 @@
 import { env } from "../shared/configs";
-import { commonRouter } from "../util";
+import {
+  CommonError,
+  UnauthorizedError,
+  authenticate,
+  commonRouter,
+  responseExecutor,
+} from "../util";
 import { ENVIRONMENTS } from "../shared/enums";
 import { helper } from "./helper";
 import { addCommonUsers } from "./addCommonUsers";
 import { ExpressAppConfig } from "../shared/interfaces";
+import ogs from "open-graph-scraper";
 
 const metadataRouter = commonRouter();
 
@@ -17,6 +24,41 @@ metadataRouter.get("/app", (_req, res) => {
 metadataRouter.get("/headers", async (req, res) => {
   res.send(req.ipAddress);
 });
+
+// Authenticated routes
+metadataRouter.use(authenticate);
+
+metadataRouter.get(
+  "/og-link",
+  async (req, res, next) =>
+    await responseExecutor(
+      async () => {
+        if (!req.user) throw new UnauthorizedError();
+        const url = req.query.url as string;
+        if (!url) {
+          throw new CommonError("URL is required");
+        }
+        try {
+          const { result } = await ogs({ url });
+          return {
+            title: result.ogTitle,
+            description: result.ogDescription,
+            image: result.ogImage?.[0],
+            url,
+          };
+        } catch (error) {
+          logger.error("Failed to fetch link preview", error);
+          throw new CommonError("Failed to fetch link preview");
+        }
+      },
+      {
+        req,
+        res,
+        next,
+        successMessage: "",
+      }
+    )
+);
 
 if (
   env.environment === ENVIRONMENTS.DEV ||

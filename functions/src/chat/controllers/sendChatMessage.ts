@@ -1,4 +1,4 @@
-import { InferType, array, object, string } from "yup";
+import { InferType, array, boolean, number, object, string } from "yup";
 import { responseExecutor } from "../../util";
 import { chatService } from "../services";
 import { NextFunction, Request, Response } from "express";
@@ -27,6 +27,23 @@ export const sendChatMessageValidationSchema = object({
   ownerAvatar: link.required(),
   parentId: string().uuid().optional(),
   id: string().uuid().required(),
+  linkPreviews: array(
+    object({
+      hidden: boolean().optional(),
+      title: string().optional(),
+      description: string().optional(),
+      image: object({
+        height: number().optional(),
+        type: string().optional(),
+        url: string().required(),
+        width: number().optional(),
+        alt: string().optional(),
+      }).optional(),
+      url: string().required(),
+    })
+  )
+    .optional()
+    .default(undefined),
 });
 
 export type SendChatMessageValidated = InferType<

@@ -31,6 +31,7 @@ export const createDiscussionMessageService = async (
     ownerType: DiscussionMessageOwnerType.User,
     ownerId: user.uid,
     id: payload.id || v4(),
+    linkPreviews: payload.linkPreviews,
   });
 
   return discussionMessage;
