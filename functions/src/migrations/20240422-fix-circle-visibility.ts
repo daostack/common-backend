@@ -34,7 +34,7 @@ const migration = async () => {
         );
         if (invalidCircleIds.length > 0 && circleIds[0]) {
           console.log(
-            `Fixing circle visibility for feed item ${feedItemDoc.id}`
+            `Fixing circle visibility for feed item ${feedItemDoc.id} in common ${commonId}`
           );
           await feedItemDoc.ref.update({
             circleVisibility: [circleIds[0]],
