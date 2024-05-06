@@ -48,7 +48,7 @@ export async function moveDiscussionFeedObject(
   }
 
   const discussionId = feedObject.data.id;
-  const [discussion, sourceCommon, targetCommon, user] = await Promise.all([
+  let [discussion, sourceCommon, targetCommon, user] = await Promise.all([
     discussionDb.getDiscussion(discussionId, true),
     commonsDb.get(sourceCommonId, true, dbConfig),
     commonsDb.get(targetCommonId, true, dbConfig),
@@ -69,6 +69,11 @@ export async function moveDiscussionFeedObject(
   await updateOperation(dbConfig, discussionCollection.doc(discussionId), {
     circleVisibilityByCommon: newCircleVisibilityByCommon,
   });
+
+  discussion = {
+    ...discussion,
+    circleVisibilityByCommon: newCircleVisibilityByCommon,
+  };
 
   const newFeedItem = await createDiscussionCommonFeedObject(
     { discussion, overrideCommonId: targetCommonId, sourceAction: "move" },

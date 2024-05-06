@@ -40,7 +40,7 @@ export async function linkDiscussionFeedObject(
   }
 
   const discussionId = feedObject.data.id;
-  const [discussion, sourceCommon, targetCommon, user] = await Promise.all([
+  let [discussion, sourceCommon, targetCommon, user] = await Promise.all([
     discussionDb.getDiscussion(discussionId, true),
     commonsDb.get(sourceCommonId, true, dbConfig),
     commonsDb.get(targetCommonId, true, dbConfig),
@@ -54,6 +54,11 @@ export async function linkDiscussionFeedObject(
   await updateOperation(dbConfig, discussionCollection.doc(discussionId), {
     linkedCommonIds: FieldValue.arrayUnion(targetCommonId),
   });
+
+  discussion = {
+    ...discussion,
+    linkedCommonIds: [...discussion.linkedCommonIds, targetCommonId],
+  };
 
   const linkedFeedObject = await createDiscussionCommonFeedObject(
     { discussion, overrideCommonId: targetCommonId, sourceAction: "link" },
