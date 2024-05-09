@@ -34,10 +34,10 @@ export type PreviewCirclesUpdatePayloadSchema = InferType<
 export const previewCirclesUpdateService = async (
   payload: PreviewCirclesUpdatePayloadSchema
 ) => {
-  const [governance, permissionGovernance] = await Promise.all([
-    governanceDb.get({ governanceId: payload.governanceId }, true),
-    governanceDb.get({ governanceId: payload.permissionGovernanceId }, true),
-  ]);
+  const governance = await governanceDb.get(
+    { governanceId: payload.governanceId },
+    true
+  );
   const common = await commonsDb.get(governance.commonId, true);
 
   const circlesConfig = await Promise.all(
@@ -116,10 +116,12 @@ export const previewCirclesUpdateService = async (
   return {
     changes: changes.map((change) => ({
       commonId: change.common.id,
+      commonName: change.common.name,
       governanceId: change.governance.id,
       members: change.members.map((member) => {
         return {
           id: member.id,
+          userId: member.userId,
           circlesAdded: member.circlesAdded.map((circle) => ({
             id: circle.id,
             name: circle.name,

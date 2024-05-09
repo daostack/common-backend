@@ -60,20 +60,23 @@ export const createCircleAction = async (
   let inheritCircleData:
     | {
         accessLevel: "inherit";
-        inheritGovernanceId: string;
+        inheritFrom: {
+          governanceId: string;
+          circleId: string;
+        };
       }
     | {
         accessLevel: Exclude<Circle["accessLevel"], "inherit">;
       };
   if (circleDefinition.accessLevel === "inherit") {
-    if (!circleDefinition.inheritGovernanceId) {
-      throw new CommonError("Missing inheritGovernanceId", {
+    if (!circleDefinition.inheritFrom) {
+      throw new CommonError("Missing inheritFrom", {
         circleDefinition,
       });
     }
     inheritCircleData = {
       accessLevel: circleDefinition.accessLevel,
-      inheritGovernanceId: circleDefinition.inheritGovernanceId,
+      inheritFrom: circleDefinition.inheritFrom,
     };
   } else {
     inheritCircleData = {
@@ -87,6 +90,7 @@ export const createCircleAction = async (
     allowedProposals: generatedAssignRemoveProposals,
     hierarchy: null,
     id: v4(),
+    derivedFrom: undefined,
     ...inheritCircleData,
   };
 

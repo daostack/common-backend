@@ -26,3 +26,4 @@ export * from "./SoftDeleteEntity";
 export * from "./chat";
 export * from "./App";
 export * from "./notion";
+export * from "./featureFlags";

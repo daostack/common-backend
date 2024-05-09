@@ -55,6 +55,12 @@ export type Circle = {
     tier: number;
     exclusions: number[];
   } | null;
+  derivedFrom:
+    | {
+        governanceId: string;
+        circleId: string;
+      }
+    | undefined;
 } & (
   | {
       accessLevel: "public" | "close" | "secret";
@@ -65,7 +71,10 @@ export type Circle = {
     }
   | {
       accessLevel: "inherit";
-      inheritGovernanceId: string;
+      inheritFrom: {
+        governanceId: string;
+        circleId: string;
+      };
     }
 );
 

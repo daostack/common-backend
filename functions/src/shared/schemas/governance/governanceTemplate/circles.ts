@@ -24,8 +24,19 @@ export const circle = object({
   accessLevel: string()
     .oneOf(["open", "close", "secret", "public", "inherit"])
     .required(),
-  inheritGovernanceId: string().optional().default(undefined),
+  inheritFrom: object({
+    governanceId: string().required(),
+    circleId: string().required(),
+  })
+    .optional()
+    .default(undefined),
   autoJoin: boolean().optional().default(undefined),
+  derivedFrom: object({
+    governanceId: string().required(),
+    circleId: string().required(),
+  })
+    .optional()
+    .default(undefined),
 }).noUnknown(true);
 
 export const circles = array().of(circle).min(1).max(32).required();

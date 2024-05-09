@@ -149,17 +149,36 @@ export const updateCirclesService = async (
       })
     );
 
-    // const changes = await checkCirclesInheritance({
-    //   members: membersCircles,
-    //   common,
-    //   governance,
-    // });
+    const changes = await checkCirclesInheritance({
+      members: membersCircles,
+      common,
+      governance,
+    });
 
     await governanceService.update(
       { actions, circles, proposals },
       governance.id,
       userId,
       dbConfig
+    );
+
+    await Promise.all(
+      changes.map(async (change) => {
+        await Promise.all(
+          change.members.map(async (member) => {
+            await CommonMembersSubcollectionDb.update(
+              {
+                commonId: change.common.id,
+                commonMemberId: member.id,
+                update: {
+                  circleIds: member.circleIds,
+                },
+              },
+              dbConfig
+            );
+          })
+        );
+      })
     );
   });
 };

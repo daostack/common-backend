@@ -160,7 +160,8 @@ function messageToFeedItemMessage(
     userName: message.ownerName,
     content: message.text,
     messageId: message.id,
-    ...(message.ownerType === DiscussionMessageOwnerType.User
+    ...(message.ownerType === DiscussionMessageOwnerType.User ||
+    message.ownerType === DiscussionMessageOwnerType.Bot
       ? {
           ownerId: message.ownerId,
           ownerType: message.ownerType,

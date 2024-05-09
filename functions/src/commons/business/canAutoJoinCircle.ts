@@ -16,7 +16,7 @@ export async function canAutoJoinCircle({
     return circle.autoJoin || false;
   } else if (circle.accessLevel === "inherit") {
     const inheritGovernance = await governanceDb.get(
-      { governanceId: circle.inheritGovernanceId },
+      { governanceId: circle.inheritFrom.governanceId },
       false
     );
     if (!inheritGovernance) {

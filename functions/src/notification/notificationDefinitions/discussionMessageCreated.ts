@@ -139,7 +139,7 @@ export const discussionMessageCreated: NotificationDefinition = {
     const senderName = !isNil(sender) ? getUserFullName(sender) : "";
     return {
       senderName,
-      title: `${commonData.name} \\ ${discussion.title}`,
+      title: `${commonData.name} > ${discussion.title}`,
       body: senderName
         ? `${senderName}: ${discussionMessageText}`
         : discussionMessageText,
@@ -169,7 +169,7 @@ export const discussionMessageCreated: NotificationDefinition = {
         }),
       },
       notification: {
-        title: `${commonData.name} \\ ${discussion.title}`,
+        title: `${commonData.name} > ${discussion.title}`,
         body: senderName
           ? `${senderName}: ${discussionMessageText}`
           : discussionMessageText,

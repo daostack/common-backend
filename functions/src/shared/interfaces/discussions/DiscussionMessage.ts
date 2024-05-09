@@ -6,7 +6,10 @@ import { Moderation } from "../Moderation";
 import { DiscussionMessageTag } from "./DiscussionMessageTag";
 import { FeedObjectTypes } from "../commons";
 
-export type DiscussionMessage = UserDiscussionMessage | SystemDiscussionMessage;
+export type DiscussionMessage =
+  | UserDiscussionMessage
+  | SystemDiscussionMessage
+  | BotDiscussionMessage;
 
 export enum SystemDiscussionMessageType {
   CommonMemberAdded = "common-member-added",
@@ -26,6 +29,7 @@ export enum SystemDiscussionMessageType {
 export enum DiscussionMessageOwnerType {
   User = "user",
   System = "system",
+  Bot = "bot",
 }
 
 type SystemDiscussionMessage =
@@ -181,6 +185,11 @@ type UserDiscussionMessage = BaseDiscussionMessage & {
    */
   ownerId: string;
   ownerType: DiscussionMessageOwnerType.User;
+};
+
+type BotDiscussionMessage = BaseDiscussionMessage & {
+  ownerId: string;
+  ownerType: DiscussionMessageOwnerType.Bot;
 };
 
 type BaseDiscussionMessage = BaseEntity & {
