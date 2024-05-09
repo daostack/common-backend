@@ -111,7 +111,7 @@ async function createAiReply(message: DiscussionMessage) {
   }
   // Match @ai or @aipro and save in variable (something like /(^|\s)@ai(\s)/)
   const aiMentionRegex = /(?:^|\s)(@ai|@aipro)\s/;
-  const aiMentioned = discussionMessageText.match(aiMentionRegex)?.[0];
+  const aiMentioned = discussionMessageText.match(aiMentionRegex)?.[1];
   if (!aiMentioned) return;
 
   const featureFlagsConfig = await getFeatureFlagsConfig();
