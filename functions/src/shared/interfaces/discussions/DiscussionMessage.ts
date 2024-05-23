@@ -235,6 +235,20 @@ type BaseDiscussionMessage = BaseEntity & {
 
   files?: Link[];
 
+  linkPreviews?: Array<{
+    hidden?: boolean;
+    title?: string;
+    description?: string;
+    image?: {
+      height?: number;
+      type?: string;
+      url: string;
+      width?: number;
+      alt?: string;
+    };
+    url: string;
+  }>;
+
   /**
    * Collection of user names that are tagged in this message
    */

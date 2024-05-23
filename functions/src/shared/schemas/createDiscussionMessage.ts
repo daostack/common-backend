@@ -1,4 +1,4 @@
-import { object, string, array, InferType, boolean } from "yup";
+import { object, string, array, InferType, boolean, number } from "yup";
 import { Link, link } from "./link";
 import { tagValidationSchema } from "./tag";
 import { file } from "./file";
@@ -32,6 +32,24 @@ export const createDiscussionMessageDataValidationScheme = object({
   tags: array(tagValidationSchema).optional(),
 
   hasUncheckedItems: boolean().default(false),
+
+  linkPreviews: array(
+    object({
+      hidden: boolean().optional(),
+      title: string().optional(),
+      description: string().optional(),
+      image: object({
+        height: number().optional(),
+        type: string().optional(),
+        url: string().required(),
+        width: number().optional(),
+        alt: string().optional(),
+      }).optional(),
+      url: string().required(),
+    })
+  )
+    .optional()
+    .default(undefined),
 });
 
 export type CreateDiscussionMessage = InferType<
