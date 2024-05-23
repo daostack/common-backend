@@ -24,9 +24,7 @@ async function updateCommonFlatTree(governance: Governance) {
     await commonFlatTreeDb.update(
       { id: rootCommonId },
       {
-        [`spaces.${common.id}`]: {
-          circles: governance.circles,
-        },
+        [`spaces.${common.id}.circles`]: governance.circles,
       },
       { type: DbOperationType.NonAtomic }
     );
