@@ -22,6 +22,7 @@ import {
 } from "./setupNotionIntegration";
 import { removeNotionIntegration } from "./removeNotionIntegration";
 import { moveStream } from "./moveStream";
+import { markCommonSeenForUser } from "./markCommonSeenForUser";
 
 export const commonsServices = {
   create,
@@ -46,4 +47,5 @@ export const commonsServices = {
   setupAndValidateNotionIntegration,
   removeNotionIntegration,
   moveStream,
+  markCommonSeenForUser,
 };

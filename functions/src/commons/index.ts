@@ -26,6 +26,7 @@ import {
 } from "./controllers";
 import { ExpressAppConfig } from "../shared/interfaces";
 import { unlinkStream } from "./controllers/unlinkStream";
+import { markCommonSeenForUser } from "./controllers/markCommonSeenForUser";
 
 const commonsRouter = commonRouter();
 
@@ -35,6 +36,8 @@ commonsRouter.get("/:commonId/feed-items", getFeedItems);
 
 // Authenticated routes
 commonsRouter.use(authenticate);
+
+commonsRouter.post("/mark-seen-for-user", markCommonSeenForUser);
 
 commonsRouter.post(
   "/mark-feed-object-seen-for-user",
