@@ -7,7 +7,7 @@ import { SUBCOLLECTIONS } from "../../../shared/enums";
 export type ChatMessageUpdate = Partial<
   Pick<
     Omit<ChatMessage, keyof BaseEntity>,
-    "text" | "images" | "files" | "editedAt" | "mentions"
+    "text" | "images" | "files" | "editedAt" | "mentions" | "linkPreviews"
   >
 >;
 

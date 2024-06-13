@@ -6,6 +6,7 @@ import { createCreateCircleCommonFeedObject } from "./createCreateCircleCommonFe
 import { createDeleteCommonCommonFeedObject } from "./createDeleteCommonCommonFeedObject";
 import { createDiscussionCommonFeedObject } from "./createDiscussionCommonFeedObject";
 import { createFundsAllocationCommonFeedObject } from "./createFundsAllocationCommonFeedObject";
+import { createMembershipAdmittanceCommonFeedObject } from "./createMembershipAdmittanceCommonFeedObject";
 import { createPayInCommonFeedObject } from "./createPayInCommonFeedObject";
 import { createProjectCreatedCommonFeedObject } from "./createProjectCreatedCommonFeedObject";
 import { createRemoveCircleCommonFeedObject } from "./createRemoveCircleCommonFeedObject";
@@ -53,6 +54,9 @@ export const createCommonFeedObject = async (
 
   if (type === EVENT_TYPES.PAYMENT_CONFIRMED)
     return await createPayInCommonFeedObject(objectId, dbConfig);
+
+  if (type === EVENT_TYPES.REQUEST_TO_JOIN_CREATED)
+    return await createMembershipAdmittanceCommonFeedObject(objectId, dbConfig);
 
   if (type === EVENT_TYPES.DISCUSSION_CREATED) {
     const discussion = await discussionDb.getDiscussion(
