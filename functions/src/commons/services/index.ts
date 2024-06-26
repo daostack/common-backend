@@ -23,6 +23,7 @@ import {
 import { removeNotionIntegration } from "./removeNotionIntegration";
 import { moveStream } from "./moveStream";
 import { markCommonSeenForUser } from "./markCommonSeenForUser";
+import { markCommonUnseenForUser } from "./markCommonUnseenForUser";
 
 export const commonsServices = {
   create,
@@ -48,4 +49,5 @@ export const commonsServices = {
   removeNotionIntegration,
   moveStream,
   markCommonSeenForUser,
+  markCommonUnseenForUser,
 };
