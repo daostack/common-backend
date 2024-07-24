@@ -4,5 +4,10 @@
     "dev": "common-dev-34b09",
     "staging": "common-staging-1d426",
     "production": "common-production-67641"
+  },
+  "dataconnectEmulatorConfig": {
+    "postgres": {
+      "localConnectionString": "postgresql://localhost:5432?sslmode=disable"
+    }
   }
 }

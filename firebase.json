@@ -1,6 +1,8 @@
 {
   "functions": {
-    "predeploy": ["cd functions; npm run build"],
+    "predeploy": [
+      "cd functions; npm run build"
+    ],
     "source": "functions"
   },
   "firestore": {
@@ -37,7 +39,11 @@
   },
   "hosting": {
     "public": "hosting/public",
-    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
     "appAssociation": "AUTO",
     "rewrites": [
       {
@@ -97,5 +103,8 @@
         "type": 302
       }
     ]
+  },
+  "dataconnect": {
+    "source": "dataconnect"
   }
 }

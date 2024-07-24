@@ -1,0 +1,11 @@
+specVersion: "v1alpha"
+serviceId: "common-dev-data-connect"
+location: "europe-west1"
+schema:
+  source: "./schema"
+  datasource:
+    postgresql:
+      database: "common-dev-sql-db"
+      cloudSql:
+        instanceId: "common-dev-cloud-sql"
+connectorDirs: ["./default-connector"]
