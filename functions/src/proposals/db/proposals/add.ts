@@ -12,9 +12,9 @@ import { PROPOSAL_STATE, MODERATION_FLAGS } from "../../../shared/enums";
 import { calculateTotalMembersWithVotingRights } from "../../business/proposals/calculateTotalMembersWithVotingRights";
 import { discussionDb } from "../../../discussion/db";
 import {
-  DbOperationType,
-  NonAtomicOperationConfig,
+  getOperation,
   setOperation,
+  TransactionManagerOperationConfig,
 } from "../../../util";
 
 export type OmittedConstantProposalKeys = Omit<
@@ -30,10 +30,14 @@ export type OmittedConstantProposalKeys = Omit<
 >;
 
 export const addProposal = async (
-  proposal: OmittedConstantProposalKeys,
-  dbConfig: NonAtomicOperationConfig = { type: DbOperationType.NonAtomic }
+  proposal: OmittedConstantProposalKeys & {
+    id?: string;
+    discussionId?: string;
+  },
+  dbConfig: TransactionManagerOperationConfig
 ) => {
-  const id = v4();
+  const providedId = proposal.id;
+  const id = providedId ?? v4();
   const commonId = proposal.data.args.commonId;
   const membersWithVotingRight = await calculateTotalMembersWithVotingRights(
     proposal,
@@ -47,20 +51,36 @@ export const addProposal = async (
   if (!circleVisibility) {
     throw new Error("Circle visibility not defined");
   }
-  const discussion = await discussionDb.addDiscussion({
-    title: proposal.data.args.title,
-    message: proposal.data.args.description,
-    ownerId: proposal.data.args.proposerId,
-    commonId,
-    files: proposal.data.args.files,
-    images: proposal.data.args.images,
-    circleVisibilityByCommon: {
-      [commonId]: circleVisibility,
+
+  if (providedId) {
+    const existingProposal = await getOperation(
+      dbConfig,
+      ProposalsCollection.doc(providedId)
+    );
+    if (existingProposal.exists) {
+      throw new Error("Proposal already exists");
+    }
+  }
+
+  const discussion = await discussionDb.addDiscussion(
+    {
+      id: proposal.discussionId,
+      title: proposal.data.args.title,
+      message: proposal.data.args.description,
+      ownerId: proposal.data.args.proposerId,
+      commonId,
+      files: proposal.data.args.files,
+      images: proposal.data.args.images,
+      circleVisibilityByCommon: {
+        [commonId]: circleVisibility,
+      },
+      proposalId: id,
     },
-    proposalId: id,
-  });
+    dbConfig
+  );
 
   const proposalDoc = {
+    ...proposal,
     id,
     createdAt: Timestamp.now(),
     updatedAt: Timestamp.now(),
@@ -90,7 +110,6 @@ export const addProposal = async (
     state: proposal.global.discussionDuration
       ? PROPOSAL_STATE.DISCUSSION
       : PROPOSAL_STATE.VOTING,
-    ...proposal,
   } as Proposal;
 
   await setOperation(dbConfig, ProposalsCollection.doc(id), proposalDoc);

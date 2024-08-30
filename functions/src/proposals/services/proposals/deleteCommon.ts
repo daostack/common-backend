@@ -4,7 +4,13 @@ import { proposalsDb } from "../../db/proposals";
 import { ProposalsCollection } from "../../db/proposals/ProposalsCollection";
 import { EVENT_TYPES, PROPOSALS, PROPOSAL_STATE } from "../../../shared/enums";
 import { DeleteCommonArgs } from "../../../shared/schemas";
-import { createEvent, genericWhere } from "../../../util/db";
+import {
+  createEvent,
+  DbOperationConfig,
+  DbOperationType,
+  genericWhere,
+  runManagerTransaction,
+} from "../../../util/db";
 import { governanceDb } from "../../../governance/db";
 import {
   DeleteCommon,
@@ -52,37 +58,48 @@ export const deleteCommon = async (payload: DeleteCommonArgs) => {
         DELETE_COMMON: { global, local, limitations },
       },
     } = governance;
-    const deleteCommon = (await proposalsDb.add({
-      data: {
-        votingExpiresOn: global.discussionDuration
-          ? null
-          : Timestamp.fromDate(
-              dayjs().add(global.votingDuration, "h").toDate()
-            ),
-        discussionExpiresOn: global.discussionDuration
-          ? Timestamp.fromDate(
-              dayjs().add(global.discussionDuration, "h").toDate()
-            )
-          : null,
-        args: {
-          commonId,
-          proposerId,
-          title,
-          description,
-          images,
-          files,
-          links,
-          circleVisibilityByCommon: {
-            [commonId]: circleVisibility,
+    const deleteCommon = await runManagerTransaction(async (manager) => {
+      const dbConfig: DbOperationConfig = {
+        manager,
+        type: DbOperationType.TransactionManager,
+      };
+      return (await proposalsDb.add(
+        {
+          id: payload.id,
+          discussionId: payload.discussionId,
+          data: {
+            votingExpiresOn: global.discussionDuration
+              ? null
+              : Timestamp.fromDate(
+                  dayjs().add(global.votingDuration, "h").toDate()
+                ),
+            discussionExpiresOn: global.discussionDuration
+              ? Timestamp.fromDate(
+                  dayjs().add(global.discussionDuration, "h").toDate()
+                )
+              : null,
+            args: {
+              commonId,
+              proposerId,
+              title,
+              description,
+              images,
+              files,
+              links,
+              circleVisibilityByCommon: {
+                [commonId]: circleVisibility,
+              },
+            },
           },
+          local,
+          limitations,
+          global,
+          type: PROPOSALS.DELETE_COMMON,
+          resolutionType: ProposalResolutionType.WAIT_FOR_EXPIRATION,
         },
-      },
-      local,
-      limitations,
-      global,
-      type: PROPOSALS.DELETE_COMMON,
-      resolutionType: ProposalResolutionType.WAIT_FOR_EXPIRATION,
-    })) as DeleteCommon;
+        dbConfig
+      )) as DeleteCommon;
+    });
 
     await createEvent({
       userId: proposerId,

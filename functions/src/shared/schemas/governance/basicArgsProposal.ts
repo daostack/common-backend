@@ -3,6 +3,9 @@ import { link } from "../link";
 import { file } from "../file";
 
 export const basicArgsProposal = object({
+  id: string().uuid().optional().default(undefined),
+  discussionId: string().uuid().optional().default(undefined),
+
   commonId: string().uuid().required(),
 
   proposerId: string().required(),

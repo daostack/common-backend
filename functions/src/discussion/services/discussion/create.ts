@@ -2,13 +2,14 @@ import { discussionDb } from "../../db";
 import { CreateDiscussionPayload } from "../../../shared/interfaces";
 import { createCommonFeedObject } from "../../../commons/business/createCommonFeedObject";
 import { EVENT_TYPES } from "../../../shared/enums";
-import { DbOperationConfig, createEvent } from "../../../util/db";
+import { AnyTransactionOperationConfig, createEvent } from "../../../util/db";
 
 export const createDiscussionService = async (
   payload: CreateDiscussionPayload,
-  dbConfig?: DbOperationConfig
+  dbConfig: AnyTransactionOperationConfig
 ) => {
   const discussionPayload = {
+    id: payload.id,
     title: payload.title,
     message: payload.message,
     ownerId: payload.ownerId,
