@@ -75,13 +75,13 @@ if [[ $2 == "-deploy" ]]; then
   # Deploy to the appropriate environment based on the branch name
   case $CURRENT_BRANCH in
     dev)
-      firebase deploy
+      firebase deploy --debug
       ;;
     staging)
-      firebase deploy
+      firebase deploy --debug
       ;;
     production)
-      firebase deploy
+      firebase deploy --debug
       ;;
     *)
       echo "Not deploying to Firebase. Branch name does not match an environment."
