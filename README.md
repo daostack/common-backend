@@ -43,5 +43,6 @@ You may need to install the [gcloud CLI](https://cloud.google.com/sdk/gcloud).
 
 1. Temporarily change the default project in the .firebaserc file to the environment you want to import from.
 2. Run `npm run import:firestore`
-3. Restore the default project in the .firebaserc file.
-4. Run `npm run dev:data`
+3. Run `npm run import:auth`
+4. Restore the default project in the .firebaserc file.
+5. Run `npm run dev:data`
