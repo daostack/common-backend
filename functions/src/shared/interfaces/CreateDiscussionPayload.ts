@@ -3,6 +3,8 @@ import { File, Link } from "../schemas";
 import { Discussion } from "./discussions";
 
 export interface CreateDiscussionPayload {
+  id?: string;
+
   title: string;
 
   message: string;

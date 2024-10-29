@@ -7,7 +7,12 @@ import {
   SELLER_STATUSES,
   ACTIONS,
 } from "../../../shared/enums";
-import { createEvent } from "../../../util/db";
+import {
+  createEvent,
+  DbOperationConfig,
+  DbOperationType,
+  runManagerTransaction,
+} from "../../../util/db";
 import { ArgumentError, CommonError } from "../../../util/errors";
 import { proposalsDb } from "../../db/proposals";
 import {
@@ -130,55 +135,66 @@ export const createFundsAllocation = async (payload: FundsAllocationArgs) => {
         }
       );
 
-    const fundingAllocation = (await proposalsDb.add({
-      data: {
-        votingExpiresOn: global.discussionDuration
-          ? null
-          : Timestamp.fromDate(
-              dayjs().add(global.votingDuration, "h").toDate()
-            ),
-        discussionExpiresOn: global.discussionDuration
-          ? Timestamp.fromDate(
-              dayjs().add(global.discussionDuration, "h").toDate()
-            )
-          : null,
-        args: {
-          commonId,
-          proposerId,
-          amount,
-          title,
-          description,
-          images,
-          files,
-          links,
-          to,
-          circleVisibilityByCommon: {
-            [commonId]: circleVisibility,
+    const fundingAllocation = await runManagerTransaction(async (manager) => {
+      const dbConfig: DbOperationConfig = {
+        manager,
+        type: DbOperationType.TransactionManager,
+      };
+      return (await proposalsDb.add(
+        {
+          id: payload.id,
+          discussionId: payload.discussionId,
+          data: {
+            votingExpiresOn: global.discussionDuration
+              ? null
+              : Timestamp.fromDate(
+                  dayjs().add(global.votingDuration, "h").toDate()
+                ),
+            discussionExpiresOn: global.discussionDuration
+              ? Timestamp.fromDate(
+                  dayjs().add(global.discussionDuration, "h").toDate()
+                )
+              : null,
+            args: {
+              commonId,
+              proposerId,
+              amount,
+              title,
+              description,
+              images,
+              files,
+              links,
+              to,
+              circleVisibilityByCommon: {
+                [commonId]: circleVisibility,
+              },
+              ...(subcommonId &&
+                to === ALLOCATE_FUNDS_TO.subcommon && { subcommonId }),
+              ...(otherMemberId &&
+                to === ALLOCATE_FUNDS_TO.otherMember && { otherMemberId }),
+            },
+            legal: {
+              payoutDocs: [],
+              payoutDocsUserComment: null,
+              totalInvoicesAmount: null,
+              payoutDocsRejectionReason: null,
+            },
+            tracker: {
+              status: FUNDING_ALLOCATION_STATUS.PENDING_PROPOSAL_APPROVAL,
+              invoicesNotUploadedNotificationsCounter: 0,
+              trusteeApprovedAt: null,
+              withdrawnAt: null,
+            },
           },
-          ...(subcommonId &&
-            to === ALLOCATE_FUNDS_TO.subcommon && { subcommonId }),
-          ...(otherMemberId &&
-            to === ALLOCATE_FUNDS_TO.otherMember && { otherMemberId }),
+          type: PROPOSALS.FUNDS_ALLOCATION,
+          global,
+          local,
+          limitations,
+          resolutionType: ProposalResolutionType.WAIT_FOR_EXPIRATION,
         },
-        legal: {
-          payoutDocs: [],
-          payoutDocsUserComment: null,
-          totalInvoicesAmount: null,
-          payoutDocsRejectionReason: null,
-        },
-        tracker: {
-          status: FUNDING_ALLOCATION_STATUS.PENDING_PROPOSAL_APPROVAL,
-          invoicesNotUploadedNotificationsCounter: 0,
-          trusteeApprovedAt: null,
-          withdrawnAt: null,
-        },
-      },
-      type: PROPOSALS.FUNDS_ALLOCATION,
-      global,
-      local,
-      limitations,
-      resolutionType: ProposalResolutionType.WAIT_FOR_EXPIRATION,
-    })) as FundsAllocation;
+        dbConfig
+      )) as FundsAllocation;
+    });
 
     await createEvent({
       userId: proposerId,

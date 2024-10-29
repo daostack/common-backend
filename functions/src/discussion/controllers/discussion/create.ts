@@ -1,5 +1,10 @@
 import { Request, Response, NextFunction } from "express";
-import { responseExecutor } from "../../../util";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  responseExecutor,
+  runManagerTransaction,
+} from "../../../util";
 import { createDiscussionDataValidationScheme } from "../../../shared/schemas";
 import { createDiscussionService } from "../../services";
 import { hasPermission } from "../../../users/business";
@@ -67,7 +72,13 @@ export const createDiscussion = async (
         });
       }
 
-      return await createDiscussionService(validated);
+      return await runManagerTransaction(async (manager) => {
+        const dbConfig: DbOperationConfig = {
+          manager,
+          type: DbOperationType.TransactionManager,
+        };
+        return createDiscussionService(validated, dbConfig);
+      });
     },
     {
       req,

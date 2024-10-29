@@ -16,7 +16,13 @@ import {
 import { MemberAdmittanceArgs } from "../../../shared/schemas";
 import { ArgumentError, CommonError } from "../../../util/errors";
 import { isCommonMember } from "../../../commons/business";
-import { createEvent, genericWhere } from "../../../util/db";
+import {
+  createEvent,
+  DbOperationConfig,
+  DbOperationType,
+  genericWhere,
+  runManagerTransaction,
+} from "../../../util/db";
 import { governanceDb } from "../../../governance/db";
 import { cardDb } from "../../../payments/db/cards";
 import { db } from "../../../settings";
@@ -110,42 +116,51 @@ export const createMemberAdmittance = async (payload: MemberAdmittanceArgs) => {
         throw new CommonError("User doesnt have card", payload);
     }
 
-    const memberAdmittance = (await proposalsDb.add({
-      data: {
-        votingExpiresOn: global.discussionDuration
-          ? null
-          : Timestamp.fromDate(
-              dayjs().add(global.votingDuration, "h").toDate()
-            ),
-        discussionExpiresOn: global.discussionDuration
-          ? Timestamp.fromDate(
-              dayjs().add(global.discussionDuration, "h").toDate()
-            )
-          : null,
-        args: {
-          commonId,
-          proposerId,
-          title,
-          description,
-          images,
-          files,
-          links,
-          feeMonthly,
-          feeOneTime,
-          circleVisibilityByCommon: {
-            [commonId]: circleVisibility,
+    const memberAdmittance = await runManagerTransaction(async (manager) => {
+      const dbConfig: DbOperationConfig = {
+        manager,
+        type: DbOperationType.TransactionManager,
+      };
+      return (await proposalsDb.add(
+        {
+          data: {
+            votingExpiresOn: global.discussionDuration
+              ? null
+              : Timestamp.fromDate(
+                  dayjs().add(global.votingDuration, "h").toDate()
+                ),
+            discussionExpiresOn: global.discussionDuration
+              ? Timestamp.fromDate(
+                  dayjs().add(global.discussionDuration, "h").toDate()
+                )
+              : null,
+            args: {
+              commonId,
+              proposerId,
+              title,
+              description,
+              images,
+              files,
+              links,
+              feeMonthly,
+              feeOneTime,
+              circleVisibilityByCommon: {
+                [commonId]: circleVisibility,
+              },
+            },
           },
+          local: {
+            defaultCircle,
+            optimisticAdmittance,
+          },
+          global,
+          limitations,
+          type: PROPOSALS.MEMBER_ADMITTANCE,
+          resolutionType: ProposalResolutionType.WAIT_FOR_EXPIRATION,
         },
-      },
-      local: {
-        defaultCircle,
-        optimisticAdmittance,
-      },
-      global,
-      limitations,
-      type: PROPOSALS.MEMBER_ADMITTANCE,
-      resolutionType: ProposalResolutionType.WAIT_FOR_EXPIRATION,
-    })) as MemberAdmittance;
+        dbConfig
+      )) as MemberAdmittance;
+    });
 
     await createEvent({
       userId: proposerId,

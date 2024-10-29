@@ -1,7 +1,12 @@
 import { Timestamp } from "firebase-admin/firestore";
 import dayjs from "dayjs";
 import { EVENT_TYPES, PROPOSALS } from "../../../shared/enums";
-import { createEvent } from "../../../util/db";
+import {
+  createEvent,
+  DbOperationConfig,
+  DbOperationType,
+  runManagerTransaction,
+} from "../../../util/db";
 import { proposalsDb } from "../../db/proposals";
 import { governanceDb } from "../../../governance/db";
 import { AssignCircleArgs } from "../../../shared/schemas";
@@ -66,39 +71,50 @@ export const createAssignCircle = async (payload: AssignCircleArgs) => {
 
     const { global, local, limitations } = proposalGovDefinition;
 
-    const AssignCircle = (await proposalsDb.add({
-      data: {
-        votingExpiresOn: global.discussionDuration
-          ? null
-          : Timestamp.fromDate(
-              dayjs().add(global.votingDuration, "h").toDate()
-            ),
-        discussionExpiresOn: global.discussionDuration
-          ? Timestamp.fromDate(
-              dayjs().add(global.discussionDuration, "h").toDate()
-            )
-          : null,
-        args: {
-          commonId,
-          proposerId,
-          userId,
-          title,
-          description,
-          images,
-          files,
-          links,
-          circleId,
-          circleVisibilityByCommon: {
-            [commonId]: circleVisibility,
+    const AssignCircle = await runManagerTransaction(async (manager) => {
+      const dbConfig: DbOperationConfig = {
+        manager,
+        type: DbOperationType.TransactionManager,
+      };
+      return (await proposalsDb.add(
+        {
+          id: payload.id,
+          discussionId: payload.discussionId,
+          data: {
+            votingExpiresOn: global.discussionDuration
+              ? null
+              : Timestamp.fromDate(
+                  dayjs().add(global.votingDuration, "h").toDate()
+                ),
+            discussionExpiresOn: global.discussionDuration
+              ? Timestamp.fromDate(
+                  dayjs().add(global.discussionDuration, "h").toDate()
+                )
+              : null,
+            args: {
+              commonId,
+              proposerId,
+              userId,
+              title,
+              description,
+              images,
+              files,
+              links,
+              circleId,
+              circleVisibilityByCommon: {
+                [commonId]: circleVisibility,
+              },
+            },
           },
+          type: PROPOSALS.ASSIGN_CIRCLE,
+          global,
+          local,
+          limitations,
+          resolutionType: ProposalResolutionType.IMMEDIATE,
         },
-      },
-      type: PROPOSALS.ASSIGN_CIRCLE,
-      global,
-      local,
-      limitations,
-      resolutionType: ProposalResolutionType.IMMEDIATE,
-    })) as AssignCircle;
+        dbConfig
+      )) as AssignCircle;
+    });
 
     await createEvent({
       userId: proposerId,

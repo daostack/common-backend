@@ -3,7 +3,12 @@ import dayjs from "dayjs";
 import { proposalsDb } from "../../db/proposals";
 import { EVENT_TYPES, PROPOSALS } from "../../../shared/enums";
 import { SurveyArgs } from "../../../shared/schemas";
-import { createEvent } from "../../../util/db";
+import {
+  createEvent,
+  DbOperationConfig,
+  DbOperationType,
+  runManagerTransaction,
+} from "../../../util/db";
 import { governanceDb } from "../../../governance/db";
 import { ProposalResolutionType, Survey } from "../../../shared/interfaces";
 import { CommonError } from "../../../util/errors";
@@ -29,37 +34,48 @@ export const createSurvey = async (payload: SurveyArgs) => {
         SURVEY: { global, local, limitations },
       },
     } = governance;
-    const survey = (await proposalsDb.add({
-      data: {
-        votingExpiresOn: global.discussionDuration
-          ? null
-          : Timestamp.fromDate(
-              dayjs().add(global.votingDuration, "h").toDate()
-            ),
-        discussionExpiresOn: global.discussionDuration
-          ? Timestamp.fromDate(
-              dayjs().add(global.discussionDuration, "h").toDate()
-            )
-          : null,
-        args: {
-          commonId,
-          proposerId,
-          title,
-          description,
-          images,
-          files,
-          links,
-          circleVisibilityByCommon: {
-            [commonId]: circleVisibility,
+    const survey = await runManagerTransaction(async (manager) => {
+      const dbConfig: DbOperationConfig = {
+        manager,
+        type: DbOperationType.TransactionManager,
+      };
+      return (await proposalsDb.add(
+        {
+          id: payload.id,
+          discussionId: payload.discussionId,
+          data: {
+            votingExpiresOn: global.discussionDuration
+              ? null
+              : Timestamp.fromDate(
+                  dayjs().add(global.votingDuration, "h").toDate()
+                ),
+            discussionExpiresOn: global.discussionDuration
+              ? Timestamp.fromDate(
+                  dayjs().add(global.discussionDuration, "h").toDate()
+                )
+              : null,
+            args: {
+              commonId,
+              proposerId,
+              title,
+              description,
+              images,
+              files,
+              links,
+              circleVisibilityByCommon: {
+                [commonId]: circleVisibility,
+              },
+            },
           },
+          local,
+          limitations,
+          global,
+          type: PROPOSALS.SURVEY,
+          resolutionType: ProposalResolutionType.WAIT_FOR_EXPIRATION,
         },
-      },
-      local,
-      limitations,
-      global,
-      type: PROPOSALS.SURVEY,
-      resolutionType: ProposalResolutionType.WAIT_FOR_EXPIRATION,
-    })) as Survey;
+        dbConfig
+      )) as Survey;
+    });
 
     await createEvent({
       userId: proposerId,

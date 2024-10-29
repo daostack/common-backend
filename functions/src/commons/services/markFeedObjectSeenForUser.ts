@@ -12,7 +12,9 @@ import { TransactionManagerOperationConfig } from "../../util";
 import { getDiscussionFeedItems } from "../business/getFeedItems";
 
 export const markFeedObjectSeenForUser = async (
-  payload: MarkFeedObjectSeenForUser,
+  payload: MarkFeedObjectSeenForUser & {
+    updateInbox?: boolean;
+  },
   dbConfig: TransactionManagerOperationConfig
 ) => {
   const { userId, lastSeenId, type } = payload;
@@ -171,7 +173,7 @@ export const markFeedObjectSeenForUser = async (
     })
   );
 
-  if (shouldUpdateInbox) {
+  if (shouldUpdateInbox && payload.updateInbox) {
     await userDb.update(userId, {
       inboxCounter: await getInboxCounter(userId),
     });
