@@ -45,3 +45,5 @@ export * from "./removeNotionIntegration";
 export * from "./setupNotionIntegration";
 export * from "./discussionMessageReaction";
 export * from "./chatMessageReaction";
+export * from "./markCommonSeenForUser";
+export * from "./markCommonUnseenForUser";

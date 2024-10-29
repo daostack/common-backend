@@ -31,7 +31,7 @@ export const markFeedObjectSeenForUser = async (
           type: DbOperationType.TransactionManager,
         } as const;
         return commonsServices.markFeedObjectSeenForUser(
-          validatedPayload,
+          { ...validatedPayload, updateInbox: true },
           dbConfig
         );
       });

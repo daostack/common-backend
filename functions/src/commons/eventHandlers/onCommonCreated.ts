@@ -12,6 +12,11 @@ import { DocumentData, Timestamp } from "firebase-admin/firestore";
 import { createDiscussionService } from "../../discussion/services";
 import { commonFeedDb } from "../db/commonFeed";
 import { follow } from "../services/follow";
+import {
+  DbOperationConfig,
+  DbOperationType,
+  runManagerTransaction,
+} from "../../util";
 
 export const onCommonCreated = async (
   event: Omit<IEvent, "type"> & { type: EVENT_TYPES.COMMON_CREATED }
@@ -67,20 +72,34 @@ async function createAndPinDiscussion(
     circleVisibility: [],
     ...payload,
   };
-  const discussion = await createDiscussionService(discussionPayload);
-  const commonFeedObject = await commonFeedDb.get(
-    {
-      id: discussion.id,
-      commonId: common.id,
-    },
-    true
-  );
 
-  const pinnedFeedItems = [
-    { pinnedAt: Timestamp.now(), feedObjectId: commonFeedObject.id },
-    ...(common?.pinnedFeedItems || []),
-  ];
-  await commonsDb.update({ pinnedFeedItems }, common.id, true);
+  const discussion = await runManagerTransaction(async (manager) => {
+    const dbConfig: DbOperationConfig = {
+      manager,
+      type: DbOperationType.TransactionManager,
+    };
+    const discussion = await createDiscussionService(
+      discussionPayload,
+      dbConfig
+    );
+
+    const commonFeedObject = await commonFeedDb.get(
+      {
+        id: discussion.id,
+        commonId: common.id,
+      },
+      true,
+      dbConfig
+    );
+
+    const pinnedFeedItems = [
+      { pinnedAt: Timestamp.now(), feedObjectId: commonFeedObject.id },
+      ...(common?.pinnedFeedItems || []),
+    ];
+    await commonsDb.update({ pinnedFeedItems }, common.id, true, dbConfig);
+
+    return discussion;
+  });
 
   return discussion;
 }

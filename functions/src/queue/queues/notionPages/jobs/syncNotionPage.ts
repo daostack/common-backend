@@ -5,6 +5,7 @@ import { notionPageDb } from "../../../../notion/db/notionPage";
 import { Client, isFullPage } from "@notionhq/client";
 import { RichText as CommonRichText } from "../../../../discussion/business/discussionMessage/utils/textExtractor";
 import {
+  AnyTransactionOperationConfig,
   DbOperationConfig,
   DbOperationType,
   getAppContext,
@@ -213,13 +214,19 @@ export async function syncNotionPageJobHandle(job: Job) {
       const completedPages = await redisClient.incr(
         `${QueuesEnum.NOTION_API}_extra:syncNotionDb_${job.parent.id}:completedPages`
       );
-      const parentJob = await Job.fromId(queuesManager.notionApiQueue, job.parent.id);
+      const parentJob = await Job.fromId(
+        queuesManager.notionApiQueue,
+        job.parent.id
+      );
       if (parentJob) {
         const percentComplete = Math.round(
-          (Math.min(completedPages, parentJob.data.totalPages)
-             / parentJob.data.totalPages) * 100
+          (Math.min(completedPages, parentJob.data.totalPages) /
+            parentJob.data.totalPages) *
+            100
         );
-        parentJob.updateProgress(percentComplete === 100 ? 99 : percentComplete);
+        parentJob.updateProgress(
+          percentComplete === 100 ? 99 : percentComplete
+        );
       }
     } catch (err) {
       console.warn("Failed to update syncNotionPage parent job progress", err);
@@ -237,7 +244,7 @@ async function createDiscussionFromPage(
     page: NotionPage;
     notion: Client;
   },
-  dbConfig: DbOperationConfig
+  dbConfig: AnyTransactionOperationConfig
 ) {
   const governance = await governanceDb.get(
     { commonId: common.id },
