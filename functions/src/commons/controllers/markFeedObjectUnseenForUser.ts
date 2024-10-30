@@ -1,6 +1,11 @@
 import { Request, Response, NextFunction } from "express";
 import { markFeedObjectUnseenForUser as markFeedObjectUnseenForUserSchema } from "../../shared/schemas";
-import { UnauthorizedError, responseExecutor } from "../../util";
+import {
+  DbOperationType,
+  UnauthorizedError,
+  responseExecutor,
+  runManagerTransaction,
+} from "../../util";
 import { commonsServices } from "../services";
 
 export const markFeedObjectUnseenForUser = async (
@@ -20,7 +25,16 @@ export const markFeedObjectUnseenForUser = async (
         payload
       );
 
-      await commonsServices.markFeedObjectUnseenForUser(validatedPayload);
+      await runManagerTransaction(async (manager) => {
+        const dbConfig = {
+          manager,
+          type: DbOperationType.TransactionManager,
+        } as const;
+        await commonsServices.markFeedObjectUnseenForUser(
+          validatedPayload,
+          dbConfig
+        );
+      });
     },
     {
       req,

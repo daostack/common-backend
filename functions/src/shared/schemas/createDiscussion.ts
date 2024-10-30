@@ -5,6 +5,8 @@ import { link } from "./link";
 import { file } from "./file";
 
 export const createDiscussionDataValidationScheme = object({
+  id: string().optional(),
+
   title: string().required(),
 
   message: string().required(),

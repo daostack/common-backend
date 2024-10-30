@@ -7,7 +7,12 @@ import {
   OmittedDiscussionCreationProperties,
 } from "../../../shared/types";
 import { discussionCollection } from "./discussionCollection";
-import { DbOperationConfig, setOperation } from "../../../util";
+import {
+  ArgumentError,
+  getOperation,
+  setOperation,
+  AnyTransactionOperationConfig,
+} from "../../../util";
 
 /**
  * Add the id to the passed discussion object and
@@ -17,11 +22,15 @@ import { DbOperationConfig, setOperation } from "../../../util";
  */
 
 export const addDiscussion = async (
-  discussion: SharedOmit<Discussion, OmittedDiscussionCreationProperties>,
-  dbConfig?: DbOperationConfig
+  discussion: SharedOmit<Discussion, OmittedDiscussionCreationProperties> & {
+    id?: string;
+  },
+  dbConfig: AnyTransactionOperationConfig
 ): Promise<Discussion> => {
+  const { id: providedId, ...discussionWithoutId } = discussion;
   const discussionDoc: Discussion = {
-    id: v4(),
+    ...discussionWithoutId,
+    id: providedId || v4(),
     createdAt: Timestamp.fromDate(new Date()),
     updatedAt: Timestamp.fromDate(new Date()),
     isDeleted: false,
@@ -29,8 +38,18 @@ export const addDiscussion = async (
     messageCount: 0,
     followers: [],
     linkedCommonIds: [],
-    ...discussion,
   };
+
+  // Check if the discussion with the given id already exists
+  if (providedId) {
+    const existingDiscussion = await getOperation(
+      dbConfig,
+      discussionCollection.doc(providedId)
+    );
+    if (existingDiscussion.exists) {
+      throw new ArgumentError("id", providedId);
+    }
+  }
 
   await setOperation(
     dbConfig,

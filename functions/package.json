@@ -26,7 +26,8 @@
     "test-e2e": "NODE_ENV=local-dev FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 vitest",
     "coverage": "V8_COVERAGE=true npm run test-e2e -- run --coverage",
     "lint": "eslint .",
-    "import:firestore": "fire-import firestore"
+    "import:firestore": "fire-import firestore",
+    "import:auth": "firebase auth:export ./firebaseExport/auth_export/accounts.json"
   },
   "lint-staged": {
     "src/**/*": [
@@ -36,6 +37,7 @@
   },
   "dependencies": {
     "@faker-js/faker": "^8.0.2",
+    "@google-cloud/firestore": "^6.6.0",
     "@google-cloud/opentelemetry-cloud-trace-exporter": "^2.1.0",
     "@google-cloud/opentelemetry-cloud-trace-propagator": "^0.17.0",
     "@google-cloud/secret-manager": "^5.0.1",
