@@ -52,7 +52,7 @@
     "@taskforcesh/bullmq-pro": "^6.11.0",
     "@taskforcesh/connector-pro": "^1.0.1",
     "async-retry": "^1.3.3",
-    "axios": "^1.5.1",
+    "axios": "^1.11.0",
     "caught-object-report-json": "^7.1.7",
     "cors": "^2.8.5",
     "dayjs": "^1.11.10",
