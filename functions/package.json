@@ -73,7 +73,7 @@
     "openai": "^4.33.0",
     "p-limit": "3.1.0",
     "pino": "^8.14.1",
-    "pino-pretty": "^10.2.0",
+    "pino-pretty": "^13.1.1",
     "redlock": "^5.0.0-beta.2",
     "serializerr": "^1.0.3",
     "tsx": "^4.7.2",
