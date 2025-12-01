@@ -56,7 +56,7 @@
     "caught-object-report-json": "^7.1.7",
     "cors": "^2.8.5",
     "dayjs": "^1.11.10",
-    "express": "^4.17.1",
+    "express": "^4.22.0",
     "express-pino-logger": "^7.0.0",
     "firebase": "^10.5.0",
     "firebase-admin": "^11.11.0",
